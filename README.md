@@ -38,6 +38,7 @@ All their output lives under `.speccen/`.
 | `sdd-retrospective/` | Retrospective | RETROSPECTIVE PHASE *(optional, post-06)* |
 | `sdd-reference/` | Reference | REFERENCE PHASE *(optional, post-06)* |
 | `sdd-reconcile/` | Store Reconciliation | *not a phase — repo-level store op, run on main after a merge* |
+| `sdd-remove-bundle/` | Bundle Removal | *not a phase — repo-level op, run on main after a merge: retires the bundle's Safety-net tests and deletes the bundle, after a rehearsal and your go* |
 | `sdd-interview/` | Interview | *not a phase — works through open decisions in rounds of numbered questions, each with a proposed answer; you answer in `gated` mode, the delegate records its own answers in `autonomous` mode* |
 
 ### Application maturity audit (`skills/audit/`)
@@ -486,6 +487,7 @@ files rather than one growing document. Its shape:
 ├── STATE.md                              # live workflow state: current phase, status, pending action
 ├── log.md                                # every user prompt, verbatim, date-grouped newest-first
 ├── delegated-decisions.md                # autonomous mode only: decisions the delegate took, for you to adopt or override
+├── test-register.md                      # from Phase 05: every planned test, its class and its runs — regenerated, never hand-edited
 ├── speccen-config.yaml                   # this bundle's overrides of the project configuration — committed
 ├── speccen-config.local.yaml             # optional personal override — never committed (the bundle's .gitignore ignores it)
 ├── .gitignore                            # one line: speccen-config.local.yaml
@@ -649,8 +651,9 @@ store at the repo root:
 
 Disposable bundles and the durable store share one root but have opposite lifespans — the
 store persists, bundles perish. Everything under `.speccen/` is committed to
-git; a bundle is simply **deletable** (`git rm`) once its work has shipped and its durable
-residue has graduated — history keeps it if ever needed.
+git; a bundle is simply **deletable** once its work has shipped and its durable residue has
+graduated — `sdd-remove-bundle` does it, together with the bundle's Safety-net tests, and tags
+the commit before it, so history keeps it if ever needed.
 
 It is **bundle-like in conventions** (frontmatter, regenerable index, nav bars, relative
 links, one-file-per-entry, never-deleted) but **not in lifecycle** — no STATE/log/phases,
@@ -737,12 +740,19 @@ a goal of this project today.
 - **ADRs are permanent.** Each is one file under `adrs/`, never overwritten, summarised
   away, or deleted. Compliance responses are appended inside the same file, so a decision
   and its follow-through stay together and accumulate across iterations.
-- **Testing is planned, then executed — never TDD.** The Phase 04 Implementation Plan
-  includes an Architect-approved **Test Plan** (unit/integration scope, behaviours to cover,
-  coverage intent); Phase 05 writes those tests *after* the code and they must pass before the
-  accept gate; Phase 07 reviews their adequacy. Test assertions derive from the contract and
-  plan, never from the just-written code — so a test catches intent-divergence instead of
-  certifying it.
+- **Every test has a class, and the class decides when it is written and how long it lives.**
+  The Phase 04 **Test Plan** (Architect-approved) gives each test one class — `safety-net`,
+  `proof-1` – `proof-3`, `logic` or `regression` — and starts from a default profile for the
+  kind of request (feature, refactoring, fix). Phase 05 writes them in class order: Safety-net
+  tests first, against the unchanged code; then the seams and the **Proof** tests, which must
+  fail for the right reason before the behaviour exists; then the code; then the `after` tests.
+  Every Proof test must also turn red against a mutant of its behaviour — a test never seen to
+  fail proves nothing. Assertions derive from the contract and plan, never from the just-written
+  code, and a failing test is never fixed by weakening the rule it checks. A regenerated
+  `test-register.md` ties every test (marker `<bundle id>/T-<n>` in the code) to its
+  requirement and its runs; it graduates to the feature node at close-out. After the merge,
+  `sdd-remove-bundle` retires the Safety-net tests and the bundle. Phase 07 reviews test
+  adequacy.
 - **Decisions that outlive the feature graduate to the durable store** (`.speccen/`)
   at Phase 06 close-out — overrides automatically, project-wide candidates by Architect-approved
   promotion. The store is written only at close-out or by explicit Architect-initiated direct
@@ -781,6 +791,7 @@ SPECIFICATION PHASE
   Plus forward-looking executive + business intent seeds.
        ↓ [Architect go signal]
 IMPLEMENTATION PHASE
+  Safety net first, then failing Proof tests, then the code; mutant check; test register.
   Execute the Implementation Plan, phase by phase.
        ↓ [Architect accepts]        [Architect rejects → REJECTION & REVERT]
 REJECTION & REVERT ──────────────────────────┐
@@ -802,4 +813,10 @@ RETROSPECTIVE  (optional)
 REFERENCE  (optional)
   Comprehensive, self-contained technical reference (sources the whole bundle).
   Service Contracts vs Component APIs; SVG + Mermaid diagrams.
+
+  ── After the merge, on main (repo-level, Architect-invoked) ──
+
+BUNDLE REMOVAL
+  Retire the bundle's Safety-net tests and delete the bundle folder — rehearsed in a
+  throwaway worktree, applied only on your go.
 ```

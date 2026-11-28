@@ -98,7 +98,8 @@ For each phase, identify:
 
 Write `{{PHASE_FILE}}` (`type: Phase`, `phase: "04 — Specification"`,
 `status: IN PROGRESS`, one-line `description`). Emit the common anchors (`phase-top`,
-`outcome`, `open-items`) and the phase-specific anchor (`implementation-plan`).
+`outcome`, `open-items`) and the phase-specific anchors (`implementation-plan`, `test-plan`,
+`not-covered`).
 Populate the body under `<a id="implementation-plan"></a> ## Implementation Plan`:
 
 #### Proposed Changes Summary
@@ -213,11 +214,13 @@ CRITICAL convention, an order that looks arbitrary, or a deliberate omission of 
 Routine steps get none. Checklist items never get one.
 
 **Phase structure typically follows:**
-1. Create new shared infrastructure (helpers, base classes, result types)
-2. Refactor primary component
-3. Refactor secondary components (if applicable)
-4. Integration testing & validation
-5. Documentation & cleanup
+1. Safety net and seams: the Safety-net tests the plan holds (against the unchanged code), then
+   the seams the Proof tests need (`[seam]` items), then the failing Proof tests
+2. Create new shared infrastructure (helpers, base classes, result types)
+3. Refactor primary component
+4. Refactor secondary components (if applicable)
+5. Integration testing & validation
+6. Documentation & cleanup
 
 #### Risk Mitigation
 
@@ -227,26 +230,73 @@ For each significant risk identified in the analysis:
 |---|---|---|
 | [Risk] | High/Medium/Low | [Concrete mitigation step] |
 
+<a id="test-plan"></a>
 #### Test Plan
 
 Testing is a first-class, planned part of the implementation — decided and approved here, in
-Phase 04, and executed in Phase 05 **after** the code is written (speccen does not use TDD; tests
-are post-implementation). The plan names *what* will be tested and *how*; Phase 05 writes the
-tests against this plan.
+Phase 04, and written in Phase 05 in **class order** (governing skill → **Tests**): Safety-net
+tests before the code changes, Proof tests before the behaviour they prove, the `after` tests
+once the code exists. The plan names *what* is tested, *why* (its class) and *when*; Phase 05
+writes the tests against this plan.
 
-Use the project's existing test conventions (framework, layout, naming, mocking) as captured
-in Phase 02 — fit the plan to the codebase, do not impose a generic approach.
+Use the project's existing test conventions (framework, layout, naming, mocking, and where a
+test marker can go — a trait, a category or a comment) as captured in Phase 02 — fit the plan to
+the codebase, do not impose a generic approach.
 
-**Scope — what gets tested, and what does not:**
+**Profile.** Start from the default profile of the request's **kind** (recorded in Phase 01,
+confirmed in Phase 03), and state the kind and the profile in the first line of the Test Plan:
 
-| Target | Test type | Why |
-|---|---|---|
-| [component / operation / path] | unit | [the behaviour to verify] |
-| [cross-component / boundary flow] | integration | [the interaction to verify] |
-| [thing deliberately not tested] | none | [legitimate reason — e.g. config-only change, generated code, spike] |
+| Kind | Default profile |
+|---|---|
+| `feature` | `proof-1` for every requirement; `logic` where the logic is dense; no `safety-net` unless existing behaviour is touched |
+| `refactoring` | `safety-net` first, over every path the refactor touches; Proof only for a requirement that changes. A Safety-net test that covers a gap in the durable suite is planned as `logic` or `proof-1` instead, so the refactor leaves no less coverage than it found |
+| `fix` | `regression` first — red before the fix — plus `proof-1` for the corrected requirement |
+
+The profile is where the plan starts, not a rule: a row that departs from it says why in its
+**What must be true** cell. A kind still `provisional` at this point is an open item for the
+Architect, not a reason to skip the profile.
+
+**Scope — one row per test, in this exact table** (Phase 05's register script reads it):
+
+| ID | Target | Type | Class | Traces to | When | Retire when | What must be true |
+|---|---|---|---|---|---|---|---|
+| T-1 | [component / path the refactor touches] | integration | safety-net | plan Phase 2 | before | [the condition, e.g. "the refactor of X is merged"] | [today's behaviour, pinned] |
+| T-2 | [boundary flow] | integration | proof-1 | R-1 | first | — | [the scenario's THEN, as a check] |
+| T-3 | [invariant] | property | proof-2 | R-2 | first | — | [the invariant] — witness: T-4 |
+| T-4 | [the good path of R-2] | integration | proof-1 | R-2, witness of T-3 | first | — | [the good path can happen] |
+| T-5 | [pure calculation] | unit | logic | R-3 | after | — | [the rule] |
+| T-6 | [thing deliberately not tested] | — | none | — | — | — | none, because [legitimate reason] |
+
+- **ID** — `T-<n>`, unique in the bundle. Phase 05 puts the marker `<bundle id>/T-<n>` in the test.
+- **Type** — the project's kind of test: `unit`, `integration`, `architecture`, `property`,
+  `model`, … — the *how*.
+- **Class** — the *why*: `safety-net`, `proof-1`, `proof-2`, `proof-3`, `logic`, `regression` or
+  `none` (governing skill → **Tests**). Choose the class first; a test that cannot name its class
+  and what it proves is not planned.
+  - Every requirement `R-<n>` of the specification has at least one `proof-*` row.
+  - A unit test is Proof only when it asserts observable behaviour and mocks nothing the project
+    owns; otherwise it is `logic`, or it is not planned.
+  - `proof-2` and `proof-3` rows name their **witness** (`witness: T-<n>`), and the witness row
+    is a `proof-1` that traces to `R-<n>, witness of T-<n>`.
+  - `proof-3` only where the Architect asked for it (`log.md`), for the one or two promises where
+    ordering or concurrency makes examples insufficient. The row names the model file and the
+    checker.
+  - `safety-net` only where existing behaviour must survive a change; every such row has a
+    **Retire when** condition — the event after which `sdd-remove-bundle` may remove it.
+- **Traces to** — `R-<n>` for Proof, Logic and Regression; the plan phase it protects for a
+  Safety-net test; for a Regression test also the defect.
+- **When** — `before` (Safety-net only), `first` (every Proof and Regression test; a Logic test
+  when the plan wants it red first) or `after`.
+- **What must be true** — stated as an outcome, from the contract and the scenario, never from
+  code that does not yet exist.
 
 "None, because …" is a **valid, approved outcome** — forcing tests onto everything breeds
 useless tests. But it must be recorded with its reason, never silently omitted.
+
+**Seams.** A Proof test must compile and run before the behaviour exists, so it can fail on an
+assertion rather than a build error. The plan's first implementation phase creates the **seams**
+the `first` tests need — the interfaces, signatures, endpoints and types they call, with no
+behaviour (`NotImplementedException`, `501`) — and tags each such checklist item `[seam]`.
 
 **Behaviours to cover (derived from the contract/requirement, not from code that does not yet
 exist):** list the concrete cases each test must establish — stated as *what must be true*.
@@ -257,13 +307,21 @@ cache, events), **boundary and edge cases** (empty, null, malformed, limits), an
 **ordering/idempotency** where they matter. Input/output shape alone is not a behaviour worth
 a test — the compiler already enforces it.
 
-**Coverage intent:** qualitative by default — critical paths and the edge/error/side-effect
-behaviours above are covered. A numeric coverage target is optional; include one only if the
-Architect wants it (a percentage is gameable and is not required).
+<a id="not-covered"></a>
+**Not covered:** list what the tests deliberately leave unproven — a promise no row proves, an
+input range a property test does not generate, a path a model leaves out. The Architect reads
+this list together with the rows: a proof shows the rule it was given, never that the rule is
+complete.
+
+**Coverage intent:** qualitative by default — every requirement has its Proof, and the
+edge/error/side-effect behaviours above are covered. A numeric coverage target is optional;
+include one only if the Architect wants it (a percentage is gameable and is not required).
 
 This Test Plan is approved as part of approving the Implementation Plan, by the Architect or its
 delegate. In Phase 05 the planned tests must be written and passing before the accept gate (only
-the Architect may waive a planned test, recorded as a deviation).
+the Architect may waive a planned test, recorded as a deviation). A test Phase 05 finds it needs
+and this plan does not hold is a deviation: it is added to this table only through the Deviation
+Protocol.
 
 #### Deviations Protocol
 
@@ -395,12 +453,13 @@ the structure and craft; do not imitate its non-STE prose voice.
 **Requirements & acceptance scenarios (the verifiable spec).** A dedicated section stating
 each requirement and the concrete scenario that proves it — the `SHALL` / `WHEN–THEN` shape
 (EARS / OpenSpec style). These are the **acceptance criteria**: they define *done*. The Phase
-04 Test Plan tests against them, and Phase 07 review checks them. Format:
+04 Test Plan tests against them (each requirement's `R-<n>` id is what a Proof row traces to), and
+Phase 07 review checks them. Format:
 
 ```markdown
 ## Requirements & acceptance scenarios
 
-### Requirement: <short title>
+### Requirement R-<n>: <short title>
 The system SHALL <the required, testable behaviour>.
 
 #### Scenario: <what this proves>
@@ -509,7 +568,10 @@ Phase 04 output is complete when:
 - [ ] Each phase ends with a Build and Validate step
 - [ ] Every implementation phase states a **Why** (one to three sentences) with a source — or `no recorded rationale` is raised as an open item; a subtask carries a Why only where it is non-obvious
 - [ ] Risk mitigation table is populated
-- [ ] Test Plan is present: unit/integration scope (or "none, because…"), behaviours to cover derived from the contract (error/failure, side effects, edges), qualitative coverage intent
+- [ ] Test Plan is present as the exact scope table (ID, Target, Type, Class, Traces to, When, Retire when, What must be true), with behaviours to cover derived from the contract (error/failure, side effects, edges), the Not covered list, and qualitative coverage intent
+- [ ] Every test row has one class; every requirement `R-<n>` has a `proof-*` row; every `proof-2`/`proof-3` row names a `proof-1` witness; every `safety-net` row has a Retire when condition; `proof-3` rows only where the Architect asked
+- [ ] The seams the `first` tests need are `[seam]` items in the plan's first implementation phase
+- [ ] `python skills/sdd/sdd-implementation/scripts/test_register.py plan {{FOLDER_NAME}}` exits 0 (it reads the plan and the specification; it writes nothing)
 - [ ] `doc-executive.md` and `doc-business.md` (forward-looking intent seeds) are written, `expandable: true`
 - [ ] Both stakeholder seeds are written in STE-style (short active sentences, plain consistent vocabulary)
 - [ ] Executive seed keeps TCO out of scope (no fabricated figures)

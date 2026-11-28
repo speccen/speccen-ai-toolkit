@@ -76,8 +76,8 @@ These are deterministic repairs against the graph model — the AI makes them di
    (the target never merged, or was superseded-and-removed on another branch) is dead. Remove
    the dead edge and note it in the report. Do **not** invent a replacement target.
 4. **Normalise obvious structural drift** — a feature folder missing its `node.md`, a
-   `specification` or `reference` edge pointing at a file (`specification.html`,
-   `reference.html`) that isn't in the folder, an entry whose `kind` doesn't match its folder.
+   `specification`, `tests` or `reference` edge pointing at a file (`specification.html`,
+   `test-register.md`, `reference.html`) that isn't in the folder, an entry whose `kind` doesn't match its folder.
    Fix what is unambiguous; flag what is not. A `documentation/<id>/` folder with no
    `*_documentation.md` and no `*_documentation.html` is not listed in the index; report it, and
    leave the folder alone.

@@ -9,8 +9,8 @@
 **`autonomous`** (Close-out runs under the bundle `mode`) — Steps 1–5 and 10 apply as written.
 Steps 6 to 9 change:
 
-- **Step 6.** Path 1 (overrides), the feature node, the graduated specification and the
-  regenerated store index and timeline are mechanical and run as written. Path 2 (discretionary
+- **Step 6.** Path 1 (overrides), the feature node, the graduated specification and test
+  register, and the regenerated store index and timeline are mechanical and run as written. Path 2 (discretionary
   promotions) is the Architect's, so do not ask. Write the candidates with their evidence under
   `<a id="graduation-proposal"></a> ## Graduation Proposal` in `{{PHASE_FILE}}` and leave it
   pending. Write nothing discretionary to `.speccen/`.

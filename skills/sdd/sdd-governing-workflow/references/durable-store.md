@@ -31,6 +31,7 @@ Git (see [durable-store-entries.md](durable-store-entries.md) → Timestamps).
 │       ├── node.md               # the feature node (spine + edges)
 │       ├── specification.html    # the Phase 04 intent spec (assembled); graduated at close-out
 │       ├── specification.md      # reduced projection of it
+│       ├── test-register.md      # the Phase 05 test register; graduated at close-out
 │       ├── reference.html        # the Phase 08 outcome reference, if one was produced
 │       └── reference.md          # reduced projection of it
 └── bundles/              # DISPOSABLE · one folder per workflow run; perishes after merge
