@@ -30,7 +30,7 @@ speccen has three artifacts that work together, each with a different lifespan:
 | Piece | What it is | Lifespan |
 |---|---|---|
 | **The skills** | The workflow itself — nine skill files that govern each phase (plus the audit and code skills below) | The tool |
-| **The bundle** | Per-feature working space, produced as the workflow runs | Disposable after merge |
+| **The bundle** | Per-feature working space, produced as the workflow runs | Disposable after merge — removed by `sdd-remove-bundle` |
 | **The durable store** | Project-level memory of decisions and lessons | Permanent, outlives the bundle |
 
 The bundle is scaffolding; the durable store is the residue worth keeping. The skills drive
@@ -63,9 +63,10 @@ sdd-compliance-review        Iterate against Architect ADRs until ready. Enforce
 sdd-specification            Produce the Implementation Plan (each phase with its why; incl. the Test Plan), assemble
                              the complete specification (intent + requirements/acceptance
                              scenarios), + forward-looking stakeholder seeds. No code.
-sdd-implementation           The only phase that modifies code. Executes the plan, then writes
-                             the planned tests (post-implementation, not TDD); handles
-                             rejection & revert.
+sdd-implementation           The only phase that modifies code. Writes the tests in class
+                             order (Safety-net first, failing Proof tests before the
+                             behaviour, mutant check after), executes the plan, regenerates
+                             the test register; handles rejection & revert.
 sdd-close-out                Cleanup, outcome audience seeds, and graduation of durable
                              knowledge. Completes the CORE workflow.
 
@@ -77,6 +78,12 @@ sdd-reference                Comprehensive, self-contained technical reference, 
                              a depth-layered HTML page (C4 L1-L4, delta-highlighted diagrams)
                              with a reduced Markdown projection. STE. Service
                              Contracts vs Component APIs; SVG + Mermaid diagrams.
+
+── Repo-level operation (not a phase; Architect-invoked on main after a merge) ──
+sdd-remove-bundle            Retires the bundle's Safety-net tests and deletes the bundle —
+                             rehearsed in a throwaway worktree, applied on the Architect's go.
+                             Writes no durable-store entry. (sdd-reconcile, the store
+                             maintenance operation, is the other repo-level skill.)
 
 ── Shared skill (used by gated phases) ──
 sdd-interview                Works through open decisions in rounds — a numbered list, each
@@ -106,6 +113,7 @@ compact `summary.md`, and a resuming reader loads only `STATE.md` plus the curre
 ├── log.md                  every user prompt, verbatim, newest-first
 ├── index.md                regenerable listing
 ├── delegated-decisions.md  autonomous mode only: the delegate's decision record
+├── test-register.md        from Phase 05: every planned test, its class and its runs (regenerated)
 ├── speccen-config.yaml     this bundle's overrides of the project configuration (+ optional local override, uncommitted)
 ├── files/                  supporting files for this request (an empty .gitkeep keeps it in git)
 ├── phase-01-…/ … phase-08-…/   phase.md + summary.md (+ phase-specific docs)
@@ -193,6 +201,21 @@ an invariant or the delegate's limits. Each states its *why*; everything it adds
 `[ext: <topic>]`; an applicable requirement is met or marked "not applicable", and only the
 Architect can set one aside. Every `phase.md` records them in an **Extensions applied** table.
 They are configuration, not store entries. The rules live in the governing skill → "Extensions".
+
+---
+
+## Tests — classified by what they are for
+
+Every planned test has one class, set in the Phase 04 Test Plan: `safety-net` (pins today's
+behaviour for a refactor; temporary), `proof-1` – `proof-3` (proves a requirement — by example at
+a boundary, by property, or by model checking), `logic` (dense pure logic) or `regression` (one
+known defect). The class decides when Phase 05 writes the test — Safety-net before the code
+changes, Proof before the behaviour, so it is seen red for the right reason — and how long it
+lives. Every Proof test must also kill a mutant of its behaviour. A script regenerates
+`test-register.md` from the plan, the recorded runs and the marker `<bundle id>/T-<n>` in the test
+code, and reports every divergence; close-out graduates it to the feature node. After the merge,
+`sdd-remove-bundle` reads it to retire exactly the Safety-net tests. The rules live in the
+governing skill → "Tests".
 
 ---
 
@@ -319,6 +342,7 @@ deliverable with a reduced `.md` projection); `code-review` stays Markdown only.
 | How subagents and per-phase models work | `skills/sdd/sdd-governing-workflow/references/subagent-execution.md` |
 | The durable store's full design | governing skill → "Durable Store" |
 | Reconciling the store after concurrent team merges | `skills/sdd/sdd-reconcile/SKILL.md` |
+| Test classes, the test register and retiring Safety-net tests | governing skill → "Tests"; `skills/sdd/sdd-remove-bundle/SKILL.md` |
 | The maturity audit and its trend over time | `skills/audit/audit-maturity/SKILL.md` |
 | Code documentation and review | `skills/code/code-documentation/SKILL.md`, `skills/code/code-review/SKILL.md` |
 

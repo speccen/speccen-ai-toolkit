@@ -14,7 +14,11 @@ and replaces Steps 9 and 10 with:
 - **Traceability check.** Write a table under `## Delegate gate check`: every requirement stated
   in the Architect's prompts (`log.md`) and every ADR, the acceptance scenario(s) that cover it,
   and the Test Plan entries that test those scenarios. A requirement or ADR with no scenario
-  fails. A scenario with no test fails. A specification item with no source — Phase 01 intent,
+  fails. A scenario with no test fails. A requirement with no `proof-*` row fails; so does a `proof-2`
+  or `proof-3` row without a witness, a `safety-net` row without a Retire when condition, and a
+  `proof-3` row the Architect did not ask for (`log.md`). The class of a row is a delegated
+  decision only where the basis decides it; a requirement's Proof level above `proof-1` that the
+  basis leaves open is a material choice. A specification item with no source — Phase 01 intent,
   a Phase 03 decision or an ADR — is invented scope and fails. Each implementation phase's
   **Why** must cite such a source too, or the phase fails.
 - **Material choices.** Work through them with the interview. A contract, data-model,

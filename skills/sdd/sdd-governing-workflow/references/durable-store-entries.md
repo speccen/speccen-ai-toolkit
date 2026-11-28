@@ -156,6 +156,7 @@ by tag.
 | `governs` | decision → component tag | *(tag, no back-edge)* | a component this decision constrains |
 | `specification` | feature → its attached specification doc | *(file in the folder)* | the Phase 04 intent spec for this feature (graduated at close-out) |
 | `reference` | feature → its attached reference doc | *(file in the folder)* | the Phase 08 outcome reference for this feature |
+| `tests` | feature → its attached test register | *(file in the folder)* | the Phase 05 test register — every test, its class and its runs (graduated at close-out) |
 | `see` | any → any | `see` (symmetric) | weak, untyped lateral relation |
 
 **Invertibility.** A tool must traverse an edge both ways. For node→node edges, write the
@@ -191,6 +192,7 @@ produced: [2026-10-16.state_exposure, 2026-10-16.cqs_scope]       # ids graduate
 builds-on: [2026-09-02.rule_engine_core]    # optional, opportunistic
 see: []                                     # optional
 specification: ./specification.html   # the Phase 04 intent spec (present at close-out)
+tests: ./test-register.md              # the Phase 05 test register (present at close-out)
 # reference: ./reference.html   # OMIT unless Phase 08 ran — added by Phase 08 if it does
 ---
 
@@ -210,6 +212,7 @@ specification: ./specification.html   # the Phase 04 intent spec (present at clo
 | Related | |
 | --- | --- |
 | **Specification** | [specification.html](./specification.html) — intent |
+| **Tests** | [test-register.md](./test-register.md) — every test, its class and its runs |
 | **Reference** | [reference.html](./reference.html) — outcome <!-- only if Phase 08 produced one --> |
 | **Produced** | [<id>](../../decisions/<id>.md), [<id>](../../lessons/<id>.md) — decisions & lessons from this feature |
 | **Builds on** | [<id>](../<id>/node.md) |
@@ -218,7 +221,7 @@ specification: ./specification.html   # the Phase 04 intent spec (present at clo
 
 The feature-node body is a table too, and its reference cells are real links: `produced` ids
 link to `../../decisions/<id>.md` / `../../lessons/<id>.md`; `builds-on` to the sibling
-feature's `../<id>/node.md`; `specification`/`reference` to the files in this folder. Omit the
+feature's `../<id>/node.md`; `specification`/`tests`/`reference` to the files in this folder. Omit the
 Related rows that do not apply. `touches` tags stay plain (no node for a tag). The frontmatter
 keeps the plain ids; this table is the human-navigable view, and the two always agree.
 
@@ -258,6 +261,16 @@ Like the reference it is a **dated snapshot** — intent as of the build, not a 
 When a feature has both, they **cross-link**: `specification` (intent, "what we set out to
 build") ↔ `reference` (outcome, "what we built"), so a reader can compare promise against
 result.
+
+**The test register is the feature's durable test record.** Phase 05 regenerates
+`test-register.md` from the Test Plan, the test runs and the markers in the code; close-out
+copies it into the feature folder and sets the `tests` edge. It is a **dated snapshot**, like the
+specification: it tells a later reader which test proves which requirement (the code marker
+`<id>/T-<n>` is the feature id, so a test still points here after the bundle is gone), which
+Safety-net tests were planned to retire and when, and what each `proof-3` model covers (files and
+commit) — so a later change to those files knows the model may have fallen behind. Its
+Safety-net rows are not updated when `sdd-remove-bundle` retires the tests: git history records
+the removal.
 
 **`timeline.md`** is a **regenerated, oldest-first projection** of the feature nodes (a
 timeline is read as the system's story forward). It is never authored by hand, so it cannot

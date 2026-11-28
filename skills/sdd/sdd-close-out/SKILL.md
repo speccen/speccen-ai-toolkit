@@ -281,6 +281,18 @@ exists at close-out. Copy both into the feature folder
 optional pass runs. When both exist, they cross-link: intent ↔ outcome.) If no specification
 was produced, omit the edge.
 
+**Graduate the test register.** Regenerate it one last time —
+`python skills/sdd/sdd-implementation/scripts/test_register.py sync {{FOLDER_NAME}} --write --final`
+— and confirm it exits 0 (Phase 05 closed with no divergence; a divergence now means the code
+changed after the accept, so stop and tell the Architect). Copy `test-register.md` into the
+feature folder (`features/<id>/test-register.md`), set the node's `tests` edge to
+`./test-register.md`, and add the **Tests** row to the node's Related table. The copy is a dated
+snapshot: it keeps every row — the durable Proof, Logic and Regression tests, each `proof-3`
+model with the files and commit it covers, and the Safety-net tests with their **Retire when**
+conditions, which `sdd-remove-bundle` acts on after the merge. This is mechanical, like the
+specification: no promotion decision. If the bundle has no Test Plan table (a bundle started
+before test classes existed), omit the edge and say so in `{{PHASE_FILE}}`.
+
 **Regenerate** the store's `index.md` (grouped by kind, in the fixed order Timeline / Features /
 Decisions / Lessons learned / Notes / Documentation / Reconciliation records — governing skill →
 Navigation; keep the Documentation and Reconciliation sections that already exist) **and**
@@ -352,6 +364,10 @@ or neither:
 >
 > [If any remain:] Prototype branches kept as evidence: `speccen/proto/<bundle-id>/…` — delete them
 > when you no longer need them.
+>
+> [If the register holds Safety-net tests:] [N] Safety-net tests stay in the code until their
+> retire conditions hold — after the merge, run `sdd-remove-bundle` on main to retire them and
+> remove this bundle.
 >
 > Say the word to run either, or we can stop here."
 
@@ -434,6 +450,7 @@ Close-out Phase is complete when:
 - [ ] Durable-store graduation resolved: overrides graduated automatically (both cross-links written); project-wide candidates proposed to and decided by the Architect — or explicitly nothing to graduate (in `autonomous` mode: written as a pending Graduation Proposal)
 - [ ] Feature node written (lightweight spine: `work-kind`, `date`, `touches`, `produced`; `produced-by` inverse on each graduated entry), unless the bundle was reverted; store `index.md` (every section, Documentation and Reconciliation records included) and `timeline.md` regenerated
 - [ ] The Phase 04 specification is graduated into the feature folder and the node's `specification` edge is set
+- [ ] The test register is regenerated with `--final` (exit 0), copied into the feature folder, and the node's `tests` edge is set (or the omission is explained)
 - [ ] The final commit holds only this run's files (the `doc-technical.md` lists, the bundle, the graduated store entries), and any files left out are reported
 - [ ] `index.md` lists every bundle file this phase wrote, with its current `status` and `description`
 - [ ] `STATE.md` is `COMPLETE`

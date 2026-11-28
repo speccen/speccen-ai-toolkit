@@ -1,6 +1,6 @@
 ---
 name: sdd-interview
-description: Works through the open decisions of a speccen phase in strict rounds — a numbered list of clear questions, each with a proposed answer. In gated mode the Architect answers; in autonomous mode the delegate answers from the decision basis and records the same questions, so the decision tree stays traceable. Used in Phases 01, 03 and 04, for autonomous stops, and for the end-of-run review.
+description: Works through the open decisions of a speccen phase in strict rounds — a numbered table of clear questions, each with a proposed answer. In gated mode the Architect answers; in autonomous mode the delegate answers from the decision basis and records the same questions, so the decision tree stays traceable. Used in Phases 01, 03 and 04, for autonomous stops, and for the end-of-run review.
 metadata:
   inspired-by: "grilling, by Matt Pocock"
   inspired-by-url: "https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling"
@@ -16,7 +16,7 @@ metadata:
 ## Purpose
 
 A phase often has decisions to settle before it can write its output. This skill works through
-them in a strict rhythm of **rounds** — each round a numbered list of clear questions, each with a
+them in a strict rhythm of **rounds** — each round a numbered table of clear questions, each with a
 proposed answer. In `gated` mode the Architect answers. In `autonomous` mode the delegate answers
 from the decision basis and writes down the same questions and answers.
 
@@ -80,24 +80,27 @@ exactly one question.
 Every round follows the same five steps — no step is skipped and no step is merged:
 
 1. **Recompute the frontier** from the answers so far.
-2. **Put the whole frontier as a numbered list:**
+2. **Put the whole frontier as a numbered table:**
 
    ```markdown
    **Round [n]**
 
-   **[01/7 | The decision, as a plain question]** — [One line on why it matters. Name the
-   options if there are any.]
-   → Proposed: [the answer you propose]
-
-   **[01/8 | …]** — [...]
-   → Proposed: [...]
+   | # | Question | Why it matters | Proposed |
+   |---|---|---|---|
+   | 01/7 | Which queue carries the retry? | The retry must survive a restart; the options are the outbox or the bus | the outbox |
+   | 01/8 | [the decision, as a plain question] | [why it matters; the options, if there are any] | [the answer you propose] |
    ```
 
-   - **One decision per question**, phrased so that a plain "yes" takes the proposed answer.
-   - **Subject format** (governing skill → Structured questions): `[01/7 | …]`; any decision,
-     item or row the question mentions gets its own `[number | text]` subject.
+   - **One decision per row**, phrased so that a plain "yes" takes the proposed answer.
+   - **Subjects.** The `#` cell and the Question cell together are the subject
+     `[01/7 | Which queue carries the retry?]` (governing skill → Structured questions); quote it
+     in that form wherever you refer to the question later. Any decision, item or row a cell
+     mentions gets its own `[number | text]` subject, with its bar written `\|`.
+   - The **Why it matters** cell holds the whole reason and the evidence — a sentence or two, with
+     `file:line` or `DD-<n>` where they apply. A table is for scanning: when a question needs
+     more than that, it is two questions.
    - Answers come by number ("7 yes, 8: use the queue"), or as one "yes" for the whole round.
-   - This list is the interview's own format. It does not use the `AskUserQuestion` tool.
+   - This table is the interview's own format. It does not use the `AskUserQuestion` tool.
 3. **Answer.**
    - `gated`: wait for the Architect. Never answer for them and never continue on an assumed
      answer.
@@ -208,7 +211,7 @@ The Architect's answers are their own words, so they belong to the decision basi
 
 ## Quality Criteria
 
-- [ ] Every round put the whole frontier, and only the frontier, as a numbered list
+- [ ] Every round put the whole frontier, and only the frontier, as a numbered table (`# | Question | Why it matters | Proposed`)
 - [ ] Every question was one clear decision with a proposed answer
 - [ ] Every question carries its phase reference (`01/7`) and its dependencies
 - [ ] Every answer cell says who answered — Architect, delegate, hypothesis or later

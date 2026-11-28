@@ -13,6 +13,8 @@
 | any phase (bundle and store); 02, 03, 04, 05 (code) | a **search**: find and quote evidence that answers one stated question (Search below) | yes | every conclusion drawn from it; the re-check of every finding it uses |
 | 02 | the evidence reading for the evolution-gap determination (Step 5) | — | the determination |
 | 03 | each prototype (Step 5a) | yes | the comparison and the choice |
+| 05 | the **test writer**: writes the planned Proof tests (and every test the plan times `first`) from the Test Plan, the specification and the seams — never from code beyond the seams (Step 3.3) | yes | running them, the red-for-the-right-reason judgement, the `test-runs` rows |
+| 05 | the **mutant check**: for each Proof test, makes the smallest change that breaks the behaviour the test names, in a throwaway worktree, runs that test and reports (Step 4.3) | yes | the verdict on a surviving mutant, the `test-runs` rows |
 | 06 | the three audience documents (Steps 3–5) | yes | graduation (Step 6) and the commit |
 | 07 | the review and its report (Steps 2–5) | — | GitHub issues, state, the notice |
 | 08 | gathering and authoring (Steps 3–7) | — | scope, iteration, the store copy, state, the notice |
@@ -47,6 +49,19 @@ The gate-check verifier has its own, narrow work order:
 - Stop: once every listed claim is settled; one or two tool calls per claim; batch independent checks
 - Outputs: none — report only
 - Return: one line per claim — `confirmed` · `slip — <correct value>` · `wrong — <actual value>`; then at most 2 `noticed:` lines
+```
+
+The mutant check has its own, narrow work order:
+
+```markdown
+**speccen work order**
+- Unit: mutant check (Phase 05) — NARROW
+- Bundle: [{{FOLDER_NAME}}] — read only the Test Plan rows listed below
+- Commit: [the commit under test]
+- Tests: [≤15, numbered — T-<n> · its marker · the behaviour it names · the command that runs only that test]
+- Worktree: create a throwaway worktree at the commit, outside the working tree; remove it when done
+- Outputs: none — report only; never change the working tree
+- Return: one line per test — `killed — <the mutation, file:line>` · `survived — <the mutation, file:line>` · `error — <why>`
 ```
 
 The worker starts cold: the work order and the files on disk are all it has.
@@ -92,7 +107,8 @@ Log it with the line above: `- **HH:MM — [PHASE] subagent** — search: [quest
 `balanced`, `premium`, or `inherit` — the session's model. The tier is mapped to a model by
 `models:` — the person's local mapping first, then the project's, then the built-in Claude Code
 fallback. The gate-check verifier and every decision seat run on the session model, whatever the
-config says.
+config says. The test writer runs on `phases.implementation.model`; the mutant check is a check,
+so it runs on the session model.
 
 ## Host support
 

@@ -115,6 +115,11 @@ Evaluate the current codebase against the checklist below. Every finding must ci
 **Test adequacy**
 - Does the implementation have the tests the Phase 04 **Test Plan** called for? Any planned
   test missing and not waived is a finding.
+- Does every test carry the class the plan gave it, and does it fit that class? Read
+  `test-register.md`. A `proof-*` test that mocks the project's own types, a `safety-net` test
+  with no retire condition, a Proof test with no `red-first | red` or no killed mutant, and a
+  requirement without a Proof test are findings. So is a profile departure (Test Plan →
+  Profile) without a stated reason.
 - Are the tests **meaningful** — do they assert observable behaviour and contract (which
   survives refactoring), rather than implementation internals (which do not)? An
   assertion-free, tautological, or structure-coupled test is a finding.
@@ -316,7 +321,7 @@ Retrospective Phase is complete when:
 - [ ] Every finding cites evidence (file:line, or a convention/ADR/plan reference)
 - [ ] Findings are categorised by severity (CRITICAL → INFO)
 - [ ] Compliance against conventions, the plan, and every ADR is assessed
-- [ ] Test adequacy assessed: planned tests present, meaningful (behaviour not internals), assertions trace to the contract not the code, error/edge/side-effect cases covered
+- [ ] Test adequacy assessed: planned tests present, classes fit (register read), meaningful (behaviour not internals), assertions trace to the contract not the code, error/edge/side-effect cases covered
 - [ ] If the bundle ran `autonomous`, delegated decisions and gate-check evidence were reviewed
 - [ ] Change delta is documented where git is available
 - [ ] `retrospective.md` is written with `type: Retrospective` and the `assessment` field set

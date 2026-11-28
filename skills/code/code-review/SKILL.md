@@ -111,7 +111,8 @@ One `AskUserQuestion` call, three questions:
    plain text.
 2. header `Findings` — `All Must Fix and Should Fix (Recommended)`, `Must Fix only`, `Should Fix
    only`, `Pick individually` — with the counts of each. On `Pick individually`, list the
-   eligible findings as a numbered list in chat and take the numbers as the answer.
+   eligible findings as a numbered table in chat (`# | Finding | Severity | File`) and take the
+   numbers as the answer.
    - Must Fix items → will be created as Bug issues
    - Should Fix items → will be created as Task issues
 3. header `Label` — `review-finding only (Recommended)`, `tech-debt`; "Select Other to add another

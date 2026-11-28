@@ -74,6 +74,7 @@ A bundle and the feature node it graduates share this id, so
 ├── STATE.md                     # type: State — live workflow state pointer, never regenerated
 ├── log.md                       # type: Log — verbatim Prompt Log + transition timeline
 ├── delegated-decisions.md       # type: DelegatedDecisions — OPTIONAL; autonomous mode only
+├── test-register.md             # type: TestRegister — from Phase 05 on; regenerated, never hand-edited
 ├── speccen-config.yaml          # this bundle's overrides — committed
 ├── speccen-config.local.yaml    # OPTIONAL personal override — never committed; only at the Architect's request
 ├── .gitignore                   # one line: speccen-config.local.yaml
@@ -178,6 +179,7 @@ ADR frontmatter is in **ADR Protocol**. The other types are defined by the skill
 | `Retrospective` | `phase-07-retrospective/retrospective.md` | `sdd-retrospective` |
 | `Reference` | `phase-08-reference/reference.html` / `reference.md` | `sdd-reference` |
 | `DelegatedDecisions` | `delegated-decisions.md` | `references/autonomous-execution.md` |
+| `TestRegister` | `test-register.md` | `sdd-implementation` (Step 4.4) |
 
 Audience seeds appear at three moments: Phase 02 (optional `doc-evolution-gap.md`, provisional),
 Phase 04 (intent: `executive` + `business`, frozen once the phase closes) and Phase 06 (outcome:
@@ -195,8 +197,8 @@ Every `phase.md` emits `phase-top`, `outcome`, `open-items` and `extensions`. Ph
 - Phase 02 → `code-analysis`, `conventions`
 - Phase 03 → `adrs` (the ADR table — always the first section), `compliance`, `prototypes` (only if prototypes were run)
 - Any phase that ran the interview → `interview`
-- Phase 04 → `implementation-plan`
-- Phase 05 → `deviations`, `implementation-summary`
+- Phase 04 → `implementation-plan`, `test-plan`, `not-covered`
+- Phase 05 → `deviations`, `implementation-summary`, `test-runs`
 - Phase 06 → `documentation`
 
 ADR files emit `decision` and `consequences`.
@@ -235,7 +237,7 @@ The tool's real constraints (Claude Code):
   plain-text question per field — is the portable path, but the fallback, not the default.
 
 **A series of decisions** — several that depend on each other — is put to the Architect with the
-**`sdd-interview`** skill (`skills/sdd/sdd-interview/SKILL.md`), in rounds: a numbered list of
+**`sdd-interview`** skill (`skills/sdd/sdd-interview/SKILL.md`), in rounds: a numbered table of
 clear questions, each with a proposed answer — not the `AskUserQuestion` tool. Phases 01, 03 and
 04 use it in both modes — in `autonomous` mode the delegate answers and records the same
 questions — and so do autonomous stops, the end-of-run review and Phase 06's graduation decision.
@@ -251,6 +253,10 @@ A label never stands alone.
 - In an `AskUserQuestion` call, question text that names an item gives it a subject; the
   header is exempt.
 - Inside a markdown table, write the subject's bar as `\|`.
+- In an interview round table (`sdd-interview` → The round), the `#` cell and the Question
+  cell together form the subject.
+- Anything put to the Architect as a set — a round, the end-of-run report, the resume summary's
+  open items — is a table, never a bullet or numbered list.
 - Records are not questions and keep their form: the gate-check, delegated-decision and
   interview tables, the Retrospective's delegation findings, and the fix-attempt log line.
 
@@ -331,8 +337,8 @@ Check whether `{{FOLDER_NAME}}/STATE.md` exists.
    - The effective mode for the current phase and where it comes from (default, project config,
      project local config, bundle config or bundle local config)
    - In `autonomous` mode: how many delegated decisions are not yet reviewed, any stop awaiting
-     the Architect, and any pending graduation proposal — each named with a `[number | text]`
-     subject (**Structured questions**)
+     the Architect, and any pending graduation proposal — as a table (`# | Item | Status |
+     Awaits`), each row named with a `[number | text]` subject (**Structured questions**)
 5. In `gated` mode, wait for the Architect to confirm or correct before proceeding. In
    `autonomous` mode, continue unless something awaits the Architect — a stop, or a pending
    graduation proposal — and if so, wait for that.
@@ -642,8 +648,8 @@ this order; omit a section with no files; never emit placeholder or `...` rows:
 
 1. **Architecture Decision Records** — every file in `adrs/`, date order (oldest first), as one
    block. ADRs come first: they are the bundle's most durable output.
-2. **Bundle Control** — `STATE.md`, `log.md`, then `delegated-decisions.md` and
-   `speccen-config.yaml` where they exist, in that order. List `speccen-config.yaml` as type
+2. **Bundle Control** — `STATE.md`, `log.md`, then `delegated-decisions.md`, `test-register.md`
+   and `speccen-config.yaml` where they exist, in that order. List `speccen-config.yaml` as type
    `Config`, description "Bundle overrides of the project configuration". Never list
    `speccen-config.local.yaml`, `.gitignore` or any `.gitkeep`.
 3. **Phases** — one sub-table per phase, in numeric order (01 → 08). Within a phase: `phase.md`,
@@ -672,6 +678,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [delegated-decisions](./delegated-decisions.md) | DelegatedDecisions | Decisions taken under delegation — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -684,6 +691,49 @@ type: Index
 | [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | ... |
 | [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — outcome brief |
 ```
+
+---
+
+## Tests
+
+Every planned test has exactly one **class**: what it is for decides how it is written, when it
+is written and how long it lives. Phase 04 assigns the class in the Test Plan; Phase 05 writes the
+tests in the class order; Phase 06 graduates the register; `sdd-remove-bundle` retires the
+Safety-net tests after the merge.
+
+| Class | Proves | Written | Lives |
+|---|---|---|---|
+| `safety-net` | that a refactor keeps today's behaviour — it pins the current code | before the code changes, against the unchanged code; it must pass there | until its **Retire when** condition holds; then `sdd-remove-bundle` removes it |
+| `proof-1` | a requirement, by example, at a boundary (endpoint, handler, repository) with real collaborators where feasible | first — before the behaviour, which it must fail for the right reason | durable |
+| `proof-2` | an invariant of a requirement, for generated inputs or sequences (property-based or stateful) | first, like `proof-1` | durable |
+| `proof-3` | an invariant, for every path of a model (model checking) — only on an explicit Architect request | first, like `proof-1` | durable, with the files and commit its model covers |
+| `logic` | dense, branching pure logic (calculation, parsing, state machine), with no mock of the project's own types | `first` or `after`, as the plan says | durable |
+| `regression` | that one known defect stays fixed | `first` — it fails before the fix | durable |
+| `none` | nothing — a recorded, approved "none, because …" | never | — |
+
+- **A test that cannot name its class and what it proves is not written.**
+- A unit test is Proof only when it asserts observable behaviour and mocks nothing the project
+  owns. Otherwise it is `logic`, or it is not written.
+- Every `proof-2` and `proof-3` test has a **reachability witness**: a `proof-1` test that shows
+  the good path can still happen. An invariant that holds because nothing can happen proves
+  nothing.
+- **Seen to fail.** Every Proof test is seen red twice: before the behaviour exists, for the
+  right reason (an assertion or "not implemented" — never a build or setup error), and after
+  the implementation against a mutant of that behaviour. A Proof test that a mutant does not turn
+  red is not proof.
+- **The rule is fixed.** A failing test is reported and the code is fixed. A requirement, an
+  acceptance scenario, a test's class or its assertion is never weakened to make a test pass;
+  only the Architect changes them, through the Deviation Protocol (Phase 05) or a new Phase 04
+  iteration.
+- **Ids and markers.** Requirements are `R-<n>`; tests are `T-<n>`, unique in the bundle. The test
+  code carries the marker `<bundle id>/T-<n>` — in a trait, a category or a comment, as the
+  project's test conventions allow — so the register finds every test without a parser per
+  language.
+- **The register.** `test-register.md` is regenerated by
+  `skills/sdd/sdd-implementation/scripts/test_register.py` from the Test Plan, the Phase 05
+  `test-runs` table and the markers in the code; it is never hand-edited. It reports every
+  divergence — a planned test with no marker, a marker with no plan row, a requirement with no
+  Proof test — and Phase 05 does not close while one is open.
 
 ---
 
@@ -709,7 +759,8 @@ read as well. A phase that neither reads nor writes the store does not read thes
 - **Phase 05** tags its deviations and learnings as graduation candidates.
 - **Phase 06** resolves graduation (automatic overrides + proposed promotions), **writes the
   feature node** (with its `produced`/`touches` edges), **graduates the Phase 04 specification**
-  into the feature folder, and regenerates the store's `index.md` and `timeline.md`.
+  and the **test register** into the feature folder, and regenerates the store's `index.md` and
+  `timeline.md`.
 - **Phases 07/08** read the store as standing context.
 
 ---
@@ -729,7 +780,9 @@ These rules apply across all phases and all skills:
    07–08 are read-only with respect to code — they write only bundle files. The one exception is
    optional Phase 03 prototyping: prototype code lives only on throwaway branches in worktrees
    outside the working tree (or as standalone code in the bundle); it is never merged or pushed
-   and never becomes production code. The durable store (`.speccen/`) is written only at Phase 06
+   and never becomes production code. After the merge, `sdd-remove-bundle` (a repo-level
+   operation the Architect invokes, not a phase) removes the retired Safety-net tests and the
+   bundle folder; it changes nothing else in the code and never writes the durable store. The durable store (`.speccen/`) is written only at Phase 06
    close-out (graduation), by explicit Architect-initiated direct capture, or by `sdd-reconcile`
    (the repo-level maintenance operation run on main) — never silently, never mid-workflow.
 2. The codebase is never read directly in chat — reading happens via Claude Code CLI or Copilot CLI.
@@ -752,12 +805,15 @@ These rules apply across all phases and all skills:
    reflect current reality.
 9. The durable store never holds team/process/people knowledge — only knowledge about the
    system under development.
-10. Testing is **planned in Phase 04** (the Test Plan, approved by the Architect or its delegate)
-    and **executed in Phase 05 after the code is written** — speccen does not use TDD. Test
-    assertions derive from the plan and the contract, never reverse-engineered from the
-    just-written code, so tests catch intent-divergence rather than certify it. Planned tests
-    must pass (or be explicitly waived by the Architect) before the accept gate; Phase 07 reviews
-    their adequacy.
+10. Testing is **planned in Phase 04** (the Test Plan, approved by the Architect or its delegate,
+    gives every test one class — see **Tests**) and **written in Phase 05 in class order**:
+    Safety-net tests before the code changes, Proof tests before the behaviour they prove, the
+    `after` tests once the code exists. Test assertions derive from the plan and the contract,
+    never reverse-engineered from the just-written code, so tests catch intent-divergence rather
+    than certify it. Every Proof test is seen to fail before the behaviour exists and against a
+    mutant after it, and every requirement has a Proof test. A requirement, a scenario, a test's
+    class or its assertion is never weakened to make a test pass. Planned tests must pass (or be
+    explicitly waived by the Architect) before the accept gate; Phase 07 reviews their adequacy.
 11. The workflow **mode** comes only from the config files (project and bundle) and is set only
     by the Architect (see **Configuration**). The AI never chooses, changes or infers it, never
     creates or edits either config file on its own initiative, and never runs a mode the files
@@ -767,7 +823,7 @@ These rules apply across all phases and all skills:
     Phase 03 creates for an unresolved open question, which records the question, holds no
     decision, and only the Architect decides. It never decides a promotion to the durable store,
     sets aside an extension requirement, waives a test, skips a phase, changes the mode or starts
-    an optional pass or `sdd-reconcile`; it records its non-trivial decisions as delegated, never
+    an optional pass, `sdd-reconcile` or `sdd-remove-bundle`; it records its non-trivial decisions as delegated, never
     as the Architect's; and it stops where the decision basis does not determine a material answer.
 13. A subagent (see **Subagent Execution**) never takes a decision seat, never writes `STATE.md`,
     `log.md` or `index.md`, and never commits: the main session is the only writer of state and

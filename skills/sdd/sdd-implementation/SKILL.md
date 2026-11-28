@@ -78,7 +78,7 @@ For this phase, `{{PHASE_FILE}}` = `{{FOLDER_NAME}}/phase-05-implementation/phas
 and `{{SUMMARY_FILE}}` = `{{FOLDER_NAME}}/phase-05-implementation/summary.md`.
 Initialise `{{PHASE_FILE}}` with frontmatter (`type: Phase`, `phase: "05 — Implementation"`,
 `status: IN PROGRESS`, one-line `description`) and emit the common anchors plus the
-phase-specific anchors `deviations` and `implementation-summary`.
+phase-specific anchors `deviations`, `implementation-summary` and `test-runs`.
 
 **Extensions.** Before Step 1, apply the active extensions in `.speccen/extensions/implementation/`
 (governing skill → Extensions) and record them in the Extensions table of `{{PHASE_FILE}}`. They
@@ -164,6 +164,43 @@ Execute the entire Implementation Plan without stopping between phases, unless:
 - A build error cannot be resolved without Architect input
 - A null safety risk is identified that the plan does not address
 
+Begin in this order — the class order of the Test Plan (governing skill → **Tests**). Record every
+run in the `test-runs` table of `{{PHASE_FILE}}` (Step 4.4 gives its form).
+
+#### 3.1 — Safety net
+
+If the Test Plan holds `safety-net` rows, write them first, **against the unchanged code**: they
+pin today's behaviour before anything moves. Put the marker `<bundle id>/T-<n>` in each test (in
+the form the Phase 02 test conventions allow). Run them: each must pass on the unchanged code —
+record `safety-net | pass`. A Safety-net test that fails on the unchanged code means the analysis
+or the test is wrong: stop and invoke the Deviation Protocol (Step 5). Never edit the code to make
+a Safety-net test pass.
+
+#### 3.2 — Seams
+
+Execute the `[seam]` checklist items: the interfaces, signatures, endpoints and types the `first`
+tests call, with no behaviour. Build clean. The Safety-net tests still pass.
+
+#### 3.3 — Failing Proof tests
+
+Write every test the plan times `first` — every Proof and Regression test, and any Logic test the
+plan wants red first — **from the Test Plan row, the specification's scenario and the seams only**.
+The behaviour does not exist yet, so nothing in view can leak into an assertion. Where the host
+can launch it, the **test writer** unit writes them
+(`skills/sdd/sdd-governing-workflow/references/subagent-execution.md`); otherwise write them
+inline — the order already keeps the implementation out of sight.
+
+Run them. Each must be **red for the right reason**: an assertion failure, or the seam's
+"not implemented" — never a build, setup or fixture error. Record `red-first | red`; a wrong
+reason is `red-first | error`, and the test is fixed until it is red for the right reason. A
+`first` test that passes before the behaviour exists proves nothing: record `red-first | pass`
+and rewrite it, or raise a deviation if the plan's expectation already holds.
+
+For a `proof-3` row, "red first" means the checker finds the broken rule in the model before
+the code honours it, and the run records the files and commit the model covers.
+
+#### 3.4 — The rest of the plan
+
 For each checklist item:
 1. Implement it
 2. Validate — build clean, no new warnings, null safety reviewed
@@ -180,18 +217,15 @@ immediately and invoke the Deviation Protocol.
 
 ### Step 4 — Write and run the planned tests
 
-After the implementation checklist is complete, execute the **Test Plan** approved in Phase 04
-(`phase-04-specification/phase.md`). Tests are written **now — after the code**, not
-before (speccen does not use TDD); but their assertions come from the plan and the contract, not
-from the code just written (see the provenance rule below).
+After the implementation checklist is complete, finish the **Test Plan** approved in Phase 04
+(`phase-04-specification/phase.md#test-plan`).
 
-For each item in the Test Plan's scope:
-1. Write the unit or integration test(s) as planned, following the project's test conventions
-   (captured in Phase 02).
-2. Each test must establish a **behaviour the plan called for** — especially the error/failure
-   behaviour, side effects, boundary/edge cases, and ordering/idempotency the plan singled out.
-3. Run the tests. They must pass. Fix the **code** when a test derived from the contract fails
-   — a failing contract-derived test is a real defect, not a test to adjust.
+#### 4.1 — The `after` tests
+
+Write the tests the plan times `after` (Logic tests only), following the project's test
+conventions (captured in Phase 02), each with its marker. Each test must establish a **behaviour
+the plan called for** — especially the error/failure behaviour, side effects, boundary/edge cases,
+and ordering/idempotency the plan singled out.
 
 **Assertion provenance (critical).** Derive every assertion from the Test Plan, the contract,
 and the requirement — **never reverse-engineer expected values from the implementation that was
@@ -202,12 +236,73 @@ job is to catch that divergence, which it can only do if its assertions trace to
 code. If the Test Plan is ambiguous about an expected behaviour, ask the Architect — do not
 resolve it by reading the implementation.
 
+#### 4.2 — Run every planned test
+
+Run all of them — Safety-net, Proof, Logic and Regression. They must pass: record `green | pass`.
+Fix the **code** when a test derived from the contract fails — a failing contract-derived test is
+a real defect, not a test to adjust. **The rule is fixed:** never weaken an assertion, a test's
+class, a scenario or a requirement to make a test pass. If the test itself contradicts the
+contract, that is a deviation (Step 5), decided by the Architect.
+
 **A "none, because …" entry** in the Test Plan is honoured — write no test there. If the
-Architect waives a planned test during implementation, record it as a deviation (Step 5).
+Architect waives a planned test during implementation, record it as a deviation (Step 5) and add
+the row `| T-<n> | waiver | waived | — | Deviation [N] |` to `test-runs`. A test this plan does not
+hold, which the work turns out to need, is a deviation too: it enters the Test Plan only through
+the Deviation Protocol, and until then the register reports it as unplanned.
+
+#### 4.3 — Mutant check
+
+A Proof test that passes proves the code does what it says; it does not yet prove the test would
+notice if it did not. For every Proof test, make the smallest change to the code that breaks the
+behaviour the test names (drop the idempotency key, invert the guard, skip the side effect), run
+that test, and restore the code. It must turn red: record `mutant | killed`. Run it as the
+**mutant check** unit where the host can launch it — in a throwaway worktree at the
+implementation commit, never in the working tree; inline, do the same in a throwaway worktree.
+
+A **surviving** mutant (`mutant | survived`) means the test does not prove its requirement:
+strengthen the test from the scenario — never from the code — and run both checks again. If the
+scenario itself cannot tell the mutant from the correct code, the requirement is incomplete: raise
+it as a deviation; the Architect decides.
+
+#### 4.4 — The test runs and the register
+
+Every run of Steps 3 and 4 is a row in `{{PHASE_FILE}}` under
+`<a id="test-runs"></a> ## Test runs`, in this exact table (the register script reads it; the last
+row for a test and check wins):
+
+```markdown
+| ID | Check | Result | Commit | Evidence |
+|---|---|---|---|---|
+| T-1 | safety-net | pass | 3f2a1c0 | `dotnet test --filter "speccen=…/T-1"` exit 0 |
+| T-2 | red-first | red | 7b9e4d2 | assertion: expected 1 charge, got 0 |
+| T-2 | green | pass | 9c0d1e3 | exit 0 |
+| T-2 | mutant | killed | 9c0d1e3 | removed idempotency key, `PaymentClient.cs:88` |
+```
+
+`Check` is `safety-net`, `red-first`, `green`, `mutant` or `waiver`; `Result` is `pass`, `fail`,
+`red`, `killed`, `survived`, `error` or `waived`.
+
+Then regenerate the register — never edit it by hand:
+
+```
+python skills/sdd/sdd-implementation/scripts/test_register.py sync {{FOLDER_NAME}} --write --final
+```
+
+It writes `{{FOLDER_NAME}}/test-register.md` (`type: TestRegister`, no navigation bar — it
+graduates to the store) and lists every **divergence**: a planned test with no marker, a marker
+with no plan row, a requirement with no Proof test, a test not seen red first, not passing or not
+killed by its mutant, a Safety-net test not shown on the unchanged code. Resolve each one in the
+code or through the Deviation Protocol, and run it again. While writing tests, run it without
+`--final` to see the plan-and-marker divergences alone.
+
+A bundle whose Test Plan was approved before test classes existed has no classified table, and
+the script says so. Do not invent classes for it: say so in `{{PHASE_FILE}}`, skip the register,
+and write its tests by the rules its Test Plan was approved under. Classifying it is a new
+Phase 04 iteration, which only the Architect starts.
 
 Green planned tests are part of what "implementation is complete" means: the implementation is
-not ready for the accept gate until the Test Plan's tests are written and passing
-(or explicitly waived).
+not ready for the accept gate until the Test Plan's tests are written and passing (or explicitly
+waived) **and the register shows no divergence**.
 
 ### Step 5 — Deviation Protocol
 
@@ -279,9 +374,10 @@ After each implementation phase is complete, update `{{FOLDER_NAME}}/STATE.md`:
 *In `autonomous` mode the notification and the wait are replaced by the gate test — see **Mode behaviour**.*
 
 When all implementation phases are complete **and the Phase 04 Test Plan's tests are written
-and passing** (or explicitly waived), write `{{SUMMARY_FILE}}`
+and passing** (or explicitly waived) **with no divergence in the register**, write `{{SUMMARY_FILE}}`
 (`{{FOLDER_NAME}}/phase-05-implementation/summary.md`) — work completed, outcome, the test
-result (what was tested, all green / waived items), and any deviations, linking back into
+result (what was tested, all green / waived items, with the counts per class from
+[test-register.md](../test-register.md)), and any deviations, linking back into
 `{{PHASE_FILE}}`'s anchors — then notify the Architect:
 
 > "Implementation is complete and the planned tests pass [or: with the following waived:
@@ -379,7 +475,10 @@ Update `{{FOLDER_NAME}}/STATE.md`:
 - [ ] Each deviation states whether its phase's **Why** still holds
 - [ ] Each phase ended with a build-and-validate step
 - [ ] The Phase 04 Test Plan's tests are written and passing (or explicitly waived, recorded as deviations)
-- [ ] Test assertions derive from the plan/contract, not from the just-written code
+- [ ] Safety-net tests were written and passing on the unchanged code before it changed
+- [ ] Every `first` test was seen red for the right reason before its behaviour existed; every Proof test killed its mutant
+- [ ] Test assertions derive from the plan/contract, not from the just-written code; no assertion, class, scenario or requirement was weakened to make a test pass
+- [ ] `test-register.md` is regenerated with `--final` and shows no divergence
 - [ ] `STATE.md` is updated after each phase
 - [ ] `index.md` lists every bundle file this phase wrote, with its current `status` and `description`
 - [ ] `autonomous`: `## Delegate gate check` is written in the summary, with evidence for every item

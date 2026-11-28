@@ -280,8 +280,9 @@ Architect Action` → `Review the delegated decisions and decide the graduation 
 discretionary graduation proposal is prepared and left pending; the optional passes are named, never
 started. Then report to the Architect in one message, with `[number | text]` subjects (Structured
 questions): the phases run, the gate checks passed, the delegated decisions recorded, any stops and
-their answers, and the pending graduation proposal. When any delegated decision or gate check
+their answers, and the pending graduation proposal — each of these lists as a table
+(`# | Item | Outcome | Evidence`), never as prose or a bullet list. When any delegated decision or gate check
 exists, the report also recommends the Retrospective (Phase 07), which audits them against the code;
 only the Architect starts it. It also lists any prototype branches left for the Architect to delete.
 Then offer the **review round** (`sdd-interview` → The review round): every delegated decision and every
-pending graduation candidate, as one numbered interview.
+pending graduation candidate, as one numbered interview table.
