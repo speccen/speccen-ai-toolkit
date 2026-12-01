@@ -5,11 +5,12 @@ work-kind: feature
 status: active
 evidence: confirmed
 created: 2026-12-01T12:04:36Z
-updated: 2026-12-01T12:08:49Z
+updated: 2026-12-01T12:37:03Z
 date: 2026-12-01T12:04:36Z
 touches: [code-review, retrospective, subagent-execution, readme]
 produced: [2026-12-01.eval_fixture_holds_only_planted_defects, 2026-12-01.class_row_mutant_does_not_isolate_a_class]
 specification: ./specification.html
+reference: ./reference.html
 tests: ./test-register.md
 ---
 
@@ -30,4 +31,5 @@ tests: ./test-register.md
 | --- | --- |
 | **Specification** | [specification.html](./specification.html) — intent |
 | **Tests** | [test-register.md](./test-register.md) — every test, its class and its runs |
+| **Reference** | [reference.html](./reference.html) — outcome |
 | **Produced** | [2026-12-01.eval_fixture_holds_only_planted_defects](../../lessons/2026-12-01.eval_fixture_holds_only_planted_defects.md), [2026-12-01.class_row_mutant_does_not_isolate_a_class](../../lessons/2026-12-01.class_row_mutant_does_not_isolate_a_class.md) — lessons from this feature |

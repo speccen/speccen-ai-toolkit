@@ -7,7 +7,7 @@ description: Reduced Markdown projection of specification.html
 
 # code-review with verified, domain-based findings
 
-[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · [HTML](./specification.html)
+[Index](../../bundles/2026-12-01.code_review_rigor/index.md) · [State](../../bundles/2026-12-01.code_review_rigor/STATE.md) · [Log](../../bundles/2026-12-01.code_review_rigor/log.md) · [HTML](./specification.html) · [Reference](./reference.html) (what was actually built)
 
 ---
 
@@ -57,40 +57,40 @@ The bundle has no ADRs. The delegate took these decisions under delegation. A `D
 
 | Decision | Title | Materiality | Status |
 |---|---|---|---|
-| [DD-1](../delegated-decisions.md#dd-1) | Bundle scope is stage 1 only | MATERIAL — unconfirmed | DELEGATED |
-| [DD-2](../delegated-decisions.md#dd-2) | Static review only | not material | DELEGATED |
-| [DD-3](../delegated-decisions.md#dd-3) | Rigor applies to every domain | not material | DELEGATED |
-| [DD-4](../delegated-decisions.md#dd-4) | Domains are selected at setup | not material | DELEGATED |
-| [DD-5](../delegated-decisions.md#dd-5) | Engine reusable by the retrospective; the move is stage 2 | MATERIAL — unconfirmed | DELEGATED |
-| [DD-6](../delegated-decisions.md#dd-6) | Security package copies Cloudflare's files, pinned | MATERIAL — unconfirmed | DELEGATED |
-| [DD-7](../delegated-decisions.md#dd-7) | Default profile by scope | not material | DELEGATED |
-| [DD-8](../delegated-decisions.md#dd-8) | Fixtures are part of stage 1 | MATERIAL — unconfirmed | DELEGATED |
-| [DD-9](../delegated-decisions.md#dd-9) | Security package: verbatim copy plus an engine adapter rule | not material | DELEGATED |
-| [DD-10](../delegated-decisions.md#dd-10) | Record model: run.json, coverage-ledger.json, findings.json | MATERIAL — unconfirmed | DELEGATED |
-| [DD-11](../delegated-decisions.md#dd-11) | Run layout: one folder per run under the review id | not material | DELEGATED |
-| [DD-12](../delegated-decisions.md#dd-12) | Tests and fixtures live in tests/code-review/, run with unittest | not material | DELEGATED |
-| [DD-13](../delegated-decisions.md#dd-13) | Reviewer and verifier units run on speccen-worker; inline fallback | not material | DELEGATED |
-| [DD-14](../delegated-decisions.md#dd-14) | Domain packages are our own, seeded from the rubrics | not material | DELEGATED |
-| [DD-15](../delegated-decisions.md#dd-15) | Remove .claude/review-config.json with no replacement | not material | DELEGATED |
-| [DD-16](../delegated-decisions.md#dd-16) | Stage 1 drops the unverified Conventions and Code-quality checklist | MATERIAL — unconfirmed | DELEGATED |
-| [DD-17](../delegated-decisions.md#dd-17) | Setup accepts arguments and skips answered questions | not material | DELEGATED |
-| [DD-18](../delegated-decisions.md#dd-18) | Profiles change breadth only; no budget key in stage 1 | not material | DELEGATED |
-| [DD-19](../delegated-decisions.md#dd-19) | Gate failures are kept as consider records | not material | DELEGATED |
-| [DD-20](../delegated-decisions.md#dd-20) | One stdlib script validates and renders | not material | DELEGATED |
-| [DD-21](../delegated-decisions.md#dd-21) | Fixture format and scoring | not material | DELEGATED |
-| [DD-22](../delegated-decisions.md#dd-22) | A CI job runs the code-review tests | MATERIAL — unconfirmed | DELEGATED |
-| [DD-23](../delegated-decisions.md#dd-23) | Issues: confirmed records only, labels checked, body files | not material | DELEGATED |
-| [DD-24](../delegated-decisions.md#dd-24) | The Architect sets the assessment | not material | DELEGATED |
-| [DD-25](../delegated-decisions.md#dd-25) | PR summary comment, only on confirmation | not material | DELEGATED |
-| [DD-26](../delegated-decisions.md#dd-26) | Legacy reports are not read as prior runs | not material | DELEGATED |
-| [DD-27](../delegated-decisions.md#dd-27) | Minimal fix of the retrospective's issue commands | not material | DELEGATED |
-| [DD-28](../delegated-decisions.md#dd-28) | One fixture per domain: three planted defects, two decoys | not material | DELEGATED |
-| [DD-29](../delegated-decisions.md#dd-29) | Threshold: at least 2 of 3 planted defects, no false confirmed | MATERIAL — unconfirmed | DELEGATED |
-| [DD-30](../delegated-decisions.md#dd-30) | Eval runs use the standard profile; mutant runs are reviewer-only | not material | DELEGATED |
-| [DD-31](../delegated-decisions.md#dd-31) | Planted defects never reach reviewers or verifiers | not material | DELEGATED |
-| [DD-32](../delegated-decisions.md#dd-32) | Docs that change: README, ARCHITECTURE, worker description | not material | DELEGATED |
-| [DD-33](../delegated-decisions.md#dd-33) | Skill-text checks are proof-1 unit tests | not material | DELEGATED |
-| [DD-34](../delegated-decisions.md#dd-34) | The schema is RECORDS.md, enforced by the validator | not material | DELEGATED |
+| [DD-1](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-1) | Bundle scope is stage 1 only | MATERIAL — unconfirmed | DELEGATED |
+| [DD-2](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-2) | Static review only | not material | DELEGATED |
+| [DD-3](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-3) | Rigor applies to every domain | not material | DELEGATED |
+| [DD-4](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-4) | Domains are selected at setup | not material | DELEGATED |
+| [DD-5](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-5) | Engine reusable by the retrospective; the move is stage 2 | MATERIAL — unconfirmed | DELEGATED |
+| [DD-6](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-6) | Security package copies Cloudflare's files, pinned | MATERIAL — unconfirmed | DELEGATED |
+| [DD-7](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-7) | Default profile by scope | not material | DELEGATED |
+| [DD-8](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-8) | Fixtures are part of stage 1 | MATERIAL — unconfirmed | DELEGATED |
+| [DD-9](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-9) | Security package: verbatim copy plus an engine adapter rule | not material | DELEGATED |
+| [DD-10](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-10) | Record model: run.json, coverage-ledger.json, findings.json | MATERIAL — unconfirmed | DELEGATED |
+| [DD-11](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-11) | Run layout: one folder per run under the review id | not material | DELEGATED |
+| [DD-12](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-12) | Tests and fixtures live in tests/code-review/, run with unittest | not material | DELEGATED |
+| [DD-13](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-13) | Reviewer and verifier units run on speccen-worker; inline fallback | not material | DELEGATED |
+| [DD-14](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-14) | Domain packages are our own, seeded from the rubrics | not material | DELEGATED |
+| [DD-15](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-15) | Remove .claude/review-config.json with no replacement | not material | DELEGATED |
+| [DD-16](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-16) | Stage 1 drops the unverified Conventions and Code-quality checklist | MATERIAL — unconfirmed | DELEGATED |
+| [DD-17](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-17) | Setup accepts arguments and skips answered questions | not material | DELEGATED |
+| [DD-18](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-18) | Profiles change breadth only; no budget key in stage 1 | not material | DELEGATED |
+| [DD-19](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-19) | Gate failures are kept as consider records | not material | DELEGATED |
+| [DD-20](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-20) | One stdlib script validates and renders | not material | DELEGATED |
+| [DD-21](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-21) | Fixture format and scoring | not material | DELEGATED |
+| [DD-22](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-22) | A CI job runs the code-review tests | MATERIAL — unconfirmed | DELEGATED |
+| [DD-23](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-23) | Issues: confirmed records only, labels checked, body files | not material | DELEGATED |
+| [DD-24](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-24) | The Architect sets the assessment | not material | DELEGATED |
+| [DD-25](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-25) | PR summary comment, only on confirmation | not material | DELEGATED |
+| [DD-26](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-26) | Legacy reports are not read as prior runs | not material | DELEGATED |
+| [DD-27](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-27) | Minimal fix of the retrospective's issue commands | not material | DELEGATED |
+| [DD-28](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-28) | One fixture per domain: three planted defects, two decoys | not material | DELEGATED |
+| [DD-29](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-29) | Threshold: at least 2 of 3 planted defects, no false confirmed | MATERIAL — unconfirmed | DELEGATED |
+| [DD-30](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-30) | Eval runs use the standard profile; mutant runs are reviewer-only | not material | DELEGATED |
+| [DD-31](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-31) | Planted defects never reach reviewers or verifiers | not material | DELEGATED |
+| [DD-32](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-32) | Docs that change: README, ARCHITECTURE, worker description | not material | DELEGATED |
+| [DD-33](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-33) | Skill-text checks are proof-1 unit tests | not material | DELEGATED |
+| [DD-34](../../bundles/2026-12-01.code_review_rigor/delegated-decisions.md#dd-34) | The schema is RECORDS.md, enforced by the validator | not material | DELEGATED |
 
 ### Rejected alternatives
 
@@ -103,7 +103,7 @@ The bundle has no ADRs. The delegate took these decisions under delegation. A `D
 
 ## How it is built
 
-Seven plan phases. The full plan is in [phase.md](./phase.md#implementation-plan).
+Seven plan phases. The full plan is in [phase.md](../../bundles/2026-12-01.code_review_rigor/phase-04-specification/phase.md#implementation-plan).
 
 | Phase | Builds | Why |
 |---|---|---|
@@ -367,7 +367,7 @@ Source: DD-32; store lesson `2026-11-05.readme_restates_config_template` · Test
 
 ## Tests
 
-Every requirement has a proof-1 test. Twenty-six tests are unit tests in tests/code-review/. Four tests are agent evals on the fixtures. Each test fails before the behaviour exists, and fails again against a mutant after the implementation. The full table is in [phase.md](./phase.md#test-plan).
+Every requirement has a proof-1 test. Twenty-six tests are unit tests in tests/code-review/. Four tests are agent evals on the fixtures. Each test fails before the behaviour exists, and fails again against a mutant after the implementation. The full table is in [phase.md](../../bundles/2026-12-01.code_review_rigor/phase-04-specification/phase.md#test-plan).
 
 ## Not covered
 

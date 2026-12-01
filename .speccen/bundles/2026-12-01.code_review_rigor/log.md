@@ -6,6 +6,11 @@ type: Log
 
 ## 2026-12-01
 
+- **13:37 — REFERENCE — COMPLETE** — reference copied into `features/2026-12-01.code_review_rigor/` (`reference` edge set, cross-linked with the specification); timeline regenerated
+- **13:37 — REFERENCE** — approve
+- **13:13 — REFERENCE subagent** — gathering and authoring (Steps 3–7) · model: balanced → sonnet (project config)
+- **13:13 — REFERENCE — scope** — 08/1a Scope = "Engine + 4 domains (Recommended)"; 08/1b Content = "C4 descent + runtime run, Data model (records), Why: decisions + alternatives, Testing, evals, limitations"; 08/1c Source = "Read code + bundle (Recommended)"
+- **13:12 — REFERENCE** — proceed to reference phase
 - **13:08 — CLOSE-OUT — review round** — accept *(read as: R/1 – R/15 as proposed — DD-1 – DD-40 ADOPTED; G-1, G-2 promoted as lessons; G-3, G-4 kept local)*
 - **13:06 — CLOSE-OUT — COMPLETE** — core workflow complete; three outcome seeds written; feature node `2026-12-01.code_review_rigor` with specification and test register graduated; register `--final` ok; graduation proposal G-1 – G-4 pending; optional passes named, not started · mode: autonomous (bundle config) · extensions: none
 - **13:06 — CLOSE-OUT** — started on the delegate's passed Phase 05 gate test, after the Architect's answer 05/1 (logged above)

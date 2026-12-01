@@ -45,6 +45,7 @@ type: Index
 | [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Plan approved under delegation — 7 plan phases, 18 requirements, 30 proof-1 tests (4 fixture evals, bar ≥ 2 of 3 found, 0 false confirmed); specification assembled and rendered |
 | [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — code reviews give findings that a second agent checks, with a clear record of what the review covered |
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — a reviewer selects review areas, gets checked findings and a coverage statement, sets the assessment, and files issues only after a confirmation |
+| [specification.html](./phase-04-specification/specification.html) | Specification | COMPLETE | Intent specification — code-review becomes a static review engine with selectable domains, verified findings in validated JSON records and a derived report; stage 1 builds Security, Plan conformance, Testing and Reliability |
 | [specification](./phase-04-specification/specification.md) | Specification | COMPLETE | Reduced Markdown projection of specification.html |
 
 ### Phase 05 — Implementation
@@ -63,6 +64,15 @@ type: Index
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | Outcome — code reviews give findings that a second agent checks, with a clear record of what each review covered; all four review areas meet their quality bar |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | Outcome — a reviewer selects review areas, gets findings that a second agent checked, sees what the review covered, sets the assessment, and files issues only after a confirmation |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | code-review rewritten as a domain review engine — Recon, isolated reviewers, coverage critic, fresh verifiers, validated JSON records, derived report — with four domain packages and fixture evals |
+
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Reference pass working notes — scope, depth descent, diagram verification |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Layered technical reference for code-review-rigor, approved by the Architect and copied into the feature node |
+| [reference.html](./phase-08-reference/reference.html) | Reference | COMPLETE | Layered technical reference for code-review-rigor — C4 descent from context to one review run, the record data model, the reasons for the design, and the test and eval evidence |
+| [reference](./phase-08-reference/reference.md) | Reference | COMPLETE | Layered technical reference for code-review-rigor — C4 descent from context to one review run, the record data model, the reasons for the design, and the test and eval evidence |
 
 ## Files
 
