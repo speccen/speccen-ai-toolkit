@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-01
 
+- **13:06 — CLOSE-OUT — COMPLETE** — core workflow complete; three outcome seeds written; feature node `2026-12-01.code_review_rigor` with specification and test register graduated; register `--final` ok; graduation proposal G-1 – G-4 pending; optional passes named, not started · mode: autonomous (bundle config) · extensions: none
+- **13:06 — CLOSE-OUT** — started on the delegate's passed Phase 05 gate test, after the Architect's answer 05/1 (logged above)
 - **13:03 — IMPLEMENTATION → CLOSE-OUT** — delegate gate test passed in verifier run 1 (K-1 – K-8 confirmed, 0 noticed); register `--final` ok; 40 tests OK; T-19/T-20 mutant checks waived by the Architect (Deviation 6) ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config) · extensions: none
 - **13:03 — IMPLEMENTATION subagent** — gate-check verifier (Phase 05, run 1), claims K-1 – K-8 · model: session model (speccen-worker, model inherit)
 - **13:00 — IMPLEMENTATION** — 05/1: a — waive for T-19 and T-20, proceed *(read as: the Architect waives the mutant check of T-19 and T-20 — Deviation 6; their green rows stand; the run continues)*
