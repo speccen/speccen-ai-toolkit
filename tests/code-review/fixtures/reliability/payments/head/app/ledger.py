@@ -1,6 +1,7 @@
 """Account ledger backed by SQLite."""
 import json
 import sqlite3
+from contextlib import closing
 
 DB = "ledger.db"
 SETTINGS = "ledger-settings.json"
@@ -17,13 +18,13 @@ def balance(account):
 
 
 def transfer(source, target, amount):
-    """Move amount from source to target."""
-    db = connect()
-    db.execute("UPDATE accounts SET balance = balance - ? WHERE id = ?", (amount, source))
-    db.execute("INSERT INTO journal (account, delta) VALUES (?, ?)", (source, -amount))
-    db.execute("UPDATE accounts SET balance = balance + ? WHERE id = ?", (amount, target))
-    db.execute("INSERT INTO journal (account, delta) VALUES (?, ?)", (target, amount))
-    db.close()
+    """Move amount from source to target; both accounts must exist."""
+    with closing(connect()) as db:
+        for account, delta in ((source, -amount), (target, amount)):
+            cur = db.execute("UPDATE accounts SET balance = balance + ? WHERE id = ?", (delta, account))
+            if cur.rowcount != 1:
+                raise KeyError(f"no account {account}")
+            db.execute("INSERT INTO journal (account, delta) VALUES (?, ?)", (account, delta))
 
 
 def load_settings():

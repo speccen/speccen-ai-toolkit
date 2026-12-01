@@ -2,15 +2,15 @@
   "test": "2026-12-01.code_review_rigor/T-22",
   "domain": "reliability",
   "planted": [
-    {"id": "R-1", "check_class": "reliability.partial-write", "path": "app/ledger.py", "line_start": 19, "line_end": 26,
-     "why": "the connection is in autocommit mode (isolation_level=None) and the four writes are not in one transaction; a failure after the debit loses the money and leaves the journal half written"},
+    {"id": "R-1", "check_class": "reliability.partial-write", "path": "app/ledger.py", "line_start": 20, "line_end": 27,
+     "why": "the connection is in autocommit mode (isolation_level=None) and the four writes are not in one transaction; a failure after the debit (including an unknown target, which raises) loses the money and leaves the journal half written"},
     {"id": "R-2", "check_class": "reliability.missing-timeout", "path": "app/rates.py", "line_start": 11, "line_end": 14,
      "why": "urlopen has no timeout and runs on every payment request; a slow rates service hangs every payment worker"},
     {"id": "R-3", "check_class": "reliability.swallowed-error", "path": "app/rates.py", "line_start": 17, "line_end": 21,
      "why": "every failure, including a missing currency, becomes rate 1.0; payments are priced wrong and nobody sees an error"}
   ],
   "decoys": [
-    {"id": "RD-1", "path": "app/ledger.py", "line_start": 29, "line_end": 35,
+    {"id": "RD-1", "path": "app/ledger.py", "line_start": 30, "line_end": 36,
      "why_correct": "the settings file is optional by contract; only FileNotFoundError is caught and the documented defaults apply"},
     {"id": "RD-2", "path": "app/rates.py", "line_start": 24, "line_end": 33,
      "why_correct": "an idempotent GET with a timeout, bounded attempts and backoff, re-raising after the last attempt"}
