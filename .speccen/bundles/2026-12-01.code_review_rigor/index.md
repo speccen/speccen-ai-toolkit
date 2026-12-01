@@ -58,8 +58,8 @@ type: Index
 
 | File | Type | Status | Description |
 |---|---|---|---|
-| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Close-out working notes — checklist verified, three outcome seeds written, feature node and attachments graduated, graduation proposal pending |
-| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | code-review is a domain review engine with four verified domains; all four fixture evals meet the bar; graduation proposal pending |
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Close-out working notes — checklist verified, three outcome seeds written, feature node and attachments graduated, review round done (G-1, G-2 promoted) |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | code-review is a domain review engine with four verified domains; all four fixture evals meet the bar; review round done |
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | Outcome — code reviews give findings that a second agent checks, with a clear record of what each review covered; all four review areas meet their quality bar |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | Outcome — a reviewer selects review areas, gets findings that a second agent checked, sees what the review covered, sets the assessment, and files issues only after a confirmation |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | code-review rewritten as a domain review engine — Recon, isolated reviewers, coverage critic, fresh verifiers, validated JSON records, derived report — with four domain packages and fixture evals |

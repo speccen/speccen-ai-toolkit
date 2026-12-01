@@ -3,7 +3,7 @@ type: Summary
 phase: "06 — Close-out"
 status: COMPLETE
 phase_file: ./phase.md
-description: code-review is a domain review engine with four verified domains; all four fixture evals meet the bar; graduation proposal pending
+description: code-review is a domain review engine with four verified domains; all four fixture evals meet the bar; review round done
 ---
 
 # Phase 06 Summary — Close-out
@@ -23,8 +23,8 @@ description: code-review is a domain review engine with four verified domains; a
 
 **Deviations:** 6 → [detail](../phase-05-implementation/phase.md#deviations)
 
-**Graduated to durable store:** 0 decisions, 0 lessons, 0 notes (overrides: none); feature node [2026-12-01.code_review_rigor](../../../features/2026-12-01.code_review_rigor/node.md) with specification and test register → [.speccen/](../../../index.md)
+**Graduated to durable store:** 0 decisions, 2 lessons, 0 notes (overrides: none); feature node [2026-12-01.code_review_rigor](../../../features/2026-12-01.code_review_rigor/node.md) with specification and test register → [.speccen/](../../../index.md)
 
-**Delegated decisions:** 40 → [delegated-decisions.md](../delegated-decisions.md)
+**Delegated decisions:** 40, all adopted by the Architect → [delegated-decisions.md](../delegated-decisions.md)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided (G-1, G-2 promoted; G-3, G-4 local) → [detail](./phase.md#graduation-proposal)

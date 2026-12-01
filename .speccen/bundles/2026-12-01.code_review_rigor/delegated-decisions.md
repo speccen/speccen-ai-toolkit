@@ -22,7 +22,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | Approach answer ([log.md](./log.md), 11:46); `/speccen:start` arguments (11:50); [HANDOFF.md](./files/HANDOFF.md) → Proposed stages. |
 | **Alternatives** | all three stages in one bundle; engine only, with no domains |
 | **Materiality** | MATERIAL — unconfirmed |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-2"></a>
 ## DD-2 — Static review only
@@ -37,7 +37,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Design agreed so far ("Static only: it never executes project code"). |
 | **Alternatives** | allow running the project's tests or a reproduction in a sandbox |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-3"></a>
 ## DD-3 — Rigor applies to every domain
@@ -52,7 +52,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | Architect, 05:41 UTC ([log.md](./log.md), carried section): "... but for each domain we identify, not just security". |
 | **Alternatives** | deep material for Security only, checklists for the others |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-4"></a>
 ## DD-4 — Domains are selected at setup
@@ -67,7 +67,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | Architect, 05:38 UTC ([log.md](./log.md), carried section): "eg. multiple domains for code review should/could be selected at start"; [HANDOFF.md](./files/HANDOFF.md) → Domain presets. |
 | **Alternatives** | a fixed set of domains in every review |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-5"></a>
 ## DD-5 — Engine reusable by the retrospective; the move is stage 2
@@ -82,7 +82,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Open decision 1 ("Recommended: yes") and Proposed stages 2; [DD-1](#dd-1). |
 | **Alternatives** | move the retrospective onto the engine now; keep the two reviews separate for good |
 | **Materiality** | MATERIAL — unconfirmed |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-6"></a>
 ## DD-6 — Security package copies Cloudflare's files, pinned
@@ -97,7 +97,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Design ("Security copies Cloudflare's `ATTACK-CLASSES.md` and companion files with MIT credit"); [DD-3](#dd-3) needs one gate and verdict model for every domain, which a hand-off to another skill does not give. |
 | **Alternatives** | hand off to Cloudflare's skill when it is installed; write our own security package |
 | **Materiality** | MATERIAL — unconfirmed |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-7"></a>
 ## DD-7 — Default profile by scope
@@ -112,7 +112,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Open decision 4. |
 | **Alternatives** | `standard` always; `deep` for a PR |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-8"></a>
 ## DD-8 — Fixtures are part of stage 1
@@ -127,7 +127,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Quality check ("A domain isn't done until it does well enough on its fixtures"). |
 | **Alternatives** | defer fixtures to a later stage; check domains by reading only |
 | **Materiality** | MATERIAL — unconfirmed |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-9"></a>
 ## DD-9 — Security package: verbatim copy plus an engine adapter rule
@@ -142,7 +142,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | DD-6 (copy, pinned); DD-2 (static only); Phase 02 → Relationship table and K-14. |
 | **Alternatives** | edit the copies to remove execution wording; copy only `ATTACK-CLASSES.md` |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-10"></a>
 ## DD-10 — Record model: run.json, coverage-ledger.json, findings.json
@@ -157,7 +157,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Phase 4 ("`findings.json` plus a schema and validators"); DD-2, DD-3; Phase 02 → Data Model. |
 | **Alternatives** | copy Cloudflare's schema unchanged; Markdown only with no JSON |
 | **Materiality** | MATERIAL — unconfirmed |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-11"></a>
 ## DD-11 — Run layout: one folder per run under the review id
@@ -172,7 +172,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | `code-review` `SKILL.md:46-51` (folder reuse); [HANDOFF.md](./files/HANDOFF.md) → re-runs; store lesson `2026-11-18.same_day_audit_runs_sort_by_id`. |
 | **Alternatives** | a sequence number `run-001`; one flat folder with timestamped files |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-12"></a>
 ## DD-12 — Tests and fixtures live in tests/code-review/, run with unittest
@@ -187,7 +187,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [Phase 02](./phase-02-code-analysis/phase.md#code-analysis) → Test conventions; stdlib-only script convention; `README.md:117-124`. |
 | **Alternatives** | fixtures inside the skill folder; pytest (a new dependency — a hard stop) |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-13"></a>
 ## DD-13 — Reviewer and verifier units run on speccen-worker; inline fallback
@@ -202,7 +202,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | standing ADR `2026-11-05.code_search_agent`; `agents/speccen-worker.md:1-5`; governing skill → Subagent Execution ("every skill works without it"). |
 | **Alternatives** | the host's general agent; a separate review agent file |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-14"></a>
 ## DD-14 — Domain packages are our own, seeded from the rubrics
@@ -217,7 +217,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | H-5 confirmed in [Phase 02](./phase-02-code-analysis/phase.md#code-analysis); DD-3; `sdd-retrospective` `SKILL.md:115-136`. |
 | **Alternatives** | reuse the rubric files verbatim; no companion for Plan conformance |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-15"></a>
 ## DD-15 — Remove .claude/review-config.json with no replacement
@@ -232,7 +232,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [Phase 02](./phase-02-code-analysis/phase.md#code-analysis) → C-10, K-10. |
 | **Alternatives** | implement the config file; replace it with `.speccen/extensions/code-review/` |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-16"></a>
 ## DD-16 — Stage 1 drops the unverified Conventions and Code-quality checklist
@@ -247,7 +247,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | DD-1, DD-3; Architect, 05:41 UTC ("for each domain we identify, not just security"). |
 | **Alternatives** | keep the old checklist as Consider notes; pull Conventions into stage 1 |
 | **Materiality** | MATERIAL — unconfirmed |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-17"></a>
 ## DD-17 — Setup accepts arguments and skips answered questions
@@ -262,7 +262,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | governing skill → Session Start Step 1; DD-5. |
 | **Alternatives** | always ask |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-18"></a>
 ## DD-18 — Profiles change breadth only; no budget key in stage 1
@@ -277,7 +277,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Phase 0 ("breadth only, never the evidence bar"); Cloudflare `SKILL.md:107-117`; DD-7. |
 | **Alternatives** | copy Cloudflare's budget; a single profile |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-19"></a>
 ## DD-19 — Gate failures are kept as consider records
@@ -292,7 +292,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Gate for every domain. |
 | **Alternatives** | drop it; record it as `rejected` |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-20"></a>
 ## DD-20 — One stdlib script validates and renders
@@ -307,7 +307,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [Phase 02](./phase-02-code-analysis/phase.md#code-analysis) → Coding Patterns & Style; store lesson `2026-11-18.audit_scorer_needs_utf8_and_fix_changes_hash`; Cloudflare `SKILL.md` anti-pattern 10. |
 | **Alternatives** | port the Node validators; separate scripts per file |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-21"></a>
 ## DD-21 — Fixture format and scoring
@@ -322,7 +322,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | DD-8; H-7; [HANDOFF.md](./files/HANDOFF.md) → Quality check. |
 | **Alternatives** | hand-written expected reports; real repositories |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-22"></a>
 ## DD-22 — A CI job runs the code-review tests
@@ -337,7 +337,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | `.github/workflows/guardrails.yml`; `.github/CODEOWNERS`; DD-8. |
 | **Alternatives** | no CI; extend `guardrails.yml` |
 | **Materiality** | MATERIAL — unconfirmed |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-23"></a>
 ## DD-23 — Issues: confirmed records only, labels checked, body files
@@ -352,7 +352,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [Phase 02](./phase-02-code-analysis/phase.md#code-analysis) → C-1, C-2, C-3, C-6, O-b; `.github/SECURITY.md` scope. |
 | **Alternatives** | keep Must/Should Fix buckets; skip labels |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-24"></a>
 ## DD-24 — The Architect sets the assessment
@@ -367,7 +367,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Phase 6; [Phase 02](./phase-02-code-analysis/phase.md#code-analysis) → O-a. |
 | **Alternatives** | the AI proposes and the person confirms |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-25"></a>
 ## DD-25 — PR summary comment, only on confirmation
@@ -382,7 +382,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Phase 6. |
 | **Alternatives** | inline review comments; no PR output |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-26"></a>
 ## DD-26 — Legacy reports are not read as prior runs
@@ -397,7 +397,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | Cloudflare `SKILL.md:92-105`; 03/3. |
 | **Alternatives** | parse old reports |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-27"></a>
 ## DD-27 — Minimal fix of the retrospective's issue commands
@@ -412,7 +412,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Cleanup finding 1 ("`sdd-retrospective` has the same bug"); K-3; DD-1, DD-5. |
 | **Alternatives** | leave the retrospective unchanged until stage 2 |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-28"></a>
 ## DD-28 — One fixture per domain: three planted defects, two decoys
@@ -427,7 +427,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | DD-8, DD-21; [HANDOFF.md](./files/HANDOFF.md) → Quality check. |
 | **Alternatives** | two fixtures per domain; planted defects only, no decoys |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-29"></a>
 ## DD-29 — Threshold: at least 2 of 3 planted defects, no false confirmed
@@ -442,7 +442,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Quality check ("A domain isn't done until it does well enough on its fixtures"); DD-8. |
 | **Alternatives** | 3 of 3 found; a ratio over several fixtures |
 | **Materiality** | MATERIAL — unconfirmed |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-30"></a>
 ## DD-30 — Eval runs use the standard profile; mutant runs are reviewer-only
@@ -457,7 +457,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | DD-7, DD-18; governing skill → Tests ("Every Proof test is seen red twice"). |
 | **Alternatives** | `quick` for evals; full review for mutants |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-31"></a>
 ## DD-31 — Planted defects never reach reviewers or verifiers
@@ -472,7 +472,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | DD-13, DD-21; Phase 03 → Open Items P04-2. |
 | **Alternatives** | a second session runs the evals; no disclosure |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-32"></a>
 ## DD-32 — Docs that change: README, ARCHITECTURE, worker description
@@ -487,7 +487,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | Phase 02 → K-9 (only README and ARCHITECTURE name code-review); DD-13; store lesson `2026-11-05.readme_restates_config_template`. |
 | **Alternatives** | also rewrite the README feature overview |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-33"></a>
 ## DD-33 — Skill-text checks are proof-1 unit tests
@@ -502,7 +502,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | governing skill → Tests; store lessons `2026-11-11.text_checks_read_their_place`, `2026-11-16.run_error_checks_on_planned_text`; DD-12. |
 | **Alternatives** | a bundle-local check script (not durable; markers would sit under `.speccen/`, which the register does not scan) |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-34"></a>
 ## DD-34 — The schema is RECORDS.md, enforced by the validator
@@ -517,7 +517,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | DD-10, DD-20; [HANDOFF.md](./files/HANDOFF.md) → Phase 4 ("a schema and validators"). |
 | **Alternatives** | JSON Schema files plus a consistency test; JSON Schema only |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-35"></a>
 ## DD-35 — Implementation Plan and Test Plan approved
@@ -532,7 +532,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | DD-1 – DD-34; Phase 03 Definition of Ready; the traceability check in the Phase 04 gate check. |
 | **Alternatives** | another Phase 04 iteration |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-36"></a>
 ## DD-36 — Untrack `__pycache__` and ignore it
@@ -547,7 +547,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | Implementation constraints "minimal impact" and "no generated files"; build output is never source. |
 | **Alternatives** | keep the files tracked; delete them only |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-37"></a>
 ## DD-37 — Strengthen the T-18 text check after its mutant survived
@@ -562,7 +562,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | Governing skill → Tests ("every Proof test is seen red twice"); Phase 04 plan Step 4.3. |
 | **Alternatives** | waive the mutant for T-18 |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-38"></a>
 ## DD-38 — The reliability fixture carried unplanted defects: fix it and run the eval again
@@ -577,7 +577,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | DD-29 (a false confirmed is a skill error only when the fixture has no other defect); the same rule already made the testing fixture add `test_unknown_coupon_raises` during Phase 05; RA-2 (the orchestrator knows the planted defects — the fix removes an extra defect and gives the reviewers no hint). |
 | **Alternatives** | list the leak as a planted defect after the fact (moves the goal posts); accept the "not met" score |
 | **Materiality** | MATERIAL — unconfirmed |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-39"></a>
 ## DD-39 — Recon makes module-level changes a unit
@@ -592,7 +592,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | R-2 (the coverage ledger: every changed unit is in it); the eval evidence in the Phase 05 test runs. |
 | **Alternatives** | leave it to the coverage critic |
 | **Materiality** | not material |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |
 
 <a id="dd-40"></a>
 ## DD-40 — Fix attempt for the surviving eval mutants: a family mutant, run once
@@ -607,4 +607,4 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | DD-30 and the Phase 04 risk "the mutant per eval shows that the class drives the finding"; plan Step 4.3 ("a surviving mutant is fixed before the accept gate"). |
 | **Alternatives** | stop at once after the single-row mutants; keep removing classes until killed (goal-seeking) |
 | **Materiality** | MATERIAL — unconfirmed |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-01: "accept" |

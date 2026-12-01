@@ -39,5 +39,7 @@ type: Index
 - [A verifier that re-reads the whole phase finds new detail on every run](./lessons/2026-11-16.full_phase_verifier_finds_new_detail.md) — active
 - [The audit scorer fails on Windows without UTF-8 mode, and a fix changes the rubric hash](./lessons/2026-11-18.audit_scorer_needs_utf8_and_fix_changes_hash.md) — active
 - [Audit runs on the same day sort by id, so a run named before "baseline" is taken as the earlier run](./lessons/2026-11-18.same_day_audit_runs_sort_by_id.md) — active
+- [A fixture for an agent eval holds no defect beyond the planted ones](./lessons/2026-12-01.eval_fixture_holds_only_planted_defects.md) — active
+- [A class-row mutant does not isolate a class in an agent review](./lessons/2026-12-01.class_row_mutant_does_not_isolate_a_class.md) — active
 
 ## Notes

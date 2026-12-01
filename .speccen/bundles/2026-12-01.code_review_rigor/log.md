@@ -6,6 +6,7 @@ type: Log
 
 ## 2026-12-01
 
+- **13:08 — CLOSE-OUT — review round** — accept *(read as: R/1 – R/15 as proposed — DD-1 – DD-40 ADOPTED; G-1, G-2 promoted as lessons; G-3, G-4 kept local)*
 - **13:06 — CLOSE-OUT — COMPLETE** — core workflow complete; three outcome seeds written; feature node `2026-12-01.code_review_rigor` with specification and test register graduated; register `--final` ok; graduation proposal G-1 – G-4 pending; optional passes named, not started · mode: autonomous (bundle config) · extensions: none
 - **13:06 — CLOSE-OUT** — started on the delegate's passed Phase 05 gate test, after the Architect's answer 05/1 (logged above)
 - **13:03 — IMPLEMENTATION → CLOSE-OUT** — delegate gate test passed in verifier run 1 (K-1 – K-8 confirmed, 0 noticed); register `--final` ok; 40 tests OK; T-19/T-20 mutant checks waived by the Architect (Deviation 6) ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config) · extensions: none

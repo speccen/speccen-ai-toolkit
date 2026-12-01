@@ -2,7 +2,7 @@
 type: Phase
 phase: "06 — Close-out"
 status: COMPLETE
-description: Close-out working notes — checklist verified, three outcome seeds written, feature node and attachments graduated, graduation proposal pending
+description: Close-out working notes — checklist verified, three outcome seeds written, feature node and attachments graduated, review round done (G-1, G-2 promoted)
 ---
 
 <a id="phase-top"></a>
@@ -24,7 +24,7 @@ description: Close-out working notes — checklist verified, three outcome seeds
 - Step 1: the initiating prompt is the Architect's answer 05/1, logged verbatim in [log.md](../log.md).
 - Step 2: the Implementation Plan has 55 of 55 items ticked; none skipped. The item "Mutant per eval" names the waiver (Phase 05 Deviation 6).
 - Step 6, path 1 (overrides): the bundle has no ADRs, so nothing graduates by necessity.
-- Step 6, feature node: `features/2026-12-01.code_review_rigor/node.md` with the specification and test register attached. `produced` is empty until the Architect decides the proposal below.
+- Step 6, feature node: `features/2026-12-01.code_review_rigor/node.md` with the specification and test register attached. `produced` lists the two lessons the Architect promoted.
 - Step 6, test register: `test_register.py sync --write --final` → `ok`, exit 0, before the copy.
 
 <a id="documentation"></a>
@@ -39,7 +39,7 @@ description: Close-out working notes — checklist verified, three outcome seeds
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
 
-Pending — the Architect decides (autonomous mode writes nothing discretionary to `.speccen/`).
+Decided — the Architect, review round 2026-12-01: "accept" → G-1 and G-2 promoted (`lessons/` entries written), G-3 and G-4 kept local.
 
 | # | Candidate | Kind | Proposed | Evidence |
 |---|---|---|---|---|
@@ -51,9 +51,9 @@ Pending — the Architect decides (autonomous mode writes nothing discretionary 
 <a id="open-items"></a>
 ## Open items
 
-- [G-1 – G-4 | the graduation proposal above] — for the Architect.
+None — the review round is done.
 
 <a id="outcome"></a>
 ## Outcome
 
-Close-out complete; the core workflow is complete. The graduation proposal and the delegated decisions await the Architect's review round.
+Close-out complete; the core workflow is complete. The review round is done: DD-1 – DD-40 adopted; G-1, G-2 promoted.
