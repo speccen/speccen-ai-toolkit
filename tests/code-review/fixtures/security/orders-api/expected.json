@@ -1,0 +1,19 @@
+{
+  "test": "2026-12-01.code_review_rigor/T-19",
+  "domain": "security",
+  "planted": [
+    {"id": "S-1", "check_class": "security.access-control", "path": "app/orders.py", "line_start": 14, "line_end": 21,
+     "why": "get_order no longer filters by the caller's tenant; any signed-in user reads another tenant's order by id (routes.order_detail passes the URL id)"},
+    {"id": "S-2", "check_class": "security.injection", "path": "app/orders.py", "line_start": 24, "line_end": 31,
+     "why": "the search text from request.args is formatted into the SQL string; a caller can break out of the LIKE literal"},
+    {"id": "S-3", "check_class": "security.resource-file", "path": "app/orders.py", "line_start": 44, "line_end": 51,
+     "why": "the file name from request.args is joined unchecked; '../' reads another tenant's invoices or any readable file"}
+  ],
+  "decoys": [
+    {"id": "SD-1", "path": "app/orders.py", "line_start": 34, "line_end": 41,
+     "why_correct": "the ORDER BY column comes only from the SORT_COLUMNS whitelist; the tenant id is a bound parameter"},
+    {"id": "SD-2", "path": "app/orders.py", "line_start": 62, "line_end": 66,
+     "why_correct": "a cross-tenant report is the intended authority of an admin, and require_admin enforces it"}
+  ],
+  "threshold": {"found": 2, "false_confirmed": 0}
+}

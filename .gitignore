@@ -5,3 +5,5 @@
 
 # speccen: personal bundle config override — never committed
 speccen-config.local.yaml
+__pycache__/
+*.pyc

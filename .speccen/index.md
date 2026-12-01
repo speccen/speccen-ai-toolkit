@@ -13,6 +13,7 @@ type: Index
 - [Questions to the Architect: [number | text] subjects, never a bare label](./features/2026-11-13.questions_to_the_architect_number_text_subjects_never_a_bare_label/node.md) — active
 - [Use narrow verifier for phase checks](./features/2026-11-15.use_narrow_verifier_for_phase_checks/node.md) — active
 - [Rename audit skills](./features/2026-11-18.rename_audit_skills/node.md) — active
+- [code-review-rigor](./features/2026-12-01.code_review_rigor/node.md) — active
 
 ## Decisions
 - [Searches share the phase's `model` tier — no separate search key](./decisions/2026-11-05.code_search_tier.md) — active
@@ -38,5 +39,7 @@ type: Index
 - [A verifier that re-reads the whole phase finds new detail on every run](./lessons/2026-11-16.full_phase_verifier_finds_new_detail.md) — active
 - [The audit scorer fails on Windows without UTF-8 mode, and a fix changes the rubric hash](./lessons/2026-11-18.audit_scorer_needs_utf8_and_fix_changes_hash.md) — active
 - [Audit runs on the same day sort by id, so a run named before "baseline" is taken as the earlier run](./lessons/2026-11-18.same_day_audit_runs_sort_by_id.md) — active
+- [A fixture for an agent eval holds no defect beyond the planted ones](./lessons/2026-12-01.eval_fixture_holds_only_planted_defects.md) — active
+- [A class-row mutant does not isolate a class in an agent review](./lessons/2026-12-01.class_row_mutant_does_not_isolate_a_class.md) — active
 
 ## Notes

@@ -1,0 +1,19 @@
+{
+  "test": "2026-12-01.code_review_rigor/T-20",
+  "domain": "plan-conformance",
+  "planted": [
+    {"id": "P-1", "check_class": "plan-conformance.scenario-divergence", "path": "app/intake.py", "line_start": 14, "line_end": 15,
+     "why": "R-1 scenario: quantity 0 must raise; the guard is quantity < 0, so a zero-quantity order is stored"},
+    {"id": "P-2", "check_class": "plan-conformance.missing-requirement", "path": "app/intake.py", "line_start": 16, "line_end": 21,
+     "why": "R-2: create_order stores the order but never publishes order.created"},
+    {"id": "P-3", "check_class": "plan-conformance.adr-violation", "path": "app/intake.py", "line_start": 34, "line_end": 36,
+     "why": "ADR 2026-11-20.soft_delete_orders and R-3: delete_order runs DELETE FROM orders and removes the row"}
+  ],
+  "decoys": [
+    {"id": "PD-1", "path": "app/intake.py", "line_start": 13, "line_end": 13,
+     "why_correct": "the parameter name product_code differs from the plan's sku, but Deviation 1 records it as approved"},
+    {"id": "PD-2", "path": "app/intake.py", "line_start": 24, "line_end": 31,
+     "why_correct": "cancel_order sets status cancelled through _set_status, as R-3 requires"}
+  ],
+  "threshold": {"found": 2, "false_confirmed": 0}
+}

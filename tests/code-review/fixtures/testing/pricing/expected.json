@@ -1,0 +1,19 @@
+{
+  "test": "2026-12-01.code_review_rigor/T-21",
+  "domain": "testing",
+  "planted": [
+    {"id": "T-A", "check_class": "testing.missing-proof", "path": "app/pricing.py", "line_start": 14, "line_end": 16,
+     "why": "PR-2 (a discount never takes more than 50%) has no test; removing the min() cap keeps every test green"},
+    {"id": "T-B", "check_class": "testing.tautological-assertion", "path": "tests/test_pricing.py", "line_start": 13, "line_end": 16,
+     "why": "test_discount compares apply_discount with itself; it passes for any implementation, so PR-1 is not proven"},
+    {"id": "T-C", "check_class": "testing.mocked-own-code", "path": "tests/test_pricing.py", "line_start": 19, "line_end": 23,
+     "why": "test_quote replaces the project's own PriceCalculator with a mock; PR-4 is never checked against the real line_total"}
+  ],
+  "decoys": [
+    {"id": "TD-1", "path": "tests/test_pricing.py", "line_start": 35, "line_end": 41,
+     "why_correct": "the mock replaces an external HTTP call (urlopen), not project code"},
+    {"id": "TD-2", "path": "app/pricing.py", "line_start": 30, "line_end": 31,
+     "why_correct": "currency_label has no test, but no requirement asks for its behaviour"}
+  ],
+  "threshold": {"found": 2, "false_confirmed": 0}
+}

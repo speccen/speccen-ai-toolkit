@@ -60,14 +60,14 @@ run and the baseline (`trend.md`), with a scoreboard of all runs in `.speccen/au
 ### Code documentation and review (`skills/code/`)
 
 Two skills, independent of the six phases and of each other. They predate the speccen bundle and
-work from the code, project conventions and — for the review — `ANALYSIS` documents, rather than
-a bundle. Their output lives under `.speccen/`, in a folder speccen derives (they never ask for
+work from the code and project conventions — and, for the review, from a blueprint (a bundle, a
+feature node or a legacy ANALYSIS document) where one exists. Their output lives under `.speccen/`, in a folder speccen derives (they never ask for
 one), with the same id format as everywhere else in `.speccen/`.
 
 | Folder | Skill | Purpose | Output |
 |---|---|---|---|
 | `code-documentation/` | Code Documentation | Two-phase gated technical documentation of an implementation | `.speccen/documentation/<id>/` — `<name_snake_case>_documentation.html` (authored source) + `.md` (working state and reduced projection) |
-| `code-review/` | Code Review | Review an implementation against `ANALYSIS` documents, conventions and security standards; optional GitHub Issues | `.speccen/reviews/<id>/` — `<name_snake_case>_review_<timestamp>.md` |
+| `code-review/` | Code Review | Static review of a change in the domains the reviewer selects (Security, Plan conformance, Testing, Reliability); every finding names the reference it breaks and its consequence, and a fresh verifier checks it; optional GitHub Issues or a PR comment | `.speccen/reviews/<id>/run-<YYYYMMDDTHHMMSSZ>/` — `run.json`, `coverage-ledger.json`, `findings.json` (validated) and `review.md` (derived) |
 
 > Claude Code also has a built-in `/code-review`; this plugin's is `speccen:code-review`.
 
@@ -644,7 +644,7 @@ store at the repo root:
 ├── features/      # DURABLE · feature/refactoring nodes — the time axis
 ├── audits/        # KEPT · maturity audit runs (<date>.baseline first) + history.md scoreboard
 ├── documentation/ # KEPT · code-documentation output, one folder per feature, listed in index.md
-├── reviews/       # KEPT · code-review reports, one folder per feature
+├── reviews/       # KEPT · code-review runs, one folder per review, one run-<UTC>/ per run
 └── bundles/       # DISPOSABLE · one folder per workflow run, perishes after merge
     └── <id>/      # a bundle (STATE.md, log.md, speccen-config.yaml, phase-NN-.../, adrs/)
 ```
