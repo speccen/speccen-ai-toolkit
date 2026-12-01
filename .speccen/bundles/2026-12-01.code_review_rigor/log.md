@@ -6,6 +6,12 @@ type: Log
 
 ## 2026-12-01
 
+- **13:03 — IMPLEMENTATION → CLOSE-OUT** — delegate gate test passed in verifier run 1 (K-1 – K-8 confirmed, 0 noticed); register `--final` ok; 40 tests OK; T-19/T-20 mutant checks waived by the Architect (Deviation 6) ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config) · extensions: none
+- **13:03 — IMPLEMENTATION subagent** — gate-check verifier (Phase 05, run 1), claims K-1 – K-8 · model: session model (speccen-worker, model inherit)
+- **13:00 — IMPLEMENTATION** — 05/1: a — waive for T-19 and T-20, proceed *(read as: the Architect waives the mutant check of T-19 and T-20 — Deviation 6; their green rows stand; the run continues)*
+- **12:58 — IMPLEMENTATION — STOP (autonomous)** — [O-1 | T-19 and T-20 cannot show a killed mutant] — waiving a planned test is reserved to the Architect and a further redesign changes DD-30 (Stop condition 5); evals T-19 – T-22 green (3 of 3 found, 0 false confirmed each); unit-test mutants 26 of 26 killed; eval mutants 2 of 4 killed (DD-40); deviations 1 – 5 recorded (DD-36 – DD-40)
+- **12:47 — IMPLEMENTATION** — commits 2444292 (T-18 check, __pycache__) and eeb7681 (Recon module-level units; reliability fixture) — no AI attribution
+- **12:40 — IMPLEMENTATION subagents** — fixture evals: 4 domain reviewers, 4 coverage critics, 4 gap reviewers, 14 candidate verifiers, 13 record checks, 2 second verifiers, 1 reliability re-run (reviewer, critic, 3 verifiers, 3 record checks), 8 mutant reviewers · model: session model (speccen-worker, model inherit)
 - **12:14 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed in verifier run 1 (K-1 – K-8 confirmed; 2 noticed lines answered); plan and Test Plan approved under delegation (DD-35); specification and intent seeds frozen ([summary](./phase-04-specification/summary.md#delegate-gate-check)) · mode: autonomous (bundle config) · extensions: none
 - **12:14 — SPECIFICATION subagent** — gate-check verifier (Phase 04, run 1), claims K-1 – K-8 · model: session model (speccen-worker, model inherit)
 - **12:14 — SPECIFICATION** — interview 04/1 – 04/7 answered under delegation (DD-28 – DD-34; DD-29 MATERIAL — unconfirmed); specification.html rendered in headless Edge, 3 SVGs draw

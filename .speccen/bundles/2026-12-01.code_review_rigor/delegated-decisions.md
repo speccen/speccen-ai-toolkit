@@ -533,3 +533,78 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | another Phase 04 iteration |
 | **Materiality** | not material |
 | **Status** | DELEGATED |
+
+<a id="dd-36"></a>
+## DD-36 — Untrack `__pycache__` and ignore it
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Commit 456da1c included four `tests/code-review/__pycache__/*.pyc` files. Remove them from the index and add `__pycache__/` and `*.pyc` to `.gitignore`, although `.gitignore` is not in the plan? |
+| **Interview question** | — (implementation detail; [Deviation 1](./phase-05-implementation/phase.md#deviations)) |
+| **Decision** | Decided under delegation (autonomous): yes, in commit 2444292. |
+| **Basis** | Implementation constraints "minimal impact" and "no generated files"; build output is never source. |
+| **Alternatives** | keep the files tracked; delete them only |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-37"></a>
+## DD-37 — Strengthen the T-18 text check after its mutant survived
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-01 11:25 UTC |
+| **Question** | The T-18 mutant (the assessment asked before `review.md` exists) survived the first check. Tighten the check to read only `OUTPUT.md` → `## The assessment` and require "after … `review.md` exists … ask"? |
+| **Interview question** | — (Step 4.3: a surviving mutant is fixed before the accept gate; [Deviation 2](./phase-05-implementation/phase.md#deviations)) |
+| **Decision** | Decided under delegation (autonomous): yes, in commit 2444292. Green on the real text, red on the mutant and on a heading move. |
+| **Basis** | Governing skill → Tests ("every Proof test is seen red twice"); Phase 04 plan Step 4.3. |
+| **Alternatives** | waive the mutant for T-18 |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-38"></a>
+## DD-38 — The reliability fixture carried unplanted defects: fix it and run the eval again
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-01 11:45 UTC |
+| **Question** | The first T-22 run found all 3 planted defects, but its coverage critic and gap review also surfaced a true defect that is not planted: `transfer` closed its connection only on the success path (confirmed, medium), and it ignored an UPDATE that matched no account (needs_validation). `score` counts the first as a false confirmed, so the threshold is not met. Fix the fixture so that `transfer` closes on every path and raises on an unknown account, keep the planted autocommit partial write (R-1, lines move to 20-27), and run the whole reliability eval again? |
+| **Interview question** | — (implementation detail; [Deviation 3](./phase-05-implementation/phase.md#deviations)) |
+| **Decision** | Decided under delegation (autonomous): yes, in commit eeb7681. The first run's score is kept as evidence. |
+| **Basis** | DD-29 (a false confirmed is a skill error only when the fixture has no other defect); the same rule already made the testing fixture add `test_unknown_coupon_raises` during Phase 05; RA-2 (the orchestrator knows the planted defects — the fix removes an extra defect and gives the reviewers no hint). |
+| **Alternatives** | list the leak as a planted defect after the fact (moves the goal posts); accept the "not met" score |
+| **Materiality** | MATERIAL — unconfirmed |
+| **Status** | DELEGATED |
+
+<a id="dd-39"></a>
+## DD-39 — Recon makes module-level changes a unit
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-01 11:47 UTC |
+| **Question** | In three of four evals, the coverage critic found changed module-level code (imports, constants such as `SORT_COLUMNS` and `INVOICE_DIR`) that no unit covered, because `RECON.md` split files only by symbol. Add to `RECON.md` that changed lines outside every symbol are one more unit with `symbol` null? |
+| **Interview question** | — (implementation detail; [Deviation 4](./phase-05-implementation/phase.md#deviations)) |
+| **Decision** | Decided under delegation (autonomous): yes, one sentence in `references/RECON.md` §2, commit eeb7681. No test changes; the critic remains the backstop. |
+| **Basis** | R-2 (the coverage ledger: every changed unit is in it); the eval evidence in the Phase 05 test runs. |
+| **Alternatives** | leave it to the coverage critic |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-40"></a>
+## DD-40 — Fix attempt for the surviving eval mutants: a family mutant, run once
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-01 11:52 UTC |
+| **Question** | The plan 7.2 mutant (remove the target planted defect's class row, reviewer only) survived in all four evals: each reviewer re-routed the defect to a neighbouring class (`security.wildcard`, `plan-conformance.scenario-divergence`, `testing.mirrors-implementation`, `reliability.degradation-missing`). As the one fix attempt, run a family mutant — the target class plus the class it was re-routed to — once, with the rule fixed before the run, and record survivors as survivors? |
+| **Interview question** | — (Step 4.3 fix attempt; [Deviation 5](./phase-05-implementation/phase.md#deviations)) |
+| **Decision** | Decided under delegation (autonomous): yes. Result: T-21 and T-22 killed; T-19 (re-routed to `security.access-control`) and T-20 (re-routed to `plan-conformance.unrecorded-deviation`) survived. No further redesign: it would change what DD-30 decides, so the remainder is a stop ([O-1](./phase-05-implementation/phase.md#open-items)). |
+| **Basis** | DD-30 and the Phase 04 risk "the mutant per eval shows that the class drives the finding"; plan Step 4.3 ("a surviving mutant is fixed before the accept gate"). |
+| **Alternatives** | stop at once after the single-row mutants; keep removing classes until killed (goal-seeking) |
+| **Materiality** | MATERIAL — unconfirmed |
+| **Status** | DELEGATED |

@@ -11,6 +11,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [delegated-decisions](./delegated-decisions.md) | DelegatedDecisions | Decisions taken under delegation in autonomous mode — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | 30 planned tests (30 proof-1); 0 open divergences |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -45,6 +46,13 @@ type: Index
 | [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — code reviews give findings that a second agent checks, with a clear record of what the review covered |
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — a reviewer selects review areas, gets checked findings and a coverage statement, sets the assessment, and files issues only after a confirmation |
 | [specification](./phase-04-specification/specification.md) | Specification | COMPLETE | Reduced Markdown projection of specification.html |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Engine, four domain packages, tools and 30 tests delivered and green; 4 fixture evals meet the bar; T-19/T-20 mutant checks waived by the Architect |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Engine, four domain packages, tools and 30 tests delivered; all green; 4 fixture evals meet the bar; T-19/T-20 mutant checks waived by the Architect |
 
 ## Files
 
