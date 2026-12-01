@@ -128,3 +128,288 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | defer fixtures to a later stage; check domains by reading only |
 | **Materiality** | MATERIAL — unconfirmed |
 | **Status** | DELEGATED |
+
+<a id="dd-9"></a>
+## DD-9 — Security package: verbatim copy plus an engine adapter rule
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Is the Security package a verbatim copy of Cloudflare's `ATTACK-CLASSES.md` and its 10 companion files, with our own `DOMAIN.md` holding the adapter rules ("bounded local test or fixture" → `needs_validation` with a validation plan; `subagent_type` tags → the domain reviewer; "Phase 1" → Recon)? |
+| **Interview question** | [`03/1`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes — verbatim copies in `references/domains/security/`, plus `LICENSE-cloudflare.txt` (MIT text) and `PROVENANCE.md` (repo, commit `c1c8a8c`, file list, re-sync rule: re-copy verbatim at a new pinned commit, never edit a copy in place); the adapter lives only in our `DOMAIN.md`. |
+| **Basis** | DD-6 (copy, pinned); DD-2 (static only); Phase 02 → Relationship table and K-14. |
+| **Alternatives** | edit the copies to remove execution wording; copy only `ATTACK-CLASSES.md` |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-10"></a>
+## DD-10 — Record model: run.json, coverage-ledger.json, findings.json
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Does every run write three JSON files — `run.json` (scope, refs, profile, domains, prior run, status, assessment), `coverage-ledger.json` (one unit per changed unit × domain × check class, with exclusions and their reason) and `findings.json` (records with verdict `confirmed`, `needs_validation`, `rejected` or `consider`, each with domain, check class, reference, location, evidence and fingerprint) — with `review.md` derived from them? |
+| **Interview question** | [`03/2`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes — Cloudflare's three verdict branches adapted to static evidence (`execution` → `evidence` quotes; `attack_class` → `domain` + `check_class`), plus `consider` for gate-failing notes (03/11); severity only on `confirmed`. |
+| **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Phase 4 ("`findings.json` plus a schema and validators"); DD-2, DD-3; Phase 02 → Data Model. |
+| **Alternatives** | copy Cloudflare's schema unchanged; Markdown only with no JSON |
+| **Materiality** | MATERIAL — unconfirmed |
+| **Status** | DELEGATED |
+
+<a id="dd-11"></a>
+## DD-11 — Run layout: one folder per run under the review id
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Does each run write to `.speccen/reviews/<id>/run-<YYYYMMDDTHHMMSSZ>/` (UTC, so names sort in time order), keeping the existing `<id>` reuse rule, with the newest earlier run folder as the prior run? |
+| **Interview question** | [`03/3`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | `code-review` `SKILL.md:46-51` (folder reuse); [HANDOFF.md](./files/HANDOFF.md) → re-runs; store lesson `2026-11-18.same_day_audit_runs_sort_by_id`. |
+| **Alternatives** | a sequence number `run-001`; one flat folder with timestamped files |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-12"></a>
+## DD-12 — Tests and fixtures live in tests/code-review/, run with unittest
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Do the validator tests and the fixture repositories live in `tests/code-review/` at the repository root (outside the skill folder, which ships flat to users), with the tests written for the standard library `unittest` runner? |
+| **Interview question** | [`03/4`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes — `python -I -m unittest discover -s tests/code-review -t .`. |
+| **Basis** | [Phase 02](./phase-02-code-analysis/phase.md#code-analysis) → Test conventions; stdlib-only script convention; `README.md:117-124`. |
+| **Alternatives** | fixtures inside the skill folder; pytest (a new dependency — a hard stop) |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-13"></a>
+## DD-13 — Reviewer and verifier units run on speccen-worker; inline fallback
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Do the domain reviewers, the coverage critic, the candidate verifiers and the record checkers run on `speccen-worker` on the session model (its description extended to name these code-review units), and, without subagent support, run one after another in the main session, where verification re-opens the code instead of reading the reviewer's notes and the report states "isolation: none"? |
+| **Interview question** | [`03/5`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | standing ADR `2026-11-05.code_search_agent`; `agents/speccen-worker.md:1-5`; governing skill → Subagent Execution ("every skill works without it"). |
+| **Alternatives** | the host's general agent; a separate review agent file |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-14"></a>
+## DD-14 — Domain packages are our own, seeded from the rubrics
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Are the Plan conformance, Testing and Reliability packages written as review packages of our own (`DOMAIN.md` + `CLASSES.md`), seeded from the audit rubrics, the governing skill's Tests section and the retrospective's test-adequacy checks, with each source cited — and Plan conformance given one companion, `BLUEPRINTS.md`, on how to read a bundle, a feature node or a legacy ANALYSIS document? |
+| **Interview question** | [`03/6`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | H-5 confirmed in [Phase 02](./phase-02-code-analysis/phase.md#code-analysis); DD-3; `sdd-retrospective` `SKILL.md:115-136`. |
+| **Alternatives** | reuse the rubric files verbatim; no companion for Plan conformance |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-15"></a>
+## DD-15 — Remove .claude/review-config.json with no replacement
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Is the `.claude/review-config.json` section removed with no replacement in this bundle, since nothing loads it? |
+| **Interview question** | [`03/7`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes — remove; project review rules through extensions are left for a later stage. |
+| **Basis** | [Phase 02](./phase-02-code-analysis/phase.md#code-analysis) → C-10, K-10. |
+| **Alternatives** | implement the config file; replace it with `.speccen/extensions/code-review/` |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-16"></a>
+## DD-16 — Stage 1 drops the unverified Conventions and Code-quality checklist
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | In stage 1, do the old checklist's Conventions and Code-quality checks disappear (no unverified checklist pass), with each review's coverage statement naming the domains not yet available? |
+| **Interview question** | [`03/8`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes — no unverified pass; the coverage statement lists Conventions, Code quality and the other stage-3 domains as "not available in this version". |
+| **Basis** | DD-1, DD-3; Architect, 05:41 UTC ("for each domain we identify, not just security"). |
+| **Alternatives** | keep the old checklist as Consider notes; pull Conventions into stage 1 |
+| **Materiality** | MATERIAL — unconfirmed |
+| **Status** | DELEGATED |
+
+<a id="dd-17"></a>
+## DD-17 — Setup accepts arguments and skips answered questions
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Does setup take name, scope, domains and profile from the arguments and ask only for what is missing, so a run can be non-interactive (fixture runs; later the retrospective, DD-5)? |
+| **Interview question** | [`03/9`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | governing skill → Session Start Step 1; DD-5. |
+| **Alternatives** | always ask |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-18"></a>
+## DD-18 — Profiles change breadth only; no budget key in stage 1
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Do profiles work as follows — `quick`: ledger units coarsened to changed file × domain, candidate verification and record check merged into one fresh verifier; `standard`: units per check class, separate verifier and record check; `deep`: as standard plus a second independent reviewer per domain — with no `budget` key in stage 1? |
+| **Interview question** | [`03/10`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Phase 0 ("breadth only, never the evidence bar"); Cloudflare `SKILL.md:107-117`; DD-7. |
+| **Alternatives** | copy Cloudflare's budget; a single profile |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-19"></a>
+## DD-19 — Gate failures are kept as consider records
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Is a candidate that names a reference but cannot show a concrete consequence kept as a `consider` record (no severity, not eligible for issues) instead of being dropped? |
+| **Interview question** | [`03/11`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Gate for every domain. |
+| **Alternatives** | drop it; record it as `rejected` |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-20"></a>
+## DD-20 — One stdlib script validates and renders
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Is there one standard-library script, `skills/code/code-review/scripts/review_tool.py`, with subcommands `validate` (the three JSON files and their links), `render` (`review.md` from the JSON) and `issues` (one body file per selected finding), writing UTF-8 and exiting 0 / 1 / 2? |
+| **Interview question** | [`03/12`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | [Phase 02](./phase-02-code-analysis/phase.md#code-analysis) → Coding Patterns & Style; store lesson `2026-11-18.audit_scorer_needs_utf8_and_fix_changes_hash`; Cloudflare `SKILL.md` anti-pattern 10. |
+| **Alternatives** | port the Node validators; separate scripts per file |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-21"></a>
+## DD-21 — Fixture format and scoring
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Is a fixture a folder `tests/code-review/fixtures/<domain>/<case>/` with `base/`, `head/`, an optional `blueprint/`, and `expected.json` (planted defects with domain, check class, path and line range, plus decoys that must not be flagged), prepared into a throwaway git repo by `tests/code-review/fixture_tool.py prepare`, and scored by `fixture_tool.py score` as found planted defects and false `confirmed` findings? |
+| **Interview question** | [`03/13`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | DD-8; H-7; [HANDOFF.md](./files/HANDOFF.md) → Quality check. |
+| **Alternatives** | hand-written expected reports; real repositories |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-22"></a>
+## DD-22 — A CI job runs the code-review tests
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Is a workflow `.github/workflows/code-review.yml` added that runs the `tests/code-review` unit tests on pull requests touching `skills/code/code-review/**` or `tests/code-review/**`? |
+| **Interview question** | [`03/14`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes — Python `3.x`, standard library only, same shape as `guardrails.yml`. |
+| **Basis** | `.github/workflows/guardrails.yml`; `.github/CODEOWNERS`; DD-8. |
+| **Alternatives** | no CI; extend `guardrails.yml` |
+| **Materiality** | MATERIAL — unconfirmed |
+| **Status** | DELEGATED |
+
+<a id="dd-23"></a>
+## DD-23 — Issues: confirmed records only, labels checked, body files
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Are issues offered only for `confirmed` records (preselected: critical, high and medium), titled `[<severity>] <title>`, with the labels `review-finding` and `severity:<level>` checked by `gh label list` and created with `gh label create` only after the user confirms, and bodies passed with `--body-file`, with no "issue type" wording? |
+| **Interview question** | [`03/15`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | [Phase 02](./phase-02-code-analysis/phase.md#code-analysis) → C-1, C-2, C-3, C-6, O-b; `.github/SECURITY.md` scope. |
+| **Alternatives** | keep Must/Should Fix buckets; skip labels |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-24"></a>
+## DD-24 — The Architect sets the assessment
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Is the assessment (`approved`, `changes requested`, `rejected`, or `open`) asked of the person after the report is written, recorded in `run.json` and `review.md`, and never set by the AI? |
+| **Interview question** | [`03/16`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Phase 6; [Phase 02](./phase-02-code-analysis/phase.md#code-analysis) → O-a. |
+| **Alternatives** | the AI proposes and the person confirms |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-25"></a>
+## DD-25 — PR summary comment, only on confirmation
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | When the scope is a PR, does the skill offer one summary comment, posted with `gh pr comment --body-file` only after the user confirms, and no inline comments in stage 1? |
+| **Interview question** | [`03/17`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Phase 6. |
+| **Alternatives** | inline review comments; no PR output |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-26"></a>
+## DD-26 — Legacy reports are not read as prior runs
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Are old `<name>_review_<timestamp>.md` reports left in place and not read as prior runs (they have no ledger or records), with the first new run stating "no prior run"? |
+| **Interview question** | [`03/18`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | Cloudflare `SKILL.md:92-105`; 03/3. |
+| **Alternatives** | parse old reports |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-27"></a>
+## DD-27 — Minimal fix of the retrospective's issue commands
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-01 11:20 UTC |
+| **Question** | Does this bundle also apply the minimal fix to `sdd-retrospective` Step 6 — check and create labels only after confirmation, and pass bodies with `--body-file` — without moving it onto the engine? |
+| **Interview question** | [`03/19`](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes — only Step 6's command and label lines change. |
+| **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Cleanup finding 1 ("`sdd-retrospective` has the same bug"); K-3; DD-1, DD-5. |
+| **Alternatives** | leave the retrospective unchanged until stage 2 |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
