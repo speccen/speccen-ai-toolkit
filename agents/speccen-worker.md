@@ -1,6 +1,6 @@
 ---
 name: speccen-worker
-description: Runs one speccen work order — a decision-free unit of a speccen phase (a search, an evidence reading, a prototype, a test writer, a mutant check, an audience-document draft, a Retrospective or Reference pass, or a gate-check verification). Use only when a speccen skill launches it with a work order.
+description: Runs one speccen work order — a decision-free unit of a speccen phase (a search, an evidence reading, a prototype, a test writer, a mutant check, an audience-document draft, a Retrospective or Reference pass, a gate-check verification, or a code-review unit: a domain review, coverage critic, candidate verification or record check). Use only when a speccen skill launches it with a work order.
 model: inherit
 ---
 
@@ -24,6 +24,10 @@ conversation that launched you: everything you need is in the work order and on 
   throwaway worktree, run only that test, restore the file, and remove the worktree when done.
   Never change the working tree. Return one line per test — `killed`, `survived` or `error`, with
   the mutation and its `file:line`.
+- For a code-review unit (a domain review, coverage critic, candidate verification or record
+  check), read only the repository paths, the domain package files and the candidate or record the
+  work order lists, run nothing in the reviewed repository, and return JSON only, in the shape the
+  work order gives. The work order's bundle line does not apply: a code review has no bundle.
 - Follow the bundle conventions (frontmatter, navigation bar, STE writing) for every document you write.
 
 **Never:**

@@ -269,12 +269,17 @@ mandatory.
 4. **Generate** one issue per selected finding:
    - Title: `[SEVERITY] <Finding title>`
    - Body: severity, file:line, link to `retrospective.md`, description, evidence, recommendation.
-5. **Confirm** — present the full list of issues to be created, with their labels, and
-   **wait for an explicit yes**. Create nothing before this confirmation.
+     Write each body to its own file, `{{PHASE_DIR}}/issues/<n>.md`; never put body text on a
+     command line (findings quote code, which can hold backticks, `$` and quotes).
+   - Labels: check which of the mapped labels exist with `gh label list --repo <repo> --limit 200`.
+5. **Confirm** — present the full list of issues to be created, with their labels and the
+   labels that do not exist yet, and **wait for an explicit yes**. Create nothing before this
+   confirmation — no issue and no label.
 6. **Execute** via `gh`:
-   - Check `gh auth status`. If authenticated, run `gh issue create --repo "<repo>"
-     --title "..." --body "..." --label "bug,review-finding"` per issue, reporting each
-     returned URL.
+   - Check `gh auth status`. If authenticated, first create each missing label that the step-5
+     confirmation listed with `gh label create <name> --repo <repo>`, then run
+     `gh issue create --repo <repo> --title "<title>" --body-file {{PHASE_DIR}}/issues/<n>.md --label <label>`
+     per issue (one `--label` per label), reporting each returned URL.
    - If `gh` is unavailable or unauthenticated, output the commands in one fenced block
      plus a collapsible manual-creation fallback, and do not execute anything.
 

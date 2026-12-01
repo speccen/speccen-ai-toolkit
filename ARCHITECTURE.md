@@ -235,7 +235,7 @@ graduate into a permanent, repo-native store at the repo root:
 ├── features/      DURABLE · feature/refactoring nodes — the time axis
 ├── audits/        KEPT · maturity audit runs, oldest = <date>.baseline, + history.md
 ├── documentation/ KEPT · code-documentation output (html + md), one folder per feature, listed in index.md
-├── reviews/       KEPT · code-review reports, one folder per feature
+├── reviews/       KEPT · code-review runs, one folder per review, one run-<UTC>/ per run
 └── bundles/       DISPOSABLE · one folder per workflow run (perishes after merge)
 ```
 
@@ -319,12 +319,14 @@ scoreboard of all runs. One `.speccen/` belongs to one codebase, so there is one
 
 Two standalone skills under `skills/code/`, outside the phase chain and independent of each
 other: `code-documentation` (two-phase gated technical documentation of an implementation) and
-`code-review` (review against `ANALYSIS` documents, conventions and security standards; optional
-GitHub Issues). They predate the bundle, so they keep their own small workflow, but their output
+`code-review` (static review of a change in selectable domains, with verified, structured findings;
+optional GitHub Issues or a PR comment). They predate the bundle, so they keep their own small workflow, but their output
 follows the same rules as everything else: a fixed home under `.speccen/` that speccen derives
 (`documentation/<id>/`, `reviews/<id>/`), never a folder the user names. `code-documentation`
 follows the html + md pattern of the specification and reference phases (an authored `.html`
-deliverable with a reduced `.md` projection); `code-review` stays Markdown only.
+deliverable with a reduced `.md` projection). `code-review` writes one `run-<YYYYMMDDTHHMMSSZ>/` folder per
+run, with `run.json`, `coverage-ledger.json` and `findings.json`, which its script validates, and a
+`review.md` derived from them.
 
 ---
 
