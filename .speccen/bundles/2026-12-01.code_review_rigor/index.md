@@ -36,6 +36,16 @@ type: Index
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | No bundle ADRs; two standing ADRs apply and are complied with; P03-1 – P03-10 settled in three interview rounds (DD-9 – DD-27, three MATERIAL — unconfirmed); Definition of Ready met in iteration 1 |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Definition of Ready met in iteration 1 — engine design fixed by DD-9 – DD-27 (three MATERIAL — unconfirmed); two standing ADRs complied with; O-3 carried to Phase 04 |
 
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Seven-phase plan — seams and failing tests, review_tool.py, fixture tool and fixtures, four domain packages, the SKILL.md engine rewrite, retrospective/worker/docs/CI, then validation by unit tests, mutants and fixture evals; 18 requirements, 30 proof-1 tests |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Plan approved under delegation — 7 plan phases, 18 requirements, 30 proof-1 tests (4 fixture evals, bar ≥ 2 of 3 found, 0 false confirmed); specification assembled and rendered |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — code reviews give findings that a second agent checks, with a clear record of what the review covered |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — a reviewer selects review areas, gets checked findings and a coverage statement, sets the assessment, and files issues only after a confirmation |
+| [specification](./phase-04-specification/specification.md) | Specification | COMPLETE | Reduced Markdown projection of specification.html |
+
 ## Files
 
 | File |

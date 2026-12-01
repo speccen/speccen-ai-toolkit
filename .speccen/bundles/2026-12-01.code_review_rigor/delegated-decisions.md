@@ -413,3 +413,123 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | leave the retrospective unchanged until stage 2 |
 | **Materiality** | not material |
 | **Status** | DELEGATED |
+
+<a id="dd-28"></a>
+## DD-28 — One fixture per domain: three planted defects, two decoys
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-01 11:40 UTC |
+| **Question** | Does each of the four domains get one fixture with three planted defects (each a different check class) and two decoys (code that looks suspicious but is correct, which must not be confirmed)? |
+| **Interview question** | [`04/1`](./phase-04-specification/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | DD-8, DD-21; [HANDOFF.md](./files/HANDOFF.md) → Quality check. |
+| **Alternatives** | two fixtures per domain; planted defects only, no decoys |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-29"></a>
+## DD-29 — Threshold: at least 2 of 3 planted defects, no false confirmed
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-01 11:40 UTC |
+| **Question** | Does a domain pass its fixture when the review finds at least 2 of the 3 planted defects (verdict `confirmed` or `needs_validation`, same domain, same path, overlapping lines) and confirms no decoy and nothing else that is not planted? |
+| **Interview question** | [`04/2`](./phase-04-specification/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes — ≥ 2 of 3 found, 0 false `confirmed`. |
+| **Basis** | [HANDOFF.md](./files/HANDOFF.md) → Quality check ("A domain isn't done until it does well enough on its fixtures"); DD-8. |
+| **Alternatives** | 3 of 3 found; a ratio over several fixtures |
+| **Materiality** | MATERIAL — unconfirmed |
+| **Status** | DELEGATED |
+
+<a id="dd-30"></a>
+## DD-30 — Eval runs use the standard profile; mutant runs are reviewer-only
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-01 11:40 UTC |
+| **Question** | Do the four eval runs use the `standard` profile (the default for a branch), and does each eval's mutant check run only the domain reviewer, with the mutated package, and count whether the target planted defect is still reported? |
+| **Interview question** | [`04/3`](./phase-04-specification/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | DD-7, DD-18; governing skill → Tests ("Every Proof test is seen red twice"). |
+| **Alternatives** | `quick` for evals; full review for mutants |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-31"></a>
+## DD-31 — Planted defects never reach reviewers or verifiers
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-01 11:40 UTC |
+| **Question** | During Phase 05 eval runs, does the orchestrating main session pass reviewers and verifiers only the prepared repository and the package paths — never `expected.json`, the fixture folder or this bundle — and record that the orchestrator itself knew the planted defects? |
+| **Interview question** | [`04/4`](./phase-04-specification/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | DD-13, DD-21; Phase 03 → Open Items P04-2. |
+| **Alternatives** | a second session runs the evals; no disclosure |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-32"></a>
+## DD-32 — Docs that change: README, ARCHITECTURE, worker description
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-01 11:40 UTC |
+| **Question** | Does the plan update the README code-skills row and the `reviews/` tree line, the ARCHITECTURE code-skills section and its store tree line, and the `speccen-worker` description — and nothing else in the docs? |
+| **Interview question** | [`04/5`](./phase-04-specification/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | Phase 02 → K-9 (only README and ARCHITECTURE name code-review); DD-13; store lesson `2026-11-05.readme_restates_config_template`. |
+| **Alternatives** | also rewrite the README feature overview |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-33"></a>
+## DD-33 — Skill-text checks are proof-1 unit tests
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-01 11:40 UTC |
+| **Question** | Are the requirements that live in skill text (setup, verification independence, issues, assessment, cleanup, retrospective, worker, CI, docs) proven by `unittest` text checks in `tests/code-review/test_skill_text.py`, class `proof-1`, each asserting the rule's required wording at its named place? |
+| **Interview question** | [`04/6`](./phase-04-specification/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | governing skill → Tests; store lessons `2026-11-11.text_checks_read_their_place`, `2026-11-16.run_error_checks_on_planned_text`; DD-12. |
+| **Alternatives** | a bundle-local check script (not durable; markers would sit under `.speccen/`, which the register does not scan) |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-34"></a>
+## DD-34 — The schema is RECORDS.md, enforced by the validator
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-01 11:40 UTC |
+| **Question** | Is the schema the field tables in `references/RECORDS.md` (types, enums, which fields each verdict must and must not have), enforced by `review_tool.py validate`, without a separate JSON Schema file? |
+| **Interview question** | [`04/7`](./phase-04-specification/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): yes. |
+| **Basis** | DD-10, DD-20; [HANDOFF.md](./files/HANDOFF.md) → Phase 4 ("a schema and validators"). |
+| **Alternatives** | JSON Schema files plus a consistency test; JSON Schema only |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
+
+<a id="dd-35"></a>
+## DD-35 — Implementation Plan and Test Plan approved
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-01 11:55 UTC |
+| **Question** | Approve the Implementation Plan (7 phases) and the Test Plan (T-1 – T-30, all `proof-1`) as the go for Phase 05? |
+| **Interview question** | — (gate decision; [gate check](./phase-04-specification/summary.md#delegate-gate-check)) |
+| **Decision** | Decided under delegation (autonomous): approved. No test is waived. |
+| **Basis** | DD-1 – DD-34; Phase 03 Definition of Ready; the traceability check in the Phase 04 gate check. |
+| **Alternatives** | another Phase 04 iteration |
+| **Materiality** | not material |
+| **Status** | DELEGATED |
