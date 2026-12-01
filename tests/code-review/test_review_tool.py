@@ -1,0 +1,470 @@
+"""Proof tests for skills/code/code-review/scripts/review_tool.py — standard library only.
+
+Each test comes from a Test Plan row of bundle 2026-12-01.code_review_rigor
+(phase-04-specification/phase.md#test-plan) and the record contract in plan steps 2.1 – 2.3.
+The tests call the CLI at its boundary: `validate <run-dir>`, `render <run-dir>` and
+`issues <run-dir> --fingerprint <fp> --out <dir>`.
+"""
+
+import copy
+import pathlib
+import re
+import tempfile
+import unittest
+
+from helpers import (
+    CLASS_PLAN,
+    CLASS_RELIABILITY,
+    CLASS_SECURITY,
+    PRIOR_RUN_ID,
+    REVIEW_TOOL,
+    base_run,
+    make_run,
+    run_tool,
+    text_of,
+)
+
+FP_CONFIRMED = "security.access-control:app/api.py:idor"
+FP_NEEDS_VALIDATION = "reliability.swallowed-error:app/client.py:bare-except"
+FP_REJECTED = "testing.missing-proof:app/api.py:no-test"
+FP_CONSIDER = "plan-conformance.scenario-divergence:app/api.py:naming"
+FP_PRIOR_ONLY = "security.access-control:app/admin.py:missing-check"
+
+
+def breach_lines(output):
+    """Lines that report a breach: they start with `V-` (plan step 2.2)."""
+    return [line for line in output.splitlines() if line.startswith("V-")]
+
+
+def record_by_fp(data, fp):
+    for rec in data["findings"]["records"]:
+        if rec["fingerprint"] == fp:
+            return rec
+    raise KeyError(fp)
+
+
+def unit_by_id(data, unit_id):
+    for unit in data["ledger"]["units"]:
+        if unit["unit_id"] == unit_id:
+            return unit
+    raise KeyError(unit_id)
+
+
+class ToolCase(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self._tmp.cleanup)
+        self.tmp = pathlib.Path(self._tmp.name)
+
+    def validate(self, run_dir):
+        code, out, err = run_tool(REVIEW_TOOL, "validate", run_dir)
+        return code, out + err
+
+    def validate_data(self, data, **kw):
+        return self.validate(make_run(self.tmp, data, **kw))
+
+
+class RunIdTest(ToolCase):
+    def test_run_id_differs_from_folder_name(self):
+        # 2026-12-01.code_review_rigor/T-2
+        data = base_run()
+        code, output = self.validate_data(data, run_id="run-20261201T130000Z")
+        self.assertEqual(code, 1, output)
+        self.assertIn("run_id", output)
+
+    def test_run_id_does_not_match_pattern(self):
+        # 2026-12-01.code_review_rigor/T-2
+        data = base_run()
+        data["run"]["run_id"] = "run-2026-12-01"
+        code, output = self.validate_data(data)
+        self.assertEqual(code, 1, output)
+        self.assertIn("run_id", output)
+
+    def test_matching_run_id_exits_0(self):
+        # 2026-12-01.code_review_rigor/T-2
+        code, output = self.validate_data(base_run())
+        self.assertEqual(code, 0, output)
+
+
+class LedgerBreachTest(ToolCase):
+    def assert_one_breach(self, data, field):
+        code, output = self.validate_data(data)
+        self.assertEqual(code, 1, output)
+        self.assertEqual(len(breach_lines(output)), 1, output)
+        self.assertIn(field, output)
+
+    def test_excluded_unit_without_reason(self):
+        # 2026-12-01.code_review_rigor/T-3
+        data = base_run()
+        unit_by_id(data, "u5")["reason"] = None
+        self.assert_one_breach(data, "reason")
+
+    def test_check_class_not_in_classes_md(self):
+        # 2026-12-01.code_review_rigor/T-3
+        data = base_run()
+        unit_by_id(data, "u5")["check_class"] = "reliability.no-such-class"
+        self.assert_one_breach(data, "check_class")
+
+    def test_unit_domain_not_selected(self):
+        # 2026-12-01.code_review_rigor/T-3
+        data = base_run()
+        # Leave plan-conformance out of the selection: drop its unit and record, then add one
+        # excluded plan-conformance unit, so that unit is the only breach.
+        data["run"]["domains_selected"] = ["security", "reliability", "testing"]
+        data["ledger"]["units"] = [u for u in data["ledger"]["units"] if u["unit_id"] != "u4"]
+        data["findings"]["records"] = [r for r in data["findings"]["records"]
+                                       if r["fingerprint"] != FP_CONSIDER]
+        data["ledger"]["units"].append({
+            "unit_id": "u6", "changed_unit": {"path": "docs/guide.md", "symbol": None},
+            "domain": "plan-conformance", "check_class": CLASS_PLAN, "status": "not_applicable",
+            "reason": "docs/guide.md is not named by any requirement",
+            "reviewed_paths": [], "fingerprints": [], "reviewer": None,
+        })
+        self.assert_one_breach(data, "domain")
+
+
+class QuickCoarseningTest(ToolCase):
+    def coarse(self, profile):
+        data = base_run(profile=profile)
+        for unit in data["ledger"]["units"]:
+            unit["check_class"] = "*"
+        return data
+
+    def test_star_class_accepted_in_quick(self):
+        # 2026-12-01.code_review_rigor/T-4
+        code, output = self.validate_data(self.coarse("quick"))
+        self.assertEqual(code, 0, output)
+
+    def test_star_class_rejected_in_standard(self):
+        # 2026-12-01.code_review_rigor/T-4
+        code, output = self.validate_data(self.coarse("standard"))
+        self.assertEqual(code, 1, output)
+        self.assertIn("check_class", output)
+
+
+class VerdictContractTest(ToolCase):
+    def test_verdict_breaches_name_the_fingerprint(self):
+        # 2026-12-01.code_review_rigor/T-5
+        def add(field, value):
+            return lambda rec: rec.__setitem__(field, value)
+
+        def drop(field):
+            return lambda rec: rec.pop(field, None)
+
+        cases = [
+            ("severity on needs_validation", FP_NEEDS_VALIDATION, add("severity", "high")),
+            ("severity on consider", FP_CONSIDER, add("severity", "low")),
+            ("severity on rejected", FP_REJECTED, add("severity", "medium")),
+            ("confirmed without consequence", FP_CONFIRMED, drop("consequence")),
+            ("confirmed without fix", FP_CONFIRMED, drop("fix")),
+            ("needs_validation without missing_fact", FP_NEEDS_VALIDATION, drop("missing_fact")),
+            ("needs_validation without validation_plan", FP_NEEDS_VALIDATION, drop("validation_plan")),
+            ("rejected without reason", FP_REJECTED, drop("reason")),
+        ]
+        for name, fp, change in cases:
+            with self.subTest(case=name):
+                data = base_run()
+                change(record_by_fp(data, fp))
+                case_tmp = self.tmp / re.sub(r"\W+", "_", name)
+                code, output = self.validate(make_run(case_tmp, data))
+                self.assertEqual(code, 1, output)
+                self.assertIn(fp, output)
+
+
+class CompleteValidRunTest(ToolCase):
+    def test_one_record_of_each_verdict_exits_0(self):
+        # 2026-12-01.code_review_rigor/T-6
+        data = base_run()
+        verdicts = sorted(r["verdict"] for r in data["findings"]["records"])
+        self.assertEqual(verdicts, ["confirmed", "consider", "needs_validation", "rejected"])
+        code, output = self.validate_data(data)
+        self.assertEqual(code, 0, output)
+        self.assertEqual(breach_lines(output), [], output)
+
+
+class RecordLinksTest(ToolCase):
+    def test_duplicate_fingerprint(self):
+        # 2026-12-01.code_review_rigor/T-7
+        data = base_run()
+        record_by_fp(data, FP_CONSIDER)["fingerprint"] = FP_REJECTED
+        code, output = self.validate_data(data)
+        self.assertEqual(code, 1, output)
+        self.assertIn(FP_REJECTED, output)
+
+    def test_record_unit_ids_name_no_unit(self):
+        # 2026-12-01.code_review_rigor/T-7
+        data = base_run()
+        record_by_fp(data, FP_CONSIDER)["unit_ids"] = ["u4", "u99"]
+        code, output = self.validate_data(data)
+        self.assertEqual(code, 1, output)
+        self.assertIn("u99", output)
+
+    def test_candidate_unit_without_record(self):
+        # 2026-12-01.code_review_rigor/T-7
+        data = base_run()
+        data["findings"]["records"] = [r for r in data["findings"]["records"]
+                                       if r["fingerprint"] != FP_REJECTED]
+        code, output = self.validate_data(data)
+        self.assertEqual(code, 1, output)
+        self.assertIn("u3", output)
+
+    def test_complete_run_with_planned_unit(self):
+        # 2026-12-01.code_review_rigor/T-7
+        data = base_run()
+        self.assertEqual(data["run"]["run_status"], "complete")
+        unit = unit_by_id(data, "u5")
+        unit["status"] = "planned"
+        unit["reason"] = None
+        code, output = self.validate_data(data)
+        self.assertEqual(code, 1, output)
+        self.assertTrue("planned" in output or "run_status" in output, output)
+
+
+class UnreadableInputTest(ToolCase):
+    def test_missing_findings_exits_2(self):
+        # 2026-12-01.code_review_rigor/T-8
+        data = base_run()
+        data["findings"] = None
+        run_dir = make_run(self.tmp, data)
+        self.assertFalse((run_dir / "findings.json").exists())
+        code, output = self.validate(run_dir)
+        self.assertEqual(code, 2, output)
+
+    def test_findings_not_json_exits_2(self):
+        # 2026-12-01.code_review_rigor/T-8
+        run_dir = make_run(self.tmp, base_run())
+        (run_dir / "findings.json").write_text('{"records": [ not json', encoding="utf-8")
+        code, output = self.validate(run_dir)
+        self.assertEqual(code, 2, output)
+
+
+REASON_DOCS = "documentation only; it has no failure path"
+REASON_VENDOR = "vendor/lib.js is third-party code outside the change"
+
+
+def render_run():
+    """base_run with three excluded units: two not_applicable (one reason), one out_of_scope."""
+    data = base_run()
+    units = data["ledger"]["units"]
+    unit_by_id(data, "u5")["reason"] = REASON_DOCS
+    units.append({
+        "unit_id": "u6", "changed_unit": {"path": "docs/guide.md", "symbol": None},
+        "domain": "reliability", "check_class": CLASS_RELIABILITY, "status": "not_applicable",
+        "reason": REASON_DOCS, "reviewed_paths": [], "fingerprints": [], "reviewer": None,
+    })
+    units.append({
+        "unit_id": "u7", "changed_unit": {"path": "vendor/lib.js", "symbol": None},
+        "domain": "security", "check_class": CLASS_SECURITY, "status": "out_of_scope",
+        "reason": REASON_VENDOR, "reviewed_paths": [], "fingerprints": [], "reviewer": None,
+    })
+    return data
+
+
+def section_under_heading(text, heading_re):
+    """Text from the first heading matching heading_re to the next heading of the same or a
+    higher level; None when there is no such heading."""
+    lines = text.split("\n")
+    out, level = None, None
+    for line in lines:
+        m = re.match(r"^(#{1,6})\s+(.*)$", line)
+        if out is None:
+            if m and re.search(heading_re, m.group(2), re.I):
+                out, level = [line], len(m.group(1))
+        else:
+            if m and len(m.group(1)) <= level:
+                break
+            out.append(line)
+    return None if out is None else "\n".join(out)
+
+
+def has_line(text, *patterns):
+    return any(all(re.search(p, line, re.I) for p in patterns) for line in text.split("\n"))
+
+
+class RenderTest(ToolCase):
+    def test_render_writes_coverage_statement_and_records(self):
+        # 2026-12-01.code_review_rigor/T-9
+        data = render_run()
+        run_dir = make_run(self.tmp, data)
+        before = sorted(p.name for p in run_dir.iterdir())
+        code, out, err = run_tool(REVIEW_TOOL, "render", run_dir)
+        self.assertEqual(code, 0, out + err)
+        review = run_dir / "review.md"
+        self.assertTrue(review.exists(), "render did not write review.md")
+        self.assertEqual(sorted(p.name for p in run_dir.iterdir()), sorted(before + ["review.md"]),
+                         "render writes only review.md")
+        text = text_of(review)
+
+        for domain in data["run"]["domains_selected"]:
+            self.assertIn(domain, text, f"selected domain {domain}")
+        # units per status: 4 candidate, 2 not_applicable, 1 out_of_scope
+        self.assertTrue(has_line(text, r"candidate", r"\b4\b"), "count of candidate units")
+        self.assertTrue(has_line(text, r"not[_ ]applicable", r"\b2\b"), "count of not_applicable units")
+        self.assertTrue(has_line(text, r"out[_ ]of[_ ]scope", r"\b1\b"), "count of out_of_scope units")
+        # each exclusion reason, counted
+        self.assertTrue(has_line(text, re.escape(REASON_DOCS), r"\b2\b"), "exclusion reason counted")
+        self.assertTrue(has_line(text, re.escape(REASON_VENDOR), r"\b1\b"), "exclusion reason counted")
+        # domains not available in this version
+        self.assertTrue(has_line(text, r"not available in this version", r"conventions",
+                                 r"code[-_ ]quality"),
+                        "'not available in this version' line with conventions and code quality")
+        self.assertIn("subagents", text, "isolation")
+        self.assertIn("no prior run", text)
+        self.assertIn("open — not set", text)
+
+        verdict_headings = {
+            "confirmed": r"\bconfirmed\b",
+            "needs_validation": r"needs[_ ]validation",
+            "rejected": r"\brejected\b",
+            "consider": r"\bconsider\b",
+        }
+        for rec in data["findings"]["records"]:
+            with self.subTest(verdict=rec["verdict"]):
+                section = section_under_heading(text, verdict_headings[rec["verdict"]])
+                self.assertIsNotNone(section, f"no heading for verdict {rec['verdict']}")
+                self.assertIn(rec["title"], section)
+
+    def test_two_renders_are_byte_identical(self):
+        # 2026-12-01.code_review_rigor/T-9
+        run_dir = make_run(self.tmp, render_run())
+        review = run_dir / "review.md"
+        code, out, err = run_tool(REVIEW_TOOL, "render", run_dir)
+        self.assertEqual(code, 0, out + err)
+        self.assertTrue(review.exists(), "render did not write review.md")
+        first = review.read_bytes()
+        code, out, err = run_tool(REVIEW_TOOL, "render", run_dir)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(review.read_bytes(), first)
+        self.assertNotIn(b"\r\n", first, "review.md uses \\n line ends")
+
+
+class IndependenceTest(ToolCase):
+    def test_verifier_equals_reviewer(self):
+        # 2026-12-01.code_review_rigor/T-11
+        data = base_run()
+        rec = record_by_fp(data, FP_CONFIRMED)
+        rec["verifier"] = rec["reviewer"]
+        code, output = self.validate_data(data)
+        self.assertEqual(code, 1, output)
+        self.assertIn(FP_CONFIRMED, output)
+
+    def test_isolation_outside_enum(self):
+        # 2026-12-01.code_review_rigor/T-11
+        data = base_run()
+        data["run"]["isolation"] = "partial"
+        code, output = self.validate_data(data)
+        self.assertEqual(code, 1, output)
+        self.assertIn("isolation", output)
+
+
+def prior_run_data():
+    """A prior run with two confirmed records: FP_CONFIRMED and FP_PRIOR_ONLY."""
+    prior = base_run()
+    prior["run"]["run_id"] = PRIOR_RUN_ID
+    first = copy.deepcopy(record_by_fp(prior, FP_CONFIRMED))
+    second = copy.deepcopy(first)
+    second["fingerprint"] = FP_PRIOR_ONLY
+    second["title"] = "Admin route skips the role check"
+    second["location"] = [{"path": "app/admin.py", "line_start": 30, "line_end": 32}]
+    second["evidence"] = [{"path": "app/admin.py", "line": 31, "quote": "def delete_user(uid):"}]
+    prior["findings"]["records"] = [
+        first, second,
+        record_by_fp(prior, FP_REJECTED),
+        record_by_fp(prior, FP_CONSIDER),
+    ]
+    u1 = unit_by_id(prior, "u1")
+    u1["fingerprints"] = [FP_CONFIRMED, FP_PRIOR_ONLY]
+    u2 = unit_by_id(prior, "u2")
+    u2["status"] = "covered"
+    u2["fingerprints"] = []
+    return prior
+
+
+def rerun_data():
+    """The current run: prior_run set, FP_CONFIRMED carried with prior.status open."""
+    data = base_run()
+    data["run"]["prior_run"] = PRIOR_RUN_ID
+    record_by_fp(data, FP_CONFIRMED)["prior"] = {"run": PRIOR_RUN_ID, "status": "open"}
+    return data
+
+
+class ReRunTest(ToolCase):
+    def test_prior_confirmed_neither_carried_nor_resolved(self):
+        # 2026-12-01.code_review_rigor/T-14
+        make_run(self.tmp, prior_run_data())
+        code, output = self.validate(make_run(self.tmp, rerun_data()))
+        self.assertEqual(code, 1, output)
+        self.assertIn(FP_PRIOR_ONLY, output)
+
+    def test_complete_rerun_exits_0(self):
+        # 2026-12-01.code_review_rigor/T-15
+        make_run(self.tmp, prior_run_data())
+        data = rerun_data()
+        data["findings"]["resolved"] = [{
+            "fingerprint": FP_PRIOR_ONLY,
+            "prior_run": PRIOR_RUN_ID,
+            "evidence": [{"path": "app/admin.py", "line": 31,
+                          "quote": "require_role(user, 'admin')"}],
+        }]
+        code, output = self.validate(make_run(self.tmp, data))
+        self.assertEqual(code, 0, output)
+
+
+TRICKY_TITLE = "Order `id` leaks $TENANT data via \"raw\" and 'quoted' paths"
+TRICKY_CHANGE = "replace `query(f\"... {id}\")` with `query(\"... ?\", id)`; never echo $(whoami)"
+
+
+class IssuesTest(ToolCase):
+    def issue_run(self):
+        data = base_run()
+        rec = record_by_fp(data, FP_CONFIRMED)
+        rec["title"] = TRICKY_TITLE
+        rec["fix"]["change"] = TRICKY_CHANGE
+        run_dir = make_run(self.tmp, data)
+        (run_dir / "review.md").write_text("# placeholder\n", encoding="utf-8")
+        return data, run_dir
+
+    def test_confirmed_record_gives_one_body_file(self):
+        # 2026-12-01.code_review_rigor/T-16
+        data, run_dir = self.issue_run()
+        rec = record_by_fp(data, FP_CONFIRMED)
+        before = sorted(p.name for p in run_dir.iterdir())
+        out_dir = self.tmp / "bodies"
+        code, out, err = run_tool(REVIEW_TOOL, "issues", run_dir, "--fingerprint", FP_CONFIRMED,
+                                  "--out", out_dir)
+        self.assertEqual(code, 0, out + err)
+        self.assertTrue(out_dir.is_dir(), "no output folder")
+        files = sorted(out_dir.iterdir())
+        self.assertEqual(len(files), 1, files)
+        self.assertEqual(files[0].suffix, ".md")
+        self.assertEqual(sorted(p.name for p in run_dir.iterdir()), before,
+                         "issues writes only the body files")
+        body = files[0].read_bytes().decode("utf-8")
+
+        self.assertIn(f"[{rec['severity']}] {TRICKY_TITLE}", body, "title line with severity")
+        self.assertIn("app/api.py", body, "location")
+        self.assertIn(rec["reference"]["source"], body, "reference")
+        self.assertIn(rec["reference"]["quote"], body, "reference quote")
+        for key in ("who", "what", "condition"):
+            self.assertIn(rec["consequence"][key], body, f"consequence {key}")
+        self.assertIn(rec["evidence"][0]["quote"], body, "evidence")
+        self.assertIn(rec["fix"]["invariant"], body, "fix invariant")
+        self.assertIn(TRICKY_CHANGE, body, "fix change, byte for byte")
+        self.assertIn(rec["fix"]["test"], body, "fix test")
+        self.assertIn("review.md", body, "path of review.md")
+
+    def test_needs_validation_record_exits_1_and_writes_nothing(self):
+        # 2026-12-01.code_review_rigor/T-16
+        _, run_dir = self.issue_run()
+        before = sorted(p.name for p in run_dir.iterdir())
+        out_dir = self.tmp / "bodies"
+        code, out, err = run_tool(REVIEW_TOOL, "issues", run_dir, "--fingerprint",
+                                  FP_NEEDS_VALIDATION, "--out", out_dir)
+        self.assertEqual(code, 1, out + err)
+        written = sorted(out_dir.iterdir()) if out_dir.exists() else []
+        self.assertEqual(written, [], "no body file for a record that is not confirmed")
+        self.assertEqual(sorted(p.name for p in run_dir.iterdir()), before)
+
+
+if __name__ == "__main__":
+    unittest.main()
