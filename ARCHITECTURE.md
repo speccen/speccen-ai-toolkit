@@ -211,7 +211,7 @@ behaviour for a refactor; temporary), `proof-1` – `proof-3` (proves a requirem
 a boundary, by property, or by model checking), `logic` (dense pure logic) or `regression` (one
 known defect). The class decides when Phase 05 writes the test — Safety-net before the code
 changes, Proof before the behaviour, so it is seen red for the right reason — and how long it
-lives. Every Proof test must also kill a mutant of its behaviour. A script regenerates
+lives. Where the bundle's test level (`tests`: `light`, `standard`, `full`) requires it, a Proof test must also kill a mutant of its behaviour. A script regenerates
 `test-register.md` from the plan, the recorded runs and the marker `<bundle id>/T-<n>` in the test
 code, and reports every divergence; close-out graduates it to the feature node. After the merge,
 `sdd-remove-bundle` reads it to retire exactly the Safety-net tests. The rules live in the

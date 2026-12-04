@@ -12,13 +12,15 @@
 
 | Key | Values | Meaning |
 |---|---|---|
-| `version` | a whole number | **Project file only.** The template version the file follows; the current version is `3`. A file without it predates versioning. See [`config-upgrade.md`](config-upgrade.md) |
+| `version` | a whole number | **Project file only.** The template version the file follows; the current version is `4`. A file without it predates versioning. See [`config-upgrade.md`](config-upgrade.md) |
 | `mode` | `gated` · `autonomous` | The default mode at that level |
 | `phases.<phase>.mode` | `inherit` · `gated` · `autonomous` | The mode for one phase. `inherit` means no value at this level |
 | `stops` | `ask` · `proceed` | `autonomous` only; the default at that level. `ask`: a material decision the basis leaves open is a stop. `proceed`: the delegate takes its own proposed answer and records it for review (Autonomous Execution → Stop conditions) |
 | `phases.<phase>.stops` | `inherit` · `ask` · `proceed` | `autonomous` only; the stop policy for one phase. `inherit` means no value at this level |
 | `fixes` | `1` – `10` | `autonomous` only; the default at that level. How many fix attempts the delegate makes on a failing gate test before it stops (Autonomous Execution → Gate test). Independent of `stops` |
 | `phases.<phase>.fixes` | `inherit` · `1` – `10` | `autonomous` only; the fix budget for one phase. `inherit` means no value at this level |
+| `tests` | `light` · `standard` · `full` | How deep the testing goes; the default at that level. `light`: red-first and green for every Proof and Regression test, no mutant check. `standard`: also a mutant check for each Proof test of a **fast type**. `full`: a mutant check for each Proof test. Every first test is seen red at every level. Absent everywhere means `full` |
+| `phases.<phase>.tests` | `inherit` · `light` · `standard` · `full` | The test level for one phase. `inherit` means no value at this level |
 | `phases.<phase>.model` | `inherit` · `economy` · `balanced` · `premium` | The **tier** for that phase's subagent work (Subagent Execution). `inherit` means the session's model |
 | `models.<tier>` | a model name for this host | Maps a tier to a model — the team default in the project file, a person's budget or host in their local file |
 | `phases.compliance-review.prototypes` | `0` or more | `autonomous` only: how many prototypes the delegate may build for one material choice before it stops (Phase 03, Step 5a) |
@@ -32,9 +34,25 @@ Which phases take which key:
   exit gate and no `mode` key: it runs under the bundle's effective `mode`.
 - `stops`: the same five phases as `mode`. It has no effect in a `gated` phase.
 - `fixes`: the same five phases as `mode`. It has no effect in a `gated` phase.
+- `tests`: `specification`, `implementation`, `retrospective`. Phase 04 states the level and plans
+  to it; Phase 05 and the register script follow it; Phase 07 audits against it. Which file
+  wins: bundle local, then bundle, then project local, then project; in each, the phase's
+  `tests` before the top-level `tests`.
 - `model`: `code-analysis`, `compliance-review`, `specification`, `implementation`, `close-out`,
   `retrospective`, `reference` — the phases with subagent units.
 - `lock`: any of these eight.
+
+The test levels, in one table (**Type** is the Test Plan's type column; a **fast type** is `unit`
+unless the Test Plan's `Fast types:` line names others):
+
+| Level | Red-first and green | Mutant check | Proof test of a type that is not fast |
+|---|---|---|---|
+| `light` | every Proof and Regression test | none | no mutant |
+| `standard` | every Proof and Regression test | Proof tests of a fast type | no mutant; the register reports "mutant not required at level standard" — this is not a divergence and not a waiver |
+| `full` | every Proof and Regression test | every Proof test | a mutant per test |
+
+A bundle raises or lowers its level only by a recorded decision (`log.md` in `gated` mode, a
+delegated decision in `autonomous` mode). Lowering it after Phase 04 is a deviation.
 
 The modes:
 - **`gated`** — the phase ends with a stop and the Architect's go signal is required. This is
@@ -52,14 +70,14 @@ Later versions add keys under the same structure. Unknown keys are ignored.
 ## Templates
 
 `.speccen/speccen-config.yaml` — written once, when a bundle is created and the project has none
-(`mode` from the Mode answer; `gated` shown), and brought up to date at every session start (see
+(`mode` from the Mode answer; `gated` shown; `tests: standard` — the default for a new project), and brought up to date at every session start (see
 [`config-upgrade.md`](config-upgrade.md)):
 
 ```yaml
 # speccen project configuration — committed. The defaults for every bundle in this repository.
 # A bundle overrides them in its own speccen-config.yaml; a person in speccen-config.local.yaml.
 
-version: 3                   # the template version — speccen adds new keys at session start
+version: 4                   # the template version — speccen adds new keys at session start
 
 # How the workflow leaves a phase:
 #   gated       stop at the end of the phase and wait for the Architect's go
@@ -74,12 +92,18 @@ stops: ask
 # It stops sooner when a repair makes no progress, or would change a conclusion, an ADR
 # or what a delegated decision decides.
 fixes: 5
+# How deep Phase 05 tests (every first test is seen red at every level):
+#   light     red-first and green for every Proof and Regression test; no mutant checks
+#   standard  mutant checks only for Proof tests of a fast type (unit, or the types the Test Plan lists)
+#   full      a mutant check for every Proof test
+tests: standard
 lock: false                  # true: no bundle file and no local file can change anything
 
 # Per phase. "inherit" means: use the mode above, or the session's model.
 #   mode        inherit · gated · autonomous
 #   stops       inherit · ask · proceed — autonomous only: see the top-level stops
 #   fixes       inherit · 1 – 10 — autonomous only: see the top-level fixes
+#   tests       inherit · light · standard · full — see the top-level tests
 #   model       inherit · economy · balanced · premium — the tier for the phase's subagent work
 #   prototypes  0 or more — autonomous only: prototypes the delegate may build (Phase 03)
 #   lock        true: no bundle file and no local file can change this phase
@@ -108,18 +132,21 @@ phases:
     mode: inherit
     stops: inherit
     fixes: inherit
+    tests: inherit
     model: economy           # searches
     lock: false
   implementation:            # 05 — the code and the accept
     mode: inherit
     stops: inherit
     fixes: inherit
+    tests: inherit
     model: economy           # searches
     lock: false
   close-out:                 # 06 — the audience documents run as subagents
     model: balanced
     lock: false
   retrospective:             # 07 — optional; the review runs as a subagent
+    tests: inherit
     model: premium
     lock: false
   reference:                 # 08 — optional; gathering and authoring run as a subagent
@@ -159,6 +186,7 @@ speccen-config.local.yaml
 ```yaml
 # This bundle's overrides of .speccen/speccen-config.yaml — committed. Set only what differs.
 mode: gated                  # chosen at session start
+tests: standard              # chosen at session start — light · standard · full
 
 # For example:
 # phases:

@@ -253,7 +253,18 @@ the Deviation Protocol, and until then the register reports it as unplanned.
 #### 4.3 — Mutant check
 
 A Proof test that passes proves the code does what it says; it does not yet prove the test would
-notice if it did not. For every Proof test, make the smallest change to the code that breaks the
+notice if it did not. Read the bundle's **test level** first: the effective `tests` value for this
+phase (governing skill → **Configuration**). The mutant check is required for:
+
+| Level | Mutant check required for |
+|---|---|
+| `light` | no test |
+| `standard` | each Proof test whose Type is a **fast type** — `unit`, or the types the Test Plan's `Fast types:` line lists |
+| `full` | every Proof test |
+
+A mutant check the level does not require is not a waiver: it needs no deviation and no
+`waiver` row, and the register reports it as "mutant not required at level `<level>`". Red-first
+and green are not relaxed at any level. For each Proof test the level covers, make the smallest change to the code that breaks the
 behaviour the test names (drop the idempotency key, invert the guard, skip the side effect), run
 that test, and restore the code. It must turn red: record `mutant | killed`. Run it as the
 **mutant check** unit where the host can launch it — in a throwaway worktree at the
@@ -289,9 +300,10 @@ python skills/sdd/sdd-implementation/scripts/test_register.py sync {{FOLDER_NAME
 ```
 
 It writes `{{FOLDER_NAME}}/test-register.md` (`type: TestRegister`, no navigation bar — it
-graduates to the store) and lists every **divergence**: a planned test with no marker, a marker
-with no plan row, a requirement with no Proof test, a test not seen red first, not passing or not
-killed by its mutant, a Safety-net test not shown on the unchanged code. Resolve each one in the
+graduates to the store), states the test level, lists the Proof tests whose mutant check the level
+did not require, and lists every **divergence**: a planned test with no marker, a marker
+with no plan row, a requirement with no Proof test, a test not seen red first, not passing, or — where the test level
+requires it — not killed by its mutant, a Safety-net test not shown on the unchanged code. Resolve each one in the
 code or through the Deviation Protocol, and run it again. While writing tests, run it without
 `--final` to see the plan-and-marker divergences alone.
 
@@ -476,7 +488,7 @@ Update `{{FOLDER_NAME}}/STATE.md`:
 - [ ] Each phase ended with a build-and-validate step
 - [ ] The Phase 04 Test Plan's tests are written and passing (or explicitly waived, recorded as deviations)
 - [ ] Safety-net tests were written and passing on the unchanged code before it changed
-- [ ] Every `first` test was seen red for the right reason before its behaviour existed; every Proof test killed its mutant
+- [ ] Every `first` test was seen red for the right reason before its behaviour existed; every Proof test whose test level requires it killed its mutant
 - [ ] Test assertions derive from the plan/contract, not from the just-written code; no assertion, class, scenario or requirement was weakened to make a test pass
 - [ ] `test-register.md` is regenerated with `--final` and shows no divergence
 - [ ] `STATE.md` is updated after each phase
