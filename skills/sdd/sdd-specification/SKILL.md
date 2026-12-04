@@ -244,13 +244,25 @@ test marker can go — a trait, a category or a comment) as captured in Phase 02
 the codebase, do not impose a generic approach.
 
 **Profile.** Start from the default profile of the request's **kind** (recorded in Phase 01,
-confirmed in Phase 03), and state the kind and the profile in the first line of the Test Plan:
+confirmed in Phase 03), and state the kind, the profile and the **test level** in the first line
+of the Test Plan. The test level is the effective `tests` value for this phase (`light`,
+`standard` or `full`; governing skill → **Configuration**). Example first line:
+`Test Plan — kind feature, profile default, level standard.`
 
 | Kind | Default profile |
 |---|---|
 | `feature` | `proof-1` for every requirement; `logic` where the logic is dense; no `safety-net` unless existing behaviour is touched |
 | `refactoring` | `safety-net` first, over every path the refactor touches; Proof only for a requirement that changes. A Safety-net test that covers a gap in the durable suite is planned as `logic` or `proof-1` instead, so the refactor leaves no less coverage than it found |
 | `fix` | `regression` first — red before the fix — plus `proof-1` for the corrected requirement |
+
+**Test level.** The level decides which Proof rows need a mutant check in Phase 05: none at
+`light`, those of a **fast type** at `standard`, all at `full`. A fast type is `unit`; if the
+project's tests have other fast types, add the line `Fast types: unit, property` above the
+table. Under the table, add the line `Mutant checks: required T-<n>, …; not required T-<n>, …`
+so each Proof row says whether its mutant check is required (the register script derives the
+same split from the level and the Type column). At `light` and `standard`, prefer a unit-level
+Proof (or a `logic` row) where the logic under test is pure, and keep integration rows for what
+only a real system can prove. A unit test is still Proof only under the rule below.
 
 The profile is where the plan starts, not a rule: a row that departs from it says why in its
 **What must be true** cell. A kind still `provisional` at this point is an open item for the

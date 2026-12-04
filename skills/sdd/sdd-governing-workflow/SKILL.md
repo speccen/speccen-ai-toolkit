@@ -268,11 +268,11 @@ Every session — new or resumed — begins with the same sequence.
 
 ### Step 0 — Bring the project configuration up to date
 
-Before any question is asked (the Mode question in Step 1 reads this file), check
+Before any question is asked (the Mode and Tests questions in Step 1 read this file), check
 `.speccen/speccen-config.yaml`:
 
 - If the file does not exist, do nothing here: bundle creation writes it.
-- If its `version` is the current one (`3`), do nothing.
+- If its `version` is the current one (`4`), do nothing.
 - Otherwise read [`references/config-upgrade.md`](references/config-upgrade.md) and upgrade the
   file as it describes, and tell the Architect in one line which keys were added (e.g. "project
   config upgraded to version 3: added `phases.specification.fixes`"). The upgrade never changes
@@ -300,6 +300,21 @@ Four single-select questions, in this order:
 
 The Mode answer is written to the bundle's `speccen-config.yaml` when the bundle is created —
 never to a local config file.
+
+**Then ask the test level — always, for every new bundle.** There is no setting that skips the
+question. The four questions above fill one `AskUserQuestion` call, so ask it in a second call
+(or as a follow-up question in the same turn): header `Tests`, options `light`, `standard`,
+`full`, with the configured level first and marked `(Recommended)`. The configured level is the
+bundle's `tests` value when the bundle already has one, otherwise the project's `tests` value
+(`full` if the project has none), read from the config files as the **Effective settings** say.
+- `light` — "Red-first and green for every test; no mutant checks"
+- `standard` — "Mutant checks only for Proof tests of a fast type (unit)"
+- `full` — "A mutant check for every Proof test"
+
+Skip the field only when the request text already states the level. The prose fallback asks it
+as one plain-text question that names the configured level as the default: "Test level:
+light / standard / full — configured: standard". Write the answer to the bundle's
+`speccen-config.yaml`, never to a local file — the same rule as Mode.
 
 Then:
 - `{{FEATURE_NAME}}` = the name as given (use as-is in prose — no normalisation).
@@ -444,13 +459,14 @@ The full key reference and the file templates are in
 | `mode` | `gated` · `autonomous` (`gated`) | `feature-analysis`, `code-analysis`, `compliance-review`, `specification`, `implementation` |
 | `stops` | `ask` · `proceed` (`ask`) — `autonomous` only | the same five |
 | `fixes` | `1` – `10` (`5`) — `autonomous` only | the same five |
+| `tests` | `light` · `standard` · `full` (`full`) | `specification`, `implementation`, `retrospective` |
 | `model` | `inherit` · `economy` · `balanced` · `premium` (`inherit`) | `code-analysis`, `compliance-review`, `specification`, `implementation`, `close-out`, `retrospective`, `reference` |
 | `prototypes` | `0` or more (`0`) — `autonomous` only | `compliance-review` |
 | `lock` | `true` · `false` (`false`) — committed files only | any of the eight |
 | `models.<tier>` | a model name for this host | — (top level) |
 | `version` | a whole number — project file only | — (top level) |
 
-`mode`, `stops`, `fixes` and `lock` exist at top level and per phase (`phases.<phase>.<key>`);
+`mode`, `stops`, `fixes`, `tests` and `lock` exist at top level and per phase (`phases.<phase>.<key>`);
 `model` and `prototypes` per phase only. `inherit` counts as no value. Close-out runs under the
 bundle's effective `mode`. Unknown keys are ignored.
 
@@ -459,7 +475,7 @@ bundle's effective `mode`. Unknown keys are ignored.
 For each phase, the **most specific setting wins**:
 
 1. `phases.<phase>.<key>` in: bundle local → bundle → project local → project;
-2. then the top-level `<key>`, in the same order (`mode`, `stops`, `fixes` only);
+2. then the top-level `<key>`, in the same order (`mode`, `stops`, `fixes`, `tests` only);
 3. then the default.
 
 A tier is mapped per tier: the personal project file first, then the project file, then the
@@ -480,6 +496,7 @@ When a lock overrides something a file sets, say so once per session: "your sett
 - A `lock` value that is not `true` or `false` counts as `true` — locked.
 - A `prototypes` value that is not a whole number of `0` or more counts as `0`.
 - A `fixes` value that is not a whole number from `1` to `10` counts as `1`.
+- A `tests` value that is present but invalid counts as `full` at that level — the deepest testing, never a shallower one.
 - A file that **cannot be read** as the YAML subset below makes the whole bundle `gated` until it
   is fixed.
 - A `phases` entry whose name is not one of the eight phase keys is ignored and mentioned once.
@@ -717,10 +734,17 @@ Safety-net tests after the merge.
 - Every `proof-2` and `proof-3` test has a **reachability witness**: a `proof-1` test that shows
   the good path can still happen. An invariant that holds because nothing can happen proves
   nothing.
-- **Seen to fail.** Every Proof test is seen red twice: before the behaviour exists, for the
-  right reason (an assertion or "not implemented" — never a build or setup error), and after
-  the implementation against a mutant of that behaviour. A Proof test that a mutant does not turn
-  red is not proof.
+- **Seen to fail.** Every Proof and Regression test is seen red before the behaviour exists, for
+  the right reason (an assertion or "not implemented" — never a build or setup error), at every
+  test level. Where the **test level** asks for it, a Proof test is seen red a second time after
+  the implementation, against a mutant of that behaviour. A Proof test whose mutant check is
+  required and that a mutant does not turn red is not proof.
+- **Test level.** The effective `tests` value (`light`, `standard` or `full`; see
+  **Configuration**) decides which Proof tests need a mutant check: none at `light`, those of a
+  fast type at `standard`, all at `full`. A mutant check the level does not require is not a
+  waiver and needs no deviation. A bundle raises or lowers its level only by a recorded decision
+  (`log.md` in `gated` mode, a delegated decision in `autonomous` mode); lowering it after
+  Phase 04 is a deviation.
 - **The rule is fixed.** A failing test is reported and the code is fixed. A requirement, an
   acceptance scenario, a test's class or its assertion is never weakened to make a test pass;
   only the Architect changes them, through the Deviation Protocol (Phase 05) or a new Phase 04
@@ -810,8 +834,8 @@ These rules apply across all phases and all skills:
     Safety-net tests before the code changes, Proof tests before the behaviour they prove, the
     `after` tests once the code exists. Test assertions derive from the plan and the contract,
     never reverse-engineered from the just-written code, so tests catch intent-divergence rather
-    than certify it. Every Proof test is seen to fail before the behaviour exists and against a
-    mutant after it, and every requirement has a Proof test. A requirement, a scenario, a test's
+    than certify it. Every Proof test is seen to fail before the behaviour exists, and — where the bundle's
+    **test level** asks for it — against a mutant after it; every requirement has a Proof test. A requirement, a scenario, a test's
     class or its assertion is never weakened to make a test pass. Planned tests must pass (or be
     explicitly waived by the Architect) before the accept gate; Phase 07 reviews their adequacy.
 11. The workflow **mode** comes only from the config files (project and bundle) and is set only

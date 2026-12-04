@@ -19,13 +19,14 @@
   decide it: set `Decision` to
   `APPROVED (delegated) — [rationale]` or `REJECTED (delegated) — [rationale]`, record it in
   `delegated-decisions.md`, and continue. If it changes any of them, or defeats the phase's **Why**, stop. Never waive a planned
-  test.
-- **Steps 3.1 and 4.3.** A Safety-net test that fails on the unchanged code, and a surviving
-  mutant whose scenario cannot tell it from the correct code, are stops: both say the analysis or
+  test. Never lower the test level: that is the Architect's recorded decision, and after Phase 04 a deviation.
+- **Steps 3.1 and 4.3.** Run only the mutant checks the bundle's test level requires; a check
+  the level does not require is not a waiver. A Safety-net test that fails on the unchanged code,
+  and a surviving mutant whose scenario cannot tell it from the correct code, are stops: both say the analysis or
   the requirement is wrong, and only the Architect changes those.
 - **Step 7 (accept).** Instead of notifying and waiting, run the gate test: the Phase 05a
   criteria of `../SKILL.md`; every acceptance scenario of the specification has a passing planned test
-  (cite the test); `test_register.py sync --final` exits 0 (cite its output); no waiver; every deviation has a decision; the delivered behaviour matches the
+  (cite the test); `test_register.py sync --final` exits 0 for the bundle's test level (cite its output and the level); no waiver; every deviation has a decision; the delivered behaviour matches the
   scenarios (cite files and tests). If it passes, the delegate accepts and the workflow advances
   to Phase 06. If it fails, fix and test again, up to the phase's effective `fixes` attempts,
   with the gate test's guards (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Gate test). If the next

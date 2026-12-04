@@ -16,10 +16,12 @@
 3. Create the bundle skeleton in `{{FOLDER_NAME}}`:
    - `STATE.md` and `log.md` from the templates below; `index.md` follows in step 4
    - `speccen-config.yaml` — the bundle's overrides, from its template in
-     [`configuration.md`](configuration.md) → Templates, with `mode` from the Mode answer — and
+     [`configuration.md`](configuration.md) → Templates, with `mode` from the Mode answer and
+     `tests` from the Tests answer — and
      `.gitignore` (the single line `speccen-config.local.yaml`); never a local config file
    - if the project has no `.speccen/speccen-config.yaml` yet: that file from its template in
-     [`configuration.md`](configuration.md) → Templates, with `mode` from the Mode answer, and
+     [`configuration.md`](configuration.md) → Templates, with `mode` from the Mode answer
+     (`tests` keeps the template's `standard`), and
      `.speccen/.gitignore` (the single line `speccen-config.local.yaml`, added if that file
      exists without it)
    - `phase-01-feature-analysis/` with `phase.md` and `summary.md` stubs (frontmatter and

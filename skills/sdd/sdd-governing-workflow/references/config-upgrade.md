@@ -18,8 +18,8 @@ key is missing. If it is not current:
   lines for that key — including its line in a shared comment block, such as the per-phase legend
   above `phases:`. Inserting such a line is adding, not changing a comment.
 - **An added key keeps the effective setting unchanged**: it gets the value that means what its
-  absence meant — `mode: gated`, `stops: ask`, `fixes: 5` and `lock: false` at the top; `inherit` for a
-  phase's `mode`, `stops`, `fixes` and `model`; `0` for `prototypes`; `false` for a phase's `lock`; and the built-in
+  absence meant — `mode: gated`, `stops: ask`, `fixes: 5`, `tests: full` and `lock: false` at the top; `inherit` for a
+  phase's `mode`, `stops`, `fixes`, `tests` and `model`; `0` for `prototypes`; `false` for a phase's `lock`; and the built-in
   fallback for a tier under `models`. So a phase's `model` is added as `inherit`, not as the
   template's tier — choosing a tier is the Architect's change to make.
 - **Set `version`** to the template's version (add it if missing).
@@ -73,6 +73,13 @@ sets `version: 2`.
 An upgrade to version 3 adds `fixes: 5` at the top and `fixes: inherit` to the five phases that
 take `stops`, and sets `version: 3`. An autonomous phase then makes up to five fix attempts; set
 `fixes: 1` to keep one.
+
+An upgrade to version 4 adds `tests: full` at the top, with its comment lines and the legend line,
+and `tests: inherit` to `specification`, `implementation` and `retrospective`, and sets
+`version: 4`. `full` is the value absence meant, so no bundle changes behaviour; the template
+default `standard` applies to a new project file only, and moving a project to `standard` is the
+Architect's edit. The Step 0 line reads: "project config upgraded to version 4: added `tests`,
+`tests` on 3 phases".
 
 The upgrade is a change to a committed file: it is announced in one line (Step 0), recorded in the
 bundle's `log.md` at the session's first entry, and committed with the next phase-transition

@@ -1,9 +1,10 @@
 # speccen
 
-**speccen** [ˈspɛkŋ] · West Flemish · noun
+**speccen** [ˈspɛkŋ] · West Flemish · noun · means candy
 
-*Spekken* means candy in West Flemish. We make specification-driven software development a
-little sweeter.
+**makes spec-driven software development a little sweeter**
+
+---
 
 **Specification-driven. Lean by design. Autonomous by choice.**
 
@@ -201,7 +202,7 @@ them are plain YAML with no frontmatter, and you edit them by hand.
 
 The project file always lists every setting speccen offers. At the start of every session speccen
 checks it against the current template — its `version` and every key — and adds whatever a newer
-speccen introduced, with the value its absence means (`inherit`, `ask`, `5`, `0`, `false`),
+speccen introduced, with the value its absence means (`inherit`, `ask`, `5`, `full`, `0`, `false`),
 and tells you which keys it added. It never changes a value you set, your comments or your order,
 and it never fills in a bundle file or a personal file.
 
@@ -252,7 +253,7 @@ answer). Every phase and every key is written out; `inherit` means "use the leve
 # speccen project configuration — committed. The defaults for every bundle in this repository.
 # A bundle overrides them in its own speccen-config.yaml; a person in speccen-config.local.yaml.
 
-version: 3                   # the template version — speccen adds new keys at session start
+version: 4                   # the template version — speccen adds new keys at session start
 
 # How the workflow leaves a phase:
 #   gated       stop at the end of the phase and wait for the Architect's go
@@ -267,12 +268,18 @@ stops: ask
 # It stops sooner when a repair makes no progress, or would change a conclusion, an ADR
 # or what a delegated decision decides.
 fixes: 5
+# How deep Phase 05 tests (every first test is seen red at every level):
+#   light     red-first and green for every Proof and Regression test; no mutant checks
+#   standard  mutant checks only for Proof tests of a fast type (unit, or the types the Test Plan lists)
+#   full      a mutant check for every Proof test
+tests: standard
 lock: false                  # true: no bundle file and no local file can change anything
 
 # Per phase. "inherit" means: use the mode above, or the session's model.
 #   mode        inherit · gated · autonomous
 #   stops       inherit · ask · proceed — autonomous only: see the top-level stops
 #   fixes       inherit · 1 – 10 — autonomous only: see the top-level fixes
+#   tests       inherit · light · standard · full — see the top-level tests
 #   model       inherit · economy · balanced · premium — the tier for the phase's subagent work
 #   prototypes  0 or more — autonomous only: prototypes the delegate may build (Phase 03)
 #   lock        true: no bundle file and no local file can change this phase
@@ -301,18 +308,21 @@ phases:
     mode: inherit
     stops: inherit
     fixes: inherit
+    tests: inherit
     model: economy           # searches
     lock: false
   implementation:            # 05 — the code and the accept
     mode: inherit
     stops: inherit
     fixes: inherit
+    tests: inherit
     model: economy           # searches
     lock: false
   close-out:                 # 06 — the audience documents run as subagents
     model: balanced
     lock: false
   retrospective:             # 07 — optional; the review runs as a subagent
+    tests: inherit
     model: premium
     lock: false
   reference:                 # 08 — optional; gathering and authoring run as a subagent
@@ -746,8 +756,9 @@ a goal of this project today.
   kind of request (feature, refactoring, fix). Phase 05 writes them in class order: Safety-net
   tests first, against the unchanged code; then the seams and the **Proof** tests, which must
   fail for the right reason before the behaviour exists; then the code; then the `after` tests.
-  Every Proof test must also turn red against a mutant of its behaviour — a test never seen to
-  fail proves nothing. Assertions derive from the contract and plan, never from the just-written
+  Where the bundle's **test level** (`tests`: `light`, `standard` or `full`, asked at every bundle
+  start) requires it, a Proof test must also turn red against a mutant of its behaviour — a test
+  never seen to fail proves nothing. Assertions derive from the contract and plan, never from the just-written
   code, and a failing test is never fixed by weakening the rule it checks. A regenerated
   `test-register.md` ties every test (marker `<bundle id>/T-<n>` in the code) to its
   requirement and its runs; it graduates to the feature node at close-out. After the merge,

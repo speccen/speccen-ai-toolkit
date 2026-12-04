@@ -11,6 +11,9 @@ Reads three sources and never needs a parser per language:
                        <bundle>/phase-05-implementation/phase.md (the last row per test and
                        check wins)
   * the test code    — the marker "<bundle id>/T-<n>" in any file git tracks outside .speccen/
+  * the test level   — the effective `tests` key for Phase 05: light, standard or full (read from
+                       the four config files; see effective_level). It decides which Proof tests
+                       need a "mutant | killed" run in sync --final.
 
 Commands:
 
@@ -40,6 +43,9 @@ CHECKS = {"safety-net": {"pass", "fail", "error"}, "red-first": {"red", "pass", 
           "green": {"pass", "fail", "error"}, "mutant": {"killed", "survived", "error"},
           "waiver": {"waived"}}
 EMPTY = {"", "—", "-"}
+LEVELS = ["light", "standard", "full"]
+PHASE_KEY = "implementation"
+DEFAULT_FAST_TYPES = {"unit"}
 
 
 class InputError(Exception):
@@ -84,6 +90,72 @@ def git(repo, *args):
     return r.stdout
 
 
+def read_config(path):
+    """Read the YAML subset of a speccen config file: (top-level scalars, {phase: {key: scalar}}).
+
+    None when the file is absent. Block mappings, plain scalars and comments only."""
+    path = pathlib.Path(path)
+    if not path.is_file():
+        return None
+    top, phases, phase = {}, {}, None
+    in_phases = False
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = re.sub(r"\s+#.*$", "", raw).rstrip()
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        key, _, value = line.strip().partition(":")
+        value = value.strip().strip("'\"")
+        if indent == 0:
+            in_phases, phase = key == "phases" and value == "", None
+            if not in_phases:
+                top[key] = value
+        elif in_phases and indent == 2 and value == "":
+            phase = key
+            phases.setdefault(phase, {})
+        elif in_phases and phase and indent >= 4:
+            phases[phase][key] = value
+    return top, phases
+
+
+def effective_level(bundle_dir, repo):
+    """The effective `tests` value for Phase 05 and the file that set it.
+
+    Order, most specific first: phases.implementation.tests, then the top-level tests, each
+    in bundle local -> bundle -> project local -> project. A project lock (top level, or on the
+    implementation phase) skips every file below it; a bundle lock skips the bundle's local
+    file; a local file's lock is ignored. A value that is present but invalid counts as full.
+    Nothing set anywhere is full — what a project without the key always did."""
+    bundle_dir, repo = pathlib.Path(bundle_dir), pathlib.Path(repo)
+    files = [("bundle local", bundle_dir / "speccen-config.local.yaml"),
+             ("bundle", bundle_dir / "speccen-config.yaml"),
+             ("project local", repo / ".speccen" / "speccen-config.local.yaml"),
+             ("project", repo / ".speccen" / "speccen-config.yaml")]
+    loaded = {name: read_config(path) for name, path in files}
+
+    def locked(name):
+        cfg = loaded.get(name)
+        return bool(cfg) and (cfg[0].get("lock") not in (None, "false")
+                              or cfg[1].get(PHASE_KEY, {}).get("lock") not in (None, "false"))
+
+    skip = set()
+    if locked("project"):
+        skip |= {"bundle", "bundle local", "project local"}
+    if locked("bundle"):
+        skip.add("bundle local")
+    for scope in ("phase", "top"):
+        for name, path in files:
+            cfg = loaded[name]
+            if cfg is None or name in skip:
+                continue
+            value = cfg[1].get(PHASE_KEY, {}).get("tests") if scope == "phase" else cfg[0].get("tests")
+            if value in (None, "", "inherit"):
+                continue
+            where = f"{name} file, {'phases.' + PHASE_KEY + '.tests' if scope == 'phase' else 'tests'}"
+            return (value, where) if value in LEVELS else ("full", f"{where} — '{value}' is invalid, counted as full")
+    return "full", "no tests key set — full"
+
+
 class Bundle:
     def __init__(self, path, repo=None):
         self.dir = pathlib.Path(path).resolve()
@@ -96,7 +168,12 @@ class Bundle:
         plan_file = p04 / "phase.md"
         if not plan_file.exists():
             raise InputError(f"no Test Plan: {plan_file} does not exist")
-        self.plan = tables(plan_file.read_text(encoding="utf-8"), PLAN_HEADER)
+        plan_text = plan_file.read_text(encoding="utf-8")
+        self.plan = tables(plan_text, PLAN_HEADER)
+        self.level, self.level_source = effective_level(self.dir, self.repo)
+        m = re.search(r"^\s*\**Fast types:?\**\s*(.+)$", plan_text, re.M | re.I)
+        self.fast_types = ({t.strip(" `").lower() for t in m.group(1).split(",") if t.strip(" `")}
+                           if m else set(DEFAULT_FAST_TYPES))
         spec = p04 / "specification.md"
         req_text = (spec if spec.exists() else plan_file).read_text(encoding="utf-8")
         self.requirements = sorted(set(re.findall(r"Requirement (R-\d+)\b", req_text)),
@@ -128,6 +205,16 @@ class Bundle:
                         found.setdefault(tid, []).append(f"{rel}:{n}")
             self._markers = found
         return self._markers
+
+    def mutant_required(self, row):
+        """Whether the effective level asks a killed mutant of this plan row."""
+        if not row["Class"].startswith("proof-"):
+            return False
+        if self.level == "light":
+            return False
+        if self.level == "standard":
+            return row["Type"].strip().lower() in self.fast_types
+        return True
 
     def run(self, tid, check):
         r = self.runs.get((tid, check))
@@ -200,7 +287,7 @@ def code_divergences(b, final):
             out.append(f"[{tid} | not seen red first] no 'red-first | red' run before the behaviour existed")
         if b.run(tid, "green") != "pass":
             out.append(f"[{tid} | not passing] no 'green | pass' run")
-        if cls.startswith("proof-") and b.run(tid, "mutant") != "killed":
+        if b.mutant_required(row) and b.run(tid, "mutant") != "killed":
             out.append(f"[{tid} | not proof] mutant check is '{b.run(tid, 'mutant')}', not 'killed'")
     for (rid, check) in b.runs:
         if check not in CHECKS:
@@ -214,6 +301,7 @@ def render(b, divergences):
         if row["Class"] in counts:
             counts[row["Class"]] += 1
     summary = ", ".join(f"{n} {c}" for c, n in counts.items() if n)
+    skipped = [r for r in b.plan if r["Class"].startswith("proof-") and not b.mutant_required(r)]
     lines = [
         "---",
         "type: TestRegister",
@@ -226,6 +314,8 @@ def render(b, divergences):
         "> (Phase 04), the `test-runs` table (Phase 05) and the test markers in the code. Do not edit it",
         f"> by hand. A test's marker is `{b.id}/T-<n>`.",
         "",
+        f"**Test level:** {b.level} ({b.level_source}).",
+        "",
         "| ID | Class | Type | Traces to | When | Retire when | Location | Safety net | Red first | Green | Mutant |",
         "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
@@ -237,10 +327,21 @@ def render(b, divergences):
         cell = lambda s: s.replace("|", "\\|")
         lines.append("| " + " | ".join([tid, row["Class"], cell(row["Type"]), cell(row["Traces to"]), row["When"],
                                        cell(row["Retire when"]), loc, b.run(tid, "safety-net"),
-                                       b.run(tid, "red-first"), b.run(tid, "green"), b.run(tid, "mutant")]) + " |")
+                                       b.run(tid, "red-first"), b.run(tid, "green"), mutant_cell(b, row)]) + " |")
+    lines += ["", "## Mutant not required", ""]
+    lines += [f"- {r['ID']} ({r['Type']}, {r['Class']}) — mutant not required at level {b.level}"
+              + (f"; fast types: {', '.join(sorted(b.fast_types))}" if b.level == "standard" else "")
+              for r in skipped] or ["none"]
     lines += ["", "## Divergences", ""]
     lines += [f"- {d}" for d in divergences] or ["none"]
     return "\n".join(lines) + "\n"
+
+
+def mutant_cell(b, row):
+    result = b.run(row["ID"], "mutant")
+    if result == "—" and row["Class"].startswith("proof-") and not b.mutant_required(row):
+        return f"mutant not required at level {b.level}"
+    return result
 
 
 def closeout_commit(b):
