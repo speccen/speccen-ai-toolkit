@@ -163,6 +163,12 @@ class MarkerSearchTests(unittest.TestCase):
         self.assertEqual(self.markers(b, "files")[0], {"T-1": ["nul.dat:1"]})
         self.assertEqual(self.markers(b, "git")[0], {})
 
+    def test_line_numbers_count_newlines_only(self):
+        # a form feed or a lone \r is not a line break for git; the scan must count the same way
+        _, b = self.make(files={"ff.py": f"a\x0cb\rc\n# {BUNDLE_ID}/T-1\n"})
+        self.assertEqual(self.markers(b, "files")[0], {"T-1": ["ff.py:2"]})
+        self.assertEqual(self.markers(b, "git")[0], {"T-1": ["ff.py:2"]})
+
     def test_tracked_file_missing_from_disk_is_skipped_by_both(self):
         repo, b = self.make(files={"gone.py": f"# {BUNDLE_ID}/T-1\n"})
         (repo / "gone.py").unlink()

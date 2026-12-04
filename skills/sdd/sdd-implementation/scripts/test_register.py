@@ -10,7 +10,10 @@ Reads three sources and never needs a parser per language:
   * the test runs    — every table headed | ID | Check | Result | Commit | Evidence | in
                        <bundle>/phase-05-implementation/phase.md (the last row per test and
                        check wins)
-  * the test code    — the marker "<bundle id>/T-<n>" in any file git tracks outside .speccen/
+  * the test code    — the marker "<bundle id>/T-<n>" in any file git tracks outside .speccen/,
+                       found with one `git grep`; when git grep cannot run, every tracked file is
+                       read instead (one line on stderr says so). SPECCEN_MARKER_SCAN=git forces
+                       git grep (an error when it cannot run), =files forces the file scan
   * the test level   — the effective `tests` key for Phase 05: light, standard or full (read from
                        the four config files; see effective_level). It decides which Proof tests
                        need a "mutant | killed" run in sync --final.
@@ -29,6 +32,7 @@ Exit code 0 when there is no divergence, 1 when there is one, 2 on a usage or in
 """
 
 import argparse
+import os
 import pathlib
 import re
 import subprocess
@@ -46,10 +50,16 @@ EMPTY = {"", "—", "-"}
 LEVELS = ["light", "standard", "full"]
 PHASE_KEY = "implementation"
 DEFAULT_FAST_TYPES = {"unit"}
+MAX_MARKER_FILE = 2_000_000  # bytes; larger files are not searched for markers
+MARKER_MODES = {"git", "files"}
 
 
 class InputError(Exception):
     pass
+
+
+class GrepUnavailable(Exception):
+    """git grep could not run (git missing, or an exit code other than 0 = match, 1 = no match)."""
 
 
 def cells(line):
@@ -88,6 +98,29 @@ def git(repo, *args):
     if r.returncode != 0:
         raise InputError(f"git {' '.join(args)}: {r.stderr.strip()}")
     return r.stdout
+
+
+def _git_grep(repo, needle):
+    """Tracked lines outside .speccen/ that contain needle, as (path, line number, text) in index order.
+    Files git sees as binary are skipped (-I)."""
+    try:
+        r = subprocess.run(["git", "-C", str(repo), "-c", "grep.fallbackToNoIndex=false", "grep",
+                            "-I", "-n", "-z", "-F", "--no-color", "--full-name", "-e", needle,
+                            "--", ".", ":(top,exclude).speccen/"], capture_output=True)
+    except OSError as e:
+        raise GrepUnavailable(str(e)) from e
+    if r.returncode == 1:
+        return []
+    if r.returncode != 0:
+        err = r.stderr.decode("utf-8", "replace").strip().splitlines()
+        raise GrepUnavailable(f"exit {r.returncode}: {err[0] if err else 'no message'}")
+    hits = []
+    for record in r.stdout.split(b"\n"):
+        if not record:
+            continue
+        rel, n, text = record.split(b"\0", 2)
+        hits.append((rel.decode("utf-8", "replace"), int(n), text.decode("utf-8", "replace")))
+    return hits
 
 
 def read_config(path):
@@ -187,24 +220,58 @@ class Bundle:
 
     @property
     def markers(self):
+        """{T-<n>: ["path:line", ...]} for every marker "<bundle id>/T-<n>" in the code."""
         if self._markers is None:
-            pat = re.compile(re.escape(self.id) + r"/(T-\d+)\b")
-            found = {}
-            for rel in git(self.repo, "ls-files", "-z").split("\0"):
-                if not rel or rel.startswith(".speccen/"):
-                    continue
-                f = self.repo / rel
+            mode = os.environ.get("SPECCEN_MARKER_SCAN", "")
+            if mode and mode not in MARKER_MODES:
+                print(f"test_register: SPECCEN_MARKER_SCAN='{mode}' is not git or files — ignored",
+                      file=sys.stderr)
+                mode = ""
+            if mode == "files":
+                self._markers = self._markers_from_scan()
+            else:
                 try:
-                    if f.stat().st_size > 2_000_000:
-                        continue
-                    text = f.read_text(encoding="utf-8")
-                except (UnicodeDecodeError, OSError):
-                    continue
-                for n, line in enumerate(text.splitlines(), 1):
-                    for tid in pat.findall(line):
-                        found.setdefault(tid, []).append(f"{rel}:{n}")
-            self._markers = found
+                    self._markers = self._markers_from_git()
+                except GrepUnavailable as e:
+                    if mode == "git":
+                        raise InputError(f"git grep unavailable ({e}) and SPECCEN_MARKER_SCAN=git") from e
+                    print(f"test_register: git grep unavailable ({e}) — scanning files instead",
+                          file=sys.stderr)
+                    self._markers = self._markers_from_scan()
         return self._markers
+
+    def _marker_pattern(self):
+        return re.compile(re.escape(self.id) + r"/(T-\d+)\b")
+
+    def _markers_from_git(self):
+        pat, found, size_ok = self._marker_pattern(), {}, {}
+        for rel, n, line in _git_grep(self.repo, f"{self.id}/T-"):
+            if rel not in size_ok:  # the same limit as the file scan
+                try:
+                    size_ok[rel] = (self.repo / rel).stat().st_size <= MAX_MARKER_FILE
+                except OSError:
+                    size_ok[rel] = False
+            if size_ok[rel]:
+                for tid in pat.findall(line):
+                    found.setdefault(tid, []).append(f"{rel}:{n}")
+        return found
+
+    def _markers_from_scan(self):
+        pat, found = self._marker_pattern(), {}
+        for rel in git(self.repo, "ls-files", "-z").split("\0"):
+            if not rel or rel.startswith(".speccen/"):
+                continue
+            f = self.repo / rel
+            try:
+                if f.stat().st_size > MAX_MARKER_FILE:
+                    continue
+                text = f.read_bytes().decode("utf-8")  # no newline translation
+            except (UnicodeDecodeError, OSError):
+                continue
+            for n, line in enumerate(text.split("\n"), 1):  # git counts \n only, not \f or a lone \r
+                for tid in pat.findall(line):
+                    found.setdefault(tid, []).append(f"{rel}:{n}")
+        return found
 
     def mutant_required(self, row):
         """Whether the effective level asks a killed mutant of this plan row."""
