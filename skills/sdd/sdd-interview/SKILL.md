@@ -42,6 +42,7 @@ adaptations; everything else (frontier, round format, answers that are not a cho
 question) applies unchanged:
 - **`gated` only.** The Architect answers; the delegate never does, so there is no
   `delegated-decisions.md`, no stop round and no review round.
+- **No reach.** There is no bundle and no `adrs/`, so questions get no reach marking.
 - **Numbering** uses the calling skill instead of a phase: `code-documentation/3`,
   `audit-gate/2`. The numbers run on across rounds.
 - **Recording.** The Architect's answers are logged verbatim in the calling skill's own log
@@ -100,6 +101,10 @@ Every round follows the same five steps — no step is skipped and no step is me
      `file:line` or `DD-<n>` where they apply. A table is for scanning: when a question needs
      more than that, it is two questions.
    - Answers come by number ("7 yes, 8: use the queue"), or as one "yes" for the whole round.
+   - **Reach.** Inside a bundle, run the reach tests (governing skill → Gate Enforcement →
+     Binding decisions) on every question. For a binding one, start the **Proposed** cell with
+     `binding (B-<n>) — record as ADR:` and give the tests' evidence in **Why it matters**. A
+     plain "yes" then takes the answer and the ADR.
    - This table is the interview's own format. It does not use the `AskUserQuestion` tool.
 3. **Answer.**
    - `gated`: wait for the Architect. Never answer for them and never continue on an assumed
@@ -119,7 +124,9 @@ Every round follows the same five steps — no step is skipped and no step is me
      - `hypothesis: <assumption> — settles in Phase 0<n>`
      - `later — parked` or `later — open item for Phase 0<n>`
    - Every question the delegate answers is a **delegated decision**: write a `DD-<n>` entry
-     with the question reference, and link the DD from the answer cell.
+     with the question reference and its reach, and link the DD from the answer cell. For a
+     binding one, the calling phase writes its binding placeholder ADR in the same step (Phases
+     03–05) or lists it for Phase 03 (Phases 01–02); add `— ADR <id>` to the answer cell.
 5. **Move the frontier.** Each settled decision frees the decisions that hang on it. Hold back
    any question whose prerequisite is still unanswered within the current round; it comes up in
    a later round.
@@ -159,11 +166,27 @@ meet a hard stop (conflicting basis, new dependency, irreversible action) still 
 When an `autonomous` run ends, or whenever the Architect asks to review it, put one interview to
 the Architect:
 
-- **One question per delegated decision**, with the subject `[DD-<n> | what was decided]`, then
-  why, and `adopt`, `override` or `later`, with your proposed answer. Put the
-  `MATERIAL — unconfirmed` decisions first.
-- **One question per pending graduation candidate**: `promote`, `keep local` or `later`, with
-  your proposed answer and its evidence.
+Put the questions in this order:
+
+1. **One question per binding placeholder ADR**, with the subject `[ADR <id> | the question]`,
+   then why it binds (the tests B-<n> that hold, with their evidence), and the delegate's answer
+   as the proposed decision. The answer settles its linked DD too: the proposed decision taken
+   → `ADOPTED`, pointing to the ADR; another decision → `OVERRIDDEN`, and the ADR re-enters
+   Phase 03 (governing skill → Binding decisions). Do not ask that DD again.
+2. **One question per binding DD without an ADR** (its **ADR** row says `none — <why>`):
+   `adopt as ADR`, `adopt` or `override`, with `adopt as ADR` proposed. This is the safety net for
+   a decision recorded as binding and never given its placeholder.
+3. **One question per other delegated decision**, with the subject `[DD-<n> | what was
+   decided]`, then why, and `adopt`, `override` or `later`, with your proposed answer. Put the
+   `MATERIAL — unconfirmed` decisions first. If you see that a decision marked `local` is
+   binding, ask it as in 2 and say which test holds.
+4. **One question per pending graduation candidate**: `promote`, `keep local` or `later`, with
+   your proposed answer and its evidence.
+
+When the round has any question of kind 1 or 2, close it with **"Record these decisions into
+their ADRs? — yes / not yet"**. That "yes" is the explicit request for **Scribing a stated
+decision** (`skills/sdd/sdd-governing-workflow/references/adr-scribing.md`): write each decided
+ADR — a kind 2 answer first gets its binding placeholder — then its compliance response.
 
 Record what the Architect states: set `ADOPTED` or `OVERRIDDEN` on the decision, and promote the
 candidates they approve (Phase 06, Step 6 write rules). An override still needs the Architect's
@@ -180,9 +203,11 @@ through and nothing rests on an assumption. In `gated` mode, then:
    each with its `[number | text]` subject (governing skill → Structured questions).
 2. Ask the calling phase's closing question:
    - Phase 01: **"Is this where we stand? — yes / not yet"**.
-   - Phase 03, with undecided ADRs: **"Record these decisions into their ADRs? — yes / not
-     yet"**. That "yes" is the explicit request the governing skill's **Scribing a stated
-     decision** (`skills/sdd/sdd-governing-workflow/references/adr-scribing.md`) needs.
+   - Phase 03, with undecided ADRs, and Phases 03 and 04 with any binding answer: **"Record
+     these decisions into their ADRs? — yes / not yet"**. That "yes" is the explicit request
+     the governing skill's **Scribing a stated decision**
+     (`skills/sdd/sdd-governing-workflow/references/adr-scribing.md`) needs. In Phase 01 a
+     binding answer is marked and carried to Phase 03, which asks.
    - Otherwise: **"Is this our shared understanding? — yes / not yet"**.
 3. On "not yet", ask what is wrong and run another round. On "yes", hand back to the calling
    phase, which writes its output.
@@ -215,6 +240,7 @@ The Architect's answers are their own words, so they belong to the decision basi
 - [ ] Every question was one clear decision with a proposed answer
 - [ ] Every question carries its phase reference (`01/7`) and its dependencies
 - [ ] Every answer cell says who answered — Architect, delegate, hypothesis or later
-- [ ] Every delegate answer is a `DD-<n>`, linked both ways
+- [ ] Every delegate answer is a `DD-<n>`, linked both ways, with its reach
+- [ ] Inside a bundle, every binding question was marked `binding (B-<n>) — record as ADR` in its Proposed cell
 - [ ] Every "later" and every question left by a "stop" is an open item or a parked question
 - [ ] `gated`: the closing question was answered "yes" before the calling phase continued

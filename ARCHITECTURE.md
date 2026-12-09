@@ -184,7 +184,9 @@ configuration, not a store entry.
   decision seat, never the Architect's identity or authority records. It decides on a fixed basis
   (ADRs, the Architect's recorded prompts, the conventions, frozen artifacts), proves each phase
   with an evidenced gate test, stops when that basis does not decide a material choice, and records
-  what it decides in `delegated-decisions.md`. ADR decisions, durable-store promotions, test
+  what it decides in `delegated-decisions.md`. A decision that binds code after the feature (its
+  *reach* is `binding`) also gets a pending placeholder ADR, so it surfaces as an ADR in the
+  review round instead of dying with the bundle. ADR decisions, durable-store promotions, test
   waivers, phase skips, mode changes and the optional passes stay with the Architect.
 
 The rules live in the governing skill → "Configuration" and "Autonomous Execution"; the README →

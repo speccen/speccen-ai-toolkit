@@ -17,10 +17,13 @@
 - **Definition of Ready.** Evaluate every criterion with cited evidence. The last criterion
   ("the Architect or its delegate has signalled readiness") is met by your recorded readiness
   decision and its basis. Also check that no `status: PENDING` placeholder ADR remains: a
-  placeholder blocks the transition, exactly as Step 6 says.
+  placeholder blocks the transition, exactly as Step 6 says. A binding placeholder (`reach:
+  binding`) is the exception: it does not block, and it waits for the review round.
 - **Open questions and undecided ADRs.** Work through them with the interview (Step 6, Handling
   unresolved open questions): answer what the basis decides, and record each answer as a
-  delegated decision linked to its question. Material ones the basis does not decide go to the
+  delegated decision linked to its question, with its reach. A binding one also gets its
+  binding placeholder ADR in the same step
+  (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Binding decisions). Material ones the basis does not decide go to the
   Architect as one stop round. One still undecided after that — answered "later" — becomes the
   placeholder ADR described in Step 6 (`status: PENDING`, which blocks exactly as it does today). When the Architect
   answers, they either edit the placeholder to `DECIDED` or ask you to record it — and then only

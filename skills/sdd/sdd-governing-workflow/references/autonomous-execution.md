@@ -27,9 +27,10 @@ you are not an author).
 
 Even in `autonomous` mode, only the Architect:
 
-1. authors ADRs — the one exception is the `status: PENDING` placeholder ADR that Phase 03
-   creates for an unresolved open question. A placeholder records the question and holds no
-   decision. Only the Architect decides it: by replacing it with a decision, by deleting it, or by
+1. authors ADRs — the two exceptions are `status: PENDING` placeholders: the one Phase 03
+   creates for an unresolved open question, and the binding placeholder you write for a binding
+   decision you answered (**Binding decisions** below). A placeholder records the question (a
+   binding one also your proposed answer) and holds no decision. Only the Architect decides it: by replacing it with a decision, by deleting it, or by
    asking you to transcribe their stated decision verbatim (**Scribing a stated decision**,
    [`adr-scribing.md`](adr-scribing.md)) (Invariants 4 and 6);
 2. decides discretionary promotions to the durable store (Phase 06, Step 6, path 2);
@@ -88,7 +89,7 @@ At the end of every `autonomous` phase, before the transition, run the **gate te
   - **Hard cap: 15 claims per run.** If more qualify, keep the 15 whose failure would change a
     conclusion, and mark the rest `not on list — low risk`.
   - Each phase's `references/autonomous.md` names the source of its claims.
-- **Self-check.** Check every row yourself for the six common failures, and fix what you find.
+- **Self-check.** Check every row yourself for the seven common failures, and fix what you find.
   Run it at the same time as the verifier (next bullet):
   1. **Quotes** — every quote of the Architect matches `log.md` word for word.
   2. **References** — every `path:line` and anchor still points at what the row says; re-open
@@ -100,6 +101,9 @@ At the end of every `autonomous` phase, before the transition, run the **gate te
      decision.
   6. **Subjects** — every question and item put to the Architect has a `[number | text]`
      subject; no label stands alone.
+  7. **Reach** — every decision this phase recorded has a reach. Each binding decision has its
+     binding ADR, linked both ways (Phases 03–05), or is listed to carry to Phase 03 (Phases
+     01–02), or its **ADR** row says why not.
   Record the self-check in one line above the gate table: `Self-check: done — N corrections`.
 - **Verifier.** Where the host can run subagents, launch the **verifier** (`speccen-worker`, on
   the session model — see Subagent Execution) with the verifier work order. Launch it as soon as
@@ -161,7 +165,12 @@ passed.
 
 When a decision arises that the basis leaves open and that is **not material**, decide it. If the
 answer could reasonably have gone another way and it affects the work product, record it in
-`delegated-decisions.md`. Pure style within the conventions is not recorded.
+`delegated-decisions.md`. Pure style within the conventions is not recorded. A **binding**
+decision is always recorded, also when the basis decides it (**Binding decisions** below).
+
+Give every decision you record its **reach** (governing skill → Gate Enforcement → Binding
+decisions). Run the six tests B-1 to B-6 on each one; do not stop at the first that fails.
+"Only the delegate decided it" never makes a decision local.
 
 In an interview (Phases 01, 03 and 04) you work through the same numbered questions the Architect
 would get (`sdd-interview`). Every question you answer there is a delegated decision, linked
@@ -222,11 +231,70 @@ stop. With `proceed`, you do not halt on a material decision the basis leaves op
 - Record it as a delegated decision with `Materiality` → `MATERIAL — unconfirmed`, so it is
   visible in the review round, and in the phase `summary.md` under its open items, with a
   `[number | text]` subject (Structured questions).
+- If the decision is binding, also write its binding placeholder ADR (**Binding decisions**).
 - Condition 1 is the **only** stop `proceed` removes. Conditions 2 to 8 stay hard stops: they
   mean the basis is broken, or the action is not yours to take.
 - The Architect's answers in the review round are logged verbatim and become basis for later
   phases. An `OVERRIDDEN` decision re-enters Phase 03 through the ADR Protocol, as for any
   delegated decision.
+
+## Binding decisions
+
+A decision you answer that is **binding** (governing skill → Gate Enforcement → Binding
+decisions) gets an ADR in addition to its `DD-<n>`. You do not decide that ADR: you write a
+**binding placeholder** and the Architect decides it in the review round.
+
+- **When.** In the step that records the DD, in Phases 03, 04 and 05. In Phases 01 and 02,
+  record the reach only and list the binding DDs under `## Binding decisions for Phase 03` in
+  `phase.md`; Phase 03 writes their placeholders at its start.
+- **Where.** `adrs/<prefix>.<short_snake_case>.md`. In Phases 04 and 05, also list it under
+  `## ADRs raised in this phase` (anchor `adrs-raised`) in `phase.md` and `summary.md`. Phase
+  03 lists it in its ADR table, with compliance `pending decision`.
+- **It does not stop the run** under `stops: ask` or `proceed`. A binding decision the basis
+  does not determine is still a stop under `ask` (stop condition 1); the placeholder is for the
+  binding decisions you do answer.
+- **It does not block a gate**, and writing it does not run **ADR Protocol** steps 4–5. It stays
+  `PENDING` until the Architect decides it; the end-of-run report counts it.
+- **The DD keeps its answer.** Work goes on with your proposed answer, exactly as without the
+  ADR.
+
+Format — the Phase 03 placeholder format, plus the `reach:` key, the **Reach** and
+**Delegated decision** rows, and your proposed answer in **Decision**:
+
+```markdown
+---
+type: ADR
+status: PENDING
+date: YYYY-MM-DD
+reach: binding (B-1, B-4)
+description: <one-line summary of the question>
+---
+
+# ADR YYYY-MM-DD — [Subject]
+
+<a id="decision"></a>
+
+|     | Info |
+| --- | --- |
+| **Subject** | [the question] |
+| **Status** | PENDING ARCHITECT INPUT |
+| **Context** | [why it had to be decided, and the options] |
+| **Reach** | B-1 — [evidence] <br/> B-4 — [evidence] |
+| **Delegated decision** | [DD-<n>](../delegated-decisions.md#dd-<n>) |
+| **Decision** | Proposed by the delegate, not decided: [the DD's answer] |
+
+<a id="consequences"></a>
+
+| Consequences |
+| --- |
+| not stated by the Architect |
+```
+
+The Architect decides it in the review round (`sdd-interview` → The review round). On "yes" to
+the round's closing question, scribe each decided one ([`adr-scribing.md`](adr-scribing.md)),
+then append its compliance response (governing skill → Binding decisions). If the Architect
+deletes a placeholder instead, write `none — placeholder deleted by the Architect (<date>)` in
+the DD's **ADR** row.
 
 ## Delegated decisions record
 
@@ -257,15 +325,20 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | [ADR ids, log.md entries, convention names, frozen-artifact anchors] |
 | **Alternatives** | [the options not taken] |
 | **Materiality** | [`not material` · `MATERIAL — unconfirmed` (taken under `stops: proceed`)] |
+| **Reach** | [`local` · `binding (B-<n>, …)` — each test that holds, with its evidence] |
+| **ADR** | [the binding ADR that links back — binding decisions only; or `none — <why>`] |
 | **Status** | DELEGATED |
 ```
+
+A decision recorded before the **Reach** row existed has no reach. Do not add one afterwards.
 
 - The status is `DELEGATED`. Only the Architect decides `ADOPTED` (optionally pointing to an ADR
   the Architect writes) or `OVERRIDDEN` (the Architect writes an ADR — it can be scribed on
   request — and the ADR Protocol re-enters Phase 03). You record the status the Architect states
   in the review round (`sdd-interview` → The review round), and never choose one.
 - A delegated decision reaches the durable store only if the Architect adopts it as an ADR and
-  promotes it in Phase 06, Step 6.
+  promotes it in Phase 06, Step 6. A binding decision already has its ADR, so close-out proposes
+  it for promotion.
 - Review surface: each phase `summary.md` shows the number of delegated decisions with a link;
   the resume summary shows how many are unreviewed; the Phase 06 summary lists them.
 
@@ -276,13 +349,16 @@ test as its trigger. The phase-boundary commits are the Architect's revert point
 
 The run continues from phase to phase until a stop, or until Phase 06 completes. When Phase 06
 completes under `autonomous`: `STATE.md` shows `CLOSE-OUT PHASE` / `COMPLETE` with `Pending
-Architect Action` → `Review the delegated decisions and decide the graduation proposal`; the
+Architect Action` → `Decide the binding ADRs, review the delegated decisions and decide the
+graduation proposal` (the first part only when a binding ADR is pending); the
 discretionary graduation proposal is prepared and left pending; the optional passes are named, never
 started. Then report to the Architect in one message, with `[number | text]` subjects (Structured
-questions): the phases run, the gate checks passed, the delegated decisions recorded, any stops and
+questions): the phases run, the gate checks passed, the binding ADRs raised (with the count line `Binding decisions: N ·
+ADRs: M (decided D, pending P)`), the delegated decisions recorded, any stops and
 their answers, and the pending graduation proposal — each of these lists as a table
 (`# | Item | Outcome | Evidence`), never as prose or a bullet list. When any delegated decision or gate check
 exists, the report also recommends the Retrospective (Phase 07), which audits them against the code;
 only the Architect starts it. It also lists any prototype branches left for the Architect to delete.
-Then offer the **review round** (`sdd-interview` → The review round): every delegated decision and every
-pending graduation candidate, as one numbered interview table.
+Then offer the **review round** (`sdd-interview` → The review round): every binding placeholder
+ADR first, then every delegated decision and every pending graduation candidate, as one numbered
+interview table.

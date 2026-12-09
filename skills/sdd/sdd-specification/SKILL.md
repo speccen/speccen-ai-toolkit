@@ -167,6 +167,25 @@ Settle any material choice that the analysis and the ADRs leave open with the
 `autonomous` mode the delegate answers what the basis decides and puts the rest to the Architect
 as one stop round.
 
+**Binding decisions become ADRs here.** Run the reach tests (governing skill → Gate Enforcement
+→ Binding decisions) on every decision this phase takes — in the interview and while you write
+the plan (a lock, a batch size, an ordering rule). In `gated` mode, a binding answer is recorded
+as an ADR on the interview's closing "yes". In `autonomous` mode, the delegate writes a binding
+placeholder ADR for each one it answers. List every binding ADR of this phase in
+`{{PHASE_FILE}}` under:
+
+```markdown
+<a id="adrs-raised"></a>
+## ADRs raised in this phase
+
+| ADR | Status | Reach | Decision |
+|---|---|---|---|
+| [2026-12-09.purge_one_row_per_statement](../adrs/2026-12-09.purge_one_row_per_statement.md#decision) | PENDING | B-3 | [its `description`] |
+```
+
+Keep the section with one row `| — | — | — | none |` when there are none. Do not edit Phase 03's
+ADR table.
+
 If the analysis identified multiple viable approaches:
 
 | Strategy | Impact | Risk | Complexity | Verdict |
@@ -521,6 +540,8 @@ description: <one-line outcome>
 - Executive → [doc-executive.md](./doc-executive.md)
 - Business → [doc-business.md](./doc-business.md)
 
+**ADRs raised in this phase:** [count, decided / pending, or "none"] → [table](./phase.md#adrs-raised)
+
 **Open items carried forward:** [residual risks, or "none"] → [detail](./phase.md#open-items)
 ```
 
@@ -591,6 +612,7 @@ Phase 04 output is complete when:
 - [ ] `specification.html` is assembled (projection of the 01–04 phase files, STE, depth-layered) with `specification.md` extracted as its reduced projection
 - [ ] The specification includes a **Requirements & acceptance scenarios** section (`SHALL` / `WHEN–THEN`), covering error/edge behaviour, not only the happy path
 - [ ] Specification diagrams were verified to render
+- [ ] Every binding decision of this phase has its binding ADR, listed under `## ADRs raised in this phase` in `phase.md` and in the summary
 - [ ] `{{SUMMARY_FILE}}` is written and links to the plan, the specification, and both stakeholder seeds
 - [ ] `index.md` lists every bundle file this phase wrote, with its current `status` and `description`
 - [ ] `gated`: `STATE.md` reflects `AWAITING ARCHITECT REVIEW`

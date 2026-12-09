@@ -18,4 +18,8 @@
   Protocol). Send no Step 6 message.
 - **Verifier claims.** None: Phase 01 has no codebase access, so no verifier runs
   (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Gate test).
+- **Binding decisions.** Give every DD its reach. List the binding ones under
+  `## Binding decisions for Phase 03` in `{{PHASE_FILE}}` (one row each: `DD-<n>` subject, the
+  tests that hold). Phase 03 writes their ADRs; this phase writes none
+  (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Binding decisions).
 - Decision basis, stop conditions and records: **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md`).

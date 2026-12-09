@@ -237,12 +237,21 @@ and not your authority records.
   question it answers is recorded with who answered it, so you can follow its decision tree. It never decides an ADR — it can only raise a pending
   placeholder question, as Phase 03 does today, and, only if you ask, record your stated decision
   into it verbatim.
+- **Binding decisions become ADRs, whoever takes them.** Every decision gets a *reach*: `local`,
+  or `binding` when it sets a rule that code after this feature must follow — a lock, an ordering
+  rule, a limit on shared storage, a new mechanism, a lasting limit users see, or a change to a
+  standing ADR. In `gated` mode the interview proposes "record as ADR" for a binding answer of
+  yours. In `autonomous` mode the delegate writes a pending placeholder ADR next to its `DD-n`,
+  with its proposed answer, and carries on. Close-out proposes every binding ADR for promotion
+  to the durable store, so the rule outlives the bundle.
 - **Some things stay yours:** deciding ADRs, promoting knowledge to the durable store, waiving a
   test, skipping a phase, changing the mode, and starting the optional passes (retrospective and
   reference).
-- **A run ends at close-out**, with one numbered review round: each delegated decision, named as
-  `[DD-<n> | what was decided]` (adopt, override or later) and each graduation candidate
-  (promote, keep local or later).
+- **A run ends at close-out**, with one numbered review round: first each binding placeholder
+  ADR, named as `[ADR <id> | the question]`, then each delegated decision, named as
+  `[DD-<n> | what was decided]` (adopt, override or later), and each graduation candidate
+  (promote, keep local or later). One "yes" to "Record these decisions into their ADRs?" turns
+  the decided placeholders into full ADRs.
 
 ### The project defaults
 

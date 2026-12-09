@@ -24,6 +24,9 @@ and replaces Steps 9 and 10 with:
 - **Material choices.** Work through them with the interview. A contract, data-model,
   persistence, security, dependency or plan-structure choice that the basis does not determine
   goes to the Architect in one stop round, with your proposed answer.
+- **Binding decisions.** Give every DD its reach. For each binding one, write its binding
+  placeholder ADR and list it under `## ADRs raised in this phase` (`../SKILL.md` → Strategy
+  Evaluation). It does not block the go for Phase 05.
 - A passed gate test is the go for Phase 05. It freezes the specification and the intent seeds,
   exactly as closing Phase 04 does today. Send no Step 10 message.
 - **Verifier claims.** The plan's anchors in the existing code: every file, symbol and integration
