@@ -333,6 +333,7 @@ If at any point the implementation requires deviating from the approved plan:
 | **Reason** | [Root cause — why the deviation was necessary] |
 | **Impact** | [What this changes about the remaining plan] |
 | **Purpose preserved?** | [Yes / No — does the plan phase's **Why** still hold after the deviation?] |
+| **Reach** | [`local` · `binding (B-<n>, …)` — governing skill → Gate Enforcement → Binding decisions] |
 | **Decision** | PENDING |
 ```
 
@@ -346,6 +347,15 @@ If at any point the implementation requires deviating from the approved plan:
 5. When the Architect decides, update the deviation entry Decision field:
    - `APPROVED — [rationale]` → continue with the deviation
    - `REJECTED — [rationale]` → revert to the plan as written
+
+**A binding deviation becomes an ADR.** Run the reach tests (governing skill → Gate Enforcement
+→ Binding decisions) on every deviation and add a **Reach** row to its entry. When it is binding
+and approved, ask with the decision: "Record this decision as an ADR? — yes / not yet". On "yes",
+write its binding ADR and scribe the Architect's decision into it
+(`skills/sdd/sdd-governing-workflow/references/adr-scribing.md`). List every binding ADR of this
+phase in `{{PHASE_FILE}}` under `<a id="adrs-raised"></a> ## ADRs raised in this phase`, in the
+table format of Phase 04 (`skills/sdd/sdd-specification/SKILL.md` → Strategy Evaluation), and
+in the summary.
 
 *In `autonomous` mode steps 3–5 are replaced — see **Mode behaviour**.*
 
@@ -389,8 +399,8 @@ When all implementation phases are complete **and the Phase 04 Test Plan's tests
 and passing** (or explicitly waived) **with no divergence in the register**, write `{{SUMMARY_FILE}}`
 (`{{FOLDER_NAME}}/phase-05-implementation/summary.md`) — work completed, outcome, the test
 result (what was tested, all green / waived items, with the counts per class from
-[test-register.md](../test-register.md)), and any deviations, linking back into
-`{{PHASE_FILE}}`'s anchors — then notify the Architect:
+[test-register.md](../test-register.md)), any deviations, and the ADRs raised in this phase
+(`adrs-raised`), linking back into `{{PHASE_FILE}}`'s anchors — then notify the Architect:
 
 > "Implementation is complete and the planned tests pass [or: with the following waived:
 > [T-<n> | what the test checks], …].
@@ -485,6 +495,7 @@ Update `{{FOLDER_NAME}}/STATE.md`:
 - [ ] All Implementation Plan checklist items are ticked
 - [ ] All deviations are documented with decisions by the Architect or its delegate
 - [ ] Each deviation states whether its phase's **Why** still holds
+- [ ] Each deviation has a reach; every binding one has its binding ADR, listed under `## ADRs raised in this phase` in `phase.md` and in the summary
 - [ ] Each phase ended with a build-and-validate step
 - [ ] The Phase 04 Test Plan's tests are written and passing (or explicitly waived, recorded as deviations)
 - [ ] Safety-net tests were written and passing on the unchanged code before it changed

@@ -18,7 +18,8 @@
   changes no acceptance scenario, no contract and no scope, and the phase's **Why** still holds,
   decide it: set `Decision` to
   `APPROVED (delegated) — [rationale]` or `REJECTED (delegated) — [rationale]`, record it in
-  `delegated-decisions.md`, and continue. If it changes any of them, or defeats the phase's **Why**, stop. Never waive a planned
+  `delegated-decisions.md` with its reach, and continue. A binding one also gets its binding
+  placeholder ADR, listed under `## ADRs raised in this phase` (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Binding decisions); it does not stop the run. If it changes any of them, or defeats the phase's **Why**, stop. Never waive a planned
   test. Never lower the test level: that is the Architect's recorded decision, and after Phase 04 a deviation.
 - **Steps 3.1 and 4.3.** Run only the mutant checks the bundle's test level requires; a check
   the level does not require is not a waiver. A Safety-net test that fails on the unchanged code,
@@ -36,7 +37,8 @@
 - **Phase 05b.** The rejection reason is the failed check, recorded verbatim. Revert only the
   files this iteration changed; if that cannot be established — unrelated uncommitted changes in
   those files, or no repository — stop. Verify the revert instead of asking the Architect to
-  confirm it. Record plan updates as delegated decisions, not ADRs, and re-enter Phase 05a.
+  confirm it. Record plan updates as delegated decisions, not ADRs — a binding plan update also gets its
+  binding placeholder ADR — and re-enter Phase 05a.
   After two rejected iterations, stop.
 - **Verifier claims.** The implementation does what the row says: a single named test run, a
   symbol present, a pattern absent. Never the full suite — the main session runs that itself

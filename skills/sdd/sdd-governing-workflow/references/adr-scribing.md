@@ -1,13 +1,13 @@
 # Scribing a stated decision
 
-**Applies when:** the Architect asks you to record a decision they stated into a `status: PENDING` placeholder ADR — including a "yes" to the interview's closing question "Record these decisions into their ADRs?".
+**Applies when:** the Architect asks you to record a decision they stated into a `status: PENDING` placeholder ADR — including a "yes" to the interview's closing question "Record these decisions into their ADRs?", in a phase interview or in the review round, also for a binding decision that has no ADR file yet.
 
 > Part of the governing skill (`../SKILL.md`). A bold section name without a file — for
 > example **Configuration** or **ADR Protocol** — refers to a section of `../SKILL.md`, or of
 > this file where it appears here. This file is the single source of truth for its content.
 
 
-A `status: PENDING` placeholder ADR (Phase 03) holds a question. The Architect closes it by
+A `status: PENDING` placeholder ADR (Phase 03, or a binding placeholder) holds a question. The Architect closes it by
 editing the file, or by asking the AI to record the decision they have stated. The AI may
 transcribe it when **all** of these hold:
 
@@ -31,7 +31,15 @@ Then:
   `description`, `Subject` and `Context` as they are.
 - Fill `Consequences` only with what the Architect stated; otherwise write `not stated by the
   Architect`.
-- Carry on as for any new ADR: **ADR Protocol** steps 4–8 (state, compliance response, index).
+- Carry on as for any new ADR: **ADR Protocol** steps 4–8 (state, compliance response, index)
+  — for a binding ADR, as **Binding decisions** (Gate Enforcement) says instead of steps 4–7.
+
+**A binding decision with no ADR file yet** (`gated` mode, or a binding DD the review round
+adopts as an ADR). First write the binding placeholder (`autonomous-execution.md` → Binding
+decisions, format), with `Decision` → `TBD based on Architect input` when no delegate answered it
+and no **Delegated decision** row when no DD exists. Then scribe into it as above, in the same
+step. Conditions 1 to 4 apply unchanged: the "yes" is the request, and the answer in `log.md` is
+the source.
 
 The ADR is the Architect's decision, and the file carries no AI attribution (Invariant 6). The AI
 did not decide: it wrote down what the Architect said.

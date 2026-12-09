@@ -230,6 +230,15 @@ Close-out is the single point where bundle knowledge graduates to the durable st
 every relevant fact is final — decisions, ADRs, what was implemented, deviations, lessons —
 so this is the honest moment to decide what persists beyond the bundle.
 
+**Check the binding decisions first.** Count the bundle's binding decisions — DDs with reach
+`binding`, interview answers marked `binding`, deviations whose **Reach** is `binding` — and
+its binding ADRs (`reach: binding` in the frontmatter). For each binding decision that has no
+ADR and no line that says why not: in `gated` mode, put "record as ADR" to the Architect in this
+step's interview; in `autonomous` mode, write its binding placeholder now
+(`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Binding decisions).
+Write the count line `Binding decisions: N · ADRs: M (decided D, pending P)` into
+`{{PHASE_FILE}}`.
+
 **Gather candidates:** the bundle's ADRs (`{{FOLDER_NAME}}/adrs/`), the deviations and
 learnings tagged as graduation candidates in Phase 05, any scoped overrides recorded in
 Phase 03, and the lessons of rejected Phase 03 prototypes.
@@ -245,7 +254,9 @@ Phase 03, and the lessons of rejected Phase 03 prototypes.
 
 2. **Discretionary — promotions.** For the remaining candidates, **propose** to the Architect
    which look genuinely project-wide (with the evidence for each), and let the Architect
-   decide. Put the choice to the Architect as an interview round (**`sdd-interview`**) —
+   decide. **Every binding ADR is a candidate**, proposed `promote` with the reason `binding
+   (B-<n>)` and the tests' evidence: by definition it binds code after this feature. A binding
+   ADR still `PENDING` is proposed `promote, if the review decides ADR <id>`. Put the choice to the Architect as an interview round (**`sdd-interview`**) —
    one numbered question per candidate, `promote` or `keep local`, each with your proposed answer
    and its evidence. Promote only those
    the Architect approves. Default is *stays local* — a feature-specific ADR, deviation, or
@@ -332,6 +343,8 @@ description: <one-line feature outcome>
 - Technical → [doc-technical.md](./doc-technical.md)
 
 **Deviations:** [count / "none"] → [detail](../phase-05-implementation/phase.md#deviations)
+
+**Binding decisions:** N · ADRs: M (decided D, pending P) → [ADRs](../index.md)
 
 **Graduated to durable store:** [N decisions, N lessons, N notes / "none"] → [.speccen/](../../.speccen/index.md)
 ```
@@ -447,6 +460,7 @@ Close-out Phase is complete when:
 - [ ] All deviations are linked with their rationale
 - [ ] Before/after results are present in `doc-technical.md` (or explicitly pending measurement)
 - [ ] `{{SUMMARY_FILE}}` is written and links to all three audience documents
+- [ ] Binding check done: every binding decision has its ADR or a line that says why not; the count line is in `phase.md` and the summary; every binding ADR is a promotion candidate
 - [ ] Durable-store graduation resolved: overrides graduated automatically (both cross-links written); project-wide candidates proposed to and decided by the Architect — or explicitly nothing to graduate (in `autonomous` mode: written as a pending Graduation Proposal)
 - [ ] Feature node written (lightweight spine: `work-kind`, `date`, `touches`, `produced`; `produced-by` inverse on each graduated entry), unless the bundle was reverted; store `index.md` (every section, Documentation and Reconciliation records included) and `timeline.md` regenerated
 - [ ] The Phase 04 specification is graduated into the feature folder and the node's `specification` edge is set

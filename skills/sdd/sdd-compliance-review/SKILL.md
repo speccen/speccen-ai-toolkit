@@ -57,6 +57,21 @@ For each ADR without a corresponding Compliance response (appended in the same A
 - Never dispute, reframe, or work around an ADR
 - Treat it as a permanent correction to the analysis
 
+A `status: PENDING` placeholder holds no decision and is not a constraint.
+
+#### Binding decisions from Phases 01 and 02
+
+Before Step 3, collect the binding decisions of Phases 01 and 02 (governing skill → Gate
+Enforcement → Binding decisions): the interview answers marked `binding` in their `phase.md`,
+and in `autonomous` mode the DDs listed under `## Binding decisions for Phase 03`.
+
+- `gated`: put each one to the Architect in this phase's first interview round as "record as
+  ADR", with the answer already given as the proposed decision.
+- `autonomous`: write its binding placeholder ADR now
+  (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Binding decisions).
+
+Each one then appears in the ADR table below.
+
 #### Enforce project-level (Tier-2) ADRs, and detect overrides
 
 Read the **standing project-level ADRs** in `.speccen/decisions/` (if the
@@ -232,7 +247,7 @@ After completing the iteration, evaluate against the **Definition of Ready** for
 The analysis is ready to proceed to Specification when ALL of the following
 criteria are met:
 
-- [ ] Every ADR file has a compliance response appended within it
+- [ ] Every ADR file has a compliance response appended within it — a binding placeholder (`status: PENDING`, `reach: binding`) gets its response when it is decided
 - [ ] All open questions from Phase 01 and Phase 02 are resolved or explicitly escalated
 - [ ] Project Conventions Confirmation exists and is complete (from Phase 02)
 - [ ] The domain understanding is sufficient to write a detailed, phase-structured Implementation Plan without further analysis
@@ -258,14 +273,22 @@ the Architect as one stop round:
   explicit request the governing skill's **Scribing a stated decision** (`skills/sdd/sdd-governing-workflow/references/adr-scribing.md`) needs: write each
   decided ADR, process it like any new ADR (Steps 2–4), and update the ADR table.
 - "Later" leaves an ADR `PENDING`; it still blocks the Definition of Ready.
+- **Binding answers become ADRs.** Run the reach tests (governing skill → Gate Enforcement →
+  Binding decisions) on every open question you put. Mark a binding one `binding (B-<n>)` in
+  the round and propose "record as ADR". In `gated` mode the closing "yes" writes its binding
+  ADR and scribes the Architect's answer into it. In `autonomous` mode the delegate writes a
+  binding placeholder for each binding question it answers.
 
-Answers to open questions that are not ADRs feed the analysis. Only what is still open after
+Answers to open questions that are not ADRs feed the analysis — a binding answer also becomes
+an ADR, as above. Only what is still open after
 the interview — answered "later", or left when the Architect stopped — goes on as below.
 
 If any open questions remain unresolved when assessing Definition of Ready, the AI must
 create them as **placeholder ADR files** under `{{FOLDER_NAME}}/adrs/`. This is the
 **only** circumstance where the AI may author an ADR file (normally ADRs are Architect-only) —
-apart from transcribing the Architect's stated decision into such a placeholder, when asked.
+apart from a binding placeholder for a binding decision (governing skill → Gate Enforcement →
+Binding decisions), and transcribing the Architect's stated decision into a placeholder, when
+asked.
 
 Format for a placeholder ADR file (`adrs/<prefix>.<short_snake_case>.md`):
 
@@ -295,7 +318,8 @@ description: <one-line summary of the open question>
 | DO: [accepted options] <br/> NOT: [rejected options] |
 ```
 
-These placeholder ADRs become **blocking** — the workflow cannot advance to Phase 04
+These placeholder ADRs become **blocking** — a binding placeholder does not: it waits for the
+end-of-run review and never blocks a gate. The workflow cannot advance to Phase 04
 until the Architect replaces the placeholder content with an actual decision (setting
 `status: DECIDED`), or deletes the placeholder if it's no longer relevant. The Architect may also ask you to record
 their stated decision — follow **Scribing a stated decision** (`skills/sdd/sdd-governing-workflow/references/adr-scribing.md`) in the governing skill's ADR
@@ -336,6 +360,7 @@ description: <one-line outcome>
 **Outcome:** [Definition of Ready status] → [full detail](./phase.md#compliance)
 
 **ADRs in scope:** [count] → [table](./phase.md#adrs)
+**Binding ADRs:** [count raised in this phase, decided / pending, or "none"] → [table](./phase.md#adrs)
 **Open items carried forward:** [pending ADRs, or "none"] → [detail](./phase.md#open-items)
 ```
 
@@ -405,13 +430,14 @@ In `autonomous` mode see **Mode behaviour**.
 Each Compliance & Review Phase iteration is complete when:
 
 - [ ] Extensions: every file in `.speccen/extensions/compliance-review/` is in the Extensions table; every active one was applied, each applicable requirement met or marked "not applicable, because…"
-- [ ] Every ADR file has a compliance response appended within it
+- [ ] Every ADR file has a compliance response appended within it — a binding placeholder (`status: PENDING`, `reach: binding`) gets its response when it is decided
 - [ ] All open questions are resolved or explicitly escalated
 - [ ] Affected phase files are updated to reflect ADR constraints
 - [ ] Domain-specific understanding is deepened where ADRs indicate it is needed
 - [ ] `phase.md` opens with the ADR table (`adrs` anchor): every ADR in scope with its status and compliance, current after the last iteration
 - [ ] Definition of Ready is explicitly evaluated against all eight criteria
 - [ ] Every prototype that was run has a `prototype-<N>.md` with its outcome, its worktree was removed after the choice, and none of its code is in your working tree (normally your feature branch)
+- [ ] Every binding decision of Phases 01–03 has its binding ADR in `adrs/` and in the ADR table (Gate Enforcement → Binding decisions)
 - [ ] `{{SUMMARY_FILE}}` is written and links back to the phase file
 - [ ] `index.md` lists every bundle file this phase wrote, with its current `status` and `description`
 - [ ] `gated`: `STATE.md` reflects `AWAITING ARCHITECT REVIEW`

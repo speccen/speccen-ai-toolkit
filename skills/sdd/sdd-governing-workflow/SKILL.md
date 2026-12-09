@@ -33,7 +33,7 @@ occurs and you cannot read the file, do not improvise the procedure: stop and te
 | [`references/configuration.md`](references/configuration.md) | creating or upgrading `.speccen/speccen-config.yaml`; before writing any config file; when the Architect asks what a key does |
 | [`references/config-upgrade.md`](references/config-upgrade.md) | Session Start Step 0 finds the project file not current |
 | [`references/extensions.md`](references/extensions.md) | at a phase start, when `.speccen/extensions/<phase>/` exists |
-| [`references/adr-scribing.md`](references/adr-scribing.md) | the Architect asks you to record a stated decision into a `status: PENDING` ADR |
+| [`references/adr-scribing.md`](references/adr-scribing.md) | the Architect asks you to record a stated decision into a `status: PENDING` ADR, or answers "yes" to record a binding decision as an ADR |
 | [`references/ste-style.md`](references/ste-style.md) | before writing any `doc-*.md`, `reference.html` or `reference.md` |
 | [`references/autonomous-execution.md`](references/autonomous-execution.md) | before a phase whose effective mode is `autonomous`; the end-of-run review; Phase 07's delegation audit |
 | [`references/subagent-execution.md`](references/subagent-execution.md) | before dispatching any subagent unit |
@@ -247,7 +247,7 @@ an interview round, a stop, the review round, the end-of-run report — reads on
 every question, decision, checklist row or open item it mentions a subject in this form, for
 example `[01/7 | Which queue carries the retry?]` or `[DD-4 | Does the fix budget also cover
 Phase 05's own fix rule?]`. The number (`DD-<n>`, `01/<n>`, `<skill>/<n>`, `Deviation [N]`,
-`O-<n>`, `H-<n>`, `P02-<n>`, a gate-check row, or any number a bundle gives its items) keeps it
+`O-<n>`, `H-<n>`, `P02-<n>`, `ADR <id>`, a gate-check row, or any number a bundle gives its items) keeps it
 traceable; the text says what it is, so the Architect can answer without opening another file.
 A label never stands alone.
 - In an `AskUserQuestion` call, question text that names an item gives it a subject; the
@@ -351,8 +351,9 @@ Check whether `{{FOLDER_NAME}}/STATE.md` exists.
    - What is pending (Architect action, AI iteration, or ready to advance)
    - The effective mode for the current phase and where it comes from (default, project config,
      project local config, bundle config or bundle local config)
-   - In `autonomous` mode: how many delegated decisions are not yet reviewed, any stop awaiting
-     the Architect, and any pending graduation proposal — as a table (`# | Item | Status |
+   - In `autonomous` mode: how many delegated decisions are not yet reviewed, how many binding
+     placeholder ADRs are still `PENDING`, any stop awaiting the Architect, and any pending
+     graduation proposal — as a table (`# | Item | Status |
      Awaits`), each row named with a `[number | text]` subject (**Structured questions**)
 5. In `gated` mode, wait for the Architect to confirm or correct before proceeding. In
    `autonomous` mode, continue unless something awaits the Architect — a stop, or a pending
@@ -434,6 +435,67 @@ A decision is **material** if it would change an acceptance scenario, a public c
 model or persistence, security, a dependency, or the phase structure of the plan. A material
 choice goes to the Architect in `gated` mode; in `autonomous` mode a material decision that the
 basis does not determine is a stop.
+
+### Binding decisions
+
+Every decision recorded in any phase, in either mode, also has a **reach**: `local` or
+`binding`. Materiality measures the impact on this feature; reach measures whether the decision
+binds code outside this feature, or after it. The two are independent: a decision can be
+material and local, or not material and binding.
+
+A decision is **binding** when at least one of these tests holds:
+
+| # | Test | Example |
+|---|---|---|
+| B-1 | It sets a rule that later code, outside this feature, must follow. | a lock that every bulk job must take |
+| B-2 | It sets how two runtime paths work together: concurrency, ordering, locking, transactions, retries. | clear against fill |
+| B-3 | It sets an operations limit or a data-safety rule on shared storage: batch size, log growth, deletes, retention. | one row per delete statement |
+| B-4 | It chooses a mechanism the codebase did not use before, or uses one in a new way. | the first zero-wait lock acquire |
+| B-5 | It accepts a lasting limit that users or operators will see. | no progress count for a reload on another server |
+| B-6 | It goes against, narrows or extends a standing (Tier-2) ADR or a project convention. | — |
+
+Otherwise the decision is **local**: a UI layout, a wording, a test level, a placement that
+follows an existing rule. When a test may hold and you are not sure, the reach is `binding`: the
+Architect can still decline the ADR, but a rule that is never recorded is lost with the bundle.
+
+**"In scope" is about the feature, not about who decided.** A decision that binds later code is
+in scope and becomes an ADR, also when the delegate took it. Proportional depth (durable store
+rule 3) sets how much an entry says, never whether a binding decision gets an ADR.
+
+**A binding decision becomes an ADR, whoever answers it:**
+
+- **`gated`** — the interview marks the question `binding (B-<n>)` and proposes "record as ADR"
+  (`sdd-interview`). On the closing "yes" to "Record these decisions into their ADRs?", write a
+  binding ADR for each such answer and scribe the Architect's answer into it
+  ([`references/adr-scribing.md`](references/adr-scribing.md)). A deviation the Architect decides
+  in Phase 05 that is binding gets the same question with its decision.
+- **`autonomous`** — the delegate records the decision as a `DD-<n>` with its reach, and for a
+  binding one also writes a **binding placeholder ADR** (`status: PENDING`) that holds the
+  question and the delegate's proposed answer, never a decision
+  ([`references/autonomous-execution.md`](references/autonomous-execution.md) → Binding
+  decisions). The run does not stop for it. The review round puts it to the Architect first, and
+  one "yes" to its closing question records every decided one.
+- **Which phase writes the ADR.** Phases 01 and 02 record the reach only; Phase 03 writes the
+  ADRs of their binding decisions at its start, so they appear in its ADR table. Phases 03, 04
+  and 05 write the ADRs of their own binding decisions. Phases 04 and 05 list them in `phase.md`
+  and `summary.md` under `## ADRs raised in this phase` (anchor `adrs-raised`); Phase 03's ADR
+  table is not edited after Phase 03.
+
+**A binding ADR** is an ordinary ADR file (**ADR Protocol**) with `reach: binding (B-<n>, …)` in
+its frontmatter and a **Reach** row after **Context** that names each test that holds, with its
+evidence. When the ADR comes from a delegated decision it also has a **Delegated decision** row
+that links the `DD-<n>`, and the DD links the ADR back.
+
+- Writing a binding placeholder is not the Architect adding an ADR: **ADR Protocol** steps 4–5
+  do not run, and the placeholder does not block a gate (`sdd-compliance-review` → Definition of
+  Ready).
+- When a binding ADR is decided and the decision is what the work already does, append its
+  compliance response at once — `Analysis Updates: none — the work already follows this
+  decision`, with the sections that follow it — and do not re-enter Phase 03. A decision that
+  differs from what the work does re-enters Phase 03 through the **ADR Protocol**, as an
+  `OVERRIDDEN` delegated decision does.
+- The end-of-run report and the Phase 06 summary show the count: `Binding decisions: N · ADRs:
+  M (decided D, pending P)`. N and M differ only where a line says why.
 
 ---
 
@@ -609,6 +671,9 @@ When the Architect adds an ADR — either as an annotation in a `phase.md` or as
 7. Record the compliance response **inside the same ADR file**, appended below the decision.
 8. Regenerate `index.md` so the new ADR appears in the **Architecture Decision Records** section.
 
+A binding ADR that the AI writes for a binding decision follows **Binding decisions** (Gate
+Enforcement) for steps 4–7; step 8 applies as written.
+
 Each ADR is one file: `adrs/<prefix>.<short_snake_case>.md`:
 
 ```markdown
@@ -616,6 +681,7 @@ Each ADR is one file: `adrs/<prefix>.<short_snake_case>.md`:
 type: ADR
 status: DECIDED              # DECIDED | PENDING
 date: YYYY-MM-DD
+reach: binding (B-1, B-4)    # binding ADRs only (Gate Enforcement → Binding decisions)
 description: <one-line summary of the decision>
 ---
 
@@ -781,7 +847,8 @@ read as well. A phase that neither reads nor writes the store does not read thes
 - **Phase 03** reads Tier-2 ADRs as standing constraints and **enforces** them, and records any
   scoped override (which then graduates at close-out).
 - **Phase 05** tags its deviations and learnings as graduation candidates.
-- **Phase 06** resolves graduation (automatic overrides + proposed promotions), **writes the
+- **Phase 06** resolves graduation (automatic overrides + proposed promotions; every binding
+  ADR is proposed for promotion), **writes the
   feature node** (with its `produced`/`touches` edges), **graduates the Phase 04 specification**
   and the **test register** into the feature folder, and regenerates the store's `index.md` and
   `timeline.md`.
@@ -815,9 +882,9 @@ These rules apply across all phases and all skills:
    is the trigger). The AI never authorizes a transition the configuration does not.
 4. ADRs are permanent. Their files are never overwritten, summarised away, or deleted — in the
    bundle `adrs/` or in the durable store. Durable entries are superseded, never deleted. A
-   `status: PENDING` placeholder (Phase 03) holds no decision: the Architect may replace its
-   content with a decision, delete it, or ask the AI to transcribe their stated decision into it
-   verbatim.
+   `status: PENDING` placeholder (Phase 03, or a binding placeholder — Gate Enforcement →
+   Binding decisions) holds no decision: the Architect may replace its content with a decision,
+   delete it, or ask the AI to transcribe their stated decision into it verbatim.
 5. `log.md` captures every user prompt verbatim before any response is written.
 6. The AI never refers to itself as the author of any bundle file, durable-store entry, or
    **git commit**; the Architect is the author and authority throughout. Commits carry **no AI
@@ -843,9 +910,11 @@ These rules apply across all phases and all skills:
     creates or edits either config file on its own initiative, and never runs a mode the files
     do not specify.
 12. In `autonomous` mode the AI acts as the Architect's delegate (see **Autonomous Execution**).
-    It never authors ADRs — the one exception is the `status: PENDING` placeholder ADR that
-    Phase 03 creates for an unresolved open question, which records the question, holds no
-    decision, and only the Architect decides. It never decides a promotion to the durable store,
+    It never authors ADRs — the two exceptions are `status: PENDING` placeholders: the one Phase
+    03 creates for an unresolved open question, and the binding placeholder for a binding
+    decision it answered (Gate Enforcement → Binding decisions). A placeholder records the
+    question (and, for a binding one, the delegate's proposed answer), holds no decision, and
+    only the Architect decides it. It never decides a promotion to the durable store,
     sets aside an extension requirement, waives a test, skips a phase, changes the mode or starts
     an optional pass, `sdd-reconcile` or `sdd-remove-bundle`; it records its non-trivial decisions as delegated, never
     as the Architect's; and it stops where the decision basis does not determine a material answer.

@@ -78,6 +78,7 @@ operation here with the reason; a **question** goes to the Architect with `AskUs
 | 6 | The optional passes. If Phase 07 or Phase 08 has not run, ask once: `Remove without them (Recommended)` · `Stop — I want to run a pass first`. They read the bundle, so they cannot run after it is gone. | question |
 | 7 | Files in the bundle folder that git does not track (`git status --ignored -- {{FOLDER_NAME}}`), such as `speccen-config.local.yaml`. Removing the folder deletes them from disk too: name them now. | report |
 | 8 | Prototype branches and worktrees of this bundle (`speccen/proto/<id>/…`, `git worktree list`). | report |
+| 9 | Binding decisions without an ADR: a DD whose **Reach** is `binding`, or a deviation whose **Reach** is `binding`, that no ADR in `adrs/` links (decided or `PENDING`). Its rule would be lost with the bundle. If any, name each with its `[DD-<n> \| what was decided]` subject and ask: `Stop — record them first (Recommended)` · `Remove anyway`. A decision with no **Reach** row (recorded before reach existed) is not checked. | question |
 
 Then run the register's retire report:
 
