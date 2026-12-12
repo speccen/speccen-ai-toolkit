@@ -1,0 +1,2325 @@
+{
+  "format": "speccen.ontology.data-store/1",
+  "engine": "postgresql",
+  "engine_version": "PostgreSQL 17.2",
+  "database": "harbour_events",
+  "source": "catalog metadata only; row_estimate values are engine statistics, not counts",
+  "counts": {
+    "schemas": 4,
+    "tables": 24,
+    "views": 2,
+    "columns": 186,
+    "primary_keys": 24,
+    "foreign_keys": 34,
+    "unique_constraints": 9,
+    "check_constraints": 7,
+    "indexes": 4
+  },
+  "notes": [],
+  "tables": [
+    {
+      "schema": "billing",
+      "name": "invoice",
+      "row_estimate": 301877,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "organisation_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "booking_id",
+          "position": 3,
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "number",
+          "position": 4,
+          "type": "varchar(20)",
+          "nullable": false
+        },
+        {
+          "name": "issued_on",
+          "position": 5,
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "total",
+          "position": 6,
+          "type": "numeric(12,2)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "position": 7,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 8,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 9,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 10,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "invoice_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "invoice_number_key",
+          "columns": [
+            "number"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "invoice_booking_id_fkey",
+          "columns": [
+            "booking_id"
+          ],
+          "references": {
+            "schema": "booking",
+            "table": "booking",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "invoice_organisation_id_fkey",
+          "columns": [
+            "organisation_id"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "organisation",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "invoice_party_check",
+          "expression": "((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))",
+          "enforced": true
+        }
+      ]
+    },
+    {
+      "schema": "billing",
+      "name": "invoice_line",
+      "row_estimate": 640220,
+      "columns": [
+        {
+          "name": "invoice_id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "line_no",
+          "position": 2,
+          "type": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "position": 3,
+          "type": "varchar(200)",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "position": 4,
+          "type": "numeric(12,2)",
+          "nullable": false
+        },
+        {
+          "name": "vat_rate",
+          "position": 5,
+          "type": "numeric(4,2)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "position": 6,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 7,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 8,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 9,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "invoice_line_pkey",
+        "columns": [
+          "invoice_id",
+          "line_no"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "invoice_line_invoice_id_fkey",
+          "columns": [
+            "invoice_id"
+          ],
+          "references": {
+            "schema": "billing",
+            "table": "invoice",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ]
+    },
+    {
+      "schema": "billing",
+      "name": "payment",
+      "row_estimate": 297003,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "invoice_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "method_code",
+          "position": 3,
+          "type": "varchar(20)",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "position": 4,
+          "type": "numeric(12,2)",
+          "nullable": false
+        },
+        {
+          "name": "paid_at",
+          "position": 5,
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "provider_ref",
+          "position": 6,
+          "type": "varchar(64)",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "position": 7,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 8,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 9,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 10,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "payment_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "payment_provider_ref_key",
+          "columns": [
+            "provider_ref"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "payment_invoice_id_fkey",
+          "columns": [
+            "invoice_id"
+          ],
+          "references": {
+            "schema": "billing",
+            "table": "invoice",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "RESTRICT",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "payment_method_code_fkey",
+          "columns": [
+            "method_code"
+          ],
+          "references": {
+            "schema": "billing",
+            "table": "payment_method",
+            "columns": [
+              "code"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ]
+    },
+    {
+      "schema": "billing",
+      "name": "payment_method",
+      "row_estimate": 5,
+      "columns": [
+        {
+          "name": "code",
+          "position": 1,
+          "type": "varchar(20)",
+          "nullable": false
+        },
+        {
+          "name": "label",
+          "position": 2,
+          "type": "varchar(80)",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "name": "payment_method_pkey",
+        "columns": [
+          "code"
+        ]
+      }
+    },
+    {
+      "schema": "billing",
+      "name": "refund",
+      "row_estimate": 4110,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "payment_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "position": 3,
+          "type": "numeric(12,2)",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "position": 4,
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "position": 5,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 6,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 7,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 8,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "refund_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "refund_payment_id_fkey",
+          "columns": [
+            "payment_id"
+          ],
+          "references": {
+            "schema": "billing",
+            "table": "payment",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "RESTRICT",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "refund_amount_check",
+          "expression": "(amount > (0)::numeric)",
+          "enforced": true
+        }
+      ]
+    },
+    {
+      "schema": "booking",
+      "name": "booking",
+      "description": "One person's booking for one event",
+      "row_estimate": 402331,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "event_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "person_id",
+          "position": 3,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "status_code",
+          "position": 4,
+          "type": "varchar(20)",
+          "nullable": false
+        },
+        {
+          "name": "reference",
+          "position": 5,
+          "type": "char(8)",
+          "nullable": false
+        },
+        {
+          "name": "booked_at",
+          "position": 6,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_at",
+          "position": 7,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 8,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 9,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 10,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "booking_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "booking_reference_key",
+          "columns": [
+            "reference"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "booking_event_id_fkey",
+          "columns": [
+            "event_id"
+          ],
+          "references": {
+            "schema": "events",
+            "table": "event",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "booking_person_id_fkey",
+          "columns": [
+            "person_id"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "person",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "booking_status_code_fkey",
+          "columns": [
+            "status_code"
+          ],
+          "references": {
+            "schema": "booking",
+            "table": "booking_status",
+            "columns": [
+              "code"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "booking_person_idx",
+          "unique": false,
+          "method": "btree",
+          "columns": [
+            "person_id"
+          ],
+          "include": [
+            "status_code"
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "booking",
+      "name": "booking_line",
+      "row_estimate": 455002,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "booking_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "ticket_type_id",
+          "position": 3,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "quantity",
+          "position": 4,
+          "type": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "unit_price",
+          "position": 5,
+          "type": "numeric(10,2)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "position": 6,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 7,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 8,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 9,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "booking_line_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "booking_line_booking_id_fkey",
+          "columns": [
+            "booking_id"
+          ],
+          "references": {
+            "schema": "booking",
+            "table": "booking",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "booking_line_ticket_type_id_fkey",
+          "columns": [
+            "ticket_type_id"
+          ],
+          "references": {
+            "schema": "events",
+            "table": "ticket_type",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "RESTRICT",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "booking_line_quantity_check",
+          "expression": "(quantity > 0)",
+          "enforced": true
+        }
+      ]
+    },
+    {
+      "schema": "booking",
+      "name": "booking_status",
+      "row_estimate": 4,
+      "columns": [
+        {
+          "name": "code",
+          "position": 1,
+          "type": "varchar(20)",
+          "nullable": false
+        },
+        {
+          "name": "label",
+          "position": 2,
+          "type": "varchar(80)",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "name": "booking_status_pkey",
+        "columns": [
+          "code"
+        ]
+      }
+    },
+    {
+      "schema": "booking",
+      "name": "check_in",
+      "row_estimate": 290447,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "booking_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "session_id",
+          "position": 3,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "scanned_at",
+          "position": 4,
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "scanned_by",
+          "position": 5,
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "position": 6,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 7,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 8,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 9,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "check_in_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "check_in_booking_id_fkey",
+          "columns": [
+            "booking_id"
+          ],
+          "references": {
+            "schema": "booking",
+            "table": "booking",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "check_in_scanned_by_fkey",
+          "columns": [
+            "scanned_by"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "person",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "SET NULL",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "check_in_session_id_fkey",
+          "columns": [
+            "session_id"
+          ],
+          "references": {
+            "schema": "events",
+            "table": "session",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ]
+    },
+    {
+      "schema": "booking",
+      "name": "seat_assignment",
+      "row_estimate": 380119,
+      "columns": [
+        {
+          "name": "booking_line_id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "seat_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "session_id",
+          "position": 3,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "position": 4,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 5,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 6,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 7,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "seat_assignment_pkey",
+        "columns": [
+          "booking_line_id",
+          "seat_id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "seat_assignment_seat_id_session_id_key",
+          "columns": [
+            "seat_id",
+            "session_id"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "seat_assignment_booking_line_id_fkey",
+          "columns": [
+            "booking_line_id"
+          ],
+          "references": {
+            "schema": "booking",
+            "table": "booking_line",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "seat_assignment_seat_id_fkey",
+          "columns": [
+            "seat_id"
+          ],
+          "references": {
+            "schema": "events",
+            "table": "seat",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "seat_assignment_session_id_fkey",
+          "columns": [
+            "session_id"
+          ],
+          "references": {
+            "schema": "events",
+            "table": "session",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ]
+    },
+    {
+      "schema": "booking",
+      "name": "waitlist_entry",
+      "row_estimate": 12004,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "event_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "person_id",
+          "position": 3,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "position",
+          "position": 4,
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "position": 5,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 6,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 7,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 8,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "waitlist_entry_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "waitlist_entry_event_id_person_id_key",
+          "columns": [
+            "event_id",
+            "person_id"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "waitlist_entry_event_id_fkey",
+          "columns": [
+            "event_id"
+          ],
+          "references": {
+            "schema": "events",
+            "table": "event",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "waitlist_entry_person_id_fkey",
+          "columns": [
+            "person_id"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "person",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ]
+    },
+    {
+      "schema": "core",
+      "name": "address",
+      "row_estimate": 402,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "location_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "street",
+          "position": 3,
+          "type": "varchar(120)",
+          "nullable": false
+        },
+        {
+          "name": "postal_code",
+          "position": 4,
+          "type": "varchar(12)",
+          "nullable": false
+        },
+        {
+          "name": "city",
+          "position": 5,
+          "type": "varchar(80)",
+          "nullable": false
+        },
+        {
+          "name": "country_code",
+          "position": 6,
+          "type": "char(2)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "position": 7,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 8,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 9,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 10,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "address_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "address_location_id_key",
+          "columns": [
+            "location_id"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "address_country_code_fkey",
+          "columns": [
+            "country_code"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "country",
+            "columns": [
+              "code"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "address_location_id_fkey",
+          "columns": [
+            "location_id"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "location",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ]
+    },
+    {
+      "schema": "core",
+      "name": "country",
+      "row_estimate": 249,
+      "columns": [
+        {
+          "name": "code",
+          "position": 1,
+          "type": "char(2)",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "position": 2,
+          "type": "varchar(80)",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "name": "country_pkey",
+        "columns": [
+          "code"
+        ]
+      }
+    },
+    {
+      "schema": "core",
+      "name": "location",
+      "description": "A site, building, room or zone; nested through parent_id",
+      "row_estimate": 1310,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "organisation_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "parent_id",
+          "position": 3,
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "name",
+          "position": 4,
+          "type": "varchar(120)",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "position": 5,
+          "type": "varchar(20)",
+          "nullable": false
+        },
+        {
+          "name": "capacity",
+          "position": 6,
+          "type": "integer",
+          "nullable": true,
+          "description": "Seats or standing places"
+        },
+        {
+          "name": "created_at",
+          "position": 7,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 8,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 9,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 10,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "location_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "location_organisation_id_fkey",
+          "columns": [
+            "organisation_id"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "organisation",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "location_parent_id_fkey",
+          "columns": [
+            "parent_id"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "location",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "location_capacity_check",
+          "expression": "(capacity > 0)",
+          "enforced": true
+        },
+        {
+          "name": "location_kind_check",
+          "expression": "((kind)::text = ANY (ARRAY['site', 'building', 'room', 'zone']))",
+          "enforced": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "location_parent_idx",
+          "unique": false,
+          "method": "btree",
+          "columns": [
+            "parent_id"
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "core",
+      "name": "membership",
+      "row_estimate": 611,
+      "columns": [
+        {
+          "name": "organisation_id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "person_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "role_code",
+          "position": 3,
+          "type": "varchar(20)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "position": 4,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 5,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 6,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 7,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "membership_pkey",
+        "columns": [
+          "organisation_id",
+          "person_id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "membership_organisation_id_fkey",
+          "columns": [
+            "organisation_id"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "organisation",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "membership_person_id_fkey",
+          "columns": [
+            "person_id"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "person",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "membership_role_code_fkey",
+          "columns": [
+            "role_code"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "role",
+            "columns": [
+              "code"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ]
+    },
+    {
+      "schema": "core",
+      "name": "organisation",
+      "description": "A customer organisation that runs events",
+      "row_estimate": 42,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "name",
+          "position": 2,
+          "type": "varchar(120)",
+          "nullable": false
+        },
+        {
+          "name": "vat_number",
+          "position": 3,
+          "type": "varchar(20)",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "position": 4,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 5,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 6,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 7,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "organisation_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "organisation_vat_number_key",
+          "columns": [
+            "vat_number"
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "core",
+      "name": "person",
+      "row_estimate": 58210,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "given_name",
+          "position": 2,
+          "type": "varchar(80)",
+          "nullable": false
+        },
+        {
+          "name": "family_name",
+          "position": 3,
+          "type": "varchar(80)",
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "position": 4,
+          "type": "varchar(254)",
+          "nullable": false
+        },
+        {
+          "name": "phone",
+          "position": 5,
+          "type": "varchar(30)",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "position": 6,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 7,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 8,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 9,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "person_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "person_email_key",
+          "columns": [
+            "email"
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "core",
+      "name": "role",
+      "description": "Lookup: owner, planner, host, steward, finance, viewer",
+      "row_estimate": 6,
+      "columns": [
+        {
+          "name": "code",
+          "position": 1,
+          "type": "varchar(20)",
+          "nullable": false
+        },
+        {
+          "name": "label",
+          "position": 2,
+          "type": "varchar(80)",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "name": "role_pkey",
+        "columns": [
+          "code"
+        ]
+      }
+    },
+    {
+      "schema": "events",
+      "name": "event",
+      "row_estimate": 9877,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "organisation_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "position": 3,
+          "type": "varchar(200)",
+          "nullable": false
+        },
+        {
+          "name": "status_code",
+          "position": 4,
+          "type": "varchar(20)",
+          "nullable": false
+        },
+        {
+          "name": "starts_at",
+          "position": 5,
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "ends_at",
+          "position": 6,
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "position": 7,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 8,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 9,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 10,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "event_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "event_organisation_id_fkey",
+          "columns": [
+            "organisation_id"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "organisation",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "event_status_code_fkey",
+          "columns": [
+            "status_code"
+          ],
+          "references": {
+            "schema": "events",
+            "table": "event_status",
+            "columns": [
+              "code"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "event_period_check",
+          "expression": "(ends_at > starts_at)",
+          "enforced": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "event_upcoming_idx",
+          "unique": false,
+          "method": "btree",
+          "columns": [
+            "starts_at"
+          ],
+          "filter": "((status_code)::text = 'published'::text)"
+        }
+      ]
+    },
+    {
+      "schema": "events",
+      "name": "event_status",
+      "description": "Lookup: draft, published, sold_out, cancelled, archived",
+      "row_estimate": 5,
+      "columns": [
+        {
+          "name": "code",
+          "position": 1,
+          "type": "varchar(20)",
+          "nullable": false
+        },
+        {
+          "name": "label",
+          "position": 2,
+          "type": "varchar(80)",
+          "nullable": false
+        },
+        {
+          "name": "rank",
+          "position": 3,
+          "type": "smallint",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "name": "event_status_pkey",
+        "columns": [
+          "code"
+        ]
+      }
+    },
+    {
+      "schema": "events",
+      "name": "seat",
+      "row_estimate": 120400,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "location_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "row_label",
+          "position": 3,
+          "type": "varchar(4)",
+          "nullable": false
+        },
+        {
+          "name": "number",
+          "position": 4,
+          "type": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "accessible",
+          "position": 5,
+          "type": "boolean",
+          "nullable": false,
+          "default": "false"
+        },
+        {
+          "name": "created_at",
+          "position": 6,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 7,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 8,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 9,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "seat_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "seat_location_id_row_label_number_key",
+          "columns": [
+            "location_id",
+            "row_label",
+            "number"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "seat_location_id_fkey",
+          "columns": [
+            "location_id"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "location",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ]
+    },
+    {
+      "schema": "events",
+      "name": "session",
+      "row_estimate": 31420,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "event_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "location_id",
+          "position": 3,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "position": 4,
+          "type": "varchar(200)",
+          "nullable": false
+        },
+        {
+          "name": "starts_at",
+          "position": 5,
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "ends_at",
+          "position": 6,
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "position": 7,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 8,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 9,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 10,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "session_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "session_event_id_fkey",
+          "columns": [
+            "event_id"
+          ],
+          "references": {
+            "schema": "events",
+            "table": "event",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "session_location_id_fkey",
+          "columns": [
+            "location_id"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "location",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "session_location_time_idx",
+          "unique": false,
+          "method": "btree",
+          "columns": [
+            "location_id",
+            "starts_at"
+          ],
+          "descending": [
+            "starts_at"
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "events",
+      "name": "speaker",
+      "row_estimate": 18890,
+      "columns": [
+        {
+          "name": "session_id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "person_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "is_lead",
+          "position": 3,
+          "type": "boolean",
+          "nullable": false,
+          "default": "false"
+        },
+        {
+          "name": "created_at",
+          "position": 4,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 5,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 6,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 7,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "speaker_pkey",
+        "columns": [
+          "session_id",
+          "person_id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "speaker_person_id_fkey",
+          "columns": [
+            "person_id"
+          ],
+          "references": {
+            "schema": "core",
+            "table": "person",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "speaker_session_id_fkey",
+          "columns": [
+            "session_id"
+          ],
+          "references": {
+            "schema": "events",
+            "table": "session",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ]
+    },
+    {
+      "schema": "events",
+      "name": "ticket_type",
+      "row_estimate": 24110,
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "event_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "position": 3,
+          "type": "varchar(80)",
+          "nullable": false
+        },
+        {
+          "name": "price",
+          "position": 4,
+          "type": "numeric(10,2)",
+          "nullable": false
+        },
+        {
+          "name": "quota",
+          "position": 5,
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "position": 6,
+          "type": "timestamp with time zone",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "created_by",
+          "position": 7,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "position": 8,
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_by",
+          "position": 9,
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "ticket_type_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "ticket_type_event_id_fkey",
+          "columns": [
+            "event_id"
+          ],
+          "references": {
+            "schema": "events",
+            "table": "event",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "ticket_type_price_check",
+          "expression": "(price >= (0)::numeric)",
+          "enforced": true
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "schema": "booking",
+      "name": "daily_bookings",
+      "materialized": true,
+      "row_estimate": 88200,
+      "columns": [
+        {
+          "name": "day",
+          "position": 1,
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "event_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "bookings",
+          "position": 3,
+          "type": "bigint",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "schema": "events",
+      "name": "upcoming_sessions",
+      "columns": [
+        {
+          "name": "session_id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "event_title",
+          "position": 2,
+          "type": "varchar(200)",
+          "nullable": true
+        },
+        {
+          "name": "location_name",
+          "position": 3,
+          "type": "varchar(120)",
+          "nullable": true
+        },
+        {
+          "name": "starts_at",
+          "position": 4,
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ]
+    }
+  ]
+}

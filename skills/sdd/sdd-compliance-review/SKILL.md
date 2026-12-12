@@ -32,6 +32,7 @@ Phase 03 is the gate that protects Phase 04 and Phase 05 from being entered prem
 - The completed Phase 01 and Phase 02 output
 - **Bundle ADRs** (Tier-1, feature-local) under `{{FOLDER_NAME}}/adrs/` added by the Architect (may be present at Phase 03 entry, or added during iteration)
 - **Project-level ADRs** (Tier-2, standing) in the durable store `.speccen/decisions/`, if it exists — see `skills/sdd/sdd-governing-workflow/references/durable-store.md`
+- The **system ontology** `.speccen/architecture/ontology/`, if it exists — declared data-store constraints (keys, foreign keys and their delete actions, checks) that a proposal must respect; read as `skills/sdd/sdd-governing-workflow/references/system-ontology.md` describes
 - Any additional prompts or clarifications provided by the Architect
 
 ---

@@ -1,0 +1,23 @@
+name: Arch ontology skill
+
+on:
+  pull_request:
+    paths:
+      - 'skills/arch/**'
+      - 'skills/sdd/sdd-governing-workflow/**'
+      - 'tests/arch-ontology/**'
+      - 'examples/data-store-ontology/**'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Parsing, scrubbing, page writing and viewer tests (offline, no database)
+        run: python -I -m unittest discover -s tests/arch-ontology
+      - name: Viewer JavaScript parses
+        run: for f in skills/arch/arch-ontology-data-store/viewer/*.js; do node --check "$f"; done

@@ -345,10 +345,13 @@ run, with `run.json`, `coverage-ledger.json` and `findings.json`, which its scri
 | How extensions add project rules to a phase | governing skill → "Extensions" |
 | How subagents and per-phase models work | `skills/sdd/sdd-governing-workflow/references/subagent-execution.md` |
 | The durable store's full design | governing skill → "Durable Store" |
+| How phases read the system ontology (`.speccen/architecture/ontology/`) | governing skill → "System Ontology"; `skills/sdd/sdd-governing-workflow/references/system-ontology.md` |
 | Reconciling the store after concurrent team merges | `skills/sdd/sdd-reconcile/SKILL.md` |
 | Test classes, the test register and retiring Safety-net tests | governing skill → "Tests"; `skills/sdd/sdd-remove-bundle/SKILL.md` |
 | The maturity audit and its trend over time | `skills/audit/audit-maturity/SKILL.md` |
 | Code documentation and review | `skills/code/code-documentation/SKILL.md`, `skills/code/code-review/SKILL.md` |
+| The data-store layer of the system ontology (early) | `skills/arch/arch-ontology-data-store/SKILL.md` |
+| Probing a data store for missing data (approved, aggregate-only queries) | `skills/arch/arch-data-probe/SKILL.md`; plan format in `skills/arch/arch-data-probe/references/PLAN.md` |
 
 ---
 

@@ -56,7 +56,7 @@ These are deterministic repairs against the graph model — the AI makes them di
 
 1. **Regenerate the derived projections.** Rebuild `index.md` (grouped by kind, in the fixed
    order Timeline / Features / Decisions / Lessons learned / Notes / Documentation /
-   Reconciliation records — `skills/sdd/sdd-governing-workflow/references/durable-store.md` → Navigation) and `timeline.md` (feature nodes,
+   System ontology / Diagnostics / Reconciliation records — `skills/sdd/sdd-governing-workflow/references/durable-store.md` → Navigation) and `timeline.md` (feature nodes,
    oldest-first) from the current node frontmatter. These are projections, never hand-merged —
    a merge conflict or staleness in them is resolved by regeneration, not by hand. The
    **Documentation** section is rebuilt from the folders in `.speccen/documentation/` (one line
@@ -194,6 +194,11 @@ fixing or flagging, say so plainly.
   repo-level step on main after merge. In `autonomous` mode the delegate never starts it either.
 - It does **not** read or change the configuration files or the extensions in `.speccen/` — they
   are configuration, not store entries.
+- It does **not** read, change or delete anything under `.speccen/architecture/ontology/` — the
+  system ontology is regenerated only by the `arch-ontology-*` skills (governing skill →
+  Invariant 15). Reconcile only rebuilds the index's one System ontology line.
+- It does **not** change or delete probe records under `.speccen/diagnostics/`; it only rebuilds
+  the index's Diagnostics section from their frontmatter.
 
 ---
 

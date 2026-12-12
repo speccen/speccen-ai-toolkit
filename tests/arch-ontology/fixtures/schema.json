@@ -1,0 +1,303 @@
+{
+  "format": "speccen.ontology.data-store/1",
+  "engine": "sqlserver",
+  "engine_version": "SQL Server 15.0.4415.2",
+  "database": "OntologyFixture",
+  "source": "catalog metadata only; row_estimate values are engine statistics, not counts",
+  "counts": {
+    "schemas": 2,
+    "tables": 3,
+    "views": 1,
+    "columns": 20,
+    "primary_keys": 3,
+    "foreign_keys": 3,
+    "unique_constraints": 1,
+    "check_constraints": 1,
+    "indexes": 2
+  },
+  "notes": [],
+  "tables": [
+    {
+      "schema": "dbo",
+      "name": "Room",
+      "row_estimate": 3,
+      "columns": [
+        {
+          "name": "VenueId",
+          "position": 1,
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "RoomNo",
+          "position": 2,
+          "type": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "Label",
+          "position": 3,
+          "type": "varchar(30)",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "PK_Room",
+        "columns": [
+          "VenueId",
+          "RoomNo"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "FK_Room_Venue",
+          "columns": [
+            "VenueId"
+          ],
+          "references": {
+            "schema": "dbo",
+            "table": "Venue",
+            "columns": [
+              "VenueId"
+            ]
+          },
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ]
+    },
+    {
+      "schema": "dbo",
+      "name": "Venue",
+      "description": "A place where events happen",
+      "row_estimate": 2,
+      "columns": [
+        {
+          "name": "VenueId",
+          "position": 1,
+          "type": "int",
+          "nullable": false,
+          "identity": {
+            "seed": "10",
+            "increment": "5"
+          }
+        },
+        {
+          "name": "Name",
+          "position": 2,
+          "type": "dbo.ShortName",
+          "nullable": false
+        },
+        {
+          "name": "Capacity",
+          "position": 3,
+          "type": "int",
+          "nullable": true,
+          "description": "Seats available"
+        },
+        {
+          "name": "Price",
+          "position": 4,
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "default": "((0))"
+        },
+        {
+          "name": "Notes",
+          "position": 5,
+          "type": "nvarchar(max)",
+          "nullable": true
+        },
+        {
+          "name": "Code",
+          "position": 6,
+          "type": "char(4)",
+          "nullable": false
+        },
+        {
+          "name": "CreatedAt",
+          "position": 7,
+          "type": "datetime2(3)",
+          "nullable": false,
+          "default": "(sysutcdatetime())"
+        },
+        {
+          "name": "PriceWithVat",
+          "position": 8,
+          "type": "numeric(14,4)",
+          "nullable": true,
+          "computed": {
+            "expression": "([Price]*(1.21))",
+            "stored": true
+          }
+        }
+      ],
+      "primary_key": {
+        "name": "PK_Venue",
+        "columns": [
+          "VenueId"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "UQ_Venue_Code",
+          "columns": [
+            "Code"
+          ]
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "CK_Venue_Capacity",
+          "expression": "([Capacity]>(0))",
+          "enforced": true
+        }
+      ]
+    },
+    {
+      "schema": "sales",
+      "name": "Booking",
+      "row_estimate": 1,
+      "columns": [
+        {
+          "name": "BookingId",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "seed": "1",
+            "increment": "1"
+          }
+        },
+        {
+          "name": "VenueId",
+          "position": 2,
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "RoomNo",
+          "position": 3,
+          "type": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "StartsAt",
+          "position": 4,
+          "type": "datetimeoffset(0)",
+          "nullable": false
+        },
+        {
+          "name": "Status",
+          "position": 5,
+          "type": "varchar(10)",
+          "nullable": false
+        },
+        {
+          "name": "Secret",
+          "position": 6,
+          "type": "varchar(64)",
+          "nullable": true
+        }
+      ],
+      "primary_key": {
+        "name": "PK_Booking",
+        "columns": [
+          "BookingId"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "FK_Booking_Room",
+          "columns": [
+            "VenueId",
+            "RoomNo"
+          ],
+          "references": {
+            "schema": "dbo",
+            "table": "Room",
+            "columns": [
+              "VenueId",
+              "RoomNo"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        },
+        {
+          "name": "FK_Booking_Venue",
+          "columns": [
+            "VenueId"
+          ],
+          "references": {
+            "schema": "dbo",
+            "table": "Venue",
+            "columns": [
+              "VenueId"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "CASCADE",
+          "enforced": true,
+          "trusted": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "CX_Booking_StartsAt",
+          "unique": false,
+          "method": "clustered",
+          "columns": [
+            "StartsAt",
+            "VenueId"
+          ],
+          "descending": [
+            "StartsAt"
+          ]
+        },
+        {
+          "name": "IX_Booking_Open",
+          "unique": false,
+          "method": "nonclustered",
+          "columns": [
+            "VenueId"
+          ],
+          "include": [
+            "Status"
+          ],
+          "filter": "([Status]='open')"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "schema": "sales",
+      "name": "OpenBookings",
+      "columns": [
+        {
+          "name": "BookingId",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "VenueName",
+          "position": 2,
+          "type": "dbo.ShortName",
+          "nullable": false
+        },
+        {
+          "name": "StartsAt",
+          "position": 3,
+          "type": "datetimeoffset(0)",
+          "nullable": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Durable Store — layout and navigation
 
-**Applies when:** reading the durable store (Phases 02, 03, 07, 08) and before any write to it. Writers also read `durable-store-entries.md`.
+**Applies when:** reading the durable store (Phases 02, 03, 07, 08) and before any write to it. Writers also read `durable-store-entries.md`. The system ontology under `architecture/ontology/` has its own reference, `system-ontology.md`.
 
 > Part of the governing skill (`../SKILL.md`). A bold section name without a file — for
 > example **Configuration** or **ADR Protocol** — refers to a section of `../SKILL.md`, or of
@@ -18,6 +18,10 @@ Git (see [durable-store-entries.md](durable-store-entries.md) → Timestamps).
 ├── speccen-config.local.yaml # CONFIG · personal, never committed
 ├── .gitignore            # one line: speccen-config.local.yaml
 ├── extensions/           # EXTENSIONS · committed project rules, one folder per phase — not store entries
+├── architecture/
+│   └── ontology/         # ONTOLOGY · derived system facts, written only by arch-ontology-* skills — not store entries (system-ontology.md)
+├── diagnostics/          # DIAGNOSTICS · data-probe records, written only by arch-data-probe — not store entries
+│   └── <YYYY-MM-DD>.<name_snake_case>/probe.md
 ├── index.md              # DURABLE · regenerable root index, groups all kinds, links each entry
 ├── timeline.md           # DURABLE · regenerable oldest-first projection of the feature nodes
 ├── decisions/            # DURABLE · ADRs — deliberate forks (prescriptive: "do this")
@@ -78,11 +82,12 @@ bundle-relative links, one-file-per-entry, never-deleted. It does **not** adopt 
   and any reconciliation records. If an artifact exists at the store root, the index lists it.
   No per-kind index files.
 - **Section order is fixed: Timeline → Features → Decisions → Lessons learned → Notes →
-  Documentation → Reconciliation records.** The order follows how a developer digs into the
-  history: first the overview of what happened when, then the features themselves, then the
-  deliberate decisions behind them, then what was learned along the way, then the small
-  informal residue, then the long-lived documentation of what was built, and last the store's
-  own maintenance log. Each section goes one level deeper, so a reader stops as soon as they
+  Documentation → System ontology → Diagnostics → Reconciliation records.** The order follows how
+  a developer digs into the history: first the overview of what happened when, then the features
+  themselves, then the deliberate decisions behind them, then what was learned along the way,
+  then the small informal residue, then the long-lived documentation of what was built, then the
+  declared facts of the system as it is, then the evidence gathered about its data, and last the
+  store's own maintenance log. Each section goes one level deeper, so a reader stops as soon as they
   have what they need.
 - **`timeline.md`** — a second regenerable projection: the feature nodes, oldest-first (see
   [durable-store-entries.md](durable-store-entries.md) → Graph model), listed in `index.md` like everything else.
@@ -122,9 +127,27 @@ type: Index
 ## Documentation                 (only if any exist)
 - [<title>](./documentation/<id>/<name>_documentation.html) — [md](./documentation/<id>/<name>_documentation.md)
 
+## System ontology               (only if architecture/ontology/index.md exists)
+- [System ontology](./architecture/ontology/index.md) — <N> data store(s)
+
+## Diagnostics                   (only if any exist)
+- [<question>](./diagnostics/<id>/probe.md) — <N> round(s)
+
 ## Reconciliation records        (only if any exist)
 - [Reconciliation <UTC>](./reconciliation-<UTC>.md)
 ```
+
+**The Diagnostics section** lists the output of `arch-data-probe`: one line per folder in
+`diagnostics/` that holds a `probe.md`, sorted by `<id>` (oldest first). The title is the
+`question` and `<N>` the `rounds` of its frontmatter. A probe record is evidence about the data
+at one moment, not a graph node: it has no edges and is not on the timeline. `arch-data-probe`
+upserts its own line; reconcile and Phase 06 close-out regenerate the section with the index.
+
+**The System ontology section** is one line linking the ontology's own index, which lists its
+data stores; the store's index never lists the ontology's files one by one. `<N>` is the number
+of folders in `architecture/ontology/data-stores/` that hold a `schema.json`. An
+`arch-ontology-*` skill upserts this line when it writes the ontology, and only this line;
+reconcile and Phase 06 close-out regenerate it with the rest of the index.
 
 **The Documentation section** lists the output of `code-documentation`: one line per folder in
 `.speccen/documentation/`, sorted by `<id>` (oldest first). The title is the H1 of the folder's
@@ -137,7 +160,9 @@ writes or revises a document, and only that line; reconcile and Phase 06 close-o
 the whole index, so they stay the safety net.
 
 Omit a section that has no files yet (no Reconciliation section before the first reconcile
-run, no Documentation section before the first `code-documentation` run). The index is
+run, no Documentation section before the first `code-documentation` run, no System ontology
+section before the first `arch-ontology-*` run, no Diagnostics section before the first
+`arch-data-probe` run). The index is
 **complete**: whatever is at the store root appears here.
 
 ## Two tiers and graduation

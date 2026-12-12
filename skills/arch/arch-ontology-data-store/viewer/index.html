@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="speccen arch-ontology-data-store">
+<title>{{TITLE}}</title>
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="side-toggle" type="button" aria-label="Toggle the sidebar" aria-controls="side" aria-expanded="true">☰</button>
+  <h1 id="title"></h1>
+  <span class="meta" id="meta"></span>
+  <span class="spacer"></span>
+  <div class="seg" role="group" aria-label="Columns shown">
+    <button type="button" data-mode="all" title="Every column">All columns</button>
+    <button type="button" data-mode="keys" title="Key and reference columns only">Keys</button>
+    <button type="button" data-mode="names" title="Table names only">Names</button>
+  </div>
+  <label class="toggle" id="fold-wrap" title="Fold the columns that nearly every table shares">
+    <input type="checkbox" id="fold"> <span id="fold-label">Fold common columns</span>
+  </label>
+  <button id="theme" type="button" title="Switch between system, light and dark">Theme: system</button>
+</header>
+
+<main class="main" id="main">
+  <aside class="side" id="side" aria-label="Tables">
+    <div class="block">
+      <input class="search" id="search" type="search" placeholder="Search tables and columns  ( / )" aria-label="Search tables and columns" autocomplete="off">
+    </div>
+    <div class="block schemas" id="schemas-block">
+      <h2>Schemas</h2>
+      <div id="schemas"></div>
+    </div>
+    <div class="list" id="list" aria-label="Table list"></div>
+    <div class="block">
+      <h2>Legend</h2>
+      <div class="legend">
+        <span><i class="ln"></i>On delete cascade</span>
+        <span><i class="ln dash"></i>On delete: no action, restrict or set</span>
+        <span><b class="mono" style="color:var(--pk)">PK</b> primary key</span>
+        <span><b class="mono" style="color:var(--accent)">FK</b> foreign key · <b class="mono" style="color:var(--accent)">U</b> unique</span>
+        <span><code>?</code> after a type: nullable</span>
+        <span>Crow's foot: many side · bars: one side</span>
+      </div>
+    </div>
+  </aside>
+
+  <section class="stage" id="stage" aria-label="Diagram">
+    <svg id="erd" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Entity relationship diagram"></svg>
+    <div class="zoom">
+      <button id="zout" type="button" aria-label="Zoom out" title="Zoom out ( - )">−</button>
+      <span class="pct" id="pct">100%</span>
+      <button id="zin" type="button" aria-label="Zoom in" title="Zoom in ( + )">+</button>
+      <button id="zfit" type="button" title="Fit the diagram to the window ( 0 )">Fit</button>
+      <button id="reset" type="button" title="Forget moved tables and lay out again">Reset layout</button>
+    </div>
+    <div class="minimap" id="minimap" aria-label="Overview map"></div>
+    <p class="hint">Scroll to zoom · drag the background to pan · drag a table to move it · double-click a table to zoom to it</p>
+  </section>
+
+  <aside class="detail" id="detail" aria-live="polite" hidden></aside>
+</main>
+
+<script type="application/json" id="schema-data">{{DATA}}</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

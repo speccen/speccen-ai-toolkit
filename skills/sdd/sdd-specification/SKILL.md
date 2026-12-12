@@ -39,6 +39,8 @@ Only planning artifacts are written — the plan and the two stakeholder seeds.
 
 - The completed Phase 01, 02, and 03 output
 - All ADR files under `{{FOLDER_NAME}}/adrs/` and their compliance responses
+- The **system ontology** `.speccen/architecture/ontology/`, if it exists — the table pages of the
+  data the change touches, read as `skills/sdd/sdd-governing-workflow/references/system-ontology.md` describes
 - The resolved scope, domain understanding, and identified constraints
 
 ---
@@ -110,6 +112,9 @@ A concise overview of what will change:
 - Files to be deleted
 - New classes, methods, or patterns introduced
 - Existing patterns eliminated or replaced
+- Data stores whose structure changes (new or dropped tables or columns, changed keys, foreign
+  keys or their actions), each with the tables involved and, where the system ontology covers
+  it, a link to the table pages; "None" when no structure changes
 
 #### Target-State Execution Flow
 
