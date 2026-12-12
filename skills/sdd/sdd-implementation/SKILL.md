@@ -32,6 +32,9 @@ Cleanup), governed by its own skill.
 
 - The completed analysis bundle, including the Implementation Plan in `phase-04-specification/phase.md`
 - Access to the codebase via Claude Code CLI or Copilot CLI
+- The **system ontology** `.speccen/architecture/ontology/`, if it exists — the table pages of the
+  data this change reads or writes, read as `skills/sdd/sdd-governing-workflow/references/system-ontology.md` describes. Read-only: never
+  edit or regenerate it (governing skill → Invariant 15)
 - The source code repository (for revert capability in Phase 05b)
 
 ---

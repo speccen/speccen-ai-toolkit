@@ -22,7 +22,8 @@ passes. A Software Architect decides; the AI assists (Claude Code CLI or Copilot
 ## Skills
 
 The skills are grouped by workflow: the spec-driven development (SDD) skills in `skills/sdd/`,
-the maturity audit in `skills/audit/`, the code documentation and review skills in `skills/code/`.
+the maturity audit in `skills/audit/`, the code documentation and review skills in `skills/code/`,
+and the early system-ontology skills in `skills/arch/`.
 All their output lives under `.speccen/`.
 
 ### Spec-driven development (`skills/sdd/`)
@@ -71,6 +72,24 @@ one), with the same id format as everywhere else in `.speccen/`.
 | `code-review/` | Code Review | Static review of a change in the domains the reviewer selects (Security, Plan conformance, Testing, Reliability); every finding names the reference it breaks and its consequence, and a fresh verifier checks it; optional GitHub Issues or a PR comment | `.speccen/reviews/<id>/run-<YYYYMMDDTHHMMSSZ>/` — `run.json`, `coverage-ledger.json`, `findings.json` (validated) and `review.md` (derived) |
 
 > Claude Code also has a built-in `/code-review`; this plugin's is `speccen:code-review`.
+
+### System ontology (`skills/arch/`) — early
+
+The start of a system ontology that gives AI agents richer context about a system, built from
+the back: the data. Its output is plain, self-describing files with frontmatter that an agent in a research,
+analysis or implementation flow loads selectively — index, summary, then only the tables it needs
+— plus a single-page diagram to browse.
+
+| Folder | Skill | Purpose | Output |
+|---|---|---|---|
+| `arch-ontology-data-store/` | Data Store Ontology | Reads a SQL Server or PostgreSQL database's catalog — tables, views, columns, keys, foreign keys with their actions, checks, indexes, estimated row counts — read-only and metadata only; the connection string comes from an environment variable, the chat (sent to standard input) or a hidden prompt and is never stored | `.speccen/architecture/ontology/` — `index.md` (entry point) and per data store `data-stores/<database_snake_case>/`: `summary.md` (split into `summary-<schema>.md` for a large multi-schema store), `tables/<schema>.<table>.md` (one page per table, for agents), `schema.json` (for scripts) and `view.html` (a browsable single-page diagram); all deterministic, no timestamps |
+| `arch-data-probe/` | Data Probe | Answers "which data is missing?": turns the ontology and the code behind a named screen into hypotheses, and settles them with read-only, aggregate-only queries that a script builds from declared tables and foreign keys (no free SQL) and that run only after you approve each one | `.speccen/diagnostics/<YYYY-MM-DD>.<name_snake_case>/` — `round-NN.plan.json`, `round-NN.results.json` (counts only) and `probe.md` (the record) |
+
+A worked example — an invented database, its agent-facing pages and its browsable diagram — is
+in [`examples/data-store-ontology/`](examples/data-store-ontology/).
+
+It needs Python 3 and one driver: `pyodbc` (with Microsoft's ODBC Driver for SQL Server) or
+`pymssql` for SQL Server, `psycopg` or `psycopg2` for PostgreSQL.
 
 The interview skill is inspired by [grilling](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)
 by Matt Pocock (MIT).
@@ -655,6 +674,8 @@ store at the repo root:
 ├── speccen-config.local.yaml # CONFIG · your personal settings, never committed
 ├── .gitignore     # one line: speccen-config.local.yaml
 ├── extensions/    # EXTENSIONS · your project rules, one folder per phase
+├── architecture/ontology/ # ONTOLOGY · declared system facts (data stores), written only by arch-ontology-* skills
+├── diagnostics/   # DIAGNOSTICS · data-probe records (counts only), written only by arch-data-probe
 ├── index.md       # DURABLE · regenerable single root index, grouped by kind
 ├── timeline.md    # DURABLE · regenerable oldest-first projection of the feature nodes
 ├── decisions/     # DURABLE · ADRs — deliberate forks (prescriptive)

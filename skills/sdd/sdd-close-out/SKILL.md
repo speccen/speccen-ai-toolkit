@@ -119,6 +119,13 @@ Body — terse bullets under these fixed headings (this is seed material, not pr
 |---|---|
 | `path/to/file` | Why it was removed |
 
+## Data Stores Changed
+| Data store | Tables | Ontology |
+|---|---|---|
+| `<database>` | `schema.table`, … | stale — regenerate with `/speccen:arch-ontology-data-store` (or: not in the ontology) |
+- From the Implementation Plan's "Data stores whose structure changes" and the Phase 05 record.
+  If none: "None." Never regenerate the ontology here (governing skill → Invariant 15).
+
 ## Deviations from Plan
 - Link to each deviation in `../phase-05-implementation/phase.md#deviations` with its
   approved rationale. If none: "None."
