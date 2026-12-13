@@ -68,4 +68,4 @@ No graduation candidate was pending.
 
 | # | Item | Settles in |
 |---|---|---|
-| O-12 | `[O-12 \| Models that share a short name]` — the decided layout (DD-29, in ADR `code_layer_layout`) says a model page is namespace-qualified when two models share a name; the build keys models by short name, so the second of two same-named types is dropped. Found while recording the review. | a fix before close-out completes, or a follow-up |
+| O-12 | `[O-12 \| Models that share a short name]` — the decided layout (DD-29, in ADR `code_layer_layout`) says a model page is namespace-qualified when two models share a name; the build keys models by short name, so the second of two same-named types is dropped. Found while recording the review. | closed — fixed in Phase 05 ([Deviation 5](../phase-05-implementation/phase.md#deviations)), T-22 green at `851c50e` |
