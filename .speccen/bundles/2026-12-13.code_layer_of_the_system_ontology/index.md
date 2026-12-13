@@ -73,8 +73,8 @@ type: Index
 
 | File | Type | Status | Description |
 |---|---|---|---|
-| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Review round done (nine ADRs decided, DD-1 – DD-30 adopted), O-12 fixed, three audience seeds written; graduation proposal pending |
-| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | arch-ontology-components delivered and merged; nine binding ADRs decided; graduation proposal pending |
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Review round done (nine ADRs decided, DD-1 – DD-30 adopted), O-12 fixed, three audience seeds written; 9 decisions and 2 lessons graduated |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | arch-ontology-components delivered and merged; nine binding ADRs decided; 9 decisions and 2 lessons graduated |
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | speccen now maps which code runs each business operation, which data it exchanges and which tables and services it uses |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | An architect maps a .NET system's operations to the components, models, tables and services they use, and confirms the links |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | New skill arch-ontology-components and a shared layer-aware ontology index |

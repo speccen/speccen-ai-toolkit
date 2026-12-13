@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-13
 
+- **13:25 — CLOSE-OUT graduation** — 9 decisions and 2 lessons written to `.speccen/` with `produced-by` edges; feature node `produced` updated; store index and timeline regenerated; Pending Architect Action → none
+- **13:25 — CLOSE-OUT graduation** — accept *(answer to the graduation proposal 06/29 – 06/39 — read as: every candidate promoted as proposed)*
 - **13:24 — CLOSE-OUT** — audience seeds, Phase 06 record, feature node (specification, test register), store index and timeline; graduation proposal (06/29 – 06/39) pending; STATE COMPLETE · mode: autonomous (bundle config)
 - **13:20 — CLOSE-OUT** — O-12 fixed as Phase 05 Deviation 5: T-22 red at `817ca02`, green at `851c50e` (72 tests OK)
 - **13:20 — CLOSE-OUT** — yes *(answer to "Shall I go ahead?" — fix O-12, then the close-out, then push, PR and merge)*

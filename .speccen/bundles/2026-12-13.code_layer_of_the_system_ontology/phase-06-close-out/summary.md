@@ -3,7 +3,7 @@ type: Summary
 phase: "06 — Close-out"
 status: COMPLETE
 phase_file: ./phase.md
-description: arch-ontology-components delivered and merged — components, operations, chains, models, data and API links with provenance; nine binding ADRs decided; graduation proposal pending
+description: arch-ontology-components delivered and merged — components, operations, chains, models, data and API links with provenance; nine binding ADRs decided; 9 decisions and 2 lessons graduated
 ---
 
 # Phase 06 Summary — Close-out
@@ -30,6 +30,6 @@ components, 9 operations, 25 models, 15 data links and 2 API links.
 
 **Binding decisions:** 12 · ADRs: 9 (decided 9, pending 0) → [ADRs](../index.md)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided — all 11 promoted → [detail](./phase.md#graduation-proposal)
 
-**Graduated to durable store:** none yet — feature node, specification and test register written → [.speccen/](../../../index.md)
+**Graduated to durable store:** 9 decisions, 2 lessons; feature node with specification and test register → [.speccen/](../../../index.md)

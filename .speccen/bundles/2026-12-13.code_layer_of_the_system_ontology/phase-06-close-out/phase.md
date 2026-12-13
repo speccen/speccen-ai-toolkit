@@ -2,7 +2,7 @@
 type: Phase
 phase: "06 — Close-out"
 status: COMPLETE
-description: Review round done (nine ADRs decided, DD-1 – DD-30 adopted), O-12 fixed, three audience seeds written; graduation proposal pending
+description: Review round done (nine ADRs decided, DD-1 – DD-30 adopted), O-12 fixed, three audience seeds written; graduation decided: 9 decisions, 2 lessons promoted
 ---
 
 <a id="phase-top"></a>
@@ -82,7 +82,7 @@ No graduation candidate was pending.
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
 
-Pending — the Architect decides (autonomous mode writes nothing discretionary to `.speccen/`). No
+Decided — the Architect, 13:25: "accept" (every candidate promoted as proposed). No
 bundle ADR overrides a project-level decision, so nothing graduates by necessity.
 
 | # | Candidate | Evidence | Proposed |
