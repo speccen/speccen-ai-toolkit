@@ -4,6 +4,16 @@ type: Index
 
 # ossie export for data store ontology — Analysis Bundle
 
+## Architecture Decision Records
+
+| ADR | Date | Status | Description |
+|---|---|---|---|
+| [2026-12-13.ossie_file_json_next_to_schema](./adrs/2026-12-13.ossie_file_json_next_to_schema.md) | 2026-12-13 | PENDING | Where is the Ossie export written, and in which document format? |
+| [2026-12-13.ossie_names](./adrs/2026-12-13.ossie_names.md) | 2026-12-13 | PENDING | How are Ossie dataset, field and relationship names formed? |
+| [2026-12-13.ossie_validation_without_dependency](./adrs/2026-12-13.ossie_validation_without_dependency.md) | 2026-12-13 | PENDING | How is the export proved valid Ossie without a new dependency? |
+| [2026-12-13.ossie_version_0_3_0_dev0](./adrs/2026-12-13.ossie_version_0_3_0_dev0.md) | 2026-12-13 | PENDING | Which Apache Ossie version does the export write? |
+| [2026-12-13.schema_json_stays_source](./adrs/2026-12-13.schema_json_stays_source.md) | 2026-12-13 | PENDING | Does schema.json stay the source of truth, with the Ossie export derived from it and never read back? |
+
 ## Bundle Control
 
 | File | Type | Description |
@@ -28,3 +38,10 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-02-code-analysis/phase.md) | Phase | COMPLETE | The export slots into write_outputs and regenerate as one more pure projection of schema.json; the naming, type-mapping and validation gaps go to Phase 03 |
 | [summary](./phase-02-code-analysis/summary.md) | Summary | COMPLETE | The export fits as one more pure projection of schema.json; type mapping, unique names, dangling references, keys, file format and validation go to Phase 03 |
+
+### Phase 03 — Compliance & Review
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Open questions settled under delegation (DD-6 – DD-17); five binding placeholder ADRs wait for the review round; Definition of Ready met |
+| [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Definition of Ready met in iteration 1; twelve open questions settled under delegation (DD-6 – DD-17); five binding placeholder ADRs wait for the review round |
