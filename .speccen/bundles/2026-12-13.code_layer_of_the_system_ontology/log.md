@@ -1,0 +1,23 @@
+---
+type: Log
+---
+
+# Workflow History
+
+## 2026-12-13
+
+- **12:31 — FEATURE ANALYSIS → CODE ANALYSIS** — delegate gate check passed ([summary](./phase-01-feature-analysis/summary.md#delegate-gate-check)); interview 01/1 – 01/9 answered under delegation (DD-1 – DD-6; 01/7 – 01/9 → hypotheses H-1, H-2, H-6) · mode: autonomous (bundle config) · extensions: none
+- **12:30 — FEATURE ANALYSIS** — bundle created on branch `feat/code-layer-ontology`; mode autonomous, tests light (bundle config)
+- **12:30 — FEATURE ANALYSIS** — yes *(answer to "Create the bundle and start Phase 01? Yes / change something.")*
+- **12:30 — FEATURE ANALYSIS** — tests answer: "Which test level should the code-layer bundle use?"="light"
+- **12:30 — FEATURE ANALYSIS** — inspired by Löwy, but not the only taxonomy supported ofcourse, just mentioned as a line of thinking;
+- **12:30 — FEATURE ANALYSIS** — session start answers: "Which id prefix should the bundle for the code layer of the system ontology use?"="2026-12-13 (Recommended)", "What is the feature name? (From the arguments: \"code layer of the system ontology\".)"="Use name from arguments", "What kind of work is the code layer of the system ontology, as a first guess? Phase 01 settles it."="feature", "Which workflow mode should the code-layer bundle run in?"="autonomous (Recommended)"
+- **12:30 — FEATURE ANALYSIS** — inferred and certified; start with .NET and EF Core; also taxonomy is important, a .NET based system with components managing the business capabilities and operations, engines to acctually execute the work and resource access components to find and retrieve stored data and call external API's;
+
+### Carried from this session (before this bundle existed; verbatim)
+
+The Architect's words that led to this bundle. Recorded here so they are part of the decision basis.
+
+- but we started out on the business focused ontology and the middleground to the data store ontology
+- the speccen data store ontology will later be complemented with a business capability/operations ontology; this should lead to a consololidated view on business flows and insights to answer business questions;
+- The delegate's proposal the Architect answered with "inferred and certified; start with .NET and EF Core": build the middle layer first as a new skill that records, per data store, the entry points, the tables they read or write and the filters they apply, each link with `file:line` evidence and a provenance label (`declared` / `inferred` / `certified`); the business layer follows as its own bundle.
