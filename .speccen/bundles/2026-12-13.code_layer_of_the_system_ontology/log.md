@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-13
 
+- **12:57 — IMPLEMENTATION → CLOSE-OUT** — implementation accepted under delegation: T-1 – T-15 green at `3f1932c`, register synced (`--final` ok), headless render checked · mode: autonomous (bundle config)
+- **12:57 — IMPLEMENTATION** — plan phases 6 – 7: SKILL.md, governing docs, README, ARCHITECTURE, CI, `examples/components-ontology/`; Deviations 2 and 3
 - **12:51 — IMPLEMENTATION** — Architect: rename to `arch-ontology-components` ([Deviation 1](./phase-05-implementation/phase.md#deviations)); DD-11 overridden, DD-16 amended; layer folder `components/`, `components.json`, format `speccen.ontology.components/1`
 - **12:51 — IMPLEMENTATION** — plan phases 2 – 5 done: shared index, scanner, taxonomy, model, pages, view; T-1 – T-13, T-15 green
 - **12:42 — IMPLEMENTATION** — seams, C# fixture and failing tests T-1 – T-15 (commit `2da1b58`)

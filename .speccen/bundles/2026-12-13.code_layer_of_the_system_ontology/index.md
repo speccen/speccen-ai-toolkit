@@ -61,3 +61,10 @@ type: Index
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | An architect maps a .NET system's operations to the data and services they use, and confirms the links |
 | [specification](./phase-04-specification/specification.html) | Specification | COMPLETE | Intent specification — arch-ontology-code maps a .NET / EF Core codebase by a pluggable taxonomy into operations, call chains and links to tables and external APIs, with provenance and a browsable view |
 | [specification (md)](./phase-04-specification/specification.md) | Specification | COMPLETE | Reduced Markdown view of specification.html — the code layer's intent, decisions, plan, requirements and tests |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | The components layer implemented — shared index, scanner, taxonomy, model, pages, view, skill, docs and sample; fifteen tests green; three deviations |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | arch-ontology-components implemented; T-1 – T-15 green; renamed from code to components by the Architect |
