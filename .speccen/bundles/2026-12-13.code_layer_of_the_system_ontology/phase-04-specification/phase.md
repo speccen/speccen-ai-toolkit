@@ -416,6 +416,7 @@ detail?" — then "Extend this bundle" and "Exchanged + reachable". Decisions: D
 | T-19 | exchanges | unit | proof-1 | R-18 | first | — | `BookingManager.Book` takes `BookingRequest`, returns `BookingDto`; the call to `PricingEngine.Price` carries no model; `BookingDto.exchanged` lists the operation |
 | T-20 | model, entity and column links | unit | proof-1 | R-19 | first | — | `VenueDto` → `Venue` declared via `CreateMap`; `BookingDto` → `Booking` inferred with its overlap; `Venue.Capacity` → `capacity_total` declared, `Venue.Name` → `name` inferred; navigation properties have no column |
 | T-21 | model pages, view and leak | unit | proof-1 | R-20 | first | — | `models/BookingDto.md` lists `Reference` with `[Required]`; the view JSON has a `models` list; a default equal to a configuration value raises exit 4 and writes nothing |
+| T-22 | models that share a short name | unit | proof-1 | R-20 | first | — | two `ReceiptDto` types in different namespaces are both models, named and paged by their full names, each with its own properties and exchanges; a unique name stays short |
 
 **Not covered (amendment):** mappings written by hand in methods, Mapster or source-generated
 mappers (no model ↔ entity link beyond the name rule); Fluent `HasColumnName` (columns then match
