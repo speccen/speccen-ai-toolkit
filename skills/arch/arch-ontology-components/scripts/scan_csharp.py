@@ -34,7 +34,7 @@ TYPE_DECL = re.compile(
 NAMESPACE = re.compile(r"\bnamespace\s+(?P<name>" + IDENT + r"(?:\." + IDENT + r")*)\s*(?P<end>[;{])")
 MEMBER = re.compile(
     r"(?P<mods>(?:\b(?:public|internal|private|protected|static|virtual|override|async|sealed|abstract|new|extern|unsafe|partial)\s+)*)"
-    r"(?:(?P<rtype>[A-Za-z_][\w<>,.?\[\]\s()]*?)\s+)?(?P<name>" + IDENT + r")\s*(?:<[^>()]*>)?\s*\(")
+    r"(?:(?P<rtype>[A-Za-z_(][\w<>,.?\[\] \t()]*?)\s+)?(?P<name>" + IDENT + r")\s*(?:<[^>()]*>)?\s*\(")
 FIELD = re.compile(
     r"(?:\b(?:public|internal|private|protected|static|readonly|required|volatile)\s+)+"
     r"(?P<type>[A-Za-z_][\w<>,.?\[\]]*)\s+(?P<name>" + IDENT + r")\s*(?:[;=]|\{)")

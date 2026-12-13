@@ -351,6 +351,8 @@ run, with `run.json`, `coverage-ledger.json` and `findings.json`, which its scri
 | The maturity audit and its trend over time | `skills/audit/audit-maturity/SKILL.md` |
 | Code documentation and review | `skills/code/code-documentation/SKILL.md`, `skills/code/code-review/SKILL.md` |
 | The data-store layer of the system ontology (early) | `skills/arch/arch-ontology-data-store/SKILL.md` |
+| The components layer of the system ontology (early) — taxonomy, operations, call chains, data and API links | `skills/arch/arch-ontology-components/SKILL.md`; default taxonomy `skills/arch/arch-ontology-components/taxonomies/idesign.json` |
+| The ontology's index, shared by every layer | `skills/arch/ontology_index.py` |
 | Probing a data store for missing data (approved, aggregate-only queries) | `skills/arch/arch-data-probe/SKILL.md`; plan format in `skills/arch/arch-data-probe/references/PLAN.md` |
 
 ---

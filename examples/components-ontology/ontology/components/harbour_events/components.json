@@ -1,0 +1,1133 @@
+{
+  "format": "speccen.ontology.components/1",
+  "codebase": "harbour_events",
+  "source": "src",
+  "taxonomy": "idesign",
+  "taxonomy_description": "Juval Löwy's IDesign Method layering: Clients call Managers; Managers own the business operations and call Engines and ResourceAccess; Engines execute the work and call ResourceAccess; ResourceAccess retrieves stored data and calls external APIs; Utilities are cross-cutting.",
+  "data_store": "harbour_events",
+  "engine": "postgresql",
+  "roles": [
+    "Client",
+    "Manager",
+    "Engine",
+    "ResourceAccess",
+    "Utility"
+  ],
+  "may_call": {
+    "Client": [
+      "Manager",
+      "Utility"
+    ],
+    "Manager": [
+      "Engine",
+      "ResourceAccess",
+      "Utility"
+    ],
+    "Engine": [
+      "ResourceAccess",
+      "Utility"
+    ],
+    "ResourceAccess": [
+      "Utility"
+    ],
+    "Utility": []
+  },
+  "counts": {
+    "components": 17,
+    "operations": 9,
+    "calls": 29,
+    "data_links": 15,
+    "api_links": 2,
+    "unclassified": 0,
+    "disallowed_calls": 1
+  },
+  "components": [
+    {
+      "name": "BillingAccess",
+      "full_name": "HarbourEvents.Access.BillingAccess",
+      "kind": "class",
+      "role": "ResourceAccess",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Access",
+      "file": "Access/BillingAccess.cs",
+      "line": 12,
+      "dependencies": [
+        "HarbourDbContext"
+      ],
+      "operations": []
+    },
+    {
+      "name": "BillingManager",
+      "full_name": "HarbourEvents.Managers.BillingManager",
+      "kind": "class",
+      "role": "Manager",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Manager",
+      "file": "Managers/BillingManager.cs",
+      "line": 13,
+      "dependencies": [
+        "IBillingAccess",
+        "IInvoicingEngine",
+        "IMailAccess",
+        "IPaymentGatewayAccess"
+      ],
+      "operations": [
+        {
+          "name": "Invoice",
+          "file": "Managers/BillingManager.cs",
+          "line": 28
+        },
+        {
+          "name": "RecordPayment",
+          "file": "Managers/BillingManager.cs",
+          "line": 34
+        },
+        {
+          "name": "Refund",
+          "file": "Managers/BillingManager.cs",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "name": "BookingAccess",
+      "full_name": "HarbourEvents.Access.BookingAccess",
+      "kind": "class",
+      "role": "ResourceAccess",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Access",
+      "file": "Access/BookingAccess.cs",
+      "line": 16,
+      "dependencies": [
+        "HarbourDbContext"
+      ],
+      "operations": []
+    },
+    {
+      "name": "BookingManager",
+      "full_name": "HarbourEvents.Managers.BookingManager",
+      "kind": "class",
+      "role": "Manager",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Manager",
+      "file": "Managers/BookingManager.cs",
+      "line": 14,
+      "dependencies": [
+        "IBillingManager",
+        "IBookingAccess",
+        "IEventAccess",
+        "IPricingEngine",
+        "ISeatingEngine"
+      ],
+      "operations": [
+        {
+          "name": "Book",
+          "file": "Managers/BookingManager.cs",
+          "line": 31
+        },
+        {
+          "name": "Cancel",
+          "file": "Managers/BookingManager.cs",
+          "line": 42
+        },
+        {
+          "name": "JoinWaitlist",
+          "file": "Managers/BookingManager.cs",
+          "line": 44
+        }
+      ]
+    },
+    {
+      "name": "BookingsController",
+      "full_name": "HarbourEvents.Clients.BookingsController",
+      "kind": "class",
+      "role": "Client",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Controller",
+      "file": "Clients/BookingsController.cs",
+      "line": 8,
+      "dependencies": [
+        "IBookingManager",
+        "ICheckInManager"
+      ],
+      "operations": []
+    },
+    {
+      "name": "CheckInManager",
+      "full_name": "HarbourEvents.Managers.CheckInManager",
+      "kind": "class",
+      "role": "Manager",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Manager",
+      "file": "Managers/CheckInManager.cs",
+      "line": 10,
+      "dependencies": [
+        "IBookingAccess",
+        "IPersonAccess"
+      ],
+      "operations": [
+        {
+          "name": "CheckIn",
+          "file": "Managers/CheckInManager.cs",
+          "line": 21
+        }
+      ]
+    },
+    {
+      "name": "ClockUtility",
+      "full_name": "HarbourEvents.Utilities.ClockUtility",
+      "kind": "class",
+      "role": "Utility",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Utility",
+      "file": "Utilities/ClockUtility.cs",
+      "line": 9,
+      "dependencies": [],
+      "operations": []
+    },
+    {
+      "name": "EventAccess",
+      "full_name": "HarbourEvents.Access.EventAccess",
+      "kind": "class",
+      "role": "ResourceAccess",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Access",
+      "file": "Access/EventAccess.cs",
+      "line": 13,
+      "dependencies": [
+        "HarbourDbContext"
+      ],
+      "operations": []
+    },
+    {
+      "name": "EventManager",
+      "full_name": "HarbourEvents.Managers.EventManager",
+      "kind": "class",
+      "role": "Manager",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Manager",
+      "file": "Managers/EventManager.cs",
+      "line": 12,
+      "dependencies": [
+        "IClockUtility",
+        "IEventAccess"
+      ],
+      "operations": [
+        {
+          "name": "ListUpcoming",
+          "file": "Managers/EventManager.cs",
+          "line": 23
+        },
+        {
+          "name": "Publish",
+          "file": "Managers/EventManager.cs",
+          "line": 25
+        }
+      ]
+    },
+    {
+      "name": "EventsController",
+      "full_name": "HarbourEvents.Clients.EventsController",
+      "kind": "class",
+      "role": "Client",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Controller",
+      "file": "Clients/EventsController.cs",
+      "line": 8,
+      "dependencies": [
+        "IEventManager"
+      ],
+      "operations": []
+    },
+    {
+      "name": "HarbourDbContext",
+      "full_name": "HarbourEvents.Data.HarbourDbContext",
+      "kind": "class",
+      "role": "ResourceAccess",
+      "role_provenance": "declared",
+      "role_reason": "derives from DbContext",
+      "file": "Data/HarbourDbContext.cs",
+      "line": 5,
+      "dependencies": [],
+      "operations": []
+    },
+    {
+      "name": "InvoicingEngine",
+      "full_name": "HarbourEvents.Engines.InvoicingEngine",
+      "kind": "class",
+      "role": "Engine",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Engine",
+      "file": "Engines/InvoicingEngine.cs",
+      "line": 11,
+      "dependencies": [
+        "IBillingAccess",
+        "IBookingAccess",
+        "IClockUtility"
+      ],
+      "operations": []
+    },
+    {
+      "name": "MailAccess",
+      "full_name": "HarbourEvents.Access.MailAccess",
+      "kind": "class",
+      "role": "ResourceAccess",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Access",
+      "file": "Access/MailAccess.cs",
+      "line": 9,
+      "dependencies": [
+        "HttpClient"
+      ],
+      "operations": []
+    },
+    {
+      "name": "PaymentGatewayAccess",
+      "full_name": "HarbourEvents.Access.PaymentGatewayAccess",
+      "kind": "class",
+      "role": "ResourceAccess",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Access",
+      "file": "Access/PaymentGatewayAccess.cs",
+      "line": 10,
+      "dependencies": [
+        "IHttpClientFactory"
+      ],
+      "operations": []
+    },
+    {
+      "name": "PersonAccess",
+      "full_name": "HarbourEvents.Access.PersonAccess",
+      "kind": "class",
+      "role": "ResourceAccess",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Access",
+      "file": "Access/PersonAccess.cs",
+      "line": 10,
+      "dependencies": [
+        "HarbourDbContext"
+      ],
+      "operations": []
+    },
+    {
+      "name": "PricingEngine",
+      "full_name": "HarbourEvents.Engines.PricingEngine",
+      "kind": "class",
+      "role": "Engine",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Engine",
+      "file": "Engines/PricingEngine.cs",
+      "line": 8,
+      "dependencies": [],
+      "operations": []
+    },
+    {
+      "name": "SeatingEngine",
+      "full_name": "HarbourEvents.Engines.SeatingEngine",
+      "kind": "class",
+      "role": "Engine",
+      "role_provenance": "inferred",
+      "role_reason": "name ends in Engine",
+      "file": "Engines/SeatingEngine.cs",
+      "line": 11,
+      "dependencies": [
+        "IBookingAccess",
+        "IEventAccess"
+      ],
+      "operations": []
+    }
+  ],
+  "calls": [
+    {
+      "id": "call:BillingManager.Invoice->InvoicingEngine.Compose",
+      "from": "BillingManager.Invoice",
+      "to": "InvoicingEngine.Compose",
+      "from_component": "BillingManager",
+      "to_component": "InvoicingEngine",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:15",
+      "allowed": true,
+      "file": "Managers/BillingManager.cs",
+      "line": 30
+    },
+    {
+      "id": "call:BillingManager.Invoice->MailAccess.SendInvoice",
+      "from": "BillingManager.Invoice",
+      "to": "MailAccess.SendInvoice",
+      "from_component": "BillingManager",
+      "to_component": "MailAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:25",
+      "allowed": true,
+      "file": "Managers/BillingManager.cs",
+      "line": 31
+    },
+    {
+      "id": "call:BillingManager.RecordPayment->BillingAccess.AddPayment",
+      "from": "BillingManager.RecordPayment",
+      "to": "BillingAccess.AddPayment",
+      "from_component": "BillingManager",
+      "to_component": "BillingAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:18",
+      "allowed": true,
+      "file": "Managers/BillingManager.cs",
+      "line": 37
+    },
+    {
+      "id": "call:BillingManager.RecordPayment->PaymentGatewayAccess.Capture",
+      "from": "BillingManager.RecordPayment",
+      "to": "PaymentGatewayAccess.Capture",
+      "from_component": "BillingManager",
+      "to_component": "PaymentGatewayAccess",
+      "provenance": "inferred",
+      "reason": "only implementer of IPaymentGatewayAccess (not registered)",
+      "allowed": true,
+      "file": "Managers/BillingManager.cs",
+      "line": 36
+    },
+    {
+      "id": "call:BillingManager.Refund->BillingAccess.AddRefund",
+      "from": "BillingManager.Refund",
+      "to": "BillingAccess.AddRefund",
+      "from_component": "BillingManager",
+      "to_component": "BillingAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:18",
+      "allowed": true,
+      "file": "Managers/BillingManager.cs",
+      "line": 43
+    },
+    {
+      "id": "call:BillingManager.Refund->PaymentGatewayAccess.Refund",
+      "from": "BillingManager.Refund",
+      "to": "PaymentGatewayAccess.Refund",
+      "from_component": "BillingManager",
+      "to_component": "PaymentGatewayAccess",
+      "provenance": "inferred",
+      "reason": "only implementer of IPaymentGatewayAccess (not registered)",
+      "allowed": true,
+      "file": "Managers/BillingManager.cs",
+      "line": 42
+    },
+    {
+      "id": "call:BookingManager.Book->BillingManager.Invoice",
+      "from": "BookingManager.Book",
+      "to": "BillingManager.Invoice",
+      "from_component": "BookingManager",
+      "to_component": "BillingManager",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:12",
+      "allowed": false,
+      "file": "Managers/BookingManager.cs",
+      "line": 38
+    },
+    {
+      "id": "call:BookingManager.Book->BookingAccess.Create",
+      "from": "BookingManager.Book",
+      "to": "BookingAccess.Create",
+      "from_component": "BookingManager",
+      "to_component": "BookingAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:16",
+      "allowed": true,
+      "file": "Managers/BookingManager.cs",
+      "line": 35
+    },
+    {
+      "id": "call:BookingManager.Book->EventAccess.CheapestTicketType",
+      "from": "BookingManager.Book",
+      "to": "EventAccess.CheapestTicketType",
+      "from_component": "BookingManager",
+      "to_component": "EventAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:17",
+      "allowed": true,
+      "file": "Managers/BookingManager.cs",
+      "line": 33
+    },
+    {
+      "id": "call:BookingManager.Book->PricingEngine.Price",
+      "from": "BookingManager.Book",
+      "to": "PricingEngine.Price",
+      "from_component": "BookingManager",
+      "to_component": "PricingEngine",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:14",
+      "allowed": true,
+      "file": "Managers/BookingManager.cs",
+      "line": 34
+    },
+    {
+      "id": "call:BookingManager.Book->SeatingEngine.Assign",
+      "from": "BookingManager.Book",
+      "to": "SeatingEngine.Assign",
+      "from_component": "BookingManager",
+      "to_component": "SeatingEngine",
+      "provenance": "inferred",
+      "reason": "only implementer of ISeatingEngine (not registered)",
+      "allowed": true,
+      "file": "Managers/BookingManager.cs",
+      "line": 36
+    },
+    {
+      "id": "call:BookingManager.Cancel->BookingAccess.Cancel",
+      "from": "BookingManager.Cancel",
+      "to": "BookingAccess.Cancel",
+      "from_component": "BookingManager",
+      "to_component": "BookingAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:16",
+      "allowed": true,
+      "file": "Managers/BookingManager.cs",
+      "line": 42
+    },
+    {
+      "id": "call:BookingManager.JoinWaitlist->BookingAccess.AddToWaitlist",
+      "from": "BookingManager.JoinWaitlist",
+      "to": "BookingAccess.AddToWaitlist",
+      "from_component": "BookingManager",
+      "to_component": "BookingAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:16",
+      "allowed": true,
+      "file": "Managers/BookingManager.cs",
+      "line": 44
+    },
+    {
+      "id": "call:BookingsController.CheckIn->CheckInManager.CheckIn",
+      "from": "BookingsController.CheckIn",
+      "to": "CheckInManager.CheckIn",
+      "from_component": "BookingsController",
+      "to_component": "CheckInManager",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:13",
+      "allowed": true,
+      "file": "Clients/BookingsController.cs",
+      "line": 26
+    },
+    {
+      "id": "call:BookingsController.Delete->BookingManager.Cancel",
+      "from": "BookingsController.Delete",
+      "to": "BookingManager.Cancel",
+      "from_component": "BookingsController",
+      "to_component": "BookingManager",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:10",
+      "allowed": true,
+      "file": "Clients/BookingsController.cs",
+      "line": 23
+    },
+    {
+      "id": "call:BookingsController.Post->BookingManager.Book",
+      "from": "BookingsController.Post",
+      "to": "BookingManager.Book",
+      "from_component": "BookingsController",
+      "to_component": "BookingManager",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:10",
+      "allowed": true,
+      "file": "Clients/BookingsController.cs",
+      "line": 20
+    },
+    {
+      "id": "call:CheckInManager.CheckIn->BookingAccess.Holder",
+      "from": "CheckInManager.CheckIn",
+      "to": "BookingAccess.Holder",
+      "from_component": "CheckInManager",
+      "to_component": "BookingAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:16",
+      "allowed": true,
+      "file": "Managers/CheckInManager.cs",
+      "line": 23
+    },
+    {
+      "id": "call:CheckInManager.CheckIn->BookingAccess.RecordCheckIn",
+      "from": "CheckInManager.CheckIn",
+      "to": "BookingAccess.RecordCheckIn",
+      "from_component": "CheckInManager",
+      "to_component": "BookingAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:16",
+      "allowed": true,
+      "file": "Managers/CheckInManager.cs",
+      "line": 25
+    },
+    {
+      "id": "call:CheckInManager.CheckIn->PersonAccess.Find",
+      "from": "CheckInManager.CheckIn",
+      "to": "PersonAccess.Find",
+      "from_component": "CheckInManager",
+      "to_component": "PersonAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:19",
+      "allowed": true,
+      "file": "Managers/CheckInManager.cs",
+      "line": 24
+    },
+    {
+      "id": "call:EventManager.ListUpcoming->ClockUtility.Now",
+      "from": "EventManager.ListUpcoming",
+      "to": "ClockUtility.Now",
+      "from_component": "EventManager",
+      "to_component": "ClockUtility",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:20",
+      "allowed": true,
+      "file": "Managers/EventManager.cs",
+      "line": 23
+    },
+    {
+      "id": "call:EventManager.ListUpcoming->EventAccess.SessionsAfter",
+      "from": "EventManager.ListUpcoming",
+      "to": "EventAccess.SessionsAfter",
+      "from_component": "EventManager",
+      "to_component": "EventAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:17",
+      "allowed": true,
+      "file": "Managers/EventManager.cs",
+      "line": 23
+    },
+    {
+      "id": "call:EventManager.Publish->EventAccess.SetStatus",
+      "from": "EventManager.Publish",
+      "to": "EventAccess.SetStatus",
+      "from_component": "EventManager",
+      "to_component": "EventAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:17",
+      "allowed": true,
+      "file": "Managers/EventManager.cs",
+      "line": 25
+    },
+    {
+      "id": "call:EventsController.Publish->EventManager.Publish",
+      "from": "EventsController.Publish",
+      "to": "EventManager.Publish",
+      "from_component": "EventsController",
+      "to_component": "EventManager",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:11",
+      "allowed": true,
+      "file": "Clients/EventsController.cs",
+      "line": 21
+    },
+    {
+      "id": "call:EventsController.Upcoming->EventManager.ListUpcoming",
+      "from": "EventsController.Upcoming",
+      "to": "EventManager.ListUpcoming",
+      "from_component": "EventsController",
+      "to_component": "EventManager",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:11",
+      "allowed": true,
+      "file": "Clients/EventsController.cs",
+      "line": 18
+    },
+    {
+      "id": "call:InvoicingEngine.Compose->BillingAccess.CreateInvoice",
+      "from": "InvoicingEngine.Compose",
+      "to": "BillingAccess.CreateInvoice",
+      "from_component": "InvoicingEngine",
+      "to_component": "BillingAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:18",
+      "allowed": true,
+      "file": "Engines/InvoicingEngine.cs",
+      "line": 27
+    },
+    {
+      "id": "call:InvoicingEngine.Compose->BookingAccess.Lines",
+      "from": "InvoicingEngine.Compose",
+      "to": "BookingAccess.Lines",
+      "from_component": "InvoicingEngine",
+      "to_component": "BookingAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:16",
+      "allowed": true,
+      "file": "Engines/InvoicingEngine.cs",
+      "line": 26
+    },
+    {
+      "id": "call:InvoicingEngine.Compose->ClockUtility.Today",
+      "from": "InvoicingEngine.Compose",
+      "to": "ClockUtility.Today",
+      "from_component": "InvoicingEngine",
+      "to_component": "ClockUtility",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:20",
+      "allowed": true,
+      "file": "Engines/InvoicingEngine.cs",
+      "line": 27
+    },
+    {
+      "id": "call:SeatingEngine.Assign->BookingAccess.AssignSeats",
+      "from": "SeatingEngine.Assign",
+      "to": "BookingAccess.AssignSeats",
+      "from_component": "SeatingEngine",
+      "to_component": "BookingAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:16",
+      "allowed": true,
+      "file": "Engines/SeatingEngine.cs",
+      "line": 25
+    },
+    {
+      "id": "call:SeatingEngine.Assign->EventAccess.FreeSeats",
+      "from": "SeatingEngine.Assign",
+      "to": "EventAccess.FreeSeats",
+      "from_component": "SeatingEngine",
+      "to_component": "EventAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:17",
+      "allowed": true,
+      "file": "Engines/SeatingEngine.cs",
+      "line": 24
+    }
+  ],
+  "chains": {
+    "BillingManager.Invoice": {
+      "reaches": [
+        "BillingAccess.CreateInvoice",
+        "BookingAccess.Lines",
+        "ClockUtility.Today",
+        "InvoicingEngine.Compose",
+        "MailAccess.SendInvoice"
+      ],
+      "cycle": false,
+      "tables": [
+        "billing.invoice",
+        "billing.invoice_line",
+        "booking.booking_line"
+      ],
+      "apis": [
+        "MailAccess"
+      ]
+    },
+    "BillingManager.RecordPayment": {
+      "reaches": [
+        "BillingAccess.AddPayment",
+        "PaymentGatewayAccess.Capture"
+      ],
+      "cycle": false,
+      "tables": [
+        "billing.payment"
+      ],
+      "apis": [
+        "PaymentGateway"
+      ]
+    },
+    "BillingManager.Refund": {
+      "reaches": [
+        "BillingAccess.AddRefund",
+        "PaymentGatewayAccess.Refund"
+      ],
+      "cycle": false,
+      "tables": [
+        "billing.refund"
+      ],
+      "apis": [
+        "PaymentGateway"
+      ]
+    },
+    "BookingManager.Book": {
+      "reaches": [
+        "BillingAccess.CreateInvoice",
+        "BillingManager.Invoice",
+        "BookingAccess.AssignSeats",
+        "BookingAccess.Create",
+        "BookingAccess.Lines",
+        "ClockUtility.Today",
+        "EventAccess.CheapestTicketType",
+        "EventAccess.FreeSeats",
+        "InvoicingEngine.Compose",
+        "MailAccess.SendInvoice",
+        "PricingEngine.Price",
+        "SeatingEngine.Assign"
+      ],
+      "cycle": false,
+      "tables": [
+        "billing.invoice",
+        "billing.invoice_line",
+        "booking.booking",
+        "booking.booking_line",
+        "booking.seat_assignment",
+        "core.Speakers",
+        "events.seat",
+        "events.ticket_type"
+      ],
+      "apis": [
+        "MailAccess"
+      ]
+    },
+    "BookingManager.Cancel": {
+      "reaches": [
+        "BookingAccess.Cancel"
+      ],
+      "cycle": false,
+      "tables": [
+        "booking.booking"
+      ],
+      "apis": []
+    },
+    "BookingManager.JoinWaitlist": {
+      "reaches": [
+        "BookingAccess.AddToWaitlist"
+      ],
+      "cycle": false,
+      "tables": [
+        "booking.waitlist_entry"
+      ],
+      "apis": []
+    },
+    "CheckInManager.CheckIn": {
+      "reaches": [
+        "BookingAccess.Holder",
+        "BookingAccess.RecordCheckIn",
+        "PersonAccess.Find"
+      ],
+      "cycle": false,
+      "tables": [
+        "booking.booking",
+        "booking.check_in",
+        "core.person"
+      ],
+      "apis": []
+    },
+    "EventManager.ListUpcoming": {
+      "reaches": [
+        "ClockUtility.Now",
+        "EventAccess.SessionsAfter"
+      ],
+      "cycle": false,
+      "tables": [
+        "events.session"
+      ],
+      "apis": []
+    },
+    "EventManager.Publish": {
+      "reaches": [
+        "EventAccess.SetStatus"
+      ],
+      "cycle": false,
+      "tables": [
+        "events.event"
+      ],
+      "apis": []
+    }
+  },
+  "data_links": [
+    {
+      "id": "data:BillingAccess->Invoice",
+      "component": "BillingAccess",
+      "entity": "Invoice",
+      "context": "HarbourDbContext",
+      "schema": "billing",
+      "table": "invoice",
+      "mapping_source": "snapshot",
+      "mapping_provenance": "declared",
+      "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:61",
+      "match": "exact",
+      "provenance": "declared",
+      "methods": [
+        "CreateInvoice"
+      ],
+      "file": "Access/BillingAccess.cs",
+      "line": 24
+    },
+    {
+      "id": "data:BillingAccess->InvoiceLine",
+      "component": "BillingAccess",
+      "entity": "InvoiceLine",
+      "context": "HarbourDbContext",
+      "schema": "billing",
+      "table": "invoice_line",
+      "mapping_source": "snapshot",
+      "mapping_provenance": "declared",
+      "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:66",
+      "match": "exact",
+      "provenance": "declared",
+      "methods": [
+        "CreateInvoice"
+      ],
+      "file": "Access/BillingAccess.cs",
+      "line": 25
+    },
+    {
+      "id": "data:BillingAccess->Payment",
+      "component": "BillingAccess",
+      "entity": "Payment",
+      "context": "HarbourDbContext",
+      "schema": "billing",
+      "table": "payment",
+      "mapping_source": "snapshot",
+      "mapping_provenance": "declared",
+      "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:71",
+      "match": "exact",
+      "provenance": "declared",
+      "methods": [
+        "AddPayment"
+      ],
+      "file": "Access/BillingAccess.cs",
+      "line": 32
+    },
+    {
+      "id": "data:BillingAccess->Refund",
+      "component": "BillingAccess",
+      "entity": "Refund",
+      "context": "HarbourDbContext",
+      "schema": "billing",
+      "table": "refund",
+      "mapping_source": "fluent",
+      "mapping_provenance": "declared",
+      "mapping_reason": "fluent mapping at Data/HarbourDbContext.cs:28",
+      "match": "case-only",
+      "provenance": "inferred",
+      "methods": [
+        "AddRefund"
+      ],
+      "file": "Access/BillingAccess.cs",
+      "line": 38
+    },
+    {
+      "id": "data:BookingAccess->Booking",
+      "component": "BookingAccess",
+      "entity": "Booking",
+      "context": "HarbourDbContext",
+      "schema": "booking",
+      "table": "booking",
+      "mapping_source": "snapshot",
+      "mapping_provenance": "declared",
+      "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:16",
+      "match": "exact",
+      "provenance": "declared",
+      "methods": [
+        "Create",
+        "Cancel",
+        "Holder"
+      ],
+      "file": "Access/BookingAccess.cs",
+      "line": 28
+    },
+    {
+      "id": "data:BookingAccess->BookingLine",
+      "component": "BookingAccess",
+      "entity": "BookingLine",
+      "context": "HarbourDbContext",
+      "schema": "booking",
+      "table": "booking_line",
+      "mapping_source": "snapshot",
+      "mapping_provenance": "declared",
+      "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:21",
+      "match": "exact",
+      "provenance": "declared",
+      "methods": [
+        "Create",
+        "Lines"
+      ],
+      "file": "Access/BookingAccess.cs",
+      "line": 29
+    },
+    {
+      "id": "data:BookingAccess->CheckIn",
+      "component": "BookingAccess",
+      "entity": "CheckIn",
+      "context": "HarbourDbContext",
+      "schema": "booking",
+      "table": "check_in",
+      "mapping_source": "snapshot",
+      "mapping_provenance": "declared",
+      "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:36",
+      "match": "exact",
+      "provenance": "declared",
+      "methods": [
+        "RecordCheckIn"
+      ],
+      "file": "Access/BookingAccess.cs",
+      "line": 63
+    },
+    {
+      "id": "data:BookingAccess->SeatAssignment",
+      "component": "BookingAccess",
+      "entity": "SeatAssignment",
+      "context": "HarbourDbContext",
+      "schema": "booking",
+      "table": "seat_assignment",
+      "mapping_source": "snapshot",
+      "mapping_provenance": "declared",
+      "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:31",
+      "match": "exact",
+      "provenance": "declared",
+      "methods": [
+        "AssignSeats"
+      ],
+      "file": "Access/BookingAccess.cs",
+      "line": 51
+    },
+    {
+      "id": "data:BookingAccess->WaitlistEntry",
+      "component": "BookingAccess",
+      "entity": "WaitlistEntry",
+      "context": "HarbourDbContext",
+      "schema": "booking",
+      "table": "waitlist_entry",
+      "mapping_source": "snapshot",
+      "mapping_provenance": "declared",
+      "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:26",
+      "match": "exact",
+      "provenance": "declared",
+      "methods": [
+        "AddToWaitlist"
+      ],
+      "file": "Access/BookingAccess.cs",
+      "line": 43
+    },
+    {
+      "id": "data:EventAccess->Event",
+      "component": "EventAccess",
+      "entity": "Event",
+      "context": "HarbourDbContext",
+      "schema": "events",
+      "table": "event",
+      "mapping_source": "snapshot",
+      "mapping_provenance": "declared",
+      "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:41",
+      "match": "exact",
+      "provenance": "declared",
+      "methods": [
+        "SetStatus"
+      ],
+      "file": "Access/EventAccess.cs",
+      "line": 30
+    },
+    {
+      "id": "data:EventAccess->Seat",
+      "component": "EventAccess",
+      "entity": "Seat",
+      "context": "HarbourDbContext",
+      "schema": "events",
+      "table": "seat",
+      "mapping_source": "snapshot",
+      "mapping_provenance": "declared",
+      "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:56",
+      "match": "exact",
+      "provenance": "declared",
+      "methods": [
+        "FreeSeats"
+      ],
+      "file": "Access/EventAccess.cs",
+      "line": 38
+    },
+    {
+      "id": "data:EventAccess->Session",
+      "component": "EventAccess",
+      "entity": "Session",
+      "context": "HarbourDbContext",
+      "schema": "events",
+      "table": "session",
+      "mapping_source": "snapshot",
+      "mapping_provenance": "declared",
+      "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:46",
+      "match": "exact",
+      "provenance": "declared",
+      "methods": [
+        "SessionsAfter"
+      ],
+      "file": "Access/EventAccess.cs",
+      "line": 26
+    },
+    {
+      "id": "data:EventAccess->Speaker",
+      "component": "EventAccess",
+      "entity": "Speaker",
+      "context": "HarbourDbContext",
+      "schema": "core",
+      "table": "Speakers",
+      "mapping_source": "convention",
+      "mapping_provenance": "inferred",
+      "mapping_reason": "EF Core convention: the DbSet name Speakers",
+      "match": "unmatched",
+      "provenance": "inferred",
+      "methods": [
+        "FreeSeats"
+      ],
+      "file": "Access/EventAccess.cs",
+      "line": 37
+    },
+    {
+      "id": "data:EventAccess->TicketType",
+      "component": "EventAccess",
+      "entity": "TicketType",
+      "context": "HarbourDbContext",
+      "schema": "events",
+      "table": "ticket_type",
+      "mapping_source": "snapshot",
+      "mapping_provenance": "declared",
+      "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:51",
+      "match": "exact",
+      "provenance": "declared",
+      "methods": [
+        "CheapestTicketType"
+      ],
+      "file": "Access/EventAccess.cs",
+      "line": 23
+    },
+    {
+      "id": "data:PersonAccess->Person",
+      "component": "PersonAccess",
+      "entity": "Person",
+      "context": "HarbourDbContext",
+      "schema": "core",
+      "table": "person",
+      "mapping_source": "snapshot",
+      "mapping_provenance": "declared",
+      "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:76",
+      "match": "exact",
+      "provenance": "declared",
+      "methods": [
+        "Find"
+      ],
+      "file": "Access/PersonAccess.cs",
+      "line": 19
+    }
+  ],
+  "api_links": [
+    {
+      "id": "api:MailAccess->MailAccess",
+      "component": "MailAccess",
+      "api": "MailAccess",
+      "host": null,
+      "provenance": "declared",
+      "reason": "typed client registered at Program.cs:25; base address not a literal in code",
+      "methods": [
+        "SendInvoice"
+      ],
+      "file": "Access/MailAccess.cs",
+      "line": 20
+    },
+    {
+      "id": "api:PaymentGatewayAccess->PaymentGateway",
+      "component": "PaymentGatewayAccess",
+      "api": "PaymentGateway",
+      "host": "api.payments.example",
+      "provenance": "declared",
+      "reason": "CreateClient(\"PaymentGateway\") at Access/PaymentGatewayAccess.cs:16",
+      "methods": [
+        "Capture",
+        "Refund"
+      ],
+      "file": "Access/PaymentGatewayAccess.cs",
+      "line": 21
+    }
+  ],
+  "unresolved": [],
+  "config_keys": [
+    "ConnectionStrings:Harbour",
+    "Logging:LogLevel:Default",
+    "Mail:ApiKey",
+    "Mail:BaseUrl"
+  ],
+  "stale_certifications": []
+}

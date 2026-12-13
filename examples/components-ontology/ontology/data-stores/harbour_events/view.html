@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="speccen arch-ontology-data-store">
+<title>harbour_events — data store</title>
+<style>
+/* Data store viewer: full-window layout — header, sidebar | canvas | detail drawer. */
+:root {
+  color-scheme: light;
+  --bg: #eef1f4; --surface: #ffffff; --surface-2: #f6f8fa; --fg: #18202b; --muted: #5b6676;
+  --line: #d3dae2; --grid: #d9dfe6; --edge: #8592a5; --accent: #0d6f8f; --accent-soft: #0d6f8f1f;
+  --pk: #b06b12; --halo: #eef1f4;
+  --s0: #0d6f8f; --s1: #23806f; --s2: #b06b12; --s3: #7655bf; --s4: #b8405f; --s5: #56688f; --s6: #6f7a88; --s7: #8a6d1c;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --side-w: 272px; --detail-w: 400px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11151b; --surface: #1a2029; --surface-2: #151a22; --fg: #e3e8ef; --muted: #96a2b3;
+  --line: #2d3644; --grid: #232b36; --edge: #6c7a8f; --accent: #52b5d6; --accent-soft: #52b5d626;
+  --pk: #e2a24a; --halo: #11151b;
+  --s0: #52b5d6; --s1: #4fc0aa; --s2: #e2a24a; --s3: #a78cf0; --s4: #ec7a97; --s5: #8ea0c8; --s6: #a3adba; --s7: #d8b75a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #11151b; --surface: #1a2029; --surface-2: #151a22; --fg: #e3e8ef; --muted: #96a2b3;
+    --line: #2d3644; --grid: #232b36; --edge: #6c7a8f; --accent: #52b5d6; --accent-soft: #52b5d626;
+    --pk: #e2a24a; --halo: #11151b;
+    --s0: #52b5d6; --s1: #4fc0aa; --s2: #e2a24a; --s3: #a78cf0; --s4: #ec7a97; --s5: #8ea0c8; --s6: #a3adba; --s7: #d8b75a;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; overflow: hidden;
+  background: var(--bg); color: var(--fg); font: 14px/1.45 var(--sans);
+}
+button, input, select { font: inherit; color: inherit; }
+button {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 4px 10px; cursor: pointer; font-size: 0.8125rem; font-weight: 500;
+}
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, .mono { font-family: var(--mono); font-size: 0.8125rem; }
+
+/* Header */
+.top {
+  display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap;
+  padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.top h1 { font-size: 1.05rem; font-weight: 600; margin: 0; white-space: nowrap; }
+.top .meta { color: var(--muted); font-size: 0.8125rem; }
+.top .spacer { flex: 1; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; color: var(--muted); cursor: pointer; }
+
+/* Main grid */
+.main { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr) auto; min-height: 0; }
+.main.side-collapsed { grid-template-columns: 0 minmax(0, 1fr) auto; }
+.main.side-collapsed .side { visibility: hidden; }
+
+/* Sidebar */
+.side {
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  background: var(--surface); border-right: 1px solid var(--line);
+}
+.side .block { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.side h2 {
+  font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+  margin: 0 0 8px; font-weight: 600;
+}
+.search { width: 100%; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); }
+.schemas label { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; padding: 2px 0; cursor: pointer; }
+.schemas .count, .list .rows { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.75rem; }
+.sw { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.list { flex: 1; overflow: auto; padding: 6px 6px 12px; }
+.list .grp { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 10px 8px 4px; }
+.list button {
+  display: flex; width: 100%; align-items: center; gap: 8px; text-align: left;
+  border: 0; background: transparent; padding: 3px 8px; border-radius: 5px; font-weight: 400;
+}
+.list button:hover { background: var(--surface-2); }
+.list button[aria-current="true"] { background: var(--accent-soft); color: var(--accent); }
+.list button .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 0.78rem; }
+.list .empty { color: var(--muted); font-size: 0.8125rem; padding: 8px; }
+.legend { display: grid; gap: 4px; font-size: 0.78rem; color: var(--muted); }
+.legend span { display: flex; align-items: center; gap: 8px; }
+.ln { width: 24px; border-top: 2px solid var(--edge); }
+.ln.dash { border-top-style: dashed; }
+
+/* Stage */
+.stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; touch-action: none; }
+.stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; cursor: grab; }
+.stage svg.panning { cursor: grabbing; }
+.zoom { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; align-items: center; }
+.zoom .pct { min-width: 48px; text-align: center; font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.zoom button { box-shadow: 0 1px 2px #0000001a; }
+.hint {
+  position: absolute; left: 12px; bottom: 10px; margin: 0; font-size: 0.75rem; color: var(--muted);
+  background: color-mix(in srgb, var(--bg) 85%, transparent); padding: 2px 8px; border-radius: 4px; pointer-events: none;
+}
+.minimap {
+  position: absolute; right: 12px; bottom: 12px; width: 220px; height: 150px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line); border-radius: 8px;
+  overflow: hidden; box-shadow: 0 2px 8px #00000022; cursor: pointer;
+}
+.minimap svg { width: 100%; height: 100%; display: block; }
+.minimap .mm-t { fill: var(--muted); opacity: .45; }
+.minimap .mm-t.sel { fill: var(--accent); opacity: 1; }
+.minimap .mm-v { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+
+/* Diagram */
+.bgrid { fill: var(--grid); }
+.frame { fill: color-mix(in srgb, var(--sc) 5%, transparent); stroke: color-mix(in srgb, var(--sc) 35%, transparent); stroke-dasharray: 6 5; }
+.frame-label { font: 600 15px var(--sans); fill: var(--sc); }
+.tbl { cursor: pointer; transition: opacity .15s; }
+.tbl .box { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.tbl.view .box { stroke-dasharray: 4 3; }
+.tbl .head { fill: color-mix(in srgb, var(--sc) 14%, var(--surface)); }
+.tbl .stripe { fill: var(--sc); }
+.tname { font: 600 12.5px var(--sans); fill: var(--fg); }
+.tkind { font: italic 500 10px var(--sans); fill: var(--muted); }
+.tcount { font: 400 10.5px var(--mono); fill: var(--muted); }
+.cname { font: 400 11px var(--mono); fill: var(--fg); }
+.ctype { font: 400 10.5px var(--mono); fill: var(--muted); }
+.badge { font: 600 8.5px var(--mono); fill: var(--accent); }
+.badge.pk { fill: var(--pk); }
+.more { font: italic 400 10.5px var(--sans); fill: var(--muted); }
+.sep { stroke: var(--line); stroke-width: 1; opacity: .6; }
+.tbl.sel .box { stroke: var(--accent); stroke-width: 2.5; }
+.tbl.match .box { stroke: var(--pk); stroke-width: 2; }
+.tbl.dragging { cursor: grabbing; }
+.edge { fill: none; stroke: var(--edge); stroke-width: 1.3; transition: opacity .15s; }
+.edge.noaction { stroke-dasharray: 5 4; }
+.edge.hl { stroke: var(--accent); stroke-width: 2.2; }
+.mk { fill: none; stroke: var(--edge); stroke-width: 1.3; }
+.mk.hl { stroke: var(--accent); stroke-width: 2; }
+.biglabel {
+  font: 600 13px var(--sans); fill: var(--fg); text-anchor: middle; display: none; pointer-events: none;
+  paint-order: stroke; stroke: var(--halo); stroke-width: 4px; stroke-linejoin: round;
+}
+svg.dim .tbl:not(.sel):not(.rel):not(.match) { opacity: .18; }
+svg.dim .edge:not(.hl) { opacity: .08; }
+svg.dim .biglabel.faded { opacity: .25; }
+/* Zoomed out: boxes become shapes, names become readable labels. */
+svg.lod-low .tbl text, svg.lod-low .tbl .sep { display: none; }
+svg.lod-low .biglabel { display: block; }
+svg.lod-low .tbl .box { fill: color-mix(in srgb, var(--sc) 24%, var(--surface)); stroke: color-mix(in srgb, var(--sc) 60%, var(--line)); }
+svg.lod-low .tbl .head { fill: transparent; }
+
+/* Detail drawer */
+.detail {
+  width: var(--detail-w); min-height: 0; overflow: auto; background: var(--surface);
+  border-left: 1px solid var(--line); padding: 14px 18px 28px;
+}
+.detail[hidden] { display: none; }
+.detail .dhead { display: flex; align-items: flex-start; gap: 8px; }
+.detail h2 { margin: 0; font: 500 1.05rem var(--mono); word-break: break-all; flex: 1; }
+.detail .sub { color: var(--muted); font-size: 0.8125rem; margin: 4px 0 0; }
+.detail .desc { margin: 8px 0 0; font-size: 0.875rem; }
+.detail h3 {
+  font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+  margin: 18px 0 6px; font-weight: 600;
+}
+.detail table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.detail th { text-align: left; font-weight: 500; color: var(--muted); font-size: 0.75rem; border-bottom: 1px solid var(--line); padding: 3px 6px 3px 0; }
+.detail td { border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); padding: 3px 6px 3px 0; vertical-align: top; }
+.detail td .mono { word-break: break-all; }
+.detail td.type { white-space: nowrap; }
+.detail td .tag { margin-top: 2px; display: inline-block; }
+.detail ul { margin: 0; padding-left: 18px; font-size: 0.8125rem; }
+.detail li { margin: 3px 0; }
+.detail .none { color: var(--muted); font-size: 0.8125rem; margin: 0; }
+.detail a { color: var(--accent); cursor: pointer; text-decoration: none; }
+.detail a:hover { text-decoration: underline; }
+.tag { font: 500 0.6875rem var(--mono); padding: 0 5px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.tag.pk { color: var(--pk); border-color: color-mix(in srgb, var(--pk) 50%, var(--line)); }
+.tag.fk { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+
+@media (max-width: 900px) {
+  :root { --side-w: 220px; --detail-w: 320px; }
+  .minimap { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tbl, .edge { transition: none; } }
+
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="side-toggle" type="button" aria-label="Toggle the sidebar" aria-controls="side" aria-expanded="true">☰</button>
+  <h1 id="title"></h1>
+  <span class="meta" id="meta"></span>
+  <span class="spacer"></span>
+  <div class="seg" role="group" aria-label="Columns shown">
+    <button type="button" data-mode="all" title="Every column">All columns</button>
+    <button type="button" data-mode="keys" title="Key and reference columns only">Keys</button>
+    <button type="button" data-mode="names" title="Table names only">Names</button>
+  </div>
+  <label class="toggle" id="fold-wrap" title="Fold the columns that nearly every table shares">
+    <input type="checkbox" id="fold"> <span id="fold-label">Fold common columns</span>
+  </label>
+  <button id="theme" type="button" title="Switch between system, light and dark">Theme: system</button>
+</header>
+
+<main class="main" id="main">
+  <aside class="side" id="side" aria-label="Tables">
+    <div class="block">
+      <input class="search" id="search" type="search" placeholder="Search tables and columns  ( / )" aria-label="Search tables and columns" autocomplete="off">
+    </div>
+    <div class="block schemas" id="schemas-block">
+      <h2>Schemas</h2>
+      <div id="schemas"></div>
+    </div>
+    <div class="list" id="list" aria-label="Table list"></div>
+    <div class="block">
+      <h2>Legend</h2>
+      <div class="legend">
+        <span><i class="ln"></i>On delete cascade</span>
+        <span><i class="ln dash"></i>On delete: no action, restrict or set</span>
+        <span><b class="mono" style="color:var(--pk)">PK</b> primary key</span>
+        <span><b class="mono" style="color:var(--accent)">FK</b> foreign key · <b class="mono" style="color:var(--accent)">U</b> unique</span>
+        <span><code>?</code> after a type: nullable</span>
+        <span>Crow's foot: many side · bars: one side</span>
+      </div>
+    </div>
+  </aside>
+
+  <section class="stage" id="stage" aria-label="Diagram">
+    <svg id="erd" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Entity relationship diagram"></svg>
+    <div class="zoom">
+      <button id="zout" type="button" aria-label="Zoom out" title="Zoom out ( - )">−</button>
+      <span class="pct" id="pct">100%</span>
+      <button id="zin" type="button" aria-label="Zoom in" title="Zoom in ( + )">+</button>
+      <button id="zfit" type="button" title="Fit the diagram to the window ( 0 )">Fit</button>
+      <button id="reset" type="button" title="Forget moved tables and lay out again">Reset layout</button>
+    </div>
+    <div class="minimap" id="minimap" aria-label="Overview map"></div>
+    <p class="hint">Scroll to zoom · drag the background to pan · drag a table to move it · double-click a table to zoom to it</p>
+  </section>
+
+  <aside class="detail" id="detail" aria-live="polite" hidden></aside>
+</main>
+
+<script type="application/json" id="schema-data">{"format":"speccen.ontology.data-store/1","engine":"postgresql","engine_version":"PostgreSQL 17.2","database":"harbour_events","source":"catalog metadata only; row_estimate values are engine statistics, not counts","counts":{"schemas":4,"tables":24,"views":2,"columns":186,"primary_keys":24,"foreign_keys":34,"unique_constraints":9,"check_constraints":7,"indexes":4},"notes":[],"tables":[{"schema":"billing","name":"invoice","row_estimate":301877,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"organisation_id","position":2,"type":"bigint","nullable":true},{"name":"booking_id","position":3,"type":"bigint","nullable":true},{"name":"number","position":4,"type":"varchar(20)","nullable":false},{"name":"issued_on","position":5,"type":"date","nullable":false},{"name":"total","position":6,"type":"numeric(12,2)","nullable":false},{"name":"created_at","position":7,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":8,"type":"text","nullable":false},{"name":"updated_at","position":9,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":10,"type":"text","nullable":true}],"primary_key":{"name":"invoice_pkey","columns":["id"]},"unique_constraints":[{"name":"invoice_number_key","columns":["number"]}],"foreign_keys":[{"name":"invoice_booking_id_fkey","columns":["booking_id"],"references":{"schema":"booking","table":"booking","columns":["id"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"invoice_organisation_id_fkey","columns":["organisation_id"],"references":{"schema":"core","table":"organisation","columns":["id"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true}],"check_constraints":[{"name":"invoice_party_check","expression":"((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))","enforced":true}]},{"schema":"billing","name":"invoice_line","row_estimate":640220,"columns":[{"name":"invoice_id","position":1,"type":"bigint","nullable":false},{"name":"line_no","position":2,"type":"smallint","nullable":false},{"name":"description","position":3,"type":"varchar(200)","nullable":false},{"name":"amount","position":4,"type":"numeric(12,2)","nullable":false},{"name":"vat_rate","position":5,"type":"numeric(4,2)","nullable":false},{"name":"created_at","position":6,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":7,"type":"text","nullable":false},{"name":"updated_at","position":8,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":9,"type":"text","nullable":true}],"primary_key":{"name":"invoice_line_pkey","columns":["invoice_id","line_no"]},"foreign_keys":[{"name":"invoice_line_invoice_id_fkey","columns":["invoice_id"],"references":{"schema":"billing","table":"invoice","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true}]},{"schema":"billing","name":"payment","row_estimate":297003,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"invoice_id","position":2,"type":"bigint","nullable":false},{"name":"method_code","position":3,"type":"varchar(20)","nullable":false},{"name":"amount","position":4,"type":"numeric(12,2)","nullable":false},{"name":"paid_at","position":5,"type":"timestamp with time zone","nullable":false},{"name":"provider_ref","position":6,"type":"varchar(64)","nullable":true},{"name":"created_at","position":7,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":8,"type":"text","nullable":false},{"name":"updated_at","position":9,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":10,"type":"text","nullable":true}],"primary_key":{"name":"payment_pkey","columns":["id"]},"unique_constraints":[{"name":"payment_provider_ref_key","columns":["provider_ref"]}],"foreign_keys":[{"name":"payment_invoice_id_fkey","columns":["invoice_id"],"references":{"schema":"billing","table":"invoice","columns":["id"]},"on_delete":"RESTRICT","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"payment_method_code_fkey","columns":["method_code"],"references":{"schema":"billing","table":"payment_method","columns":["code"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true}]},{"schema":"billing","name":"payment_method","row_estimate":5,"columns":[{"name":"code","position":1,"type":"varchar(20)","nullable":false},{"name":"label","position":2,"type":"varchar(80)","nullable":false}],"primary_key":{"name":"payment_method_pkey","columns":["code"]}},{"schema":"billing","name":"refund","row_estimate":4110,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"payment_id","position":2,"type":"bigint","nullable":false},{"name":"amount","position":3,"type":"numeric(12,2)","nullable":false},{"name":"reason","position":4,"type":"text","nullable":true},{"name":"created_at","position":5,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":6,"type":"text","nullable":false},{"name":"updated_at","position":7,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":8,"type":"text","nullable":true}],"primary_key":{"name":"refund_pkey","columns":["id"]},"foreign_keys":[{"name":"refund_payment_id_fkey","columns":["payment_id"],"references":{"schema":"billing","table":"payment","columns":["id"]},"on_delete":"RESTRICT","on_update":"NO ACTION","enforced":true,"trusted":true}],"check_constraints":[{"name":"refund_amount_check","expression":"(amount \u003e (0)::numeric)","enforced":true}]},{"schema":"booking","name":"booking","description":"One person's booking for one event","row_estimate":402331,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"event_id","position":2,"type":"bigint","nullable":false},{"name":"person_id","position":3,"type":"bigint","nullable":false},{"name":"status_code","position":4,"type":"varchar(20)","nullable":false},{"name":"reference","position":5,"type":"char(8)","nullable":false},{"name":"booked_at","position":6,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_at","position":7,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":8,"type":"text","nullable":false},{"name":"updated_at","position":9,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":10,"type":"text","nullable":true}],"primary_key":{"name":"booking_pkey","columns":["id"]},"unique_constraints":[{"name":"booking_reference_key","columns":["reference"]}],"foreign_keys":[{"name":"booking_event_id_fkey","columns":["event_id"],"references":{"schema":"events","table":"event","columns":["id"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"booking_person_id_fkey","columns":["person_id"],"references":{"schema":"core","table":"person","columns":["id"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"booking_status_code_fkey","columns":["status_code"],"references":{"schema":"booking","table":"booking_status","columns":["code"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true}],"indexes":[{"name":"booking_person_idx","unique":false,"method":"btree","columns":["person_id"],"include":["status_code"]}]},{"schema":"booking","name":"booking_line","row_estimate":455002,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"booking_id","position":2,"type":"bigint","nullable":false},{"name":"ticket_type_id","position":3,"type":"bigint","nullable":false},{"name":"quantity","position":4,"type":"smallint","nullable":false},{"name":"unit_price","position":5,"type":"numeric(10,2)","nullable":false},{"name":"created_at","position":6,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":7,"type":"text","nullable":false},{"name":"updated_at","position":8,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":9,"type":"text","nullable":true}],"primary_key":{"name":"booking_line_pkey","columns":["id"]},"foreign_keys":[{"name":"booking_line_booking_id_fkey","columns":["booking_id"],"references":{"schema":"booking","table":"booking","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"booking_line_ticket_type_id_fkey","columns":["ticket_type_id"],"references":{"schema":"events","table":"ticket_type","columns":["id"]},"on_delete":"RESTRICT","on_update":"NO ACTION","enforced":true,"trusted":true}],"check_constraints":[{"name":"booking_line_quantity_check","expression":"(quantity \u003e 0)","enforced":true}]},{"schema":"booking","name":"booking_status","row_estimate":4,"columns":[{"name":"code","position":1,"type":"varchar(20)","nullable":false},{"name":"label","position":2,"type":"varchar(80)","nullable":false}],"primary_key":{"name":"booking_status_pkey","columns":["code"]}},{"schema":"booking","name":"check_in","row_estimate":290447,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"booking_id","position":2,"type":"bigint","nullable":false},{"name":"session_id","position":3,"type":"bigint","nullable":false},{"name":"scanned_at","position":4,"type":"timestamp with time zone","nullable":false},{"name":"scanned_by","position":5,"type":"bigint","nullable":true},{"name":"created_at","position":6,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":7,"type":"text","nullable":false},{"name":"updated_at","position":8,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":9,"type":"text","nullable":true}],"primary_key":{"name":"check_in_pkey","columns":["id"]},"foreign_keys":[{"name":"check_in_booking_id_fkey","columns":["booking_id"],"references":{"schema":"booking","table":"booking","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"check_in_scanned_by_fkey","columns":["scanned_by"],"references":{"schema":"core","table":"person","columns":["id"]},"on_delete":"SET NULL","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"check_in_session_id_fkey","columns":["session_id"],"references":{"schema":"events","table":"session","columns":["id"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true}]},{"schema":"booking","name":"seat_assignment","row_estimate":380119,"columns":[{"name":"booking_line_id","position":1,"type":"bigint","nullable":false},{"name":"seat_id","position":2,"type":"bigint","nullable":false},{"name":"session_id","position":3,"type":"bigint","nullable":false},{"name":"created_at","position":4,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":5,"type":"text","nullable":false},{"name":"updated_at","position":6,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":7,"type":"text","nullable":true}],"primary_key":{"name":"seat_assignment_pkey","columns":["booking_line_id","seat_id"]},"unique_constraints":[{"name":"seat_assignment_seat_id_session_id_key","columns":["seat_id","session_id"]}],"foreign_keys":[{"name":"seat_assignment_booking_line_id_fkey","columns":["booking_line_id"],"references":{"schema":"booking","table":"booking_line","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"seat_assignment_seat_id_fkey","columns":["seat_id"],"references":{"schema":"events","table":"seat","columns":["id"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"seat_assignment_session_id_fkey","columns":["session_id"],"references":{"schema":"events","table":"session","columns":["id"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true}]},{"schema":"booking","name":"waitlist_entry","row_estimate":12004,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"event_id","position":2,"type":"bigint","nullable":false},{"name":"person_id","position":3,"type":"bigint","nullable":false},{"name":"position","position":4,"type":"integer","nullable":false},{"name":"created_at","position":5,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":6,"type":"text","nullable":false},{"name":"updated_at","position":7,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":8,"type":"text","nullable":true}],"primary_key":{"name":"waitlist_entry_pkey","columns":["id"]},"unique_constraints":[{"name":"waitlist_entry_event_id_person_id_key","columns":["event_id","person_id"]}],"foreign_keys":[{"name":"waitlist_entry_event_id_fkey","columns":["event_id"],"references":{"schema":"events","table":"event","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"waitlist_entry_person_id_fkey","columns":["person_id"],"references":{"schema":"core","table":"person","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true}]},{"schema":"core","name":"address","row_estimate":402,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"location_id","position":2,"type":"bigint","nullable":false},{"name":"street","position":3,"type":"varchar(120)","nullable":false},{"name":"postal_code","position":4,"type":"varchar(12)","nullable":false},{"name":"city","position":5,"type":"varchar(80)","nullable":false},{"name":"country_code","position":6,"type":"char(2)","nullable":false},{"name":"created_at","position":7,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":8,"type":"text","nullable":false},{"name":"updated_at","position":9,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":10,"type":"text","nullable":true}],"primary_key":{"name":"address_pkey","columns":["id"]},"unique_constraints":[{"name":"address_location_id_key","columns":["location_id"]}],"foreign_keys":[{"name":"address_country_code_fkey","columns":["country_code"],"references":{"schema":"core","table":"country","columns":["code"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"address_location_id_fkey","columns":["location_id"],"references":{"schema":"core","table":"location","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true}]},{"schema":"core","name":"country","row_estimate":249,"columns":[{"name":"code","position":1,"type":"char(2)","nullable":false},{"name":"name","position":2,"type":"varchar(80)","nullable":false}],"primary_key":{"name":"country_pkey","columns":["code"]}},{"schema":"core","name":"location","description":"A site, building, room or zone; nested through parent_id","row_estimate":1310,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"organisation_id","position":2,"type":"bigint","nullable":false},{"name":"parent_id","position":3,"type":"bigint","nullable":true},{"name":"name","position":4,"type":"varchar(120)","nullable":false},{"name":"kind","position":5,"type":"varchar(20)","nullable":false},{"name":"capacity","position":6,"type":"integer","nullable":true,"description":"Seats or standing places"},{"name":"created_at","position":7,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":8,"type":"text","nullable":false},{"name":"updated_at","position":9,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":10,"type":"text","nullable":true}],"primary_key":{"name":"location_pkey","columns":["id"]},"foreign_keys":[{"name":"location_organisation_id_fkey","columns":["organisation_id"],"references":{"schema":"core","table":"organisation","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"location_parent_id_fkey","columns":["parent_id"],"references":{"schema":"core","table":"location","columns":["id"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true}],"check_constraints":[{"name":"location_capacity_check","expression":"(capacity \u003e 0)","enforced":true},{"name":"location_kind_check","expression":"((kind)::text = ANY (ARRAY['site', 'building', 'room', 'zone']))","enforced":true}],"indexes":[{"name":"location_parent_idx","unique":false,"method":"btree","columns":["parent_id"]}]},{"schema":"core","name":"membership","row_estimate":611,"columns":[{"name":"organisation_id","position":1,"type":"bigint","nullable":false},{"name":"person_id","position":2,"type":"bigint","nullable":false},{"name":"role_code","position":3,"type":"varchar(20)","nullable":false},{"name":"created_at","position":4,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":5,"type":"text","nullable":false},{"name":"updated_at","position":6,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":7,"type":"text","nullable":true}],"primary_key":{"name":"membership_pkey","columns":["organisation_id","person_id"]},"foreign_keys":[{"name":"membership_organisation_id_fkey","columns":["organisation_id"],"references":{"schema":"core","table":"organisation","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"membership_person_id_fkey","columns":["person_id"],"references":{"schema":"core","table":"person","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"membership_role_code_fkey","columns":["role_code"],"references":{"schema":"core","table":"role","columns":["code"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true}]},{"schema":"core","name":"organisation","description":"A customer organisation that runs events","row_estimate":42,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"name","position":2,"type":"varchar(120)","nullable":false},{"name":"vat_number","position":3,"type":"varchar(20)","nullable":true},{"name":"created_at","position":4,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":5,"type":"text","nullable":false},{"name":"updated_at","position":6,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":7,"type":"text","nullable":true}],"primary_key":{"name":"organisation_pkey","columns":["id"]},"unique_constraints":[{"name":"organisation_vat_number_key","columns":["vat_number"]}]},{"schema":"core","name":"person","row_estimate":58210,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"given_name","position":2,"type":"varchar(80)","nullable":false},{"name":"family_name","position":3,"type":"varchar(80)","nullable":false},{"name":"email","position":4,"type":"varchar(254)","nullable":false},{"name":"phone","position":5,"type":"varchar(30)","nullable":true},{"name":"created_at","position":6,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":7,"type":"text","nullable":false},{"name":"updated_at","position":8,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":9,"type":"text","nullable":true}],"primary_key":{"name":"person_pkey","columns":["id"]},"unique_constraints":[{"name":"person_email_key","columns":["email"]}]},{"schema":"core","name":"role","description":"Lookup: owner, planner, host, steward, finance, viewer","row_estimate":6,"columns":[{"name":"code","position":1,"type":"varchar(20)","nullable":false},{"name":"label","position":2,"type":"varchar(80)","nullable":false}],"primary_key":{"name":"role_pkey","columns":["code"]}},{"schema":"events","name":"event","row_estimate":9877,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"organisation_id","position":2,"type":"bigint","nullable":false},{"name":"title","position":3,"type":"varchar(200)","nullable":false},{"name":"status_code","position":4,"type":"varchar(20)","nullable":false},{"name":"starts_at","position":5,"type":"timestamp with time zone","nullable":false},{"name":"ends_at","position":6,"type":"timestamp with time zone","nullable":false},{"name":"created_at","position":7,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":8,"type":"text","nullable":false},{"name":"updated_at","position":9,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":10,"type":"text","nullable":true}],"primary_key":{"name":"event_pkey","columns":["id"]},"foreign_keys":[{"name":"event_organisation_id_fkey","columns":["organisation_id"],"references":{"schema":"core","table":"organisation","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"event_status_code_fkey","columns":["status_code"],"references":{"schema":"events","table":"event_status","columns":["code"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true}],"check_constraints":[{"name":"event_period_check","expression":"(ends_at \u003e starts_at)","enforced":true}],"indexes":[{"name":"event_upcoming_idx","unique":false,"method":"btree","columns":["starts_at"],"filter":"((status_code)::text = 'published'::text)"}]},{"schema":"events","name":"event_status","description":"Lookup: draft, published, sold_out, cancelled, archived","row_estimate":5,"columns":[{"name":"code","position":1,"type":"varchar(20)","nullable":false},{"name":"label","position":2,"type":"varchar(80)","nullable":false},{"name":"rank","position":3,"type":"smallint","nullable":false}],"primary_key":{"name":"event_status_pkey","columns":["code"]}},{"schema":"events","name":"seat","row_estimate":120400,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"location_id","position":2,"type":"bigint","nullable":false},{"name":"row_label","position":3,"type":"varchar(4)","nullable":false},{"name":"number","position":4,"type":"smallint","nullable":false},{"name":"accessible","position":5,"type":"boolean","nullable":false,"default":"false"},{"name":"created_at","position":6,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":7,"type":"text","nullable":false},{"name":"updated_at","position":8,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":9,"type":"text","nullable":true}],"primary_key":{"name":"seat_pkey","columns":["id"]},"unique_constraints":[{"name":"seat_location_id_row_label_number_key","columns":["location_id","row_label","number"]}],"foreign_keys":[{"name":"seat_location_id_fkey","columns":["location_id"],"references":{"schema":"core","table":"location","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true}]},{"schema":"events","name":"session","row_estimate":31420,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"event_id","position":2,"type":"bigint","nullable":false},{"name":"location_id","position":3,"type":"bigint","nullable":false},{"name":"title","position":4,"type":"varchar(200)","nullable":false},{"name":"starts_at","position":5,"type":"timestamp with time zone","nullable":false},{"name":"ends_at","position":6,"type":"timestamp with time zone","nullable":false},{"name":"created_at","position":7,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":8,"type":"text","nullable":false},{"name":"updated_at","position":9,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":10,"type":"text","nullable":true}],"primary_key":{"name":"session_pkey","columns":["id"]},"foreign_keys":[{"name":"session_event_id_fkey","columns":["event_id"],"references":{"schema":"events","table":"event","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"session_location_id_fkey","columns":["location_id"],"references":{"schema":"core","table":"location","columns":["id"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true}],"indexes":[{"name":"session_location_time_idx","unique":false,"method":"btree","columns":["location_id","starts_at"],"descending":["starts_at"]}]},{"schema":"events","name":"speaker","row_estimate":18890,"columns":[{"name":"session_id","position":1,"type":"bigint","nullable":false},{"name":"person_id","position":2,"type":"bigint","nullable":false},{"name":"is_lead","position":3,"type":"boolean","nullable":false,"default":"false"},{"name":"created_at","position":4,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":5,"type":"text","nullable":false},{"name":"updated_at","position":6,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":7,"type":"text","nullable":true}],"primary_key":{"name":"speaker_pkey","columns":["session_id","person_id"]},"foreign_keys":[{"name":"speaker_person_id_fkey","columns":["person_id"],"references":{"schema":"core","table":"person","columns":["id"]},"on_delete":"NO ACTION","on_update":"NO ACTION","enforced":true,"trusted":true},{"name":"speaker_session_id_fkey","columns":["session_id"],"references":{"schema":"events","table":"session","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true}]},{"schema":"events","name":"ticket_type","row_estimate":24110,"columns":[{"name":"id","position":1,"type":"bigint","nullable":false,"identity":{"generated":"ALWAYS"}},{"name":"event_id","position":2,"type":"bigint","nullable":false},{"name":"name","position":3,"type":"varchar(80)","nullable":false},{"name":"price","position":4,"type":"numeric(10,2)","nullable":false},{"name":"quota","position":5,"type":"integer","nullable":true},{"name":"created_at","position":6,"type":"timestamp with time zone","nullable":false,"default":"now()"},{"name":"created_by","position":7,"type":"text","nullable":false},{"name":"updated_at","position":8,"type":"timestamp with time zone","nullable":true},{"name":"updated_by","position":9,"type":"text","nullable":true}],"primary_key":{"name":"ticket_type_pkey","columns":["id"]},"foreign_keys":[{"name":"ticket_type_event_id_fkey","columns":["event_id"],"references":{"schema":"events","table":"event","columns":["id"]},"on_delete":"CASCADE","on_update":"NO ACTION","enforced":true,"trusted":true}],"check_constraints":[{"name":"ticket_type_price_check","expression":"(price \u003e= (0)::numeric)","enforced":true}]}],"views":[{"schema":"booking","name":"daily_bookings","materialized":true,"row_estimate":88200,"columns":[{"name":"day","position":1,"type":"date","nullable":true},{"name":"event_id","position":2,"type":"bigint","nullable":true},{"name":"bookings","position":3,"type":"bigint","nullable":true}]},{"schema":"events","name":"upcoming_sessions","columns":[{"name":"session_id","position":1,"type":"bigint","nullable":true},{"name":"event_title","position":2,"type":"varchar(200)","nullable":true},{"name":"location_name","position":3,"type":"varchar(120)","nullable":true},{"name":"starts_at","position":4,"type":"timestamp with time zone","nullable":true}]}]}</script>
+<script>
+// core.js — shared namespace and small helpers. Every string from the data is set as text, never as HTML.
+'use strict';
+const ERD = {};
+
+ERD.NS = 'http://www.w3.org/2000/svg';
+
+/** Create an SVG element. */
+ERD.svg = (tag, attrs, parent, text) => {
+  const e = document.createElementNS(ERD.NS, tag);
+  for (const k in attrs || {}) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+};
+
+/** Create an HTML element: h('a', {class: 'x', onclick: fn}, 'text', child, ...). */
+ERD.h = (tag, attrs, ...children) => {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'text') e.textContent = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of children.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : String(c));
+  return e;
+};
+
+ERD.fmt = n => (n == null ? '—' : Number(n).toLocaleString('en-US'));
+ERD.trunc = (s, n) => (s.length > n ? s.slice(0, Math.max(1, n - 1)) + '…' : s);
+ERD.clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+ERD.reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** localStorage, scoped to one database; silently a no-op where storage is blocked. */
+ERD.store = scope => {
+  const key = k => 'speccen-erd:' + scope + ':' + k;
+  return {
+    get(k, fallback) {
+      try { const v = localStorage.getItem(key(k)); return v == null ? fallback : JSON.parse(v); }
+      catch (_) { return fallback; }
+    },
+    set(k, v) { try { localStorage.setItem(key(k), JSON.stringify(v)); } catch (_) { /* storage blocked */ } },
+    del(k) { try { localStorage.removeItem(key(k)); } catch (_) { /* storage blocked */ } },
+  };
+};
+
+// model.js — turns schema.json into tables, edges and derived display facts.
+// Derived facts are read from declared constraints only (a key is unique when a primary key,
+// unique constraint or unfiltered unique index covers exactly its columns). Nothing is inferred
+// from names.
+ERD.model = (() => {
+  const idOf = (schema, name) => schema + '.' + name;
+  const keyOf = cols => [...cols].sort().join('\u0000');
+
+  function build(doc) {
+    const tables = [];
+    const byId = new Map();
+
+    const add = (o, kind) => {
+      const t = {
+        id: idOf(o.schema, o.name), schema: o.schema, name: o.name, kind,
+        rows: o.row_estimate ?? null, description: o.description || '',
+        flags: ['partitioned', 'materialized', 'foreign'].filter(f => o[f]),
+        pk: o.primary_key || null, uniques: o.unique_constraints || [], fks: o.foreign_keys || [],
+        checks: o.check_constraints || [], indexes: o.indexes || [],
+        incoming: [], outgoing: [],
+      };
+      const pk = new Set(t.pk ? t.pk.columns : []);
+      const fk = new Set(t.fks.flatMap(f => f.columns));
+      const uq = new Set(t.uniques.flatMap(u => u.columns));
+      t.columns = (o.columns || []).map(c => ({ ...c, pk: pk.has(c.name), fk: fk.has(c.name), unique: uq.has(c.name) }));
+      t.colIndex = new Map(t.columns.map((c, i) => [c.name, i]));
+      tables.push(t);
+      byId.set(t.id, t);
+    };
+    (doc.tables || []).forEach(o => add(o, 'table'));
+    (doc.views || []).forEach(o => add(o, 'view'));
+
+    const uniqueKeys = t => new Set([
+      ...(t.pk ? [keyOf(t.pk.columns)] : []),
+      ...t.uniques.map(u => keyOf(u.columns)),
+      ...t.indexes.filter(i => i.unique && !i.filter).map(i => keyOf(i.columns)),
+    ]);
+
+    const edges = [];
+    for (const t of tables) {
+      const uk = uniqueKeys(t);
+      for (const f of t.fks) {
+        const to = idOf(f.references.schema, f.references.table);
+        const e = {
+          name: f.name, from: t.id, to, fromCols: f.columns, toCols: f.references.columns,
+          onDelete: f.on_delete, onUpdate: f.on_update, enforced: f.enforced !== false,
+          one: uk.has(keyOf(f.columns)),
+          optional: f.columns.some(c => (t.columns[t.colIndex.get(c)] || {}).nullable),
+          external: !byId.has(to),
+        };
+        edges.push(e);
+        t.outgoing.push(e);
+        if (!e.external) byId.get(to).incoming.push(e);
+      }
+    }
+
+    // Columns that nearly every table shares (same name and type), such as audit columns.
+    const base = tables.filter(t => t.kind === 'table');
+    const counts = new Map();
+    for (const t of base) for (const c of t.columns) {
+      const k = c.name + '\u0000' + c.type;
+      counts.set(k, (counts.get(k) || 0) + 1);
+    }
+    const min = Math.max(5, Math.ceil(base.length * 0.6));
+    const common = new Set([...counts].filter(([, n]) => n >= min).map(([k]) => k));
+    for (const t of tables) for (const c of t.columns) {
+      c.common = common.has(c.name + '\u0000' + c.type) && !c.pk && !c.fk;
+    }
+    // Only the shared columns that actually fold somewhere (a key column never folds).
+    const commonNames = [...new Set(tables.flatMap(t => t.columns.filter(c => c.common).map(c => c.name)))].sort();
+
+    const schemas = [...new Set(tables.map(t => t.schema))].sort();
+    const schemaColor = new Map(schemas.map((s, i) => [s, 'var(--s' + (i % 8) + ')']));
+
+    return {
+      database: doc.database, engine: doc.engine, version: doc.engine_version, counts: doc.counts || {},
+      notes: doc.notes || [], tables, byId, edges, schemas, schemaColor, commonNames,
+    };
+  }
+
+  return { build, idOf };
+})();
+
+// layout.js — automatic placement, deterministic for the same input.
+// Per schema: tables are layered by foreign-key depth (a referenced table sits left of the tables
+// that reference it), each layer is ordered to reduce crossings (barycenter sweeps), and tall
+// layers are split into sub-columns so the block's shape follows the window's. Tables without any
+// relation go into trailing columns. Schema blocks are then packed into rows.
+ERD.layout = (() => {
+  const GX = 96;     // horizontal gap between columns
+  const GY = 26;     // vertical gap between tables
+  const PAD = 40;    // padding inside a schema frame
+  const LABEL = 30;  // room for the schema label
+  const GAP = 80;    // gap between schema frames
+
+  function block(ids, edges, size, aspect) {
+    const parents = new Map(ids.map(n => [n, new Set()]));
+    const children = new Map(ids.map(n => [n, new Set()]));
+    for (const e of edges) { parents.get(e.from).add(e.to); children.get(e.to).add(e.from); }
+
+    // Layer = longest path to a table without parents; cycles are cut where they are met.
+    const layer = new Map();
+    const onPath = new Set();
+    const visit = n => {
+      if (layer.has(n)) return layer.get(n);
+      if (onPath.has(n)) return -1;
+      onPath.add(n);
+      let l = 0;
+      for (const p of [...parents.get(n)].sort()) l = Math.max(l, visit(p) + 1);
+      onPath.delete(n);
+      layer.set(n, l);
+      return l;
+    };
+    ids.forEach(visit);
+
+    const lonely = ids.filter(n => !parents.get(n).size && !children.get(n).size);
+    const lonelySet = new Set(lonely);
+    const layers = [];
+    for (const n of ids) if (!lonelySet.has(n)) (layers[layer.get(n)] = layers[layer.get(n)] || []).push(n);
+    for (let i = 0; i < layers.length; i++) layers[i] = layers[i] || [];
+
+    // Barycenter ordering, alternating sweeps.
+    const rank = new Map();
+    const setRanks = col => col.forEach((n, i) => rank.set(n, col.length > 1 ? i / (col.length - 1) : 0.5));
+    layers.forEach(setRanks);
+    const bary = (n, nbrs) => {
+      const v = [...nbrs].filter(m => rank.has(m)).map(m => rank.get(m));
+      return v.length ? v.reduce((a, b) => a + b, 0) / v.length : rank.get(n);
+    };
+    for (let s = 0; s < 8; s++) {
+      const down = s % 2 === 0;
+      const order = down ? layers.slice(1) : layers.slice(0, -1).reverse();
+      for (const col of order) {
+        const b = new Map(col.map(n => [n, bary(n, down ? parents.get(n) : children.get(n))]));
+        col.sort((a, c) => (b.get(a) - b.get(c)) || (a < c ? -1 : a > c ? 1 : 0));
+        setRanks(col);
+      }
+    }
+    if (lonely.length) layers.push(lonely.slice().sort());
+
+    // Split tall layers so the block's aspect ratio approaches the window's.
+    const hOf = n => size.get(n).h;
+    const W = Math.max(...ids.map(n => size.get(n).w));
+    const maxH = Math.max(...ids.map(hOf));
+    const total = ids.reduce((a, n) => a + hOf(n) + GY, 0);
+    const split = limit => {
+      const out = [];
+      for (const col of layers) {
+        let cur = [], h = 0;
+        for (const n of col) {
+          if (cur.length && h + hOf(n) > limit) { out.push(cur); cur = []; h = 0; }
+          cur.push(n); h += hOf(n) + GY;
+        }
+        if (cur.length) out.push(cur);
+      }
+      return out;
+    };
+    const colH = col => col.reduce((a, n) => a + hOf(n) + GY, -GY);
+    let best = null;
+    for (let i = 0; i <= 48; i++) {
+      const limit = maxH + (total - maxH) * i / 48;
+      const cols = split(limit);
+      const w = cols.length * (W + GX) - GX;
+      const h = Math.max(...cols.map(colH));
+      const score = Math.abs(Math.log((w / h) / aspect));
+      if (!best || score < best.score - 1e-9) best = { score, cols, w, h };
+    }
+
+    const pos = new Map();
+    best.cols.forEach((col, ci) => {
+      let y = (best.h - colH(col)) / 2;
+      for (const n of col) { pos.set(n, { x: ci * (W + GX), y }); y += hOf(n) + GY; }
+    });
+    return { pos, w: best.w, h: best.h };
+  }
+
+  /**
+   * @param model    the built model
+   * @param visible  the tables to place
+   * @param size     Map id -> {w, h}
+   * @param aspect   the window's width / height
+   * @returns        Map id -> {x, y}
+   */
+  function compute(model, visible, size, aspect) {
+    const bySchema = new Map();
+    for (const t of visible) (bySchema.get(t.schema) || bySchema.set(t.schema, []).get(t.schema)).push(t.id);
+    const visibleIds = new Set(visible.map(t => t.id));
+    const framed = bySchema.size > 1;
+
+    const blocks = [...bySchema.keys()].sort().map(schema => {
+      const ids = bySchema.get(schema).slice().sort();
+      const inBlock = new Set(ids);
+      const edges = model.edges.filter(e => e.from !== e.to && inBlock.has(e.from) && inBlock.has(e.to));
+      const b = block(ids, edges, size, aspect);
+      const pad = framed ? PAD : 0;
+      return { schema, ...b, fw: b.w + 2 * pad, fh: b.h + 2 * pad + (framed ? LABEL : 0), pad };
+    });
+
+    // Shelf-pack the schema blocks into rows.
+    const area = blocks.reduce((a, b) => a + (b.fw + GAP) * (b.fh + GAP), 0);
+    const rowW = Math.max(Math.max(...blocks.map(b => b.fw)), Math.sqrt(area * aspect));
+    const out = new Map();
+    let x = 0, y = 0, rowH = 0;
+    for (const b of blocks) {
+      if (x > 0 && x + b.fw > rowW) { x = 0; y += rowH + GAP; rowH = 0; }
+      const ox = x + b.pad, oy = y + b.pad + (framed ? LABEL : 0);
+      for (const [id, p] of b.pos) if (visibleIds.has(id)) out.set(id, { x: p.x + ox, y: p.y + oy });
+      x += b.fw + GAP;
+      rowH = Math.max(rowH, b.fh);
+    }
+    return out;
+  }
+
+  return { compute, PAD, LABEL };
+})();
+
+// render.js — draws tables, relations and labels into the SVG; knows geometry, not interaction.
+ERD.render = (() => {
+  const W = 264, HEAD = 30, ROW = 18, TAIL = 4;
+  const LOD_LOW = 0.45;          // below this zoom, boxes become shapes with readable labels
+
+  /** Which rows each table shows, and its size, for the current display options. */
+  function sizes(tables, opts) {
+    const out = new Map();
+    for (const t of tables) {
+      let rows = [], more = 0, moreText = '';
+      if (opts.mode === 'all') {
+        rows = t.columns.filter(c => !(opts.fold && c.common));
+        more = t.columns.length - rows.length;
+        moreText = '+ ' + more + ' common column' + (more === 1 ? '' : 's');
+      } else if (opts.mode === 'keys') {
+        rows = t.columns.filter(c => c.pk || c.fk || c.unique);
+        more = t.columns.length - rows.length;
+        moreText = '+ ' + more + ' other column' + (more === 1 ? '' : 's');
+      }
+      const body = rows.length * ROW + (more ? ROW : 0);
+      out.set(t.id, {
+        w: W, h: HEAD + body + (body ? TAIL : 0), rows: rows.map(c => c.name),
+        rowIndex: new Map(rows.map((c, i) => [c.name, i])), cols: rows, more, moreText,
+      });
+    }
+    return out;
+  }
+
+  function create(svg, model) {
+    const S = ERD.svg;
+    svg.textContent = '';
+    const defs = S('defs', {}, svg);
+    const grid = S('pattern', { id: 'erd-dots', width: 22, height: 22, patternUnits: 'userSpaceOnUse' }, defs);
+    S('circle', { cx: 1, cy: 1, r: 1, class: 'bgrid' }, grid);
+    for (const v of ['', '-hl']) {
+      const cls = 'mk' + (v ? ' hl' : '');
+      const many = S('marker', { id: 'm-many' + v, viewBox: '-12 -7 14 14', refX: 0, refY: 0, markerWidth: 14, markerHeight: 14, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }, defs);
+      S('path', { d: 'M-11,0 L0,-5 M-11,0 L0,0 M-11,0 L0,5', class: cls }, many);
+      const oneS = S('marker', { id: 'm-one-s' + v, viewBox: '-12 -7 14 14', refX: 0, refY: 0, markerWidth: 14, markerHeight: 14, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }, defs);
+      S('path', { d: 'M-5,-5 L-5,5', class: cls }, oneS);
+      const one = S('marker', { id: 'm-one' + v, viewBox: '-12 -7 14 14', refX: 0, refY: 0, markerWidth: 14, markerHeight: 14, markerUnits: 'userSpaceOnUse', orient: 'auto' }, defs);
+      S('path', { d: 'M-4,-5 L-4,5 M-8,-5 L-8,5', class: cls }, one);
+    }
+    const gridRect = S('rect', { x: 0, y: 0, width: '100%', height: '100%', fill: 'url(#erd-dots)' }, svg);
+    const root = S('g', { class: 'root' }, svg);
+    const L = {
+      frames: S('g', {}, root), edges: S('g', {}, root), nodes: S('g', {}, root),
+      over: S('g', { 'pointer-events': 'none' }, root), labels: S('g', {}, root),
+    };
+    const nodes = new Map();
+    let st = null;   // the app state, set by draw()
+
+    function badgeOf(c) {
+      if (c.pk && c.fk) return ['PF', 'pk'];
+      if (c.pk) return ['PK', 'pk'];
+      if (c.fk) return ['FK', ''];
+      if (c.unique) return ['U', ''];
+      return null;
+    }
+
+    function tableNode(t, sz) {
+      const color = model.schemaColor.get(t.schema);
+      const g = S('g', {
+        class: 'tbl' + (t.kind === 'view' ? ' view' : ''), 'data-id': t.id, tabindex: 0, role: 'button',
+        'aria-label': t.schema + '.' + t.name + (t.kind === 'view' ? ' (view)' : ''), style: '--sc:' + color,
+      }, L.nodes);
+      S('title', {}, g, t.schema + '.' + t.name + (t.description ? '\n' + t.description : ''));
+      S('rect', { class: 'box', x: 0, y: 0, width: sz.w, height: sz.h, rx: 6 }, g);
+      const headH = Math.min(HEAD, sz.h);
+      if (sz.h > HEAD) S('path', { class: 'head', d: `M0,6 a6,6 0 0 1 6,-6 h${sz.w - 12} a6,6 0 0 1 6,6 v${HEAD - 6} h${-sz.w} z` }, g);
+      else S('rect', { class: 'head', x: 0, y: 0, width: sz.w, height: sz.h, rx: 6 }, g);
+      S('rect', { class: 'stripe', x: 0, y: 6, width: 4, height: headH - 12 }, g);
+      const count = t.kind === 'view' ? (t.flags.includes('materialized') ? 'mat. view' : 'view') : ERD.fmt(t.rows);
+      S('text', { class: t.kind === 'view' ? 'tkind' : 'tcount', x: sz.w - 10, y: HEAD / 2 + 4, 'text-anchor': 'end' }, g, count);
+      S('text', { class: 'tname', x: 14, y: HEAD / 2 + 4.5 }, g, ERD.trunc(t.name, Math.floor((sz.w - 28 - count.length * 6.5) / 7.2)));
+      sz.cols.forEach((c, i) => {
+        const y = HEAD + i * ROW;
+        S('line', { class: 'sep', x1: 8, x2: sz.w - 8, y1: y, y2: y }, g);
+        const b = badgeOf(c);
+        if (b) S('text', { class: 'badge ' + b[1], x: 9, y: y + 12.5 }, g, b[0]);
+        const type = c.type + (c.nullable ? '?' : '');
+        const budget = 34;
+        const tlen = Math.min(type.length, 17);
+        S('text', { class: 'cname', x: 28, y: y + 12.5 }, g, ERD.trunc(c.name, budget - tlen - 1));
+        S('text', { class: 'ctype', x: sz.w - 10, y: y + 12.5, 'text-anchor': 'end' }, g, ERD.trunc(type, 17));
+      });
+      if (sz.more) {
+        const y = HEAD + sz.cols.length * ROW;
+        S('line', { class: 'sep', x1: 8, x2: sz.w - 8, y1: y, y2: y }, g);
+        S('text', { class: 'more', x: 28, y: y + 12.5 }, g, sz.moreText);
+      }
+      const label = S('text', { class: 'biglabel' }, L.labels, t.name);
+      // Largest font that keeps the label within its box plus most of the gap beside it.
+      const fit = (sz.w + 70) / (Math.max(4, t.name.length) * 0.6);
+      return { g, label, fit };
+    }
+
+    /** Build every node for the visible tables. */
+    function draw(visible, state) {
+      st = state;
+      for (const k of Object.keys(L)) L[k].textContent = '';
+      nodes.clear();
+      for (const t of visible) nodes.set(t.id, tableNode(t, state.sizes.get(t.id)));
+      place();
+    }
+
+    function rowY(id, col, p) {
+      const sz = st.sizes.get(id);
+      const i = sz.rowIndex.get(col);
+      return p.y + (i == null ? Math.min(HEAD, sz.h) / 2 : HEAD + i * ROW + ROW / 2);
+    }
+
+    function edgePath(e) {
+      const s = st.pos.get(e.from), t = st.pos.get(e.to);
+      const sw = st.sizes.get(e.from).w, tw = st.sizes.get(e.to).w;
+      const sy = rowY(e.from, e.fromCols[0], s), ty = rowY(e.to, e.toCols[0], t);
+      if (e.from === e.to) {
+        const k = 46 + Math.min(Math.abs(sy - ty), 300) * 0.1;
+        return `M${s.x + sw},${sy} C${s.x + sw + k},${sy} ${s.x + sw + k},${ty} ${s.x + sw},${ty}`;
+      }
+      if (t.x >= s.x + sw + 10) {
+        const k = Math.max(40, (t.x - s.x - sw) / 2);
+        return `M${s.x + sw},${sy} C${s.x + sw + k},${sy} ${t.x - k},${ty} ${t.x},${ty}`;
+      }
+      if (t.x + tw <= s.x - 10) {
+        const k = Math.max(40, (s.x - t.x - tw) / 2);
+        return `M${s.x},${sy} C${s.x - k},${sy} ${t.x + tw + k},${ty} ${t.x + tw},${ty}`;
+      }
+      const right = Math.max(s.x + sw, t.x + tw);
+      const k = 34 + Math.min(Math.abs(sy - ty), 800) * 0.08;
+      return `M${s.x + sw},${sy} C${right + k},${sy} ${right + k},${ty} ${t.x + tw},${ty}`;
+    }
+
+    function drawEdges() {
+      L.edges.textContent = '';
+      L.over.textContent = '';
+      for (const e of model.edges) {
+        if (!nodes.has(e.from) || !nodes.has(e.to)) continue;
+        const hl = !!st.sel && (e.from === st.sel || e.to === st.sel);
+        const v = hl ? '-hl' : '';
+        const p = S('path', {
+          d: edgePath(e), class: 'edge' + (e.onDelete === 'CASCADE' ? '' : ' noaction') + (hl ? ' hl' : ''),
+          'marker-start': `url(#${e.one ? 'm-one-s' : 'm-many'}${v})`, 'marker-end': `url(#m-one${v})`,
+        }, hl ? L.over : L.edges);
+        S('title', {}, p, `${e.name}\n${e.from} (${e.fromCols.join(', ')}) → ${e.to} (${e.toCols.join(', ')})\n` +
+          `on delete ${e.onDelete} · on update ${e.onUpdate}`);
+      }
+    }
+
+    function drawFrames() {
+      L.frames.textContent = '';
+      const visibleSchemas = new Set([...nodes.keys()].map(id => model.byId.get(id).schema));
+      if (visibleSchemas.size < 2) return;
+      for (const schema of [...visibleSchemas].sort()) {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const id of nodes.keys()) {
+          if (model.byId.get(id).schema !== schema) continue;
+          const p = st.pos.get(id), sz = st.sizes.get(id);
+          x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x + sz.w); y1 = Math.max(y1, p.y + sz.h);
+        }
+        const pad = ERD.layout.PAD, lab = ERD.layout.LABEL;
+        const style = '--sc:' + model.schemaColor.get(schema);
+        S('rect', { class: 'frame', x: x0 - pad, y: y0 - pad - lab, width: x1 - x0 + 2 * pad, height: y1 - y0 + 2 * pad + lab, rx: 14, style }, L.frames);
+        S('text', { class: 'frame-label', x: x0 - pad + 16, y: y0 - pad - lab + 10, 'dominant-baseline': 'hanging', style }, L.frames, schema);
+      }
+    }
+
+    /** Move nodes to st.pos and redraw what depends on positions. */
+    function place() {
+      for (const [id, n] of nodes) {
+        const p = st.pos.get(id), sz = st.sizes.get(id);
+        n.g.setAttribute('transform', `translate(${p.x},${p.y})`);
+        n.label.setAttribute('x', p.x + sz.w / 2);
+        n.label.setAttribute('y', p.y + sz.h / 2);
+      }
+      drawFrames();
+      drawEdges();
+    }
+
+    /** Selection, relation and search classes. */
+    function mark() {
+      const rel = new Set();
+      if (st.sel) for (const e of model.edges) {
+        if (e.from === st.sel) rel.add(e.to);
+        if (e.to === st.sel) rel.add(e.from);
+      }
+      for (const [id, n] of nodes) {
+        n.g.classList.toggle('sel', id === st.sel);
+        n.g.classList.toggle('rel', rel.has(id));
+        n.g.classList.toggle('match', st.matches.has(id));
+        n.label.classList.toggle('faded', (!!st.sel || st.matches.size > 0) && id !== st.sel && !rel.has(id) && !st.matches.has(id));
+      }
+      svg.classList.toggle('dim', !!st.sel || st.matches.size > 0);
+      drawEdges();
+    }
+
+    function setView(v) {
+      root.setAttribute('transform', `translate(${v.x},${v.y}) scale(${v.k})`);
+      grid.setAttribute('patternTransform', `translate(${v.x},${v.y}) scale(${v.k})`);
+      gridRect.style.display = v.k < 0.35 ? 'none' : '';
+      svg.classList.toggle('lod-low', v.k < LOD_LOW);
+      const want = ERD.clamp(13 / v.k, 13, 400);
+      for (const n of nodes.values()) {
+        const fs = Math.min(want, n.fit);
+        n.label.style.fontSize = fs + 'px';
+        n.label.style.strokeWidth = (fs * 0.3) + 'px';
+      }
+      const ff = ERD.clamp(15 / v.k, 15, 120);
+      for (const f of L.frames.querySelectorAll('.frame-label')) f.style.fontSize = ff + 'px';
+    }
+
+    /** Bounding box of the visible tables, frames included. */
+    function bounds() {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const id of nodes.keys()) {
+        const p = st.pos.get(id), sz = st.sizes.get(id);
+        x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x + sz.w); y1 = Math.max(y1, p.y + sz.h);
+      }
+      if (x0 === Infinity) return { x: 0, y: 0, w: 1, h: 1 };
+      const m = 70 + ERD.layout.LABEL;
+      return { x: x0 - m, y: y0 - m, w: x1 - x0 + 2 * m, h: y1 - y0 + 2 * m };
+    }
+
+    return { draw, place, mark, setView, bounds, nodes, root };
+  }
+
+  return { create, sizes, W, HEAD, ROW };
+})();
+
+// minimap.js — an overview of the whole diagram with the visible area; click or drag to move there.
+ERD.minimap = (() => {
+  function create(host, onCenter) {
+    const S = ERD.svg;
+    const svg = S('svg', { xmlns: ERD.NS, 'aria-hidden': 'true' }, host);
+    const gT = S('g', {}, svg);
+    const viewRect = S('rect', { class: 'mm-v' }, svg);
+    let box = { x: 0, y: 0, w: 1, h: 1 };
+
+    function draw(state, bounds) {
+      box = bounds;
+      svg.setAttribute('viewBox', `${box.x} ${box.y} ${box.w} ${box.h}`);
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      gT.textContent = '';
+      for (const [id, p] of state.pos) {
+        if (!state.sizes.has(id)) continue;
+        const sz = state.sizes.get(id);
+        S('rect', { class: 'mm-t' + (id === state.sel ? ' sel' : ''), x: p.x, y: p.y, width: sz.w, height: sz.h, rx: 4 }, gT);
+      }
+    }
+
+    function view(v, stageW, stageH) {
+      viewRect.setAttribute('x', -v.x / v.k);
+      viewRect.setAttribute('y', -v.y / v.k);
+      viewRect.setAttribute('width', stageW / v.k);
+      viewRect.setAttribute('height', stageH / v.k);
+    }
+
+    function toDiagram(ev) {
+      const pt = svg.createSVGPoint();
+      pt.x = ev.clientX; pt.y = ev.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+    let dragging = false;
+    host.addEventListener('pointerdown', ev => {
+      dragging = true; host.setPointerCapture(ev.pointerId);
+      const p = toDiagram(ev); onCenter(p.x, p.y);
+      ev.stopPropagation();
+    });
+    host.addEventListener('pointermove', ev => { if (dragging) { const p = toDiagram(ev); onCenter(p.x, p.y); } });
+    host.addEventListener('pointerup', () => { dragging = false; });
+    host.addEventListener('wheel', ev => ev.stopPropagation(), { passive: true });
+
+    return { draw, view };
+  }
+  return { create };
+})();
+
+// panel.js — the detail drawer for one table or view: columns, keys, relations, indexes, checks.
+ERD.panel = (() => {
+  const h = ERD.h;
+
+  function create(host, model, { onGo, onClose }) {
+    const link = id => (model.byId.has(id)
+      ? h('a', { href: '#', onclick: ev => { ev.preventDefault(); onGo(id); } }, h('code', { text: id }))
+      : h('code', { text: id, title: 'Not in this data store\'s visible objects' }));
+
+    const section = (title, items, render) => [
+      h('h3', { text: `${title} (${items.length})` }),
+      items.length ? render(items) : h('p', { class: 'none', text: 'None.' }),
+    ];
+
+    function columnNotes(c) {
+      const out = [];
+      if (c.pk) out.push(h('span', { class: 'tag pk', text: 'PK' }));
+      if (c.fk) out.push(h('span', { class: 'tag fk', text: 'FK' }));
+      if (c.unique) out.push(h('span', { class: 'tag', text: 'unique' }));
+      if (c.identity) out.push(h('span', { class: 'tag', text: c.identity.generated ? 'identity ' + c.identity.generated.toLowerCase() : `identity(${c.identity.seed},${c.identity.increment})` }));
+      if (c.computed) out.push(h('span', { class: 'tag', text: c.computed.stored ? 'computed, stored' : 'computed' }));
+      if (c.common) out.push(h('span', { class: 'tag', text: 'common', title: 'Shared by most tables' }));
+      const lines = [];
+      if (c.default != null) lines.push(h('div', {}, 'default ', h('code', { text: c.default })));
+      if (c.computed) lines.push(h('div', {}, '= ', h('code', { text: c.computed.expression })));
+      if (c.description) lines.push(h('div', { text: c.description }));
+      return [h('div', {}, ...out.flatMap((t, i) => (i ? [' ', t] : [t]))), ...lines];
+    }
+
+    function show(id) {
+      const t = model.byId.get(id);
+      host.textContent = '';
+      if (!t) { host.hidden = true; return; }
+      host.hidden = false;
+      const kind = t.kind === 'view' ? (t.flags.includes('materialized') ? 'materialized view' : 'view') : 'table';
+      const flags = t.flags.filter(f => f !== 'materialized');
+      host.append(...[
+        h('div', { class: 'dhead' },
+          h('h2', { text: t.schema + '.' + t.name }),
+          h('button', { type: 'button', 'aria-label': 'Close the details', title: 'Close (Esc)', onclick: onClose }, '×')),
+        h('p', { class: 'sub' },
+          kind + (flags.length ? ' · ' + flags.join(', ') : '') + ' · ' + t.columns.length + ' columns' +
+          (t.kind === 'table' ? ' · ' + ERD.fmt(t.rows) + ' rows (estimate)' : '')),
+        t.description ? h('p', { class: 'desc', text: t.description }) : null,
+        h('h3', { text: `Columns (${t.columns.length})` }),
+        h('table', {},
+          h('thead', {}, h('tr', {}, h('th', { text: 'Name' }), h('th', { text: 'Type' }), h('th', { text: 'Null' }))),
+          h('tbody', {}, t.columns.map(c => h('tr', {},
+            h('td', {}, h('div', { class: 'mono', text: c.name }), columnNotes(c)),
+            h('td', { class: 'mono type', text: c.type }),
+            h('td', { text: c.nullable ? 'yes' : 'no' }))))),
+        h('h3', { text: 'Primary key' }),
+        t.pk ? h('p', { class: 'none' }, h('code', { text: t.pk.columns.join(', ') }), ' · ', t.pk.name) : h('p', { class: 'none', text: 'None.' }),
+        ...section('Unique constraints', t.uniques, list => h('ul', {}, list.map(u =>
+          h('li', {}, h('code', { text: u.columns.join(', ') }), ' · ' + u.name)))),
+        ...section('References', t.outgoing, list => h('ul', {}, list.map(e =>
+          h('li', {}, h('code', { text: e.fromCols.join(', ') }), ' → ', link(e.to), ' ', h('code', { text: '(' + e.toCols.join(', ') + ')' }),
+            h('div', { class: 'sub', text: `${e.name} · on delete ${e.onDelete} · on update ${e.onUpdate}` + (e.enforced ? '' : ' · not enforced') }))))),
+        ...section('Referenced by', t.incoming, list => h('ul', {}, list.map(e =>
+          h('li', {}, link(e.from), ' ', h('code', { text: '(' + e.fromCols.join(', ') + ')' }),
+            h('div', { class: 'sub', text: `${e.name} · on delete ${e.onDelete}` }))))),
+        ...section('Indexes', t.indexes, list => h('ul', {}, list.map(i =>
+          h('li', {}, h('code', { text: i.columns.map(c => (i.descending || []).includes(c) ? c + ' DESC' : c).join(', ') }),
+            h('div', { class: 'sub', text: [i.name, i.unique ? 'unique' : null, i.method, i.include ? 'include ' + i.include.join(', ') : null, i.filter ? 'where ' + i.filter : null].filter(Boolean).join(' · ') }))))),
+        ...section('Check constraints', t.checks, list => h('ul', {}, list.map(c =>
+          h('li', {}, h('code', { text: c.expression }), h('div', { class: 'sub', text: c.name + (c.enforced ? '' : ' · not enforced') }))))),
+      ].filter(Boolean));
+      host.scrollTop = 0;
+    }
+
+    function hide() { host.hidden = true; host.textContent = ''; }
+    return { show, hide };
+  }
+
+  return { create };
+})();
+
+// app.js — state, wiring and interaction: zoom and pan, drag, select, search, filters, deep links.
+(() => {
+  const $ = id => document.getElementById(id);
+  const h = ERD.h;
+  const doc = JSON.parse($('schema-data').textContent);
+  const model = ERD.model.build(doc);
+  const store = ERD.store(model.database);
+
+  const svg = $('erd'), stage = $('stage');
+  const st = {
+    mode: store.get('mode', 'all'), fold: store.get('fold', true),
+    hidden: new Set(store.get('hiddenSchemas', []).filter(s => model.schemas.includes(s))),
+    sel: null, query: '', matches: new Set(),
+    view: { x: 0, y: 0, k: 1 }, pos: new Map(), sizes: new Map(),
+  };
+  const R = ERD.render.create(svg, model);
+  const panel = ERD.panel.create($('detail'), model, { onGo: id => select(id, true), onClose: () => select(null) });
+  const mini = ERD.minimap.create($('minimap'), (x, y) => centerOn(x, y, st.view.k, false));
+
+  // ---------- header ----------
+  $('title').textContent = model.database;
+  const c = model.counts;
+  $('meta').textContent = [model.version, `${c.tables ?? 0} tables`, `${c.views ?? 0} views`,
+    `${c.foreign_keys ?? 0} foreign keys`, 'catalog facts only · row counts are estimates'].filter(Boolean).join(' · ');
+  document.title = model.database + ' — data store';
+  if (!model.commonNames.length) $('fold-wrap').hidden = true;
+  else {
+    $('fold-label').textContent = `Fold ${model.commonNames.length} common column${model.commonNames.length === 1 ? '' : 's'}`;
+    $('fold-wrap').title = 'Shared by most tables: ' + model.commonNames.join(', ');
+  }
+
+  // ---------- view: zoom and pan ----------
+  const stageSize = () => ({ w: stage.clientWidth, h: stage.clientHeight });
+  let minK = 0.05;
+  function applyView() {
+    R.setView(st.view);
+    $('pct').textContent = Math.round(st.view.k * 100) + '%';
+    const s = stageSize();
+    mini.view(st.view, s.w, s.h);
+  }
+  function zoomAt(px, py, factor) {
+    const v = st.view;
+    const k = ERD.clamp(v.k * factor, minK, 3);
+    v.x = px - (px - v.x) * (k / v.k);
+    v.y = py - (py - v.y) * (k / v.k);
+    v.k = k;
+    applyView();
+  }
+  let anim = 0;
+  function animateTo(target) {
+    cancelAnimationFrame(anim);
+    if (ERD.reducedMotion()) { st.view = target; applyView(); return; }
+    const from = { ...st.view }, t0 = performance.now(), dur = 280;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      st.view = { x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e, k: from.k + (target.k - from.k) * e };
+      applyView();
+      if (p < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+  function fitView() {
+    const b = R.bounds(), s = stageSize();
+    const k = ERD.clamp(Math.min(s.w / b.w, s.h / b.h), 0.02, 1.2);
+    minK = Math.min(0.2, k * 0.6);
+    return { k, x: (s.w - b.w * k) / 2 - b.x * k, y: (s.h - b.h * k) / 2 - b.y * k };
+  }
+  const fit = (animate = true) => (animate ? animateTo(fitView()) : (st.view = fitView(), applyView()));
+  function centerOn(x, y, k, animate = true) {
+    const s = stageSize();
+    const target = { k, x: s.w / 2 - x * k, y: s.h / 2 - y * k };
+    if (animate) animateTo(target); else { st.view = target; applyView(); }
+  }
+  function focusTable(id) {
+    const p = st.pos.get(id), sz = st.sizes.get(id);
+    if (!p) return;
+    const s = stageSize();
+    const k = ERD.clamp(Math.min(s.w / (sz.w + 260), s.h / (sz.h + 160)), Math.max(st.view.k, 0.75), 1.4);
+    centerOn(p.x + sz.w / 2, p.y + sz.h / 2, k);
+  }
+
+  stage.addEventListener('wheel', ev => {
+    ev.preventDefault();
+    const r = stage.getBoundingClientRect();
+    const unit = ev.deltaMode === 1 ? 33 : ev.deltaMode === 2 ? 400 : 1;
+    zoomAt(ev.clientX - r.left, ev.clientY - r.top, Math.exp(-ev.deltaY * unit * (ev.ctrlKey ? 0.01 : 0.0018)));
+  }, { passive: false });
+
+  // ---------- pointer: pan the background, drag or click a table ----------
+  const toDiagram = ev => {
+    const r = stage.getBoundingClientRect();
+    return { x: (ev.clientX - r.left - st.view.x) / st.view.k, y: (ev.clientY - r.top - st.view.y) / st.view.k };
+  };
+  let drag = null;
+  svg.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0) return;
+    const g = ev.target.closest('.tbl');
+    svg.setPointerCapture(ev.pointerId);
+    if (g) {
+      const id = g.getAttribute('data-id'), p = toDiagram(ev), at = st.pos.get(id);
+      drag = { kind: 'table', id, g, dx: p.x - at.x, dy: p.y - at.y, sx: ev.clientX, sy: ev.clientY, moved: false };
+    } else {
+      drag = { kind: 'pan', sx: ev.clientX, sy: ev.clientY, vx: st.view.x, vy: st.view.y, moved: false };
+      svg.classList.add('panning');
+    }
+  });
+  svg.addEventListener('pointermove', ev => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) < 4) return;
+    drag.moved = true;
+    if (drag.kind === 'pan') {
+      st.view.x = drag.vx + ev.clientX - drag.sx;
+      st.view.y = drag.vy + ev.clientY - drag.sy;
+      applyView();
+    } else {
+      drag.g.classList.add('dragging');
+      const p = toDiagram(ev);
+      st.pos.set(drag.id, { x: Math.round(p.x - drag.dx), y: Math.round(p.y - drag.dy) });
+      R.place();
+    }
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    svg.classList.remove('panning');
+    if (drag.kind === 'table') {
+      drag.g.classList.remove('dragging');
+      if (drag.moved) { saveMoved(drag.id); refreshMinimap(); }
+      else select(st.sel === drag.id ? null : drag.id);
+    } else if (!drag.moved) {
+      select(null);
+    }
+    drag = null;
+  };
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+  svg.addEventListener('dblclick', ev => {
+    const g = ev.target.closest('.tbl');
+    if (g) { select(g.getAttribute('data-id')); focusTable(g.getAttribute('data-id')); }
+    else { const r = stage.getBoundingClientRect(); zoomAt(ev.clientX - r.left, ev.clientY - r.top, 1.6); }
+  });
+  svg.addEventListener('keydown', ev => {
+    const g = ev.target.closest && ev.target.closest('.tbl');
+    if (g && (ev.key === 'Enter' || ev.key === ' ')) {
+      ev.preventDefault();
+      const id = g.getAttribute('data-id');
+      select(st.sel === id ? null : id);
+    }
+  });
+
+  // ---------- moved tables are remembered per display mode ----------
+  function saveMoved(id) {
+    const saved = store.get('pos:' + st.mode, {});
+    const p = st.pos.get(id);
+    saved[id] = [p.x, p.y];
+    store.set('pos:' + st.mode, saved);
+  }
+
+  // ---------- selection and deep links ----------
+  function select(id, focus = false) {
+    st.sel = id && model.byId.has(id) && st.sizes.has(id) ? id : null;
+    R.mark();
+    if (st.sel) panel.show(st.sel); else panel.hide();
+    for (const b of $('list').querySelectorAll('button[data-id]')) b.setAttribute('aria-current', String(b.dataset.id === st.sel));
+    const hash = st.sel ? '#t=' + encodeURIComponent(st.sel) : '';
+    if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search);
+    refreshMinimap();
+    if (st.sel && focus) requestAnimationFrame(() => focusTable(st.sel));
+  }
+
+  // ---------- search ----------
+  function runSearch() {
+    const q = st.query.trim().toLowerCase();
+    st.matches = new Set();
+    if (q) for (const t of model.tables) {
+      if (st.hidden.has(t.schema)) continue;
+      if (t.name.toLowerCase().includes(q) || t.id.toLowerCase().includes(q) ||
+          t.columns.some(col => col.name.toLowerCase().includes(q))) st.matches.add(t.id);
+    }
+    R.mark();
+    renderList();
+  }
+  $('search').addEventListener('input', ev => { st.query = ev.target.value; runSearch(); });
+  $('search').addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') {
+      const first = [...st.matches].sort((a, b) => rankMatch(a) - rankMatch(b) || (a < b ? -1 : 1))[0];
+      if (first) select(first, true);
+    }
+    if (ev.key === 'Escape') { ev.target.value = ''; st.query = ''; runSearch(); ev.target.blur(); }
+  });
+  const rankMatch = id => (model.byId.get(id).name.toLowerCase().includes(st.query.trim().toLowerCase()) ? 0 : 1);
+
+  // ---------- sidebar ----------
+  function renderSchemas() {
+    const host = $('schemas');
+    host.textContent = '';
+    if (model.schemas.length < 2) { $('schemas-block').hidden = true; return; }
+    for (const s of model.schemas) {
+      const n = model.tables.filter(t => t.schema === s).length;
+      host.append(h('label', {},
+        h('input', { type: 'checkbox', checked: !st.hidden.has(s), onchange: ev => {
+          if (ev.target.checked) st.hidden.delete(s); else st.hidden.add(s);
+          store.set('hiddenSchemas', [...st.hidden].sort());
+          rebuild();
+        } }),
+        h('i', { class: 'sw', style: 'background:' + model.schemaColor.get(s) }),
+        h('span', { class: 'mono', text: s }),
+        h('span', { class: 'count', text: String(n) })));
+    }
+  }
+  function renderList() {
+    const host = $('list');
+    host.textContent = '';
+    const q = st.query.trim();
+    const shown = model.tables.filter(t => !st.hidden.has(t.schema) && (!q || st.matches.has(t.id)));
+    if (!shown.length) { host.append(h('div', { class: 'empty', text: q ? 'No table or column matches.' : 'No schema selected.' })); return; }
+    const multi = model.schemas.length > 1;
+    let last = null;
+    for (const t of shown.slice().sort((a, b) => (a.schema + '\u0000' + a.name).localeCompare(b.schema + '\u0000' + b.name))) {
+      if (multi && t.schema !== last) { host.append(h('div', { class: 'grp', text: t.schema })); last = t.schema; }
+      host.append(h('button', {
+        type: 'button', 'data-id': t.id, 'aria-current': String(t.id === st.sel), title: t.id,
+        onclick: () => select(t.id, true),
+      }, h('i', { class: 'sw', style: 'background:' + model.schemaColor.get(t.schema) + (t.kind === 'view' ? ';opacity:.5' : '') }),
+      h('span', { class: 'nm', text: t.name }),
+      h('span', { class: 'rows', text: t.kind === 'view' ? 'view' : ERD.fmt(t.rows) })));
+    }
+  }
+
+  // ---------- header controls ----------
+  function syncControls() {
+    for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === st.mode));
+    $('fold').checked = st.fold;
+    $('fold').disabled = st.mode !== 'all';
+  }
+  for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => {
+    st.mode = b.dataset.mode; store.set('mode', st.mode); syncControls(); rebuild();
+  });
+  $('fold').addEventListener('change', ev => { st.fold = ev.target.checked; store.set('fold', st.fold); rebuild(); });
+
+  const themes = ['system', 'light', 'dark'];
+  let theme = store.get('theme', 'system');
+  const applyTheme = () => {
+    if (theme === 'system') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', theme);
+    $('theme').textContent = 'Theme: ' + theme;
+  };
+  $('theme').addEventListener('click', () => { theme = themes[(themes.indexOf(theme) + 1) % 3]; store.set('theme', theme); applyTheme(); });
+  applyTheme();
+
+  $('side-toggle').addEventListener('click', () => {
+    const collapsed = $('main').classList.toggle('side-collapsed');
+    $('side-toggle').setAttribute('aria-expanded', String(!collapsed));
+  });
+  $('zin').addEventListener('click', () => { const s = stageSize(); zoomAt(s.w / 2, s.h / 2, 1.25); });
+  $('zout').addEventListener('click', () => { const s = stageSize(); zoomAt(s.w / 2, s.h / 2, 0.8); });
+  $('zfit').addEventListener('click', () => fit());
+  $('reset').addEventListener('click', () => { store.del('pos:' + st.mode); rebuild(); });
+
+  document.addEventListener('keydown', ev => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName);
+    if (typing || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const s = stageSize();
+    if (ev.key === '/') { ev.preventDefault(); $('search').focus(); }
+    else if (ev.key === 'Escape') { if (st.sel) select(null); else if (st.query) { $('search').value = ''; st.query = ''; runSearch(); } }
+    else if (ev.key === '+' || ev.key === '=') zoomAt(s.w / 2, s.h / 2, 1.25);
+    else if (ev.key === '-') zoomAt(s.w / 2, s.h / 2, 0.8);
+    else if (ev.key === '0') fit();
+  });
+
+  // ---------- build ----------
+  function refreshMinimap() { mini.draw(st, R.bounds()); applyView(); }
+  function rebuild(refit = true) {
+    const visible = model.tables.filter(t => !st.hidden.has(t.schema));
+    st.sizes = ERD.render.sizes(visible, st);
+    const s = stageSize();
+    st.pos = ERD.layout.compute(model, visible, st.sizes, ERD.clamp(s.w / Math.max(1, s.h), 0.6, 3));
+    const saved = store.get('pos:' + st.mode, {});
+    for (const id in saved) if (st.pos.has(id)) st.pos.set(id, { x: saved[id][0], y: saved[id][1] });
+    if (st.sel && !st.sizes.has(st.sel)) { st.sel = null; panel.hide(); }
+    R.draw(visible, st);
+    runSearch();
+    if (st.sel) panel.show(st.sel);
+    if (refit) fit(false);
+    refreshMinimap();
+  }
+
+  let resizeTimer = 0;
+  new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(applyView, 60); }).observe(stage);
+
+  syncControls();
+  renderSchemas();
+  rebuild();
+  const fromHash = decodeURIComponent((location.hash.match(/^#t=(.+)$/) || [])[1] || '');
+  if (fromHash) select(fromHash, true);
+})();
+
+</script>
+</body>
+</html>

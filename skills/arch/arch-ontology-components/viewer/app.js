@@ -18,7 +18,8 @@
   const pz = Draw.panZoom(svg, drawn.root, drawn.L);
   $("zin").onclick = pz.zin; $("zout").onclick = pz.zout; $("zfit").onclick = pz.fit;
 
-  const tableHref = (t) => data.data_store ? `../../data-stores/${encodeURIComponent(data.data_store)}/view.html#t=${encodeURIComponent(t)}` : null;
+  const known = new Set(data.data_links.filter((d) => d.match === "exact" || d.match === "case-only").map((d) => d.schema + "." + d.table));
+  const tableHref = (t) => data.data_store && known.has(t) ? `../../data-stores/${encodeURIComponent(data.data_store)}/view.html#t=${encodeURIComponent(t)}` : null;
 
   function clear() {
     svg.classList.remove("tracing");

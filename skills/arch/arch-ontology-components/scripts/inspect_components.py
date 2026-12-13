@@ -51,12 +51,22 @@ def _modules():
             _load(HERE / "render_view.py", "components_render_view"), _load(SKILL.parent / "ontology_index.py", "ontology_index"))
 
 
+NOT_SECRET_KEYS = {"database", "initial catalog"}   # the database name is a declared fact of the data-store layer
+
+
 def secret_fragments(values):
-    """The configuration values and their parts (a connection string's segments) worth checking for:
-    at least 8 characters and not a plain word, so 'Information' or 'Development' do not trip it."""
+    """The configuration values and their parts (a connection string's `key=value` segments) worth
+    checking for: at least 8 characters and not a plain word, so 'Information' or 'Development' do not
+    trip it. A connection string's database name is left out: the data-store layer records it."""
     out = set()
     for v in values:
-        for part in [v] + re.split(r"[;,\s]+|(?<=\w)=", v):
+        parts = [v]
+        for segment in re.split(r"[;,]", v):
+            key, sep, val = segment.partition("=")
+            if sep and key.strip().lower() in NOT_SECRET_KEYS:
+                continue
+            parts += [key, val] if sep else [segment]
+        for part in parts:
             part = part.strip()
             if len(part) >= 8 and not part.isalpha():
                 out.add(part)
@@ -71,10 +81,15 @@ def _slug(name):
 
 
 def write_outputs(root, model, secrets):
-    """Write the codebase's files and the ontology index; return the written paths. Nothing is written
-    when any output holds a configuration value."""
+    """Write the codebase's files under <root>/.speccen/architecture/ontology and its index; return the
+    written paths. Nothing is written when any output holds a configuration value."""
+    return write_layer(pathlib.Path(root) / ".speccen" / "architecture" / "ontology", model, secrets)
+
+
+def write_layer(onto, model, secrets):
+    """write_outputs, given the ontology folder itself (the sample writes into examples/)."""
     _, model_mod, view_mod, index_mod = _modules()
-    onto = pathlib.Path(root) / ".speccen" / "architecture" / "ontology"
+    onto = pathlib.Path(onto)
     folder = onto / "components" / _slug(model["codebase"])
     files = {"components.json": model_mod.render(model), **model_mod.pages(model), "view.html": view_mod.render(model)}
     fragments = secret_fragments(secrets)

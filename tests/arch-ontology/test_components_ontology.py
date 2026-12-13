@@ -274,15 +274,15 @@ class DocumentTests(unittest.TestCase):
             self.assertTrue(path.is_file(), f"{path.name} is missing")
             text = path.read_text(encoding="utf-8")
             self.assertTrue("arch-ontology-components" in text or "components layer" in text.lower(), path.name)
-        sample = load(ROOT / "examples" / "code-ontology" / "make_sample.py", "code_make_sample")
-        committed = ROOT / "examples" / "code-ontology" / "ontology"
+        sample = load(ROOT / "examples" / "components-ontology" / "make_sample.py", "components_make_sample")
+        committed = ROOT / "examples" / "components-ontology" / "ontology"
         with tempfile.TemporaryDirectory() as tmp:
             sample.build(tmp)
             fresh = {p.relative_to(tmp).as_posix(): p.read_bytes() for p in pathlib.Path(tmp).rglob("*") if p.is_file()}
         have = {p.relative_to(committed).as_posix(): p.read_bytes() for p in committed.rglob("*") if p.is_file()}
-        self.assertEqual(sorted(fresh), sorted(have), "rerun examples/code-ontology/make_sample.py")
+        self.assertEqual(sorted(fresh), sorted(have), "rerun examples/components-ontology/make_sample.py")
         for rel in fresh:
-            self.assertEqual(fresh[rel], have[rel], f"{rel} is out of date: rerun examples/code-ontology/make_sample.py")
+            self.assertEqual(fresh[rel], have[rel], f"{rel} is out of date: rerun examples/components-ontology/make_sample.py")
 
 
 if __name__ == "__main__":

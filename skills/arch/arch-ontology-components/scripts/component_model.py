@@ -211,6 +211,8 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
                     if m["name"] not in link["methods"]:
                         link["methods"].append(m["name"])
                     continue
+                if ctype in contexts:
+                    continue  # SaveChanges, Database, Set<T>(): data access on the context, not a call between components
                 if ctype in ("HttpClient", "IHttpClientFactory"):
                     api, reason = api_for(name, c["receiver"])
                     key = (name, api)
@@ -346,9 +348,10 @@ def _front(**fields):
     return ["---"] + [f"{k}: {_yaml(v)}" for k, v in fields.items()] + ["---", ""]
 
 
-def _table_ref(model, sch, table, depth):
+def _table_ref(model, sch, table, depth, match=None):
+    """A table name, linked to its data-store page only when schema.json has that table."""
     up = "../" * depth
-    if model.get("data_store") and sch:
+    if model.get("data_store") and sch and match in ("exact", "case-only"):
         return f"[`{sch}.{table}`]({up}../../data-stores/{model['data_store']}/tables/{sch}.{table}.md)"
     return f"`{sch}.{table}`" if sch else f"`{table}`"
 
@@ -389,7 +392,7 @@ def summary_page(model):
             key = f"{x['name']}.{o['name']}"
             ch = model["chains"][key]
             tables = ", ".join(f"`{t}`" for t in ch["tables"]) or "—"
-            lines.append(f"| [`{key}`](components/{x['name']}.md#{o['name'].lower()}) | {len(ch['reaches'])} methods"
+            lines.append(f"| [`{key}`](components/{x['name']}.md#{o['name'].lower()}) | {len(ch['reaches'])} method{'' if len(ch['reaches']) == 1 else 's'}"
                          + (" (cycle)" if ch["cycle"] else "") + f" | {tables} | {', '.join(ch['apis']) or '—'} |")
         lines.append("")
     lines += ["## Data links", ""]
@@ -398,7 +401,7 @@ def summary_page(model):
     else:
         lines += ["| Component | Entity | Table | Mapping | Match | Provenance |", "|---|---|---|---|---|---|"]
         for d in model["data_links"]:
-            lines.append(f"| [`{d['component']}`](components/{d['component']}.md) | `{d['entity']}` | {_table_ref(model, d['schema'], d['table'], 0)} "
+            lines.append(f"| [`{d['component']}`](components/{d['component']}.md) | `{d['entity']}` | {_table_ref(model, d['schema'], d['table'], 0, d['match'])} "
                          f"| {d['mapping_provenance']}: {_cell(d['mapping_reason'])} | {d['match'] or 'no data store'} | {d['provenance']} |")
         lines.append("")
     lines += ["## External API links", ""]
@@ -462,7 +465,7 @@ def component_page(model, comp):
     if data:
         lines += ["## Data", "", "| Entity | Table | Methods | Provenance | At | Id |", "|---|---|---|---|---|---|"]
         for d in data:
-            lines.append(f"| `{d['entity']}` | {_table_ref(model, d['schema'], d['table'], 1)} | {', '.join(d['methods'])} "
+            lines.append(f"| `{d['entity']}` | {_table_ref(model, d['schema'], d['table'], 1, d['match'])} | {', '.join(d['methods'])} "
                          f"| {d['provenance']}: {_cell(d['mapping_reason'])}; match {d['match'] or 'n/a'} | `{d['file']}:{d['line']}` | `{d['id']}` |")
         lines.append("")
     api = [a for a in model["api_links"] if a["component"] == name]
