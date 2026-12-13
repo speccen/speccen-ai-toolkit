@@ -27,12 +27,12 @@ data-store view's navigation.
 
 **Deviations:** 1 → [detail](../phase-05-implementation/phase.md#deviations)
 
-**Binding decisions:** 7 · ADRs: 4 (decided 0, pending 4) — `service_contract_for_every_component`,
+**Binding decisions:** 7 · ADRs: 4 (decided 4, pending 0) — `service_contract_for_every_component`,
 `contract_method_record`, `additive_components_format`, `view_logic_tested_with_node` → [ADRs](../index.md)
 
-**Delegated decisions:** 22 → [delegated-decisions.md](../delegated-decisions.md)
+**Delegated decisions:** 22, all ADOPTED in the review round → [delegated-decisions.md](../delegated-decisions.md)
 
-**Graduated to durable store:** feature node, specification and test register (mechanical); no
-decision or lesson yet → [.speccen/](../../../index.md)
+**Graduated to durable store:** 4 decisions, 1 lesson; feature node, specification and test
+register → [.speccen/](../../../index.md)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided → [detail](./phase.md#graduation-proposal)

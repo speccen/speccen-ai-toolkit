@@ -6,6 +6,11 @@ type: Log
 
 ## 2026-12-13
 
+- **21:20 — CLOSE-OUT graduation** — 4 decisions and 1 lesson written to `.speccen/` with `produced-by` edges; feature node `produced` updated; store index and timeline regenerated; Pending Architect Action → none
+- **21:20 — CLOSE-OUT review** — the four binding ADRs set to DECIDED, each with its proposal quoted (06/7 – 06/10), each with a compliance response; DD-1 – DD-22 set to ADOPTED as the Architect stated
+- **21:19 — CLOSE-OUT review** — accept *(answer to the review round 06/7 – 06/31 and its closing question "Record these decisions into their ADRs?" — read as: every proposed answer accepted, and yes to recording them into their ADRs)*
+- **21:19 — CLOSE-OUT review** — review round put to the Architect: 06/7 – 06/10 binding ADRs (proposed: as built), 06/11 – 06/25 other delegated decisions (adopt), 06/26 – 06/31 graduation candidates
+- **21:19 — CLOSE-OUT review** — yes, run the review round *(answer to "Shall I run the review round now, starting with the four ADRs?")*
 - **21:18 — CLOSE-OUT** — audience seeds, Phase 06 record, feature node (specification, test register), store index and timeline; graduation proposal (06/1 – 06/6) pending; STATE COMPLETE · mode: autonomous (bundle config)
 - **21:17 — IMPLEMENTATION → CLOSE-OUT** — implementation accepted under delegation: T-1 – T-11 red at `e7bbd31`, green at `d3311c6`, register `--final` ok (level light, 0 divergences), headless render at three levels checked ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config) · extensions: none
 - **21:17 — IMPLEMENTATION subagent** — gate-check verifier (Phase 05, run 1), claims K-1 – K-10 · model: session model (speccen-worker, model inherit)

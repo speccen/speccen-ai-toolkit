@@ -24,7 +24,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/11) |
 
 <a id="dd-2"></a>
 ## DD-2 — Both readers are served
@@ -41,7 +41,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/12) |
 
 <a id="dd-3"></a>
 ## DD-3 — Every classified component gets a service contract
@@ -58,7 +58,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (it changes the data model; the basis supports it but the Architect did not name the roles) |
 | **Reach** | binding (B-1) — readers of components.json, such as the business-capability layer, will rely on a contract for every component |
 | **ADR** | [2026-12-13.service_contract_for_every_component](./adrs/2026-12-13.service_contract_for_every_component.md) (written in Phase 03) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/7); ADR [2026-12-13.service_contract_for_every_component](./adrs/2026-12-13.service_contract_for_every_component.md) DECIDED |
 
 <a id="dd-4"></a>
 ## DD-4 — What a contract method records
@@ -75,7 +75,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — the basis determines it |
 | **Reach** | binding (B-1) — it fixes a part of the components.json format that later layers read |
 | **ADR** | [2026-12-13.contract_method_record](./adrs/2026-12-13.contract_method_record.md) (written in Phase 03) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/8); ADR [2026-12-13.contract_method_record](./adrs/2026-12-13.contract_method_record.md) DECIDED |
 
 <a id="dd-5"></a>
 ## DD-5 — Existing behaviour stays
@@ -92,7 +92,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — it follows the standing ADRs |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/13) |
 
 <a id="dd-6"></a>
 ## DD-6 — The benchmark's navigation aids, without dragging
@@ -109,7 +109,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/14) |
 
 <a id="dd-7"></a>
 ## DD-7 — The contract is the codebase interfaces a class implements
@@ -126,7 +126,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (data model; the basis does not name the rule) |
 | **Reach** | binding (B-1) — every reader of `components.json` reads the contract by this rule |
 | **ADR** | [2026-12-13.service_contract_for_every_component](./adrs/2026-12-13.service_contract_for_every_component.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/7); ADR [2026-12-13.service_contract_for_every_component](./adrs/2026-12-13.service_contract_for_every_component.md) DECIDED |
 
 <a id="dd-8"></a>
 ## DD-8 — The format change is additive under /1
@@ -143,7 +143,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (a public data format) |
 | **Reach** | binding (B-6) — it extends the standing ADR `code_layer_layout` |
 | **ADR** | [2026-12-13.additive_components_format](./adrs/2026-12-13.additive_components_format.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/9); ADR [2026-12-13.additive_components_format](./adrs/2026-12-13.additive_components_format.md) DECIDED |
 
 <a id="dd-9"></a>
 ## DD-9 — The minimap is an adapted copy
@@ -160,7 +160,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — it follows the existing rule that each view is one self-contained file |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/15) |
 
 <a id="dd-10"></a>
 ## DD-10 — summary.md counts contract methods
@@ -177,7 +177,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/16) |
 
 <a id="dd-11"></a>
 ## DD-11 — Remembered theme and zoom-based simplification
@@ -194,7 +194,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/17) |
 
 <a id="dd-12"></a>
 ## DD-12 — Parameter and return record
@@ -211,7 +211,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — the basis determines that parameters and return type are recorded; this is their shape |
 | **Reach** | binding (B-1) — part of the method record |
 | **ADR** | [2026-12-13.contract_method_record](./adrs/2026-12-13.contract_method_record.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/8); ADR [2026-12-13.contract_method_record](./adrs/2026-12-13.contract_method_record.md) DECIDED |
 
 <a id="dd-13"></a>
 ## DD-13 — Operations and calls carry the signature
@@ -228,7 +228,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | binding (B-1) — part of the method record |
 | **ADR** | [2026-12-13.contract_method_record](./adrs/2026-12-13.contract_method_record.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/8); ADR [2026-12-13.contract_method_record](./adrs/2026-12-13.contract_method_record.md) DECIDED |
 
 <a id="dd-14"></a>
 ## DD-14 — Long signatures in a box
@@ -245,7 +245,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/18) |
 
 <a id="dd-15"></a>
 ## DD-15 — The level is remembered; Contract is the default
@@ -262,7 +262,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/19) |
 
 <a id="dd-16"></a>
 ## DD-16 — Trace marks the reached methods
@@ -279,7 +279,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/20) |
 
 <a id="dd-17"></a>
 ## DD-17 — Tests extend the fixture; the view is also rendered
@@ -296,7 +296,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/21) |
 
 <a id="dd-18"></a>
 ## DD-18 — The viewer gets the benchmark's state-and-sizes structure
@@ -313,7 +313,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — follows the data-store viewer's structure |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/22) |
 
 <a id="dd-19"></a>
 ## DD-19 — The zoom threshold is the benchmark's
@@ -330,7 +330,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/23) |
 
 <a id="dd-20"></a>
 ## DD-20 — How the signature text is written
@@ -347,7 +347,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — the structured fields carry the facts; the text renders them |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/24) |
 
 <a id="dd-21"></a>
 ## DD-21 — View logic proved in Node from unittest
@@ -364,7 +364,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — no new dependency |
 | **Reach** | binding (B-4) — a test mechanism the suite has not used before |
 | **ADR** | [2026-12-13.view_logic_tested_with_node](./adrs/2026-12-13.view_logic_tested_with_node.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/10); ADR [2026-12-13.view_logic_tested_with_node](./adrs/2026-12-13.view_logic_tested_with_node.md) DECIDED |
 
 <a id="dd-22"></a>
 ## DD-22 — The earlier sample check stays red until the sample is regenerated
@@ -381,4 +381,4 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/25) |

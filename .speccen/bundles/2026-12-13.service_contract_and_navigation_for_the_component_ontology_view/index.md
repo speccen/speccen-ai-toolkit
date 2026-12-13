@@ -8,10 +8,10 @@ type: Index
 
 | ADR | Date | Status | Description |
 |---|---|---|---|
-| [2026-12-13.additive_components_format](./adrs/2026-12-13.additive_components_format.md) | 2026-12-13 | PENDING | Does the components.json format change, or are the contract keys added under speccen.ontology.components/1? |
-| [2026-12-13.contract_method_record](./adrs/2026-12-13.contract_method_record.md) | 2026-12-13 | PENDING | What does the layer record for a contract method, an operation and a call? |
-| [2026-12-13.service_contract_for_every_component](./adrs/2026-12-13.service_contract_for_every_component.md) | 2026-12-13 | PENDING | What is a component's service contract, and which components have one? |
-| [2026-12-13.view_logic_tested_with_node](./adrs/2026-12-13.view_logic_tested_with_node.md) | 2026-12-13 | PENDING | Do the Python unit tests run the viewer's pure layout logic in Node to prove the detail levels? |
+| [2026-12-13.additive_components_format](./adrs/2026-12-13.additive_components_format.md) | 2026-12-13 | DECIDED | Does the components.json format change, or are the contract keys added under speccen.ontology.components/1? |
+| [2026-12-13.contract_method_record](./adrs/2026-12-13.contract_method_record.md) | 2026-12-13 | DECIDED | What does the layer record for a contract method, an operation and a call? |
+| [2026-12-13.service_contract_for_every_component](./adrs/2026-12-13.service_contract_for_every_component.md) | 2026-12-13 | DECIDED | What is a component's service contract, and which components have one? |
+| [2026-12-13.view_logic_tested_with_node](./adrs/2026-12-13.view_logic_tested_with_node.md) | 2026-12-13 | DECIDED | Do the Python unit tests run the viewer's pure layout logic in Node to prove the detail levels? |
 
 ## Bundle Control
 

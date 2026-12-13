@@ -28,10 +28,16 @@ description: Close-out under delegation — three outcome seeds, feature node wi
 
 ## Binding check
 
-Binding decisions: 7 · ADRs: 4 (decided 0, pending 4) — DD-3 and DD-7 share
+Binding decisions: 7 · ADRs: 4 (decided 4, pending 0) — DD-3 and DD-7 share
 `service_contract_for_every_component`; DD-4, DD-12 and DD-13 share `contract_method_record`; DD-8
 has `additive_components_format`; DD-21 has `view_logic_tested_with_node`. Deviation 1 (DD-22) is
 local.
+
+## Review round 2026-12-13
+
+The Architect answered "accept" to 06/7 – 06/31: the four binding ADRs DECIDED as proposed and
+scribed with compliance responses; DD-1 – DD-22 ADOPTED; four decisions and one lesson graduated;
+L-2 kept local.
 
 ## Store writes (mechanical)
 
@@ -44,7 +50,7 @@ local.
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
 
-Pending the Architect — nothing discretionary was written to `.speccen/`.
+Decided by the Architect in the review round 2026-12-13 ("accept", 06/26 – 06/31): 06/1 – 06/5 promoted, 06/6 kept local.
 
 | # | Candidate | Kind | Proposed | Evidence |
 |---|---|---|---|---|
@@ -60,9 +66,7 @@ Pending the Architect — nothing discretionary was written to `.speccen/`.
 
 | # | Item | Awaits |
 |---|---|---|
-| — | The four binding placeholder ADRs | the review round |
-| — | DD-1 – DD-22 | the review round |
-| — | Graduation proposal 06/1 – 06/6 | the Architect |
+| — | none — the review round is done | — |
 
 <a id="outcome"></a>
 ## Outcome
