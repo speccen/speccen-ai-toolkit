@@ -150,116 +150,116 @@ DD-21 and the four binding placeholders.
 edge case Phase 03 named — source: [Phase 03 domain deepening](../phase-03-compliance-review/phase.md#compliance), DD-17.
 
 ##### 1.1 Fixture
-- [ ] `Engines/ShowcaseEngine.cs`: `IShowcaseBase { int Count(); }`; `IShowcaseEngine : IShowcaseBase` with
+- [x] `Engines/ShowcaseEngine.cs`: `IShowcaseBase { int Count(); }`; `IShowcaseEngine : IShowcaseBase` with
   `void Tag(params string[] tags);`, `bool TryFind(int id, out Fixture.Contracts.BookingDto found);`,
   `(int Low, int High) Range(ref int start, int step = 1, string? note = null);`,
   `T First<T>(IReadOnlyList<T> items);`, `Task Run(int id);`, `Task Run(int id, CancellationToken token);`;
   `class ShowcaseEngine : IShowcaseEngine, IDisposable` with bodies, a public `Helper()` and `Dispose()`.
-- [ ] `Engines/LooseEngine.cs`: `class LooseEngine` with no interface and `public decimal Round(decimal value, int digits = 2)`.
-- [ ] `Engines/MarkerEngine.cs`: `interface IMarkerEngine { }` and `class MarkerEngine : IMarkerEngine` with a public `Ping()`.
+- [x] `Engines/LooseEngine.cs`: `class LooseEngine` with no interface and `public decimal Round(decimal value, int digits = 2)`.
+- [x] `Engines/MarkerEngine.cs`: `interface IMarkerEngine { }` and `class MarkerEngine : IMarkerEngine` with a public `Ping()`.
 
 ##### 1.2 Seams
-- [ ] [seam] `component_model.build` writes `"contract": []` on every component, `"signature": None` on operations and calls, and `counts["contract_methods"] = 0`.
-- [ ] [seam] `viewer/layout.js` exports `Layout.sizes(graph, level)`, `Layout.cut(text, px)`, `Layout.marks(data, op)` returning empty results; `render_view.MODULES` lists the six modules; `index.html` has the `[data-level]` buttons, `#minimap`, `#pct`, `#side-toggle` elements with no behaviour.
+- [x] [seam] `component_model.build` writes `"contract": []` on every component, `"signature": None` on operations and calls, and `counts["contract_methods"] = 0`.
+- [x] [seam] `viewer/layout.js` exports `Layout.sizes(graph, level)`, `Layout.cut(text, px)`, `Layout.marks(data, op)` returning empty results; `render_view.MODULES` lists the six modules; `index.html` has the `[data-level]` buttons, `#minimap`, `#pct`, `#side-toggle` elements with no behaviour.
 
 ##### 1.3 Failing tests
-- [ ] T-1 – T-11 in `tests/arch-ontology/test_components_ontology.py`, each with the marker `2026-12-13.service_contract_and_navigation_for_the_component_ontology_view/T-<n>`; run them and see each red on an assertion.
+- [x] T-1 – T-11 in `tests/arch-ontology/test_components_ontology.py`, each with the marker `2026-12-13.service_contract_and_navigation_for_the_component_ontology_view/T-<n>`; run them and see each red on an assertion.
 
 ##### 1.4 Build and Validate
-- [ ] `python -I -m unittest discover -s tests/arch-ontology`: the earlier tests pass, T-1 – T-10 fail on assertions, T-11 fails or is skipped only for a missing `node`.
-- [ ] `node --check` on every viewer module.
+- [x] `python -I -m unittest discover -s tests/arch-ontology`: the earlier tests pass, T-1 – T-10 fail on assertions, T-11 fails or is skipped only for a missing `node`.
+- [x] `node --check` on every viewer module.
 
 #### Phase 2: Scanner
 
 **Why:** every later step reads the scanner's facts; the contract is lost first at `scan_csharp.py:267-268` — source: [Phase 02 Behavioural Analysis](../phase-02-code-analysis/phase.md#code-analysis).
 
 ##### 2.1 Bodyless members
-- [ ] In `_members()`, when `;` follows the closing parenthesis and the type kind is `interface` (passed in) or `abstract` is in the modifiers, record the method with `span: None`, `public: True` for interface members, `calls: []`.
-- [ ] The call pass skips methods without a span.
+- [x] In `_members()`, when `;` follows the closing parenthesis and the type kind is `interface` (passed in) or `abstract` is in the modifiers, record the method with `span: None`, `public: True` for interface members, `calls: []`.
+- [x] The call pass skips methods without a span.
 
 ##### 2.2 Parameters and generics
-- [ ] `params()`: strip attribute blocks only where they open a parameter (`^\s*\[...\]`), so `string[]` keeps its brackets; split on top-level commas tracking `<>`, `()` and `[]`; take `ref`/`out`/`in`/`params`/`this` as `modifier`; keep the text after `=` as `default`; `nullable` when the type ends in `?`.
-- [ ] Record a method's generic parameter list as `generics`.
-- [ ] Constructor dependencies keep their current shape (`type`, `name`).
+- [x] `params()`: strip attribute blocks only where they open a parameter (`^\s*\[...\]`), so `string[]` keeps its brackets; split on top-level commas tracking `<>`, `()` and `[]`; take `ref`/`out`/`in`/`params`/`this` as `modifier`; keep the text after `=` as `default`; `nullable` when the type ends in `?`.
+- [x] Record a method's generic parameter list as `generics`.
+- [x] Constructor dependencies keep their current shape (`type`, `name`).
 
 ##### 2.3 Build and Validate
-- [ ] T-1, T-2 green; the earlier scanner tests pass.
+- [x] T-1, T-2 green; the earlier scanner tests pass.
 
 #### Phase 3: Contract and signatures in the model
 
 **Why:** the Architect asked for the contract "registered in the models"; the rule and the record are the placeholders `service_contract_for_every_component`, `contract_method_record` and `additive_components_format` — source: log.md, DD-7, DD-8, DD-12, DD-13.
 
 ##### 3.1 Signature
-- [ ] `_signature(method, ns)` → `{text, generics, parameters: [{name, type, modifier, nullable, default, models}], returns: {type, unwrapped, async, models}}`; `unwrapped` removes `Task<>`/`ValueTask<>` (null for bare `Task`/`ValueTask`/`void`); `text` per DD-20.
+- [x] `_signature(method, ns)` → `{text, generics, parameters: [{name, type, modifier, nullable, default, models}], returns: {type, unwrapped, async, models}}`; `unwrapped` removes `Task<>`/`ValueTask<>` (null for bare `Task`/`ValueTask`/`void`); `text` per DD-20.
 
 ##### 3.2 Contract
-- [ ] For each classified component, collect the interfaces in its `bases` that are scanned types of kind `interface`, then their own base interfaces (transitively, each once, in declaration order); contract = their methods in declaration order, each `{name, interface, file, line, provenance: "declared", signature}`.
-- [ ] No such interface → the class's public methods, `interface: null`, `provenance: "inferred"`, `reason: "no codebase interface: public methods"`.
-- [ ] Interfaces outside the source (`IDisposable`) are ignored; overloads stay separate entries.
+- [x] For each classified component, collect the interfaces in its `bases` that are scanned types of kind `interface`, then their own base interfaces (transitively, each once, in declaration order); contract = their methods in declaration order, each `{name, interface, file, line, provenance: "declared", signature}`.
+- [x] No such interface → the class's public methods, `interface: null`, `provenance: "inferred"`, `reason: "no codebase interface: public methods"`.
+- [x] Interfaces outside the source (`IDisposable`) are ignored; overloads stay separate entries.
 
 ##### 3.3 Operations, calls, counts
-- [ ] Each operation: `signature` of its method; `contract: "<Interface>.<Name>"` when a contract method has the same name and the same parameter types; `takes`/`returns` unchanged.
-- [ ] Each call: the target method's `signature` (null when the target method is not found).
-- [ ] `counts.contract_methods` = the sum of contract lengths; `format` unchanged.
+- [x] Each operation: `signature` of its method; `contract: "<Interface>.<Name>"` when a contract method has the same name and the same parameter types; `takes`/`returns` unchanged.
+- [x] Each call: the target method's `signature` (null when the target method is not found).
+- [x] `counts.contract_methods` = the sum of contract lengths; `format` unchanged.
 
 ##### 3.4 Build and Validate
-- [ ] T-3 – T-6 green; the earlier model tests pass.
+- [x] T-3 – T-6 green; the earlier model tests pass.
 
 #### Phase 4: Pages
 
 **Why:** agents read the component pages, not `components.json` (`references/system-ontology.md`) — source: DD-2, DD-10.
 
 ##### 4.1 Component page
-- [ ] `component_page`: a `## Service contract` section after the header — one line per method, `` `signature.text` `` linked models, interface, `file:line`, provenance; "None." for an empty contract; an inferred contract says why.
-- [ ] Each operation shows `- Signature: ` with the text.
+- [x] `component_page`: a `## Service contract` section after the header — one line per method, `` `signature.text` `` linked models, interface, `file:line`, provenance; "None." for an empty contract; an inferred contract says why.
+- [x] Each operation shows `- Signature: ` with the text.
 
 ##### 4.2 Summary
-- [ ] `summary_page`: the components table gets a `Contract` column with the count.
+- [x] `summary_page`: the components table gets a `Contract` column with the count.
 
 ##### 4.3 Build and Validate
-- [ ] T-7 green.
+- [x] T-7 green.
 
 #### Phase 5: The viewer
 
 **Why:** the Architect asked for detail levels "so should the component ontology view be able to do" and "the mini-navigation-canvas", with the data-store view as the benchmark — source: log.md, DD-9, DD-11, DD-14 – DD-16, DD-18, DD-19.
 
 ##### 5.1 Structure
-- [ ] `core.js`: `esc`, `h`, `svg`, `clamp`, `store(scope)` (per codebase, no-op when storage is blocked).
-- [ ] `layout.js` (no DOM): `sizes(graph, level)` — Names: 210 × 46; Contract: header + one 18 px row per method name; Signatures: one row per `signature.text`, width = longest line at 7 px per character + padding, at most 460, at least 210; tables/APIs unchanged; `cut(text, px)` with "…"; `place(graph, sizes)` columns with variable heights; `marks(data, op)` → `{nodes, edges, methods}`.
-- [ ] `draw.js`: draws boxes from sizes, method rows with `<title>` full text, `.lod-low` below `k = 0.45`; `setView(view)`.
-- [ ] `minimap.js`: adapted from the data-store viewer — rects from `st.pos`/`st.sizes`, view rectangle, click/drag to centre.
-- [ ] `app.js`: one `st = {level, view, pos, sizes, sel}`; `rebuild()` on level change; `applyView()` updates zoom percentage and minimap; double-click on a box zooms to it, on the background zooms in; keys `/`, `Esc`, `+`/`=`, `-`, `0`; sidebar toggle; theme stored; deep links `#c=`, `#o=`, `#m=` kept.
+- [x] `core.js`: `esc`, `h`, `svg`, `clamp`, `store(scope)` (per codebase, no-op when storage is blocked).
+- [x] `layout.js` (no DOM): `sizes(graph, level)` — Names: 210 × 46; Contract: header + one 18 px row per method name; Signatures: one row per `signature.text`, width = longest line at 7 px per character + padding, at most 460, at least 210; tables/APIs unchanged; `cut(text, px)` with "…"; `place(graph, sizes)` columns with variable heights; `marks(data, op)` → `{nodes, edges, methods}`.
+- [x] `draw.js`: draws boxes from sizes, method rows with `<title>` full text, `.lod-low` below `k = 0.45`; `setView(view)`.
+- [x] `minimap.js`: adapted from the data-store viewer — rects from `st.pos`/`st.sizes`, view rectangle, click/drag to centre.
+- [x] `app.js`: one `st = {level, view, pos, sizes, sel}`; `rebuild()` on level change; `applyView()` updates zoom percentage and minimap; double-click on a box zooms to it, on the background zooms in; keys `/`, `Esc`, `+`/`=`, `-`, `0`; sidebar toggle; theme stored; deep links `#c=`, `#o=`, `#m=` kept.
 
 ##### 5.2 Panels and trace
-- [ ] Component panel: "Service contract" list with signatures and model links; operation panel: the signature and the contract link.
-- [ ] Trace at Contract/Signatures marks the reached methods' rows.
-- [ ] Search also matches contract method names.
+- [x] Component panel: "Service contract" list with signatures and model links; operation panel: the signature and the contract link.
+- [x] Trace at Contract/Signatures marks the reached methods' rows.
+- [x] Search also matches contract method names.
 
 ##### 5.3 Build and Validate
-- [ ] T-8 – T-10 green (T-10 skipped only without `node`); `node --check` on every module.
+- [x] T-8 – T-10 green (T-10 skipped only without `node`); `node --check` on every module.
 
 #### Phase 6: Documents and sample
 
 **Why:** the skill's documents and the committed sample must say what the layer now records — source: lesson `realistic_sample_finds_what_fixtures_miss`, DD-17.
 
 ##### 6.1 Documents
-- [ ] `SKILL.md`: the contract, the signature object, the view's levels and minimap.
-- [ ] `README.md` components row and `references/system-ontology.md`: a component page holds its service contract.
+- [x] `SKILL.md`: the contract, the signature object, the view's levels and minimap.
+- [x] `README.md` components row and `references/system-ontology.md`: a component page holds its service contract.
 
 ##### 6.2 Sample
-- [ ] `python -I examples/components-ontology/make_sample.py`; commit the regenerated output.
+- [x] `python -I examples/components-ontology/make_sample.py`; commit the regenerated output.
 
 ##### 6.3 Build and Validate
-- [ ] T-11 green.
+- [x] T-11 green.
 
 #### Phase 7: Validation
 
 **Why:** the accept needs the whole suite and a rendered view — source: DD-17.
 
 ##### 7.1 Checks
-- [ ] `python -I -m unittest discover -s tests/arch-ontology` — all green.
-- [ ] `node --check` on both viewers' modules.
-- [ ] Headless browser render of the sample `view.html` at each level, with the minimap drawn and `#o=BookingManager.Book` traced.
+- [x] `python -I -m unittest discover -s tests/arch-ontology` — all green.
+- [x] `node --check` on both viewers' modules.
+- [x] Headless browser render of the sample `view.html` at each level, with the minimap drawn and `#o=BookingManager.Book` traced.
 
 ### Risk Mitigation
 

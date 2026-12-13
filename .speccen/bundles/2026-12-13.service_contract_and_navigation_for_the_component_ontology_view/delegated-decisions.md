@@ -365,3 +365,20 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Reach** | binding (B-4) — a test mechanism the suite has not used before |
 | **ADR** | [2026-12-13.view_logic_tested_with_node](./adrs/2026-12-13.view_logic_tested_with_node.md) |
 | **Status** | DELEGATED |
+
+<a id="dd-22"></a>
+## DD-22 — The earlier sample check stays red until the sample is regenerated
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION |
+| **When** | 2026-12-13 20:13 UTC |
+| **Question** | Deviation 1: plan item 1.4 expects the earlier tests to pass after the seams, but the view seam makes the committed sample stale. |
+| **Interview question** | — (Phase 05 deviation) |
+| **Decision** | APPROVED: the earlier sample check stays red until plan Phase 6 regenerates the sample; 1.4's "T-11" is read as the Node tests T-9 and T-10. — decided under delegation (autonomous). |
+| **Basis** | plan Phase 6.2 (regenerate the sample); `make_sample.py` docstring "Rerun it after a change to either skill's page writers or viewers" |
+| **Alternatives** | regenerate the sample in Phase 1 |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |

@@ -20,6 +20,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [delegated-decisions](./delegated-decisions.md) | DelegatedDecisions | Decisions taken under delegation — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -55,3 +56,10 @@ type: Index
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Architects and agents will see each component's service contract with full signatures, and will move around the component view with detail levels and an overview map |
 | [specification](./phase-04-specification/specification.html) | Specification | COMPLETE | Intent specification — the components layer records every component's service contract with full signatures, and its view gets Names / Contract / Signatures levels, a minimap and the data-store view's navigation |
 | [specification (md)](./phase-04-specification/specification.md) | Specification | COMPLETE | Reduced Markdown projection of specification.html |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Implementation of the service contract, signatures, pages and the restructured components viewer |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Implemented and accepted under delegation — contract and full signatures in the layer, Service contract on the pages, components view with Names / Contract / Signatures, minimap and the benchmark's navigation; 11 Proof tests red then green, no divergence |

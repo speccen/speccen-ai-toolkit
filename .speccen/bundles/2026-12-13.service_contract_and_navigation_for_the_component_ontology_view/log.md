@@ -6,6 +6,12 @@ type: Log
 
 ## 2026-12-13
 
+- **21:17 — IMPLEMENTATION → CLOSE-OUT** — implementation accepted under delegation: T-1 – T-11 red at `e7bbd31`, green at `d3311c6`, register `--final` ok (level light, 0 divergences), headless render at three levels checked ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config) · extensions: none
+- **21:17 — IMPLEMENTATION subagent** — gate-check verifier (Phase 05, run 1), claims K-1 – K-10 · model: session model (speccen-worker, model inherit)
+- **21:17 — IMPLEMENTATION** — plan phases 2 – 7 at `d3311c6`: scanner, contract and signatures, pages, viewer (levels, minimap, navigation), docs, sample; 83 tests OK
+- **21:17 — IMPLEMENTATION** — Deviation 1 (earlier sample check red until plan Phase 6) approved under delegation (DD-22); T-1 – T-11 red at `e7bbd31`
+- **21:17 — IMPLEMENTATION subagent** — test writer (Phase 05), T-1 – T-11 · model: session model (speccen-worker, model inherit)
+- **21:10 — IMPLEMENTATION** — plan confirmed by the delegate; baseline 72 tests OK
 - **21:09 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed in verifier run 1 (K-1 – K-10: 9 confirmed, K-1 slip; 1 noticed line answered); plan and Test Plan approved under delegation; specification and intent seeds frozen ([summary](./phase-04-specification/summary.md#delegate-gate-check)) · mode: autonomous (bundle config) · extensions: none
 - **21:09 — SPECIFICATION subagent** — gate-check verifier (Phase 04, run 1), claims K-1 – K-10 · model: session model (speccen-worker, model inherit)
 - **21:09 — SPECIFICATION** — interview 04/1 – 04/4 (DD-18 – DD-21); binding placeholder `view_logic_tested_with_node` (DD-21); plan, Test Plan, specification (3 SVGs render in headless Chrome) and intent seeds; `test_register.py plan` → ok
