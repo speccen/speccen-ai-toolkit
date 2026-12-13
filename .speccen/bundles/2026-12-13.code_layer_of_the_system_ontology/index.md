@@ -50,3 +50,14 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Thirteen open questions settled under delegation (DD-7 – DD-19), incl. the viewer; nine binding placeholder ADRs wait for the review round; Definition of Ready met |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Definition of Ready met in iteration 1; thirteen questions settled under delegation (DD-7 – DD-19); nine binding placeholder ADRs wait for the review round |
+
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Seven-phase plan for arch-ontology-code — shared index, scanner and taxonomy, model and pages, viewer, docs and sample — with fourteen requirements and fifteen tests at level light |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Seven-phase plan for arch-ontology-code; fourteen requirements; fifteen tests at level light; specification and intent seeds frozen |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | speccen maps which code realises each business operation and which data and external services it uses |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | An architect maps a .NET system's operations to the data and services they use, and confirms the links |
+| [specification](./phase-04-specification/specification.html) | Specification | COMPLETE | Intent specification — arch-ontology-code maps a .NET / EF Core codebase by a pluggable taxonomy into operations, call chains and links to tables and external APIs, with provenance and a browsable view |
+| [specification (md)](./phase-04-specification/specification.md) | Specification | COMPLETE | Reduced Markdown view of specification.html — the code layer's intent, decisions, plan, requirements and tests |

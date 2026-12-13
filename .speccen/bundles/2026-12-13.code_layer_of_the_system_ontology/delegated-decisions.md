@@ -331,3 +331,75 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Reach** | local |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-20"></a>
+## DD-20 — The shared index module's place
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION |
+| **When** | 2026-12-13 12:05 UTC |
+| **Question** | Where does the shared index module live, and how is it loaded? |
+| **Interview question** | `04/1` |
+| **Decision** | `skills/arch/ontology_index.py`, loaded by an explicit relative path from both skills. — decided under delegation (autonomous). |
+| **Basis** | DD-8; Phase 03 noticed-2 (`load_sibling` loads only from the script's own folder) |
+| **Alternatives** | a copy in each skill |
+| **Materiality** | not material |
+| **Reach** | local — places a Phase 03 decision |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+
+<a id="dd-21"></a>
+## DD-21 — Three scripts, like the data-store skill
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION |
+| **When** | 2026-12-13 12:05 UTC |
+| **Question** | How are the new skill's scripts split? |
+| **Interview question** | `04/2` |
+| **Decision** | `scan_csharp.py` (facts), `code_model.py` (model and pages), `inspect_code.py` (CLI and writing), `render_view.py` (view). — decided under delegation (autonomous). |
+| **Basis** | the data-store split (Phase 02) |
+| **Alternatives** | one script |
+| **Materiality** | not material |
+| **Reach** | local — places a Phase 03 decision |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+
+<a id="dd-22"></a>
+## DD-22 — A small fixture for edges, the sample end to end
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION |
+| **When** | 2026-12-13 12:05 UTC |
+| **Question** | Which C# sources do the tests use? |
+| **Interview question** | `04/3` |
+| **Decision** | `tests/arch-ontology/fixtures/code/` for edge cases; `examples/code-ontology/` for the end-to-end and "sample is current" checks. — decided under delegation (autonomous). |
+| **Basis** | DD-17; Phase 02 test conventions |
+| **Alternatives** | the sample only |
+| **Materiality** | not material |
+| **Reach** | local — places a Phase 03 decision |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+
+<a id="dd-23"></a>
+## DD-23 — The agent's classifications go into classification.json
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION |
+| **When** | 2026-12-13 12:05 UTC |
+| **Question** | Where does the agent record its classification of unresolved components? |
+| **Interview question** | `04/4` |
+| **Decision** | `classification.json` next to `code.json`: one role and a reason per type; the next run applies it as `inferred`. — decided under delegation (autonomous). |
+| **Basis** | DD-7; DD-6 |
+| **Alternatives** | edit `code.json` (lost on regeneration) |
+| **Materiality** | not material |
+| **Reach** | local — places a Phase 03 decision |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
