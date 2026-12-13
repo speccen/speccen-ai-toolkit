@@ -135,14 +135,6 @@ def _is_component(t, entity_names, taxonomy):
     return any(x == b or x.endswith(b) for x in bases for b in rule_bases)
 
 
-def _refs(type_text, names):
-    """The model names a type text mentions: Task<IReadOnlyList<Ns.BookingDto>>? → ['BookingDto']."""
-    out = []
-    for ident in re.findall(r"[A-Za-z_][\w.]*", type_text or ""):
-        name = ident.split(".")[-1]
-        if name in names and name not in out:
-            out.append(name)
-    return out
 
 
 def _norm(name):
@@ -203,14 +195,42 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
     entity_names = {d["entity"] for d in ef["dbsets"]} | {m["entity"] for m in ef["mappings"]}
     comp_types = {t["name"]: t for t in sorted(types.values(), key=lambda t: (t["name"], t["namespace"]))
                   if _is_component(t, entity_names, taxonomy)}
-    candidates = {}
+    # Model candidates by key: the short name, or the full name when two candidates share a short name.
+    by_short = {}
     for t in sorted(types.values(), key=lambda t: (t["name"], t["namespace"])):
         if t["name"] in comp_types or t["kind"] not in MODEL_KINDS or {_short(b) for b in t["bases"]} & NOT_COMPONENT_BASES:
             continue
-        candidates.setdefault(t["name"], t)
+        by_short.setdefault(t["name"], []).append(t)
+    candidates, key_of = {}, {}
+    for short, ts in by_short.items():
+        for t in ts:
+            full = f"{t['namespace']}.{short}" if t["namespace"] else short
+            key = short if len(ts) == 1 else full
+            candidates[key], key_of[full] = t, key
 
-    def sig(method):
-        return (_refs(" ".join(p["type"] for p in method["params"]), candidates), _refs(method.get("returns"), candidates))
+    def refs(type_text, ns):
+        """The model keys a type text mentions; a shared short name resolves by the qualified text,
+        else by the mentioning type's namespace, else to every candidate of that name."""
+        out = []
+        for ident in re.findall(r"[A-Za-z_][\w.]*", type_text or ""):
+            short = ident.split(".")[-1]
+            ts = by_short.get(short)
+            if not ts:
+                continue
+            fulls = [f"{t['namespace']}.{short}" if t["namespace"] else short for t in ts]
+            if len(fulls) > 1:
+                pick = [f for f in fulls if f == ident or f.endswith("." + ident)] if "." in ident else []
+                if len(pick) != 1:
+                    same = [f for f in fulls if f.rsplit(".", 1)[0] == ns]
+                    pick = same if len(same) == 1 else fulls
+                fulls = pick
+            for f in fulls:
+                if key_of[f] not in out:
+                    out.append(key_of[f])
+        return out
+
+    def sig(method, ns):
+        return (refs(" ".join(p["type"] for p in method["params"]), ns), refs(method.get("returns"), ns))
     classification = classification or {}
 
     components = {}
@@ -230,7 +250,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
             "name": name, "full_name": f"{t['namespace']}.{name}" if t["namespace"] else name, "kind": t["kind"],
             "role": role, "role_provenance": prov, "role_reason": reason, "file": t["file"], "line": t["line"],
             "dependencies": sorted({_short(d["type"]) for d in t["dependencies"]}),
-            "operations": [{"name": m["name"], "file": m["file"], "line": m["line"], "takes": sig(m)[0], "returns": sig(m)[1]}
+            "operations": [{"name": m["name"], "file": m["file"], "line": m["line"], "takes": sig(m, t["namespace"])[0], "returns": sig(m, t["namespace"])[1]}
                            for m in sorted(t["methods"], key=lambda m: (m["file"], m["line"])) if owns and m["public"]],
         }
 
@@ -309,7 +329,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
                 fr, tr = comp["role"], components[target]["role"]
                 allowed = None if UNCLASSIFIED in (fr, tr) else tr in roles[fr]["may_call"]
                 tm = next((x for x in comp_types[target]["methods"] if x["name"] == c["member"] and x["public"]), None)
-                takes, returns = sig(tm) if tm else ([], [])
+                takes, returns = sig(tm, comp_types[target]["namespace"]) if tm else ([], [])
                 calls[cid] = {"id": cid, "from": frm, "to": to, "from_component": name, "to_component": target,
                               "provenance": prov, "reason": reason, "allowed": allowed, "takes": takes, "returns": returns, **loc}
 
@@ -353,19 +373,19 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
         for m in sorted(comp_types[name]["methods"], key=lambda m: (m["file"], m["line"])):
             if not m["public"]:
                 continue
-            takes, returns = sig(m)
+            takes, returns = sig(m, comp_types[name]["namespace"])
             for x in takes:
                 exchanged.setdefault(x, []).append({"method": f"{name}.{m['name']}", "direction": "takes"})
             for x in returns:
                 exchanged.setdefault(x, []).append({"method": f"{name}.{m['name']}", "direction": "returns"})
-    selected, todo = set(), sorted(set(exchanged) | (entity_names & set(candidates)))
+    selected, todo = set(), sorted(set(exchanged) | {k for k, t in candidates.items() if t["name"] in entity_names})
     while todo:
         n = todo.pop()
         if n in selected:
             continue
         selected.add(n)
         t = candidates[n]
-        for ref in _refs(" ".join([p["type"] for p in t["properties"]] + t["bases"]), candidates):
+        for ref in refs(" ".join([p["type"] for p in t["properties"]] + t["bases"]), t["namespace"]):
             if ref not in selected:
                 todo.append(ref)
     schema_tables = {(o["schema"], o["name"]): o for o in (schema or {}).get("tables", []) + (schema or {}).get("views", [])}
@@ -382,20 +402,21 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
             q = {k: p[k] for k in ("name", "type", "nullable", "required", "accessors", "computed", "default", "attributes", "summary")}
             q["file"], q["line"] = t["file"], p["line"]
             props.append(q)
-        mod = {"name": n, "full_name": f"{t['namespace']}.{n}" if t["namespace"] else n, "kind": t["kind"],
+        mod = {"name": n, "full_name": f"{t['namespace']}.{t['name']}" if t["namespace"] else t["name"], "kind": t["kind"],
                "role": role, "role_provenance": prov, "role_reason": reason, "file": t["file"], "line": t["line"],
                "summary": t.get("summary"), "bases": t["bases"], "generics": t.get("generics", []),
                "properties": props, "members": t.get("members", []),
-               "contains": sorted(x for x in _refs(" ".join(p["type"] for p in t["properties"]), candidates) if x != n),
-               "exchanged": exchanged.get(n, []), "entity": n in entity_names}
-        if n in entity_names:
-            et = entity_table(n)
+               "contains": sorted(x for x in refs(" ".join(p["type"] for p in t["properties"]), t["namespace"]) if x != n),
+               "exchanged": exchanged.get(n, []), "entity": t["name"] in entity_names}
+        if t["name"] in entity_names:
+            et = entity_table(t["name"])
             mod.update({"schema": et["schema"], "table": et["table"], "match": et["match"],
                         "mapping_provenance": et["mapping_provenance"], "mapping_reason": et["mapping_reason"]})
             columns = schema_tables.get((et["schema"], et["table"]), {}).get("columns", []) if et["match"] in ("exact", "case-only") else []
             colnames = [c["name"] for c in columns]
             for q in props:
-                if q["computed"] or _refs(q["type"], candidates) and not candidates[_refs(q["type"], candidates)[0]]["kind"] == "enum":
+                nav = refs(q["type"], t["namespace"])
+                if q["computed"] or nav and candidates[nav[0]]["kind"] != "enum":
                     continue  # navigation or computed: not a column
                 attr = next((a for a in q["attributes"] if a["name"] in ("Column", "ColumnAttribute") and a["arguments"]), None)
                 lit = re.match(r'\s*"([^"]*)"', attr["arguments"]) if attr else None
