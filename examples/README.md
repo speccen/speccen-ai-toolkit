@@ -48,3 +48,32 @@ the skill would read it from the catalog and writes the files with the skill's o
 In a real repository these files live in `.speccen/architecture/ontology/`. After a change to the
 viewer or the page writers, rerun `python -I examples/data-store-ontology/make_sample.py`;
 `tests/arch-ontology` fails while the committed sample is out of date.
+
+## `components-ontology/`
+
+A worked example of what **`arch-ontology-components`** writes: an invented .NET / EF Core codebase,
+[`src/`](components-ontology/src/), laid out by Löwy's IDesign Method over the `harbour_events`
+tables above — two Clients, four Managers, three Engines, six ResourceAccess components and a
+Utility. [`make_sample.py`](components-ontology/make_sample.py) builds the whole system ontology
+into [`ontology/`](components-ontology/ontology/): the data store (with the data-store sample's own
+builder) and the components layer (with the skill's own code, default taxonomy), so links from
+operations to tables work.
+
+- [`ontology/components/harbour_events/view.html`](components-ontology/ontology/components/harbour_events/view.html)
+  — components by role, then tables and external APIs; click an operation to trace it.
+- [`ontology/index.md`](components-ontology/ontology/index.md) → `components/harbour_events/summary.md`
+  → `components/<Name>.md` → the data store's table pages — the path an agent follows.
+- What the sample shows on purpose: a Manager calling another Manager (`BookingManager.Book` →
+  `BillingManager.Invoice`, flagged as not allowed by the taxonomy); an unregistered interface
+  resolved to its only implementer (`inferred`); a table named by convention that the database
+  does not have (`core.Speakers`, `unmatched`); a hand mapping that matches on case only
+  (`billing.Refund`); a typed `HttpClient` whose base address is in configuration (no host
+  recorded) and a named one with a literal address.
+- Models: requests (`BookRequest`, positional records with `[property: Range]`), contracts
+  (`BookingDto` with `[Required]`, `[MaxLength]`, `[JsonPropertyName]`, a computed `Total`), an
+  enum, and the entities with their columns (`[Column("booked_at")]` declared, the rest by name).
+  `BookingDto` → `Booking` and `InvoiceDto` ↔ `Invoice` are declared by an AutoMapper profile;
+  `RefundRequest` → `Refund` is inferred from its name and shared properties.
+
+Rerun `python -I examples/components-ontology/make_sample.py` after a change to either skill's
+page writers or viewers, or to `src/`.

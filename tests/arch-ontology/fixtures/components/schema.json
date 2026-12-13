@@ -1,0 +1,88 @@
+{
+  "format": "speccen.ontology.data-store/1",
+  "engine": "postgresql",
+  "engine_version": "PostgreSQL 17.2",
+  "database": "fixture",
+  "source": "catalog metadata only",
+  "counts": {
+    "schemas": 3,
+    "tables": 3,
+    "views": 0,
+    "columns": 5,
+    "primary_keys": 3,
+    "foreign_keys": 0,
+    "unique_constraints": 0,
+    "check_constraints": 0,
+    "indexes": 0
+  },
+  "notes": [],
+  "tables": [
+    {
+      "schema": "sales",
+      "name": "booking",
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "integer",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "name": "pk_booking",
+        "columns": [
+          "id"
+        ]
+      }
+    },
+    {
+      "schema": "venues",
+      "name": "room",
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "integer",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "name": "pk_room",
+        "columns": [
+          "id"
+        ]
+      }
+    },
+    {
+      "schema": "venues",
+      "name": "venue",
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "position": 2,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "capacity_total",
+          "position": 3,
+          "type": "integer",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "name": "pk_venue",
+        "columns": [
+          "id"
+        ]
+      }
+    }
+  ],
+  "views": []
+}

@@ -76,17 +76,24 @@ one), with the same id format as everywhere else in `.speccen/`.
 ### System ontology (`skills/arch/`) — early
 
 The start of a system ontology that gives AI agents richer context about a system, built from
-the back: the data. Its output is plain, self-describing files with frontmatter that an agent in a research,
-analysis or implementation flow loads selectively — index, summary, then only the tables it needs
-— plus a single-page diagram to browse.
+the back: first the data, then the components layer of the code that uses it — which components
+carry which business operations, and which tables and external APIs each operation reaches. A
+business capability layer is planned on top. Its output is plain, self-describing files with
+frontmatter that an agent in a research, analysis or implementation flow loads selectively —
+index, summary, then only the tables or components it needs — plus a single-page view per data
+store and per codebase to browse. Every link states its provenance: `declared`, `inferred` or
+`certified`.
 
 | Folder | Skill | Purpose | Output |
 |---|---|---|---|
 | `arch-ontology-data-store/` | Data Store Ontology | Reads a SQL Server or PostgreSQL database's catalog — tables, views, columns, keys, foreign keys with their actions, checks, indexes, estimated row counts — read-only and metadata only; the connection string comes from an environment variable, the chat (sent to standard input) or a hidden prompt and is never stored | `.speccen/architecture/ontology/` — `index.md` (entry point) and per data store `data-stores/<database_snake_case>/`: `summary.md` (split into `summary-<schema>.md` for a large multi-schema store), `tables/<schema>.<table>.md` (one page per table, for agents), `schema.json` (for scripts), `ossie.json` (the same structure as an Apache Ossie semantic model, for other tools) and `view.html` (a browsable single-page diagram); all deterministic, no timestamps |
+| `arch-ontology-components/` | Components Ontology | Maps a .NET / EF Core codebase by a pluggable component taxonomy (Löwy's IDesign by default: Managers own the business operations, Engines execute the work, ResourceAccess reaches stored data and external APIs): operations, call chains through DI, the models exchanged between components (requests, DTOs, entities, enums — properties, attributes, defaults), links to EF Core entities and the data store's tables and columns, and to external APIs — reads the source as text, never builds it, never records a configuration value; the agent proposes roles for what no rule matches, the person certifies links | `.speccen/architecture/ontology/components/<codebase>/` — `summary.md`, `components/<Name>.md` (one page per component, for agents), `models/<Name>.md` (one page per model), `components.json` (for scripts) and `view.html` (components by role, click an operation to trace it to its tables and APIs); the person's `certified.json` survives every run |
 | `arch-data-probe/` | Data Probe | Answers "which data is missing?": turns the ontology and the code behind a named screen into hypotheses, and settles them with read-only, aggregate-only queries that a script builds from declared tables and foreign keys (no free SQL) and that run only after you approve each one | `.speccen/diagnostics/<YYYY-MM-DD>.<name_snake_case>/` — `round-NN.plan.json`, `round-NN.results.json` (counts only) and `probe.md` (the record) |
 
-A worked example — an invented database, its agent-facing pages and its browsable diagram — is
-in [`examples/data-store-ontology/`](examples/data-store-ontology/).
+Worked examples — an invented database, its agent-facing pages and its browsable diagram — are
+in [`examples/data-store-ontology/`](examples/data-store-ontology/), and the same database with an
+invented .NET codebase over it, both layers together, in
+[`examples/components-ontology/`](examples/components-ontology/).
 
 It needs Python 3 and one driver: `pyodbc` (with Microsoft's ODBC Driver for SQL Server) or
 `pymssql` for SQL Server, `psycopg` or `psycopg2` for PostgreSQL.
@@ -674,7 +681,7 @@ store at the repo root:
 ├── speccen-config.local.yaml # CONFIG · your personal settings, never committed
 ├── .gitignore     # one line: speccen-config.local.yaml
 ├── extensions/    # EXTENSIONS · your project rules, one folder per phase
-├── architecture/ontology/ # ONTOLOGY · declared system facts (data stores), written only by arch-ontology-* skills
+├── architecture/ontology/ # ONTOLOGY · system facts with provenance (data stores, components), written only by arch-ontology-* skills
 ├── diagnostics/   # DIAGNOSTICS · data-probe records (counts only), written only by arch-data-probe
 ├── index.md       # DURABLE · regenerable single root index, grouped by kind
 ├── timeline.md    # DURABLE · regenerable oldest-first projection of the feature nodes

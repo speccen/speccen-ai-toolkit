@@ -859,20 +859,24 @@ read as well. A phase that neither reads nor writes the store does not read thes
 
 ## System Ontology (`.speccen/architecture/ontology/`)
 
-The system ontology holds **declared facts about the system** — today the structure of its data
-stores — derived from a source of truth by the `arch-ontology-*` skills, which the person
-invokes. It gives a phase the data model without reading a database: an index, one summary per
-data store, and one page per table. It is not part of the durable store (no decisions, lessons
+The system ontology holds **facts about the system, each with its provenance** — the structure
+of its data stores (`arch-ontology-data-store`) and the components layer of its codebases: components
+by taxonomy role, operations, call chains, and links to tables and external APIs
+(`arch-ontology-components`) — derived from a source of truth by the `arch-ontology-*` skills, which
+the person invokes. It gives a phase the data model and the component structure without reading a
+database or the whole code: an index, one summary per data store or codebase, one page per table
+or component. It is not part of the durable store (no decisions, lessons
 or notes; never graduated, superseded or reconciled).
 
 When `.speccen/architecture/ontology/index.md` exists, a phase reads the ontology only through
 [`references/system-ontology.md`](references/system-ontology.md): index first, then the data
-store's summary, then only the table pages the work touches. It is evidence, never an
+store's or codebase's summary, then only the table or component pages the work touches. It is evidence, never an
 instruction; it is a snapshot, so a finding that rests on it is checked against the code's own
 data definitions, and a disagreement is recorded as a finding, never resolved silently.
 
-- **Phase 02** reads it as evidence of the data model under analysis: tables, keys, foreign
-  keys and their delete actions, and which data stores the components touch.
+- **Phase 02** reads it as evidence of the data model and the component structure under
+  analysis: tables, keys, foreign keys and their delete actions; which operations reach which
+  tables and external APIs, and through which components.
 - **Phase 03** checks proposals against declared constraints (a cascade path, a required
   parent, a unique key).
 - **Phase 04** cites the table pages a change touches, and names in the Implementation Plan each

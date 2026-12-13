@@ -7,6 +7,7 @@ on:
       - 'skills/sdd/sdd-governing-workflow/**'
       - 'tests/arch-ontology/**'
       - 'examples/data-store-ontology/**'
+      - 'examples/components-ontology/**'
   workflow_dispatch:
 
 jobs:
@@ -20,4 +21,4 @@ jobs:
       - name: Parsing, scrubbing, page writing and viewer tests (offline, no database)
         run: python -I -m unittest discover -s tests/arch-ontology
       - name: Viewer JavaScript parses
-        run: for f in skills/arch/arch-ontology-data-store/viewer/*.js; do node --check "$f"; done
+        run: for f in skills/arch/arch-ontology-data-store/viewer/*.js skills/arch/arch-ontology-components/viewer/*.js; do node --check "$f"; done
