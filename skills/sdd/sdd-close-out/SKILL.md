@@ -312,8 +312,10 @@ specification: no promotion decision. If the bundle has no Test Plan table (a bu
 before test classes existed), omit the edge and say so in `{{PHASE_FILE}}`.
 
 **Regenerate** the store's `index.md` (grouped by kind, in the fixed order Timeline / Features /
-Decisions / Lessons learned / Notes / Documentation / Reconciliation records — governing skill →
-Navigation; keep the Documentation and Reconciliation sections that already exist) **and**
+Decisions / Lessons learned / Notes / Documentation / System ontology / Diagnostics /
+Reconciliation records — governing skill → `references/durable-store.md` → Navigation; rebuild
+the Documentation, System ontology, Diagnostics and Reconciliation sections from what is on disk,
+never drop one that has files) **and**
 `timeline.md` (the feature nodes, oldest-first) from node frontmatter.
 
 If `.speccen/` does not yet exist and anything graduates, create it (the
@@ -469,7 +471,7 @@ Close-out Phase is complete when:
 - [ ] `{{SUMMARY_FILE}}` is written and links to all three audience documents
 - [ ] Binding check done: every binding decision has its ADR or a line that says why not; the count line is in `phase.md` and the summary; every binding ADR is a promotion candidate
 - [ ] Durable-store graduation resolved: overrides graduated automatically (both cross-links written); project-wide candidates proposed to and decided by the Architect — or explicitly nothing to graduate (in `autonomous` mode: written as a pending Graduation Proposal)
-- [ ] Feature node written (lightweight spine: `work-kind`, `date`, `touches`, `produced`; `produced-by` inverse on each graduated entry), unless the bundle was reverted; store `index.md` (every section, Documentation and Reconciliation records included) and `timeline.md` regenerated
+- [ ] Feature node written (lightweight spine: `work-kind`, `date`, `touches`, `produced`; `produced-by` inverse on each graduated entry), unless the bundle was reverted; store `index.md` (every section, Documentation, System ontology, Diagnostics and Reconciliation records included) and `timeline.md` regenerated
 - [ ] The Phase 04 specification is graduated into the feature folder and the node's `specification` edge is set
 - [ ] The test register is regenerated with `--final` (exit 0), copied into the feature folder, and the node's `tests` edge is set (or the omission is explained)
 - [ ] The final commit holds only this run's files (the `doc-technical.md` lists, the bundle, the graduated store entries), and any files left out are reported
