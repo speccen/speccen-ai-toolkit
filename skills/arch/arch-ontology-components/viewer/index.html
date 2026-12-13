@@ -11,15 +11,21 @@
 </head>
 <body>
 <header class="top">
+  <button id="side-toggle" type="button" aria-label="Toggle the sidebar" aria-controls="side" aria-expanded="true">☰</button>
   <h1 id="title"></h1>
   <span class="meta" id="meta"></span>
   <span class="spacer"></span>
+  <div class="seg" role="group" aria-label="Detail level">
+    <button type="button" data-level="names" title="Component names only">Names</button>
+    <button type="button" data-level="contract" title="Contract method names">Contract</button>
+    <button type="button" data-level="signatures" title="Full method signatures">Signatures</button>
+  </div>
   <label class="toggle" title="Show only the calls the taxonomy does not allow"><input type="checkbox" id="only-bad"> Not allowed only</label>
   <button id="clear" type="button" title="Clear the trace ( Esc )">Clear trace</button>
   <button id="theme" type="button" title="Switch between system, light and dark">Theme: system</button>
 </header>
-<main class="main">
-  <aside class="side" aria-label="Operations and components">
+<main class="main" id="main">
+  <aside class="side" id="side" aria-label="Operations and components">
     <div class="block"><input class="search" id="search" type="search" placeholder="Search  ( / )" aria-label="Search components, operations, models, properties and tables" autocomplete="off"></div>
     <div class="list" id="list"></div>
     <div class="block">
@@ -37,9 +43,11 @@
     <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Components by role and the tables and APIs they reach"></svg>
     <div class="zoom">
       <button id="zout" type="button" aria-label="Zoom out">−</button>
+      <span class="pct" id="pct">100%</span>
       <button id="zfit" type="button" title="Fit ( 0 )">Fit</button>
       <button id="zin" type="button" aria-label="Zoom in">+</button>
     </div>
+    <div class="minimap" id="minimap" aria-label="Overview map"></div>
     <p class="hint">Scroll to zoom · drag to pan</p>
   </section>
   <aside class="detail" id="detail" aria-live="polite" hidden></aside>

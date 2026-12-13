@@ -250,7 +250,9 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
             "name": name, "full_name": f"{t['namespace']}.{name}" if t["namespace"] else name, "kind": t["kind"],
             "role": role, "role_provenance": prov, "role_reason": reason, "file": t["file"], "line": t["line"],
             "dependencies": sorted({_short(d["type"]) for d in t["dependencies"]}),
-            "operations": [{"name": m["name"], "file": m["file"], "line": m["line"], "takes": sig(m, t["namespace"])[0], "returns": sig(m, t["namespace"])[1]}
+            "contract": [],
+            "operations": [{"name": m["name"], "file": m["file"], "line": m["line"], "takes": sig(m, t["namespace"])[0], "returns": sig(m, t["namespace"])[1],
+                            "signature": None}
                            for m in sorted(t["methods"], key=lambda m: (m["file"], m["line"])) if owns and m["public"]],
         }
 
@@ -331,7 +333,8 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
                 tm = next((x for x in comp_types[target]["methods"] if x["name"] == c["member"] and x["public"]), None)
                 takes, returns = sig(tm, comp_types[target]["namespace"]) if tm else ([], [])
                 calls[cid] = {"id": cid, "from": frm, "to": to, "from_component": name, "to_component": target,
-                              "provenance": prov, "reason": reason, "allowed": allowed, "takes": takes, "returns": returns, **loc}
+                              "provenance": prov, "reason": reason, "allowed": allowed, "takes": takes, "returns": returns,
+                              "signature": None, **loc}
 
     def entity_table(entity):
         """Where an entity is stored: mapping (declared) or DbSet name (inferred), then matched to schema.json."""
@@ -521,7 +524,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
                    "calls": len(call_list), "data_links": len(data_links), "api_links": len(api_links),
                    "unclassified": sum(1 for c in comp_list if c["role"] == UNCLASSIFIED),
                    "disallowed_calls": sum(1 for c in call_list if c["allowed"] is False),
-                   "models": len(models), "model_links": len(model_links)},
+                   "models": len(models), "model_links": len(model_links), "contract_methods": 0},
         "model_roles": [r["name"] for r in taxonomy.get("model_roles", [])] + ([UNCLASSIFIED] if any(m["role"] == UNCLASSIFIED for m in models) else []),
         "components": comp_list, "models": models, "model_links": model_links, "calls": call_list, "chains": chains, "data_links": data_links, "api_links": api_links,
         "unresolved": sorted(unresolved, key=lambda u: (u["from"], u["member"])),
