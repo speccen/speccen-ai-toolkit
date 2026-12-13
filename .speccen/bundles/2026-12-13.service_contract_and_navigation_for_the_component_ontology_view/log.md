@@ -6,6 +6,10 @@ type: Log
 
 ## 2026-12-13
 
+- **21:02 — CODE ANALYSIS → COMPLIANCE & REVIEW** — delegate gate check passed in verifier run 2 (K-1 – K-15: 11 confirmed, 4 slips corrected; run 1 failed rows Architecture overview (K-15) and Evolution-gap (K-6) — citations corrected, fix attempt 1 of 5; 2 noticed lines answered) ([summary](./phase-02-code-analysis/summary.md#delegate-gate-check)); evolution-gap doc not generated · mode: autonomous (bundle config) · extensions: none
+- **21:02 — CODE ANALYSIS subagent** — gate-check verifier (Phase 02, run 2), claims K-6, K-15 · model: session model (speccen-worker, model inherit)
+- **21:02 — CODE ANALYSIS subagent** — gate-check verifier (Phase 02, run 1), claims K-1 – K-15 · model: session model (speccen-worker, model inherit)
+- **20:59 — CODE ANALYSIS** — phase started under delegation; no new Architect prompt (the brief is the Phase 01 record)
 - **20:58 — FEATURE ANALYSIS → CODE ANALYSIS** — delegate gate check passed ([summary](./phase-01-feature-analysis/summary.md#delegate-gate-check)); interview 01/1 – 01/10 answered under delegation (DD-1 – DD-6; DD-3 MATERIAL — unconfirmed under stops: proceed; 01/3, 01/8 – 01/10 → hypotheses H-1, H-2, H-3, H-5) · mode: autonomous (bundle config) · extensions: none
 - **20:57 — FEATURE ANALYSIS** — bundle created on branch `feat/component-contract-navigation`; mode autonomous, tests light (bundle config)
 - **20:57 — FEATURE ANALYSIS** — yes, create it and start Phase 01 *(answer to "Shall I create the bundle at this path and start Phase 01, Feature Analysis?")*
