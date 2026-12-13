@@ -44,7 +44,7 @@ ATTRIBUTE_BLOCK = re.compile(r"\[((?:[^\[\]]|\[[^\]]*\])*)\]")
 NAMESPACE = re.compile(r"\bnamespace\s+(?P<name>" + IDENT + r"(?:\." + IDENT + r")*)\s*(?P<end>[;{])")
 MEMBER = re.compile(
     r"(?P<mods>(?:\b(?:public|internal|private|protected|static|virtual|override|async|sealed|abstract|new|extern|unsafe|partial)\s+)*)"
-    r"(?:(?P<rtype>[A-Za-z_(][\w<>,.?\[\] \t()]*?)\s+)?(?P<name>" + IDENT + r")\s*(?:<[^>()]*>)?\s*\(")
+    r"(?:(?P<rtype>[A-Za-z_(][\w<>,.?\[\] \t()]*?)\s+)?(?P<name>" + IDENT + r")\s*(?:<(?P<mgen>[^>()]*)>)?\s*\(")
 FIELD = re.compile(
     r"(?:\b(?:public|internal|private|protected|static|readonly|required|volatile)\s+)+"
     r"(?P<type>[A-Za-z_][\w<>,.?\[\]]*)\s+(?P<name>" + IDENT + r")\s*(?:[;=]|\{)")
@@ -187,14 +187,59 @@ def split_bases(text):
     return [re.sub(r"\(.*", "", p).strip() for p in parts if p.strip()]
 
 
-def params(text):
+PARAM_MODIFIERS = ("this", "params", "ref readonly", "ref", "out", "in", "scoped")
+
+
+def _split_params(text):
+    """(start, end) of each top-level comma-separated part; tracks <>, (), [] and {}."""
+    parts, depth, start = [], 0, 0
+    for i, ch in enumerate(text):
+        if ch in "<([{":
+            depth += 1
+        elif ch in ">)]}" and not (ch == ">" and i and text[i - 1] == "="):
+            depth -= 1
+        elif ch == "," and depth == 0:
+            parts.append((start, i))
+            start = i + 1
+    parts.append((start, len(text)))
+    return parts
+
+
+def _default_at(text):
+    """Offset of the top-level '=' that starts a default value, or -1."""
+    depth = 0
+    for i, ch in enumerate(text):
+        if ch in "<([{":
+            depth += 1
+        elif ch in ">)]}":
+            depth -= 1
+        elif ch == "=" and depth == 0 and text[i + 1:i + 2] not in ("=", ">") and text[i - 1:i] not in ("=", "!", "<", ">"):
+            return i
+    return -1
+
+
+def params(text, raw=None):
+    """Parameters of a parameter list: type, name, modifier, nullable and default. `text` has string
+    contents blanked (it decides where parts and defaults start); `raw` (same offsets) gives the text."""
+    raw = text if raw is None else raw
     out = []
-    for p in split_bases(text):
-        p = re.sub(r"\[[^\]]*\]", "", p)
-        p = p.split("=", 1)[0].strip()
-        words = p.replace("this ", "").split()
-        if len(words) >= 2:
-            out.append({"type": " ".join(words[:-1]), "name": words[-1]})
+    for a, b in _split_params(text):
+        seg, rseg = text[a:b], raw[a:b]
+        lead = re.match(r"\s*(?:\[(?:[^\[\]]|\[[^\]]*\])*\]\s*)*", seg).end()
+        seg, rseg = seg[lead:], rseg[lead:]
+        eq = _default_at(seg)
+        default = " ".join(rseg[eq + 1:].split()) if eq >= 0 else None
+        decl = " ".join((rseg[:eq] if eq >= 0 else rseg).split())
+        modifier = None
+        for mod in PARAM_MODIFIERS:
+            if decl.startswith(mod + " "):
+                modifier, decl = mod, decl[len(mod) + 1:]
+                break
+        nm = re.search(r"\s(" + IDENT + r")$", decl)
+        if not nm:
+            continue
+        typ = decl[:nm.start()].strip()
+        out.append({"type": typ, "name": nm.group(1), "modifier": modifier, "nullable": typ.endswith("?"), "default": default})
     return out
 
 
@@ -229,8 +274,9 @@ def _namespace_at(spans, offset):
     return best
 
 
-def _members(src, body_start, body_end, type_name):
-    """Methods and constructors at depth 1 of a type body, fields, and the calls in each method."""
+def _members(src, body_start, body_end, type_name, kind="class"):
+    """Methods and constructors at depth 1 of a type body, fields, and the calls in each method.
+    A member without a body is kept when the type is an interface or the member is abstract."""
     s = src.struct
     depths = depth_map(s, body_start, body_end + 1)
     methods, ctor_params, fields = [], [], {}
@@ -253,6 +299,7 @@ def _members(src, body_start, body_end, type_name):
         k = close + 1
         while k < body_end and s[k].isspace():
             k += 1
+        bodyless = kind == "interface" or "abstract" in mods.split()
         if s.startswith("=>", k):
             end = s.find(";", k)
             span = (k, end)
@@ -262,16 +309,26 @@ def _members(src, body_start, body_end, type_name):
             brace = s.find("{", k)
             semi = s.find(";", k)
             if brace < 0 or (0 <= semi < brace):
-                continue
-            span = (brace, match_brace(s, brace))
+                if not (bodyless and semi >= 0 and m.group("name") != type_name):
+                    continue
+                span = None
+                pos = semi + 1
+            else:
+                span = (brace, match_brace(s, brace))
+        elif bodyless and k < body_end and s[k] == ";" and m.group("name") != type_name:
+            span = None
+            pos = k + 1
         else:
             continue
-        pos = span[1]
+        if span:
+            pos = span[1]
         if m.group("name") == type_name and not rtype.replace("public", "").strip():
-            ctor_params.extend(params(s[m.end():close]))
+            ctor_params.extend(params(s[m.end():close], src.code[m.end():close]))
             continue
-        methods.append({"name": m.group("name"), "line": src.line(m.start("name")), "public": "public" in mods,
-                        "span": span, "params": params(s[m.end():close]), "returns": rtype})
+        methods.append({"name": m.group("name"), "line": src.line(m.start("name")),
+                        "public": "public" in mods or (kind == "interface" and "private" not in mods.split()),
+                        "span": span, "params": params(s[m.end():close], src.code[m.end():close]), "returns": rtype,
+                        "generics": [g.strip() for g in (m.group("mgen") or "").split(",") if g.strip()]})
     return methods, ctor_params, fields
 
 
@@ -501,7 +558,7 @@ def scan(root):
                     t["properties"] += _record_properties(src, m.start("pctor"), m.end("pctor"))
             if m.group("open") == "{":
                 end = match_brace(src.struct, m.end() - 1)
-                methods, ctor, fields = _members(src, m.end() - 1, end, name)
+                methods, ctor, fields = _members(src, m.end() - 1, end, name, m.group("kind"))
                 for meth in methods:
                     meth["file"] = src.rel
                     meth["_src"] = src
@@ -556,7 +613,8 @@ def scan(root):
         own = {m["name"] for m in t["methods"]}
         for meth in t["methods"]:
             src = meth.pop("_src")
-            meth["calls"] = _calls(src, meth.pop("span"), receivers, own - {meth["name"]})
+            span = meth.pop("span")
+            meth["calls"] = _calls(src, span, receivers, own - {meth["name"]}) if span else []
             for c in meth["calls"]:
                 c["type"] = receivers.get(c["receiver"]) if c["receiver"] else None
         t["receivers"] = receivers

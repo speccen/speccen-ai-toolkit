@@ -15,6 +15,10 @@ description: "ResourceAccess MailAccess: operations, calls and links"
 - Role: ResourceAccess — inferred: name ends in Access (id `role:MailAccess`)
 - Dependencies: `HttpClient`
 
+## Service contract
+
+- `Task SendInvoice(InvoiceDto invoice)` — `IMailAccess` · `Access/MailAccess.cs:7` · declared · models [`InvoiceDto`](../models/InvoiceDto.md)
+
 ## Calls out
 
 None.

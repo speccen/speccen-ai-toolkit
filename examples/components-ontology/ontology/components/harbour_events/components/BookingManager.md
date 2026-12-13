@@ -15,12 +15,20 @@ description: "Manager BookingManager: operations, calls and links"
 - Role: Manager — inferred: name ends in Manager (id `role:BookingManager`)
 - Dependencies: `IBillingManager`, `IBookingAccess`, `IEventAccess`, `IPricingEngine`, `ISeatingEngine`
 
+## Service contract
+
+- `Task<BookingDto> Book(BookRequest request)` — `IBookingManager` · `Managers/BookingManager.cs:9` · declared · models [`BookRequest`](../models/BookRequest.md), [`BookingDto`](../models/BookingDto.md)
+- `Task Cancel(long bookingId)` — `IBookingManager` · `Managers/BookingManager.cs:10` · declared
+- `Task JoinWaitlist(long eventId, long personId)` — `IBookingManager` · `Managers/BookingManager.cs:11` · declared
+
 ## Operations
 
 ### Book
 
 `Managers/BookingManager.cs:32`
 
+- Signature: `Task<BookingDto> Book(BookRequest request)`
+- Contract: `IBookingManager.Book`
 - Takes: [`BookRequest`](../models/BookRequest.md)
 - Returns: [`BookingDto`](../models/BookingDto.md)
 - Reaches: `BillingAccess.CreateInvoice`, `BillingManager.Invoice`, `BookingAccess.AssignSeats`, `BookingAccess.Create`, `BookingAccess.Lines`, `ClockUtility.Today`, `EventAccess.CheapestTicketType`, `EventAccess.FreeSeats`, `InvoicingEngine.Compose`, `MailAccess.SendInvoice`, `PricingEngine.Price`, `SeatingEngine.Assign`
@@ -31,6 +39,8 @@ description: "Manager BookingManager: operations, calls and links"
 
 `Managers/BookingManager.cs:43`
 
+- Signature: `Task Cancel(long bookingId)`
+- Contract: `IBookingManager.Cancel`
 - Takes: —
 - Returns: —
 - Reaches: `BookingAccess.Cancel`
@@ -41,6 +51,8 @@ description: "Manager BookingManager: operations, calls and links"
 
 `Managers/BookingManager.cs:45`
 
+- Signature: `Task JoinWaitlist(long eventId, long personId)`
+- Contract: `IBookingManager.JoinWaitlist`
 - Takes: —
 - Returns: —
 - Reaches: `BookingAccess.AddToWaitlist`

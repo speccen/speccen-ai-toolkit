@@ -15,6 +15,10 @@ description: "ResourceAccess HarbourDbContext: operations, calls and links"
 - Role: ResourceAccess — declared: derives from DbContext (id `role:HarbourDbContext`)
 - Dependencies: none
 
+## Service contract
+
+None.
+
 ## Calls out
 
 None.

@@ -1,63 +1,150 @@
 "use strict";
-/* app.js: the page — sidebar, trace, details, deep link #c=<component> or #o=<Component.Operation>. */
+/* app.js: state, wiring and interaction — levels, zoom and pan, minimap, sidebar, trace, details,
+   deep link #c=<component>, #o=<Component.Operation> or #m=<model>. */
 (() => {
   const data = JSON.parse(document.getElementById("components-data").textContent);
   const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const esc = Core.esc;
   const tag = (p, extra) => `<span class="tag ${esc(p)}${extra ? " " + extra : ""}">${esc(p)}</span>`;
-  const svg = $("map");
+  const svg = $("map"), stage = $("stage");
   const graph = Model.build(data);
-  let current = null;
+  const store = Core.store(data.codebase);
+  const models = data.models || [];
+  const st = { level: Layout.LEVELS.includes(store.get("level")) ? store.get("level") : "contract",
+               view: { x: 0, y: 0, k: 1 }, placed: null, sizes: {}, sel: null, op: null };
+  let drawn = null;
 
   $("title").textContent = data.codebase;
+  document.title = data.codebase + " — components";
   const c = data.counts;
-  const models = data.models || [];
-  $("meta").textContent = `taxonomy ${data.taxonomy} · ${c.components} components · ${c.operations} operations · ${models.length} models · ${c.data_links} data links · ${c.api_links} API links`
+  $("meta").textContent = `taxonomy ${data.taxonomy} · ${c.components} components · ${c.contract_methods || 0} contract methods · ${c.operations} operations · ${models.length} models · ${c.data_links} data links · ${c.api_links} API links`
     + (data.data_store ? ` · data store ${data.data_store}` : "");
-
-  const drawn = Draw.render(svg, graph, (id) => select(id));
-  const pz = Draw.panZoom(svg, drawn.root, drawn.L);
-  $("zin").onclick = pz.zin; $("zout").onclick = pz.zout; $("zfit").onclick = pz.fit;
 
   const known = new Set(data.data_links.filter((d) => d.match === "exact" || d.match === "case-only").map((d) => d.schema + "." + d.table));
   const tableHref = (t) => data.data_store && known.has(t) ? `../../data-stores/${encodeURIComponent(data.data_store)}/view.html#t=${encodeURIComponent(t)}` : null;
 
-  function clear() {
+  // ---------- view: zoom and pan ----------
+  const stageSize = () => ({ w: stage.clientWidth, h: stage.clientHeight });
+  const mini = Minimap.create($("minimap"), (x, y) => centerOn(x, y, st.view.k));
+  function applyView() {
+    const v = st.view;
+    if (drawn) drawn.root.setAttribute("transform", `translate(${v.x},${v.y}) scale(${v.k})`);
+    svg.classList.toggle("lod-low", v.k < 0.45);
+    $("pct").textContent = Math.round(v.k * 100) + "%";
+    const s = stageSize();
+    mini.view(v, s.w, s.h);
+  }
+  function zoomAt(px, py, factor) {
+    const v = st.view, k = Core.clamp(v.k * factor, 0.08, 4);
+    v.x = px - (px - v.x) * (k / v.k); v.y = py - (py - v.y) * (k / v.k); v.k = k;
+    applyView();
+  }
+  function fit() {
+    const b = st.placed.bounds, s = stageSize();
+    const k = Core.clamp(Math.min(s.w / b.w, s.h / b.h), 0.08, 1.2);
+    st.view = { k, x: (s.w - b.w * k) / 2 - b.x * k, y: Math.max(10, (s.h - b.h * k) / 2) - b.y * k };
+    applyView();
+  }
+  function centerOn(x, y, k) {
+    const s = stageSize();
+    st.view = { k, x: s.w / 2 - x * k, y: s.h / 2 - y * k };
+    applyView();
+  }
+  function focusNode(id) {
+    const p = st.placed.pos[id], b = st.sizes[id];
+    if (!p) return;
+    const s = stageSize();
+    const k = Core.clamp(Math.min(s.w / (b.w + 240), s.h / (b.h + 160)), Math.max(st.view.k, 0.75), 1.6);
+    centerOn(p.x + b.w / 2, p.y + b.h / 2, k);
+  }
+  stage.addEventListener("wheel", (ev) => {
+    ev.preventDefault();
+    const r = stage.getBoundingClientRect();
+    zoomAt(ev.clientX - r.left, ev.clientY - r.top, ev.deltaY < 0 ? 1.12 : 1 / 1.12);
+  }, { passive: false });
+  let drag = null;
+  svg.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0 || ev.target.closest(".node")) return;
+    drag = { sx: ev.clientX, sy: ev.clientY, vx: st.view.x, vy: st.view.y };
+    svg.setPointerCapture(ev.pointerId); svg.classList.add("drag");
+  });
+  svg.addEventListener("pointermove", (ev) => {
+    if (!drag) return;
+    st.view.x = drag.vx + ev.clientX - drag.sx; st.view.y = drag.vy + ev.clientY - drag.sy;
+    applyView();
+  });
+  const endDrag = () => { drag = null; svg.classList.remove("drag"); };
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
+  svg.addEventListener("dblclick", (ev) => {
+    const g = ev.target.closest(".node");
+    if (g) focusNode(g.dataset.id);
+    else { const r = stage.getBoundingClientRect(); zoomAt(ev.clientX - r.left, ev.clientY - r.top, 1.6); }
+  });
+
+  // ---------- drawing and marks ----------
+  function rebuild(refit) {
+    st.sizes = Layout.sizes(graph, st.level);
+    st.placed = Layout.place(graph, st.sizes);
+    drawn = Draw.render(svg, graph, st.sizes, st.placed, (id) => select(id));
+    for (const [id, g] of drawn.nodeEls) g.dataset.id = id;
+    for (const b of document.querySelectorAll("[data-level]")) b.setAttribute("aria-pressed", String(b.dataset.level === st.level));
+    if (refit) fit(); else applyView();
+    remark();
+  }
+  function clearMarks() {
     svg.classList.remove("tracing");
     for (const n of drawn.nodeEls.values()) n.classList.remove("hi", "sel");
     for (const e of drawn.edgeEls.values()) e.classList.remove("hi");
+    for (const rows of drawn.rowEls.values()) for (const r of rows) r.classList.remove("hi");
     for (const a of document.querySelectorAll(".list a.on")) a.classList.remove("on");
-    current = null;
   }
-  function trace(op) {
-    clear();
-    const t = Model.trace(data, op);
-    if (!t) return;
-    current = op;
-    svg.classList.add("tracing");
-    for (const id of t.nodes) { const n = drawn.nodeEls.get(id); if (n) n.classList.add("hi"); }
-    for (const k of t.edges) { const e = drawn.edgeEls.get(k); if (e) e.classList.add("hi"); }
-    const a = document.querySelector(`.list a[data-op="${CSS.escape(op)}"]`); if (a) a.classList.add("on");
-    history.replaceState(null, "", "#o=" + encodeURIComponent(op));
-    showOperation(op);
+  function remark() {
+    clearMarks();
+    if (st.op) {
+      const m = Layout.marks(data, st.op);
+      svg.classList.add("tracing");
+      for (const id of m.nodes) { const n = drawn.nodeEls.get(id); if (n) n.classList.add("hi"); }
+      for (const k of m.edges) { const e = drawn.edgeEls.get(k); if (e) e.classList.add("hi"); }
+      for (const meth of m.methods) for (const r of drawn.rowEls.get(meth) || []) r.classList.add("hi");
+      const a = document.querySelector(`.list a[data-op="${CSS.escape(st.op)}"]`); if (a) a.classList.add("on");
+    } else if (st.hiNodes) {
+      if (st.hiNodes.size) svg.classList.add("tracing");
+      for (const id of st.hiNodes) { const n = drawn.nodeEls.get(id); if (n) n.classList.add("hi"); }
+    }
+    if (st.sel) { const n = drawn.nodeEls.get(st.sel); if (n) n.classList.add("sel"); }
+    mini.draw(st.placed.pos, st.sizes, st.placed.bounds, st.sel);
   }
+  function reset() { st.op = null; st.sel = null; st.hiNodes = null; }
+
+  // ---------- details ----------
   const modelLink = (n) => `<a href="#m=${esc(n)}" data-m="${esc(n)}">${esc(n)}</a>`;
   const modelList = (names) => (names && names.length ? names.map(modelLink).join(", ") : "none");
-  function showOperation(op) {
+  const sigLine = (sg) => {
+    if (!sg) return "";
+    const used = [...new Set([...sg.parameters.flatMap((p) => p.models), ...sg.returns.models])].sort();
+    return `<code>${esc(sg.text)}</code>${used.length ? `<br><small>models ${modelList(used)}</small>` : ""}`;
+  };
+  function trace(op) {
+    if (!data.chains[op]) return;
+    reset(); st.op = op;
+    remark();
+    history.replaceState(null, "", "#o=" + encodeURIComponent(op));
     const ch = data.chains[op];
     const [comp, opName] = op.split(".");
     const o = (data.components.find((x) => x.name === comp) || { operations: [] }).operations.find((x) => x.name === opName) || {};
     const calls = data.calls.filter((k) => k.from === op || ch.reaches.includes(k.from));
     detail(`<h2>${esc(op)}</h2><p>Operation of <a href="#c=${esc(comp)}" data-c="${esc(comp)}">${esc(comp)}</a>${ch.cycle ? " · the chain has a cycle" : ""}</p>
+      ${o.signature ? `<p>${sigLine(o.signature)}${o.contract ? `<br><small>contract <code>${esc(o.contract)}</code></small>` : ""}</p>` : ""}
       <p>Takes ${modelList(o.takes)} · returns ${modelList(o.returns)}</p>
-      <h3>Calls in the chain</h3><ul>${calls.map((k) => `<li><code>${esc(k.from)}</code> → <code>${esc(k.to)}</code> ${tag(k.provenance)}${k.allowed === false ? " " + tag("not allowed", "bad") : ""}</li>`).join("") || "<li>none</li>"}</ul>
+      <h3>Calls in the chain</h3><ul>${calls.map((k) => `<li><code>${esc(k.from)}</code> → <code>${esc(k.to)}</code> ${tag(k.provenance)}${k.allowed === false ? " " + tag("not allowed", "bad") : ""}${k.signature ? `<br><small><code>${esc(k.signature.text)}</code></small>` : ""}</li>`).join("") || "<li>none</li>"}</ul>
       <h3>Tables</h3><ul>${ch.tables.map((t) => `<li>${tableHref(t) ? `<a href="${esc(tableHref(t))}">${esc(t)}</a>` : `<code>${esc(t)}</code>`}</li>`).join("") || "<li>none</li>"}</ul>
       <h3>External APIs</h3><ul>${ch.apis.map((a) => `<li><code>${esc(a)}</code></li>`).join("") || "<li>none</li>"}</ul>`);
   }
   function select(id) {
     if (id.startsWith("c:")) return showComponent(id.slice(2));
-    clear();
-    const n = drawn.nodeEls.get(id); if (n) n.classList.add("sel");
+    reset(); st.sel = id;
+    remark();
     if (id.startsWith("t:")) {
       const t = id.slice(2), links = data.data_links.filter((d) => (d.schema ? d.schema + "." + d.table : d.table) === t);
       detail(`<h2>${esc(t)}</h2><p>Table${tableHref(t) ? ` · <a href="${esc(tableHref(t))}">open in the data-store view</a>` : ""}</p>
@@ -68,18 +155,26 @@
         <h3>Used by</h3><ul>${links.map((x) => `<li><a href="#c=${esc(x.component)}" data-c="${esc(x.component)}">${esc(x.component)}</a> (${esc(x.methods.join(", "))}) ${tag(x.provenance)}<br><small>${esc(x.reason)}</small></li>`).join("")}</ul>`);
     }
   }
+  function contractSection(comp) {
+    const entries = comp.contract || [];
+    if (!entries.length) return `<h3>Service contract</h3><ul><li>none</li></ul>`;
+    const inferred = entries.every((e) => e.provenance === "inferred");
+    return `<h3>Service contract</h3>${inferred ? `<p><small>${tag("inferred")} ${esc(entries[0].reason)}</small></p>` : ""}<ul>${entries.map((e) =>
+      `<li>${sigLine(e.signature)}<br><small>${e.interface ? `<code>${esc(e.interface)}</code> · ` : ""}${esc(e.file)}:${e.line} ${tag(e.provenance)}</small></li>`).join("")}</ul>`;
+  }
   function showComponent(name) {
-    clear();
     const comp = data.components.find((x) => x.name === name);
     if (!comp) return;
-    const n = drawn.nodeEls.get("c:" + name); if (n) n.classList.add("sel");
+    reset(); st.sel = "c:" + name;
+    remark();
     history.replaceState(null, "", "#c=" + encodeURIComponent(name));
     const out = data.calls.filter((k) => k.from_component === name), inc = data.calls.filter((k) => k.to_component === name);
     const carried = (k) => (k.takes && k.takes.length) || (k.returns && k.returns.length)
       ? `<br><small>takes ${modelList(k.takes)} · returns ${modelList(k.returns)}</small>` : "";
     const callLi = (k) => `<li><code>${esc(k.from)}</code> → <code>${esc(k.to)}</code> ${tag(k.provenance)}${k.allowed === false ? " " + tag("not allowed", "bad") : ""}<br><small>${esc(k.reason)} · ${esc(k.file)}:${k.line}</small>${carried(k)}</li>`;
     detail(`<h2>${esc(name)}</h2><p>${esc(comp.role)} ${tag(comp.role_provenance || "unclassified")} — ${esc(comp.role_reason)}<br><small><code>${esc(comp.full_name)}</code> · ${esc(comp.file)}:${comp.line}</small></p>
-      ${comp.operations.length ? `<h3>Operations</h3><ul>${comp.operations.map((o) => `<li><a href="#o=${esc(name + "." + o.name)}" data-op="${esc(name + "." + o.name)}">${esc(o.name)}</a> <small>line ${o.line} · takes ${modelList(o.takes)} · returns ${modelList(o.returns)}</small></li>`).join("")}</ul>` : ""}
+      ${contractSection(comp)}
+      ${comp.operations.length ? `<h3>Operations</h3><ul>${comp.operations.map((o) => `<li><a href="#o=${esc(name + "." + o.name)}" data-op="${esc(name + "." + o.name)}">${esc(o.name)}</a> <small>line ${o.line}</small>${o.signature ? `<br><small><code>${esc(o.signature.text)}</code></small>` : ""}</li>`).join("")}</ul>` : ""}
       <h3>Models exchanged</h3><ul>${models.filter((m) => m.exchanged.some((e) => e.method.split(".")[0] === name)).map((m) => `<li>${modelLink(m.name)} <small>${esc(m.exchanged.filter((e) => e.method.split(".")[0] === name).map((e) => e.method.split(".")[1] + " " + e.direction).join(", "))}</small></li>`).join("") || "<li>none</li>"}</ul>
       <h3>Calls out</h3><ul>${out.map(callLi).join("") || "<li>none</li>"}</ul>
       <h3>Calls in</h3><ul>${inc.map(callLi).join("") || "<li>none</li>"}</ul>
@@ -89,17 +184,17 @@
   }
   const attr = (a) => "[" + a.name + (a.arguments == null ? "" : "(" + a.arguments + ")") + "]";
   function showModel(name) {
-    clear();
     const m = models.find((x) => x.name === name);
     if (!m) return;
+    reset();
     history.replaceState(null, "", "#m=" + encodeURIComponent(name));
     const users = new Set(m.exchanged.map((e) => "c:" + e.method.split(".")[0]));
     const tableOf = (x) => (x && x.entity && x.table ? "t:" + (x.schema ? x.schema + "." + x.table : x.table) : null);
     for (const x of [m, ...data.model_links.filter((l) => l.model === name).map((l) => models.find((e) => e.name === l.entity))]) {
       const t = tableOf(x); if (t) users.add(t);
     }
-    if (users.size) svg.classList.add("tracing");
-    for (const id of users) { const n = drawn.nodeEls.get(id); if (n) n.classList.add("hi"); }
+    st.hiNodes = users;
+    remark();
     const links = data.model_links.filter((l) => l.model === name || l.entity === name);
     const t = m.entity && m.table ? (m.schema ? m.schema + "." + m.table : m.table) : null;
     const rows = m.kind === "enum"
@@ -122,11 +217,14 @@
     const d = $("detail");
     d.hidden = false;
     d.innerHTML = `<button class="close" type="button" aria-label="Close">×</button>` + html;
-    d.querySelector(".close").onclick = () => { d.hidden = true; clear(); history.replaceState(null, "", "#"); };
+    d.querySelector(".close").onclick = () => clearAll();
     for (const a of d.querySelectorAll("a[data-c]")) a.onclick = (ev) => { ev.preventDefault(); showComponent(a.dataset.c); };
     for (const a of d.querySelectorAll("a[data-op]")) a.onclick = (ev) => { ev.preventDefault(); trace(a.dataset.op); };
     for (const a of d.querySelectorAll("a[data-m]")) a.onclick = (ev) => { ev.preventDefault(); showModel(a.dataset.m); };
   }
+  function clearAll() { reset(); remark(); $("detail").hidden = true; history.replaceState(null, "", "#"); }
+
+  // ---------- sidebar ----------
   function list(q) {
     q = (q || "").toLowerCase();
     const hit = (s) => !q || s.toLowerCase().includes(q);
@@ -134,8 +232,8 @@
     const ops = data.components.flatMap((x) => x.operations.map((o) => x.name + "." + o.name)).filter(hit);
     if (ops.length) html += `<h3>Operations</h3>` + ops.map((o) => `<a href="#o=${esc(o)}" data-op="${esc(o)}">${esc(o)}</a>`).join("");
     for (const role of data.roles) {
-      const comps = data.components.filter((x) => x.role === role && hit(x.name));
-      if (comps.length) html += `<h3>${esc(role)}</h3>` + comps.map((x) => `<a href="#c=${esc(x.name)}" data-c="${esc(x.name)}">${esc(x.name)}</a>`).join("");
+      const comps = data.components.filter((x) => x.role === role && (hit(x.name) || (x.contract || []).some((e) => hit(e.name))));
+      if (comps.length) html += `<h3>${esc(role)}</h3>` + comps.map((x) => `<a href="#c=${esc(x.name)}" data-c="${esc(x.name)}">${esc(x.name)} <span class="sub">${(x.contract || []).length} methods</span></a>`).join("");
     }
     for (const role of data.model_roles || []) {
       const ms = models.filter((m) => m.role === role && (hit(m.name) || m.properties.some((p) => hit(p.name))));
@@ -145,28 +243,48 @@
     if (tables.length) html += `<h3>Tables</h3>` + tables.map((t) => `<a href="#" data-t="${esc(t)}">${esc(t)}</a>`).join("");
     $("list").innerHTML = html || `<p class="hint" style="position:static;padding:8px 12px">No match.</p>`;
     for (const a of $("list").querySelectorAll("a[data-op]")) a.onclick = (ev) => { ev.preventDefault(); trace(a.dataset.op); };
-    for (const a of $("list").querySelectorAll("a[data-c]")) a.onclick = (ev) => { ev.preventDefault(); showComponent(a.dataset.c); };
+    for (const a of $("list").querySelectorAll("a[data-c]")) a.onclick = (ev) => { ev.preventDefault(); showComponent(a.dataset.c); focusNode("c:" + a.dataset.c); };
     for (const a of $("list").querySelectorAll("a[data-m]")) a.onclick = (ev) => { ev.preventDefault(); showModel(a.dataset.m); };
     for (const a of $("list").querySelectorAll("a[data-t]")) a.onclick = (ev) => { ev.preventDefault(); select("t:" + a.dataset.t); };
   }
+
+  // ---------- header controls ----------
   $("search").addEventListener("input", (ev) => list(ev.target.value));
-  $("clear").onclick = () => { clear(); $("detail").hidden = true; history.replaceState(null, "", "#"); };
+  $("clear").onclick = () => clearAll();
   $("only-bad").onchange = (ev) => svg.classList.toggle("onlybad", ev.target.checked);
+  for (const b of document.querySelectorAll("[data-level]")) b.addEventListener("click", () => {
+    st.level = b.dataset.level; store.set("level", st.level); rebuild(true);
+  });
+  $("side-toggle").addEventListener("click", () => {
+    const collapsed = $("main").classList.toggle("side-collapsed");
+    $("side-toggle").setAttribute("aria-expanded", String(!collapsed));
+  });
   const themes = ["system", "light", "dark"];
-  $("theme").onclick = () => { const cur = document.documentElement.dataset.theme || "system";
-    const next = themes[(themes.indexOf(cur) + 1) % 3];
-    if (next === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = next;
-    $("theme").textContent = "Theme: " + next; };
+  let theme = store.get("theme", "system");
+  const applyTheme = () => {
+    if (theme === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme;
+    $("theme").textContent = "Theme: " + theme;
+  };
+  $("theme").onclick = () => { theme = themes[(themes.indexOf(theme) + 1) % 3]; store.set("theme", theme); applyTheme(); };
+  applyTheme();
+  $("zin").onclick = () => { const s = stageSize(); zoomAt(s.w / 2, s.h / 2, 1.25); };
+  $("zout").onclick = () => { const s = stageSize(); zoomAt(s.w / 2, s.h / 2, 0.8); };
+  $("zfit").onclick = () => fit();
   document.addEventListener("keydown", (ev) => {
     if (ev.target.tagName === "INPUT") { if (ev.key === "Escape") ev.target.blur(); return; }
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const s = stageSize();
     if (ev.key === "/") { ev.preventDefault(); $("search").focus(); }
-    else if (ev.key === "Escape") $("clear").click();
-    else if (ev.key === "0") pz.fit();
+    else if (ev.key === "Escape") clearAll();
+    else if (ev.key === "+" || ev.key === "=") zoomAt(s.w / 2, s.h / 2, 1.25);
+    else if (ev.key === "-") zoomAt(s.w / 2, s.h / 2, 0.8);
+    else if (ev.key === "0") fit();
   });
-  svg.addEventListener("click", () => { if (current) return; });
+  let resizeTimer = 0;
+  new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(applyView, 60); }).observe(stage);
+
   list("");
-  pz.fit();
-  window.addEventListener("resize", pz.fit);
+  rebuild(true);
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith("c=")) showComponent(h.slice(2));
   else if (h.startsWith("o=")) trace(h.slice(2));

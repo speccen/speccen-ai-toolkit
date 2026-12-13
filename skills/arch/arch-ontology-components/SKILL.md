@@ -154,7 +154,15 @@ the component and model pages its task touches, and follows a data link to the d
 
 `view.html` is self-contained (no network): one column per taxonomy role, then the tables and the
 external APIs; declared links solid, inferred dashed, certified bold, calls the taxonomy does not
-allow in red. Search; click an operation to trace its chain; click a box for its details; link to
+allow in red. Three detail levels: **Names** (the component only), **Contract** (the default: one
+row per service contract method) and **Signatures** (one row per full signature; a box widens up
+to 460 px and cuts a longer line, with the full text on hover); the view remembers the level and
+the theme per codebase. A minimap in the corner shows the whole diagram and the visible area —
+click or drag in it to move there. The zoom percentage shows next to the zoom buttons; double-click
+a box to zoom to it; `+`, `-` and `0` zoom and fit; ☰ hides the sidebar; below 45 % zoom a box
+shows only its name. Search (components also match their contract method names); click an
+operation to trace its chain — at Contract and Signatures the reached methods are marked in their
+boxes; click a box for its details, which list its service contract; link to
 a component with `#c=<Name>`, an operation with `#o=<Component>.<Operation>` or a model with
 `#m=<Name>`. A model opens its properties, attributes, entity and table, and highlights the
 components that exchange it; an operation's panel lists the models it takes and returns. A table opens the
@@ -168,12 +176,25 @@ data store's own `view.html#t=<schema>.<table>`. Its source is the `viewer/` fol
 - **components** — every class with behaviour (constructor dependencies or methods, or a base type
   a role names, such as `DbContext`) that is not an EF Core entity, an entity configuration, a
   migration or an AutoMapper profile: name, namespace, file and line, role with its provenance and
-  reason, constructor dependencies, and — for roles that own operations — its public methods as
-  **operations**, each with the models it takes and returns.
+  reason, constructor dependencies, its **service contract**, and — for roles that own operations —
+  its public methods as **operations**, each with the models it takes and returns (`takes`,
+  `returns`), its `signature` and, when the method is in the contract, `contract`
+  (`<Interface>.<Method>`).
+- **contract** — per component: the methods declared in every interface of the scanned source that
+  its class lists as a base, with the interfaces those extend, in declaration order (`declared`,
+  with the interface and the method's `file:line`); framework interfaces such as `IDisposable` are
+  left out. A class without such an interface has its public methods as its contract (`inferred`,
+  reason "no codebase interface: public methods"). Overloads are separate entries. Each entry has a
+  `signature`: `text` (for example `Task Cancel(long bookingId)`), `generics`, `parameters` in
+  order — `name`, `type` as written, `modifier` (`ref`, `out`, `in`, `params`, `this`), `nullable`,
+  `default` as written, `models` — and `returns`: `type` as written, `unwrapped` (without
+  `Task<>`/`ValueTask<>`; null for `Task` and `void`), `async`, `models`. `counts.contract_methods`
+  is their total. The keys are additions to format `/1`; no earlier key changed.
 - **calls** — between components, from a public method (with its private helpers folded in) through
   an injected field or parameter: the target resolved by its concrete type or DI registration
   (`declared`) or as the only implementer of an unregistered interface (`inferred`), whether the
-  taxonomy's `may_call` allows it, and the models the target method takes and returns.
+  taxonomy's `may_call` allows it, the models the target method takes and returns, and the target
+  method's `signature`.
 - **models** — the codebase types in a component's public method signatures (`Task<>`, `List<>`,
   `IEnumerable<>`, `ActionResult<>`, arrays and `?` unwrapped), every type reachable from them
   through properties, and every EF Core entity. Per model: kind, base types, generic parameters,

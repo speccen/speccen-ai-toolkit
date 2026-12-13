@@ -15,6 +15,10 @@ description: "ResourceAccess PersonAccess: operations, calls and links"
 - Role: ResourceAccess — inferred: name ends in Access (id `role:PersonAccess`)
 - Dependencies: `HarbourDbContext`
 
+## Service contract
+
+- `Task<object?> Find(long personId)` — `IPersonAccess` · `Access/PersonAccess.cs:7` · declared
+
 ## Calls out
 
 None.

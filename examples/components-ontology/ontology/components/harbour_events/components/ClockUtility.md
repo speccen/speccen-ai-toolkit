@@ -15,6 +15,11 @@ description: "Utility ClockUtility: operations, calls and links"
 - Role: Utility — inferred: name ends in Utility (id `role:ClockUtility`)
 - Dependencies: none
 
+## Service contract
+
+- `DateTimeOffset Now()` — `IClockUtility` · `Utilities/ClockUtility.cs:5` · declared
+- `DateOnly Today()` — `IClockUtility` · `Utilities/ClockUtility.cs:6` · declared
+
 ## Calls out
 
 None.

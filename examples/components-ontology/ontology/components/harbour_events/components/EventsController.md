@@ -15,6 +15,13 @@ description: "Client EventsController: operations, calls and links"
 - Role: Client — inferred: name ends in Controller (id `role:EventsController`)
 - Dependencies: `IEventManager`
 
+## Service contract
+
+Inferred: no codebase interface: public methods.
+
+- `Task<IReadOnlyList<SessionSummaryDto>> Upcoming()` — no interface · `Clients/EventsController.cs:19` · inferred · models [`SessionSummaryDto`](../models/SessionSummaryDto.md)
+- `Task Publish(long id)` — no interface · `Clients/EventsController.cs:22` · inferred
+
 ## Calls out
 
 | From | To | Provenance | Allowed | At | Id |

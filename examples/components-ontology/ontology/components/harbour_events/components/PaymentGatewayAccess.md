@@ -15,6 +15,11 @@ description: "ResourceAccess PaymentGatewayAccess: operations, calls and links"
 - Role: ResourceAccess — inferred: name ends in Access (id `role:PaymentGatewayAccess`)
 - Dependencies: `IHttpClientFactory`
 
+## Service contract
+
+- `Task<PaymentReceipt> Capture(PaymentRequest request)` — `IPaymentGatewayAccess` · `Access/PaymentGatewayAccess.cs:7` · declared · models [`PaymentReceipt`](../models/PaymentReceipt.md), [`PaymentRequest`](../models/PaymentRequest.md)
+- `Task Refund(RefundRequest request)` — `IPaymentGatewayAccess` · `Access/PaymentGatewayAccess.cs:8` · declared · models [`RefundRequest`](../models/RefundRequest.md)
+
 ## Calls out
 
 None.

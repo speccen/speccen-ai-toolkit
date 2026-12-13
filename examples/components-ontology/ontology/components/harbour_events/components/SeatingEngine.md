@@ -15,6 +15,10 @@ description: "Engine SeatingEngine: operations, calls and links"
 - Role: Engine — inferred: name ends in Engine (id `role:SeatingEngine`)
 - Dependencies: `IBookingAccess`, `IEventAccess`
 
+## Service contract
+
+- `Task Assign(long bookingId)` — `ISeatingEngine` · `Engines/SeatingEngine.cs:7` · declared
+
 ## Calls out
 
 | From | To | Provenance | Allowed | At | Id |

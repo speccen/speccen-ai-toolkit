@@ -15,6 +15,10 @@ description: "Engine PricingEngine: operations, calls and links"
 - Role: Engine — inferred: name ends in Engine (id `role:PricingEngine`)
 - Dependencies: none
 
+## Service contract
+
+- `decimal Price(object ticketType, int quantity)` — `IPricingEngine` · `Engines/PricingEngine.cs:5` · declared
+
 ## Calls out
 
 None.
