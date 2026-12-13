@@ -3,7 +3,7 @@ type: Summary
 phase: "05 — Implementation"
 status: COMPLETE
 phase_file: ./phase.md
-description: arch-ontology-components implemented — shared index, C# scanner, pluggable taxonomy, model with provenance, pages, view, skill, docs and sample; T-1 – T-15 green; renamed from code to components by the Architect
+description: arch-ontology-components implemented — components, operations, call chains, models exchanged between components with properties and attributes, data and API links, all with provenance; T-1 – T-21 green
 ---
 
 # Phase 05 Summary — Implementation
@@ -23,8 +23,15 @@ delegates to it); governing docs, README, ARCHITECTURE, CI; `examples/components
 17 components, 9 operations, 15 data links, 2 API links over `harbour_events`. A headless Chrome
 render shows the view and a traced operation.
 
-**Deviations:** 3 → [detail](./phase.md#deviations) — (1) the Architect renamed the layer to
-*components*; (2) the sample builds both layers; (3) four fixes the sample exposed.
+**Amendment 1 (models):** at the Architect's request, the layer also records the models exchanged
+between components — requests, DTOs, contracts, enums and entities — with their properties
+(type, nullable, `required`, accessors, default, attributes with arguments), enum members, XML
+summaries, roles from the taxonomy's `model_roles`, where each is exchanged, model → entity links
+and entity property → column links; one page per model; models in the view. T-16 – T-21 red at
+`876b3f5`, green at `4f135bf`. The sample has 25 models.
+
+**Deviations:** 4 → [detail](./phase.md#deviations) — (1) the Architect renamed the layer to
+*components*; (2) the sample builds both layers; (3) four fixes the sample exposed; (4) a component is a class with behaviour.
 
 **Open items carried forward:** the nine binding placeholder ADRs and five material delegated
 decisions → end-of-run review.

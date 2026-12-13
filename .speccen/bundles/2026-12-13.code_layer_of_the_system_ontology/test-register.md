@@ -1,6 +1,6 @@
 ---
 type: TestRegister
-description: 15 planned tests (14 proof-1, 1 logic); 0 open divergences
+description: 21 planned tests (20 proof-1, 1 logic); 0 open divergences
 ---
 
 # 2026-12-13.code_layer_of_the_system_ontology — Test register
@@ -28,6 +28,12 @@ description: 15 planned tests (14 proof-1, 1 logic); 0 open divergences
 | T-13 | proof-1 | unit | R-10 | first | — | `tests/arch-ontology/test_components_ontology.py:252` | — | red | pass | mutant not required at level light |
 | T-14 | proof-1 | unit | R-13, R-14 | first | — | `tests/arch-ontology/test_components_ontology.py:267` | — | red | pass | mutant not required at level light |
 | T-15 | logic | unit | R-2 | first | — | `tests/arch-ontology/test_components_ontology.py:147` | — | red | pass | — |
+| T-16 | proof-1 | unit | R-16 | first | — | `tests/arch-ontology/test_components_ontology.py:298` | — | red | pass | mutant not required at level light |
+| T-17 | proof-1 | unit | R-15 | first | — | `tests/arch-ontology/test_components_ontology.py:323` | — | red | pass | mutant not required at level light |
+| T-18 | proof-1 | unit | R-17 | first | — | `tests/arch-ontology/test_components_ontology.py:334` | — | red | pass | mutant not required at level light |
+| T-19 | proof-1 | unit | R-18 | first | — | `tests/arch-ontology/test_components_ontology.py:354` | — | red | pass | mutant not required at level light |
+| T-20 | proof-1 | unit | R-19 | first | — | `tests/arch-ontology/test_components_ontology.py:366` | — | red | pass | mutant not required at level light |
+| T-21 | proof-1 | unit | R-20 | first | — | `tests/arch-ontology/test_components_ontology.py:380` | — | red | pass | mutant not required at level light |
 
 ## Mutant not required
 
@@ -45,6 +51,12 @@ description: 15 planned tests (14 proof-1, 1 logic); 0 open divergences
 - T-12 (unit, proof-1) — mutant not required at level light
 - T-13 (unit, proof-1) — mutant not required at level light
 - T-14 (unit, proof-1) — mutant not required at level light
+- T-16 (unit, proof-1) — mutant not required at level light
+- T-17 (unit, proof-1) — mutant not required at level light
+- T-18 (unit, proof-1) — mutant not required at level light
+- T-19 (unit, proof-1) — mutant not required at level light
+- T-20 (unit, proof-1) — mutant not required at level light
+- T-21 (unit, proof-1) — mutant not required at level light
 
 ## Divergences
 

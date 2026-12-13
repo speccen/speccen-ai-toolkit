@@ -2,7 +2,7 @@
 type: Phase
 phase: "05 — Implementation"
 status: COMPLETE
-description: The components layer implemented — shared index, scanner, taxonomy, model, pages, view, skill, docs and sample; fifteen tests green; three deviations
+description: The components layer implemented, with the models exchanged between components (amendment 1) — twenty-one tests green; four deviations
 ---
 
 <a id="phase-top"></a>
@@ -24,6 +24,9 @@ description: The components layer implemented — shared index, scanner, taxonom
 | 5 The view | done | T-13 green; `node --check` on every viewer module |
 | 6 Skill, documents, sample | done | T-14 green; commit `3f1932c` |
 | 7 Validation | done | full suites green; headless Chrome render of the sample view and of `#o=BookingManager.Book` |
+| 8 Models: fixture and failing tests (amendment 1) | done | commit `876b3f5`; T-16 – T-21 red (KeyError on `models`, `model_links`, `summary`, `takes`; T-21 assertion) |
+| 9 Models: scanner and model builder | done | T-16 – T-20 green |
+| 10 Models: pages, view, docs, sample | done | T-21, T-14 green at `4f135bf`; headless Chrome render of `#m=BookingDto` |
 
 <a id="deviations"></a>
 ## Deviations
@@ -68,6 +71,18 @@ description: The components layer implemented — shared index, scanner, taxonom
   data-store layer records the database name as a declared fact. Every other part is still checked.
 - **Decided by:** the delegate (implementation detail; DD-10's rule — no configuration value is written — is unchanged).
 
+### Deviation 4 — a component is a class with behaviour
+
+- **Plan said (DD-24 implied):** components are every class that is not an interface, entity,
+  configuration or migration; models are the other exchanged types.
+- **Found:** with models in scope, DTO classes became unclassified components, and a helper record in
+  `Engines/` was classified as an Engine by its folder.
+- **Now:** a component is a class with constructor dependencies or methods, or one whose base type a
+  role names (a `DbContext`); AutoMapper `Profile`s are neither. Records, structs, enums and
+  property-only classes are model candidates. The fixture's `Odd` gained a method so that it stays
+  "a class no rule matches" (T-4).
+- **Decided by:** the delegate (implementation detail within DD-24).
+
 <a id="test-runs"></a>
 ## Test runs
 
@@ -103,3 +118,16 @@ description: The components layer implemented — shared index, scanner, taxonom
 | T-14 | green | pass | 3f1932c | `python -I -m unittest discover -s tests/arch-ontology` → 65 OK |
 | T-15 | red-first | red | 2da1b58 | NotImplementedError |
 | T-15 | green | pass | 3f1932c | `python -I -m unittest discover -s tests/arch-ontology` → 65 OK |
+| T-16 | red-first | red | 876b3f5 | KeyError: the model is not built yet |
+| T-16 | green | pass | 4f135bf | `python -I -m unittest discover -s tests/arch-ontology` → 71 OK |
+| T-17 | red-first | red | 876b3f5 | KeyError: the model is not built yet |
+| T-17 | green | pass | 4f135bf | `python -I -m unittest discover -s tests/arch-ontology` → 71 OK |
+| T-18 | red-first | red | 876b3f5 | KeyError: the model is not built yet |
+| T-18 | green | pass | 4f135bf | `python -I -m unittest discover -s tests/arch-ontology` → 71 OK |
+| T-19 | red-first | red | 876b3f5 | KeyError: the model is not built yet |
+| T-19 | green | pass | 4f135bf | `python -I -m unittest discover -s tests/arch-ontology` → 71 OK |
+| T-20 | red-first | red | 876b3f5 | KeyError: the model is not built yet |
+| T-20 | green | pass | 4f135bf | `python -I -m unittest discover -s tests/arch-ontology` → 71 OK |
+| T-21 | red-first | red | 876b3f5 | assertion |
+| T-21 | green | pass | 4f135bf | `python -I -m unittest discover -s tests/arch-ontology` → 71 OK |
+| T-14 | green | pass | 4f135bf | sample regenerated with models; 71 OK |

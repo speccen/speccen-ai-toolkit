@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-13
 
+- **13:13 — IMPLEMENTATION → CLOSE-OUT** — amendment 1 accepted under delegation: T-1 – T-21 green at `4f135bf`, register synced, headless render of `#m=BookingDto` checked · mode: autonomous (bundle config)
+- **13:13 — IMPLEMENTATION (amendment 1)** — models: scanner, model builder, pages, view, docs, sample (25 models); Deviation 4
 - **13:05 — CLOSE-OUT → SPECIFICATION (amendment 1)** — Architect: include "the canonical/dto models exchanged between components … with the models' properties, attributes, ... in detail"; "Extend this bundle"; scope "Exchanged + reachable". DD-24 – DD-30; plan phases 8 – 10; R-15 – R-20; T-16 – T-21
 - **12:57 — IMPLEMENTATION → CLOSE-OUT** — implementation accepted under delegation: T-1 – T-15 green at `3f1932c`, register synced (`--final` ok), headless render checked · mode: autonomous (bundle config)
 - **12:57 — IMPLEMENTATION** — plan phases 6 – 7: SKILL.md, governing docs, README, ARCHITECTURE, CI, `examples/components-ontology/`; Deviations 2 and 3
