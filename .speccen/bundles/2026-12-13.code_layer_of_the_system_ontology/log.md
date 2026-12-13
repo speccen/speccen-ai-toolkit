@@ -6,6 +6,9 @@ type: Log
 
 ## 2026-12-13
 
+- **13:17 — CLOSE-OUT review** — the nine binding ADRs set to DECIDED, each with the proposal of 06/1 – 06/9 quoted and DD-23, DD-25, DD-29 folded in (06/10 – 06/12), each with a compliance response; DD-1 – DD-30 set to ADOPTED as the Architect stated (DD-11, DD-24 already the Architect's)
+- **13:17 — CLOSE-OUT review** — accept *(answer to the review round 06/1 – 06/28 and its closing question "Record these decisions into their ADRs? — yes / not yet" — read as: every proposed answer accepted, and yes to recording them into their ADRs)*
+- **13:13 — CLOSE-OUT review** — review round put to the Architect: 06/1 – 06/9 binding ADRs (proposed: as built), 06/10 – 06/12 local decisions found binding (DD-23, DD-25, DD-29 → into their ADRs), 06/13 – 06/28 other delegated decisions (adopt); no graduation candidates pending
 - **13:13 — IMPLEMENTATION → CLOSE-OUT** — amendment 1 accepted under delegation: T-1 – T-21 green at `4f135bf`, register synced, headless render of `#m=BookingDto` checked · mode: autonomous (bundle config)
 - **13:13 — IMPLEMENTATION (amendment 1)** — models: scanner, model builder, pages, view, docs, sample (25 models); Deviation 4
 - **13:05 — CLOSE-OUT → SPECIFICATION (amendment 1)** — Architect: include "the canonical/dto models exchanged between components … with the models' properties, attributes, ... in detail"; "Extend this bundle"; scope "Exchanged + reachable". DD-24 – DD-30; plan phases 8 – 10; R-15 – R-20; T-16 – T-21

@@ -8,15 +8,15 @@ type: Index
 
 | ADR | Date | Status | Description |
 |---|---|---|---|
-| [2026-12-13.certification_file](./adrs/2026-12-13.certification_file.md) | 2026-12-13 | PENDING | How does the Architect certify a link, and how does it survive a regeneration? |
-| [2026-12-13.code_layer_layout](./adrs/2026-12-13.code_layer_layout.md) | 2026-12-13 | PENDING | Where and in which files is the code layer written? |
-| [2026-12-13.code_layer_stdlib_scanner](./adrs/2026-12-13.code_layer_stdlib_scanner.md) | 2026-12-13 | PENDING | How are C# facts extracted? |
-| [2026-12-13.configuration_values_never_recorded](./adrs/2026-12-13.configuration_values_never_recorded.md) | 2026-12-13 | PENDING | What may the code layer record from configuration (`appsettings*.json`, user secrets, environment)? |
-| [2026-12-13.layer_aware_ontology_index](./adrs/2026-12-13.layer_aware_ontology_index.md) | 2026-12-13 | PENDING | How does the ontology index list more than one layer, and who builds it? |
-| [2026-12-13.provenance_on_every_link](./adrs/2026-12-13.provenance_on_every_link.md) | 2026-12-13 | PENDING | Does every link carry file:line evidence and a declared / inferred / certified label? |
-| [2026-12-13.store_line_counts_every_layer](./adrs/2026-12-13.store_line_counts_every_layer.md) | 2026-12-13 | PENDING | What does the durable store's System ontology line count? |
-| [2026-12-13.taxonomy_file_format](./adrs/2026-12-13.taxonomy_file_format.md) | 2026-12-13 | PENDING | What is the taxonomy file's format, and how is a component recognised? |
-| [2026-12-13.taxonomy_pluggable](./adrs/2026-12-13.taxonomy_pluggable.md) | 2026-12-13 | PENDING | Is the component taxonomy pluggable, with IDesign as the default example? |
+| [2026-12-13.certification_file](./adrs/2026-12-13.certification_file.md) | 2026-12-13 | DECIDED | How does the Architect certify a link, and how does it survive a regeneration? |
+| [2026-12-13.code_layer_layout](./adrs/2026-12-13.code_layer_layout.md) | 2026-12-13 | DECIDED | Where and in which files is the code layer written? |
+| [2026-12-13.code_layer_stdlib_scanner](./adrs/2026-12-13.code_layer_stdlib_scanner.md) | 2026-12-13 | DECIDED | How are C# facts extracted? |
+| [2026-12-13.configuration_values_never_recorded](./adrs/2026-12-13.configuration_values_never_recorded.md) | 2026-12-13 | DECIDED | What may the code layer record from configuration (`appsettings*.json`, user secrets, environment)? |
+| [2026-12-13.layer_aware_ontology_index](./adrs/2026-12-13.layer_aware_ontology_index.md) | 2026-12-13 | DECIDED | How does the ontology index list more than one layer, and who builds it? |
+| [2026-12-13.provenance_on_every_link](./adrs/2026-12-13.provenance_on_every_link.md) | 2026-12-13 | DECIDED | Does every link carry file:line evidence and a declared / inferred / certified label? |
+| [2026-12-13.store_line_counts_every_layer](./adrs/2026-12-13.store_line_counts_every_layer.md) | 2026-12-13 | DECIDED | What does the durable store's System ontology line count? |
+| [2026-12-13.taxonomy_file_format](./adrs/2026-12-13.taxonomy_file_format.md) | 2026-12-13 | DECIDED | What is the taxonomy file's format, and how is a component recognised? |
+| [2026-12-13.taxonomy_pluggable](./adrs/2026-12-13.taxonomy_pluggable.md) | 2026-12-13 | DECIDED | Is the component taxonomy pluggable, with IDesign as the default example? |
 
 ## Bundle Control
 
@@ -68,3 +68,9 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | The components layer implemented — shared index, scanner, taxonomy, model, pages, view, skill, docs and sample; fifteen tests green; three deviations |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | arch-ontology-components implemented; T-1 – T-15 green; renamed from code to components by the Architect |
+
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | IN PROGRESS | Review round done — nine binding ADRs decided as proposed, DD-1 – DD-30 adopted; close-out documents next |

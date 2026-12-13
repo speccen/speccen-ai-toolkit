@@ -24,7 +24,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/13) |
 
 <a id="dd-2"></a>
 ## DD-2 — The component taxonomy is pluggable
@@ -41,7 +41,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — the Architect's words decide it |
 | **Reach** | binding (B-1 — later layers and skills must not assume one taxonomy) |
 | **ADR** | [2026-12-13.taxonomy_pluggable](./adrs/2026-12-13.taxonomy_pluggable.md) (binding placeholder, written in Phase 03) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/1) — ADR [2026-12-13.taxonomy_pluggable](./adrs/2026-12-13.taxonomy_pluggable.md), recorded on the same answer |
 
 <a id="dd-3"></a>
 ## DD-3 — .NET and EF Core only, in this bundle
@@ -58,7 +58,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/14) |
 
 <a id="dd-4"></a>
 ## DD-4 — The business layer is a later bundle
@@ -75,7 +75,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/15) |
 
 <a id="dd-5"></a>
 ## DD-5 — Read-only and static
@@ -92,7 +92,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — follows an existing rule |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/16) |
 
 <a id="dd-6"></a>
 ## DD-6 — Evidence and provenance on every link
@@ -109,7 +109,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | binding (B-1 — the business layer and later layers keep the same provenance model) |
 | **ADR** | [2026-12-13.provenance_on_every_link](./adrs/2026-12-13.provenance_on_every_link.md) (binding placeholder, written in Phase 03) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/2) — ADR [2026-12-13.provenance_on_every_link](./adrs/2026-12-13.provenance_on_every_link.md), recorded on the same answer |
 
 <a id="dd-7"></a>
 ## DD-7 — Extract with a stdlib scanner; the agent only classifies the rest
@@ -126,7 +126,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`) |
 | **Reach** | binding (B-4 — a C# text scanner is a mechanism the codebase did not have) |
 | **ADR** | [2026-12-13.code_layer_stdlib_scanner](./adrs/2026-12-13.code_layer_stdlib_scanner.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/3) — ADR [2026-12-13.code_layer_stdlib_scanner](./adrs/2026-12-13.code_layer_stdlib_scanner.md), recorded on the same answer |
 
 <a id="dd-8"></a>
 ## DD-8 — A layer-aware ontology index, built from every layer
@@ -143,7 +143,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`) |
 | **Reach** | binding (B-1 — every later layer, the business layer included, registers through this module; B-6 — changes the data-store skill's index convention) |
 | **ADR** | [2026-12-13.layer_aware_ontology_index](./adrs/2026-12-13.layer_aware_ontology_index.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/4) — ADR [2026-12-13.layer_aware_ontology_index](./adrs/2026-12-13.layer_aware_ontology_index.md), recorded on the same answer |
 
 <a id="dd-9"></a>
 ## DD-9 — The store's System ontology line counts every layer
@@ -160,7 +160,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | binding (B-6 — extends the durable-store navigation convention) |
 | **ADR** | [2026-12-13.store_line_counts_every_layer](./adrs/2026-12-13.store_line_counts_every_layer.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/5) — ADR [2026-12-13.store_line_counts_every_layer](./adrs/2026-12-13.store_line_counts_every_layer.md), recorded on the same answer |
 
 <a id="dd-10"></a>
 ## DD-10 — Configuration values are never recorded
@@ -177,7 +177,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`) |
 | **Reach** | binding (B-3 — a data-safety rule for every later code reader) |
 | **ADR** | [2026-12-13.configuration_values_never_recorded](./adrs/2026-12-13.configuration_values_never_recorded.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/6) — ADR [2026-12-13.configuration_values_never_recorded](./adrs/2026-12-13.configuration_values_never_recorded.md), recorded on the same answer |
 
 <a id="dd-11"></a>
 ## DD-11 — The skill is arch-ontology-code
@@ -214,7 +214,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`) |
 | **Reach** | binding (B-1 — every taxonomy, and the business layer, use this format) |
 | **ADR** | [2026-12-13.taxonomy_file_format](./adrs/2026-12-13.taxonomy_file_format.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/7) — ADR [2026-12-13.taxonomy_file_format](./adrs/2026-12-13.taxonomy_file_format.md), recorded on the same answer |
 
 <a id="dd-13"></a>
 ## DD-13 — Entity → table from EF Core's own mapping; convention is inferred
@@ -231,7 +231,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — follows EF Core's rules |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/17) |
 
 <a id="dd-14"></a>
 ## DD-14 — External APIs from HttpClient registrations and use
@@ -248,7 +248,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/18) |
 
 <a id="dd-15"></a>
 ## DD-15 — Certification lives in certified.json, which a regeneration keeps
@@ -265,7 +265,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | binding (B-4 — a person-owned file inside the generated ontology is new; the business layer will certify the same way) |
 | **ADR** | [2026-12-13.certification_file](./adrs/2026-12-13.certification_file.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/8) — ADR [2026-12-13.certification_file](./adrs/2026-12-13.certification_file.md), recorded on the same answer |
 
 <a id="dd-16"></a>
 ## DD-16 — Layout: `ontology/code/<codebase>/`
@@ -282,7 +282,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`) |
 | **Reach** | binding (B-1 — the business layer reads `code.json` and the component pages) |
 | **ADR** | [2026-12-13.code_layer_layout](./adrs/2026-12-13.code_layer_layout.md) |
-| **Status** | AMENDED BY ARCHITECT |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/9) — ADR [2026-12-13.code_layer_layout](./adrs/2026-12-13.code_layer_layout.md), recorded on the same answer |
 
 <a id="dd-17"></a>
 | **Architect** | Architect, 2026-12-13 12:51: "rename to arch-ontology-components, better fits my way of looking at it" — layer folder `ontology/components/<codebase>/`, `components.json` (format `speccen.ontology.components/1`); the rest unchanged |
@@ -302,7 +302,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/19) |
 
 <a id="dd-18"></a>
 ## DD-18 — Call chains through injected dependencies
@@ -319,7 +319,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/20) |
 
 <a id="dd-19"></a>
 ## DD-19 — A self-contained view.html, like the data-store view
@@ -336,7 +336,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/21) |
 
 <a id="dd-20"></a>
 ## DD-20 — The shared index module's place
@@ -353,7 +353,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — places a Phase 03 decision |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/22) |
 
 
 <a id="dd-21"></a>
@@ -371,7 +371,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — places a Phase 03 decision |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/23) |
 
 
 <a id="dd-22"></a>
@@ -389,7 +389,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — places a Phase 03 decision |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/24) |
 
 
 <a id="dd-23"></a>
@@ -405,9 +405,9 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | DD-7; DD-6 |
 | **Alternatives** | edit `code.json` (lost on regeneration) |
 | **Materiality** | not material |
-| **Reach** | local — places a Phase 03 decision |
-| **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Reach** | binding (B-4) — found in the review round (06/10) |
+| **ADR** | [2026-12-13.certification_file](./adrs/2026-12-13.certification_file.md) |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/10) — recorded into ADR [2026-12-13.certification_file](./adrs/2026-12-13.certification_file.md) |
 
 <a id="dd-24"></a>
 ## DD-24 — Which types are models
@@ -438,9 +438,9 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | DD-2, DD-12 (one pluggable file); IDesign names no model roles, so the default uses neutral names |
 | **Alternatives** | a fixed list in code |
 | **Materiality** | not material |
-| **Reach** | local — within the components layer's format (DD-16's binding placeholder covers the layout) |
-| **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Reach** | binding (B-1) — found in the review round (06/11) |
+| **ADR** | [2026-12-13.taxonomy_file_format](./adrs/2026-12-13.taxonomy_file_format.md) |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/11) — recorded into ADR [2026-12-13.taxonomy_file_format](./adrs/2026-12-13.taxonomy_file_format.md) |
 
 
 <a id="dd-26"></a>
@@ -457,7 +457,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — within the components layer's format (DD-16's binding placeholder covers the layout) |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/25) |
 
 
 <a id="dd-27"></a>
@@ -474,7 +474,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — within the components layer's format (DD-16's binding placeholder covers the layout) |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/26) |
 
 
 <a id="dd-28"></a>
@@ -491,7 +491,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — within the components layer's format (DD-16's binding placeholder covers the layout) |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/27) |
 
 
 <a id="dd-29"></a>
@@ -506,9 +506,9 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Basis** | DD-16 |
 | **Alternatives** | models inside component pages |
 | **Materiality** | not material |
-| **Reach** | local — within the components layer's format (DD-16's binding placeholder covers the layout) |
-| **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Reach** | binding (B-1) — found in the review round (06/12) |
+| **ADR** | [2026-12-13.code_layer_layout](./adrs/2026-12-13.code_layer_layout.md) |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/12) — recorded into ADR [2026-12-13.code_layer_layout](./adrs/2026-12-13.code_layer_layout.md) |
 
 
 <a id="dd-30"></a>
@@ -525,5 +525,5 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — within the components layer's format (DD-16's binding placeholder covers the layout) |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" (06/28) |
 
