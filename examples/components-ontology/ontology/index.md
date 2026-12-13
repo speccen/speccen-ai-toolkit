@@ -21,7 +21,9 @@ reason) or `certified` (confirmed by a person).
   unless you need everything. Data-store facts are all `declared` by the database catalog.
 - **Components:** a codebase's `summary.md` lists its components by role, its operations and the tables
   and external APIs each operation reaches; `components/<Name>.md` holds one component's
-  operations, calls in and out, and data and API links, each with its provenance and location.
+  operations, calls in and out, and data and API links, each with its provenance and location;
+  `models/<Name>.md` holds one model exchanged between components (or an EF Core entity): its
+  properties with types and attributes, where it is exchanged, and its entity, table and columns.
 - **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`) or `components.json`
   (format `speccen.ontology.components/1`).
 - **For semantic-layer tools**, read a data store's `ossie.json`: the same structure as an Apache
@@ -41,6 +43,6 @@ reason) or `certified` (confirmed by a person).
 
 ## Components
 
-| Codebase | Taxonomy | Data store | Components | Operations | Data links | API links | Files |
-|---|---|---|---:|---:|---:|---:|---|
-| [`harbour_events`](components/harbour_events/summary.md) | idesign | [`harbour_events`](data-stores/harbour_events/summary.md) | 17 | 9 | 15 | 2 | [summary](components/harbour_events/summary.md) · [components](components/harbour_events/components/) · [components.json](components/harbour_events/components.json) · [view](components/harbour_events/view.html) |
+| Codebase | Taxonomy | Data store | Components | Operations | Models | Data links | API links | Files |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| [`harbour_events`](components/harbour_events/summary.md) | idesign | [`harbour_events`](data-stores/harbour_events/summary.md) | 17 | 9 | 25 | 15 | 2 | [summary](components/harbour_events/summary.md) · [components](components/harbour_events/components/) · [models](components/harbour_events/models/) · [components.json](components/harbour_events/components.json) · [view](components/harbour_events/view.html) |

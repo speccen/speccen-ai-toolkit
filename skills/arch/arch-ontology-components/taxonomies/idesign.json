@@ -2,10 +2,152 @@
   "name": "idesign",
   "description": "Juval Löwy's IDesign Method layering: Clients call Managers; Managers own the business operations and call Engines and ResourceAccess; Engines execute the work and call ResourceAccess; ResourceAccess retrieves stored data and calls external APIs; Utilities are cross-cutting.",
   "roles": [
-    {"name": "Client", "recognise": {"suffixes": ["Controller", "Function", "Endpoint"], "folders": ["Clients"]}, "owns_operations": false, "accesses_data": false, "accesses_external": false, "may_call": ["Manager", "Utility"]},
-    {"name": "Manager", "recognise": {"suffixes": ["Manager"], "folders": ["Managers"]}, "owns_operations": true, "accesses_data": false, "accesses_external": false, "may_call": ["Engine", "ResourceAccess", "Utility"]},
-    {"name": "Engine", "recognise": {"suffixes": ["Engine"], "folders": ["Engines"]}, "owns_operations": false, "accesses_data": false, "accesses_external": false, "may_call": ["ResourceAccess", "Utility"]},
-    {"name": "ResourceAccess", "recognise": {"base_types": ["DbContext"], "suffixes": ["Access", "ResourceAccess", "Repository"], "folders": ["Access", "ResourceAccess"]}, "owns_operations": false, "accesses_data": true, "accesses_external": true, "may_call": ["Utility"]},
-    {"name": "Utility", "recognise": {"suffixes": ["Utility"], "folders": ["Utilities"]}, "owns_operations": false, "accesses_data": false, "accesses_external": false, "may_call": []}
+    {
+      "name": "Client",
+      "recognise": {
+        "suffixes": [
+          "Controller",
+          "Function",
+          "Endpoint"
+        ],
+        "folders": [
+          "Clients"
+        ]
+      },
+      "owns_operations": false,
+      "accesses_data": false,
+      "accesses_external": false,
+      "may_call": [
+        "Manager",
+        "Utility"
+      ]
+    },
+    {
+      "name": "Manager",
+      "recognise": {
+        "suffixes": [
+          "Manager"
+        ],
+        "folders": [
+          "Managers"
+        ]
+      },
+      "owns_operations": true,
+      "accesses_data": false,
+      "accesses_external": false,
+      "may_call": [
+        "Engine",
+        "ResourceAccess",
+        "Utility"
+      ]
+    },
+    {
+      "name": "Engine",
+      "recognise": {
+        "suffixes": [
+          "Engine"
+        ],
+        "folders": [
+          "Engines"
+        ]
+      },
+      "owns_operations": false,
+      "accesses_data": false,
+      "accesses_external": false,
+      "may_call": [
+        "ResourceAccess",
+        "Utility"
+      ]
+    },
+    {
+      "name": "ResourceAccess",
+      "recognise": {
+        "base_types": [
+          "DbContext"
+        ],
+        "suffixes": [
+          "Access",
+          "ResourceAccess",
+          "Repository"
+        ],
+        "folders": [
+          "Access",
+          "ResourceAccess"
+        ]
+      },
+      "owns_operations": false,
+      "accesses_data": true,
+      "accesses_external": true,
+      "may_call": [
+        "Utility"
+      ]
+    },
+    {
+      "name": "Utility",
+      "recognise": {
+        "suffixes": [
+          "Utility"
+        ],
+        "folders": [
+          "Utilities"
+        ]
+      },
+      "owns_operations": false,
+      "accesses_data": false,
+      "accesses_external": false,
+      "may_call": []
+    }
+  ],
+  "model_roles": [
+    {
+      "name": "Entity",
+      "recognise": {
+        "ef_entity": true
+      }
+    },
+    {
+      "name": "Enumeration",
+      "recognise": {
+        "kinds": [
+          "enum"
+        ]
+      }
+    },
+    {
+      "name": "Request",
+      "recognise": {
+        "suffixes": [
+          "Request",
+          "Command",
+          "Query"
+        ]
+      }
+    },
+    {
+      "name": "Response",
+      "recognise": {
+        "suffixes": [
+          "Response",
+          "Result"
+        ]
+      }
+    },
+    {
+      "name": "Contract",
+      "recognise": {
+        "suffixes": [
+          "Dto",
+          "DTO",
+          "Contract",
+          "Model",
+          "ViewModel"
+        ],
+        "folders": [
+          "Contracts",
+          "Dtos",
+          "Models"
+        ]
+      }
+    }
   ]
 }

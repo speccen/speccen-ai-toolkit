@@ -15,6 +15,11 @@ states with certainty and leaves the rest out, so a fact it reports is `declared
   ef             DbContext classes, DbSet<T> properties, HasDefaultSchema, and table mappings from the
                  model snapshot, Fluent Entity<T>().ToTable, IEntityTypeConfiguration<T> and [Table]
   config         key paths of appsettings*.json; values only in memory, for the leak check
+  models         per type also: properties (type, nullable, required, accessors, computed, default,
+                 attributes with their argument text, XML summary), positional record parameters as
+                 properties, enum members with values, generic parameters, the type's XML summary,
+                 and each method's return type
+  object_maps    AutoMapper CreateMap<Source, Target>(), with ReverseMap
 
 Folders bin/, obj/ and .git/ are skipped.
 """
@@ -29,8 +34,13 @@ SKIP = {"bin", "obj", ".git", "node_modules"}
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
 TYPE_DECL = re.compile(
     r"(?P<mods>(?:\b(?:public|internal|private|protected|sealed|abstract|static|partial|readonly|unsafe|file|new)\s+)*)"
-    r"\b(?P<kind>class|interface|record|struct)\s+(?P<name>" + IDENT + r")\s*(?:<[^>{(;]*>)?\s*"
-    r"(?:\((?P<pctor>[^)]*)\))?\s*(?::\s*(?P<bases>[^{;]+?))?\s*(?:where\s[^{;]*)?(?P<open>[{;])")
+    r"\b(?P<kind>class|interface|record|struct)\s+(?:(?:class|struct)\s+)?(?P<name>" + IDENT + r")\s*(?:<(?P<generics>[^>{(;]*)>)?\s*"
+    r"(?:\((?P<pctor>(?:[^()]|\([^()]*\))*)\))?\s*(?::\s*(?P<bases>[^{;]+?))?\s*(?:where\s[^{;]*)?(?P<open>[{;])")
+ENUM_DECL = re.compile(r"\benum\s+(?P<name>" + IDENT + r")\s*(?::\s*[\w.]+)?\s*\{")
+PROPERTY = re.compile(
+    r"(?P<mods>(?:\b(?:public|internal|protected|private|static|virtual|override|required|new|sealed|abstract|readonly)\s+)+)"
+    r"(?P<type>[A-Za-z_(][\w<>,.?\[\] ()]*?)\s+(?P<name>" + IDENT + r")\s*(?P<open>\{|=>)")
+ATTRIBUTE_BLOCK = re.compile(r"\[((?:[^\[\]]|\[[^\]]*\])*)\]")
 NAMESPACE = re.compile(r"\bnamespace\s+(?P<name>" + IDENT + r"(?:\." + IDENT + r")*)\s*(?P<end>[;{])")
 MEMBER = re.compile(
     r"(?P<mods>(?:\b(?:public|internal|private|protected|static|virtual|override|async|sealed|abstract|new|extern|unsafe|partial)\s+)*)"
@@ -261,8 +271,126 @@ def _members(src, body_start, body_end, type_name):
             ctor_params.extend(params(s[m.end():close]))
             continue
         methods.append({"name": m.group("name"), "line": src.line(m.start("name")), "public": "public" in mods,
-                        "span": span, "params": params(s[m.end():close])})
+                        "span": span, "params": params(s[m.end():close]), "returns": rtype})
     return methods, ctor_params, fields
+
+
+def split_top(text):
+    """Split on commas outside <>, (), [] and {}."""
+    parts, depth, cur = [], 0, ""
+    for ch in text:
+        if ch in "<([{":
+            depth += 1
+        elif ch in ">)]}":
+            depth -= 1
+        if ch == "," and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    if cur.strip():
+        parts.append(cur)
+    return parts
+
+
+def attributes(text):
+    """[A, B(1, "x")] [C] → [{"name": "A", "arguments": None}, ...]; a target prefix (property:) is dropped."""
+    out = []
+    for block in ATTRIBUTE_BLOCK.finditer(text):
+        inner = re.sub(r"^\s*\w+\s*:(?!:)", "", block.group(1))
+        for part in split_top(inner):
+            part = part.strip()
+            m = re.match(r"([\w.]+)\s*(?:\((.*)\))?\s*$", part, re.S)
+            if m:
+                args = m.group(2)
+                out.append({"name": m.group(1), "arguments": " ".join(args.split()) if args is not None and args.strip() else None})
+    return out
+
+
+def _type_and_nullable(type_text):
+    t = " ".join(type_text.split())
+    if t.endswith("?"):
+        return t[:-1], True
+    m = re.fullmatch(r"(?:System\.)?Nullable<(.+)>", t)
+    return (m.group(1), True) if m else (t, False)
+
+
+def xml_summary(src, line):
+    """The <summary> of the /// comment just above a 1-based line (attribute lines skipped), or None."""
+    lines = src.text.split("\n")
+    k, doc = line - 2, []
+    while k >= 0:
+        stripped = lines[k].strip()
+        if stripped.startswith("///"):
+            doc.insert(0, stripped[3:])
+        elif stripped.startswith("[") and not doc:
+            pass
+        else:
+            break
+        k -= 1
+    m = re.search(r"<summary>(.*?)</summary>", " ".join(doc), re.S)
+    return " ".join(re.sub(r"<[^>]+>", "", m.group(1)).split()) or None if m else None
+
+
+def _properties(src, body_start, body_end):
+    """Public instance properties at depth 1 of a type body."""
+    s, code = src.struct, src.code
+    depths = depth_map(s, body_start, body_end + 1)
+    out = []
+    for m in PROPERTY.finditer(s, body_start + 1, body_end):
+        mods = m.group("mods")
+        if depths[m.start() - body_start] != 1 or "public" not in mods or "static" in mods.split():
+            continue
+        if m.group("name") in KEYWORDS or m.group("type").strip() in ("class", "record", "struct", "interface", "enum", "event", "delegate"):
+            continue
+        typ, nullable = _type_and_nullable(m.group("type"))
+        prop = {"name": m.group("name"), "type": typ, "nullable": nullable, "required": "required" in mods.split(),
+                "computed": False, "accessors": [], "default": None, "line": src.line(m.start("name"))}
+        if m.group("open") == "=>":
+            prop["computed"], prop["accessors"] = True, ["get"]
+        else:
+            close = match_brace(s, m.end() - 1)
+            body = s[m.end():close]
+            prop["accessors"] = [" ".join(a.split()) for a in re.findall(r"((?:(?:private|protected|internal)\s+)?(?:get|set|init))\b", body)]
+            if "=>" in body or "{" in body:
+                prop["computed"] = "set" not in body and "init" not in body
+            k = close + 1
+            while k < body_end and s[k].isspace():
+                k += 1
+            if s.startswith("=", k) and not s.startswith("=>", k):
+                end = k + 1
+                depth = 0
+                while end < body_end and not (s[end] == ";" and depth == 0):
+                    depth += s[end] in "({[" and 1 or (s[end] in ")}]" and -1 or 0)
+                    end += 1
+                prop["default"] = " ".join(code[k + 1:end].split())
+        prev = max(s.rfind(";", body_start, m.start()), s.rfind("}", body_start, m.start()), s.rfind("{", body_start, m.start()))
+        prop["attributes"] = attributes(code[prev + 1:m.start()])
+        prop["summary"] = xml_summary(src, prop["line"])
+        out.append(prop)
+    return out
+
+
+def _record_properties(src, start, end):
+    """Positional record parameters, from the comment-free text between the parentheses."""
+    out = []
+    pos = start
+    for part in split_top(src.code[start:end]):
+        stripped = part.strip()
+        attrs = attributes(stripped)
+        rest = ATTRIBUTE_BLOCK.sub("", stripped).strip()
+        default = None
+        if "=" in rest:
+            rest, default = rest.split("=", 1)
+            default = " ".join(default.split())
+        words = rest.split()
+        if len(words) >= 2:
+            typ, nullable = _type_and_nullable(" ".join(words[:-1]))
+            line = src.line(pos + part.find(words[-1]))
+            out.append({"name": words[-1], "type": typ, "nullable": nullable, "required": default is None, "computed": False,
+                        "accessors": ["get", "init"], "default": default, "line": line, "attributes": attrs, "summary": None})
+        pos += len(part) + 1
+    return out
 
 
 def _calls(src, span, receivers, own_methods):
@@ -351,7 +479,7 @@ def scan(root):
     root = pathlib.Path(root)
     facts = {"root": root.name, "types": {}, "registrations": [], "http_clients": [],
              "ef": {"contexts": [], "dbsets": [], "default_schemas": [], "mappings": []},
-             "config": {"keys": [], "values": []}}
+             "object_maps": [], "config": {"keys": [], "values": []}}
     sources = [Source(root, p) for p in sorted(root.rglob("*.cs")) if not SKIP & set(p.relative_to(root).parts)]
     for src in sources:
         spans = _namespaces(src)
@@ -362,11 +490,15 @@ def scan(root):
             t = facts["types"].setdefault(full, {
                 "name": name, "namespace": ns, "kind": m.group("kind"), "file": src.rel, "line": src.line(m.start("name")),
                 "bases": [], "partial": "partial" in (m.group("mods") or ""), "methods": [], "dependencies": [], "fields": {},
-                "parts": []})
+                "parts": [], "properties": [], "members": [], "summary": None,
+                "generics": [g.strip() for g in (m.group("generics") or "").split(",") if g.strip()]})
             t["parts"].append(f"{src.rel}:{src.line(m.start('name'))}")
             t["bases"] += [b for b in bases if b not in t["bases"]]
+            t["summary"] = t["summary"] or xml_summary(src, src.line(m.start("name")))
             if m.group("pctor"):
                 t["dependencies"] += params(m.group("pctor"))
+                if m.group("kind") == "record":
+                    t["properties"] += _record_properties(src, m.start("pctor"), m.end("pctor"))
             if m.group("open") == "{":
                 end = match_brace(src.struct, m.end() - 1)
                 methods, ctor, fields = _members(src, m.end() - 1, end, name)
@@ -374,6 +506,7 @@ def scan(root):
                     meth["file"] = src.rel
                     meth["_src"] = src
                 t["methods"] += methods
+                t["properties"] += _properties(src, m.end() - 1, end)
                 t["dependencies"] += ctor
                 t["fields"].update(fields)
                 for prop in re.finditer(r"\bDbSet\s*<\s*([\w.]+)\s*>\s+(" + IDENT + r")", src.struct[m.end():end]):
@@ -391,6 +524,24 @@ def scan(root):
                                                             "line": src.line(m.end() + tt.start())})
             if any(short(b) == "DbContext" or short(b).endswith("DbContext") for b in bases):
                 facts["ef"]["contexts"].append({"name": name, "file": src.rel, "line": src.line(m.start("name"))})
+        for m in ENUM_DECL.finditer(src.struct):
+            name, ns = m.group("name"), _namespace_at(spans, m.start())
+            end = match_brace(src.struct, m.end() - 1)
+            members = []
+            for part in split_top(src.code[m.end():end]):
+                part = ATTRIBUTE_BLOCK.sub("", part).strip()
+                mm = re.match(r"(" + IDENT + r")\s*(?:=\s*(.+))?$", part, re.S)
+                if mm:
+                    members.append({"name": mm.group(1), "value": " ".join(mm.group(2).split()) if mm.group(2) else None})
+            facts["types"][f"{ns}.{name}" if ns else name] = {
+                "name": name, "namespace": ns, "kind": "enum", "file": src.rel, "line": src.line(m.start("name")),
+                "bases": [], "partial": False, "methods": [], "dependencies": [], "fields": {}, "parts": [f"{src.rel}:{src.line(m.start('name'))}"],
+                "properties": [], "members": members, "summary": xml_summary(src, src.line(m.start("name"))), "generics": []}
+        for m in re.finditer(r"\bCreateMap\s*<\s*([\w.]+)\s*,\s*([\w.]+)\s*>\s*\(\s*\)", src.struct):
+            stmt_end = src.struct.find(";", m.end())
+            facts["object_maps"].append({"source": short(m.group(1)), "target": short(m.group(2)),
+                                         "reverse": "ReverseMap" in src.struct[m.end():stmt_end if stmt_end > 0 else len(src.struct)],
+                                         "file": src.rel, "line": src.line(m.start())})
         _registrations(src, facts)
         _ef(src, facts)
         for m in re.finditer(r"(" + IDENT + r")\s*=\s*\w+\s*\.\s*CreateClient\s*\(", src.struct):

@@ -33,7 +33,9 @@ reason) or `certified` (confirmed by a person).
   unless you need everything. Data-store facts are all `declared` by the database catalog.
 - **Components:** a codebase's `summary.md` lists its components by role, its operations and the tables
   and external APIs each operation reaches; `components/<Name>.md` holds one component's
-  operations, calls in and out, and data and API links, each with its provenance and location.
+  operations, calls in and out, and data and API links, each with its provenance and location;
+  `models/<Name>.md` holds one model exchanged between components (or an EF Core entity): its
+  properties with types and attributes, where it is exchanged, and its entity, table and columns.
 - **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`) or `components.json`
   (format `speccen.ontology.components/1`).
 - **For semantic-layer tools**, read a data store's `ossie.json`: the same structure as an Apache
@@ -86,15 +88,15 @@ def _components_section(codebases):
     lines = ["## Components", ""]
     if not codebases:
         return lines + ["None yet.", ""]
-    lines += ["| Codebase | Taxonomy | Data store | Components | Operations | Data links | API links | Files |",
-              "|---|---|---|---:|---:|---:|---:|---|"]
+    lines += ["| Codebase | Taxonomy | Data store | Components | Operations | Models | Data links | API links | Files |",
+              "|---|---|---|---:|---:|---:|---:|---:|---|"]
     for folder, doc in codebases:
         c = doc.get("counts", {})
         store = doc.get("data_store")
         store_cell = f"[`{_cell(store)}`](data-stores/{store}/summary.md)" if store else "—"
         lines.append(f"| [`{_cell(doc.get('codebase', folder))}`](components/{folder}/summary.md) | {_cell(doc.get('taxonomy', ''))} | {store_cell} "
-                     f"| {c.get('components', 0)} | {c.get('operations', 0)} | {c.get('data_links', 0)} | {c.get('api_links', 0)} "
-                     f"| [summary](components/{folder}/summary.md) · [components](components/{folder}/components/) · "
+                     f"| {c.get('components', 0)} | {c.get('operations', 0)} | {c.get('models', 0)} | {c.get('data_links', 0)} | {c.get('api_links', 0)} "
+                     f"| [summary](components/{folder}/summary.md) · [components](components/{folder}/components/) · [models](components/{folder}/models/) · "
                      f"[components.json](components/{folder}/components.json) · [view](components/{folder}/view.html) |")
     return lines + [""]
 

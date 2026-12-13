@@ -1,11 +1,12 @@
 using HarbourEvents.Access;
+using HarbourEvents.Contracts;
 using HarbourEvents.Utilities;
 
 namespace HarbourEvents.Engines;
 
 public interface IInvoicingEngine
 {
-    Task<long> Compose(long bookingId);
+    Task<InvoiceDto> Compose(long bookingId);
 }
 
 public class InvoicingEngine : IInvoicingEngine
@@ -21,7 +22,7 @@ public class InvoicingEngine : IInvoicingEngine
         _clock = clock;
     }
 
-    public async Task<long> Compose(long bookingId)
+    public async Task<InvoiceDto> Compose(long bookingId)
     {
         var lines = await _bookings.Lines(bookingId);
         return await _billing.CreateInvoice(bookingId, lines, _clock.Today());

@@ -1,13 +1,14 @@
 ---
 name: arch-ontology-components
-description: Map a .NET / EF Core codebase into the components layer of the system ontology — its components classified by a pluggable taxonomy (Löwy's IDesign by default — Managers own business operations, Engines execute the work, ResourceAccess reaches stored data and external APIs), each operation's call chain, and the links to EF Core entities and data-store tables and to external APIs, every link with its file:line and a provenance (declared, inferred, certified). Reads the source as text; never builds or runs it, and never records a configuration value. Writes plain files under .speccen/architecture/ontology/components/ — a summary, one page per component for agents, components.json for scripts and a single-page browsable view for people. Use when asked to map a codebase's components, operations or data and API access for the system ontology.
+description: Map a .NET / EF Core codebase into the components layer of the system ontology — its components classified by a pluggable taxonomy (Löwy's IDesign by default — Managers own business operations, Engines execute the work, ResourceAccess reaches stored data and external APIs), each operation's call chain, the models (DTOs, requests, contracts, entities, enums) exchanged between components with their properties and attributes, and the links to EF Core entities, data-store tables and columns and to external APIs, every link with its file:line and a provenance (declared, inferred, certified). Reads the source as text; never builds or runs it, and never records a configuration value. Writes plain files under .speccen/architecture/ontology/components/ — a summary, one page per component for agents, components.json for scripts and a single-page browsable view for people. Use when asked to map a codebase's components, operations or data and API access for the system ontology.
 ---
 
 # Components Ontology Skill
 
 The middle layer of the system ontology, between the data stores (`arch-ontology-data-store`) and a
 later business capability layer. It answers: which components carry which business operations,
-what each operation calls, and which tables and external APIs it reaches in the end. Every link
+what each operation calls, which models it takes and returns — with their properties and
+attributes — and which tables, columns and external APIs it reaches in the end. Every link
 says how it is known — `declared` (read from the code, with `file:line`), `inferred` (by a rule or
 a convention, with its reason) or `certified` (confirmed by the person) — so the layers above can
 tell facts from guesses.
@@ -137,7 +138,10 @@ After a change to the viewer only, regenerate the page without rescanning:
     ├── summary.md                         components by role, operations and what they reach,
     │                                      data and API links, what needs attention
     ├── components/<Name>.md               one page per component: role, operations and their
-    │                                      chains, calls in and out, data and API links, ids
+    │                                      chains, calls in and out, models exchanged, data and API links, ids
+    ├── models/<Name>.md                   one page per model: properties (type, required, nullable,
+    │                                      access, default, attributes), enum members, where it is
+    │                                      exchanged, its entity, table and columns
     ├── components.json                    the full model, for scripts
     ├── view.html                          a browsable view in one self-contained file
     ├── certified.json                     the person's: certified link ids (optional)
@@ -146,12 +150,14 @@ After a change to the viewer only, regenerate the page without rescanning:
 
 Every markdown file has YAML frontmatter (`type`, `kind`, `description`; a component page also
 `id`, `role`, `codebase`). An agent reads `index.md`, then the codebase's `summary.md`, then only
-the component pages its task touches, and follows a data link to the data store's table page.
+the component and model pages its task touches, and follows a data link to the data store's table page.
 
 `view.html` is self-contained (no network): one column per taxonomy role, then the tables and the
 external APIs; declared links solid, inferred dashed, certified bold, calls the taxonomy does not
 allow in red. Search; click an operation to trace its chain; click a box for its details; link to
-a component with `#c=<Name>` or an operation with `#o=<Component>.<Operation>`. A table opens the
+a component with `#c=<Name>`, an operation with `#o=<Component>.<Operation>` or a model with
+`#m=<Name>`. A model opens its properties, attributes, entity and table, and highlights the
+components that exchange it; an operation's panel lists the models it takes and returns. A table opens the
 data store's own `view.html#t=<schema>.<table>`. Its source is the `viewer/` folder;
 `scripts/render_view.py` inlines it with the data.
 
@@ -159,13 +165,28 @@ data store's own `view.html#t=<schema>.<table>`. Its source is the `viewer/` fol
 
 `components.json` (format `speccen.ontology.components/1`):
 
-- **components** — every class that is not an interface, an EF Core entity, an entity configuration
-  or a migration: name, namespace, file and line, role with its provenance and reason, constructor
-  dependencies, and — for roles that own operations — its public methods as **operations**.
+- **components** — every class with behaviour (constructor dependencies or methods, or a base type
+  a role names, such as `DbContext`) that is not an EF Core entity, an entity configuration, a
+  migration or an AutoMapper profile: name, namespace, file and line, role with its provenance and
+  reason, constructor dependencies, and — for roles that own operations — its public methods as
+  **operations**, each with the models it takes and returns.
 - **calls** — between components, from a public method (with its private helpers folded in) through
   an injected field or parameter: the target resolved by its concrete type or DI registration
-  (`declared`) or as the only implementer of an unregistered interface (`inferred`), and whether the
-  taxonomy's `may_call` allows it.
+  (`declared`) or as the only implementer of an unregistered interface (`inferred`), whether the
+  taxonomy's `may_call` allows it, and the models the target method takes and returns.
+- **models** — the codebase types in a component's public method signatures (`Task<>`, `List<>`,
+  `IEnumerable<>`, `ActionResult<>`, arrays and `?` unwrapped), every type reachable from them
+  through properties, and every EF Core entity. Per model: kind, base types, generic parameters,
+  XML `<summary>`, `file:line`, its role from the taxonomy's `model_roles`, and where it is
+  exchanged (method, takes or returns). Per property: type, nullable, `required`, accessors
+  (`get`, `set`, `init`), computed, the default initializer as written, attributes with their
+  arguments as written (`[Required]`, `[MaxLength(20)]`, `[JsonPropertyName("ref")]`), and its XML
+  summary; positional record parameters are properties. Per enum: members and explicit values.
+  For an entity: its table, and per property its column — `[Column("x")]` is `declared`, a name
+  equal after removing case and underscores is `inferred`; navigation properties have no column.
+- **model_links** — model → entity: an AutoMapper `CreateMap<A, B>()` (with `ReverseMap`) is
+  `declared`; a model whose name without its suffix (`Dto`, `Request`, `Response`, …) is an
+  entity's and that shares at least half the properties of the smaller one is `inferred`.
 - **chains** — per operation: every method it reaches, whether the chain has a cycle, and the tables
   and APIs at its end.
 - **data_links** — component → EF Core entity (through a `DbSet` on a `DbContext`) → table. The table
@@ -180,8 +201,9 @@ data store's own `view.html#t=<schema>.<table>`. Its source is the `viewer/` fol
 - **stale_certifications** — ids in `certified.json` the code no longer has.
 
 What it cannot see: reflection, source generators, DI by convention or scanning (Scrutor),
-dynamic dispatch beyond one implementer, raw SQL and stored procedures, and calls through
-delegates or events. Those calls and tables are missing, not wrong; say so when it matters.
+dynamic dispatch beyond one implementer, raw SQL and stored procedures, calls through delegates
+or events, mappings written by hand or by Mapster or a source-generated mapper, and Fluent
+`HasColumnName`. Attribute arguments built from constants are recorded as written. Those calls and tables are missing, not wrong; say so when it matters.
 
 ## The taxonomy file
 
@@ -198,6 +220,10 @@ delegates or events. Those calls and tables are missing, not wrong; say so when 
 ```
 
 Roles are tried in order; within a role, `base_types` first (`declared`), then `suffixes`, `folders`
-and `namespaces` (`inferred`). The first match wins. `owns_operations` makes a role's public methods
+and `namespaces` (`inferred`). The first match wins.
+
+An optional `model_roles` list classifies models the same way, with two more rules: `ef_entity:
+true` (an EF Core entity) and `kinds` (for example `["enum"]`), both `declared`. The default file
+has Entity, Enumeration, Request, Response and Contract. A model no rule matches is `unclassified`. `owns_operations` makes a role's public methods
 operations; `may_call` lists the roles it may call. The script rejects a role without these fields
 or a `may_call` naming an unknown role.

@@ -21,7 +21,9 @@ reason) or `certified` (confirmed by a person).
   unless you need everything. Data-store facts are all `declared` by the database catalog.
 - **Components:** a codebase's `summary.md` lists its components by role, its operations and the tables
   and external APIs each operation reaches; `components/<Name>.md` holds one component's
-  operations, calls in and out, and data and API links, each with its provenance and location.
+  operations, calls in and out, and data and API links, each with its provenance and location;
+  `models/<Name>.md` holds one model exchanged between components (or an EF Core entity): its
+  properties with types and attributes, where it is exchanged, and its entity, table and columns.
 - **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`) or `components.json`
   (format `speccen.ontology.components/1`).
 - **For semantic-layer tools**, read a data store's `ossie.json`: the same structure as an Apache

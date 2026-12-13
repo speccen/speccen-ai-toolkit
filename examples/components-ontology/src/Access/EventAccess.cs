@@ -1,3 +1,4 @@
+using HarbourEvents.Contracts;
 using HarbourEvents.Data;
 
 namespace HarbourEvents.Access;
@@ -5,7 +6,7 @@ namespace HarbourEvents.Access;
 public interface IEventAccess
 {
     Task<object> CheapestTicketType(long eventId);
-    Task<IReadOnlyList<object>> SessionsAfter(DateTimeOffset moment);
+    Task<IReadOnlyList<SessionSummaryDto>> SessionsAfter(DateTimeOffset moment);
     Task SetStatus(long eventId, string status);
     Task<IReadOnlyList<long>> FreeSeats(long bookingId);
 }
@@ -22,8 +23,9 @@ public class EventAccess : IEventAccess
     public async Task<object> CheapestTicketType(long eventId) =>
         await _db.TicketTypes.Where(t => t.EventId == eventId).OrderBy(t => t.Price).FirstAsync();
 
-    public async Task<IReadOnlyList<object>> SessionsAfter(DateTimeOffset moment) =>
-        await _db.Sessions.Where(s => s.StartsAt > moment).ToListAsync<object>();
+    public async Task<IReadOnlyList<SessionSummaryDto>> SessionsAfter(DateTimeOffset moment) =>
+        await _db.Sessions.Where(s => s.StartsAt > moment)
+            .Select(s => new SessionSummaryDto(s.Id, s.Title, s.StartsAt, null)).ToListAsync();
 
     public async Task SetStatus(long eventId, string status)
     {

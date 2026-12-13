@@ -21,6 +21,8 @@ description: "Manager CheckInManager: operations, calls and links"
 
 `Managers/CheckInManager.cs:21`
 
+- Takes: —
+- Returns: —
 - Reaches: `BookingAccess.Holder`, `BookingAccess.RecordCheckIn`, `PersonAccess.Find`
 - Tables: `booking.booking`, `booking.check_in`, `core.person`
 - External APIs: none
@@ -37,4 +39,4 @@ description: "Manager CheckInManager: operations, calls and links"
 
 | From | To | Provenance | Allowed | At | Id |
 |---|---|---|---|---|---|
-| `BookingsController.CheckIn` | `CheckInManager.CheckIn` | declared: registered at Program.cs:13 | yes | `Clients/BookingsController.cs:26` | `call:BookingsController.CheckIn->CheckInManager.CheckIn` |
+| `BookingsController.CheckIn` | `CheckInManager.CheckIn` | declared: registered at Program.cs:13 | yes | `Clients/BookingsController.cs:27` | `call:BookingsController.CheckIn->CheckInManager.CheckIn` |

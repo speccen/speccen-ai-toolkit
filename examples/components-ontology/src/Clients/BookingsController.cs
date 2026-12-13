@@ -1,3 +1,4 @@
+using HarbourEvents.Contracts;
 using HarbourEvents.Managers;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,7 +18,7 @@ public class BookingsController : ControllerBase
     }
 
     [HttpPost]
-    public Task<long> Post(long eventId, long personId, int quantity) => _bookings.Book(eventId, personId, quantity);
+    public Task<BookingDto> Post(BookRequest request) => _bookings.Book(request);
 
     [HttpDelete("{id}")]
     public Task Delete(long id) => _bookings.Cancel(id);

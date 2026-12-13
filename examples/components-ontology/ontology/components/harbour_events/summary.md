@@ -12,7 +12,7 @@ description: "Components layer of harbour_events: components by role, operations
 
 Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_events/summary.md).
 
-17 components, 9 operations, 29 calls, 15 data links, 2 API links. Provenance: `declared` read from the code; `inferred` by a rule or convention (reason given); `certified` confirmed in `certified.json`.
+17 components, 9 operations, 29 calls, 15 data links, 2 API links, 25 models. Provenance: `declared` read from the code; `inferred` by a rule or convention (reason given); `certified` confirmed in `certified.json`.
 
 ## Components by role
 
@@ -20,23 +20,23 @@ Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_e
 
 | Component | Role by | Operations | File |
 |---|---|---:|---|
-| [`BookingsController`](components/BookingsController.md) | inferred: name ends in Controller | 0 | `Clients/BookingsController.cs:8` |
-| [`EventsController`](components/EventsController.md) | inferred: name ends in Controller | 0 | `Clients/EventsController.cs:8` |
+| [`BookingsController`](components/BookingsController.md) | inferred: name ends in Controller | 0 | `Clients/BookingsController.cs:9` |
+| [`EventsController`](components/EventsController.md) | inferred: name ends in Controller | 0 | `Clients/EventsController.cs:9` |
 
 ### Manager
 
 | Component | Role by | Operations | File |
 |---|---|---:|---|
-| [`BillingManager`](components/BillingManager.md) | inferred: name ends in Manager | 3 | `Managers/BillingManager.cs:13` |
-| [`BookingManager`](components/BookingManager.md) | inferred: name ends in Manager | 3 | `Managers/BookingManager.cs:14` |
+| [`BillingManager`](components/BillingManager.md) | inferred: name ends in Manager | 3 | `Managers/BillingManager.cs:14` |
+| [`BookingManager`](components/BookingManager.md) | inferred: name ends in Manager | 3 | `Managers/BookingManager.cs:15` |
 | [`CheckInManager`](components/CheckInManager.md) | inferred: name ends in Manager | 1 | `Managers/CheckInManager.cs:10` |
-| [`EventManager`](components/EventManager.md) | inferred: name ends in Manager | 2 | `Managers/EventManager.cs:12` |
+| [`EventManager`](components/EventManager.md) | inferred: name ends in Manager | 2 | `Managers/EventManager.cs:13` |
 
 ### Engine
 
 | Component | Role by | Operations | File |
 |---|---|---:|---|
-| [`InvoicingEngine`](components/InvoicingEngine.md) | inferred: name ends in Engine | 0 | `Engines/InvoicingEngine.cs:11` |
+| [`InvoicingEngine`](components/InvoicingEngine.md) | inferred: name ends in Engine | 0 | `Engines/InvoicingEngine.cs:12` |
 | [`PricingEngine`](components/PricingEngine.md) | inferred: name ends in Engine | 0 | `Engines/PricingEngine.cs:8` |
 | [`SeatingEngine`](components/SeatingEngine.md) | inferred: name ends in Engine | 0 | `Engines/SeatingEngine.cs:11` |
 
@@ -44,12 +44,12 @@ Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_e
 
 | Component | Role by | Operations | File |
 |---|---|---:|---|
-| [`BillingAccess`](components/BillingAccess.md) | inferred: name ends in Access | 0 | `Access/BillingAccess.cs:12` |
-| [`BookingAccess`](components/BookingAccess.md) | inferred: name ends in Access | 0 | `Access/BookingAccess.cs:16` |
-| [`EventAccess`](components/EventAccess.md) | inferred: name ends in Access | 0 | `Access/EventAccess.cs:13` |
+| [`BillingAccess`](components/BillingAccess.md) | inferred: name ends in Access | 0 | `Access/BillingAccess.cs:13` |
+| [`BookingAccess`](components/BookingAccess.md) | inferred: name ends in Access | 0 | `Access/BookingAccess.cs:17` |
+| [`EventAccess`](components/EventAccess.md) | inferred: name ends in Access | 0 | `Access/EventAccess.cs:14` |
 | [`HarbourDbContext`](components/HarbourDbContext.md) | declared: derives from DbContext | 0 | `Data/HarbourDbContext.cs:5` |
-| [`MailAccess`](components/MailAccess.md) | inferred: name ends in Access | 0 | `Access/MailAccess.cs:9` |
-| [`PaymentGatewayAccess`](components/PaymentGatewayAccess.md) | inferred: name ends in Access | 0 | `Access/PaymentGatewayAccess.cs:10` |
+| [`MailAccess`](components/MailAccess.md) | inferred: name ends in Access | 0 | `Access/MailAccess.cs:11` |
+| [`PaymentGatewayAccess`](components/PaymentGatewayAccess.md) | inferred: name ends in Access | 0 | `Access/PaymentGatewayAccess.cs:12` |
 | [`PersonAccess`](components/PersonAccess.md) | inferred: name ends in Access | 0 | `Access/PersonAccess.cs:10` |
 
 ### Utility
@@ -60,17 +60,17 @@ Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_e
 
 ## Operations
 
-| Operation | Reaches | Tables | External APIs |
-|---|---|---|---|
-| [`BillingManager.Invoice`](components/BillingManager.md#invoice) | 5 methods | `billing.invoice`, `billing.invoice_line`, `booking.booking_line` | MailAccess |
-| [`BillingManager.RecordPayment`](components/BillingManager.md#recordpayment) | 2 methods | `billing.payment` | PaymentGateway |
-| [`BillingManager.Refund`](components/BillingManager.md#refund) | 2 methods | `billing.refund` | PaymentGateway |
-| [`BookingManager.Book`](components/BookingManager.md#book) | 12 methods | `billing.invoice`, `billing.invoice_line`, `booking.booking`, `booking.booking_line`, `booking.seat_assignment`, `core.Speakers`, `events.seat`, `events.ticket_type` | MailAccess |
-| [`BookingManager.Cancel`](components/BookingManager.md#cancel) | 1 method | `booking.booking` | — |
-| [`BookingManager.JoinWaitlist`](components/BookingManager.md#joinwaitlist) | 1 method | `booking.waitlist_entry` | — |
-| [`CheckInManager.CheckIn`](components/CheckInManager.md#checkin) | 3 methods | `booking.booking`, `booking.check_in`, `core.person` | — |
-| [`EventManager.ListUpcoming`](components/EventManager.md#listupcoming) | 2 methods | `events.session` | — |
-| [`EventManager.Publish`](components/EventManager.md#publish) | 1 method | `events.event` | — |
+| Operation | Takes | Returns | Reaches | Tables | External APIs |
+|---|---|---|---|---|---|
+| [`BillingManager.Invoice`](components/BillingManager.md#invoice) | — | — | 5 methods | `billing.invoice`, `billing.invoice_line`, `booking.booking_line` | MailAccess |
+| [`BillingManager.RecordPayment`](components/BillingManager.md#recordpayment) | [`PaymentRequest`](models/PaymentRequest.md) | [`PaymentReceipt`](models/PaymentReceipt.md) | 2 methods | `billing.payment` | PaymentGateway |
+| [`BillingManager.Refund`](components/BillingManager.md#refund) | [`RefundRequest`](models/RefundRequest.md) | — | 2 methods | `billing.refund` | PaymentGateway |
+| [`BookingManager.Book`](components/BookingManager.md#book) | [`BookRequest`](models/BookRequest.md) | [`BookingDto`](models/BookingDto.md) | 12 methods | `billing.invoice`, `billing.invoice_line`, `booking.booking`, `booking.booking_line`, `booking.seat_assignment`, `core.Speakers`, `events.seat`, `events.ticket_type` | MailAccess |
+| [`BookingManager.Cancel`](components/BookingManager.md#cancel) | — | — | 1 method | `booking.booking` | — |
+| [`BookingManager.JoinWaitlist`](components/BookingManager.md#joinwaitlist) | — | — | 1 method | `booking.waitlist_entry` | — |
+| [`CheckInManager.CheckIn`](components/CheckInManager.md#checkin) | — | — | 3 methods | `booking.booking`, `booking.check_in`, `core.person` | — |
+| [`EventManager.ListUpcoming`](components/EventManager.md#listupcoming) | — | [`SessionSummaryDto`](models/SessionSummaryDto.md) | 2 methods | `events.session` | — |
+| [`EventManager.Publish`](components/EventManager.md#publish) | — | — | 1 method | `events.event` | — |
 
 ## Data links
 
@@ -97,11 +97,61 @@ Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_e
 | Component | API | Host | Provenance |
 |---|---|---|---|
 | [`MailAccess`](components/MailAccess.md) | `MailAccess` | — | declared: typed client registered at Program.cs:25; base address not a literal in code |
-| [`PaymentGatewayAccess`](components/PaymentGatewayAccess.md) | `PaymentGateway` | api.payments.example | declared: CreateClient("PaymentGateway") at Access/PaymentGatewayAccess.cs:16 |
+| [`PaymentGatewayAccess`](components/PaymentGatewayAccess.md) | `PaymentGateway` | api.payments.example | declared: CreateClient("PaymentGateway") at Access/PaymentGatewayAccess.cs:18 |
+
+## Models
+
+Types exchanged between components, those reachable from them through properties, and the EF Core entities.
+
+### Entity
+
+| Model | Kind | Properties or members | Exchanged by | Entity / table | File |
+|---|---|---:|---|---|---|
+| [`Booking`](models/Booking.md) | class | 7 | — | [`booking.booking`](../../data-stores/harbour_events/tables/booking.booking.md) | `Data/Entities.cs:7` |
+| [`BookingLine`](models/BookingLine.md) | class | 5 | — | [`booking.booking_line`](../../data-stores/harbour_events/tables/booking.booking_line.md) | `Data/Entities.cs:18` |
+| [`CheckIn`](models/CheckIn.md) | class | 3 | — | [`booking.check_in`](../../data-stores/harbour_events/tables/booking.check_in.md) | `Data/Entities.cs:23` |
+| [`Event`](models/Event.md) | class | 2 | — | [`events.event`](../../data-stores/harbour_events/tables/events.event.md) | `Data/Entities.cs:25` |
+| [`Invoice`](models/Invoice.md) | class | 6 | — | [`billing.invoice`](../../data-stores/harbour_events/tables/billing.invoice.md) | `Data/Entities.cs:33` |
+| [`InvoiceLine`](models/InvoiceLine.md) | class | 5 | — | [`billing.invoice_line`](../../data-stores/harbour_events/tables/billing.invoice_line.md) | `Data/Entities.cs:34` |
+| [`Payment`](models/Payment.md) | class | 4 | — | [`billing.payment`](../../data-stores/harbour_events/tables/billing.payment.md) | `Data/Entities.cs:35` |
+| [`Person`](models/Person.md) | class | 1 | — | [`core.person`](../../data-stores/harbour_events/tables/core.person.md) | `Data/Entities.cs:37` |
+| [`Refund`](models/Refund.md) | class | 4 | — | [`billing.refund`](../../data-stores/harbour_events/tables/billing.refund.md) | `Data/Entities.cs:36` |
+| [`Seat`](models/Seat.md) | class | 2 | — | [`events.seat`](../../data-stores/harbour_events/tables/events.seat.md) | `Data/Entities.cs:28` |
+| [`SeatAssignment`](models/SeatAssignment.md) | class | 2 | — | [`booking.seat_assignment`](../../data-stores/harbour_events/tables/booking.seat_assignment.md) | `Data/Entities.cs:20` |
+| [`Session`](models/Session.md) | class | 3 | — | [`events.session`](../../data-stores/harbour_events/tables/events.session.md) | `Data/Entities.cs:26` |
+| [`Speaker`](models/Speaker.md) | class | 2 | — | `core.Speakers` | `Data/Entities.cs:31` |
+| [`TicketType`](models/TicketType.md) | class | 3 | — | [`events.ticket_type`](../../data-stores/harbour_events/tables/events.ticket_type.md) | `Data/Entities.cs:27` |
+| [`WaitlistEntry`](models/WaitlistEntry.md) | class | 3 | — | [`booking.waitlist_entry`](../../data-stores/harbour_events/tables/booking.waitlist_entry.md) | `Data/Entities.cs:19` |
+
+### Enumeration
+
+| Model | Kind | Properties or members | Exchanged by | Entity / table | File |
+|---|---|---:|---|---|---|
+| [`BookingStatus`](models/BookingStatus.md) | enum | 3 | — | — | `Contracts/BookingContracts.cs:39` |
+
+### Request
+
+| Model | Kind | Properties or members | Exchanged by | Entity / table | File |
+|---|---|---:|---|---|---|
+| [`BookRequest`](models/BookRequest.md) | record | 3 | `BookingAccess.Create`, `BookingManager.Book`, `BookingsController.Post` | — | `Contracts/BookingContracts.cs:7` |
+| [`PaymentRequest`](models/PaymentRequest.md) | record | 3 | `BillingAccess.AddPayment`, `BillingManager.RecordPayment`, `PaymentGatewayAccess.Capture` | [`Payment`](models/Payment.md) (inferred) | `Contracts/BillingContracts.cs:31` |
+| [`RefundRequest`](models/RefundRequest.md) | record | 3 | `BillingAccess.AddRefund`, `BillingManager.Refund`, `PaymentGatewayAccess.Refund` | [`Refund`](models/Refund.md) (inferred) | `Contracts/BillingContracts.cs:33` |
+
+### Contract
+
+| Model | Kind | Properties or members | Exchanged by | Entity / table | File |
+|---|---|---:|---|---|---|
+| [`BookingDto`](models/BookingDto.md) | class | 6 | `BookingAccess.Create`, `BookingManager.Book`, `BookingsController.Post` | [`Booking`](models/Booking.md) (declared) | `Contracts/BookingContracts.cs:10` |
+| [`BookingLineDto`](models/BookingLineDto.md) | class | 3 | `BillingAccess.CreateInvoice`, `BookingAccess.Lines` | [`BookingLine`](models/BookingLine.md) (inferred) | `Contracts/BookingContracts.cs:29` |
+| [`InvoiceDto`](models/InvoiceDto.md) | class | 5 | `BillingAccess.CreateInvoice`, `InvoicingEngine.Compose`, `MailAccess.SendInvoice` | [`Invoice`](models/Invoice.md) (declared) | `Contracts/BillingContracts.cs:5` |
+| [`InvoiceLineDto`](models/InvoiceLineDto.md) | class | 3 | — | [`InvoiceLine`](models/InvoiceLine.md) (inferred) | `Contracts/BillingContracts.cs:20` |
+| [`PaymentReceipt`](models/PaymentReceipt.md) | class | 2 | `BillingAccess.AddPayment`, `BillingManager.RecordPayment`, `PaymentGatewayAccess.Capture` | — | `Contracts/BillingContracts.cs:35` |
+| [`SessionSummaryDto`](models/SessionSummaryDto.md) | record | 4 | `EventAccess.SessionsAfter`, `EventManager.ListUpcoming`, `EventsController.Upcoming` | — | `Contracts/EventContracts.cs:4` |
 
 ## Needs attention
 
-- Call the taxonomy does not allow: `BookingManager.Book` → `BillingManager.Invoice` (`Managers/BookingManager.cs:38`).
+- Call the taxonomy does not allow: `BookingManager.Book` → `BillingManager.Invoice` (`Managers/BookingManager.cs:39`).
+- Entity without a table: [`Speaker`](models/Speaker.md) → `core.Speakers` is not in `schema.json`.
 
 ## Configuration keys
 

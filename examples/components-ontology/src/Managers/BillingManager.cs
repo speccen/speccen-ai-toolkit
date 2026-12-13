@@ -1,4 +1,5 @@
 using HarbourEvents.Access;
+using HarbourEvents.Contracts;
 using HarbourEvents.Engines;
 
 namespace HarbourEvents.Managers;
@@ -6,8 +7,8 @@ namespace HarbourEvents.Managers;
 public interface IBillingManager
 {
     Task Invoice(long bookingId);
-    Task RecordPayment(long invoiceId, decimal amount);
-    Task Refund(long paymentId, decimal amount, string reason);
+    Task<PaymentReceipt> RecordPayment(PaymentRequest request);
+    Task Refund(RefundRequest request);
 }
 
 public class BillingManager : IBillingManager
@@ -27,19 +28,20 @@ public class BillingManager : IBillingManager
 
     public async Task Invoice(long bookingId)
     {
-        var invoiceId = await _invoicing.Compose(bookingId);
-        await _mail.SendInvoice(invoiceId);
+        var invoice = await _invoicing.Compose(bookingId);
+        await _mail.SendInvoice(invoice);
     }
 
-    public async Task RecordPayment(long invoiceId, decimal amount)
+    public async Task<PaymentReceipt> RecordPayment(PaymentRequest request)
     {
-        var reference = await _gateway.Capture(invoiceId, amount);
-        await _billing.AddPayment(invoiceId, amount, reference);
+        var receipt = await _gateway.Capture(request);
+        await _billing.AddPayment(request, receipt);
+        return receipt;
     }
 
-    public async Task Refund(long paymentId, decimal amount, string reason)
+    public async Task Refund(RefundRequest request)
     {
-        await _gateway.Refund(paymentId, amount);
-        await _billing.AddRefund(paymentId, amount, reason);
+        await _gateway.Refund(request);
+        await _billing.AddRefund(request);
     }
 }

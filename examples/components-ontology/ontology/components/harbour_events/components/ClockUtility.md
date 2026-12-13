@@ -23,5 +23,5 @@ None.
 
 | From | To | Provenance | Allowed | At | Id |
 |---|---|---|---|---|---|
-| `EventManager.ListUpcoming` | `ClockUtility.Now` | declared: registered at Program.cs:20 | yes | `Managers/EventManager.cs:23` | `call:EventManager.ListUpcoming->ClockUtility.Now` |
-| `InvoicingEngine.Compose` | `ClockUtility.Today` | declared: registered at Program.cs:20 | yes | `Engines/InvoicingEngine.cs:27` | `call:InvoicingEngine.Compose->ClockUtility.Today` |
+| `EventManager.ListUpcoming` | `ClockUtility.Now` | declared: registered at Program.cs:20 | yes | `Managers/EventManager.cs:24` | `call:EventManager.ListUpcoming->ClockUtility.Now` |
+| `InvoicingEngine.Compose` | `ClockUtility.Today` | declared: registered at Program.cs:20 | yes | `Engines/InvoicingEngine.cs:28` | `call:InvoicingEngine.Compose->ClockUtility.Today` |

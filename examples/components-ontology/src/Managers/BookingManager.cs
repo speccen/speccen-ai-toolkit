@@ -1,11 +1,12 @@
 using HarbourEvents.Access;
+using HarbourEvents.Contracts;
 using HarbourEvents.Engines;
 
 namespace HarbourEvents.Managers;
 
 public interface IBookingManager
 {
-    Task<long> Book(long eventId, long personId, int quantity);
+    Task<BookingDto> Book(BookRequest request);
     Task Cancel(long bookingId);
     Task JoinWaitlist(long eventId, long personId);
 }
@@ -28,15 +29,15 @@ public class BookingManager : IBookingManager
         _billing = billing;
     }
 
-    public async Task<long> Book(long eventId, long personId, int quantity)
+    public async Task<BookingDto> Book(BookRequest request)
     {
-        var ticketType = await _events.CheapestTicketType(eventId);
-        var price = _pricing.Price(ticketType, quantity);
-        var bookingId = await _bookings.Create(eventId, personId, ticketType, quantity, price);
-        await _seating.Assign(bookingId);
+        var ticketType = await _events.CheapestTicketType(request.EventId);
+        var price = _pricing.Price(ticketType, request.Quantity);
+        var booking = await _bookings.Create(request, ticketType, price);
+        await _seating.Assign(booking.Id);
         // A Manager calling another Manager: IDesign does not allow it; the ontology flags it.
-        await _billing.Invoice(bookingId);
-        return bookingId;
+        await _billing.Invoice(booking.Id);
+        return booking;
     }
 
     public Task Cancel(long bookingId) => _bookings.Cancel(bookingId);

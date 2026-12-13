@@ -11,7 +11,7 @@ description: "Engine InvoicingEngine: operations, calls and links"
 
 [Summary](../summary.md) · [view](../view.html#c=InvoicingEngine)
 
-- Type: `HarbourEvents.Engines.InvoicingEngine` (class) at `Engines/InvoicingEngine.cs:11`
+- Type: `HarbourEvents.Engines.InvoicingEngine` (class) at `Engines/InvoicingEngine.cs:12`
 - Role: Engine — inferred: name ends in Engine (id `role:InvoicingEngine`)
 - Dependencies: `IBillingAccess`, `IBookingAccess`, `IClockUtility`
 
@@ -19,12 +19,12 @@ description: "Engine InvoicingEngine: operations, calls and links"
 
 | From | To | Provenance | Allowed | At | Id |
 |---|---|---|---|---|---|
-| `InvoicingEngine.Compose` | `BillingAccess.CreateInvoice` | declared: registered at Program.cs:18 | yes | `Engines/InvoicingEngine.cs:27` | `call:InvoicingEngine.Compose->BillingAccess.CreateInvoice` |
-| `InvoicingEngine.Compose` | `BookingAccess.Lines` | declared: registered at Program.cs:16 | yes | `Engines/InvoicingEngine.cs:26` | `call:InvoicingEngine.Compose->BookingAccess.Lines` |
-| `InvoicingEngine.Compose` | `ClockUtility.Today` | declared: registered at Program.cs:20 | yes | `Engines/InvoicingEngine.cs:27` | `call:InvoicingEngine.Compose->ClockUtility.Today` |
+| `InvoicingEngine.Compose` | `BillingAccess.CreateInvoice` | declared: registered at Program.cs:18 | yes | `Engines/InvoicingEngine.cs:28` | `call:InvoicingEngine.Compose->BillingAccess.CreateInvoice` |
+| `InvoicingEngine.Compose` | `BookingAccess.Lines` | declared: registered at Program.cs:16 | yes | `Engines/InvoicingEngine.cs:27` | `call:InvoicingEngine.Compose->BookingAccess.Lines` |
+| `InvoicingEngine.Compose` | `ClockUtility.Today` | declared: registered at Program.cs:20 | yes | `Engines/InvoicingEngine.cs:28` | `call:InvoicingEngine.Compose->ClockUtility.Today` |
 
 ## Calls in
 
 | From | To | Provenance | Allowed | At | Id |
 |---|---|---|---|---|---|
-| `BillingManager.Invoice` | `InvoicingEngine.Compose` | declared: registered at Program.cs:15 | yes | `Managers/BillingManager.cs:30` | `call:BillingManager.Invoice->InvoicingEngine.Compose` |
+| `BillingManager.Invoice` | `InvoicingEngine.Compose` | declared: registered at Program.cs:15 | yes | `Managers/BillingManager.cs:31` | `call:BillingManager.Invoice->InvoicingEngine.Compose` |

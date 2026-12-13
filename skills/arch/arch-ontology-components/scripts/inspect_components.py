@@ -97,11 +97,11 @@ def write_layer(onto, model, secrets):
         for frag in fragments:
             if frag in text:
                 raise Fail(f"{rel} would contain a configuration value; nothing was written", 4)
-    (folder / "components").mkdir(parents=True, exist_ok=True)
-    keep = {f"components/{c['name']}.md" for c in model["components"]}
-    for page in (folder / "components").glob("*.md"):
-        if f"components/{page.name}" not in keep:
-            page.unlink()
+    for sub in ("components", "models"):
+        (folder / sub).mkdir(parents=True, exist_ok=True)
+        for page in (folder / sub).glob("*.md"):
+            if f"{sub}/{page.name}" not in files:
+                page.unlink()
     written = []
     for rel, text in files.items():
         path = folder / rel

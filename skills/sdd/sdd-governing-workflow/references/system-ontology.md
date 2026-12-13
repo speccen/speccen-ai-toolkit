@@ -31,6 +31,8 @@ truth by the `arch-ontology-*` skills. It has two layers today — the data stor
     │                                     they reach, what needs attention
     ├── components/<Name>.md              one page per component: operations, calls in and out,
     │                                     data and API links, each with provenance and file:line
+    ├── models/<Name>.md                  one page per model exchanged between components or EF
+    │                                     Core entity: properties, attributes, table and columns
     ├── components.json                   the full model, for scripts
     ├── view.html                         a view for people — never read by a phase
     └── certified.json, classification.json   the person's confirmations and the agent's role proposals
@@ -72,7 +74,12 @@ For the components layer:
 2. Only the component pages the work touches: `components/<Name>.md` — its operations and their
    chains, calls in and out, data and API links with ids, provenance and `file:line`. From a data
    link, follow the table link into the data-store layer.
-3. `components.json` only for a question across many components (for example, every operation that
+3. Only the model pages the work touches: `models/<Name>.md` — the properties of a request, DTO or
+   entity with their types, `required`/nullable, defaults and validation or serialization
+   attributes, where the model is exchanged, and for an entity its table and columns. Use them for
+   contract changes, validation rules and data mapping; check an `inferred` model → entity or
+   property → column link in the code before a finding rests on it.
+4. `components.json` only for a question across many components (for example, every operation that
    writes a given table) — query it rather than reading it whole.
 
 Searches over the ontology may run as search units ([subagent-execution.md](subagent-execution.md)

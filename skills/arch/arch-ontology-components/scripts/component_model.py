@@ -16,13 +16,17 @@ Every link carries a provenance:
 
 import json
 import pathlib
+import re
 import urllib.parse
 
 FORMAT = "speccen.ontology.components/1"
 ROLE_FIELDS = ("name", "recognise", "owns_operations", "accesses_data", "accesses_external", "may_call")
 RECOGNISE = ("suffixes", "folders", "namespaces", "base_types")
 ENGINE_DEFAULT_SCHEMA = {"postgresql": "public", "sqlserver": "dbo"}
-NOT_COMPONENT_BASES = {"IEntityTypeConfiguration", "ModelSnapshot", "Migration", "DbContextOptions"}
+MODEL_RECOGNISE = RECOGNISE + ("ef_entity", "kinds")
+NOT_COMPONENT_BASES = {"IEntityTypeConfiguration", "ModelSnapshot", "Migration", "DbContextOptions", "Profile"}
+MODEL_KINDS = ("class", "record", "struct", "enum")
+MODEL_SUFFIXES = ("ViewModel", "Dto", "DTO", "Request", "Response", "Model", "Contract", "Command", "Result")
 MAPPING_ORDER = ("snapshot", "configuration", "fluent", "attribute")
 UNCLASSIFIED = "unclassified"
 
@@ -47,6 +51,19 @@ def load_taxonomy(path):
         bad = [c for c in role["may_call"] if c not in names]
         if bad:
             raise ValueError(f"{path}: role {role['name']} may_call names unknown roles {', '.join(bad)}")
+    model_roles = doc.get("model_roles", [])
+    if not isinstance(model_roles, list):
+        raise ValueError(f"{path}: model_roles must be a list")
+    seen = set()
+    for role in model_roles:
+        if not isinstance(role, dict) or not isinstance(role.get("name"), str) or not isinstance(role.get("recognise"), dict):
+            raise ValueError(f"{path}: every model role needs a name and a recognise object")
+        if role["name"] in seen or role["name"] == UNCLASSIFIED:
+            raise ValueError(f"{path}: model role names must be unique and not '{UNCLASSIFIED}'")
+        seen.add(role["name"])
+        unknown = [k for k in role["recognise"] if k not in MODEL_RECOGNISE]
+        if unknown:
+            raise ValueError(f"{path}: model role {role['name']} has unknown recognise rules {', '.join(unknown)}")
     return doc
 
 
@@ -76,14 +93,60 @@ def classify(t, taxonomy):
     return UNCLASSIFIED, None, "no taxonomy rule matches"
 
 
+def classify_model(t, taxonomy, entity_names):
+    """(role, provenance, reason) for a model by the taxonomy's model_roles; entity, kind and base-type rules are declared."""
+    bases = {_short(b) for b in t["bases"]}
+    folders = t["file"].split("/")[:-1]
+    segments = t["namespace"].split(".") if t["namespace"] else []
+    for role in taxonomy.get("model_roles", []):
+        rec = role["recognise"]
+        if rec.get("ef_entity") and t["name"] in entity_names:
+            return role["name"], "declared", "an EF Core entity"
+        if t["kind"] in rec.get("kinds", []):
+            return role["name"], "declared", f"a C# {t['kind']}"
+        for b in rec.get("base_types", []):
+            if b in bases:
+                return role["name"], "declared", f"derives from {b}"
+        for x in rec.get("suffixes", []):
+            if t["name"].endswith(x):
+                return role["name"], "inferred", f"name ends in {x}"
+        for f in rec.get("folders", []):
+            if f in folders:
+                return role["name"], "inferred", f"in folder {f}/"
+        for n in rec.get("namespaces", []):
+            if n in segments:
+                return role["name"], "inferred", f"namespace segment {n}"
+    return UNCLASSIFIED, None, "no model role rule matches"
+
+
 # ---------------------------------------------------------------------------------------- build
 
-def _is_component(t, entity_names):
-    if t["kind"] == "interface" or t["name"] in entity_names:
+def _is_component(t, entity_names, taxonomy):
+    """A class with behaviour — dependencies or methods — or one a base-type rule names (a DbContext).
+    Records, structs, enums and property-only classes are data: model candidates, not components."""
+    if t["kind"] != "class" or t["name"] in entity_names:
         return False
-    if {_short(b) for b in t["bases"]} & NOT_COMPONENT_BASES:
+    bases = {_short(b) for b in t["bases"]}
+    if bases & NOT_COMPONENT_BASES:
         return False
-    return True
+    if t["dependencies"] or t["methods"]:
+        return True
+    rule_bases = {b for r in taxonomy["roles"] for b in r["recognise"].get("base_types", [])}
+    return any(x == b or x.endswith(b) for x in bases for b in rule_bases)
+
+
+def _refs(type_text, names):
+    """The model names a type text mentions: Task<IReadOnlyList<Ns.BookingDto>>? → ['BookingDto']."""
+    out = []
+    for ident in re.findall(r"[A-Za-z_][\w.]*", type_text or ""):
+        name = ident.split(".")[-1]
+        if name in names and name not in out:
+            out.append(name)
+    return out
+
+
+def _norm(name):
+    return name.replace("_", "").lower()
 
 
 def _resolve(type_name, components, interfaces_impl, registrations):
@@ -139,7 +202,15 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
     ef = facts["ef"]
     entity_names = {d["entity"] for d in ef["dbsets"]} | {m["entity"] for m in ef["mappings"]}
     comp_types = {t["name"]: t for t in sorted(types.values(), key=lambda t: (t["name"], t["namespace"]))
-                  if _is_component(t, entity_names)}
+                  if _is_component(t, entity_names, taxonomy)}
+    candidates = {}
+    for t in sorted(types.values(), key=lambda t: (t["name"], t["namespace"])):
+        if t["name"] in comp_types or t["kind"] not in MODEL_KINDS or {_short(b) for b in t["bases"]} & NOT_COMPONENT_BASES:
+            continue
+        candidates.setdefault(t["name"], t)
+
+    def sig(method):
+        return (_refs(" ".join(p["type"] for p in method["params"]), candidates), _refs(method.get("returns"), candidates))
     classification = classification or {}
 
     components = {}
@@ -159,7 +230,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
             "name": name, "full_name": f"{t['namespace']}.{name}" if t["namespace"] else name, "kind": t["kind"],
             "role": role, "role_provenance": prov, "role_reason": reason, "file": t["file"], "line": t["line"],
             "dependencies": sorted({_short(d["type"]) for d in t["dependencies"]}),
-            "operations": [{"name": m["name"], "file": m["file"], "line": m["line"]}
+            "operations": [{"name": m["name"], "file": m["file"], "line": m["line"], "takes": sig(m)[0], "returns": sig(m)[1]}
                            for m in sorted(t["methods"], key=lambda m: (m["file"], m["line"])) if owns and m["public"]],
         }
 
@@ -237,32 +308,134 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
                     continue
                 fr, tr = comp["role"], components[target]["role"]
                 allowed = None if UNCLASSIFIED in (fr, tr) else tr in roles[fr]["may_call"]
+                tm = next((x for x in comp_types[target]["methods"] if x["name"] == c["member"] and x["public"]), None)
+                takes, returns = sig(tm) if tm else ([], [])
                 calls[cid] = {"id": cid, "from": frm, "to": to, "from_component": name, "to_component": target,
-                              "provenance": prov, "reason": reason, "allowed": allowed, **loc}
+                              "provenance": prov, "reason": reason, "allowed": allowed, "takes": takes, "returns": returns, **loc}
 
-    data_links = []
-    for (comp, entity), link in sorted(data.items()):
+    def entity_table(entity):
+        """Where an entity is stored: mapping (declared) or DbSet name (inferred), then matched to schema.json."""
+        dbset = next((d for d in ef["dbsets"] if d["entity"] == entity), None)
+        context = dbset["context"] if dbset else (ef["contexts"][0]["name"] if ef["contexts"] else None)
         mappings = sorted((m for m in ef["mappings"] if m["entity"] == entity), key=lambda m: MAPPING_ORDER.index(m["source"]))
         if mappings:
             mp = mappings[0]
             table, sch, mprov = mp["table"], mp["schema"], "declared"
             msrc, mreason = mp["source"], f"{mp['source']} mapping at {mp['file']}:{mp['line']}"
         else:
-            table, sch, mprov, msrc = link["dbset"], None, "inferred", "convention"
-            mreason = f"EF Core convention: the DbSet name {link['dbset']}"
+            name = dbset["property"] if dbset else entity
+            table, sch, mprov, msrc = name, None, "inferred", "convention"
+            mreason = f"EF Core convention: the DbSet name {name}" if dbset else f"EF Core convention: the entity name {name}"
         if sch is None:
-            sch = default_schema.get(context_file.get(link["context"]))
+            sch = default_schema.get(context_file.get(context))
             if sch is None and engine_default:
                 sch, mprov = engine_default, "inferred"
                 mreason += f"; schema {engine_default} is the engine default"
         match, found = _table_match(schema, sch, table)
         if match == "case-only":
             sch, table = found
-        prov = "declared" if mprov == "declared" and match in ("exact", None) else "inferred"
+        return {"context": context, "schema": sch, "table": table, "mapping_source": msrc, "mapping_provenance": mprov,
+                "mapping_reason": mreason, "match": match}
+
+    data_links = []
+    for (comp, entity), link in sorted(data.items()):
+        et = entity_table(entity)
+        prov = "declared" if et["mapping_provenance"] == "declared" and et["match"] in ("exact", None) else "inferred"
         data_links.append({"id": f"data:{comp}->{entity}", "component": comp, "entity": entity, "context": link["context"],
-                           "schema": sch, "table": table, "mapping_source": msrc, "mapping_provenance": mprov,
-                           "mapping_reason": mreason, "match": match, "provenance": prov,
+                           "schema": et["schema"], "table": et["table"], "mapping_source": et["mapping_source"],
+                           "mapping_provenance": et["mapping_provenance"], "mapping_reason": et["mapping_reason"],
+                           "match": et["match"], "provenance": prov,
                            "methods": link["methods"], "file": link["file"], "line": link["line"]})
+
+    # ---- models: exchanged through component signatures, reachable through properties, and the entities
+    exchanged = {}
+    for name in sorted(components):
+        for m in sorted(comp_types[name]["methods"], key=lambda m: (m["file"], m["line"])):
+            if not m["public"]:
+                continue
+            takes, returns = sig(m)
+            for x in takes:
+                exchanged.setdefault(x, []).append({"method": f"{name}.{m['name']}", "direction": "takes"})
+            for x in returns:
+                exchanged.setdefault(x, []).append({"method": f"{name}.{m['name']}", "direction": "returns"})
+    selected, todo = set(), sorted(set(exchanged) | (entity_names & set(candidates)))
+    while todo:
+        n = todo.pop()
+        if n in selected:
+            continue
+        selected.add(n)
+        t = candidates[n]
+        for ref in _refs(" ".join([p["type"] for p in t["properties"]] + t["bases"]), candidates):
+            if ref not in selected:
+                todo.append(ref)
+    schema_tables = {(o["schema"], o["name"]): o for o in (schema or {}).get("tables", []) + (schema or {}).get("views", [])}
+    model_names = sorted(selected)
+    page_names = {}
+    for n in model_names:
+        page_names[n] = n
+    models = []
+    for n in model_names:
+        t = candidates[n]
+        role, prov, reason = classify_model(t, taxonomy, entity_names)
+        props = []
+        for p in t["properties"]:
+            q = {k: p[k] for k in ("name", "type", "nullable", "required", "accessors", "computed", "default", "attributes", "summary")}
+            q["file"], q["line"] = t["file"], p["line"]
+            props.append(q)
+        mod = {"name": n, "full_name": f"{t['namespace']}.{n}" if t["namespace"] else n, "kind": t["kind"],
+               "role": role, "role_provenance": prov, "role_reason": reason, "file": t["file"], "line": t["line"],
+               "summary": t.get("summary"), "bases": t["bases"], "generics": t.get("generics", []),
+               "properties": props, "members": t.get("members", []),
+               "contains": sorted(x for x in _refs(" ".join(p["type"] for p in t["properties"]), candidates) if x != n),
+               "exchanged": exchanged.get(n, []), "entity": n in entity_names}
+        if n in entity_names:
+            et = entity_table(n)
+            mod.update({"schema": et["schema"], "table": et["table"], "match": et["match"],
+                        "mapping_provenance": et["mapping_provenance"], "mapping_reason": et["mapping_reason"]})
+            columns = schema_tables.get((et["schema"], et["table"]), {}).get("columns", []) if et["match"] in ("exact", "case-only") else []
+            colnames = [c["name"] for c in columns]
+            for q in props:
+                if q["computed"] or _refs(q["type"], candidates) and not candidates[_refs(q["type"], candidates)[0]]["kind"] == "enum":
+                    continue  # navigation or computed: not a column
+                attr = next((a for a in q["attributes"] if a["name"] in ("Column", "ColumnAttribute") and a["arguments"]), None)
+                lit = re.match(r'\s*"([^"]*)"', attr["arguments"]) if attr else None
+                if lit:
+                    q["column"], q["column_provenance"] = lit.group(1), "declared"
+                    q["column_reason"] = "[Column] attribute" + ("" if not colnames or lit.group(1) in colnames else "; not in schema.json")
+                elif colnames:
+                    hit = [c for c in colnames if _norm(c) == _norm(q["name"])]
+                    if len(hit) == 1:
+                        q["column"], q["column_provenance"] = hit[0], ("declared" if hit[0] == q["name"] else "inferred")
+                        q["column_reason"] = "same name" if hit[0] == q["name"] else "same name ignoring case and underscores"
+        models.append(mod)
+
+    model_links, linked = [], set()
+    by_name = {m["name"]: m for m in models}
+    for om in facts.get("object_maps", []):
+        a, b = om["source"], om["target"]
+        for mdl, ent in ((a, b), (b, a)):
+            if ent in entity_names and mdl in by_name and mdl not in entity_names and (mdl, ent) not in linked:
+                linked.add((mdl, ent))
+                model_links.append({"id": f"model:{mdl}->{ent}", "model": mdl, "entity": ent, "provenance": "declared",
+                                    "reason": f"AutoMapper CreateMap at {om['file']}:{om['line']}" + (" (with ReverseMap)" if om["reverse"] else ""),
+                                    "file": om["file"], "line": om["line"]})
+    for mdl in models:
+        if mdl["entity"] or mdl["kind"] == "enum" or any(l["model"] == mdl["name"] for l in model_links):
+            continue
+        base = next((mdl["name"][: -len(x)] for x in MODEL_SUFFIXES if mdl["name"].endswith(x) and len(mdl["name"]) > len(x)), None)
+        ent = by_name.get(base)
+        if not ent or not ent["entity"]:
+            continue
+        mine = {_norm(p["name"]) for p in mdl["properties"]}
+        theirs = {_norm(p["name"]) for p in ent["properties"]}
+        smaller = min(len(mine), len(theirs))
+        overlap = len(mine & theirs)
+        if smaller and overlap * 2 >= smaller:
+            which = "entity" if len(theirs) <= len(mine) else "model"
+            model_links.append({"id": f"model:{mdl['name']}->{base}", "model": mdl["name"], "entity": base, "provenance": "inferred",
+                                "reason": f"name {mdl['name']} without its suffix; {overlap} of {smaller} {which} properties shared",
+                                "file": mdl["file"], "line": mdl["line"]})
+    model_links.sort(key=lambda l: l["id"])
 
     api_links = []
     for (comp, api), link in sorted(apis.items()):
@@ -276,11 +449,11 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
     call_list = [calls[k] for k in sorted(calls)]
     comp_list = [components[k] for k in sorted(components)]
     certified_ids = list((certified or {}).get("certified", []))
-    known = {x["id"] for x in call_list + data_links + api_links} | {f"role:{c['name']}" for c in comp_list}
-    for item in call_list + data_links + api_links:
+    known = {x["id"] for x in call_list + data_links + api_links + model_links} | {f"role:{c['name']}" for c in comp_list + models}
+    for item in call_list + data_links + api_links + model_links:
         if item["id"] in certified_ids:
             item["provenance"] = "certified"
-    for c in comp_list:
+    for c in comp_list + models:
         if f"role:{c['name']}" in certified_ids:
             c["role_provenance"] = "certified"
 
@@ -326,8 +499,10 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
         "counts": {"components": len(comp_list), "operations": sum(len(c["operations"]) for c in comp_list),
                    "calls": len(call_list), "data_links": len(data_links), "api_links": len(api_links),
                    "unclassified": sum(1 for c in comp_list if c["role"] == UNCLASSIFIED),
-                   "disallowed_calls": sum(1 for c in call_list if c["allowed"] is False)},
-        "components": comp_list, "calls": call_list, "chains": chains, "data_links": data_links, "api_links": api_links,
+                   "disallowed_calls": sum(1 for c in call_list if c["allowed"] is False),
+                   "models": len(models), "model_links": len(model_links)},
+        "model_roles": [r["name"] for r in taxonomy.get("model_roles", [])] + ([UNCLASSIFIED] if any(m["role"] == UNCLASSIFIED for m in models) else []),
+        "components": comp_list, "models": models, "model_links": model_links, "calls": call_list, "chains": chains, "data_links": data_links, "api_links": api_links,
         "unresolved": sorted(unresolved, key=lambda u: (u["from"], u["member"])),
         "config_keys": facts["config"]["keys"],
         "stale_certifications": sorted(i for i in certified_ids if i not in known),
@@ -370,7 +545,7 @@ def summary_page(model):
               + (f"[`{model['data_store']}`](../../data-stores/{model['data_store']}/summary.md)" if model.get("data_store") else "none joined") + ".",
               "",
               f"{c['components']} components, {c['operations']} operations, {c['calls']} calls, "
-              f"{c['data_links']} data links, {c['api_links']} API links. "
+              f"{c['data_links']} data links, {c['api_links']} API links, {c.get('models', 0)} models. "
               "Provenance: `declared` read from the code; `inferred` by a rule or convention (reason given); "
               "`certified` confirmed in `certified.json`.", "", "## Components by role", ""]
     for role in model["roles"]:
@@ -387,12 +562,13 @@ def summary_page(model):
     if not ops:
         lines += ["None: no component has a role that owns operations.", ""]
     else:
-        lines += ["| Operation | Reaches | Tables | External APIs |", "|---|---|---|---|"]
+        lines += ["| Operation | Takes | Returns | Reaches | Tables | External APIs |", "|---|---|---|---|---|---|"]
         for x, o in ops:
             key = f"{x['name']}.{o['name']}"
             ch = model["chains"][key]
             tables = ", ".join(f"`{t}`" for t in ch["tables"]) or "—"
-            lines.append(f"| [`{key}`](components/{x['name']}.md#{o['name'].lower()}) | {len(ch['reaches'])} method{'' if len(ch['reaches']) == 1 else 's'}"
+            lines.append(f"| [`{key}`](components/{x['name']}.md#{o['name'].lower()}) | {_model_refs(o.get('takes', []), 0)} "
+                         f"| {_model_refs(o.get('returns', []), 0)} | {len(ch['reaches'])} method{'' if len(ch['reaches']) == 1 else 's'}"
                          + (" (cycle)" if ch["cycle"] else "") + f" | {tables} | {', '.join(ch['apis']) or '—'} |")
         lines.append("")
     lines += ["## Data links", ""]
@@ -412,6 +588,24 @@ def summary_page(model):
         for a in model["api_links"]:
             lines.append(f"| [`{a['component']}`](components/{a['component']}.md) | `{a['api']}` | {a['host'] or '—'} | {a['provenance']}: {_cell(a['reason'])} |")
         lines.append("")
+    lines += ["## Models", ""]
+    if not model.get("models"):
+        lines += ["None.", ""]
+    else:
+        lines += ["Types exchanged between components, those reachable from them through properties, and the EF Core entities.", ""]
+        for role in model.get("model_roles", []):
+            members = [m for m in model["models"] if m["role"] == role]
+            if not members:
+                continue
+            lines += [f"### {role}", "", "| Model | Kind | Properties or members | Exchanged by | Entity / table | File |", "|---|---|---:|---|---|---|"]
+            for m in members:
+                ex = ", ".join(sorted({f"`{e['method']}`" for e in m["exchanged"]})) or "—"
+                links = [l for l in model["model_links"] if l["model"] == m["name"]]
+                where = (_table_ref(model, m.get("schema"), m.get("table"), 0, m.get("match")) if m["entity"]
+                         else ", ".join(f"[`{l['entity']}`]({_model_href(model, l['entity'], 0)}) ({l['provenance']})" for l in links) or "—")
+                count = len(m["members"]) if m["kind"] == "enum" else len(m["properties"])
+                lines.append(f"| [`{m['name']}`]({_model_href(model, m['name'], 0)}) | {m['kind']} | {count} | {ex} | {where} | `{m['file']}:{m['line']}` |")
+            lines.append("")
     lines += ["## Needs attention", ""]
     notes = []
     for x in model["components"]:
@@ -423,6 +617,9 @@ def summary_page(model):
             notes.append(f"- Call the taxonomy does not allow: `{k['from']}` → `{k['to']}` (`{k['file']}:{k['line']}`).")
     for u in model["unresolved"]:
         notes.append(f"- Unresolved call: `{u['from']}` → `{u['type']}.{u['member']}` — {u['reason']} (`{u['file']}:{u['line']}`).")
+    for m in model.get("models", []):
+        if m["entity"] and m.get("match") == "unmatched":
+            notes.append(f"- Entity without a table: [`{m['name']}`]({_model_href(model, m['name'], 0)}) → `{m.get('schema')}.{m.get('table')}` is not in `schema.json`.")
     for s in model["stale_certifications"]:
         notes.append(f"- Stale certification: `{s}` is in `certified.json` but no longer in the code.")
     lines += (notes or ["Nothing."]) + [""]
@@ -446,6 +643,7 @@ def component_page(model, comp):
             key = f"{name}.{o['name']}"
             ch = model["chains"][key]
             lines += [f"### {o['name']}", "", f"`{o['file']}:{o['line']}`" + (" · the chain has a cycle" if ch["cycle"] else ""), "",
+                      f"- Takes: {_model_refs(o.get('takes', []), 1)}", f"- Returns: {_model_refs(o.get('returns', []), 1)}",
                       f"- Reaches: {', '.join(f'`{r}`' for r in ch['reaches']) or 'nothing'}",
                       f"- Tables: {', '.join(f'`{t}`' for t in ch['tables']) or 'none'}",
                       f"- External APIs: {', '.join(f'`{a}`' for a in ch['apis']) or 'none'}", ""]
@@ -478,11 +676,82 @@ def component_page(model, comp):
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
+def _model_href(model, name, depth):
+    return "../" * depth + f"models/{name}.md"
+
+
+def _model_refs(names, depth):
+    return ", ".join(f"[`{n}`]({'../' * depth}models/{n}.md)" for n in names) or "—"
+
+
+def _attr_text(a):
+    return f"[{a['name']}]" if a["arguments"] is None else f"[{a['name']}({a['arguments']})]"
+
+
+def model_page(model, m):
+    name = m["name"]
+    lines = _front(type="Model", id=m["full_name"], kind="model", role=m["role"], codebase=model["codebase"],
+                   description=f"{m['role']} {name}: " + (f"{len(m['members'])} members" if m["kind"] == "enum" else f"{len(m['properties'])} properties")
+                   + (f"; table {m.get('schema')}.{m.get('table')}" if m["entity"] else ""))
+    lines += [f"# `{name}` — {m['role']}", "", "[Summary](../summary.md) · [view](../view.html#m=" + name + ")", ""]
+    if m.get("summary"):
+        lines += [f"> {m['summary']}", ""]
+    lines += [f"- Type: `{m['full_name']}` ({m['kind']}" + (f"<{', '.join(m['generics'])}>" if m["generics"] else "") + f") at `{m['file']}:{m['line']}`",
+              f"- Role: {m['role']} — {_prov(m['role_provenance'])}: {m['role_reason']} (id `role:{name}`)"]
+    if m["bases"]:
+        lines.append(f"- Base types: {', '.join(f'`{b}`' for b in m['bases'])}")
+    if m["entity"]:
+        lines.append(f"- Entity stored in {_table_ref(model, m.get('schema'), m.get('table'), 1, m.get('match'))} — "
+                     f"{m.get('mapping_provenance')}: {m.get('mapping_reason')}; match {m.get('match') or 'n/a'}")
+    for l in model["model_links"]:
+        if l["model"] == name:
+            lines.append(f"- Maps to entity [`{l['entity']}`]({l['entity']}.md) — {l['provenance']}: {l['reason']} (id `{l['id']}`)")
+        if l["entity"] == name:
+            lines.append(f"- Mapped from model [`{l['model']}`]({l['model']}.md) — {l['provenance']}: {l['reason']} (id `{l['id']}`)")
+    if m["contains"]:
+        lines.append(f"- Contains: {', '.join(f'[`{x}`]({x}.md)' for x in m['contains'])}")
+    lines.append("")
+    if m["kind"] == "enum":
+        lines += ["## Members", "", "| Member | Value |", "|---|---|"]
+        lines += [f"| `{x['name']}` | {x['value'] if x['value'] is not None else '—'} |" for x in m["members"]]
+        lines.append("")
+    else:
+        lines += ["## Properties", ""]
+        if not m["properties"]:
+            lines += ["None.", ""]
+        else:
+            head = "| Property | Type | Required | Access | Default | Attributes |" + (" Column |" if m["entity"] else "")
+            lines += [head, "|---" * (7 if m["entity"] else 6) + "|"]
+            for p in m["properties"]:
+                req = "required" if p["required"] else ("nullable" if p["nullable"] else "—")
+                acc = "computed" if p["computed"] else " ".join(p["accessors"])
+                typ = p["type"] + ("?" if p["nullable"] else "")
+                row = (f"| `{p['name']}` | `{_cell(typ)}` | {req} | {acc} | {('`' + _cell(p['default']) + '`') if p['default'] else '—'} "
+                       f"| {' '.join('`' + _cell(_attr_text(a)) + '`' for a in p['attributes']) or '—'} |")
+                if m["entity"]:
+                    row += (f" `{p['column']}` ({p['column_provenance']}: {p['column_reason']}) |" if p.get("column") else " — |")
+                lines.append(row)
+            lines.append("")
+            notes = [p for p in m["properties"] if p.get("summary")]
+            if notes:
+                lines += ["### Property notes", ""] + [f"- `{p['name']}` — {p['summary']}" for p in notes] + [""]
+    lines += ["## Exchanged", ""]
+    if not m["exchanged"]:
+        lines += ["Not in a component signature: reached through another model's properties" + (", or an entity." if m["entity"] else "."), ""]
+    else:
+        lines += ["| Method | Direction |", "|---|---|"]
+        lines += [f"| `{e['method']}` | {e['direction']} |" for e in m["exchanged"]]
+        lines.append("")
+    return "\n".join(lines).rstrip("\n") + "\n"
+
+
 def pages(model):
-    """{relative path: text} for summary.md and components/<Name>.md."""
+    """{relative path: text} for summary.md, components/<Name>.md and models/<Name>.md."""
     out = {"summary.md": summary_page(model)}
     for comp in model["components"]:
         out[f"components/{comp['name']}.md"] = component_page(model, comp)
+    for m in model.get("models", []):
+        out[f"models/{m['name']}.md"] = model_page(model, m)
     return out
 
 

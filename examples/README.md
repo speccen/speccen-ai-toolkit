@@ -69,6 +69,11 @@ operations to tables work.
   does not have (`core.Speakers`, `unmatched`); a hand mapping that matches on case only
   (`billing.Refund`); a typed `HttpClient` whose base address is in configuration (no host
   recorded) and a named one with a literal address.
+- Models: requests (`BookRequest`, positional records with `[property: Range]`), contracts
+  (`BookingDto` with `[Required]`, `[MaxLength]`, `[JsonPropertyName]`, a computed `Total`), an
+  enum, and the entities with their columns (`[Column("booked_at")]` declared, the rest by name).
+  `BookingDto` → `Booking` and `InvoiceDto` ↔ `Invoice` are declared by an AutoMapper profile;
+  `RefundRequest` → `Refund` is inferred from its name and shared properties.
 
 Rerun `python -I examples/components-ontology/make_sample.py` after a change to either skill's
 page writers or viewers, or to `src/`.

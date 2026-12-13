@@ -39,4 +39,5 @@ public class Ticket
 
 public class Odd
 {
+    public void Touch() { }
 }

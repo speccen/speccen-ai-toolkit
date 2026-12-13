@@ -1,11 +1,12 @@
 using HarbourEvents.Access;
+using HarbourEvents.Contracts;
 using HarbourEvents.Utilities;
 
 namespace HarbourEvents.Managers;
 
 public interface IEventManager
 {
-    Task<IReadOnlyList<object>> ListUpcoming();
+    Task<IReadOnlyList<SessionSummaryDto>> ListUpcoming();
     Task Publish(long eventId);
 }
 
@@ -20,7 +21,7 @@ public class EventManager : IEventManager
         _clock = clock;
     }
 
-    public Task<IReadOnlyList<object>> ListUpcoming() => _events.SessionsAfter(_clock.Now());
+    public Task<IReadOnlyList<SessionSummaryDto>> ListUpcoming() => _events.SessionsAfter(_clock.Now());
 
     public Task Publish(long eventId) => _events.SetStatus(eventId, "published");
 }

@@ -1,8 +1,10 @@
+using HarbourEvents.Contracts;
+
 namespace HarbourEvents.Access;
 
 public interface IMailAccess
 {
-    Task SendInvoice(long invoiceId);
+    Task SendInvoice(InvoiceDto invoice);
 }
 
 // A typed HttpClient: its base address comes from configuration (Mail:BaseUrl), so the ontology records no host.
@@ -15,8 +17,8 @@ public class MailAccess : IMailAccess
         _http = http;
     }
 
-    public async Task SendInvoice(long invoiceId)
+    public async Task SendInvoice(InvoiceDto invoice)
     {
-        await _http.PostAsync($"messages/invoice/{invoiceId}", null);
+        await _http.PostAsync($"messages/invoice/{invoice.Number}", null);
     }
 }
