@@ -124,7 +124,8 @@ Read `summary.md` and report in a few lines: the database and engine, the counts
 open in a browser. Do not restate the whole summary. Do not commit the files; the person decides.
 
 If the durable store's `.speccen/index.md` exists, upsert its one `## System ontology` line —
-`- [System ontology](./architecture/ontology/index.md) — <N> data store(s)` — in the section
+the line `python3 <skill-folder>/../ontology_index.py .speccen/architecture/ontology` prints, for
+example `- [System ontology](./architecture/ontology/index.md) — 2 data stores, 1 codebase` — in the section
 order the governing skill's `references/durable-store.md` → Navigation fixes, and change
 nothing else in that file. If it does not exist, do not create it.
 

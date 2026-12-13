@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Map a .NET / EF Core codebase into the components layer of the system ontology.
+
+    python inspect_components.py <source-folder> [--name <codebase>] [--taxonomy <file>]
+                           [--data-store <name>] [--root <repo-root>]
+
+Reads the C# source as text (it never builds or runs it), classifies the components by the taxonomy
+(default: taxonomies/idesign.json), and writes under <repo-root>/.speccen/architecture/ontology/components/<codebase>/:
+
+    components.json              the model (format speccen.ontology.components/1), for scripts
+    summary.md             components by role, operations, data and API links, what needs attention
+    components/<Name>.md   one component: operations, calls in and out, data and API links
+    view.html              a browsable diagram in one file
+
+and rewrites the ontology's index.md with every layer. It reads, never writes, the person's
+certified.json and the agent's classification.json in that folder. --data-store joins the data links
+to data-stores/<name>/schema.json; when omitted and exactly one data store exists, that one is used.
+
+Configuration values (appsettings*.json) are never recorded: only key names. Before writing, every
+output is checked for those values; if one is found, nothing is written.
+
+Exit codes: 0 written, 2 usage or input error, 4 a configuration value would have been written.
+"""
+
+import importlib.util
+import json
+import pathlib
+import re
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+SKILL = HERE.parent
+DEFAULT_TAXONOMY = SKILL / "taxonomies" / "idesign.json"
+
+
+class Fail(Exception):
+    def __init__(self, message, code=1):
+        super().__init__(message)
+        self.code = code
+
+
+def _load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _modules():
+    return (_load(HERE / "scan_csharp.py", "scan_csharp"), _load(HERE / "component_model.py", "component_model"),
+            _load(HERE / "render_view.py", "components_render_view"), _load(SKILL.parent / "ontology_index.py", "ontology_index"))
+
+
+def secret_fragments(values):
+    """The configuration values and their parts (a connection string's segments) worth checking for:
+    at least 8 characters and not a plain word, so 'Information' or 'Development' do not trip it."""
+    out = set()
+    for v in values:
+        for part in [v] + re.split(r"[;,\s]+|(?<=\w)=", v):
+            part = part.strip()
+            if len(part) >= 8 and not part.isalpha():
+                out.add(part)
+    return out
+
+
+def _slug(name):
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "_", name).strip("._")
+    if not slug:
+        raise Fail(f"codebase name {name!r} gives an empty folder name", 2)
+    return slug
+
+
+def write_outputs(root, model, secrets):
+    """Write the codebase's files and the ontology index; return the written paths. Nothing is written
+    when any output holds a configuration value."""
+    _, model_mod, view_mod, index_mod = _modules()
+    onto = pathlib.Path(root) / ".speccen" / "architecture" / "ontology"
+    folder = onto / "components" / _slug(model["codebase"])
+    files = {"components.json": model_mod.render(model), **model_mod.pages(model), "view.html": view_mod.render(model)}
+    fragments = secret_fragments(secrets)
+    for rel, text in files.items():
+        for frag in fragments:
+            if frag in text:
+                raise Fail(f"{rel} would contain a configuration value; nothing was written", 4)
+    (folder / "components").mkdir(parents=True, exist_ok=True)
+    keep = {f"components/{c['name']}.md" for c in model["components"]}
+    for page in (folder / "components").glob("*.md"):
+        if f"components/{page.name}" not in keep:
+            page.unlink()
+    written = []
+    for rel, text in files.items():
+        path = folder / rel
+        path.write_text(text, encoding="utf-8")
+        written.append(path)
+    (onto / "index.md").write_text(index_mod.build_index(onto), encoding="utf-8")
+    return written + [onto / "index.md"]
+
+
+def _read_json(path, what):
+    if not path.is_file():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as e:
+        raise Fail(f"{path}: {what} is not valid JSON ({e})", 2)
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    args, opts = [], {}
+    it = iter(argv)
+    for a in it:
+        if a in ("-h", "--help"):
+            print(__doc__.strip().split("\n\n")[1].strip(), file=sys.stderr)
+            return 2
+        if a in ("--name", "--taxonomy", "--data-store", "--root"):
+            opts[a] = next(it, None)
+            if opts[a] is None:
+                print(f"{a} needs a value", file=sys.stderr)
+                return 2
+        else:
+            args.append(a)
+    if len(args) != 1:
+        print(__doc__.strip().split("\n\n")[1].strip(), file=sys.stderr)
+        return 2
+    try:
+        source = pathlib.Path(args[0])
+        if not source.is_dir():
+            raise Fail(f"{source} is not a folder", 2)
+        scan_mod, model_mod, _, index_mod = _modules()
+        root = pathlib.Path(opts.get("--root") or ".")
+        onto = root / ".speccen" / "architecture" / "ontology"
+        name = opts.get("--name") or source.resolve().name
+        try:
+            taxonomy = model_mod.load_taxonomy(opts.get("--taxonomy") or DEFAULT_TAXONOMY)
+        except (OSError, ValueError) as e:
+            raise Fail(f"taxonomy: {e}", 2)
+        store = opts.get("--data-store")
+        if store is None:
+            stores = sorted(p.parent.name for p in (onto / "data-stores").glob("*/schema.json"))
+            store = stores[0] if len(stores) == 1 else None
+        schema = None
+        if store:
+            schema = _read_json(onto / "data-stores" / store / "schema.json", "schema.json")
+            if schema is None:
+                raise Fail(f"no data store {store!r} under {onto / 'data-stores'}", 2)
+        folder = onto / "components" / _slug(name)
+        certified = _read_json(folder / "certified.json", "certified.json")
+        classification = _read_json(folder / "classification.json", "classification.json")
+        facts = scan_mod.scan(source)
+        if not facts["types"]:
+            raise Fail(f"no C# types found under {source}", 2)
+        model = model_mod.build(facts, taxonomy, name, schema=schema, certified=certified,
+                                classification=classification, data_store=store)
+        written = write_outputs(root, model, set(facts["config"]["values"]))
+    except Fail as e:
+        print(f"error: {e}", file=sys.stderr)
+        return e.code
+    c = model["counts"]
+    print(f"{name}: {c['components']} components ({c['unclassified']} unclassified), {c['operations']} operations, "
+          f"{c['calls']} calls ({c['disallowed_calls']} not allowed), {c['data_links']} data links, {c['api_links']} API links, "
+          f"{len(model['unresolved'])} unresolved, {len(model['stale_certifications'])} stale certifications")
+    for path in written:
+        print(path)
+    print(index_mod.store_line(onto))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

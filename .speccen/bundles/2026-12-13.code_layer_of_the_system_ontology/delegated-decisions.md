@@ -194,9 +194,12 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | OVERRIDDEN BY ARCHITECT |
 
 <a id="dd-12"></a>
+| **Architect** | Architect, 2026-12-13 12:51: "rename to arch-ontology-components, better fits my way of looking at it" — skill `arch-ontology-components`; scripts `inspect_components.py`, `component_model.py` |
+
+
 ## DD-12 — The taxonomy is a JSON file; IDesign ships as the default
 
 |     | Info |
@@ -279,9 +282,12 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`) |
 | **Reach** | binding (B-1 — the business layer reads `code.json` and the component pages) |
 | **ADR** | [2026-12-13.code_layer_layout](./adrs/2026-12-13.code_layer_layout.md) |
-| **Status** | DELEGATED |
+| **Status** | AMENDED BY ARCHITECT |
 
 <a id="dd-17"></a>
+| **Architect** | Architect, 2026-12-13 12:51: "rename to arch-ontology-components, better fits my way of looking at it" — layer folder `ontology/components/<codebase>/`, `components.json` (format `speccen.ontology.components/1`); the rest unchanged |
+
+
 ## DD-17 — An invented .NET sample joined to the harbour_events data store
 
 |     | Info |

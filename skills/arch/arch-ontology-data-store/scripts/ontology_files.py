@@ -334,54 +334,19 @@ def table_pages(doc, store_id, split=False):
 
 # ---------------------------------------------------------------------------------------- index
 
-INDEX_INTRO = """\
-The system ontology: declared facts about this system, written for agents and people. Each layer
-is plain files derived from a source of truth; nothing here is inferred.
-
-## How to use it
-
-- **Start here**, then open only what the task needs: a data store's `summary.md` lists every
-  table and foreign key — or, when its frontmatter says `split: "by-schema"`, lists the schemas
-  and the links between them, with each schema's tables and foreign keys in
-  `summary-<schema>.md`; `tables/<schema>.<table>.md` holds one table's columns, keys and
-  relations (both directions). Load table pages, not `schema.json`, unless you need everything.
-- **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`).
-- **For semantic-layer tools**, read `ossie.json`: the same structure as an Apache Ossie
-  0.3.0.dev0 semantic model, derived from `schema.json` (datasets, fields, keys, relationships).
-- **For people**, open `view.html`: a browsable diagram in one file.
-- **Facts, not meaning.** A column named like another table's key is not a relationship unless a
-  foreign key says so. Row counts are engine estimates. Regenerate with
-  `/speccen:arch-ontology-data-store`; never edit these files by hand.
-"""
+def _ontology_index():
+    """skills/arch/ontology_index.py, shared by every arch-ontology-* skill, loaded by path."""
+    import importlib.util
+    path = pathlib.Path(__file__).resolve().parents[2] / "ontology_index.py"
+    spec = importlib.util.spec_from_file_location("ontology_index", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def build_index(ontology_root):
-    root = pathlib.Path(ontology_root)
-    stores = []
-    for schema_path in sorted((root / "data-stores").glob("*/schema.json")):
-        try:
-            doc = json.loads(schema_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        if doc.get("format") != FORMAT:
-            continue
-        stores.append((schema_path.parent.name, doc))
-    lines = front(type="Index", kind="ontology",
-                  description="Entry point of the system ontology: its layers and what each holds")
-    lines += ["# System ontology", "", INDEX_INTRO, "## Data stores", ""]
-    if not stores:
-        lines += ["None yet.", ""]
-    else:
-        lines += ["| Data store | Engine | Schemas | Tables | Views | Foreign keys | Files |", "|---|---|---:|---:|---:|---:|---|"]
-        for folder, doc in stores:
-            c = doc.get("counts", {})
-            lines.append(f"| [`{cell(doc['database'])}`](data-stores/{folder}/summary.md) | {cell(doc.get('engine_version', doc.get('engine', '')))} "
-                         f"| {c.get('schemas', 0)} | {c.get('tables', 0)} | {c.get('views', 0)} | {c.get('foreign_keys', 0)} "
-                         f"| [summary](data-stores/{folder}/summary.md) · [tables](data-stores/{folder}/tables/) · "
-                         f"[schema.json](data-stores/{folder}/schema.json) · [view](data-stores/{folder}/view.html)"
-                         + (f" · [ossie.json](data-stores/{folder}/ossie.json)" if doc.get("tables") or doc.get("views") else "") + " |")
-        lines.append("")
-    return "\n".join(lines).rstrip("\n") + "\n"
+    """The ontology's index.md, with every layer (see skills/arch/ontology_index.py)."""
+    return _ontology_index().build_index(ontology_root)
 
 
 # ---------------------------------------------------------------------------------------- CLI

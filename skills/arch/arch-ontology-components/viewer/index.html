@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="speccen arch-ontology-components">
+<title>{{TITLE}}</title>
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="title"></h1>
+  <span class="meta" id="meta"></span>
+  <span class="spacer"></span>
+  <label class="toggle" title="Show only the calls the taxonomy does not allow"><input type="checkbox" id="only-bad"> Not allowed only</label>
+  <button id="clear" type="button" title="Clear the trace ( Esc )">Clear trace</button>
+  <button id="theme" type="button" title="Switch between system, light and dark">Theme: system</button>
+</header>
+<main class="main">
+  <aside class="side" aria-label="Operations and components">
+    <div class="block"><input class="search" id="search" type="search" placeholder="Search  ( / )" aria-label="Search components, operations, tables and APIs" autocomplete="off"></div>
+    <div class="list" id="list"></div>
+    <div class="block">
+      <h2>Legend</h2>
+      <div class="legend">
+        <span><i class="ln declared"></i>declared — read from the code</span>
+        <span><i class="ln inferred"></i>inferred — by a rule or convention</span>
+        <span><i class="ln certified"></i>certified — confirmed by a person</span>
+        <span><i class="ln bad"></i>a call the taxonomy does not allow</span>
+        <span>Click an operation to trace it; click a box for its details.</span>
+      </div>
+    </div>
+  </aside>
+  <section class="stage" id="stage" aria-label="Diagram">
+    <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Components by role and the tables and APIs they reach"></svg>
+    <div class="zoom">
+      <button id="zout" type="button" aria-label="Zoom out">−</button>
+      <button id="zfit" type="button" title="Fit ( 0 )">Fit</button>
+      <button id="zin" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <p class="hint">Scroll to zoom · drag to pan</p>
+  </section>
+  <aside class="detail" id="detail" aria-live="polite" hidden></aside>
+</main>
+<script type="application/json" id="components-data">{{DATA}}</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

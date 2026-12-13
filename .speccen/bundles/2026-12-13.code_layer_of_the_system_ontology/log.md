@@ -6,6 +6,9 @@ type: Log
 
 ## 2026-12-13
 
+- **12:51 — IMPLEMENTATION** — Architect: rename to `arch-ontology-components` ([Deviation 1](./phase-05-implementation/phase.md#deviations)); DD-11 overridden, DD-16 amended; layer folder `components/`, `components.json`, format `speccen.ontology.components/1`
+- **12:51 — IMPLEMENTATION** — plan phases 2 – 5 done: shared index, scanner, taxonomy, model, pages, view; T-1 – T-13, T-15 green
+- **12:42 — IMPLEMENTATION** — seams, C# fixture and failing tests T-1 – T-15 (commit `2da1b58`)
 - **12:39 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed in verifier run 1 (K-1 – K-7 confirmed, K-8 slip; 1 noticed line answered); plan and Test Plan approved under delegation; specification and intent seeds frozen ([summary](./phase-04-specification/summary.md#delegate-gate-check)) · mode: autonomous (bundle config) · extensions: none
 - **12:39 — SPECIFICATION subagent** — gate-check verifier (Phase 04, run 1), claims K-1 – K-8 · model: session model (speccen-worker, model inherit)
 - **12:39 — SPECIFICATION** — interview 04/1 – 04/4 (DD-20 – DD-23); plan, Test Plan, specification (Quick Look: 3 SVGs draw) and intent seeds; `test_register.py plan` → ok

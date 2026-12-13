@@ -6,26 +6,39 @@ description: "Entry point of the system ontology: its layers and what each holds
 
 # System ontology
 
-The system ontology: declared facts about this system, written for agents and people. Each layer
-is plain files derived from a source of truth; nothing here is inferred.
+The system ontology: facts about this system, written for agents and people, in layers. Each layer
+is plain files derived from a source of truth. Every link states its provenance: `declared` (read
+from the source, with its location), `inferred` (derived by a rule or a convention, with its
+reason) or `certified` (confirmed by a person).
 
 ## How to use it
 
-- **Start here**, then open only what the task needs: a data store's `summary.md` lists every
-  table and foreign key — or, when its frontmatter says `split: "by-schema"`, lists the schemas
-  and the links between them, with each schema's tables and foreign keys in
-  `summary-<schema>.md`; `tables/<schema>.<table>.md` holds one table's columns, keys and
-  relations (both directions). Load table pages, not `schema.json`, unless you need everything.
-- **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`).
-- **For semantic-layer tools**, read `ossie.json`: the same structure as an Apache Ossie
-  0.3.0.dev0 semantic model, derived from `schema.json` (datasets, fields, keys, relationships).
-- **For people**, open `view.html`: a browsable diagram in one file.
+- **Start here**, then open only what the task needs.
+- **Data stores:** a data store's `summary.md` lists every table and foreign key — or, when its
+  frontmatter says `split: "by-schema"`, lists the schemas and the links between them, with each
+  schema's tables and foreign keys in `summary-<schema>.md`; `tables/<schema>.<table>.md` holds one
+  table's columns, keys and relations (both directions). Load table pages, not `schema.json`,
+  unless you need everything. Data-store facts are all `declared` by the database catalog.
+- **Components:** a codebase's `summary.md` lists its components by role, its operations and the tables
+  and external APIs each operation reaches; `components/<Name>.md` holds one component's
+  operations, calls in and out, and data and API links, each with its provenance and location.
+- **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`) or `components.json`
+  (format `speccen.ontology.components/1`).
+- **For semantic-layer tools**, read a data store's `ossie.json`: the same structure as an Apache
+  Ossie 0.3.0.dev0 semantic model, derived from `schema.json` (datasets, fields, keys, relationships).
+- **For people**, open a layer's `view.html`: a browsable diagram in one file.
 - **Facts, not meaning.** A column named like another table's key is not a relationship unless a
-  foreign key says so. Row counts are engine estimates. Regenerate with
-  `/speccen:arch-ontology-data-store`; never edit these files by hand.
+  foreign key says so; a class named like a role is only `inferred` to play it. Row counts are
+  engine estimates. Regenerate with `/speccen:arch-ontology-data-store` or
+  `/speccen:arch-ontology-components`; never edit generated files by hand (`certified.json` and
+  `classification.json` are the person's).
 
 ## Data stores
 
 | Data store | Engine | Schemas | Tables | Views | Foreign keys | Files |
 |---|---|---:|---:|---:|---:|---|
 | [`harbour_events`](data-stores/harbour_events/summary.md) | PostgreSQL 17.2 | 4 | 24 | 2 | 34 | [summary](data-stores/harbour_events/summary.md) · [tables](data-stores/harbour_events/tables/) · [schema.json](data-stores/harbour_events/schema.json) · [view](data-stores/harbour_events/view.html) · [ossie.json](data-stores/harbour_events/ossie.json) |
+
+## Components
+
+None yet.

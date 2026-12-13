@@ -1,14 +1,138 @@
 #!/usr/bin/env python3
 """The system ontology's index, shared by every arch-ontology-* skill: one section per layer.
 
+    python ontology_index.py <ontology-root>     rewrite <ontology-root>/index.md and print the store line
+
 Standard library only. Each skill loads this file by path and calls build_index after it writes its
-layer, so a write by one skill keeps the other layers' rows.
+layer, so a write by one skill keeps the other layers' rows. Layers, in order:
+
+    data-stores/<name>/schema.json   (arch-ontology-data-store, format speccen.ontology.data-store/1)
+    components/<name>/components.json            (arch-ontology-components,       format speccen.ontology.components/1)
+"""
+
+import json
+import pathlib
+import sys
+
+DATA_STORE_FORMAT = "speccen.ontology.data-store/1"
+COMPONENTS_FORMAT = "speccen.ontology.components/1"
+
+INDEX_INTRO = """\
+The system ontology: facts about this system, written for agents and people, in layers. Each layer
+is plain files derived from a source of truth. Every link states its provenance: `declared` (read
+from the source, with its location), `inferred` (derived by a rule or a convention, with its
+reason) or `certified` (confirmed by a person).
+
+## How to use it
+
+- **Start here**, then open only what the task needs.
+- **Data stores:** a data store's `summary.md` lists every table and foreign key — or, when its
+  frontmatter says `split: "by-schema"`, lists the schemas and the links between them, with each
+  schema's tables and foreign keys in `summary-<schema>.md`; `tables/<schema>.<table>.md` holds one
+  table's columns, keys and relations (both directions). Load table pages, not `schema.json`,
+  unless you need everything. Data-store facts are all `declared` by the database catalog.
+- **Components:** a codebase's `summary.md` lists its components by role, its operations and the tables
+  and external APIs each operation reaches; `components/<Name>.md` holds one component's
+  operations, calls in and out, and data and API links, each with its provenance and location.
+- **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`) or `components.json`
+  (format `speccen.ontology.components/1`).
+- **For semantic-layer tools**, read a data store's `ossie.json`: the same structure as an Apache
+  Ossie 0.3.0.dev0 semantic model, derived from `schema.json` (datasets, fields, keys, relationships).
+- **For people**, open a layer's `view.html`: a browsable diagram in one file.
+- **Facts, not meaning.** A column named like another table's key is not a relationship unless a
+  foreign key says so; a class named like a role is only `inferred` to play it. Row counts are
+  engine estimates. Regenerate with `/speccen:arch-ontology-data-store` or
+  `/speccen:arch-ontology-components`; never edit generated files by hand (`certified.json` and
+  `classification.json` are the person's).
 """
 
 
+def _cell(text):
+    return str(text).replace("|", "\\|").replace("\n", " ")
+
+
+def _yaml_str(text):
+    return json.dumps(str(text), ensure_ascii=False)
+
+
+def _units(root, layer, filename, fmt):
+    units = []
+    for path in sorted((pathlib.Path(root) / layer).glob(f"*/{filename}")):
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if doc.get("format") == fmt:
+            units.append((path.parent.name, doc))
+    return units
+
+
+def _data_store_section(stores):
+    lines = ["## Data stores", ""]
+    if not stores:
+        return lines + ["None yet.", ""]
+    lines += ["| Data store | Engine | Schemas | Tables | Views | Foreign keys | Files |", "|---|---|---:|---:|---:|---:|---|"]
+    for folder, doc in stores:
+        c = doc.get("counts", {})
+        lines.append(f"| [`{_cell(doc['database'])}`](data-stores/{folder}/summary.md) | {_cell(doc.get('engine_version', doc.get('engine', '')))} "
+                     f"| {c.get('schemas', 0)} | {c.get('tables', 0)} | {c.get('views', 0)} | {c.get('foreign_keys', 0)} "
+                     f"| [summary](data-stores/{folder}/summary.md) · [tables](data-stores/{folder}/tables/) · "
+                     f"[schema.json](data-stores/{folder}/schema.json) · [view](data-stores/{folder}/view.html)"
+                     + (f" · [ossie.json](data-stores/{folder}/ossie.json)" if doc.get("tables") or doc.get("views") else "") + " |")
+    return lines + [""]
+
+
+def _components_section(codebases):
+    lines = ["## Components", ""]
+    if not codebases:
+        return lines + ["None yet.", ""]
+    lines += ["| Codebase | Taxonomy | Data store | Components | Operations | Data links | API links | Files |",
+              "|---|---|---|---:|---:|---:|---:|---|"]
+    for folder, doc in codebases:
+        c = doc.get("counts", {})
+        store = doc.get("data_store")
+        store_cell = f"[`{_cell(store)}`](data-stores/{store}/summary.md)" if store else "—"
+        lines.append(f"| [`{_cell(doc.get('codebase', folder))}`](components/{folder}/summary.md) | {_cell(doc.get('taxonomy', ''))} | {store_cell} "
+                     f"| {c.get('components', 0)} | {c.get('operations', 0)} | {c.get('data_links', 0)} | {c.get('api_links', 0)} "
+                     f"| [summary](components/{folder}/summary.md) · [components](components/{folder}/components/) · "
+                     f"[components.json](components/{folder}/components.json) · [view](components/{folder}/view.html) |")
+    return lines + [""]
+
+
 def build_index(ontology_root):
-    raise NotImplementedError
+    """The text of <ontology-root>/index.md: every layer it finds, in a fixed order."""
+    root = pathlib.Path(ontology_root)
+    lines = ["---", f"type: {_yaml_str('Index')}", f"kind: {_yaml_str('ontology')}",
+             f"description: {_yaml_str('Entry point of the system ontology: its layers and what each holds')}", "---", ""]
+    lines += ["# System ontology", "", INDEX_INTRO]
+    lines += _data_store_section(_units(root, "data-stores", "schema.json", DATA_STORE_FORMAT))
+    lines += _components_section(_units(root, "components", "components.json", COMPONENTS_FORMAT))
+    return "\n".join(lines).rstrip("\n") + "\n"
+
+
+def _plural(n, word):
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
 
 
 def store_line(ontology_root):
-    raise NotImplementedError
+    """The durable store's one System ontology line: the layers' unit counts, zero parts left out."""
+    root = pathlib.Path(ontology_root)
+    stores = len(list((root / "data-stores").glob("*/schema.json")))
+    codebases = len(list((root / "components").glob("*/components.json")))
+    parts = [p for n, p in ((stores, _plural(stores, "data store")), (codebases, _plural(codebases, "codebase"))) if n]
+    return "- [System ontology](./architecture/ontology/index.md) — " + (", ".join(parts) or "empty")
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 1 or argv[0] in ("-h", "--help"):
+        print(__doc__.strip().split("\n\n")[1].strip(), file=sys.stderr)
+        return 2
+    root = pathlib.Path(argv[0])
+    (root / "index.md").write_text(build_index(root), encoding="utf-8")
+    print(store_line(root))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

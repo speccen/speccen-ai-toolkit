@@ -1,4 +1,4 @@
-"""Offline tests for arch-ontology-code and the shared ontology index: standard library only.
+"""Offline tests for arch-ontology-components and the shared ontology index: standard library only.
 
 Run: python -I -m unittest discover -s tests/arch-ontology
 """
@@ -13,8 +13,8 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ARCH = ROOT / "skills" / "arch"
-SKILL = ARCH / "arch-ontology-code"
-FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "code"
+SKILL = ARCH / "arch-ontology-components"
+FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "components"
 IDESIGN = SKILL / "taxonomies" / "idesign.json"
 SECRET = "Sup3r-Secret-Value"
 
@@ -28,9 +28,9 @@ def load(path, name):
 
 index = load(ARCH / "ontology_index.py", "ontology_index")
 scan_mod = load(SKILL / "scripts" / "scan_csharp.py", "scan_csharp")
-model_mod = load(SKILL / "scripts" / "code_model.py", "code_model")
-inspect_code = load(SKILL / "scripts" / "inspect_code.py", "inspect_code")
-view_mod = load(SKILL / "scripts" / "render_view.py", "code_render_view")
+model_mod = load(SKILL / "scripts" / "component_model.py", "component_model")
+inspect_components = load(SKILL / "scripts" / "inspect_components.py", "inspect_components")
+view_mod = load(SKILL / "scripts" / "render_view.py", "components_render_view")
 datastore = load(ARCH / "arch-ontology-data-store" / "scripts" / "inspect_datastore.py", "inspect_datastore_for_code")
 
 
@@ -59,26 +59,26 @@ class IndexTests(unittest.TestCase):
     def test_index_lists_both_layers_and_keeps_them(self):
         # 2026-12-13.code_layer_of_the_system_ontology/T-1
         datastore.write_outputs(self.root, json.loads((ROOT / "tests" / "arch-ontology" / "fixtures" / "schema.json").read_text()), {})
-        inspect_code.write_outputs(self.root, build(), set())
+        inspect_components.write_outputs(self.root, build(), set())
         text = (self.onto / "index.md").read_text(encoding="utf-8")
         self.assertIn("## Data stores", text)
-        self.assertIn("## Code", text)
-        self.assertIn("code/fixture/summary.md", text)
+        self.assertIn("## Components", text)
+        self.assertIn("components/fixture/summary.md", text)
         for word in ("declared", "inferred", "certified"):
             self.assertIn(word, text)
         datastore.write_outputs(self.root, json.loads((ROOT / "tests" / "arch-ontology" / "fixtures" / "schema.json").read_text()), {})
-        self.assertIn("code/fixture/summary.md", (self.onto / "index.md").read_text(encoding="utf-8"))
+        self.assertIn("components/fixture/summary.md", (self.onto / "index.md").read_text(encoding="utf-8"))
 
     def test_store_line_counts_layers(self):
         # 2026-12-13.code_layer_of_the_system_ontology/T-2
         for name in ("one",):
             (self.onto / "data-stores" / name).mkdir(parents=True)
             (self.onto / "data-stores" / name / "schema.json").write_text("{}")
-        (self.onto / "code" / "app").mkdir(parents=True)
-        (self.onto / "code" / "app" / "code.json").write_text("{}")
+        (self.onto / "components" / "app").mkdir(parents=True)
+        (self.onto / "components" / "app" / "components.json").write_text("{}")
         self.assertEqual(index.store_line(self.onto),
                          "- [System ontology](./architecture/ontology/index.md) — 1 data store, 1 codebase")
-        shutil.rmtree(self.onto / "code")
+        shutil.rmtree(self.onto / "components")
         (self.onto / "data-stores" / "two").mkdir()
         (self.onto / "data-stores" / "two" / "schema.json").write_text("{}")
         self.assertEqual(index.store_line(self.onto),
@@ -208,7 +208,7 @@ class OutputTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = pathlib.Path(self.tmp.name)
-        self.folder = self.root / ".speccen" / "architecture" / "ontology" / "code" / "fixture"
+        self.folder = self.root / ".speccen" / "architecture" / "ontology" / "components" / "fixture"
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -222,8 +222,8 @@ class OutputTests(unittest.TestCase):
         self.assertIn("PaymentApi:BaseUrl", model["config_keys"])
         self.assertNotIn(SECRET, json.dumps(model))
         model["components"][0]["note"] = f"planted {SECRET}"
-        with self.assertRaises(inspect_code.Fail) as ctx:
-            inspect_code.write_outputs(self.root, model, set(facts["config"]["values"]))
+        with self.assertRaises(inspect_components.Fail) as ctx:
+            inspect_components.write_outputs(self.root, model, set(facts["config"]["values"]))
         self.assertEqual(ctx.exception.code, 4)
         self.assertFalse(self.folder.exists())
 
@@ -239,11 +239,11 @@ class OutputTests(unittest.TestCase):
         call = next(c for c in model["calls"] if c["id"] == call_id)
         self.assertEqual(call["provenance"], "certified")
         self.assertEqual(model["stale_certifications"], ["call:Gone.Away->Nowhere.Else"])
-        inspect_code.write_outputs(self.root, model, set())
+        inspect_components.write_outputs(self.root, model, set())
         outputs = {p.relative_to(self.folder).as_posix(): p.read_bytes() for p in self.folder.rglob("*") if p.is_file()}
-        for name in ("code.json", "summary.md", "view.html", "components/BookingManager.md", "components/VenueAccess.md"):
+        for name in ("components.json", "summary.md", "view.html", "components/BookingManager.md", "components/VenueAccess.md"):
             self.assertIn(name, outputs)
-        inspect_code.write_outputs(self.root, build(certified=certified), set())
+        inspect_components.write_outputs(self.root, build(certified=certified), set())
         again = {p.relative_to(self.folder).as_posix(): p.read_bytes() for p in self.folder.rglob("*") if p.is_file()}
         self.assertEqual(outputs, again)
         self.assertEqual((self.folder / "certified.json").read_bytes(), before)
@@ -253,7 +253,7 @@ class OutputTests(unittest.TestCase):
         model = build()
         page = view_mod.render(model)
         self.assertIsNone(re.search(r"(src|href)\s*=\s*[\"']https?://", page))
-        data = re.search(r'<script type="application/json" id="code-data">(.*?)</script>', page, re.S)
+        data = re.search(r'<script type="application/json" id="components-data">(.*?)</script>', page, re.S)
         self.assertIsNotNone(data)
         self.assertNotIn("</", data.group(1))
         parsed = json.loads(data.group(1))
@@ -273,7 +273,7 @@ class DocumentTests(unittest.TestCase):
         for path in paths:
             self.assertTrue(path.is_file(), f"{path.name} is missing")
             text = path.read_text(encoding="utf-8")
-            self.assertTrue("arch-ontology-code" in text or "code layer" in text.lower(), path.name)
+            self.assertTrue("arch-ontology-components" in text or "components layer" in text.lower(), path.name)
         sample = load(ROOT / "examples" / "code-ontology" / "make_sample.py", "code_make_sample")
         committed = ROOT / "examples" / "code-ontology" / "ontology"
         with tempfile.TemporaryDirectory() as tmp:
