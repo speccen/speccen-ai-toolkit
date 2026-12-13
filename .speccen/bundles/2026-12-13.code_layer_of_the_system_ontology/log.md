@@ -6,6 +6,9 @@ type: Log
 
 ## 2026-12-13
 
+- **13:30 — REFERENCE** — reference.html (6 SVG diagrams, verified in headless Chrome) and reference.md written; copied to the feature node (`reference` edge), specification ↔ reference cross-linked, timeline regenerated; STATE REFERENCE PHASE COMPLETE
+- **13:30 — REFERENCE** — scope (structured question): "Skill + shared index"; content "C4 descent + runtime", "Data model + formats", "Decisions and why", "Limits, security, tests"; source "Read the code"
+- **13:25 — REFERENCE** — go to reference phase
 - **13:25 — CLOSE-OUT graduation** — 9 decisions and 2 lessons written to `.speccen/` with `produced-by` edges; feature node `produced` updated; store index and timeline regenerated; Pending Architect Action → none
 - **13:25 — CLOSE-OUT graduation** — accept *(answer to the graduation proposal 06/29 – 06/39 — read as: every candidate promoted as proposed)*
 - **13:24 — CLOSE-OUT** — audience seeds, Phase 06 record, feature node (specification, test register), store index and timeline; graduation proposal (06/29 – 06/39) pending; STATE COMPLETE · mode: autonomous (bundle config)

@@ -10,6 +10,7 @@ date: 2026-12-13T12:21:07Z
 touches: [system-ontology, arch-ontology-components, arch-ontology-data-store, governing-workflow, readme]
 produced: [2026-12-13.taxonomy_pluggable, 2026-12-13.provenance_on_every_link, 2026-12-13.code_layer_stdlib_scanner, 2026-12-13.layer_aware_ontology_index, 2026-12-13.store_line_counts_every_layer, 2026-12-13.configuration_values_never_recorded, 2026-12-13.taxonomy_file_format, 2026-12-13.certification_file, 2026-12-13.code_layer_layout, 2026-12-13.realistic_sample_finds_what_fixtures_miss, 2026-12-13.compare_decision_text_with_the_build]
 specification: ./specification.html
+reference: ./reference.html
 tests: ./test-register.md
 ---
 
@@ -29,5 +30,6 @@ tests: ./test-register.md
 | Related | |
 | --- | --- |
 | **Specification** | [specification.html](./specification.html) — intent |
+| **Reference** | [reference.html](./reference.html) — outcome |
 | **Tests** | [test-register.md](./test-register.md) — every test, its class and its runs |
 | **Produced** | [2026-12-13.taxonomy_pluggable](../../decisions/2026-12-13.taxonomy_pluggable.md), [2026-12-13.provenance_on_every_link](../../decisions/2026-12-13.provenance_on_every_link.md), [2026-12-13.code_layer_stdlib_scanner](../../decisions/2026-12-13.code_layer_stdlib_scanner.md), [2026-12-13.layer_aware_ontology_index](../../decisions/2026-12-13.layer_aware_ontology_index.md), [2026-12-13.store_line_counts_every_layer](../../decisions/2026-12-13.store_line_counts_every_layer.md), [2026-12-13.configuration_values_never_recorded](../../decisions/2026-12-13.configuration_values_never_recorded.md), [2026-12-13.taxonomy_file_format](../../decisions/2026-12-13.taxonomy_file_format.md), [2026-12-13.certification_file](../../decisions/2026-12-13.certification_file.md), [2026-12-13.code_layer_layout](../../decisions/2026-12-13.code_layer_layout.md) — decisions; [2026-12-13.realistic_sample_finds_what_fixtures_miss](../../lessons/2026-12-13.realistic_sample_finds_what_fixtures_miss.md), [2026-12-13.compare_decision_text_with_the_build](../../lessons/2026-12-13.compare_decision_text_with_the_build.md) — lessons |

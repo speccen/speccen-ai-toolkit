@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Components layer of the system ontology — reference</title>
+<!--
+type: Reference
+phase: "08 — Reference"
+status: COMPLETE
+description: Technical reference for arch-ontology-components and the shared ontology index — C4 descent, one run, formats, provenance, decisions, limits and tests
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+
+/* Layout: one reading column (~70ch) with full-width figures that scroll sideways on phones; C4 levels run top to bottom. */
+:root {
+  --bg: #f4f6f8;
+  --panel: #ffffff;
+  --sunk: #eaeef2;
+  --ink: #17202b;
+  --muted: #5a6574;
+  --line: #c3ccd6;
+  --accent: #0a6c88;
+  --accent-soft: #dcedf2;
+  --ok: #2c7a4b;
+  --ok-soft: #e1f1e7;
+  --warn: #9a5800;
+  --warn-soft: #f6ead6;
+  --bad: #b1281f;
+  --bad-soft: #f8e1df;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1319; --panel: #151c25; --sunk: #111820; --ink: #e3e8ee; --muted: #93a0b0; --line: #2f3b49;
+    --accent: #52b6d2; --accent-soft: #11313b; --ok: #5cc28a; --ok-soft: #12291c; --warn: #e2a64a; --warn-soft: #2d2213;
+    --bad: #f07c72; --bad-soft: #321816; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1319; --panel: #151c25; --sunk: #111820; --ink: #e3e8ee; --muted: #93a0b0; --line: #2f3b49;
+  --accent: #52b6d2; --accent-soft: #11313b; --ok: #5cc28a; --ok-soft: #12291c; --warn: #e2a64a; --warn-soft: #2d2213;
+  --bad: #f07c72; --bad-soft: #321816; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 20px; padding-block: 40px 80px; }
+.prose { max-width: 70ch; }
+header.top { display: grid; gap: 14px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); font-stretch: 85%; text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 800; }
+h2 { font-size: clamp(24px, 3.2vw, 30px); font-weight: 750; }
+h3 { font-size: 19px; font-weight: 700; margin-top: 8px; }
+p { margin: 0; }
+.lead { font-size: 18px; color: var(--muted); max-width: 66ch; }
+section { display: grid; gap: 18px; padding-block: 44px 8px; }
+.secnum { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .05em; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+code { background: var(--sunk); padding: 1px 5px; border-radius: 4px; }
+ul.tight { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
+nav.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+nav.toc a:hover, nav.toc a:focus-visible { border-bottom-color: var(--accent); outline: none; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; }
+.fact { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: grid; gap: 2px; min-width: 0; }
+.fact b { font-family: var(--display); font-stretch: 85%; font-size: 24px; font-variant-numeric: tabular-nums; }
+.fact span { font-size: 13px; color: var(--muted); }
+figure { margin: 0; display: grid; gap: 10px; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+figcaption { font-size: 14px; color: var(--muted); max-width: 80ch; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.level { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 1px 6px; margin-right: 6px; vertical-align: 2px; }
+svg.d { display: block; width: 100%; height: auto; color: var(--muted); }
+svg.w { min-width: 900px; }
+svg.m { min-width: 640px; }
+svg.n { min-width: 520px; }
+.d text { font-family: var(--sans); fill: var(--ink); font-size: 12px; }
+.d .t { font-weight: 600; font-size: 12.5px; }
+.d .s { fill: var(--muted); font-size: 10.5px; }
+.d .lb { font-family: var(--mono); fill: var(--muted); font-size: 10.5px; }
+.d .code { font-family: var(--mono); font-size: 10.5px; fill: var(--ink); }
+.d .k { font-size: 10px; letter-spacing: .07em; fill: var(--muted); font-weight: 600; }
+.d .acc { fill: var(--accent); }
+.d .wt { fill: var(--warn); }
+.d .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.d .hot { stroke: var(--accent); stroke-width: 2; }
+.d .ext { fill: var(--sunk); stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.d .warnbox { fill: var(--panel); stroke: var(--warn); stroke-width: 1.6; }
+.d .bound { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.d .wbound { fill: none; stroke: var(--warn); stroke-width: 1.3; stroke-dasharray: 6 5; }
+.d .e { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.d .eh { stroke: var(--accent); stroke-width: 1.7; fill: none; }
+.d .ed { stroke-dasharray: 5 4; }
+.d .life { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.d .ah { fill: var(--muted); }
+.d .ahh { fill: var(--accent); }
+.d .pok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.3; }
+.d .pwarn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.3; }
+.d .pbad { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.3; }
+.d .pmut { fill: var(--sunk); stroke: var(--line); stroke-width: 1.2; }
+.d .chip { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.1; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; background: var(--sunk); }
+td.num { font-family: var(--mono); color: var(--muted); width: 2.5em; }
+.st { display: inline-block; font-family: var(--mono); font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.st.sat { color: var(--ok); background: var(--ok-soft); border-color: var(--ok); }
+.st.rem { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+.st.skip { color: var(--muted); background: var(--sunk); border-color: var(--line); }
+.st.np { color: var(--warn); background: var(--warn-soft); border-color: var(--warn); }
+.st.fail { color: var(--bad); background: var(--bad-soft); border-color: var(--bad); }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 4px; white-space: nowrap; }
+.tag.req { color: var(--bad); background: var(--bad-soft); }
+.tag.corr { color: var(--warn); background: var(--warn-soft); }
+.tag.choice { color: var(--accent); background: var(--accent-soft); }
+.callout { border-left: 3px solid var(--accent); background: var(--panel); padding: 14px 18px; border-radius: 0 8px 8px 0; display: grid; gap: 8px; max-width: 80ch; }
+.callout.warn { border-left-color: var(--warn); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.two > * { min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.card h3 { margin: 0; font-size: 17px; }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { nav.toc a { transition: border-color .15s; } }
+
+
+.d .new { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.d .chg { fill: var(--panel); stroke: var(--warn); stroke-width: 1.8; }
+.legend-inline { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; color:var(--muted); }
+.legend-inline i { display:inline-block; width:14px; height:10px; border-radius:3px; vertical-align:middle; margin-right:5px; }
+pre.code { background: var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; overflow-x:auto; font-family:var(--mono); font-size:13px; line-height:1.5; margin:0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">speccen · system ontology · components layer · reference</div>
+  <h1>The components layer: from C# source to operations, models and tables</h1>
+  <p class="lead">The skill <code>arch-ontology-components</code> reads a .NET / EF Core codebase as text. It sorts the components by a taxonomy, records each business operation and its call chain, records the models that the components exchange, and links the chain to tables and external APIs. Every role and link states where it comes from: declared, inferred or certified.</p>
+  <div class="facts" aria-label="Verification results">
+    <div class="fact"><b>72/72</b><span>tests in tests/arch-ontology (22 new)</span></div>
+    <div class="fact"><b>2</b><span>ontology layers (was 1)</span></div>
+    <div class="fact"><b>17 · 9 · 25</b><span>components · operations · models in the sample</span></div>
+    <div class="fact"><b>9/9</b><span>binding decisions decided by the Architect</span></div>
+    <div class="fact"><b>0</b><span>data-store outputs changed (index intro only)</span></div>
+    <div class="fact"><b>PR #49</b><span>merged as 444ca13 · version 26.1213.3</span></div>
+  </div>
+  <nav class="toc" aria-label="Sections">
+    <a href="#system">1 · The system</a><a href="#parts">2 · The parts</a><a href="#path">3 · On the path</a><a href="#run">4 · One run</a>
+    <a href="#formats">5 · What it writes</a><a href="#provenance">6 · How sure a link is</a><a href="#models">7 · Which types are models</a>
+    <a href="#interfaces">8 · Interfaces</a><a href="#why">9 · Decisions and why</a><a href="#deviations">10 · Deviations</a>
+    <a href="#limits">11 · Limits, security, tests</a><a href="#refs">12 · References</a>
+  </nav>
+  <p class="s"><a href="../phase-04-specification/specification.html">Specification</a> — what we set out to build. This page — what was built.</p>
+</header>
+
+<section id="system">
+  <div class="prose"><div class="secnum">1 · The system</div><h2>Where the components layer sits</h2>
+  <p>The system ontology describes a system in layers. The data-store layer holds the tables. The components layer holds the code that uses them. A later business layer will build on both. The Architect runs the skill; the agent runs the script and classifies what no rule matches.</p></div>
+  <figure class="scroll"><svg class="d m" viewBox="0 0 860 260" role="img" aria-label="C4 level 1: who runs the skill, what it reads and what it writes"><defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="hh1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs>
+<circle cx="70" cy="70" r="15" class="box"/><path d="M45 116 q25 -30 50 0" class="e"/><text x="70" y="142" text-anchor="middle" class="lb">Architect</text>
+<rect x="250" y="40" width="250" height="110" rx="9" class="new"/><text x="375.0" y="83.0" text-anchor="middle" class="t acc">arch-ontology-components</text><text x="375.0" y="100.0" text-anchor="middle" class="s">speccen skill, run by the agent</text><text x="375.0" y="115.0" text-anchor="middle" class="s">reads text, never builds</text>
+<rect x="640" y="20" width="190" height="62" rx="9" class="ext"/><text x="735.0" y="47.0" text-anchor="middle" class="t">C# source tree</text><text x="735.0" y="64.0" text-anchor="middle" class="s">read only</text>
+<rect x="640" y="104" width="190" height="62" rx="9" class="box"/><text x="735.0" y="131.0" text-anchor="middle" class="t">data-store layer</text><text x="735.0" y="148.0" text-anchor="middle" class="s">schema.json (declared)</text>
+<rect x="250" y="190" width="250" height="54" rx="9" class="chg"/><text x="375.0" y="213.0" text-anchor="middle" class="t">system ontology files</text><text x="375.0" y="230.0" text-anchor="middle" class="s">.speccen/architecture/ontology/</text>
+<rect x="640" y="188" width="190" height="58" rx="9" class="ext"/><text x="735.0" y="213.0" text-anchor="middle" class="t">business layer</text><text x="735.0" y="230.0" text-anchor="middle" class="s">a later feature</text>
+<path d="M100 80 L246 92" class="e" marker-end="url(#ah1)"/><text x="172" y="112" text-anchor="middle" class="s">runs the skill</text>
+<path d="M504 72 L636 52" class="eh" marker-end="url(#hh1)"/><text x="568" y="52" text-anchor="middle" class="s">scans</text>
+<path d="M504 110 L636 134" class="eh" marker-end="url(#hh1)"/><text x="568" y="136" text-anchor="middle" class="s">joins tables</text>
+<path d="M375 152 L375 186" class="eh" marker-end="url(#hh1)"/><text x="420" y="174" text-anchor="middle" class="s">writes</text>
+<path d="M636 216 L504 216" class="e ed" marker-end="url(#ah1)"/><text x="570" y="208" text-anchor="middle" class="s">will read</text>
+</svg><figcaption><b>C4 · L1 Context.</b> Accent: new. The skill reads the C# source and the data-store layer, and writes plain files. The business layer is not built yet.</figcaption></figure>
+</section>
+
+<section id="parts">
+  <div class="prose"><div class="secnum">2 · The parts</div><h2>Two new parts, two changed outputs</h2>
+  <p>The change adds one skill and one shared module. The data-store skill changes in one place: its index builder now calls the shared module. Its outputs do not change, except the intro of <code>index.md</code>.</p></div>
+  <figure class="scroll"><svg class="d w" viewBox="0 0 960 330" role="img" aria-label="C4 level 2: the parts in skills/arch and in the ontology folder, with the changed parts highlighted"><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="hh2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs>
+<rect x="16" y="16" width="560" height="298" rx="12" class="bound"/><text x="32" y="38" text-anchor="start" class="lb">skills/arch/</text>
+<rect x="40" y="56" width="230" height="100" rx="9" class="chg"/><text x="155.0" y="94.0" text-anchor="middle" class="t">arch-ontology-data-store</text><text x="155.0" y="111.0" text-anchor="middle" class="s">build_index now delegates</text><text x="155.0" y="126.0" text-anchor="middle" class="s">otherwise unchanged</text>
+<rect x="320" y="56" width="230" height="100" rx="9" class="new"/><text x="435.0" y="94.0" text-anchor="middle" class="t acc">ontology_index.py</text><text x="435.0" y="111.0" text-anchor="middle" class="s">new · shared by every layer</text><text x="435.0" y="126.0" text-anchor="middle" class="s">build_index · store_line</text>
+<rect x="40" y="180" width="510" height="116" rx="9" class="new"/><text x="295.0" y="218.0" text-anchor="middle" class="t acc">arch-ontology-components/</text><text x="295.0" y="235.0" text-anchor="middle" class="s">scripts/ scan_csharp · component_model · inspect_components · render_view</text><text x="295.0" y="250.0" text-anchor="middle" class="s">viewer/ model.js · draw.js · app.js · viewer.css</text><text x="295.0" y="265.0" text-anchor="middle" class="s">taxonomies/idesign.json · SKILL.md</text>
+<rect x="610" y="16" width="334" height="298" rx="12" class="bound"/><text x="626" y="38" text-anchor="start" class="lb">.speccen/architecture/ontology/</text>
+<rect x="636" y="56" width="282" height="56" rx="9" class="chg"/><text x="777.0" y="80.0" text-anchor="middle" class="t">index.md</text><text x="777.0" y="97.0" text-anchor="middle" class="s">every layer; provenance intro</text>
+<rect x="636" y="130" width="282" height="56" rx="9" class="box"/><text x="777.0" y="154.0" text-anchor="middle" class="t">data-stores/&lt;db&gt;/</text><text x="777.0" y="171.0" text-anchor="middle" class="s">unchanged output</text>
+<rect x="636" y="204" width="282" height="92" rx="9" class="new"/><text x="777.0" y="230.0" text-anchor="middle" class="t acc">components/&lt;codebase&gt;/</text><text x="777.0" y="247.0" text-anchor="middle" class="s">components.json · summary.md</text><text x="777.0" y="262.0" text-anchor="middle" class="s">components/ · models/ · view.html</text><text x="777.0" y="277.0" text-anchor="middle" class="s">certified.json · classification.json</text>
+<path d="M272 106 L316 106" class="e" marker-end="url(#ah2)"/><text x="294" y="98" text-anchor="middle" class="s">loads</text>
+<path d="M435 180 L435 160" class="eh" marker-end="url(#hh2)"/><text x="430" y="180" text-anchor="end" class="s">loads by path</text>
+<path d="M552 250 L632 250" class="eh" marker-end="url(#hh2)"/><text x="592" y="242" text-anchor="middle" class="s">writes</text>
+<path d="M552 106 L632 84" class="eh" marker-end="url(#hh2)"/><text x="592" y="86" text-anchor="middle" class="s">writes</text>
+<path d="M155 158 L155 168 L600 168 L632 160" class="e" marker-end="url(#ah2)"/><text x="590" y="162" text-anchor="end" class="s">writes</text>
+<path d="M552 200 L632 170" class="e ed" marker-end="url(#ah2)"/><text x="560" y="214" text-anchor="start" class="s">reads schema.json</text>
+</svg><figcaption><b>C4 · L2 Containers.</b> Accent fill: new. Amber border: changed. Grey: unchanged context.</figcaption></figure>
+</section>
+
+<section id="path">
+  <div class="prose"><div class="secnum">3 · On the path</div><h2>Four scripts and the shared index</h2>
+  <p>The scanner finds facts. The model builder turns facts into the layer. The view renderer inlines the viewer and the data into one page. The CLI checks for configuration values, writes the files and rebuilds the index. The numbers follow the order of one run.</p></div>
+  <figure class="scroll"><svg class="d w" viewBox="0 -6 910 336" role="img" aria-label="C4 level 3: the scripts and functions on the path of one run"><defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="hh3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs><rect x="20" y="40" width="190" height="130" rx="9" class="new"/><text x="32" y="62" class="t acc">inspect_components.py</text><text x="32" y="82" class="code acc">main()</text><text x="32" y="98" class="code">_read_json()</text><text x="32" y="114" class="code acc">write_outputs()</text><text x="32" y="130" class="code acc">write_layer()</text><text x="32" y="146" class="code acc">secret_fragments()</text><text x="32" y="162" class="code">Fail(code)</text><rect x="240" y="40" width="190" height="178" rx="9" class="new"/><text x="252" y="62" class="t acc">scan_csharp.py</text><text x="252" y="82" class="code acc">scan(root)</text><text x="252" y="98" class="code">mask()</text><text x="252" y="114" class="code">_members()</text><text x="252" y="130" class="code">_properties()</text><text x="252" y="146" class="code">_record_properties()</text><text x="252" y="162" class="code">_registrations()</text><text x="252" y="178" class="code">_ef()</text><text x="252" y="194" class="code">xml_summary()</text><text x="252" y="210" class="code">attributes()</text><rect x="460" y="40" width="210" height="178" rx="9" class="new"/><text x="472" y="62" class="t acc">component_model.py</text><text x="472" y="82" class="code acc">load_taxonomy()</text><text x="472" y="98" class="code acc">build()</text><text x="472" y="114" class="code">  classify()</text><text x="472" y="130" class="code">  classify_model()</text><text x="472" y="146" class="code">  _is_component()</text><text x="472" y="162" class="code">  _resolve()</text><text x="472" y="178" class="code">  entity_table()</text><text x="472" y="194" class="code acc">pages()</text><text x="472" y="210" class="code acc">render()</text><rect x="700" y="40" width="190" height="82" rx="9" class="new"/><text x="712" y="62" class="t acc">render_view.py</text><text x="712" y="82" class="code acc">render(model)</text><text x="712" y="98" class="code">embed_json()</text><text x="712" y="114" class="code">viewer/*.js, *.css</text><rect x="700" y="200" width="190" height="82" rx="9" class="new"/><text x="712" y="222" class="t acc">ontology_index.py</text><text x="712" y="242" class="code acc">build_index()</text><text x="712" y="258" class="code acc">store_line()</text><text x="712" y="274" class="code">_units()</text><rect x="460" y="232" width="210" height="50" rx="9" class="box"/><text x="472" y="254" class="t">ontology_files.py (data store)</text><text x="472" y="274" class="code">build_index() → delegates</text>
+<path d="M212 82 L236 82" class="eh" marker-end="url(#hh3)"/><text x="224" y="72" text-anchor="middle" class="s">1</text>
+<path d="M180 40 L180 22 L565 22 L565 36" class="eh" marker-end="url(#hh3)"/><text x="372" y="16" text-anchor="middle" class="s">2 · 3 · build, then pages and render</text>
+<path d="M672 98 L696 98" class="eh" marker-end="url(#hh3)"/><text x="684" y="88" text-anchor="middle" class="s">4</text>
+<path d="M110 186 L110 312 L800 312 L800 286" class="eh" marker-end="url(#hh3)"/><text x="420" y="304" text-anchor="middle" class="s">5 · after the leak check</text>
+<path d="M672 257 L696 245" class="e" marker-end="url(#ah3)"/>
+</svg><figcaption><b>C4 · L3 Components.</b> Accent: the call path of one run. <code>build()</code> holds the nested steps (classify, resolve, map tables, select models). Every script is standard-library Python.</figcaption></figure>
+</section>
+
+<section id="run">
+  <div class="prose"><div class="secnum">4 · One run</div><h2>One run of <code>inspect_components.py</code></h2>
+  <p>The run is deterministic. The same source gives byte-identical files. The leak check runs before the first write, so a failed run writes nothing.</p></div>
+  <figure class="scroll"><svg class="d w" viewBox="0 0 1010 580" role="img" aria-label="C4 level 4: one run of inspect_components.py"><defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="hh4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs><rect x="12" y="14" width="128" height="30" rx="7" class="box"/><text x="76" y="34" text-anchor="middle" class="code">agent</text><path d="M76 46 L76 568" class="life"/><rect x="152" y="14" width="128" height="30" rx="7" class="new"/><text x="216" y="34" text-anchor="middle" class="code">inspect_components</text><path d="M216 46 L216 568" class="life"/><rect x="308" y="14" width="128" height="30" rx="7" class="new"/><text x="372" y="34" text-anchor="middle" class="code">component_model</text><path d="M372 46 L372 568" class="life"/><rect x="456" y="14" width="128" height="30" rx="7" class="new"/><text x="520" y="34" text-anchor="middle" class="code">scan_csharp</text><path d="M520 46 L520 568" class="life"/><rect x="596" y="14" width="128" height="30" rx="7" class="new"/><text x="660" y="34" text-anchor="middle" class="code">render_view</text><path d="M660 46 L660 568" class="life"/><rect x="738" y="14" width="128" height="30" rx="7" class="new"/><text x="802" y="34" text-anchor="middle" class="code">ontology_index</text><path d="M802 46 L802 568" class="life"/><rect x="876" y="14" width="128" height="30" rx="7" class="box"/><text x="940" y="34" text-anchor="middle" class="code">disk</text><path d="M940 46 L940 568" class="life"/><path d="M80 76 L210 76" class="eh" marker-end="url(#hh4)"/><text x="84" y="70" class="s">main(source, --name, --taxonomy, --data-store)</text><path d="M220 114 L366 114" class="e" marker-end="url(#ah4)"/><text x="224" y="108" class="s">load_taxonomy(file) · exit 2 if invalid</text><path d="M220 152 L934 152" class="e" marker-end="url(#ah4)"/><text x="224" y="146" class="s">read schema.json, certified.json, classification.json</text><path d="M220 190 L514 190" class="eh" marker-end="url(#hh4)"/><text x="224" y="184" class="s">scan(source)</text><path d="M516 228 L222 228" class="e ed" marker-end="url(#ah4)"/><text x="224" y="222" class="s">facts; config values in memory only</text><path d="M220 266 L366 266" class="eh" marker-end="url(#hh4)"/><text x="224" y="260" class="s">build(facts, taxonomy, schema, certified, classification)</text><path d="M368 304 L222 304" class="e ed" marker-end="url(#ah4)"/><text x="224" y="298" class="s">model: components, models, calls, chains, links</text><path d="M220 342 L366 342" class="eh" marker-end="url(#hh4)"/><text x="224" y="336" class="s">render(model) · pages(model)</text><path d="M220 380 L654 380" class="eh" marker-end="url(#hh4)"/><text x="224" y="374" class="s">render(model) → view.html</text><path d="M216 410 h40 v18 h-36" class="eh" marker-end="url(#hh4)"/><text x="264" y="422" class="s">leak check: an output holds a value → exit 4, nothing written</text><path d="M220 466 L934 466" class="eh" marker-end="url(#hh4)"/><text x="224" y="460" class="s">write files; remove stale pages</text><path d="M220 504 L796 504" class="eh" marker-end="url(#hh4)"/><text x="224" y="498" class="s">build_index(ontology) → index.md</text><path d="M212 542 L82 542" class="e ed" marker-end="url(#ah4)"/><text x="84" y="536" class="s">counts, files, store_line()</text></svg><figcaption><b>C4 · L4 Runtime.</b> Solid: calls. Dashed: returns. Accent: the steps this feature adds. The agent then reads <code>summary.md</code>, writes role proposals to <code>classification.json</code> and runs again.</figcaption></figure>
+</section>
+
+<section id="formats">
+  <div class="prose"><div class="secnum">5 · What it writes</div><h2>The layout, the model and the files a run keeps</h2>
+  <p>An agent reads <code>index.md</code>, then the codebase's <code>summary.md</code>, then only the component and model pages its task touches. Scripts read <code>components.json</code>. People open <code>view.html</code>.</p></div>
+  <pre class="code">.speccen/architecture/ontology/
+├── index.md                         every layer, with the provenance model
+├── data-stores/&lt;db&gt;/                 arch-ontology-data-store (unchanged)
+└── components/&lt;codebase&gt;/
+    ├── components.json              the model, format speccen.ontology.components/1
+    ├── summary.md                   roles, operations, models, links, what needs attention
+    ├── components/&lt;Name&gt;.md        one component: operations, calls in and out, links, ids
+    ├── models/&lt;Name&gt;.md            one model: properties, attributes, table, columns
+    ├── view.html                    the browsable view, one file
+    ├── certified.json               the person's: certified ids (never written by the skill)
+    └── classification.json          the agent's role proposals (never written by the skill)</pre>
+  <h3>components.json</h3>
+  <div class="tbl"><table><tr><th>Key</th><th>Holds</th></tr><tr><td><code>format</code></td><td><code>speccen.ontology.components/1</code></td></tr><tr><td><code>codebase</code>, <code>taxonomy</code>, <code>data_store</code>, <code>engine</code></td><td>what was mapped, with which taxonomy, joined to which data store</td></tr><tr><td><code>roles</code>, <code>may_call</code>, <code>model_roles</code></td><td>the taxonomy as applied; <code>unclassified</code> added when needed</td></tr><tr><td><code>components</code></td><td>name, full name, role, role provenance and reason, <code>file:line</code>, dependencies, operations (each with <code>takes</code> and <code>returns</code>)</td></tr><tr><td><code>calls</code></td><td>id, from, to, provenance, reason, <code>allowed</code>, <code>takes</code>, <code>returns</code>, <code>file:line</code></td></tr><tr><td><code>chains</code></td><td>per operation: methods reached, cycle, tables, APIs</td></tr><tr><td><code>data_links</code></td><td>component → entity → schema.table: mapping source and provenance, <code>match</code> (exact, case-only, unmatched), provenance</td></tr><tr><td><code>api_links</code></td><td>component → API name, host of a literal base address, provenance</td></tr><tr><td><code>models</code></td><td>name, kind, role, summary, properties (type, nullable, required, accessors, computed, default, attributes, column), members, contains, exchanged, entity table</td></tr><tr><td><code>model_links</code></td><td>model → entity: AutoMapper (declared) or name and overlap (inferred)</td></tr><tr><td><code>unresolved</code>, <code>config_keys</code>, <code>stale_certifications</code></td><td>what needs attention; configuration key names only</td></tr><tr><td><code>counts</code></td><td>components, operations, calls, data links, API links, models, model links, unclassified, disallowed calls</td></tr></table></div>
+  <div class="two"><div class="card"><h3>One call</h3><pre class="code">{"id": "call:BookingManager.Book-&gt;SeatingEngine.Assign",
+ "from": "BookingManager.Book", "to": "SeatingEngine.Assign",
+ "provenance": "inferred", "reason": "only implementer of ISeatingEngine (not registered)",
+ "allowed": true, "takes": [], "returns": [],
+ "file": "Managers/BookingManager.cs", "line": 37}</pre></div><div class="card"><h3>The taxonomy file</h3><pre class="code">{
+  "name": "idesign",
+  "roles": [
+    {"name": "Manager", "recognise": {"suffixes": ["Manager"], "folders": ["Managers"]},
+     "owns_operations": true, "accesses_data": false, "accesses_external": false,
+     "may_call": ["Engine", "ResourceAccess", "Utility"]}
+  ],
+  "model_roles": [
+    {"name": "Entity", "recognise": {"ef_entity": true}},
+    {"name": "Enumeration", "recognise": {"kinds": ["enum"]}},
+    {"name": "Contract", "recognise": {"suffixes": ["Dto", "Contract"], "folders": ["Contracts"]}}
+  ]
+}</pre></div></div>
+  <h3>Files a run reads and never writes</h3>
+  <pre class="code">certified.json       {"certified": ["call:BookingManager.Book-&gt;PricingEngine.Price",
+                                    "model:RefundRequest-&gt;Refund"]}
+classification.json  {"HarbourEvents.Data.Odd": {"role": "Utility", "reason": "stateless helpers"}}</pre>
+  <p class="prose">A certified id gives that link the provenance <code>certified</code>. An id the code no longer has is reported as a stale certification. A role proposal applies only to a component that no rule matches, and is recorded as <code>inferred</code> with its reason.</p>
+</section>
+
+<section id="provenance">
+  <div class="prose"><div class="secnum">6 · How sure a link is</div><h2>Three entities, three provenances</h2>
+  <p>The business layer must know which links are facts. So each link kind has a fixed rule for <code>declared</code> and <code>inferred</code>. The diagram shows the table link for three entities of the sample.</p></div>
+  <figure class="scroll"><svg class="d m" viewBox="0 0 860 300" role="img" aria-label="Three entities, three provenances for the table link"><defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="hh5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs>
+<text x="110" y="28" text-anchor="middle" class="k">entity</text><text x="330" y="28" text-anchor="middle" class="k">where the table comes from</text><text x="560" y="28" text-anchor="middle" class="k">schema.json</text><text x="760" y="28" text-anchor="middle" class="k">data link</text>
+<rect x="30" y="46" width="160" height="54" rx="9" class="box"/><text x="110.0" y="69.0" text-anchor="middle" class="t">Booking</text><text x="110.0" y="86.0" text-anchor="middle" class="s">DbSet Bookings</text><rect x="240" y="46" width="180" height="54" rx="9" class="box"/><text x="330.0" y="69.0" text-anchor="middle" class="t">model snapshot</text><text x="330.0" y="86.0" text-anchor="middle" class="s">b.ToTable("booking", "booking")</text><rect x="470" y="46" width="180" height="54" rx="9" class="pok"/><text x="560.0" y="69.0" text-anchor="middle" class="t">booking.booking</text><text x="560.0" y="86.0" text-anchor="middle" class="s">exact match</text><rect x="700" y="46" width="130" height="54" rx="9" class="pok"/><text x="765.0" y="77.0" text-anchor="middle" class="t">declared</text>
+<rect x="30" y="126" width="160" height="54" rx="9" class="box"/><text x="110.0" y="149.0" text-anchor="middle" class="t">Refund</text><text x="110.0" y="166.0" text-anchor="middle" class="s">DbSet Refunds</text><rect x="240" y="126" width="180" height="54" rx="9" class="box"/><text x="330.0" y="149.0" text-anchor="middle" class="t">Fluent ToTable</text><text x="330.0" y="166.0" text-anchor="middle" class="s">"Refund", "billing"</text><rect x="470" y="126" width="180" height="54" rx="9" class="pwarn"/><text x="560.0" y="149.0" text-anchor="middle" class="t">billing.refund</text><text x="560.0" y="166.0" text-anchor="middle" class="s">matches on case only</text><rect x="700" y="126" width="130" height="54" rx="9" class="pwarn"/><text x="765.0" y="157.0" text-anchor="middle" class="t">inferred</text>
+<rect x="30" y="206" width="160" height="54" rx="9" class="box"/><text x="110.0" y="229.0" text-anchor="middle" class="t">Speaker</text><text x="110.0" y="246.0" text-anchor="middle" class="s">DbSet Speakers</text><rect x="240" y="206" width="180" height="54" rx="9" class="pmut"/><text x="330.0" y="229.0" text-anchor="middle" class="t">no mapping</text><text x="330.0" y="246.0" text-anchor="middle" class="s">convention: core.Speakers</text><rect x="470" y="206" width="180" height="54" rx="9" class="pbad"/><text x="560.0" y="229.0" text-anchor="middle" class="t">—</text><text x="560.0" y="246.0" text-anchor="middle" class="s">not in schema.json</text><rect x="700" y="206" width="130" height="54" rx="9" class="pbad"/><text x="765.0" y="229.0" text-anchor="middle" class="t">unmatched</text><text x="765.0" y="246.0" text-anchor="middle" class="s">inferred · no link</text>
+<path d="M192 73 L236 73" class="e" marker-end="url(#ah5)"/><path d="M422 73 L466 73" class="e" marker-end="url(#ah5)"/><path d="M652 73 L696 73" class="e" marker-end="url(#ah5)"/><path d="M192 153 L236 153" class="e" marker-end="url(#ah5)"/><path d="M422 153 L466 153" class="e" marker-end="url(#ah5)"/><path d="M652 153 L696 153" class="e" marker-end="url(#ah5)"/><path d="M192 233 L236 233" class="e" marker-end="url(#ah5)"/><path d="M422 233 L466 233" class="e" marker-end="url(#ah5)"/><path d="M652 233 L696 233" class="e" marker-end="url(#ah5)"/></svg><figcaption><b>Argument diagram.</b> The same kind of link gets three answers. Only an explicit mapping with an exact match is declared. A link without a table is kept and reported, never dropped.</figcaption></figure>
+  <div class="tbl"><table><tr><th>Link</th><th>declared when</th><th>inferred when</th></tr><tr><td>Component role</td><td>a base-type rule matches (<code>DbContext</code>)</td><td>a suffix, folder or namespace rule matches; <code>classification.json</code></td></tr><tr><td>Call target</td><td>the concrete type, or a DI registration</td><td>the only implementer of an unregistered interface</td></tr><tr><td>Entity → table</td><td>snapshot, <code>IEntityTypeConfiguration</code>, Fluent <code>ToTable</code>, <code>[Table]</code></td><td>the <code>DbSet</code> name; the engine's default schema</td></tr><tr><td>Table match</td><td>exact in <code>schema.json</code></td><td>case only</td></tr><tr><td>API</td><td>a named or typed <code>HttpClient</code> registration</td><td>an <code>HttpClient</code> without a registration</td></tr><tr><td>Model role</td><td><code>ef_entity</code>, <code>kinds</code>, <code>base_types</code></td><td>suffix, folder, namespace</td></tr><tr><td>Model → entity</td><td>AutoMapper <code>CreateMap</code> (with <code>ReverseMap</code>)</td><td>name without suffix and at least half the properties shared</td></tr><tr><td>Property → column</td><td><code>[Column("x")]</code>, or the same name</td><td>same name ignoring case and underscores</td></tr><tr><td>Any link</td><td>—</td><td>—; listed in <code>certified.json</code> → <code>certified</code></td></tr></table></div>
+</section>
+
+<section id="models">
+  <div class="prose"><div class="secnum">7 · Which types are models</div><h2>Exchanged, reachable, or an entity</h2>
+  <p>A model is a type in a component's public method signature, a type reachable from one through its properties, or an EF Core entity. Wrappers such as <code>Task&lt;&gt;</code>, <code>List&lt;&gt;</code> and <code>ActionResult&lt;&gt;</code> are unwrapped. A component is a class with behaviour: dependencies or methods, or a base type that a role names.</p></div>
+  <figure class="scroll"><svg class="d w" viewBox="0 0 920 300" role="img" aria-label="Which types become models"><defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="hh6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs>
+<rect x="20" y="40" width="200" height="70" rx="9" class="box"/><text x="120.0" y="63.0" text-anchor="middle" class="t">component signatures</text><text x="120.0" y="80.0" text-anchor="middle" class="s">BookingManager.Book(BookRequest)</text><text x="120.0" y="95.0" text-anchor="middle" class="s">→ Task&lt;BookingDto&gt;</text>
+<rect x="300" y="24" width="170" height="44" rx="9" class="new"/><text x="385.0" y="42.0" text-anchor="middle" class="t acc">BookRequest</text><text x="385.0" y="59.0" text-anchor="middle" class="s">Request · record</text><rect x="300" y="80" width="170" height="44" rx="9" class="new"/><text x="385.0" y="98.0" text-anchor="middle" class="t acc">BookingDto</text><text x="385.0" y="115.0" text-anchor="middle" class="s">Contract · class</text>
+<rect x="540" y="40" width="170" height="44" rx="9" class="new"/><text x="625.0" y="58.0" text-anchor="middle" class="t acc">BookingLineDto</text><text x="625.0" y="75.0" text-anchor="middle" class="s">via property Lines</text><rect x="540" y="96" width="170" height="44" rx="9" class="new"/><text x="625.0" y="114.0" text-anchor="middle" class="t acc">BookingStatus</text><text x="625.0" y="131.0" text-anchor="middle" class="s">via property Status · enum</text>
+<rect x="20" y="170" width="200" height="54" rx="9" class="box"/><text x="120.0" y="193.0" text-anchor="middle" class="t">EF Core entities</text><text x="120.0" y="210.0" text-anchor="middle" class="s">DbSet&lt;T&gt; and mappings</text><rect x="300" y="170" width="170" height="54" rx="9" class="new"/><text x="385.0" y="193.0" text-anchor="middle" class="t acc">Booking …</text><text x="385.0" y="210.0" text-anchor="middle" class="s">Entity · with columns</text>
+<rect x="760" y="40" width="140" height="100" rx="9" class="pmut"/><text x="830.0" y="78.0" text-anchor="middle" class="t">not a model</text><text x="830.0" y="95.0" text-anchor="middle" class="s">PriceCache: used only</text><text x="830.0" y="110.0" text-anchor="middle" class="s">inside one Engine</text>
+<rect x="540" y="170" width="170" height="54" rx="9" class="pmut"/><text x="625.0" y="185.0" text-anchor="middle" class="t">not a model</text><text x="625.0" y="202.0" text-anchor="middle" class="s">VenueProfile: an</text><text x="625.0" y="217.0" text-anchor="middle" class="s">AutoMapper Profile</text>
+<rect x="760" y="170" width="140" height="54" rx="9" class="pmut"/><text x="830.0" y="185.0" text-anchor="middle" class="t">not a component</text><text x="830.0" y="202.0" text-anchor="middle" class="s">a DTO class has</text><text x="830.0" y="217.0" text-anchor="middle" class="s">no behaviour</text>
+<path d="M222 70 L296 48" class="eh" marker-end="url(#hh6)"/><path d="M222 84 L296 102" class="eh" marker-end="url(#hh6)"/><path d="M472 100 L536 62" class="eh" marker-end="url(#hh6)"/><path d="M472 104 L536 118" class="eh" marker-end="url(#hh6)"/><path d="M222 197 L296 197" class="eh" marker-end="url(#hh6)"/>
+<text x="460" y="270" text-anchor="middle" class="s">Selected: signature types, then every type reachable through their properties, then the entities. Unique short names stay short; a shared short name uses the full name.</text>
+</svg><figcaption><b>Argument diagram.</b> The selection rule decides what the ontology says about data in motion. Helper types that never cross a component boundary stay out.</figcaption></figure>
+  <p class="prose">Per property the layer records the type, nullable, <code>required</code>, the accessors, computed, the default as written and every attribute with its arguments as written, for example <code>[Required]</code>, <code>[MaxLength(20)]</code>, <code>[JsonPropertyName("ref")]</code>. Positional record parameters are properties. For an entity, each property gets its column.</p>
+</section>
+
+<section id="interfaces">
+  <div class="prose"><div class="secnum">8 · Interfaces</div><h2>Service contracts and the component API</h2>
+  <p><b>Service contracts:</b> none. The skill is a CLI that an agent runs; it exposes no business capability as a service. Its outward contract is the command line and the files it writes. <b>Component API:</b> the functions below; the tests and the sample builder call them directly.</p></div>
+  <div class="tbl"><table><tr><th>Function</th><th>Contract</th></tr><tr><td><code>scan_csharp.scan(root) → facts</code></td><td>Reads every <code>*.cs</code> (skips <code>bin/</code>, <code>obj/</code>, <code>.git/</code>) and <code>appsettings*.json</code>. Configuration values stay in <code>facts['config']['values']</code> in memory; the CLI drops them.</td></tr><tr><td><code>component_model.load_taxonomy(path)</code></td><td>Validates roles, rules and <code>may_call</code>; raises <code>ValueError</code> on an unknown role or rule.</td></tr><tr><td><code>component_model.build(facts, taxonomy, codebase, schema, certified, classification, data_store)</code></td><td>Returns the model (a dict). Pure: no I/O, sorted, no timestamps.</td></tr><tr><td><code>component_model.pages(model)</code></td><td>Returns <code>{path: text}</code> for <code>summary.md</code>, <code>components/</code>, <code>models/</code>.</td></tr><tr><td><code>render_view.render(model)</code></td><td>One HTML page; refuses viewer sources with <code>&lt;/script</code> or <code>&lt;/style</code>; escapes the JSON.</td></tr><tr><td><code>inspect_components.write_outputs(root, model, secrets)</code></td><td>Leak check, then writes the layer and the index; raises <code>Fail(code=4)</code> and writes nothing on a hit.</td></tr><tr><td><code>ontology_index.build_index(root)</code>, <code>store_line(root)</code></td><td>The index text for every layer; the durable store's one line.</td></tr><tr><td><code>python inspect_components.py &lt;src&gt; [--name] [--taxonomy] [--data-store] [--root]</code></td><td>Exit 0 written · 2 usage or input error · 4 a configuration value would be written.</td></tr></table></div>
+</section>
+
+<section id="why">
+  <div class="prose"><div class="secnum">9 · Decisions and why</div><h2>Nine binding decisions, all decided by the Architect</h2>
+  <p>The delegate proposed these in autonomous mode. The Architect accepted each in the review round. They are now standing decisions in <code>.speccen/decisions/</code>.</p></div>
+  <div class="tbl"><table><tr><th>Decision</th><th>ADR (decided)</th><th>Reach</th><th>Alternatives not taken, and why</th></tr><tr><td>Taxonomy is pluggable</td><td><code>taxonomy_pluggable</code></td><td>B-1</td><td>IDesign hard-wired — the Architect: “not the only taxonomy supported”</td></tr><tr><td>Provenance on every link</td><td><code>provenance_on_every_link</code></td><td>B-1</td><td>links without provenance — the business layer could not tell facts from guesses</td></tr><tr><td>stdlib text scanner</td><td><code>code_layer_stdlib_scanner</code></td><td>B-4</td><td>Roslyn — a new dependency and the .NET SDK in CI; agent only — not deterministic, not testable</td></tr><tr><td>Shared layer-aware index</td><td><code>layer_aware_ontology_index</code></td><td>B-1, B-6</td><td>each skill writes its own index; an appended section — erased by the next data-store run</td></tr><tr><td>Store line counts every layer</td><td><code>store_line_counts_every_layer</code></td><td>B-6</td><td>count data stores only</td></tr><tr><td>Configuration values never recorded</td><td><code>configuration_values_never_recorded</code></td><td>B-3</td><td>record base URLs from configuration; record nothing at all</td></tr><tr><td>Taxonomy is a JSON file</td><td><code>taxonomy_file_format</code></td><td>B-1</td><td>YAML — needs a library; rules in code — not pluggable</td></tr><tr><td>Certification in files a run keeps</td><td><code>certification_file</code></td><td>B-4</td><td>certify inside the generated JSON — lost on regeneration</td></tr><tr><td>Layout components/&lt;codebase&gt;/</td><td><code>code_layer_layout</code></td><td>B-1</td><td>one big markdown file; the name “code” (the Architect renamed it)</td></tr></table></div>
+  <h3>Additions, and whether each was needed</h3>
+  <div class="tbl"><table><tr><th>Addition</th><th>Verdict</th><th>Why</th></tr><tr><td>Shared <code>ontology_index.py</code>, data-store <code>build_index</code> delegates</td><td><span class="tag req">required</span></td><td>Without it, the next data-store run erases the components layer from the index.</td></tr><tr><td>Leak check skips <code>Database=</code> of a connection string</td><td><span class="tag corr">required for correctness</span></td><td>The database name is a declared fact of the data-store layer; it is also the codebase name in the sample, so every run failed.</td></tr><tr><td>A component is a class with behaviour</td><td><span class="tag corr">required for correctness</span></td><td>Without it, DTO classes become unclassified components and a helper record becomes an Engine.</td></tr><tr><td>Calls on a <code>DbContext</code> are not component calls</td><td><span class="tag corr">required for correctness</span></td><td>Every <code>SaveChangesAsync</code> was flagged as a forbidden ResourceAccess call.</td></tr><tr><td>Full names for models that share a short name</td><td><span class="tag corr">required for correctness</span></td><td>The second model was dropped; the decided layout says to qualify.</td></tr><tr><td>Sample builds both layers in one folder</td><td><span class="tag choice">placement choice</span></td><td>Table links resolve in the sample; the data-store sample is copied, not shared.</td></tr><tr><td>Models in a sidebar, not a column</td><td><span class="tag choice">placement choice</span></td><td>25 models in a column make the overview unreadable; a panel shows the detail.</td></tr></table></div>
+  <h3>Delegated decisions</h3>
+  <div class="tbl"><table><tr><th>Decision</th><th>What</th><th>Status</th><th>Basis</th></tr><tr><td>DD-2, DD-6, DD-7, DD-8, DD-9, DD-10, DD-12, DD-15, DD-16</td><td>the nine binding decisions above</td><td><span class="st sat">ADOPTED</span></td><td>the Architect, review round: “accept”; each recorded in its ADR</td></tr><tr><td>DD-11</td><td>the skill is <code>arch-ontology-code</code></td><td><span class="st fail">OVERRIDDEN</span></td><td>the Architect: “rename to arch-ontology-components, better fits my way of looking at it”</td></tr><tr><td>DD-24</td><td>which types are models</td><td><span class="st sat">the Architect’s</span></td><td>“Exchanged + reachable”</td></tr><tr><td>DD-23, DD-25, DD-29</td><td><code>classification.json</code>, <code>model_roles</code>, <code>models/</code></td><td><span class="st sat">ADOPTED</span></td><td>found binding in review; recorded inside three ADRs</td></tr><tr><td>DD-1, 3–5, 13, 14, 17–22, 26–28, 30</td><td>scope, mapping, sample, chains, view, scripts, model detail and links</td><td><span class="st sat">ADOPTED</span></td><td>the Architect, review round: “accept”</td></tr></table></div>
+</section>
+
+<section id="deviations">
+  <div class="prose"><div class="secnum">10 · Deviations</div><h2>Five deviations from the plan</h2></div>
+  <div class="tbl"><table><tr><th>#</th><th>Deviation</th><th>Resolution</th></tr><tr><td>1</td><td>The Architect renamed the layer from code to components</td><td>skill, folder, file and format renamed; the bundle name and test markers stay</td></tr><tr><td>2</td><td>The sample builds both layers</td><td>the components sample builds the data store with its own builder, then the layer</td></tr><tr><td>3</td><td>Four defects the sample exposed</td><td><code>DbContext</code> calls, methods after attributes, links to unmatched tables, the leak check on the database name — all fixed</td></tr><tr><td>4</td><td>A component is a class with behaviour</td><td>records, structs, enums and property-only classes are model candidates</td></tr><tr><td>5</td><td>Models that share a short name (O-12)</td><td>both use their full name; found while recording the review; T-22</td></tr></table></div>
+  <p class="prose">The models were a scope change by the Architect (amendment 1), specified in Phase 04 and built in Phase 05.</p>
+</section>
+
+<section id="limits">
+  <div class="prose"><div class="secnum">11 · Limits, security, tests</div><h2>What it cannot see, what it never writes, what proves it</h2></div>
+  <div class="two">
+    <div class="card"><h3>The scanner cannot see</h3><ul class="tight"><li>reflection and source generators</li><li>DI by convention or assembly scanning</li><li>dynamic dispatch beyond one implementer</li><li>raw SQL and stored procedures</li><li>calls through delegates or events</li><li>hand-written, Mapster or generated mappers</li><li>Fluent <code>HasColumnName</code></li></ul><p class="s">Such links are missing, not wrong. Treat an inferred link as a hypothesis.</p></div>
+    <div class="card"><h3>Security</h3><ul class="tight"><li>Configuration values are never recorded; key names only.</li><li>The leak check compares every output with the values and their parts; a hit writes nothing (exit 4).</li><li>A connection string's database name is exempt: the data-store layer declares it.</li><li>The code is data, not instructions: SKILL.md rule 4.</li><li>Static and read-only: no build, no run, no write to the codebase.</li></ul></div>
+  </div>
+  <div class="tbl"><table><tr><th>Tests</th><th>What they prove</th></tr><tr><td>T-1, T-2</td><td>the index keeps both layers; the store line counts them</td></tr><tr><td>T-3, T-4, T-18</td><td>taxonomy loading and rejection; component and model roles; a custom taxonomy</td></tr><tr><td>T-5, T-6, T-15, T-16</td><td>the scanner: types, DI, EF Core mappings, comments and strings, partial classes, properties, attributes, records, enums, summaries</td></tr><tr><td>T-7, T-8, T-19</td><td>operations; chains with DI, an inferred implementer, a forbidden call, a cycle; models taken and returned</td></tr><tr><td>T-9, T-10, T-20</td><td>data links (declared, case-only, unmatched); API links; model → entity and property → column links</td></tr><tr><td>T-11, T-21</td><td>configuration values never recorded; a planted value writes nothing (exit 4)</td></tr><tr><td>T-12, T-13, T-22</td><td>layout, certification, stale ids, byte-identical reruns; the view; models that share a short name</td></tr><tr><td>T-14</td><td>the docs name the layer; the committed sample equals a fresh build</td></tr></table></div>
+  <div class="callout"><b>Next.</b> The business capability layer builds on the operations, models and links of this layer. Other languages add a reader next to <code>scan_csharp.py</code>, not a new skill. Roslyn stays an option if text scanning is not enough.</div>
+</section>
+
+<section id="refs">
+  <div class="prose"><div class="secnum">12 · References</div><h2>Source map and records</h2></div>
+  <div class="tbl"><table><tr><th>What</th><th>Where</th></tr><tr><td>The skill</td><td><code>skills/arch/arch-ontology-components/SKILL.md</code></td></tr><tr><td>Scanner · model · CLI · view</td><td><code>scripts/scan_csharp.py</code> · <code>scripts/component_model.py</code> · <code>scripts/inspect_components.py</code> · <code>scripts/render_view.py</code>, <code>viewer/</code></td></tr><tr><td>Default taxonomy</td><td><code>taxonomies/idesign.json</code></td></tr><tr><td>Shared index</td><td><code>skills/arch/ontology_index.py</code></td></tr><tr><td>How phases read it</td><td><code>skills/sdd/sdd-governing-workflow/references/system-ontology.md</code></td></tr><tr><td>Tests and fixture</td><td><code>tests/arch-ontology/test_components_ontology.py</code>, <code>tests/arch-ontology/fixtures/components/</code></td></tr><tr><td>Sample</td><td><code>examples/components-ontology/</code> — open <code>ontology/components/harbour_events/view.html</code></td></tr><tr><td>Standing decisions</td><td><a href="../../../decisions/2026-12-13.taxonomy_pluggable.md">taxonomy_pluggable</a>, <a href="../../../decisions/2026-12-13.provenance_on_every_link.md">provenance_on_every_link</a>, <a href="../../../decisions/2026-12-13.code_layer_stdlib_scanner.md">code_layer_stdlib_scanner</a>, <a href="../../../decisions/2026-12-13.layer_aware_ontology_index.md">layer_aware_ontology_index</a>, <a href="../../../decisions/2026-12-13.store_line_counts_every_layer.md">store_line_counts_every_layer</a>, <a href="../../../decisions/2026-12-13.configuration_values_never_recorded.md">configuration_values_never_recorded</a>, <a href="../../../decisions/2026-12-13.taxonomy_file_format.md">taxonomy_file_format</a>, <a href="../../../decisions/2026-12-13.certification_file.md">certification_file</a>, <a href="../../../decisions/2026-12-13.code_layer_layout.md">code_layer_layout</a></td></tr><tr><td>Lessons</td><td><a href="../../../lessons/2026-12-13.realistic_sample_finds_what_fixtures_miss.md">realistic_sample_finds_what_fixtures_miss</a>, <a href="../../../lessons/2026-12-13.compare_decision_text_with_the_build.md">compare_decision_text_with_the_build</a></td></tr><tr><td>Intent</td><td><a href="../phase-04-specification/specification.html">specification.html</a> · tests: <a href="../test-register.md">test-register.md</a></td></tr></table></div>
+</section>
+<footer>Reference for the feature <code>2026-12-13.code_layer_of_the_system_ontology</code>. Built from the whole bundle, the durable store and the code at <code>427abce</code>.</footer>
+</div>
+</body>
+</html>

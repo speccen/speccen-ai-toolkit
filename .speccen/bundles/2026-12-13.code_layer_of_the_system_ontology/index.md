@@ -78,3 +78,12 @@ type: Index
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | speccen now maps which code runs each business operation, which data it exchanges and which tables and services it uses |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | An architect maps a .NET system's operations to the components, models, tables and services they use, and confirms the links |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | New skill arch-ontology-components and a shared layer-aware ontology index |
+
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Technical reference for the components layer of the system ontology — C4 descent, one run, formats, provenance, decisions, limits and tests |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Technical reference for arch-ontology-components and the shared ontology index |
+| [reference](./phase-08-reference/reference.html) | Reference | COMPLETE | The components layer: from C# source to operations, models and tables |
+| [reference (md)](./phase-08-reference/reference.md) | Reference | COMPLETE | Reduced Markdown view of reference.html |

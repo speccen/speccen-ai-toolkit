@@ -7,7 +7,7 @@ description: Reduced Markdown view of specification.html — the code layer's in
 
 # Code layer of the system ontology — Specification
 
-[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · [HTML view](./specification.html)
+[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · [HTML view](./specification.html) · [Reference — what was built](./reference.html)
 
 ---
 
