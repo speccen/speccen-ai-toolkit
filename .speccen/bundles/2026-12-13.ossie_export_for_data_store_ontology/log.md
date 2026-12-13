@@ -6,10 +6,11 @@ type: Log
 
 ## 2026-12-13
 
-- **11:24 — IMPLEMENTATION → CLOSE-OUT** — delegate gate check passed in verifier run 1 (K-1 – K-11 confirmed; 1 noticed line answered); implementation accepted under delegation ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config) · extensions: none
-- **11:23 — IMPLEMENTATION subagent** — gate-check verifier (Phase 05, run 1), claims K-1 – K-11 · model: session model (speccen-worker, model inherit)
-- **11:21 — IMPLEMENTATION** — commit a301a76 (exporter, wiring, documents, sample); 50/50 tests green; official Ossie validator PASSED on the sample, the fixture export and a name-collision document (throwaway venv in the session scratchpad); `test_register.py sync --write --final` → ok; deviations 1 – 3 decided (DD-21 – DD-23)
-- **11:12 — IMPLEMENTATION** — commit f23e509 (vendored schema, seams, T-1 – T-10); all ten red for the right reason (T-7 first errored, then given an assertion); 40 existing tests green
+- **11:11 — CLOSE-OUT** — outcome seeds written; feature node, specification and test register graduated (register `--final` exit 0); store index and timeline regenerated; graduation proposal G-1 – G-8 pending; core workflow complete · mode: autonomous (bundle config) · extensions: none
+- **11:10 — IMPLEMENTATION → CLOSE-OUT** — delegate gate check passed in verifier run 1 (K-1 – K-11 confirmed; 1 noticed line answered); implementation accepted under delegation ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config) · extensions: none
+- **11:08 — IMPLEMENTATION subagent** — gate-check verifier (Phase 05, run 1), claims K-1 – K-11 · model: session model (speccen-worker, model inherit)
+- **11:08 — IMPLEMENTATION** — commit a301a76 (exporter, wiring, documents, sample); 50/50 tests green; official Ossie validator PASSED on the sample, the fixture export and a name-collision document (throwaway venv in the session scratchpad); `test_register.py sync --write --final` → ok; deviations 1 – 3 decided (DD-21 – DD-23)
+- **11:06 — IMPLEMENTATION** — commit f23e509 (vendored schema, seams, T-1 – T-10); all ten red for the right reason (T-7 first errored, then given an assertion); 40 existing tests green
 - **11:04 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed in verifier run 1 (K-1 – K-8 confirmed, K-9 slip; 1 noticed line answered); plan and Test Plan approved under delegation; specification and intent seeds frozen ([summary](./phase-04-specification/summary.md#delegate-gate-check)) · mode: autonomous (bundle config) · extensions: none
 - **11:03 — SPECIFICATION subagent** — gate-check verifier (Phase 04, run 1), claims K-1 – K-9 · model: session model (speccen-worker, model inherit)
 - **11:02 — SPECIFICATION** — interview 04/1 – 04/3 answered under delegation (DD-18 – DD-20); plan, Test Plan, specification.html (rendered with Quick Look, 3 SVGs draw) and intent seeds written; `test_register.py plan` → ok

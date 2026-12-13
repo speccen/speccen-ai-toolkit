@@ -64,3 +64,13 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | ossie_export.py built and wired into write_outputs and regenerate; T-1 – T-10 red first, then green; official Ossie validator passes on three exports; three deviations decided under delegation |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Accepted under delegation — ossie.json written by both writers inside the leak check; 9 proof-1 and 1 logic test red first then green; official Ossie validator passes; 3 deviations decided |
+
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Three outcome seeds written; feature node, specification and test register graduated; five binding ADRs and the graduation proposal wait for the Architect |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | arch-ontology-data-store writes ossie.json, an Apache Ossie 0.3.0.dev0 semantic model derived from schema.json; core workflow complete; review round pending |
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | The data-store map of a system is now also written in the open Apache Ossie format |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A person who maps a database with speccen now also gets ossie.json, which tools that read Apache Ossie can import |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | ossie_export.py writes each data store as an Apache Ossie 0.3.0.dev0 semantic model, ossie.json, from schema.json; both writers call it inside the leak check |

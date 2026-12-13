@@ -14,6 +14,7 @@ type: Index
 - [Use narrow verifier for phase checks](./features/2026-11-15.use_narrow_verifier_for_phase_checks/node.md) — active
 - [Rename audit skills](./features/2026-11-18.rename_audit_skills/node.md) — active
 - [code-review-rigor](./features/2026-12-01.code_review_rigor/node.md) — active
+- [ossie export for data store ontology](./features/2026-12-13.ossie_export_for_data_store_ontology/node.md) — active
 
 ## Decisions
 - [Searches share the phase's `model` tier — no separate search key](./decisions/2026-11-05.code_search_tier.md) — active
