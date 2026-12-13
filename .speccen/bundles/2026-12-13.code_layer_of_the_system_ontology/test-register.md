@@ -1,6 +1,6 @@
 ---
 type: TestRegister
-description: 21 planned tests (20 proof-1, 1 logic); 0 open divergences
+description: 22 planned tests (21 proof-1, 1 logic); 0 open divergences
 ---
 
 # 2026-12-13.code_layer_of_the_system_ontology — Test register
@@ -34,6 +34,7 @@ description: 21 planned tests (20 proof-1, 1 logic); 0 open divergences
 | T-19 | proof-1 | unit | R-18 | first | — | `tests/arch-ontology/test_components_ontology.py:354` | — | red | pass | mutant not required at level light |
 | T-20 | proof-1 | unit | R-19 | first | — | `tests/arch-ontology/test_components_ontology.py:366` | — | red | pass | mutant not required at level light |
 | T-21 | proof-1 | unit | R-20 | first | — | `tests/arch-ontology/test_components_ontology.py:380` | — | red | pass | mutant not required at level light |
+| T-22 | proof-1 | unit | R-20 | first | — | `tests/arch-ontology/test_components_ontology.py:398` | — | red | pass | mutant not required at level light |
 
 ## Mutant not required
 
@@ -57,6 +58,7 @@ description: 21 planned tests (20 proof-1, 1 logic); 0 open divergences
 - T-19 (unit, proof-1) — mutant not required at level light
 - T-20 (unit, proof-1) — mutant not required at level light
 - T-21 (unit, proof-1) — mutant not required at level light
+- T-22 (unit, proof-1) — mutant not required at level light
 
 ## Divergences
 

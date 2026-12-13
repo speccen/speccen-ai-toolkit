@@ -6,6 +6,17 @@ type: Log
 
 ## 2026-12-13
 
+- **13:30 — REFERENCE** — reference.html (6 SVG diagrams, verified in headless Chrome) and reference.md written; copied to the feature node (`reference` edge), specification ↔ reference cross-linked, timeline regenerated; STATE REFERENCE PHASE COMPLETE
+- **13:30 — REFERENCE** — scope (structured question): "Skill + shared index"; content "C4 descent + runtime", "Data model + formats", "Decisions and why", "Limits, security, tests"; source "Read the code"
+- **13:25 — REFERENCE** — go to reference phase
+- **13:25 — CLOSE-OUT graduation** — 9 decisions and 2 lessons written to `.speccen/` with `produced-by` edges; feature node `produced` updated; store index and timeline regenerated; Pending Architect Action → none
+- **13:25 — CLOSE-OUT graduation** — accept *(answer to the graduation proposal 06/29 – 06/39 — read as: every candidate promoted as proposed)*
+- **13:24 — CLOSE-OUT** — audience seeds, Phase 06 record, feature node (specification, test register), store index and timeline; graduation proposal (06/29 – 06/39) pending; STATE COMPLETE · mode: autonomous (bundle config)
+- **13:20 — CLOSE-OUT** — O-12 fixed as Phase 05 Deviation 5: T-22 red at `817ca02`, green at `851c50e` (72 tests OK)
+- **13:20 — CLOSE-OUT** — yes *(answer to "Shall I go ahead?" — fix O-12, then the close-out, then push, PR and merge)*
+- **13:17 — CLOSE-OUT review** — the nine binding ADRs set to DECIDED, each with the proposal of 06/1 – 06/9 quoted and DD-23, DD-25, DD-29 folded in (06/10 – 06/12), each with a compliance response; DD-1 – DD-30 set to ADOPTED as the Architect stated (DD-11, DD-24 already the Architect's)
+- **13:17 — CLOSE-OUT review** — accept *(answer to the review round 06/1 – 06/28 and its closing question "Record these decisions into their ADRs? — yes / not yet" — read as: every proposed answer accepted, and yes to recording them into their ADRs)*
+- **13:13 — CLOSE-OUT review** — review round put to the Architect: 06/1 – 06/9 binding ADRs (proposed: as built), 06/10 – 06/12 local decisions found binding (DD-23, DD-25, DD-29 → into their ADRs), 06/13 – 06/28 other delegated decisions (adopt); no graduation candidates pending
 - **13:13 — IMPLEMENTATION → CLOSE-OUT** — amendment 1 accepted under delegation: T-1 – T-21 green at `4f135bf`, register synced, headless render of `#m=BookingDto` checked · mode: autonomous (bundle config)
 - **13:13 — IMPLEMENTATION (amendment 1)** — models: scanner, model builder, pages, view, docs, sample (25 models); Deviation 4
 - **13:05 — CLOSE-OUT → SPECIFICATION (amendment 1)** — Architect: include "the canonical/dto models exchanged between components … with the models' properties, attributes, ... in detail"; "Extend this bundle"; scope "Exchanged + reachable". DD-24 – DD-30; plan phases 8 – 10; R-15 – R-20; T-16 – T-21

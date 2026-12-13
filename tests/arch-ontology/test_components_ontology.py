@@ -394,6 +394,22 @@ class ModelLayerTests(unittest.TestCase):
             self.assertEqual(ctx.exception.code, 4)
             self.assertFalse((pathlib.Path(tmp) / ".speccen").exists())
 
+    def test_models_that_share_a_short_name(self):
+        # 2026-12-13.code_layer_of_the_system_ontology/T-22
+        m = build()
+        names = {x["name"] for x in m["models"]}
+        self.assertIn("Fixture.Contracts.ReceiptDto", names)
+        self.assertIn("Fixture.Contracts.V2.ReceiptDto", names)
+        self.assertNotIn("ReceiptDto", names)
+        self.assertIn("BookingDto", names)
+        v2 = model(m, "Fixture.Contracts.V2.ReceiptDto")
+        self.assertEqual([p["name"] for p in v2["properties"]], ["Reference", "Version"])
+        self.assertEqual(v2["exchanged"], [{"method": "PaymentAccess.ReceiptV2", "direction": "returns"}])
+        self.assertEqual(model(m, "Fixture.Contracts.ReceiptDto")["exchanged"], [{"method": "PaymentAccess.Receipt", "direction": "returns"}])
+        pages = model_mod.pages(m)
+        self.assertIn("models/Fixture.Contracts.V2.ReceiptDto.md", pages)
+        self.assertIn("models/Fixture.Contracts.ReceiptDto.md", pages)
+
 
 if __name__ == "__main__":
     unittest.main()

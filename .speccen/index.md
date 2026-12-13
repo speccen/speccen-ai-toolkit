@@ -15,6 +15,7 @@ type: Index
 - [Rename audit skills](./features/2026-11-18.rename_audit_skills/node.md) — active
 - [code-review-rigor](./features/2026-12-01.code_review_rigor/node.md) — active
 - [ossie export for data store ontology](./features/2026-12-13.ossie_export_for_data_store_ontology/node.md) — active
+- [code layer of the system ontology](./features/2026-12-13.code_layer_of_the_system_ontology/node.md) — active
 
 ## Decisions
 - [Searches share the phase's `model` tier — no separate search key](./decisions/2026-11-05.code_search_tier.md) — active
@@ -31,6 +32,15 @@ type: Index
 - [The Ossie export is ossie.json, in JSON, next to schema.json](./decisions/2026-12-13.ossie_file_json_next_to_schema.md) — active
 - [Ossie names: `<schema>_<table>`, column name, `<dataset>_<foreign key>`](./decisions/2026-12-13.ossie_names.md) — active
 - [Validate the Ossie export with a vendored schema, not a new dependency](./decisions/2026-12-13.ossie_validation_without_dependency.md) — active
+- [The component taxonomy is an input; IDesign is only the default](./decisions/2026-12-13.taxonomy_pluggable.md) — active
+- [Every ontology role and link carries file:line and a provenance](./decisions/2026-12-13.provenance_on_every_link.md) — active
+- [C# facts come from a standard-library text scanner; the agent classifies only the rest](./decisions/2026-12-13.code_layer_stdlib_scanner.md) — active
+- [One shared module builds the ontology index from every layer](./decisions/2026-12-13.layer_aware_ontology_index.md) — active
+- [The durable store's System ontology line counts every layer](./decisions/2026-12-13.store_line_counts_every_layer.md) — active
+- [Configuration values are never recorded — key names only, with a leak check](./decisions/2026-12-13.configuration_values_never_recorded.md) — active
+- [The taxonomy is a JSON file of ordered roles and rules](./decisions/2026-12-13.taxonomy_file_format.md) — active
+- [Certification and agent proposals live in files a regeneration keeps](./decisions/2026-12-13.certification_file.md) — active
+- [The components layer is written to ontology/components/<codebase>/](./decisions/2026-12-13.code_layer_layout.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -49,5 +59,7 @@ type: Index
 - [A class-row mutant does not isolate a class in an agent review](./lessons/2026-12-01.class_row_mutant_does_not_isolate_a_class.md) — active
 - [Validate a third-party format with a vendored, pinned schema; run its real validator once outside the repository](./lessons/2026-12-13.validate_third_party_format_with_vendored_schema.md) — active
 - [An example value in a scenario comes from the fixture, not from a derived name](./lessons/2026-12-13.scenario_example_values_come_from_the_fixture.md) — active
+- [Build a realistic sample with the skill's own code early: it finds defects a fixture misses](./lessons/2026-12-13.realistic_sample_finds_what_fixtures_miss.md) — active
+- [Compare a decision's text with the build before you write it into an ADR](./lessons/2026-12-13.compare_decision_text_with_the_build.md) — active
 
 ## Notes

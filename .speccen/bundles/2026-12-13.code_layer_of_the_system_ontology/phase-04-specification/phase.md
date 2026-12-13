@@ -117,108 +117,108 @@ Change against the [current-state flow](../phase-02-code-analysis/phase.md#code-
 **Why:** the Proof tests exist and fail before any behaviour, against a fixture written from the decisions. — source: governing skill → Tests
 
 ##### 1.1 Fixture and sample sources
-- [ ] `tests/arch-ontology/fixtures/code/` — C# files: `BookingManager` with two public and one private method; `PricingEngine`; `VenueAccess` (EF Core) and `PaymentAccess` (typed `HttpClient`); `AppDbContext`; a `DbContext` with three `DbSet`s, one `IEntityTypeConfiguration` (`ToTable("venue","venues")`), one `[Table]`, one convention-only; a model snapshot; `Program.cs` with `AddScoped`, `AddDbContext`, `AddHttpClient<T>`; an interface with no registration and one implementation; a class no rule matches; an upward Engine → Manager call the default taxonomy does not allow; `appsettings.json` with `PaymentApi:BaseUrl` and a `ConnectionStrings:Main` value.
-- [ ] `tests/arch-ontology/fixtures/code/schema.json` — a small data-store document whose tables match two entities exactly and one only by case.
-- [ ] `examples/code-ontology/src/` — the invented `HarbourEvents` solution laid out by IDesign over the `harbour_events` tables.
+- [x] `tests/arch-ontology/fixtures/code/` — C# files: `BookingManager` with two public and one private method; `PricingEngine`; `VenueAccess` (EF Core) and `PaymentAccess` (typed `HttpClient`); `AppDbContext`; a `DbContext` with three `DbSet`s, one `IEntityTypeConfiguration` (`ToTable("venue","venues")`), one `[Table]`, one convention-only; a model snapshot; `Program.cs` with `AddScoped`, `AddDbContext`, `AddHttpClient<T>`; an interface with no registration and one implementation; a class no rule matches; an upward Engine → Manager call the default taxonomy does not allow; `appsettings.json` with `PaymentApi:BaseUrl` and a `ConnectionStrings:Main` value.
+- [x] `tests/arch-ontology/fixtures/code/schema.json` — a small data-store document whose tables match two entities exactly and one only by case.
+- [x] `examples/code-ontology/src/` — the invented `HarbourEvents` solution laid out by IDesign over the `harbour_events` tables.
 
 ##### 1.2 Seams
-- [ ] [seam] `skills/arch/ontology_index.py`: `build_index`, `store_line` raising `NotImplementedError`.
-- [ ] [seam] `scan_csharp.py`: `scan(root)`; `code_model.py`: `load_taxonomy(path)`, `build(facts, taxonomy, …)`, `pages(model)`; `inspect_code.py`: `write_outputs(root, model, secrets)`, `main`; `render_view.py`: `render(model)` — each raising `NotImplementedError`.
-- [ ] [seam] `taxonomies/idesign.json` with the five roles.
+- [x] [seam] `skills/arch/ontology_index.py`: `build_index`, `store_line` raising `NotImplementedError`.
+- [x] [seam] `scan_csharp.py`: `scan(root)`; `code_model.py`: `load_taxonomy(path)`, `build(facts, taxonomy, …)`, `pages(model)`; `inspect_code.py`: `write_outputs(root, model, secrets)`, `main`; `render_view.py`: `render(model)` — each raising `NotImplementedError`.
+- [x] [seam] `taxonomies/idesign.json` with the five roles.
 
 ##### 1.3 Failing tests
-- [ ] `tests/arch-ontology/test_code_ontology.py`: T-1 – T-15 with markers `2026-12-13.code_layer_of_the_system_ontology/T-<n>`.
-- [ ] Run the suite: T-1 – T-15 red on `NotImplementedError` or an assertion; the 50 existing tests green.
+- [x] `tests/arch-ontology/test_code_ontology.py`: T-1 – T-15 with markers `2026-12-13.code_layer_of_the_system_ontology/T-<n>`.
+- [x] Run the suite: T-1 – T-15 red on `NotImplementedError` or an assertion; the 50 existing tests green.
 
 ##### 1.4 Build and Validate
-- [ ] Record the red runs.
+- [x] Record the red runs.
 
 #### Phase 2: The shared ontology index
 
 **Why:** the code layer needs a place in the index that the data-store skill does not erase. — source: Phase 02 evolution gap; DD-8, DD-9, DD-20
 
 ##### 2.1 Module
-- [ ] `ontology_index.build_index(root)`: front matter as today; intro: every layer is plain files derived from a source; every link states its provenance (`declared`, `inferred`, `certified`); sections "## Data stores" (as today, unchanged rows) and "## Code" (`code/*/code.json`: codebase, taxonomy, components, operations, data links, API links, links to summary · components · code.json · view); "None yet." per empty section.
-- [ ] `store_line(root)`: `- [System ontology](./architecture/ontology/index.md) — <N> data store(s), <M> codebase(s)`, omitting a zero part.
+- [x] `ontology_index.build_index(root)`: front matter as today; intro: every layer is plain files derived from a source; every link states its provenance (`declared`, `inferred`, `certified`); sections "## Data stores" (as today, unchanged rows) and "## Code" (`code/*/code.json`: codebase, taxonomy, components, operations, data links, API links, links to summary · components · code.json · view); "None yet." per empty section.
+- [x] `store_line(root)`: `- [System ontology](./architecture/ontology/index.md) — <N> data store(s), <M> codebase(s)`, omitting a zero part.
 ##### 2.2 Data-store skill
-- [ ] `ontology_files.build_index` → loads `../../ontology_index.py` by path and delegates; remove its own `INDEX_INTRO`.
-- [ ] Data-store `SKILL.md` Step 3: the line comes from `store_line`.
+- [x] `ontology_files.build_index` → loads `../../ontology_index.py` by path and delegates; remove its own `INDEX_INTRO`.
+- [x] Data-store `SKILL.md` Step 3: the line comes from `store_line`.
 ##### 2.3 Build and Validate
-- [ ] T-1, T-2 green; existing index tests green; rerun `examples/data-store-ontology/make_sample.py`.
+- [x] T-1, T-2 green; existing index tests green; rerun `examples/data-store-ontology/make_sample.py`.
 
 #### Phase 3: Scanner and taxonomy
 
 **Why:** every later step reads the facts and roles; they must be right and testable first. — source: DD-7, DD-12, DD-13, DD-14, DD-10
 
 ##### 3.1 `scan_csharp.scan(root)`
-- [ ] Walk `**/*.cs` (skip `bin/`, `obj/`, `.git/`), strip comments and string contents for structure, keep line numbers.
-- [ ] Facts: namespace (block and file-scoped); type declarations (class, record, interface; partial merged; base list); public methods with line; constructor parameters (type, name) and primary-constructor parameters; field/property assignments from parameters; member calls `_field.Method(` / `field.Method(` resolved to the field's declared type.
-- [ ] DI: `AddScoped/AddTransient/AddSingleton<I, C>()`, `AddDbContext<C>`, `AddHttpClient<T>()`, `AddHttpClient<I, C>()`, `AddHttpClient("name", …)` with a literal `BaseAddress`.
-- [ ] EF Core: `DbContext` subclasses; `DbSet<T> Name`; `HasDefaultSchema("s")`; `Entity<T>(…ToTable("t","s"))`; `IEntityTypeConfiguration<T>` with `builder.ToTable(…)`; `[Table("t", Schema = "s")]`; model snapshot `b.ToTable("t","s")` inside `Entity("Ns.T", b => …)`.
-- [ ] HTTP: `HttpClient` / `IHttpClientFactory` constructor parameters; `CreateClient("name")`.
-- [ ] Configuration: `appsettings*.json` key paths (values kept only in the scan's in-memory secret set, never in facts).
+- [x] Walk `**/*.cs` (skip `bin/`, `obj/`, `.git/`), strip comments and string contents for structure, keep line numbers.
+- [x] Facts: namespace (block and file-scoped); type declarations (class, record, interface; partial merged; base list); public methods with line; constructor parameters (type, name) and primary-constructor parameters; field/property assignments from parameters; member calls `_field.Method(` / `field.Method(` resolved to the field's declared type.
+- [x] DI: `AddScoped/AddTransient/AddSingleton<I, C>()`, `AddDbContext<C>`, `AddHttpClient<T>()`, `AddHttpClient<I, C>()`, `AddHttpClient("name", …)` with a literal `BaseAddress`.
+- [x] EF Core: `DbContext` subclasses; `DbSet<T> Name`; `HasDefaultSchema("s")`; `Entity<T>(…ToTable("t","s"))`; `IEntityTypeConfiguration<T>` with `builder.ToTable(…)`; `[Table("t", Schema = "s")]`; model snapshot `b.ToTable("t","s")` inside `Entity("Ns.T", b => …)`.
+- [x] HTTP: `HttpClient` / `IHttpClientFactory` constructor parameters; `CreateClient("name")`.
+- [x] Configuration: `appsettings*.json` key paths (values kept only in the scan's in-memory secret set, never in facts).
 ##### 3.2 Taxonomy
-- [ ] `load_taxonomy(path)`: validate fields (`name`, `roles[]` with `name`, `recognise`, `owns_operations`, `accesses_data`, `accesses_external`, `may_call`), reject an unknown role in `may_call`.
-- [ ] `classify(type, taxonomy)`: rules in order (suffix, namespace segment, folder, base type/interface); first match; else `unclassified`.
-- [ ] `idesign.json`: Client (`Controller`, `Function`, folder `Clients`), Manager (`Manager`), Engine (`Engine`), ResourceAccess (`Access`, `ResourceAccess`, `Repository`, base `DbContext`), Utility (`Utility`, `Utilities`); `may_call`: Client → Manager; Manager → Engine, ResourceAccess, Utility; Engine → ResourceAccess, Utility; ResourceAccess → Utility.
+- [x] `load_taxonomy(path)`: validate fields (`name`, `roles[]` with `name`, `recognise`, `owns_operations`, `accesses_data`, `accesses_external`, `may_call`), reject an unknown role in `may_call`.
+- [x] `classify(type, taxonomy)`: rules in order (suffix, namespace segment, folder, base type/interface); first match; else `unclassified`.
+- [x] `idesign.json`: Client (`Controller`, `Function`, folder `Clients`), Manager (`Manager`), Engine (`Engine`), ResourceAccess (`Access`, `ResourceAccess`, `Repository`, base `DbContext`), Utility (`Utility`, `Utilities`); `may_call`: Client → Manager; Manager → Engine, ResourceAccess, Utility; Engine → ResourceAccess, Utility; ResourceAccess → Utility.
 ##### 3.3 Build and Validate
-- [ ] T-3 – T-6, T-15 green.
+- [x] T-3 – T-6, T-15 green.
 
 #### Phase 4: Model, provenance and pages
 
 **Why:** the chains, links and provenance are the layer's content; pages make it loadable one component at a time. — source: DD-6, DD-13, DD-14, DD-15, DD-16, DD-18, DD-23
 
 ##### 4.1 `code_model.build`
-- [ ] Components with role, `file:line` and the role's provenance: a base-type or interface rule → `declared`; a suffix, namespace or folder rule → `inferred` (a name convention); a `classification.json` entry → `inferred`.
-- [ ] Operations: public methods of `owns_operations` roles.
-- [ ] Calls: per method, calls on injected fields; interface → implementation by DI (`declared`) or single implementer (`inferred`); `allowed` false when `may_call` forbids.
-- [ ] Chains: per operation, depth-first over calls, cycle guard.
-- [ ] Data links: component → `DbSet` entity → table (DD-13 precedence and provenance) → `schema.json` match (`declared` exact, `inferred` case-only, `unmatched`).
-- [ ] API links: component → API (DD-14).
-- [ ] Link ids `<kind>:<from>-><to>`; `certified.json` ids → `certified`; missing ids → `stale`.
-- [ ] `code.json` (format `speccen.ontology.code/1`): codebase, taxonomy name, data store, counts, components, operations, calls, data_links, api_links, unresolved, stale_certifications; sorted, no timestamps, no configuration values.
+- [x] Components with role, `file:line` and the role's provenance: a base-type or interface rule → `declared`; a suffix, namespace or folder rule → `inferred` (a name convention); a `classification.json` entry → `inferred`.
+- [x] Operations: public methods of `owns_operations` roles.
+- [x] Calls: per method, calls on injected fields; interface → implementation by DI (`declared`) or single implementer (`inferred`); `allowed` false when `may_call` forbids.
+- [x] Chains: per operation, depth-first over calls, cycle guard.
+- [x] Data links: component → `DbSet` entity → table (DD-13 precedence and provenance) → `schema.json` match (`declared` exact, `inferred` case-only, `unmatched`).
+- [x] API links: component → API (DD-14).
+- [x] Link ids `<kind>:<from>-><to>`; `certified.json` ids → `certified`; missing ids → `stale`.
+- [x] `code.json` (format `speccen.ontology.code/1`): codebase, taxonomy name, data store, counts, components, operations, calls, data_links, api_links, unresolved, stale_certifications; sorted, no timestamps, no configuration values.
 ##### 4.2 Pages
-- [ ] `summary.md` (front matter; counts; roles with components; operations with their tables and APIs; unresolved and unclassified; disallowed calls; stale certifications); `components/<Name>.md` (front matter `id`, `kind: component`, `role`; operations; calls out and in; data and API links with provenance and `file:line`).
+- [x] `summary.md` (front matter; counts; roles with components; operations with their tables and APIs; unresolved and unclassified; disallowed calls; stale certifications); `components/<Name>.md` (front matter `id`, `kind: component`, `role`; operations; calls out and in; data and API links with provenance and `file:line`).
 ##### 4.3 `inspect_code.write_outputs`
-- [ ] Leak check over every file text against the scan's configuration values → `Fail` code 4, nothing written.
-- [ ] Write files, remove stale component pages, `ontology_index.build_index`, return the list; never touch `certified.json`.
+- [x] Leak check over every file text against the scan's configuration values → `Fail` code 4, nothing written.
+- [x] Write files, remove stale component pages, `ontology_index.build_index`, return the list; never touch `certified.json`.
 ##### 4.4 Build and Validate
-- [ ] T-7 – T-12 green.
+- [x] T-7 – T-12 green.
 
 #### Phase 5: The view
 
 **Why:** the Architect asked for a browsable view like the data-store one. — source: log.md "this ontology should also be vieuwable"; DD-19
 
 ##### 5.1 Viewer
-- [ ] `viewer/index.html`, `viewer.css`, `model.js` (data → columns and edges), `draw.js` (columns by role, then tables and APIs; edges styled by provenance), `app.js` (search, click an operation to trace, details panel, `#c=<component>` deep link, table link to `../../data-stores/<store>/view.html#t=<schema>.<table>` when the store exists).
-- [ ] `render_view.render(model)`: inline CSS and JS, data as JSON text in `<script type="application/json">`, refuse `</script`/`</style` in sources, escape `</` in data.
+- [x] `viewer/index.html`, `viewer.css`, `model.js` (data → columns and edges), `draw.js` (columns by role, then tables and APIs; edges styled by provenance), `app.js` (search, click an operation to trace, details panel, `#c=<component>` deep link, table link to `../../data-stores/<store>/view.html#t=<schema>.<table>` when the store exists).
+- [x] `render_view.render(model)`: inline CSS and JS, data as JSON text in `<script type="application/json">`, refuse `</script`/`</style` in sources, escape `</` in data.
 ##### 5.2 Build and Validate
-- [ ] T-13 green; `node --check` on each module.
+- [x] T-13 green; `node --check` on each module.
 
 #### Phase 6: Skill, documents and sample
 
 **Why:** the skill's steps, the governing docs and the sample must say what the code does. — source: Phase 02 file listings; DD-11, DD-17
 
 ##### 6.1 Skill
-- [ ] `arch-ontology-code/SKILL.md`: rules (read-only, static, configuration values never recorded, facts with provenance, never edit generated files, `certified.json` is the person's), steps (solution and taxonomy; run; classify the unresolved into `classification.json` and rerun; report), the layout, what is recorded, regenerate.
+- [x] `arch-ontology-code/SKILL.md`: rules (read-only, static, configuration values never recorded, facts with provenance, never edit generated files, `certified.json` is the person's), steps (solution and taxonomy; run; classify the unresolved into `classification.json` and rerun; report), the layout, what is recorded, regenerate.
 ##### 6.2 Docs
-- [ ] Governing `SKILL.md` System Ontology: two layers; Invariant 15 unchanged in meaning (`arch-ontology-*`).
-- [ ] `system-ontology.md`: the code layer tree, reading order (index → code summary → component pages), what it can and cannot establish, provenance.
-- [ ] `durable-store.md`: the System ontology line counts data stores and codebases.
-- [ ] `README.md`, `ARCHITECTURE.md`, `examples/README.md`.
-- [ ] `.github/workflows/arch-ontology.yml`: path `examples/code-ontology/**`; `node --check` on `skills/arch/arch-ontology-code/viewer/*.js`.
+- [x] Governing `SKILL.md` System Ontology: two layers; Invariant 15 unchanged in meaning (`arch-ontology-*`).
+- [x] `system-ontology.md`: the code layer tree, reading order (index → code summary → component pages), what it can and cannot establish, provenance.
+- [x] `durable-store.md`: the System ontology line counts data stores and codebases.
+- [x] `README.md`, `ARCHITECTURE.md`, `examples/README.md`.
+- [x] `.github/workflows/arch-ontology.yml`: path `examples/code-ontology/**`; `node --check` on `skills/arch/arch-ontology-code/viewer/*.js`.
 ##### 6.3 Sample
-- [ ] `examples/code-ontology/make_sample.py` → `examples/code-ontology/ontology/` (joined to the `harbour_events` sample's `schema.json`); run it.
+- [x] `examples/code-ontology/make_sample.py` → `examples/code-ontology/ontology/` (joined to the `harbour_events` sample's `schema.json`); run it.
 ##### 6.4 Build and Validate
-- [ ] T-14 green; full suite green.
+- [x] T-14 green; full suite green.
 
 #### Phase 7: Validation
 
 **Why:** the scanner is heuristic; the sample and the register show what it does on a realistic layout. — source: DD-7
 
 ##### 7.1 Checks
-- [ ] Full suite; `node --check`; `test_register.py sync --write --final`.
-- [ ] Open `examples/code-ontology/ontology/code/harbour_events/view.html` in a headless render (Quick Look) and confirm it draws.
+- [x] Full suite; `node --check`; `test_register.py sync --write --final`.
+- [x] Open `examples/code-ontology/ontology/code/harbour_events/view.html` in a headless render (Quick Look) and confirm it draws.
 
 ### Risk Mitigation
 
@@ -387,23 +387,23 @@ detail?" — then "Extend this bundle" and "Exchanged + reachable". Decisions: D
 ### Implementation Plan (amendment)
 
 #### Phase 8: Seams, fixture and failing tests for models
-- [ ] Fixture: `Contracts/BookingContracts.cs` (`BookingRequest` positional record, `BookingDto` with
+- [x] Fixture: `Contracts/BookingContracts.cs` (`BookingRequest` positional record, `BookingDto` with
   attributes, `BookingLineDto`, `BookingStatus` enum with values, `VenueDto`), `Mapping/Profile.cs`
   (`CreateMap<Venue, VenueDto>()`), `PriceCache` used only inside `PricingEngine`; `Venue` gains
   `Name` and `[Column("capacity_total")] Capacity`; `BookingManager.Book` takes `BookingRequest`
   and returns `BookingDto`; fixture `schema.json` columns for `venues.venue`.
-- [ ] [seam] none new: models extend `scan`, `build`, `pages`, `render`.
-- [ ] T-16 – T-21 red; T-1 – T-15 green.
+- [x] [seam] none new: models extend `scan`, `build`, `pages`, `render`.
+- [x] T-16 – T-21 red; T-1 – T-15 green.
 
 #### Phase 9: Scanner and model builder
-- [ ] `scan_csharp`: method return types; properties with attributes (code text), accessors, `required`,
+- [x] `scan_csharp`: method return types; properties with attributes (code text), accessors, `required`,
   defaults, XML summary; record positional parameters; enums; `CreateMap<A, B>()` with `ReverseMap`.
-- [ ] `component_model`: model selection (DD-24), roles (DD-25), detail (DD-26), links (DD-27),
+- [x] `component_model`: model selection (DD-24), roles (DD-25), detail (DD-26), links (DD-27),
   exchanges (DD-28); `load_taxonomy` validates `model_roles`; `idesign.json` gains `model_roles`.
 
 #### Phase 10: Pages, view, docs and sample
-- [ ] `models/<Name>.md`, the summary's Models section, the index's Models count (DD-29); viewer (DD-30).
-- [ ] SKILL.md, `system-ontology.md`, README, examples README; sample `src/Contracts/` and a profile;
+- [x] `models/<Name>.md`, the summary's Models section, the index's Models count (DD-29); viewer (DD-30).
+- [x] SKILL.md, `system-ontology.md`, README, examples README; sample `src/Contracts/` and a profile;
   regenerate both samples.
 
 ### Test Plan (amendment)
@@ -416,6 +416,7 @@ detail?" — then "Extend this bundle" and "Exchanged + reachable". Decisions: D
 | T-19 | exchanges | unit | proof-1 | R-18 | first | — | `BookingManager.Book` takes `BookingRequest`, returns `BookingDto`; the call to `PricingEngine.Price` carries no model; `BookingDto.exchanged` lists the operation |
 | T-20 | model, entity and column links | unit | proof-1 | R-19 | first | — | `VenueDto` → `Venue` declared via `CreateMap`; `BookingDto` → `Booking` inferred with its overlap; `Venue.Capacity` → `capacity_total` declared, `Venue.Name` → `name` inferred; navigation properties have no column |
 | T-21 | model pages, view and leak | unit | proof-1 | R-20 | first | — | `models/BookingDto.md` lists `Reference` with `[Required]`; the view JSON has a `models` list; a default equal to a configuration value raises exit 4 and writes nothing |
+| T-22 | models that share a short name | unit | proof-1 | R-20 | first | — | two `ReceiptDto` types in different namespaces are both models, named and paged by their full names, each with its own properties and exchanges; a unique name stays short |
 
 **Not covered (amendment):** mappings written by hand in methods, Mapster or source-generated
 mappers (no model ↔ entity link beyond the name rule); Fluent `HasColumnName` (columns then match

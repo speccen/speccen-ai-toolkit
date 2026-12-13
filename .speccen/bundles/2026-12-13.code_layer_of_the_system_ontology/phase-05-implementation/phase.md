@@ -83,6 +83,18 @@ description: The components layer implemented, with the models exchanged between
   "a class no rule matches" (T-4).
 - **Decided by:** the delegate (implementation detail within DD-24).
 
+### Deviation 5 — models that share a short name (open item O-12)
+
+- **Decided (DD-29, ADR `code_layer_layout`):** a model page is namespace-qualified when two models
+  share a name.
+- **Found** while recording the review round: models were keyed by short name, so the second of two
+  same-named types was dropped.
+- **Now:** when two candidates share a short name, both are keyed, named and paged by their full
+  names (neither wins); a reference resolves by its qualified text, else by the mentioning type's
+  namespace, else to every candidate of that name. Unique names stay short, so no page changed.
+  T-22 (red `817ca02`, green `851c50e`).
+- **Decided by:** the delegate (implementation of a decided ADR).
+
 <a id="test-runs"></a>
 ## Test runs
 
@@ -131,3 +143,5 @@ description: The components layer implemented, with the models exchanged between
 | T-21 | red-first | red | 876b3f5 | assertion |
 | T-21 | green | pass | 4f135bf | `python -I -m unittest discover -s tests/arch-ontology` → 71 OK |
 | T-14 | green | pass | 4f135bf | sample regenerated with models; 71 OK |
+| T-22 | red-first | red | 817ca02 | assertion: one `ReceiptDto` only |
+| T-22 | green | pass | 851c50e | `python -I -m unittest discover -s tests/arch-ontology` → 72 OK |

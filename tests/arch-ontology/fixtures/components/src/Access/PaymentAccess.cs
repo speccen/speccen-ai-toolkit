@@ -3,6 +3,8 @@ namespace Fixture.Access;
 public interface IPaymentAccess
 {
     Task Charge(decimal amount);
+    Fixture.Contracts.ReceiptDto Receipt();
+    Fixture.Contracts.V2.ReceiptDto ReceiptV2();
 }
 
 public class PaymentAccess : IPaymentAccess
@@ -18,4 +20,8 @@ public class PaymentAccess : IPaymentAccess
     {
         await _http.PostAsync("charges", null);
     }
+
+    public Fixture.Contracts.ReceiptDto Receipt() => new();
+
+    public Fixture.Contracts.V2.ReceiptDto ReceiptV2() => new();
 }
