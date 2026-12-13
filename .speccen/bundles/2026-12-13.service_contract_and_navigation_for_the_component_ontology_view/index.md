@@ -63,3 +63,13 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Implementation of the service contract, signatures, pages and the restructured components viewer |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Implemented and accepted under delegation — contract and full signatures in the layer, Service contract on the pages, components view with Names / Contract / Signatures, minimap and the benchmark's navigation; 11 Proof tests red then green, no divergence |
+
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Close-out under delegation — three outcome seeds, feature node with specification and test register, graduation proposal pending the Architect |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Every component now carries its service contract with full signatures; the components view has Names / Contract / Signatures and a minimap; review and graduation pending the Architect |
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | The component map now shows what each component offers its callers, with full method signatures, and is as easy to move around as the data map |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | Architects and agents now see each component's service contract with full signatures, and move around the component view with three detail levels and an overview map |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Scanner reads interface members and full parameters; the model records a service contract and signatures under format /1; pages and a restructured components viewer show them with three detail levels and a minimap |
