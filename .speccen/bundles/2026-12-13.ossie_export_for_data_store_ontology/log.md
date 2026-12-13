@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-13
 
+- **13:46 — RETROSPECTIVE** — review by a fresh-context subagent (speccen-worker, model inherit); finding 1 reproduced in the main session; report written: CHANGES REQUESTED (proposed), 1 medium, 7 low, 6 info; STATE RETROSPECTIVE PHASE COMPLETE
+- **13:41 — RETROSPECTIVE** — run the retrospective for the ossie export bundle
 - **12:20 — CLOSE-OUT review** — five binding ADRs scribed (DECIDED) with compliance responses; 5 decisions and 2 lessons graduated to `.speccen/`; feature node `produced` and store index, timeline updated; Pending Architect Action → none
 - **12:19 — CLOSE-OUT review** — yes *(answer to "Record these decisions into their ADRs and graduate them to the store? Yes / not yet.")*
 - **11:57 — CLOSE-OUT review** — DD-1 – DD-23 set to ADOPTED as the Architect stated ("accept"); the five binding ADRs wait for the closing question "Record these decisions into their ADRs?"
