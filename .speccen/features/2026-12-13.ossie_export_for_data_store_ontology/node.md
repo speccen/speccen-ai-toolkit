@@ -5,12 +5,13 @@ work-kind: feature
 status: active
 evidence: confirmed
 created: 2026-12-13T10:11:01Z
-updated: 2026-12-13T11:19:20Z
+updated: 2026-12-13T12:55:22Z
 date: 2026-12-13T10:11:01Z
 touches: [system-ontology, arch-ontology-data-store, readme]
 produced: [2026-12-13.schema_json_stays_source, 2026-12-13.ossie_version_0_3_0_dev0, 2026-12-13.ossie_file_json_next_to_schema, 2026-12-13.ossie_names, 2026-12-13.ossie_validation_without_dependency, 2026-12-13.validate_third_party_format_with_vendored_schema, 2026-12-13.scenario_example_values_come_from_the_fixture]
 specification: ./specification.html
 tests: ./test-register.md
+reference: ./reference.html
 ---
 
 # ossie export for data store ontology
@@ -28,6 +29,7 @@ tests: ./test-register.md
 
 | Related | |
 | --- | --- |
+| **Reference** | [reference.html](./reference.html) — outcome |
 | **Specification** | [specification.html](./specification.html) — intent |
 | **Tests** | [test-register.md](./test-register.md) — every test, its class and its runs |
 | **Produced** | [2026-12-13.schema_json_stays_source](../../decisions/2026-12-13.schema_json_stays_source.md), [2026-12-13.ossie_version_0_3_0_dev0](../../decisions/2026-12-13.ossie_version_0_3_0_dev0.md), [2026-12-13.ossie_file_json_next_to_schema](../../decisions/2026-12-13.ossie_file_json_next_to_schema.md), [2026-12-13.ossie_names](../../decisions/2026-12-13.ossie_names.md), [2026-12-13.ossie_validation_without_dependency](../../decisions/2026-12-13.ossie_validation_without_dependency.md) — decisions; [2026-12-13.validate_third_party_format_with_vendored_schema](../../lessons/2026-12-13.validate_third_party_format_with_vendored_schema.md), [2026-12-13.scenario_example_values_come_from_the_fixture](../../lessons/2026-12-13.scenario_example_values_come_from_the_fixture.md) — lessons |

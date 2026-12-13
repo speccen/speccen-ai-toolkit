@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ossie export of the data-store ontology — reference</title>
+<!--
+type: Reference
+phase: "08 — Reference"
+status: COMPLETE
+description: Technical reference for the Apache Ossie export of the data-store ontology — C4 descent, one run, the mapping, decisions, limits, tests and open retrospective findings
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+
+/* Layout: one reading column (~70ch) with full-width figures that scroll sideways on phones; C4 levels run top to bottom. */
+:root {
+  --bg: #f4f6f8;
+  --panel: #ffffff;
+  --sunk: #eaeef2;
+  --ink: #17202b;
+  --muted: #5a6574;
+  --line: #c3ccd6;
+  --accent: #0a6c88;
+  --accent-soft: #dcedf2;
+  --ok: #2c7a4b;
+  --ok-soft: #e1f1e7;
+  --warn: #9a5800;
+  --warn-soft: #f6ead6;
+  --bad: #b1281f;
+  --bad-soft: #f8e1df;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1319; --panel: #151c25; --sunk: #111820; --ink: #e3e8ee; --muted: #93a0b0; --line: #2f3b49;
+    --accent: #52b6d2; --accent-soft: #11313b; --ok: #5cc28a; --ok-soft: #12291c; --warn: #e2a64a; --warn-soft: #2d2213;
+    --bad: #f07c72; --bad-soft: #321816; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1319; --panel: #151c25; --sunk: #111820; --ink: #e3e8ee; --muted: #93a0b0; --line: #2f3b49;
+  --accent: #52b6d2; --accent-soft: #11313b; --ok: #5cc28a; --ok-soft: #12291c; --warn: #e2a64a; --warn-soft: #2d2213;
+  --bad: #f07c72; --bad-soft: #321816; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 20px; padding-block: 40px 80px; }
+.prose { max-width: 70ch; }
+header.top { display: grid; gap: 14px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); font-stretch: 85%; text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 800; }
+h2 { font-size: clamp(24px, 3.2vw, 30px); font-weight: 750; }
+h3 { font-size: 19px; font-weight: 700; margin-top: 8px; }
+p { margin: 0; }
+.lead { font-size: 18px; color: var(--muted); max-width: 66ch; }
+section { display: grid; gap: 18px; padding-block: 44px 8px; }
+.secnum { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .05em; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+code { background: var(--sunk); padding: 1px 5px; border-radius: 4px; }
+ul.tight { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
+nav.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+nav.toc a:hover, nav.toc a:focus-visible { border-bottom-color: var(--accent); outline: none; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; }
+.fact { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: grid; gap: 2px; min-width: 0; }
+.fact b { font-family: var(--display); font-stretch: 85%; font-size: 24px; font-variant-numeric: tabular-nums; }
+.fact span { font-size: 13px; color: var(--muted); }
+figure { margin: 0; display: grid; gap: 10px; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+figcaption { font-size: 14px; color: var(--muted); max-width: 80ch; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.level { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 1px 6px; margin-right: 6px; vertical-align: 2px; }
+svg.d { display: block; width: 100%; height: auto; color: var(--muted); }
+svg.w { min-width: 900px; }
+svg.m { min-width: 640px; }
+svg.n { min-width: 520px; }
+.d text { font-family: var(--sans); fill: var(--ink); font-size: 12px; }
+.d .t { font-weight: 600; font-size: 12.5px; }
+.d .s { fill: var(--muted); font-size: 10.5px; }
+.d .lb { font-family: var(--mono); fill: var(--muted); font-size: 10.5px; }
+.d .code { font-family: var(--mono); font-size: 10.5px; fill: var(--ink); }
+.d .k { font-size: 10px; letter-spacing: .07em; fill: var(--muted); font-weight: 600; }
+.d .acc { fill: var(--accent); }
+.d .wt { fill: var(--warn); }
+.d .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.d .hot { stroke: var(--accent); stroke-width: 2; }
+.d .ext { fill: var(--sunk); stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.d .warnbox { fill: var(--panel); stroke: var(--warn); stroke-width: 1.6; }
+.d .bound { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.d .wbound { fill: none; stroke: var(--warn); stroke-width: 1.3; stroke-dasharray: 6 5; }
+.d .e { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.d .eh { stroke: var(--accent); stroke-width: 1.7; fill: none; }
+.d .ed { stroke-dasharray: 5 4; }
+.d .life { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.d .ah { fill: var(--muted); }
+.d .ahh { fill: var(--accent); }
+.d .pok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.3; }
+.d .pwarn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.3; }
+.d .pbad { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.3; }
+.d .pmut { fill: var(--sunk); stroke: var(--line); stroke-width: 1.2; }
+.d .chip { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.1; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; background: var(--sunk); }
+td.num { font-family: var(--mono); color: var(--muted); width: 2.5em; }
+.st { display: inline-block; font-family: var(--mono); font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.st.sat { color: var(--ok); background: var(--ok-soft); border-color: var(--ok); }
+.st.rem { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+.st.skip { color: var(--muted); background: var(--sunk); border-color: var(--line); }
+.st.np { color: var(--warn); background: var(--warn-soft); border-color: var(--warn); }
+.st.fail { color: var(--bad); background: var(--bad-soft); border-color: var(--bad); }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 4px; white-space: nowrap; }
+.tag.req { color: var(--bad); background: var(--bad-soft); }
+.tag.corr { color: var(--warn); background: var(--warn-soft); }
+.tag.choice { color: var(--accent); background: var(--accent-soft); }
+.callout { border-left: 3px solid var(--accent); background: var(--panel); padding: 14px 18px; border-radius: 0 8px 8px 0; display: grid; gap: 8px; max-width: 80ch; }
+.callout.warn { border-left-color: var(--warn); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.two > * { min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.card h3 { margin: 0; font-size: 17px; }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { nav.toc a { transition: border-color .15s; } }
+
+
+.d .new { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.d .chg { fill: var(--panel); stroke: var(--warn); stroke-width: 1.8; }
+pre.code { background: var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; overflow-x:auto; font-family:var(--mono); font-size:13px; line-height:1.5; margin:0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">speccen · system ontology · data-store layer · Ossie export · reference</div>
+  <h1>ossie.json: the data store as an Apache Ossie semantic model</h1>
+  <p class="lead"><code>arch-ontology-data-store</code> now also writes each data store as an Apache Ossie <code>0.3.0.dev0</code> semantic model. The model is a projection of <code>schema.json</code>: one dataset per table and view, one field per column, the declared keys and one relationship per declared foreign key. <code>schema.json</code> stays the source of truth.</p>
+  <div class="facts" aria-label="Verification results">
+    <div class="fact"><b>10</b><span>new tests (T-1 – T-10), all seen red first</span></div>
+    <div class="fact"><b>26 · 34</b><span>datasets · relationships in the sample</span></div>
+    <div class="fact"><b>0</b><span>new dependencies</span></div>
+    <div class="fact"><b>5/5</b><span>binding decisions decided by the Architect</span></div>
+    <div class="fact"><b>pass</b><span>official Ossie validator, run once outside the repository</span></div>
+    <div class="fact"><b>1</b><span>open MEDIUM finding (reserved words)</span></div>
+  </div>
+  <nav class="toc" aria-label="Sections">
+    <a href="#system">1 · The system</a><a href="#parts">2 · The parts</a><a href="#path">3 · The functions</a><a href="#run">4 · One run</a>
+    <a href="#projection">5 · Source and projection</a><a href="#mapping">6 · The mapping</a><a href="#names">7 · Names</a>
+    <a href="#interfaces">8 · Interfaces</a><a href="#why">9 · Decisions and why</a><a href="#deviations">10 · Deviations</a><a href="#limits">11 · Limits, tests, retrospective</a><a href="#refs">12 · References</a>
+  </nav>
+  <p class="s"><a href="./specification.html">Specification</a> — what we set out to build. This page — what was built.</p>
+</header>
+
+<section id="system">
+  <div class="prose"><div class="secnum">1 · The system</div><h2>Who writes ossie.json, and who reads it</h2>
+  <p>The data-store skill reads a database catalog and writes <code>schema.json</code>. It now also writes <code>ossie.json</code> for tools that read Apache Ossie. speccen's own scripts and later ontology layers keep reading <code>schema.json</code>.</p></div>
+  <figure class="scroll"><svg class="d m" viewBox="0 0 860 300" role="img" aria-label="C4 level 1: the data-store skill, the database, and who reads ossie.json"><defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="hh1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs><circle cx="70" cy="70" r="15" class="box"/><path d="M45 116 q25 -30 50 0" class="e"/><text x="70" y="142" text-anchor="middle" class="lb">Architect</text><rect x="250" y="40" width="250" height="100" rx="9" class="chg"/><text x="375.0" y="78.0" text-anchor="middle" class="t">arch-ontology-data-store</text><text x="375.0" y="95.0" text-anchor="middle" class="s">reads the catalog, read-only</text><text x="375.0" y="110.0" text-anchor="middle" class="s">now also writes ossie.json</text><rect x="640" y="40" width="190" height="62" rx="9" class="ext"/><text x="735.0" y="67.0" text-anchor="middle" class="t">SQL Server / PostgreSQL</text><text x="735.0" y="84.0" text-anchor="middle" class="s">catalog views only</text><rect x="250" y="180" width="120" height="64" rx="9" class="box"/><text x="310.0" y="208.0" text-anchor="middle" class="t">schema.json</text><text x="310.0" y="225.0" text-anchor="middle" class="s">source of truth</text><rect x="390" y="180" width="110" height="64" rx="9" class="new"/><text x="445.0" y="208.0" text-anchor="middle" class="t acc">ossie.json</text><text x="445.0" y="225.0" text-anchor="middle" class="s">projection</text><rect x="640" y="130" width="190" height="56" rx="9" class="ext"/><text x="735.0" y="154.0" text-anchor="middle" class="t">semantic-layer tools</text><text x="735.0" y="171.0" text-anchor="middle" class="s">read Ossie</text><rect x="640" y="204" width="190" height="52" rx="9" class="box"/><text x="735.0" y="226.0" text-anchor="middle" class="t">later ontology layers</text><text x="735.0" y="243.0" text-anchor="middle" class="s">read schema.json</text><path d="M100 80 L246 88" class="e" marker-end="url(#ah1)"/><text x="172" y="112" text-anchor="middle" class="s">runs the skill</text><path d="M504 72 L636 72" class="e" marker-end="url(#ah1)"/><text x="570" y="64" text-anchor="middle" class="s">reads</text><path d="M375 142 L375 176" class="e" marker-end="url(#ah1)"/><text x="412" y="162" text-anchor="middle" class="s">writes</text><path d="M502 210 L636 162" class="eh" marker-end="url(#hh1)"/><text x="574" y="176" text-anchor="middle" class="s">reads</text><path d="M636 246 L600 246 L600 276 L310 276 L310 250" class="e ed" marker-end="url(#ah1)"/><text x="455" y="292" text-anchor="middle" class="s">read schema.json, never ossie.json</text></svg><figcaption><b>C4 · L1 Context.</b> Accent: new. Amber: changed. The new file has outside readers only.</figcaption></figure>
+</section>
+
+<section id="parts">
+  <div class="prose"><div class="secnum">2 · The parts</div><h2>One new module, two changed writers</h2>
+  <p>Both writers of the data-store folder call the new module: <code>write_outputs</code> after a catalog read, and <code>regenerate</code> when the pages are rebuilt without a database. The viewer and <code>schema.json</code> do not change.</p></div>
+  <figure class="scroll"><svg class="d w" viewBox="0 0 960 320" role="img" aria-label="C4 level 2: scripts of the data-store skill and the files they write"><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="hh2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs><rect x="16" y="16" width="560" height="288" rx="12" class="bound"/><text x="32" y="38" text-anchor="start" class="lb">skills/arch/arch-ontology-data-store/scripts/</text><rect x="40" y="56" width="240" height="80" rx="9" class="chg"/><text x="160.0" y="84.0" text-anchor="middle" class="t">inspect_datastore.py</text><text x="160.0" y="101.0" text-anchor="middle" class="s">write_outputs: adds ossie.json</text><text x="160.0" y="116.0" text-anchor="middle" class="s">before the leak check</text><rect x="316" y="56" width="240" height="80" rx="9" class="new"/><text x="436.0" y="92.0" text-anchor="middle" class="t acc">ossie_export.py</text><text x="436.0" y="109.0" text-anchor="middle" class="s">new · build · render · write_ossie</text><rect x="40" y="170" width="240" height="80" rx="9" class="chg"/><text x="160.0" y="198.0" text-anchor="middle" class="t">ontology_files.py</text><text x="160.0" y="215.0" text-anchor="middle" class="s">regenerate: writes ossie.json</text><text x="160.0" y="230.0" text-anchor="middle" class="s">summary and index link it</text><rect x="316" y="170" width="240" height="80" rx="9" class="box"/><text x="436.0" y="206.0" text-anchor="middle" class="t">render_view.py · viewer/</text><text x="436.0" y="223.0" text-anchor="middle" class="s">unchanged</text><rect x="610" y="16" width="334" height="288" rx="12" class="bound"/><text x="626" y="38" text-anchor="start" class="lb">data-stores/&lt;db&gt;/</text><rect x="636" y="52" width="282" height="46" rx="9" class="box"/><text x="777.0" y="71.0" text-anchor="middle" class="t">schema.json</text><text x="777.0" y="88.0" text-anchor="middle" class="s">unchanged · source of truth</text><rect x="636" y="110" width="282" height="46" rx="9" class="new"/><text x="777.0" y="129.0" text-anchor="middle" class="t acc">ossie.json</text><text x="777.0" y="146.0" text-anchor="middle" class="s">new · Ossie 0.3.0.dev0</text><rect x="636" y="168" width="282" height="46" rx="9" class="chg"/><text x="777.0" y="187.0" text-anchor="middle" class="t">summary.md · index.md</text><text x="777.0" y="204.0" text-anchor="middle" class="s">one link added</text><rect x="636" y="226" width="282" height="46" rx="9" class="box"/><text x="777.0" y="245.0" text-anchor="middle" class="t">tables/ · view.html</text><text x="777.0" y="262.0" text-anchor="middle" class="s">unchanged</text><path d="M282 96 L312 96" class="eh" marker-end="url(#hh2)"/><text x="297" y="88" text-anchor="middle" class="s">loads</text><path d="M282 196 L298 196 L298 153 L436 153 L436 140" class="eh" marker-end="url(#hh2)"/><text x="372" y="165" text-anchor="middle" class="s">loads</text><path d="M558 96 L632 132" class="eh" marker-end="url(#hh2)"/><text x="594" y="104" text-anchor="middle" class="s">renders</text></svg><figcaption><b>C4 · L2 Containers.</b> Accent fill: new. Amber border: changed. Grey: unchanged.</figcaption></figure>
+</section>
+
+<section id="path">
+  <div class="prose"><div class="secnum">3 · The functions</div><h2>ossie_export.py, function by function</h2>
+  <p><code>build</code> is a pure function of the document. <code>render</code> makes the text. <code>write_ossie</code> reads and writes the folder. The callers load the module by path.</p></div>
+  <figure class="scroll"><svg class="d w" viewBox="0 0 920 300" role="img" aria-label="C4 level 3: the functions of ossie_export.py and their callers"><defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="hh3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs><rect x="20" y="40" width="220" height="66" rx="9" class="chg"/><text x="32" y="62" class="t">inspect_datastore.py</text><text x="32" y="82" class="code acc">write_outputs()</text><text x="32" y="98" class="code">find_secrets()</text><rect x="20" y="170" width="220" height="66" rx="9" class="chg"/><text x="32" y="192" class="t">ontology_files.py</text><text x="32" y="212" class="code acc">regenerate()</text><text x="32" y="228" class="code">_ossie_export()</text><rect x="300" y="30" width="240" height="82" rx="9" class="new"/><text x="312" y="52" class="t acc">ossie_export.py · entry</text><text x="312" y="72" class="code acc">render(doc) → text | None</text><text x="312" y="88" class="code acc">write_ossie(folder)</text><text x="312" y="104" class="code">main()</text><rect x="600" y="30" width="300" height="178" rx="9" class="new"/><text x="612" y="52" class="t acc">ossie_export.py · build(doc)</text><text x="612" y="72" class="code">objects sorted by schema, name</text><text x="612" y="88" class="code acc">_unique(&lt;schema&gt;_&lt;table&gt;)</text><text x="612" y="104" class="code acc">_column_names · _unique(columns)</text><text x="612" y="120" class="code acc">_quote(name, force)</text><text x="612" y="136" class="code acc">datatype(engine, type)</text><text x="612" y="152" class="code acc">_keys(table) → pk, uniques</text><text x="612" y="168" class="code acc">relationships · cardinality</text><text x="612" y="184" class="code">skipped FKs → description</text><text x="612" y="200" class="code">_snake(database) → name</text><path d="M242 74 L296 64" class="eh" marker-end="url(#hh3)"/><text x="268" y="58" text-anchor="middle" class="s">render</text><path d="M242 204 L296 106" class="eh" marker-end="url(#hh3)"/><text x="256" y="170" text-anchor="start" class="s">write_ossie</text><path d="M542 64 L596 64" class="eh" marker-end="url(#hh3)"/><text x="569" y="56" text-anchor="middle" class="s">build</text></svg><figcaption><b>C4 · L3 Components.</b> Accent: the steps of <code>build</code> that decide the output.</figcaption></figure>
+</section>
+
+<section id="run">
+  <div class="prose"><div class="secnum">4 · One run</div><h2>One write_outputs run</h2>
+  <p>The export text joins the other files before the leak check. So a secret in a table name stops the whole write, <code>ossie.json</code> included.</p></div>
+  <figure class="scroll"><svg class="d w" viewBox="0 0 920 480" role="img" aria-label="C4 level 4: one write_outputs run"><defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="hh4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs><rect x="24" y="14" width="132" height="30" rx="7" class="box"/><text x="90" y="34" text-anchor="middle" class="code">write_outputs</text><path d="M90 46 L90 468" class="life"/><rect x="184" y="14" width="132" height="30" rx="7" class="box"/><text x="250" y="34" text-anchor="middle" class="code">ontology_files</text><path d="M250 46 L250 468" class="life"/><rect x="324" y="14" width="132" height="30" rx="7" class="box"/><text x="390" y="34" text-anchor="middle" class="code">render_view</text><path d="M390 46 L390 468" class="life"/><rect x="464" y="14" width="132" height="30" rx="7" class="new"/><text x="530" y="34" text-anchor="middle" class="code">ossie_export</text><path d="M530 46 L530 468" class="life"/><rect x="614" y="14" width="132" height="30" rx="7" class="box"/><text x="680" y="34" text-anchor="middle" class="code">find_secrets</text><path d="M680 46 L680 468" class="life"/><rect x="764" y="14" width="132" height="30" rx="7" class="box"/><text x="830" y="34" text-anchor="middle" class="code">disk</text><path d="M830 46 L830 468" class="life"/><path d="M94 76 L244 76" class="e" marker-end="url(#ah4)"/><text x="98" y="70" class="s">pages(doc) → summary, tables</text><path d="M94 114 L384 114" class="e" marker-end="url(#ah4)"/><text x="98" y="108" class="s">render(doc) → view.html</text><path d="M94 152 L524 152" class="eh" marker-end="url(#hh4)"/><text x="98" y="146" class="s">render(doc)</text><path d="M526 190 L96 190" class="eh ed" marker-end="url(#hh4)"/><text x="98" y="184" class="s">ossie.json text, or None (no table, no view)</text><path d="M90 220 h40 v18 h-36" class="eh" marker-end="url(#hh4)"/><text x="138" y="232" class="s">files[ossie.json] = text — before the check</text><path d="M94 274 L674 274" class="eh" marker-end="url(#hh4)"/><text x="98" y="268" class="s">every file text, incl. ossie.json</text><path d="M676 312 L96 312" class="e ed" marker-end="url(#ah4)"/><text x="98" y="306" class="s">hit → Fail(4), nothing written</text><path d="M94 350 L824 350" class="eh" marker-end="url(#hh4)"/><text x="98" y="344" class="s">write schema.json, pages, view, ossie.json</text><path d="M94 388 L824 388" class="eh" marker-end="url(#hh4)"/><text x="98" y="382" class="s">None → remove a stale ossie.json</text><path d="M94 426 L824 426" class="e" marker-end="url(#ah4)"/><text x="98" y="420" class="s">index.md (links ossie.json)</text></svg><figcaption><b>C4 · L4 Runtime.</b> Solid: calls. Dashed: returns. Accent: the steps this feature adds.</figcaption></figure>
+</section>
+
+<section id="projection">
+  <div class="prose"><div class="secnum">5 · Source and projection</div><h2>What goes into ossie.json, and what stays behind</h2>
+  <p>Ossie's core has no place for some catalog facts. Those stay in <code>schema.json</code>. That is why <code>schema.json</code> stays the source of truth and nothing reads <code>ossie.json</code> back.</p></div>
+  <figure class="scroll"><svg class="d w" viewBox="0 0 900 300" role="img" aria-label="What schema.json holds, and what ossie.json carries"><defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="hh5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs><rect x="20" y="20" width="340" height="260" rx="12" class="box"/><text x="190" y="44" text-anchor="middle" class="t">schema.json — the source</text><text x="44" y="80" text-anchor="start" class="code">tables, views</text><text x="44" y="104" text-anchor="start" class="code">columns: name, type, nullability</text><text x="44" y="128" text-anchor="start" class="code">primary and unique keys</text><text x="44" y="152" text-anchor="start" class="code">unique indexes (filtered or not)</text><text x="44" y="176" text-anchor="start" class="code">foreign keys: columns, references</text><text x="44" y="200" text-anchor="start" class="code">foreign keys: on delete / update</text><text x="44" y="224" text-anchor="start" class="code">check constraints</text><text x="44" y="248" text-anchor="start" class="code">row estimates, engine detail</text><rect x="540" y="20" width="340" height="260" rx="12" class="new"/><text x="710" y="44" text-anchor="middle" class="t acc">ossie.json — a projection</text><text x="564" y="80" text-anchor="start" class="code">datasets (one per table and view)</text><text x="564" y="104" text-anchor="start" class="code">fields + Ossie datatype</text><text x="564" y="128" text-anchor="start" class="code">primary_key, unique_keys</text><text x="564" y="152" text-anchor="start" class="code">only unfiltered, plain-column ones</text><text x="564" y="176" text-anchor="start" class="code">relationships + cardinality</text><path d="M362 76 L536 76" class="eh" marker-end="url(#hh5)"/><path d="M362 100 L536 100" class="eh" marker-end="url(#hh5)"/><path d="M362 124 L536 124" class="eh" marker-end="url(#hh5)"/><path d="M362 148 L536 148" class="eh" marker-end="url(#hh5)"/><path d="M362 172 L536 172" class="eh" marker-end="url(#hh5)"/><text x="450" y="200" text-anchor="middle" class="s wt">stays in schema.json</text><text x="450" y="224" text-anchor="middle" class="s wt">stays in schema.json</text><text x="450" y="248" text-anchor="middle" class="s wt">stays in schema.json</text></svg><figcaption><b>Argument diagram.</b> The arrows show what is carried over. The last three rows have no Ossie place, so replacing <code>schema.json</code> would lose them.</figcaption></figure>
+</section>
+
+<section id="mapping">
+  <div class="prose"><div class="secnum">6 · The mapping</div><h2>schema.json to Ossie, rule by rule</h2></div>
+  <div class="tbl"><table><tr><th>schema.json</th><th>Ossie</th><th>Rule</th></tr><tr><td>a table or view</td><td>a dataset <code>&lt;schema&gt;_&lt;name&gt;</code></td><td>sorted by schema and name; a case-insensitive repeat gets <code>_2</code>, <code>_3</code> (DD-8)</td></tr><tr><td>—</td><td><code>source</code></td><td><code>database.schema.name</code>, each part quoted when it is not a regular identifier (DD-9)</td></tr><tr><td>a column</td><td>a field, named like the column</td><td><code>expression.sql</code> is the column, quoted when irregular or a case duplicate (DD-9, DD-22)</td></tr><tr><td>the column type</td><td><code>datatype</code></td><td>per-engine map; arrays and known non-scalar types → <code>Opaque</code>; a user-defined type → no <code>datatype</code> (DD-10)</td></tr><tr><td>a description</td><td><code>description</code></td><td>table and column descriptions are copied</td></tr><tr><td>primary key</td><td><code>primary_key</code></td><td>field names</td></tr><tr><td>unique constraints, unfiltered unique indexes on plain columns</td><td><code>unique_keys</code></td><td>de-duplicated against the primary key (DD-13)</td></tr><tr><td>a foreign key</td><td>a relationship <code>&lt;dataset&gt;_&lt;fk&gt;</code></td><td>OneToOne when its columns equal a declared key, else ManyToOne (DD-12); to a table not in the document → left out and counted in the model <code>description</code> (DD-14)</td></tr><tr><td>checks, indexes, FK actions, row estimates</td><td>—</td><td>stay in <code>schema.json</code> (DD-16)</td></tr><tr><td>no table and no view</td><td>no file</td><td>Ossie needs one dataset; a stale file is removed (DD-18)</td></tr></table></div>
+  <h3>Data types</h3>
+  <div class="tbl"><table><tr><th>Ossie type</th><th>SQL Server</th><th>PostgreSQL</th></tr><tr><td>Integer</td><td><code>tinyint smallint int bigint</code></td><td><code>smallint integer bigint int2 int4 int8</code></td></tr><tr><td>Decimal</td><td><code>decimal numeric money smallmoney</code></td><td><code>numeric decimal money</code></td></tr><tr><td>Float</td><td><code>float real</code></td><td><code>real double precision float4 float8</code></td></tr><tr><td>Boolean</td><td><code>bit</code></td><td><code>boolean bool</code></td></tr><tr><td>String</td><td><code>char varchar nchar nvarchar text ntext sysname</code></td><td><code>varchar char bpchar text &quot;char&quot; name</code></td></tr><tr><td>Date · Time</td><td><code>date</code> · <code>time</code></td><td><code>date</code> · <code>time</code></td></tr><tr><td>DateTime · DateTimeTz</td><td><code>datetime datetime2 smalldatetime</code> · <code>datetimeoffset</code></td><td><code>timestamp</code> · <code>timestamptz</code></td></tr><tr><td>Opaque</td><td><code>uniqueidentifier varbinary xml geography json</code> …</td><td><code>uuid json jsonb bytea interval inet</code> … and every array</td></tr></table></div>
+  <h3>One dataset and one relationship of the sample</h3>
+  <pre class="code">{&quot;name&quot;: &quot;booking_booking&quot;,
+ &quot;source&quot;: &quot;harbour_events.booking.booking&quot;,
+ &quot;primary_key&quot;: [&quot;id&quot;],
+ &quot;unique_keys&quot;: [[&quot;reference&quot;]],
+ &quot;description&quot;: &quot;One person's booking for one event&quot;,
+ &quot;fields&quot;: [{&quot;name&quot;: &quot;id&quot;, &quot;expression&quot;: {&quot;sql&quot;: &quot;id&quot;}, &quot;datatype&quot;: &quot;Integer&quot;}, …]}
+
+{&quot;name&quot;: &quot;booking_booking_booking_event_id_fkey&quot;,
+ &quot;from&quot;: &quot;booking_booking&quot;, &quot;to&quot;: &quot;events_event&quot;,
+ &quot;from_columns&quot;: [&quot;event_id&quot;], &quot;to_columns&quot;: [&quot;id&quot;], &quot;cardinality&quot;: &quot;ManyToOne&quot;}</pre>
+</section>
+
+<section id="names">
+  <div class="prose"><div class="secnum">7 · Names</div><h2>Names stay unique; expressions stay exact</h2>
+  <p>A logical name must be unique. A physical expression must point at exactly one column. The rules handle joined names and case duplicates. The retrospective found one gap: a reserved word stays unquoted.</p></div>
+  <figure class="scroll"><svg class="d w" viewBox="0 0 900 280" role="img" aria-label="How names stay unique, and the open gap for reserved words"><defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="hh6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs><text x="140" y="26" text-anchor="middle" class="k">catalog</text><text x="450" y="26" text-anchor="middle" class="k">Ossie name</text><text x="750" y="26" text-anchor="middle" class="k">expression / source</text><rect x="30" y="40" width="220" height="46" rx="9" class="box"/><text x="140.0" y="67.0" text-anchor="middle" class="t">s_x.T</text><rect x="340" y="40" width="220" height="46" rx="9" class="new"/><text x="450.0" y="67.0" text-anchor="middle" class="t acc">s_x_T</text><rect x="630" y="40" width="240" height="46" rx="9" class="box"/><text x="750.0" y="67.0" text-anchor="middle" class="t">db.s_x.T</text><path d="M252 63 L336 63" class="e" marker-end="url(#ah6)"/><path d="M562 63 L626 63" class="e" marker-end="url(#ah6)"/><rect x="30" y="96" width="220" height="46" rx="9" class="box"/><text x="140.0" y="123.0" text-anchor="middle" class="t">s.x_T</text><rect x="340" y="96" width="220" height="46" rx="9" class="new"/><text x="450.0" y="115.0" text-anchor="middle" class="t acc">s_x_T_2</text><text x="450.0" y="132.0" text-anchor="middle" class="s">joined name repeats → _2</text><rect x="630" y="96" width="240" height="46" rx="9" class="box"/><text x="750.0" y="123.0" text-anchor="middle" class="t">db.s.x_T</text><path d="M252 119 L336 119" class="e" marker-end="url(#ah6)"/><path d="M562 119 L626 119" class="e" marker-end="url(#ah6)"/><rect x="30" y="152" width="220" height="46" rx="9" class="box"/><text x="140.0" y="179.0" text-anchor="middle" class="t">columns Id and ID</text><rect x="340" y="152" width="220" height="46" rx="9" class="new"/><text x="450.0" y="171.0" text-anchor="middle" class="t acc">Id · ID_2</text><text x="450.0" y="188.0" text-anchor="middle" class="s">case-insensitive repeat</text><rect x="630" y="152" width="240" height="46" rx="9" class="pok"/><text x="750.0" y="171.0" text-anchor="middle" class="t">&quot;Id&quot; · &quot;ID&quot;</text><text x="750.0" y="188.0" text-anchor="middle" class="s">quoted: case duplicates (DD-22)</text><path d="M252 175 L336 175" class="e" marker-end="url(#ah6)"/><path d="M562 175 L626 175" class="e" marker-end="url(#ah6)"/><rect x="30" y="208" width="220" height="46" rx="9" class="box"/><text x="140.0" y="235.0" text-anchor="middle" class="t">table order, column user</text><rect x="340" y="208" width="220" height="46" rx="9" class="box"/><text x="450.0" y="235.0" text-anchor="middle" class="t">public_order · user</text><rect x="630" y="208" width="240" height="46" rx="9" class="pbad"/><text x="750.0" y="227.0" text-anchor="middle" class="t">order · user</text><text x="750.0" y="244.0" text-anchor="middle" class="s">unquoted: retrospective finding 1</text><path d="M252 231 L336 231" class="e" marker-end="url(#ah6)"/><path d="M562 231 L626 231" class="e" marker-end="url(#ah6)"/></svg><figcaption><b>Argument diagram.</b> Green: the case-duplicate fix (Deviation 2). Red: the open gap — <code>order</code> and <code>user</code> are regular identifiers, so they are not quoted, but they are not valid bare SQL.</figcaption></figure>
+</section>
+
+<section id="interfaces">
+  <div class="prose"><div class="secnum">8 · Interfaces</div><h2>Service contracts and the component API</h2>
+  <p><b>Service contracts:</b> none. The export is a module of a CLI skill. Its outward contract is the file format. <b>Component API:</b> the functions below.</p></div>
+  <div class="tbl"><table><tr><th>Function</th><th>Contract</th></tr><tr><td><code>build(doc) → dict | None</code></td><td>pure; the model of a <code>schema.json</code> document; None with no table and no view</td></tr><tr><td><code>render(doc) → str | None</code></td><td>the file text: JSON, indent 2, UTF-8, trailing newline</td></tr><tr><td><code>write_ossie(folder)</code></td><td>reads <code>schema.json</code>, writes or removes <code>ossie.json</code></td></tr><tr><td><code>datatype(engine, type_text)</code></td><td>the Ossie DataType, <code>Opaque</code>, or None for a user-defined type</td></tr><tr><td><code>python ossie_export.py &lt;data-store-folder&gt;</code></td><td>exit 0; 2 on usage</td></tr></table></div>
+</section>
+
+<section id="why">
+  <div class="prose"><div class="secnum">9 · Decisions and why</div><h2>Five binding decisions, all decided by the Architect</h2>
+  <p>The delegate proposed them in autonomous mode. The Architect accepted each in the review round. They are standing decisions in <code>.speccen/decisions/</code>.</p></div>
+  <div class="tbl"><table><tr><th>Decision</th><th>Standing decision</th><th>Alternatives not taken, and why</th></tr><tr><td><code>schema.json</code> stays the source of truth</td><td><code>schema_json_stays_source</code></td><td>replace it with an Ossie model — Ossie has no place for checks, indexes, FK actions and row estimates that the probe and viewer need; two equal sources — they drift</td></tr><tr><td>Ossie core spec <code>0.3.0.dev0</code></td><td><code>ossie_version_0_3_0_dev0</code></td><td><code>0.1.1</code> — the only release, with the removed <code>semantic_model</code> wrapper</td></tr><tr><td><code>ossie.json</code>, JSON, next to <code>schema.json</code></td><td><code>ossie_file_json_next_to_schema</code></td><td>block YAML from a small writer — a writer to maintain; JSON text in a <code>.yaml</code> file — misleading</td></tr><tr><td>Names <code>&lt;schema&gt;_&lt;table&gt;</code>, the column name, <code>&lt;dataset&gt;_&lt;fk&gt;</code></td><td><code>ossie_names</code></td><td><code>&lt;schema&gt;.&lt;table&gt;</code> — clashes with <code>dataset.field</code>; lower-cased names; the table name alone where unique — unstable</td></tr><tr><td>Validate with a vendored schema, no new dependency</td><td><code>ossie_validation_without_dependency</code></td><td>add <code>jsonschema</code>/<code>pyyaml</code> to CI — a new dependency; no schema check — the format would go unchecked</td></tr></table></div>
+  <h3>Additions, and whether each was needed</h3>
+  <div class="tbl"><table><tr><th>Addition</th><th>Verdict</th><th>Why</th></tr><tr><td>A peer module <code>ossie_export.py</code></td><td><span class="tag choice">placement choice</span></td><td>could have been a function in <code>ontology_files.py</code>; a module keeps the format in one place (DD-17)</td></tr><tr><td>Render before the leak check</td><td><span class="tag req">required</span></td><td>a table name can equal a secret; the check must see every file</td></tr><tr><td>Quote case-duplicate columns</td><td><span class="tag corr">required for correctness</span></td><td>two columns <code>Id</code> and <code>ID</code> could not be told apart (R-6)</td></tr><tr><td>No file for an empty data store</td><td><span class="tag corr">required for correctness</span></td><td>an empty <code>datasets</code> list is invalid Ossie</td></tr><tr><td>Stdlib schema checker in the tests</td><td><span class="tag req">required</span></td><td>the only check in CI without a new dependency; fails loudly on keywords it does not know</td></tr></table></div>
+  <h3>Delegated decisions</h3>
+  <div class="tbl"><table><tr><th>Decisions</th><th>Status</th><th>Basis</th></tr><tr><td>DD-6, DD-7, DD-8, DD-15, DD-22 (material)</td><td><span class="st sat">ADOPTED</span></td><td>taken under <code>stops: proceed</code>; the Architect, review round: “accept”; recorded in the five ADRs</td></tr><tr><td>DD-1 – DD-5, DD-9 – DD-14, DD-16 – DD-21, DD-23</td><td><span class="st sat">ADOPTED</span></td><td>the Architect, review round: “accept”</td></tr><tr><td>DD-9 (quote only when needed)</td><td><span class="st np">ADOPTED — reopen?</span></td><td>the retrospective finds the rule misses reserved words and asks to reopen it</td></tr></table></div>
+</section>
+
+<section id="deviations">
+  <div class="prose"><div class="secnum">10 · Deviations</div><h2>Three deviations from the plan</h2></div>
+  <div class="tbl"><table><tr><th>#</th><th>Deviation</th><th>Resolution</th></tr><tr><td>1</td><td>The R-3 scenario named the folder, not the database</td><td>the test asserts the database name, as the rule says (DD-21)</td></tr><tr><td>2</td><td>Case-duplicate columns could not be told apart</td><td>their expressions are quoted (DD-22)</td></tr><tr><td>3</td><td>The schema checker crashed on nested <code>$ref</code></td><td>it resolves full JSON pointers (DD-23)</td></tr></table></div>
+</section>
+
+<section id="limits">
+  <div class="prose"><div class="secnum">11 · Limits, tests, retrospective</div><h2>What it leaves out, what proves it, what is still open</h2></div>
+  <div class="two">
+    <div class="card"><h3>Left out on purpose</h3><ul class="tight"><li>metrics and inferred relationships (declared facts only)</li><li>check constraints, indexes, FK actions, row estimates</li><li>foreign keys to tables not in the document (counted)</li><li>a data type for user-defined types</li></ul></div>
+    <div class="card"><h3>How it is checked</h3><ul class="tight"><li>a vendored, pinned Ossie schema (<code>fe77cfa</code>) and a stdlib checker that fails on unknown keywords</li><li>the official validator, run once outside the repository on the sample, the fixture and a name-collision document</li><li>the committed sample must equal a fresh build</li></ul></div>
+  </div>
+  <div class="tbl"><table><tr><th>Test</th><th>Proves</th></tr><tr><td>T-1</td><td>both writers write <code>ossie.json</code>; <code>schema.json</code> unchanged</td></tr><tr><td>T-2</td><td>the fixture's export passes the vendored schema (stdlib checker)</td></tr><tr><td>T-3, T-10</td><td>datasets, fields and the type maps of both engines</td></tr><tr><td>T-4</td><td>primary keys and the unique keys that are left out</td></tr><tr><td>T-5</td><td>relationships, cardinality, skipped foreign keys</td></tr><tr><td>T-6</td><td>name collisions: joined names, case-duplicate columns, relationship names</td></tr><tr><td>T-7</td><td>byte-identical reruns; a leak writes nothing</td></tr><tr><td>T-8</td><td>no file for an empty document</td></tr><tr><td>T-9</td><td>the docs and the index name <code>ossie.json</code></td></tr></table></div>
+  <h3>Open retrospective findings</h3>
+  <div class="tbl"><table><tr><th>Severity</th><th>Finding</th><th>Status</th></tr><tr><td>MEDIUM</td><td>reserved-word identifiers (<code>order</code>, <code>user</code>, <code>group</code>) are written unquoted — not valid SQL (R-2)</td><td>open</td></tr><tr><td>LOW</td><td>no test for the quoting rule</td><td>open</td></tr><tr><td>LOW</td><td>a dot in a name ends up in a dataset or field name</td><td>open</td></tr><tr><td>LOW</td><td>the leak check can trip on a fixed word of <code>ossie.json</code> (nothing leaks)</td><td>open</td></tr><tr><td>LOW</td><td>the vendored Apache-2.0 schema has no licence copy</td><td>open</td></tr><tr><td>LOW</td><td>T-4 lacks the positive unique-index case; <code>_snake</code> duplicates <code>ontology_files.snake</code>; DD-9 rated not material</td><td>open</td></tr></table></div>
+  <div class="callout warn"><b>Next.</b> Quote reserved words — or every identifier — in <code>source</code> and <code>expression.sql</code>, add a test, and add the Apache-2.0 licence copy. The Architect decides whether this reopens DD-9 and ADR <code>ossie_names</code>.</div>
+</section>
+
+<section id="refs">
+  <div class="prose"><div class="secnum">12 · References</div><h2>Source map and records</h2></div>
+  <div class="tbl"><table><tr><th>What</th><th>Where</th></tr><tr><td>The export</td><td><code>skills/arch/arch-ontology-data-store/scripts/ossie_export.py</code></td></tr><tr><td>The writers</td><td><code>inspect_datastore.py</code> (<code>write_outputs</code>), <code>ontology_files.py</code> (<code>regenerate</code>)</td></tr><tr><td>The skill</td><td><code>skills/arch/arch-ontology-data-store/SKILL.md</code> — The ontology on disk</td></tr><tr><td>Tests and schema</td><td><code>tests/arch-ontology/test_ossie_export.py</code>, <code>tests/arch-ontology/fixtures/ossie/</code></td></tr><tr><td>Sample</td><td><code>examples/data-store-ontology/ontology/data-stores/harbour_events/ossie.json</code></td></tr><tr><td>Standing decisions</td><td><a href="../../decisions/2026-12-13.schema_json_stays_source.md">schema_json_stays_source</a>, <a href="../../decisions/2026-12-13.ossie_version_0_3_0_dev0.md">ossie_version_0_3_0_dev0</a>, <a href="../../decisions/2026-12-13.ossie_file_json_next_to_schema.md">ossie_file_json_next_to_schema</a>, <a href="../../decisions/2026-12-13.ossie_names.md">ossie_names</a>, <a href="../../decisions/2026-12-13.ossie_validation_without_dependency.md">ossie_validation_without_dependency</a></td></tr><tr><td>Lessons</td><td><a href="../../lessons/2026-12-13.validate_third_party_format_with_vendored_schema.md">validate_third_party_format_with_vendored_schema</a>, <a href="../../lessons/2026-12-13.scenario_example_values_come_from_the_fixture.md">scenario_example_values_come_from_the_fixture</a></td></tr><tr><td>Intent and tests</td><td><a href="./specification.html">specification.html</a> · <a href="./test-register.md">test-register.md</a></td></tr></table></div>
+</section>
+<footer>Reference for the feature <code>2026-12-13.ossie_export_for_data_store_ontology</code>. Built from the whole bundle, the retrospective, the durable store and the code at <code>117e95f</code>.</footer>
+</div>
+</body>
+</html>

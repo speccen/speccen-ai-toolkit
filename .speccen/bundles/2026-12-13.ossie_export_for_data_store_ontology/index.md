@@ -82,3 +82,12 @@ type: Index
 | [phase](./phase-07-retrospective/phase.md) | Phase | COMPLETE | State-based review of the Ossie export against the plan, ADRs, conventions and the delegate's decisions |
 | [summary](./phase-07-retrospective/summary.md) | Summary | COMPLETE | CHANGES REQUESTED (proposed) — one MEDIUM finding (reserved-word identifiers unquoted), seven LOW, six INFO |
 | [retrospective](./phase-07-retrospective/retrospective.md) | Retrospective | COMPLETE | The Ossie export meets the plan, the five ADRs and the conventions; one MEDIUM defect and nine minor findings |
+
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Technical reference for the Ossie export of the data-store ontology |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Technical reference for the Ossie export — C4 descent, one run, the mapping, names, decisions, deviations, limits, tests and open retrospective findings |
+| [reference](./phase-08-reference/reference.html) | Reference | COMPLETE | Technical reference for the Apache Ossie export of the data-store ontology |
+| [reference.md](./phase-08-reference/reference.md) | Reference | COMPLETE | Reduced Markdown view of reference.html |

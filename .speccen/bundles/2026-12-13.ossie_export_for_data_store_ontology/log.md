@@ -6,6 +6,9 @@ type: Log
 
 ## 2026-12-13
 
+- **13:55 — REFERENCE** — reference.html and reference.md written (6 SVG diagrams verified in headless Chrome) and copied to the feature node with the `reference` edge; specification cross-linked; STATE REFERENCE PHASE COMPLETE
+- **13:55 — REFERENCE scope** — Architect: Scope "Export + its wiring"; Content "C4 descent + runtime", "Mapping and format", "Decisions and why", "Limits, tests, retrospective"; Source "Read the code"
+- **13:48 — REFERENCE** — run the reference phase for the ossie export bundle
 - **13:46 — RETROSPECTIVE** — review by a fresh-context subagent (speccen-worker, model inherit); finding 1 reproduced in the main session; report written: CHANGES REQUESTED (proposed), 1 medium, 7 low, 6 info; STATE RETROSPECTIVE PHASE COMPLETE
 - **13:41 — RETROSPECTIVE** — run the retrospective for the ossie export bundle
 - **12:20 — CLOSE-OUT review** — five binding ADRs scribed (DECIDED) with compliance responses; 5 decisions and 2 lessons graduated to `.speccen/`; feature node `produced` and store index, timeline updated; Pending Architect Action → none
