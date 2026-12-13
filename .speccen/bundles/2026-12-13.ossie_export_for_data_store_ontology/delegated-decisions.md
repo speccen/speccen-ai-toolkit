@@ -348,3 +348,54 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Reach** | local — follows DD-15, DD-17 or the bundle config |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-21"></a>
+## DD-21 — Deviation 1 — the R-3 scenario names the database, not its folder
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION |
+| **When** | 2026-12-13 10:20 UTC |
+| **Question** | Does T-3 assert `ontology_fixture.dbo.Venue`, as the scenario wrote, or `OntologyFixture.dbo.Venue`, as R-3's rule gives? |
+| **Interview question** | — (deviation) |
+| **Decision** | `OntologyFixture.dbo.Venue` — the scenario misrecorded R-3's rule; APPROVED (delegated). — decided under delegation (autonomous). |
+| **Basis** | R-3 SHALL text; DD-9 (`<database>.<schema>.<table>`); the fixture's `database` is `OntologyFixture` |
+| **Alternatives** | assert the folder name (contradicts R-3 and DD-9) |
+| **Materiality** | not material — repairs how a scenario recorded a decision |
+| **Reach** | local — this bundle's tests and records |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-22"></a>
+## DD-22 — Deviation 2 — quote case-duplicate columns
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION |
+| **When** | 2026-12-13 10:20 UTC |
+| **Question** | How is a column written when another column of the same table differs from it only in case? |
+| **Interview question** | — (deviation) |
+| **Decision** | Quoted (`"Id"`, `"ID"`), even when its name is regular; APPROVED (delegated). — decided under delegation (autonomous). |
+| **Basis** | R-6 scenario ("its expression still names the exact column"); Ossie `expression_language.md:90` (regular identifiers are case-insensitive) |
+| **Alternatives** | keep it bare (R-6 fails: the two columns cannot be told apart) |
+| **Materiality** | MATERIAL — unconfirmed (it refines the output contract DD-9 set; taken under `stops: proceed`) |
+| **Reach** | local — a formatting rule inside the export |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-23"></a>
+## DD-23 — Deviation 3 — test helper details
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION |
+| **When** | 2026-12-13 10:20 UTC |
+| **Question** | Does the test checker resolve any `#/…` pointer, and does T-7 assert the file exists before reading it? |
+| **Interview question** | — (deviation) |
+| **Decision** | Yes to both; APPROVED (delegated). — decided under delegation (autonomous). |
+| **Basis** | the vendored schema's own `$ref` values; governing skill → Tests (red for the right reason) |
+| **Alternatives** | only `#/$defs/<name>` (the checker crashes on the schema) |
+| **Materiality** | not material |
+| **Reach** | local — this bundle's tests and records |
+| **ADR** | none — local |
+| **Status** | DELEGATED |

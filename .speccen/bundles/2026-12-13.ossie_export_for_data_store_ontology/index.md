@@ -21,6 +21,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [delegated-decisions](./delegated-decisions.md) | DelegatedDecisions | Decisions taken under delegation — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -56,3 +57,10 @@ type: Index
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | A person who maps a database with speccen also gets an Ossie file that other tools can import |
 | [specification](./phase-04-specification/specification.html) | Specification | COMPLETE | Intent specification — arch-ontology-data-store also writes each data store as an Apache Ossie 0.3.0.dev0 semantic model, ossie.json, derived from schema.json |
 | [specification (md)](./phase-04-specification/specification.md) | Specification | COMPLETE | Reduced Markdown view of specification.html — the Ossie export intent, decisions, plan, requirements and tests |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | ossie_export.py built and wired into write_outputs and regenerate; T-1 – T-10 red first, then green; official Ossie validator passes on three exports; three deviations decided under delegation |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Accepted under delegation — ossie.json written by both writers inside the leak check; 9 proof-1 and 1 logic test red first then green; official Ossie validator passes; 3 deviations decided |

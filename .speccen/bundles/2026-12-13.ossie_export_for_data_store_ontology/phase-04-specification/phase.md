@@ -155,104 +155,104 @@ constraints (standard library only, DD-15); none was prototyped.
 
 ### Implementation Phases
 
-#### Phase 1: Seams and failing tests
+#### Phase 1: Seams and failing tests ✅
 
 **Why:** the Proof tests must exist and fail before the exporter exists, so they test the
 decisions and not the code. — source: governing skill → Tests; DD-19
 
 ##### 1.1 Vendor the schema
-- [ ] Copy `core-spec/ossie-schema.json` from Apache Ossie `fe77cfa` to `tests/arch-ontology/fixtures/ossie/ossie-schema.json`, byte for byte.
-- [ ] Write `tests/arch-ontology/fixtures/ossie/README.md`: source URL, commit `fe77cfa`, licence Apache-2.0, "do not edit; replace when the export's Ossie version changes".
+- [x] Copy `core-spec/ossie-schema.json` from Apache Ossie `fe77cfa` to `tests/arch-ontology/fixtures/ossie/ossie-schema.json`, byte for byte.
+- [x] Write `tests/arch-ontology/fixtures/ossie/README.md`: source URL, commit `fe77cfa`, licence Apache-2.0, "do not edit; replace when the export's Ossie version changes".
 
 ##### 1.2 Seams
-- [ ] [seam] Create `scripts/ossie_export.py` with `OSSIE_VERSION`, `OSSIE_FILE`, `build(doc)`, `render(doc)`, `write_ossie(folder)` raising `NotImplementedError`, and the CLI `main`.
+- [x] [seam] Create `scripts/ossie_export.py` with `OSSIE_VERSION`, `OSSIE_FILE`, `build(doc)`, `render(doc)`, `write_ossie(folder)` raising `NotImplementedError`, and the CLI `main`.
 
 ##### 1.3 Failing tests
-- [ ] Write `tests/arch-ontology/test_ossie_export.py` with T-1 – T-10 (Test Plan), each with its marker `2026-12-13.ossie_export_for_data_store_ontology/T-<n>` in a comment.
-- [ ] Write the schema checker helper in the test module: `type`, `required`, `properties`, `additionalProperties: false`, `enum`, `const`, `minItems`, `uniqueItems`, `minLength`, `items`, `$ref` to `#/$defs/…`, `anyOf`, `oneOf`; the annotations `$schema`, `$id`, `title`, `description`, `examples` are skipped; any other keyword in a reached subschema fails the check loudly.
-- [ ] Run `python3 -I -m unittest discover -s tests/arch-ontology`: T-1 – T-10 red on `NotImplementedError` or an assertion; every existing test green.
+- [x] Write `tests/arch-ontology/test_ossie_export.py` with T-1 – T-10 (Test Plan), each with its marker `2026-12-13.ossie_export_for_data_store_ontology/T-<n>` in a comment.
+- [x] Write the schema checker helper in the test module: `type`, `required`, `properties`, `additionalProperties: false`, `enum`, `const`, `minItems`, `uniqueItems`, `minLength`, `items`, `$ref` to `#/$defs/…`, `anyOf`, `oneOf`; the annotations `$schema`, `$id`, `title`, `description`, `examples` are skipped; any other keyword in a reached subschema fails the check loudly.
+- [x] Run `python3 -I -m unittest discover -s tests/arch-ontology`: T-1 – T-10 red on `NotImplementedError` or an assertion; every existing test green.
 
 ##### 1.4 Build and Validate
-- [ ] Record the red runs in Phase 05 `test-runs`.
+- [x] Record the red runs in Phase 05 `test-runs`.
 
-#### Phase 2: The exporter
+#### Phase 2: The exporter ✅
 
 **Why:** the mapping decisions of Phase 03 live in one pure module, testable without files. — source: DD-8 – DD-14, DD-16, DD-17
 
 ##### 2.1 Names
-- [ ] `_regular(name)`: `re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name)`.
-- [ ] `_quote(name)`: bare when regular, else `"` + name with `"` doubled + `"`.
-- [ ] `_unique(names)`: in the given order, a name equal case-insensitively to an earlier one gets `_2`, `_3`, … (also unique against the names already taken).
+- [x] `_regular(name)`: `re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name)`.
+- [x] `_quote(name)`: bare when regular, else `"` + name with `"` doubled + `"`.
+- [x] `_unique(names)`: in the given order, a name equal case-insensitively to an earlier one gets `_2`, `_3`, … (also unique against the names already taken).
 
 ##### 2.2 Types
-- [ ] `_base(type_text)`: lower-case, cut at `(` and at `[`; keep `with time zone` / `without time zone`.
-- [ ] `SQLSERVER_TYPES`, `POSTGRESQL_TYPES`: base name → Ossie `DataType`, per DD-10 (SQL Server `timestamp`/`rowversion` → `Opaque`; PostgreSQL `timestamp`/`timestamp without time zone` → `DateTime`; arrays → `Opaque`).
-- [ ] `datatype(engine, type_text)`: an array (`[]`) → `Opaque`; a mapped base → its type; a base in the engine's list of other built-in types (`OPAQUE_SQLSERVER`, `OPAQUE_POSTGRESQL`: for example `uniqueidentifier`, `xml`, `varbinary`, `uuid`, `json`, `jsonb`, `bytea`, `interval`, `inet`) → `Opaque`; anything else — a user-defined type, schema-qualified or not — → `None`.
+- [x] `_base(type_text)`: lower-case, cut at `(` and at `[`; keep `with time zone` / `without time zone`.
+- [x] `SQLSERVER_TYPES`, `POSTGRESQL_TYPES`: base name → Ossie `DataType`, per DD-10 (SQL Server `timestamp`/`rowversion` → `Opaque`; PostgreSQL `timestamp`/`timestamp without time zone` → `DateTime`; arrays → `Opaque`).
+- [x] `datatype(engine, type_text)`: an array (`[]`) → `Opaque`; a mapped base → its type; a base in the engine's list of other built-in types (`OPAQUE_SQLSERVER`, `OPAQUE_POSTGRESQL`: for example `uniqueidentifier`, `xml`, `varbinary`, `uuid`, `json`, `jsonb`, `bytea`, `interval`, `inet`) → `Opaque`; anything else — a user-defined type, schema-qualified or not — → `None`.
 
 ##### 2.3 Datasets and keys
-- [ ] Datasets from tables then views, sorted by (schema, name); dataset name via `_unique`.
-- [ ] `source` = `.`-joined `_quote` of database, schema, name.
-- [ ] Fields per column in position order: `name` (via `_unique` per dataset), `expression: {"sql": _quote(column)}`, `datatype` when not `None`, `description` when present.
-- [ ] Tables: `primary_key` (field names); `unique_keys` from unique constraints and unfiltered unique indexes whose entries are all column names, without the primary key's set and without repeats; omit when empty.
-- [ ] `description` on a dataset when `schema.json` has one.
+- [x] Datasets from tables then views, sorted by (schema, name); dataset name via `_unique`.
+- [x] `source` = `.`-joined `_quote` of database, schema, name.
+- [x] Fields per column in position order: `name` (via `_unique` per dataset), `expression: {"sql": _quote(column)}`, `datatype` when not `None`, `description` when present.
+- [x] Tables: `primary_key` (field names); `unique_keys` from unique constraints and unfiltered unique indexes whose entries are all column names, without the primary key's set and without repeats; omit when empty.
+- [x] `description` on a dataset when `schema.json` has one.
 
 ##### 2.4 Relationships
-- [ ] Per table, per foreign key sorted by name: skip when `(references.schema, references.table)` is not documented, and count it.
-- [ ] `name` = `_unique` of `<from dataset>_<fk name>` across the model; `from`, `to` (dataset names), `from_columns`, `to_columns` (field names).
-- [ ] `cardinality: "OneToOne"` when `set(fk.columns)` equals the set of the primary key, a unique constraint or an unfiltered plain unique index of the from-table; else `"ManyToOne"`.
+- [x] Per table, per foreign key sorted by name: skip when `(references.schema, references.table)` is not documented, and count it.
+- [x] `name` = `_unique` of `<from dataset>_<fk name>` across the model; `from`, `to` (dataset names), `from_columns`, `to_columns` (field names).
+- [x] `cardinality: "OneToOne"` when `set(fk.columns)` equals the set of the primary key, a unique constraint or an unfiltered plain unique index of the from-table; else `"ManyToOne"`.
 
 ##### 2.5 Document
-- [ ] Root: `version`, `name` = `snake(database)`, `description` = "Catalog facts of the <database> database (<engine_version>), derived from schema.json: declared keys and foreign keys only, no metrics." plus " <n> foreign key(s) to tables not in this document are not included." when n > 0; `datasets`; `relationships` only when not empty.
-- [ ] `render(doc)`: `None` when `build` is `None`, else `json.dumps(…, indent=2, ensure_ascii=False) + "\n"`.
+- [x] Root: `version`, `name` = `snake(database)`, `description` = "Catalog facts of the <database> database (<engine_version>), derived from schema.json: declared keys and foreign keys only, no metrics." plus " <n> foreign key(s) to tables not in this document are not included." when n > 0; `datasets`; `relationships` only when not empty.
+- [x] `render(doc)`: `None` when `build` is `None`, else `json.dumps(…, indent=2, ensure_ascii=False) + "\n"`.
 
 ##### 2.6 Build and Validate
-- [ ] T-2 – T-6, T-8, T-10 green.
+- [x] T-2 – T-6, T-8, T-10 green.
 
-#### Phase 3: Wiring
+#### Phase 3: Wiring ✅
 
 **Why:** every writer of the data store's files must write `ossie.json` too, inside the leak check, or the sample and a rerun drift. — source: DD-17; Phase 02 K-1 – K-3
 
 ##### 3.1 `inspect_datastore.py`
-- [ ] Docstring: add `data-stores/<database_snake_case>/ossie.json  the structure as an Apache Ossie semantic model`.
-- [ ] `write_outputs`: `ossie_mod = load_sibling("ossie_export")`; `text = ossie_mod.render(doc)`; when not `None` add `folder / OSSIE_FILE`; after the leak check and `remove_stale`, unlink a stale `ossie.json` when `text` is `None`; include it in the returned list after `view.html` when written.
+- [x] Docstring: add `data-stores/<database_snake_case>/ossie.json  the structure as an Apache Ossie semantic model`.
+- [x] `write_outputs`: `ossie_mod = load_sibling("ossie_export")`; `text = ossie_mod.render(doc)`; when not `None` add `folder / OSSIE_FILE`; after the leak check and `remove_stale`, unlink a stale `ossie.json` when `text` is `None`; include it in the returned list after `view.html` when written.
 
 ##### 3.2 `ontology_files.py`
-- [ ] Docstring layout line for `ossie.json`.
-- [ ] `_store_intro`: "- Apache Ossie semantic model: [`ossie.json`](ossie.json)" — only when the store has a dataset.
-- [ ] `INDEX_INTRO`: "- **For semantic-layer tools**, read `ossie.json` (Apache Ossie 0.3.0.dev0, derived from `schema.json`)."
-- [ ] `build_index`: Files column adds `· [ossie.json](data-stores/<folder>/ossie.json)` when the store has a dataset.
-- [ ] `regenerate`: after the markdown, call `write_ossie(folder)` from `ossie_export`, loaded by path as `inspect_datastore.load_sibling` does.
+- [x] Docstring layout line for `ossie.json`.
+- [x] `_store_intro`: "- Apache Ossie semantic model: [`ossie.json`](ossie.json)" — only when the store has a dataset.
+- [x] `INDEX_INTRO`: "- **For semantic-layer tools**, read `ossie.json` (Apache Ossie 0.3.0.dev0, derived from `schema.json`)."
+- [x] `build_index`: Files column adds `· [ossie.json](data-stores/<folder>/ossie.json)` when the store has a dataset.
+- [x] `regenerate`: after the markdown, call `write_ossie(folder)` from `ossie_export`, loaded by path as `inspect_datastore.load_sibling` does.
 
 ##### 3.3 Build and Validate
-- [ ] T-1, T-7, T-9 (index and intro parts) green; existing tests green except `test_committed_sample_is_current` until Phase 4.
+- [x] T-1, T-7, T-9 (index and intro parts) green; existing tests green except `test_committed_sample_is_current` until Phase 4.
 
-#### Phase 4: Documents and sample
+#### Phase 4: Documents and sample ✅
 
 **Why:** the skill's documents list every file it writes, and the committed sample must match a fresh build. — source: Phase 02 "Where the data store's files are listed"; `test_committed_sample_is_current`
 
 ##### 4.1 Skill and governing documents
-- [ ] `SKILL.md` frontmatter `description`: "… schema.json for scripts, an Apache Ossie semantic model (ossie.json) for semantic-layer tools and a single-page browsable diagram for people."
-- [ ] `SKILL.md` "The ontology on disk": `ossie.json` line in the tree; one paragraph: derived from `schema.json`, Ossie `0.3.0.dev0`, datasets/fields/keys/relationships only, declared facts, no metrics, not read by any speccen script.
-- [ ] `SKILL.md` "What the script records": one line for `ossie.json`.
-- [ ] `SKILL.md` regenerate note: `python3 <skill-folder>/scripts/ossie_export.py <data-store-folder>` — or say that `ontology_files.py` writes it.
-- [ ] `system-ontology.md` tree: `ossie.json  the structure as an Apache Ossie semantic model, for other tools — never read by a phase`.
-- [ ] `README.md` skill row and `examples/README.md`: name `ossie.json`.
+- [x] `SKILL.md` frontmatter `description`: "… schema.json for scripts, an Apache Ossie semantic model (ossie.json) for semantic-layer tools and a single-page browsable diagram for people."
+- [x] `SKILL.md` "The ontology on disk": `ossie.json` line in the tree; one paragraph: derived from `schema.json`, Ossie `0.3.0.dev0`, datasets/fields/keys/relationships only, declared facts, no metrics, not read by any speccen script.
+- [x] `SKILL.md` "What the script records": one line for `ossie.json`.
+- [x] `SKILL.md` regenerate note: `python3 <skill-folder>/scripts/ossie_export.py <data-store-folder>` — or say that `ontology_files.py` writes it.
+- [x] `system-ontology.md` tree: `ossie.json  the structure as an Apache Ossie semantic model, for other tools — never read by a phase`.
+- [x] `README.md` skill row and `examples/README.md`: name `ossie.json`.
 
 ##### 4.2 Sample
-- [ ] Run `python3 -I examples/data-store-ontology/make_sample.py`; commit the new `ossie.json` and the changed `summary.md`, `index.md`.
+- [x] Run `python3 -I examples/data-store-ontology/make_sample.py`; commit the new `ossie.json` and the changed `summary.md`, `index.md`.
 
 ##### 4.3 Build and Validate
-- [ ] Full suite green, including `test_committed_sample_is_current`; T-9 green.
+- [x] Full suite green, including `test_committed_sample_is_current`; T-9 green.
 
-#### Phase 5: Validation
+#### Phase 5: Validation ✅
 
 **Why:** the stdlib checker reads only the schema subset; the official validator is the independent evidence DD-15 asks for. — source: DD-15
 
 ##### 5.1 Checks
-- [ ] `python3 -I -m unittest discover -s tests/arch-ontology` — all green; record green runs.
-- [ ] In a throwaway virtual environment in the session scratchpad (outside the repository): install `pyyaml` and `jsonschema`, run Apache Ossie `validation/validate.py` on the sample `ossie.json` and on the fixture's export; record the output in Phase 05.
-- [ ] `node --check` on the viewer modules (unchanged, CI parity).
-- [ ] `python skills/sdd/sdd-implementation/scripts/test_register.py sync <bundle> --write` exits 0.
+- [x] `python3 -I -m unittest discover -s tests/arch-ontology` — all green; record green runs.
+- [x] In a throwaway virtual environment in the session scratchpad (outside the repository): install `pyyaml` and `jsonschema`, run Apache Ossie `validation/validate.py` on the sample `ossie.json` and on the fixture's export; record the output in Phase 05.
+- [x] `node --check` on the viewer modules (unchanged, CI parity).
+- [x] `python skills/sdd/sdd-implementation/scripts/test_register.py sync <bundle> --write` exits 0.
 
 ### Risk Mitigation
 
