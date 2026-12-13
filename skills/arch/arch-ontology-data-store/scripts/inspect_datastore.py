@@ -20,6 +20,7 @@ Output (derived, never asked), under <root>/.speccen/architecture/ontology/:
   data-stores/<database_snake_case>/summary.md     counts, tables, foreign keys
   data-stores/<database_snake_case>/tables/*.md    one page per table or view
   data-stores/<database_snake_case>/view.html      browsable diagram (render_view.py)
+  data-stores/<database_snake_case>/ossie.json     Apache Ossie semantic model (ossie_export.py)
 
 Exit codes: 0 written, 1 connection or catalog error, 2 usage error,
             3 driver missing, 4 output contained a connection-string value (deleted).
@@ -662,7 +663,7 @@ def load_sibling(name):
 
 
 def write_outputs(root, doc, secrets):
-    files_mod, view_mod = load_sibling("ontology_files"), load_sibling("render_view")
+    files_mod, view_mod, ossie_mod = load_sibling("ontology_files"), load_sibling("render_view"), load_sibling("ossie_export")
     ontology = root / ".speccen" / "architecture" / "ontology"
     folder = ontology / "data-stores" / files_mod.snake(doc["database"])
     store_id = f"data-stores/{folder.name}"
@@ -672,6 +673,9 @@ def write_outputs(root, doc, secrets):
         folder / "view.html": view_mod.render(doc),
     }
     files.update({folder / rel: text for rel, text in markdown.items()})
+    ossie = ossie_mod.render(doc)  # None when there is no table or view: Ossie needs one dataset
+    if ossie is not None:
+        files[folder / ossie_mod.OSSIE_FILE] = ossie
     # Check every file before anything is written: a leak leaves nothing behind.
     hits = set().union(*(find_secrets(text, secrets) for text in files.values()))
     if hits:
@@ -680,12 +684,15 @@ def write_outputs(root, doc, secrets):
                    "or type name in the database", 4)
     (folder / "tables").mkdir(parents=True, exist_ok=True)
     files_mod.remove_stale(folder, markdown)  # a dropped table or schema, or a store no longer split
+    if ossie is None:
+        (folder / ossie_mod.OSSIE_FILE).unlink(missing_ok=True)
     for path, text in files.items():
         path.write_text(text, encoding="utf-8")
     index = ontology / "index.md"
     index.write_text(files_mod.build_index(ontology), encoding="utf-8")
     summaries = sorted(folder / rel for rel in markdown if not rel.startswith("tables/"))
-    return folder, [folder / "schema.json", *summaries, folder / "view.html", folder / "tables", index]
+    exported = [folder / ossie_mod.OSSIE_FILE] if ossie is not None else []
+    return folder, [folder / "schema.json", *summaries, folder / "view.html", *exported, folder / "tables", index]
 
 
 # --------------------------------------------------------------------------------------

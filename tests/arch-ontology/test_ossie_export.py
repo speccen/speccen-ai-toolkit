@@ -60,9 +60,12 @@ def check(instance, schema, path="$"):
     errors = []
     if "$ref" in schema:
         ref = schema["$ref"]
-        if not ref.startswith("#/$defs/"):
+        if not ref.startswith("#/"):
             raise AssertionError(f"unsupported $ref {ref}")
-        return check(instance, OSSIE_SCHEMA["$defs"][ref[len("#/$defs/"):]], path)
+        target = OSSIE_SCHEMA
+        for part in ref[2:].split("/"):
+            target = target[part.replace("~1", "/").replace("~0", "~")]
+        return check(instance, target, path)
     known = {"type", "required", "properties", "additionalProperties", "enum", "const", "minItems",
              "uniqueItems", "minLength", "items", "anyOf", "oneOf", "$defs"} | ANNOTATIONS
     unknown = set(schema) - known

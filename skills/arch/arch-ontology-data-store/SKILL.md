@@ -1,6 +1,6 @@
 ---
 name: arch-ontology-data-store
-description: Read the structure of a SQL Server or PostgreSQL database from its catalog — schemas, tables, views, columns, keys, foreign keys with their actions, checks, indexes and estimated row counts — and write it as plain, self-describing files under .speccen/architecture/ontology/data-stores/: a summary, one page per table for agents, schema.json for scripts and a single-page browsable diagram for people. Read-only and metadata only; never reads table data. The connection string is never stored, echoed or accepted in the conversation. Use when asked to map, inventory or document a database's schema for the system ontology.
+description: Read the structure of a SQL Server or PostgreSQL database from its catalog — schemas, tables, views, columns, keys, foreign keys with their actions, checks, indexes and estimated row counts — and write it as plain, self-describing files under .speccen/architecture/ontology/data-stores/: a summary, one page per table for agents, schema.json for scripts, an Apache Ossie semantic model (ossie.json) for semantic-layer tools and a single-page browsable diagram for people. Read-only and metadata only; never reads table data. The connection string is never stored, echoed or accepted in the conversation. Use when asked to map, inventory or document a database's schema for the system ontology.
 ---
 
 # Data Store Ontology Skill
@@ -129,8 +129,8 @@ order the governing skill's `references/durable-store.md` → Navigation fixes, 
 nothing else in that file. If it does not exist, do not create it.
 
 After a change to the viewer or the page writers (not to the database), regenerate without a
-connection: `python3 <skill-folder>/scripts/ontology_files.py .speccen/architecture/ontology` and
-`python3 <skill-folder>/scripts/render_view.py <data-store-folder>`.
+connection: `python3 <skill-folder>/scripts/ontology_files.py .speccen/architecture/ontology` (the
+markdown, `ossie.json` and the index) and `python3 <skill-folder>/scripts/render_view.py <data-store-folder>`.
 
 ---
 
@@ -146,6 +146,7 @@ connection: `python3 <skill-folder>/scripts/ontology_files.py .speccen/architect
     ├── tables/<schema>.<table>.md        one page per table or view: columns, keys, references
     │                                     and referenced-by, indexes, checks
     ├── schema.json                       the full structure, for scripts
+    ├── ossie.json                        the structure as an Apache Ossie semantic model, for other tools
     └── view.html                         a browsable diagram in one self-contained file
 ```
 
@@ -167,6 +168,16 @@ table to trace its relations and see its details, and link to a table with `#t=<
 Its source is the modular `viewer/` folder (CSS and one JavaScript module per concern);
 `scripts/render_view.py` inlines it with the data.
 
+`ossie.json` is the same data store as an [Apache Ossie](https://github.com/apache/ossie) semantic
+model (core spec `0.3.0.dev0`), written by `scripts/ossie_export.py` from `schema.json`, which
+stays the source of truth: one dataset per table and view (`<schema>_<name>`), one field per
+column with its Ossie data type (none for a user-defined type), the declared primary and unique
+keys, and one relationship per declared foreign key (`OneToOne` when its columns are a declared
+key, else `ManyToOne`). Declared facts only: no metrics, no inferred relationships; checks,
+indexes, foreign-key actions and row estimates stay in `schema.json`. A foreign key to a table
+outside the document is left out and counted in the model's description. A data store with no
+table or view gets no `ossie.json`. No speccen script reads it; it is for tools that read Ossie.
+
 ## What the script records
 
 `schema.json` (format `speccen.ontology.data-store/1`): engine and version, database name,
@@ -176,6 +187,9 @@ default, identity, computed expression), primary key, unique constraints, foreig
 column pairs, `on_delete`, `on_update`, enforced, trusted), check constraints, indexes not backing
 a key constraint (unique, method, key columns, descending, included columns, filter), and the
 engine's row estimate. View definitions and table data are not recorded.
+
+`ossie.json`: the same tables, views, columns, keys and foreign keys as an Apache Ossie semantic
+model (see [The ontology on disk](#the-ontology-on-disk)).
 
 `summary.md`: the counts, one row per table (columns, primary key, referenced tables, estimated
 rows) linked to its table page, the views, and every foreign key with its actions.

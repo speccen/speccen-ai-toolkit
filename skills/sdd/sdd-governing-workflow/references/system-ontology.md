@@ -22,6 +22,8 @@ source of truth by the `arch-ontology-*` skills. Today it has one layer, the dat
     ├── summary-<schema>.md               split data stores only: one schema's tables and foreign keys
     ├── tables/<schema>.<table>.md        one page per table or view
     ├── schema.json                       the full structure, for scripts
+    ├── ossie.json                        the structure as an Apache Ossie semantic model, for other
+    │                                     tools — never read by a phase
     └── view.html                         a diagram for people — never read by a phase
 ```
 
