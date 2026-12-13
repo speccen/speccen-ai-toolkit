@@ -24,7 +24,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — B-1 to B-6 do not hold: a classification of this request only |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-2"></a>
 ## DD-2 — schema.json stays the source of truth
@@ -41,7 +41,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — it keeps the data model as it is |
 | **Reach** | binding (B-1) — later ontology layers and every script must read `schema.json`, not the export |
 | **ADR** | [2026-12-13.schema_json_stays_source](./adrs/2026-12-13.schema_json_stays_source.md) (binding placeholder, written in Phase 03) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" — ADR [2026-12-13.schema_json_stays_source](./adrs/2026-12-13.schema_json_stays_source.md), recorded on the Architect's "yes" |
 
 <a id="dd-3"></a>
 ## DD-3 — Declared facts only
@@ -58,7 +58,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — the convention decides it |
 | **Reach** | local — it follows an existing rule (B-6 does not hold: the rule is applied, not changed) |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-4"></a>
 ## DD-4 — arch-data-probe and the viewer unchanged
@@ -75,7 +75,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — a scope boundary of this feature |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-5"></a>
 ## DD-5 — Both engines in scope
@@ -92,7 +92,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-6"></a>
 ## DD-6 — Target Ossie 0.3.0.dev0
@@ -109,7 +109,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (a public contract: the output format; taken under `stops: proceed`) |
 | **Reach** | binding (B-4 — a format the codebase did not write before; B-5 — the dev schema may break, a lasting limit users see) |
 | **ADR** | [2026-12-13.ossie_version_0_3_0_dev0](./adrs/2026-12-13.ossie_version_0_3_0_dev0.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" — ADR [2026-12-13.ossie_version_0_3_0_dev0](./adrs/2026-12-13.ossie_version_0_3_0_dev0.md), recorded on the Architect's "yes" |
 
 <a id="dd-7"></a>
 ## DD-7 — ossie.json next to schema.json
@@ -126,7 +126,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (a public contract: the output path and format) |
 | **Reach** | binding (B-1 — later layers and tools refer to this path and format) |
 | **ADR** | [2026-12-13.ossie_file_json_next_to_schema](./adrs/2026-12-13.ossie_file_json_next_to_schema.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" — ADR [2026-12-13.ossie_file_json_next_to_schema](./adrs/2026-12-13.ossie_file_json_next_to_schema.md), recorded on the Architect's "yes" |
 
 <a id="dd-8"></a>
 ## DD-8 — Name datasets, fields and relationships
@@ -143,7 +143,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (a public contract: names other documents refer to) |
 | **Reach** | binding (B-1 — mapping documents and metrics will refer to these names) |
 | **ADR** | [2026-12-13.ossie_names](./adrs/2026-12-13.ossie_names.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" — ADR [2026-12-13.ossie_names](./adrs/2026-12-13.ossie_names.md), recorded on the Architect's "yes" |
 
 <a id="dd-9"></a>
 ## DD-9 — Quote identifiers only when needed
@@ -160,7 +160,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — a formatting rule inside the export |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-10"></a>
 ## DD-10 — Map engine types to Ossie data types
@@ -177,7 +177,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — a mapping inside the export |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-11"></a>
 ## DD-11 — Views become datasets
@@ -194,7 +194,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-12"></a>
 ## DD-12 — Cardinality from declared keys
@@ -211,7 +211,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-13"></a>
 ## DD-13 — Unique keys from constraints and unfiltered unique indexes
@@ -228,7 +228,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-14"></a>
 ## DD-14 — Skip foreign keys to undocumented tables
@@ -245,7 +245,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-15"></a>
 ## DD-15 — Validate without a new dependency
@@ -262,7 +262,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (it decides how acceptance is proved) |
 | **Reach** | binding (B-4 — a third-party file vendored into the tests for the first time) |
 | **ADR** | [2026-12-13.ossie_validation_without_dependency](./adrs/2026-12-13.ossie_validation_without_dependency.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" — ADR [2026-12-13.ossie_validation_without_dependency](./adrs/2026-12-13.ossie_validation_without_dependency.md), recorded on the Architect's "yes" |
 
 <a id="dd-16"></a>
 ## DD-16 — Physical facts left out of the export
@@ -279,7 +279,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-17"></a>
 ## DD-17 — A peer module, written by every writer
@@ -296,7 +296,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — follows the existing projection pattern |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-18"></a>
 ## DD-18 — No ossie.json for an empty data store
@@ -313,7 +313,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — follows DD-15, DD-17 or the bundle config |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-19"></a>
 ## DD-19 — Keep test level light
@@ -330,7 +330,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — follows DD-15, DD-17 or the bundle config |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-20"></a>
 ## DD-20 — Where the vendored schema lives
@@ -347,7 +347,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — follows DD-15, DD-17 or the bundle config |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-21"></a>
 ## DD-21 — Deviation 1 — the R-3 scenario names the database, not its folder
@@ -364,7 +364,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — repairs how a scenario recorded a decision |
 | **Reach** | local — this bundle's tests and records |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-22"></a>
 ## DD-22 — Deviation 2 — quote case-duplicate columns
@@ -381,7 +381,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (it refines the output contract DD-9 set; taken under `stops: proceed`) |
 | **Reach** | local — a formatting rule inside the export |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |
 
 <a id="dd-23"></a>
 ## DD-23 — Deviation 3 — test helper details
@@ -398,4 +398,4 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — this bundle's tests and records |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 2026-12-13: "accept" |

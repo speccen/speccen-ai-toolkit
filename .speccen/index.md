@@ -26,6 +26,11 @@ type: Index
 - [The fix budget defaults to 5 fix attempts; absence and the upgrade both mean 5](./decisions/2026-11-12.fix_budget_default_5.md) — active
 - [Labels stay and travel inside a `[number | text]` subject — never a bare label](./decisions/2026-11-15.labels_travel_inside_subjects.md) — active
 - [A fix that only repairs how a decision is recorded is not a stop](./decisions/2026-11-15.record_repair_is_not_a_stop.md) — active
+- [schema.json stays the source of truth](./decisions/2026-12-13.schema_json_stays_source.md) — active
+- [The Ossie export writes core spec 0.3.0.dev0](./decisions/2026-12-13.ossie_version_0_3_0_dev0.md) — active
+- [The Ossie export is ossie.json, in JSON, next to schema.json](./decisions/2026-12-13.ossie_file_json_next_to_schema.md) — active
+- [Ossie names: `<schema>_<table>`, column name, `<dataset>_<foreign key>`](./decisions/2026-12-13.ossie_names.md) — active
+- [Validate the Ossie export with a vendored schema, not a new dependency](./decisions/2026-12-13.ossie_validation_without_dependency.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -42,5 +47,7 @@ type: Index
 - [Audit runs on the same day sort by id, so a run named before "baseline" is taken as the earlier run](./lessons/2026-11-18.same_day_audit_runs_sort_by_id.md) — active
 - [A fixture for an agent eval holds no defect beyond the planted ones](./lessons/2026-12-01.eval_fixture_holds_only_planted_defects.md) — active
 - [A class-row mutant does not isolate a class in an agent review](./lessons/2026-12-01.class_row_mutant_does_not_isolate_a_class.md) — active
+- [Validate a third-party format with a vendored, pinned schema; run its real validator once outside the repository](./lessons/2026-12-13.validate_third_party_format_with_vendored_schema.md) — active
+- [An example value in a scenario comes from the fixture, not from a derived name](./lessons/2026-12-13.scenario_example_values_come_from_the_fixture.md) — active
 
 ## Notes

@@ -8,11 +8,11 @@ type: Index
 
 | ADR | Date | Status | Description |
 |---|---|---|---|
-| [2026-12-13.ossie_file_json_next_to_schema](./adrs/2026-12-13.ossie_file_json_next_to_schema.md) | 2026-12-13 | PENDING | Where is the Ossie export written, and in which document format? |
-| [2026-12-13.ossie_names](./adrs/2026-12-13.ossie_names.md) | 2026-12-13 | PENDING | How are Ossie dataset, field and relationship names formed? |
-| [2026-12-13.ossie_validation_without_dependency](./adrs/2026-12-13.ossie_validation_without_dependency.md) | 2026-12-13 | PENDING | How is the export proved valid Ossie without a new dependency? |
-| [2026-12-13.ossie_version_0_3_0_dev0](./adrs/2026-12-13.ossie_version_0_3_0_dev0.md) | 2026-12-13 | PENDING | Which Apache Ossie version does the export write? |
-| [2026-12-13.schema_json_stays_source](./adrs/2026-12-13.schema_json_stays_source.md) | 2026-12-13 | PENDING | Does schema.json stay the source of truth, with the Ossie export derived from it and never read back? |
+| [2026-12-13.ossie_file_json_next_to_schema](./adrs/2026-12-13.ossie_file_json_next_to_schema.md) | 2026-12-13 | DECIDED | Where is the Ossie export written, and in which document format? |
+| [2026-12-13.ossie_names](./adrs/2026-12-13.ossie_names.md) | 2026-12-13 | DECIDED | How are Ossie dataset, field and relationship names formed? |
+| [2026-12-13.ossie_validation_without_dependency](./adrs/2026-12-13.ossie_validation_without_dependency.md) | 2026-12-13 | DECIDED | How is the export proved valid Ossie without a new dependency? |
+| [2026-12-13.ossie_version_0_3_0_dev0](./adrs/2026-12-13.ossie_version_0_3_0_dev0.md) | 2026-12-13 | DECIDED | Which Apache Ossie version does the export write? |
+| [2026-12-13.schema_json_stays_source](./adrs/2026-12-13.schema_json_stays_source.md) | 2026-12-13 | DECIDED | Does schema.json stay the source of truth, with the Ossie export derived from it and never read back? |
 
 ## Bundle Control
 
@@ -69,8 +69,8 @@ type: Index
 
 | File | Type | Status | Description |
 |---|---|---|---|
-| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Three outcome seeds written; feature node, specification and test register graduated; five binding ADRs and the graduation proposal wait for the Architect |
-| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | arch-ontology-data-store writes ossie.json, an Apache Ossie 0.3.0.dev0 semantic model derived from schema.json; core workflow complete; review round pending |
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Three outcome seeds written; feature node, specification and test register graduated; five binding ADRs and the graduation proposal decided |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | arch-ontology-data-store writes ossie.json, an Apache Ossie 0.3.0.dev0 semantic model derived from schema.json; core workflow complete; review round done |
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | The data-store map of a system is now also written in the open Apache Ossie format |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A person who maps a database with speccen now also gets ossie.json, which tools that read Apache Ossie can import |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | ossie_export.py writes each data store as an Apache Ossie 0.3.0.dev0 semantic model, ossie.json, from schema.json; both writers call it inside the leak check |

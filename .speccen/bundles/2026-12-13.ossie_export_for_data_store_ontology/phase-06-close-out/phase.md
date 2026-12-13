@@ -2,7 +2,7 @@
 type: Phase
 phase: "06 — Close-out"
 status: COMPLETE
-description: Three outcome seeds written; feature node, specification and test register graduated; five binding ADRs and the graduation proposal wait for the Architect
+description: Three outcome seeds written; feature node, specification and test register graduated; five binding ADRs and the graduation proposal decided
 ---
 
 <a id="phase-top"></a>
@@ -27,7 +27,7 @@ description: Three outcome seeds written; feature node, specification and test r
 
 ## Binding check
 
-Binding decisions: 5 · ADRs: 5 (decided 0, pending 5) — DD-2, DD-6, DD-7, DD-8, DD-15, each with
+Binding decisions: 5 · ADRs: 5 (decided 5, pending 0) — DD-2, DD-6, DD-7, DD-8, DD-15, each with
 its placeholder in `adrs/`. No deviation is binding (DD-21 – DD-23 local).
 
 ## Graduation (mechanical)
@@ -40,7 +40,7 @@ its placeholder in `adrs/`. No deviation is binding (DD-21 – DD-23 local).
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
 
-Pending — the Architect decides (path 2). Nothing discretionary is written to `.speccen/`.
+Decided by the Architect in the review round — G-1 – G-7 promoted, G-8 kept local.
 
 | # | Candidate | Proposed | Evidence |
 |---|---|---|---|
@@ -67,3 +67,22 @@ The core workflow is complete. The review round and the graduation proposal wait
 | DDs | 23 delegated decisions, 5 `MATERIAL — unconfirmed` (DD-6, DD-7, DD-8, DD-15, DD-22) | review round |
 | R-1 | `[R-1 \| Bare regular names on PostgreSQL]` — residual risk of DD-9 | review round |
 | G | graduation proposal G-1 – G-8 | Architect |
+
+<a id="review-round"></a>
+## Review round — 2026-12-13
+
+The round put the five binding ADRs, the 23 delegated decisions and the graduation proposal to
+the Architect, each with the delegate's proposed answer. Answer: "accept" (log.md).
+
+| # | Question | Proposed | Answer |
+|---|---|---|---|
+| ADR 2026-12-13.schema_json_stays_source | Does schema.json stay the source of truth? | yes | Architect: "accept" |
+| ADR 2026-12-13.ossie_version_0_3_0_dev0 | Ossie 0.3.0.dev0? | yes | Architect: "accept" |
+| ADR 2026-12-13.ossie_file_json_next_to_schema | `ossie.json`, JSON, next to `schema.json`? | yes | Architect: "accept" |
+| ADR 2026-12-13.ossie_names | The naming rules? | yes | Architect: "accept" |
+| ADR 2026-12-13.ossie_validation_without_dependency | Validation without a dependency? | yes | Architect: "accept" |
+| DD-1 – DD-23 | adopt | adopt | Architect: "accept" → ADOPTED |
+| R-1 | `[R-1 \| Bare regular names on PostgreSQL]` — keep DD-9 as is | keep | Architect: "accept" |
+| G-1 – G-8 | graduation proposal as listed | G-1 – G-7 promote, G-8 keep local | waits for the closing question |
+
+Closing question: "Record these decisions into their ADRs, and graduate G-1 – G-7? — yes / not yet" — Architect: "yes". The five ADRs are scribed (`DECIDED`, compliance appended); G-1 – G-5 written to `.speccen/decisions/`, G-6, G-7 to `.speccen/lessons/`; G-8 kept local; the feature node lists all seven under `produced`.

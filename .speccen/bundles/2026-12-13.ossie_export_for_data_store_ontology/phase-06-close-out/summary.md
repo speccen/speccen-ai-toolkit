@@ -3,7 +3,7 @@ type: Summary
 phase: "06 — Close-out"
 status: COMPLETE
 phase_file: ./phase.md
-description: arch-ontology-data-store writes ossie.json, an Apache Ossie 0.3.0.dev0 semantic model derived from schema.json; core workflow complete; review round pending
+description: arch-ontology-data-store writes ossie.json, an Apache Ossie 0.3.0.dev0 semantic model derived from schema.json; core workflow complete; review round done
 ---
 
 # Phase 06 Summary — Close-out
@@ -25,10 +25,10 @@ Apache Ossie validator passes on the sample and the fixture.
 
 **Deviations:** 3 → [detail](../phase-05-implementation/phase.md#deviations)
 
-**Binding decisions:** 5 · ADRs: 5 (decided 0, pending 5) — `schema_json_stays_source`, `ossie_version_0_3_0_dev0`, `ossie_file_json_next_to_schema`, `ossie_names`, `ossie_validation_without_dependency` → [ADRs](../index.md)
+**Binding decisions:** 5 · ADRs: 5 (decided 5, pending 0) — `schema_json_stays_source`, `ossie_version_0_3_0_dev0`, `ossie_file_json_next_to_schema`, `ossie_names`, `ossie_validation_without_dependency` → [ADRs](../index.md)
 
 **Delegated decisions:** 23 → [delegated-decisions.md](../delegated-decisions.md)
 
-**Graduated to durable store:** feature node, specification, test register; no discretionary entry → [.speccen/](../../../index.md)
+**Graduated to durable store:** feature node, specification, test register; 5 decisions, 2 lessons → [.speccen/](../../../index.md)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided (G-1 – G-7 promoted, G-8 local) → [detail](./phase.md#graduation-proposal)

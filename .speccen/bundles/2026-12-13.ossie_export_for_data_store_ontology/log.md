@@ -6,6 +6,10 @@ type: Log
 
 ## 2026-12-13
 
+- **12:20 — CLOSE-OUT review** — five binding ADRs scribed (DECIDED) with compliance responses; 5 decisions and 2 lessons graduated to `.speccen/`; feature node `produced` and store index, timeline updated; Pending Architect Action → none
+- **12:19 — CLOSE-OUT review** — yes *(answer to "Record these decisions into their ADRs and graduate them to the store? Yes / not yet.")*
+- **11:57 — CLOSE-OUT review** — DD-1 – DD-23 set to ADOPTED as the Architect stated ("accept"); the five binding ADRs wait for the closing question "Record these decisions into their ADRs?"
+- **11:57 — CLOSE-OUT review** — accept *(answer to "Do you want to go through the five decisions now? I'll put them to you one by one, each with my proposed answer." — read as: every proposed answer of the review round accepted)*
 - **11:11 — CLOSE-OUT** — outcome seeds written; feature node, specification and test register graduated (register `--final` exit 0); store index and timeline regenerated; graduation proposal G-1 – G-8 pending; core workflow complete · mode: autonomous (bundle config) · extensions: none
 - **11:10 — IMPLEMENTATION → CLOSE-OUT** — delegate gate check passed in verifier run 1 (K-1 – K-11 confirmed; 1 noticed line answered); implementation accepted under delegation ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config) · extensions: none
 - **11:08 — IMPLEMENTATION subagent** — gate-check verifier (Phase 05, run 1), claims K-1 – K-11 · model: session model (speccen-worker, model inherit)
