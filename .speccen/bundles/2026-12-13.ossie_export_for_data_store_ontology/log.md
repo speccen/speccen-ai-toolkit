@@ -1,0 +1,28 @@
+---
+type: Log
+---
+
+# Workflow History
+
+## 2026-12-13
+
+- **10:56 — FEATURE ANALYSIS → CODE ANALYSIS** — delegate gate check passed ([summary](./phase-01-feature-analysis/summary.md#delegate-gate-check)); interview 01/1 – 01/8 answered under delegation (DD-1 – DD-5; 01/6 – 01/8 → hypotheses H-1 – H-4) · mode: autonomous (bundle config) · extensions: none
+- **10:55 — FEATURE ANALYSIS** — interview round 1: 01/1 feature (DD-1), 01/2 schema.json stays the source (DD-2, binding B-1), 01/3 facts only (DD-3), 01/4 probe and viewer unchanged (DD-4), 01/5 both engines (DD-5); 01/6 – 01/8 hypotheses
+- **10:53 — FEATURE ANALYSIS** — bundle created; tests: light (bundle config, from the answer "light")
+- **10:52 — FEATURE ANALYSIS** — light
+- **10:50 — FEATURE ANALYSIS** — ok then *(read at first as: implement without speccen and without tests; superseded by the next prompt)*
+- **10:49 — FEATURE ANALYSIS** — tests answer: "speccen can't run without tests (light is the minimum). How do you want to handle tests for the Ossie export?"="no tests"
+- **10:48 — FEATURE ANALYSIS** — don't write tests
+- **10:47 — FEATURE ANALYSIS** — tests answer: "Which test level should the Ossie export bundle use?"="none" *(not a level; asked again in plain text)*
+- **10:46 — FEATURE ANALYSIS** — session start answers: "Which id prefix should the bundle for the Ossie export of arch-ontology-data-store use?"="2026-12-13 (Recommended)", "What is the feature name for this bundle?"="ossie export for data store ontology", "What kind of work is adding the Ossie export (a first guess; Phase 01 settles it)?"="refactoring", "Which workflow mode should this bundle run in?"="autonomous (Recommended)"
+- **10:46 — FEATURE ANALYSIS** — project config upgraded to version 4: added `tests`, `tests` on 3 phases
+- **10:45 — FEATURE ANALYSIS** — add the ossie export via the speccen workflow
+
+### Carried from this session (before this bundle existed; verbatim)
+
+The Architect's words that led to this bundle. Recorded here so they are part of the decision basis.
+
+- another question/insights: should the custom schema.json be replaced with an apache ossie model?
+- the speccen data store ontology will later be complemented with a business capability/operations ontology; this should lead to a consololidated view on business flows and insights to answer business questions;
+- analyze and report back to me
+- have a look at the following repo: https://github.com/NVIDIA/auto-ontology
