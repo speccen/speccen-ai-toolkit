@@ -1,8 +1,8 @@
 ---
 type: Phase
 phase: "06 — Close-out"
-status: IN PROGRESS
-description: Review round done — nine binding ADRs decided as proposed, DD-1 – DD-30 adopted; close-out documents next
+status: COMPLETE
+description: Review round done (nine ADRs decided, DD-1 – DD-30 adopted), O-12 fixed, three audience seeds written; graduation proposal pending
 ---
 
 <a id="phase-top"></a>
@@ -11,6 +11,13 @@ description: Review round done — nine binding ADRs decided as proposed, DD-1 �
 [Index](../index.md) · [State](../STATE.md) · [Log](../log.md)
 
 ---
+
+<a id="extensions"></a>
+## Extensions
+
+| Extension | Status | Applied |
+|---|---|---|
+| none | — | `.speccen/extensions/` does not exist |
 
 <a id="interview"></a>
 ## Interview — the review round
@@ -62,6 +69,41 @@ No graduation candidate was pending.
 | 06/26 | [DD-27 \| Is a model linked to an entity by AutoMapper (declared) or by name plus overlap (inferred), and a property to a column by [Column] (declared) or by name (inferred)?] | — | adopt | Architect: "accept" — ADOPTED |
 | 06/27 | [DD-28 \| Do operations and calls list the models they take and return?] | — | adopt | Architect: "accept" — ADOPTED |
 | 06/28 | [DD-30 \| Does the view show models in the sidebar and a details panel, not as a column?] | — | adopt | Architect: "accept" — ADOPTED |
+
+<a id="documentation"></a>
+## Documentation
+
+- Checklist: all 56 items of the Implementation Plan (incl. amendment 1) ticked; none skipped.
+- Audience seeds: [technical](./doc-technical.md), [business](./doc-business.md), [executive](./doc-executive.md).
+- Binding decisions: 12 · ADRs: 9 (decided 9, pending 0) — DD-23, DD-25 and DD-29 are recorded inside three of the nine ADRs.
+- Test register: `test_register.py sync --write --final` → ok; copied to the feature node.
+- Specification: copied to the feature node.
+
+<a id="graduation-proposal"></a>
+## Graduation Proposal
+
+Pending — the Architect decides (autonomous mode writes nothing discretionary to `.speccen/`). No
+bundle ADR overrides a project-level decision, so nothing graduates by necessity.
+
+| # | Candidate | Evidence | Proposed |
+|---|---|---|---|
+| 06/29 | [ADR taxonomy_pluggable \| promote to `.speccen/decisions/`?] | decided ADR, binding (B-1): it binds later layers and skills | promote |
+| 06/30 | [ADR provenance_on_every_link \| promote to `.speccen/decisions/`?] | decided ADR, binding (B-1): it binds later layers and skills | promote |
+| 06/31 | [ADR code_layer_stdlib_scanner \| promote to `.speccen/decisions/`?] | decided ADR, binding (B-4): it binds later layers and skills | promote |
+| 06/32 | [ADR layer_aware_ontology_index \| promote to `.speccen/decisions/`?] | decided ADR, binding (B-1, B-6): it binds later layers and skills | promote |
+| 06/33 | [ADR store_line_counts_every_layer \| promote to `.speccen/decisions/`?] | decided ADR, binding (B-6): it binds later layers and skills | promote |
+| 06/34 | [ADR configuration_values_never_recorded \| promote to `.speccen/decisions/`?] | decided ADR, binding (B-3): it binds later layers and skills | promote |
+| 06/35 | [ADR taxonomy_file_format \| promote to `.speccen/decisions/`?] | decided ADR, binding (B-1): it binds later layers and skills | promote |
+| 06/36 | [ADR certification_file \| promote to `.speccen/decisions/`?] | decided ADR, binding (B-4): it binds later layers and skills | promote |
+| 06/37 | [ADR code_layer_layout \| promote to `.speccen/decisions/`?] | decided ADR, binding (B-1): it binds later layers and skills | promote |
+| 06/38 | [lesson \| A realistic sample built with the skill's own code finds defects a fixture misses — build it early?] | Deviation 3: the sample found four defects with all fixture tests green | promote as lesson |
+| 06/39 | [lesson \| Compare a decision's text with the build before you scribe it?] | Deviation 5: DD-29 said "namespace-qualified"; the code dropped the second model; found while recording the review | promote as lesson |
+
+<a id="outcome"></a>
+## Outcome
+
+The components layer is in `main` (PR #49, version 26.1213.3); the review fix O-12 and this
+close-out are on `chore/code-layer-review`.
 
 <a id="open-items"></a>
 ## Open Items
