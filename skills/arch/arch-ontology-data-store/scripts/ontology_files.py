@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the agent-facing files of the system ontology from a data store's schema.json.
 
-    python ontology_files.py <ontology-root>     regenerate every data store's markdown and the index
+    python ontology_files.py <ontology-root>     regenerate every data store's markdown, ossie.json and the index
 
 Layout (under <repo>/.speccen/architecture/ontology/):
 
@@ -13,6 +13,7 @@ Layout (under <repo>/.speccen/architecture/ontology/):
         summary-<schema>.md                     (split stores only) one schema's tables and foreign keys
         schema.json                             the full structure (format speccen.ontology.data-store/1)
         view.html                               browsable diagram for people (render_view.py)
+        ossie.json                              the structure as an Apache Ossie semantic model (ossie_export.py)
         tables/<schema>.<table>.md              one page per table or view, for selective loading
 
 Every file is derived from schema.json, deterministic and without timestamps, so an unchanged
@@ -157,6 +158,7 @@ def _store_intro(doc, per_table):
         f"- Per table: [`tables/`](tables/) — one page each, {per_table}",
         "- Full structure: [`schema.json`](schema.json)",
         "- Browsable diagram: [`view.html`](view.html)",
+        *(["- Apache Ossie semantic model: [`ossie.json`](ossie.json)"] if objects(doc) else []),
         "",
     ]
 
@@ -344,6 +346,8 @@ is plain files derived from a source of truth; nothing here is inferred.
   `summary-<schema>.md`; `tables/<schema>.<table>.md` holds one table's columns, keys and
   relations (both directions). Load table pages, not `schema.json`, unless you need everything.
 - **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`).
+- **For semantic-layer tools**, read `ossie.json`: the same structure as an Apache Ossie
+  0.3.0.dev0 semantic model, derived from `schema.json` (datasets, fields, keys, relationships).
 - **For people**, open `view.html`: a browsable diagram in one file.
 - **Facts, not meaning.** A column named like another table's key is not a relationship unless a
   foreign key says so. Row counts are engine estimates. Regenerate with
@@ -374,15 +378,26 @@ def build_index(ontology_root):
             lines.append(f"| [`{cell(doc['database'])}`](data-stores/{folder}/summary.md) | {cell(doc.get('engine_version', doc.get('engine', '')))} "
                          f"| {c.get('schemas', 0)} | {c.get('tables', 0)} | {c.get('views', 0)} | {c.get('foreign_keys', 0)} "
                          f"| [summary](data-stores/{folder}/summary.md) · [tables](data-stores/{folder}/tables/) · "
-                         f"[schema.json](data-stores/{folder}/schema.json) · [view](data-stores/{folder}/view.html) |")
+                         f"[schema.json](data-stores/{folder}/schema.json) · [view](data-stores/{folder}/view.html)"
+                         + (f" · [ossie.json](data-stores/{folder}/ossie.json)" if doc.get("tables") or doc.get("views") else "") + " |")
         lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
 # ---------------------------------------------------------------------------------------- CLI
 
+def _ossie_export():
+    """ossie_export.py, loaded by path from this folder (python -I drops the script dir from sys.path)."""
+    import importlib.util
+    path = pathlib.Path(__file__).resolve().parent / "ossie_export.py"
+    spec = importlib.util.spec_from_file_location("ossie_export", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def regenerate(ontology_root):
-    """Rewrite every data store's markdown from its schema.json, and the index."""
+    """Rewrite every data store's markdown and ossie.json from its schema.json, and the index."""
     root = pathlib.Path(ontology_root)
     for schema_path in sorted((root / "data-stores").glob("*/schema.json")):
         doc = json.loads(schema_path.read_text(encoding="utf-8"))
@@ -393,6 +408,7 @@ def regenerate(ontology_root):
         remove_stale(folder, files)
         for rel, text in files.items():
             (folder / rel).write_text(text, encoding="utf-8")
+        _ossie_export().write_ossie(folder)
     (root / "index.md").write_text(build_index(root), encoding="utf-8")
 
 

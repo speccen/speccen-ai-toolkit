@@ -43,6 +43,7 @@ the skill would read it from the catalog and writes the files with the skill's o
 - [`ontology/index.md`](data-store-ontology/ontology/index.md) → `summary.md` →
   `tables/<schema>.<table>.md` — the path an agent follows, loading only what its task needs.
 - `schema.json` — the full structure, for scripts.
+- `ossie.json` — the same structure as an Apache Ossie semantic model, for tools that read Ossie.
 
 In a real repository these files live in `.speccen/architecture/ontology/`. After a change to the
 viewer or the page writers, rerun `python -I examples/data-store-ontology/make_sample.py`;

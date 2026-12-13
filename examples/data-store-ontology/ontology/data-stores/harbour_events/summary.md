@@ -18,6 +18,7 @@ Engine: PostgreSQL 17.2. Source: the database catalog only (no table data). Row 
 - Per table: [`tables/`](tables/) — one page each, linked below
 - Full structure: [`schema.json`](schema.json)
 - Browsable diagram: [`view.html`](view.html)
+- Apache Ossie semantic model: [`ossie.json`](ossie.json)
 
 | Schemas | Tables | Views | Columns | Primary keys | Foreign keys | Unique | Checks | Indexes |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
