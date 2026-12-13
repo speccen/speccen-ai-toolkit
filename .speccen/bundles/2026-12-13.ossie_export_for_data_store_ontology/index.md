@@ -45,3 +45,14 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Open questions settled under delegation (DD-6 – DD-17); five binding placeholder ADRs wait for the review round; Definition of Ready met |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Definition of Ready met in iteration 1; twelve open questions settled under delegation (DD-6 – DD-17); five binding placeholder ADRs wait for the review round |
+
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Five-phase plan — seams and failing tests, the exporter, the wiring, the documents and sample, validation — with ten Proof and Logic tests at level light |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Five-phase plan for a peer module ossie_export.py; nine requirements; ten Proof and Logic tests at level light; specification and intent seeds frozen |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | The data-store map of a system becomes readable by semantic-layer tools through the open Apache Ossie format |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | A person who maps a database with speccen also gets an Ossie file that other tools can import |
+| [specification](./phase-04-specification/specification.html) | Specification | COMPLETE | Intent specification — arch-ontology-data-store also writes each data store as an Apache Ossie 0.3.0.dev0 semantic model, ossie.json, derived from schema.json |
+| [specification (md)](./phase-04-specification/specification.md) | Specification | COMPLETE | Reduced Markdown view of specification.html — the Ossie export intent, decisions, plan, requirements and tests |

@@ -297,3 +297,54 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Reach** | local — follows the existing projection pattern |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-18"></a>
+## DD-18 — No ossie.json for an empty data store
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION |
+| **When** | 2026-12-13 10:05 UTC |
+| **Question** | Is no `ossie.json` written for a document with no table or view, and a stale one removed? |
+| **Interview question** | `04/1` |
+| **Decision** | Yes. — decided under delegation (autonomous). |
+| **Basis** | Ossie schema: `datasets` `minItems: 1`; Phase 03 Deepened understanding (O-11) |
+| **Alternatives** | write a document with an empty `datasets` (invalid); write a placeholder dataset |
+| **Materiality** | not material |
+| **Reach** | local — follows DD-15, DD-17 or the bundle config |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-19"></a>
+## DD-19 — Keep test level light
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION |
+| **When** | 2026-12-13 10:05 UTC |
+| **Question** | Does the plan keep the bundle's test level `light`? |
+| **Interview question** | `04/2` |
+| **Decision** | Yes: red-first and green for every Proof test, no mutant checks. — decided under delegation (autonomous). |
+| **Basis** | log.md: "light"; bundle `speccen-config.yaml` `tests: light` |
+| **Alternatives** | `standard`, `full` |
+| **Materiality** | not material |
+| **Reach** | local — follows DD-15, DD-17 or the bundle config |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-20"></a>
+## DD-20 — Where the vendored schema lives
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION |
+| **When** | 2026-12-13 10:05 UTC |
+| **Question** | Where is the vendored Ossie schema stored, and how is its origin recorded? |
+| **Interview question** | `04/3` |
+| **Decision** | `tests/arch-ontology/fixtures/ossie/ossie-schema.json`, byte for byte, with a `README.md` naming the source URL, commit `fe77cfa` and the Apache-2.0 licence. — decided under delegation (autonomous). |
+| **Basis** | DD-15; the existing fixture folder `tests/arch-ontology/fixtures/` |
+| **Alternatives** | inline the needed enums in the test; fetch the schema at test time (network) |
+| **Materiality** | not material |
+| **Reach** | local — follows DD-15, DD-17 or the bundle config |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
