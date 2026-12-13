@@ -79,7 +79,9 @@ bundle-relative links, one-file-per-entry, never-deleted. It does **not** adopt 
   **everything in the store** — a reader opens it and finds every artifact and where it is,
   with nothing omitted. That means: the other top-level projection (`timeline.md`), the entry
   nodes grouped by kind (one line each: title, status, link), the code-documentation folders,
-  and any reconciliation records. If an artifact exists at the store root, the index lists it.
+  the system ontology (one line linking its own index), the data-probe records in
+  `diagnostics/`, and any reconciliation records. If an artifact exists at the store root, the
+  index lists it.
   No per-kind index files.
 - **Section order is fixed: Timeline → Features → Decisions → Lessons learned → Notes →
   Documentation → System ontology → Diagnostics → Reconciliation records.** The order follows how
