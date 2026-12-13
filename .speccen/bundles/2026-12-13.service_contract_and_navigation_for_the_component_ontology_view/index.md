@@ -11,6 +11,7 @@ type: Index
 | [2026-12-13.additive_components_format](./adrs/2026-12-13.additive_components_format.md) | 2026-12-13 | PENDING | Does the components.json format change, or are the contract keys added under speccen.ontology.components/1? |
 | [2026-12-13.contract_method_record](./adrs/2026-12-13.contract_method_record.md) | 2026-12-13 | PENDING | What does the layer record for a contract method, an operation and a call? |
 | [2026-12-13.service_contract_for_every_component](./adrs/2026-12-13.service_contract_for_every_component.md) | 2026-12-13 | PENDING | What is a component's service contract, and which components have one? |
+| [2026-12-13.view_logic_tested_with_node](./adrs/2026-12-13.view_logic_tested_with_node.md) | 2026-12-13 | PENDING | Do the Python unit tests run the viewer's pure layout logic in Node to prove the detail levels? |
 
 ## Bundle Control
 
@@ -43,3 +44,14 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Three binding placeholder ADRs (contract rule, method record, additive format) and eleven delegated answers settle every open item; standing ADRs are met; Definition of Ready met in iteration 1 |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Definition of Ready met in iteration 1 — contract rule, method record and additive format held in three binding placeholder ADRs; minimap copy, detail levels, sizes and tests decided under delegation |
+
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Seven-phase plan — fixture, seams and failing tests; scanner; contract and signatures in the model; pages; the restructured viewer with detail levels, minimap and navigation; documents and sample; validation — eleven requirements, eleven tests at level light |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Plan of seven phases — fixture and failing tests, scanner, contract and signatures, pages, the restructured viewer with levels and minimap, documents and sample, validation; eleven requirements, eleven Proof tests at level light |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | The component map will show what each component offers its callers, with full method signatures, and will be as easy to move around as the data map |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Architects and agents will see each component's service contract with full signatures, and will move around the component view with detail levels and an overview map |
+| [specification](./phase-04-specification/specification.html) | Specification | COMPLETE | Intent specification — the components layer records every component's service contract with full signatures, and its view gets Names / Contract / Signatures levels, a minimap and the data-store view's navigation |
+| [specification (md)](./phase-04-specification/specification.md) | Specification | COMPLETE | Reduced Markdown projection of specification.html |

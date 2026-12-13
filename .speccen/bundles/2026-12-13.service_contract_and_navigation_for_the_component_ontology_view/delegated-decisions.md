@@ -297,3 +297,71 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Reach** | local |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-18"></a>
+## DD-18 — The viewer gets the benchmark's state-and-sizes structure
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION |
+| **When** | 2026-12-13 20:05 UTC |
+| **Question** | How is the components viewer restructured for levels and the minimap? |
+| **Interview question** | `04/1` |
+| **Decision** | Modules `core.js` (helpers, store), `model.js` (graph), `layout.js` (pure: box content and sizes per level, positions, line cutting, trace marks), `draw.js` (SVG), `minimap.js`, `app.js` (one state object `st = {level, view, pos, sizes, sel}`); `render_view.py` inlines them in that order. — decided under delegation (autonomous). |
+| **Basis** | Phase 02 Relationship to Similar Components; DD-9 |
+| **Alternatives** | extend the three modules in place |
+| **Materiality** | not material |
+| **Reach** | local — follows the data-store viewer's structure |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-19"></a>
+## DD-19 — The zoom threshold is the benchmark's
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION |
+| **When** | 2026-12-13 20:05 UTC |
+| **Question** | At which zoom do boxes show only their name? |
+| **Interview question** | `04/2` |
+| **Decision** | Below `k = 0.45`, as `render.js:4` in the benchmark. — decided under delegation (autonomous). |
+| **Basis** | DD-11; Phase 02 |
+| **Alternatives** | another threshold |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-20"></a>
+## DD-20 — How the signature text is written
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION |
+| **When** | 2026-12-13 20:05 UTC |
+| **Question** | How is `signature.text` written? |
+| **Interview question** | `04/3` |
+| **Decision** | `<return type as written> <Name><generic list>(<modifier> <type> <name> = <default>, …)`, single spaces, no attributes — e.g. `Task Cancel(int bookingId)`. — decided under delegation (autonomous). |
+| **Basis** | the ADR `contract_method_record` placeholder ("the method written in one line") |
+| **Alternatives** | the source text verbatim (with attributes, line breaks) |
+| **Materiality** | not material |
+| **Reach** | local — the structured fields carry the facts; the text renders them |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-21"></a>
+## DD-21 — View logic proved in Node from unittest
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION |
+| **When** | 2026-12-13 20:05 UTC |
+| **Question** | How are the detail levels proved by a test? |
+| **Interview question** | `04/4` |
+| **Decision** | The pure layout functions run in `node` from a Python unit test; skipped with a reason when `node` is absent; no npm package. — decided under delegation (autonomous). |
+| **Basis** | Phase 02 test conventions (CI runs `node --check`); DD-17 |
+| **Alternatives** | a static page check only; a JS test runner |
+| **Materiality** | not material — no new dependency |
+| **Reach** | binding (B-4) — a test mechanism the suite has not used before |
+| **ADR** | [2026-12-13.view_logic_tested_with_node](./adrs/2026-12-13.view_logic_tested_with_node.md) |
+| **Status** | DELEGATED |
