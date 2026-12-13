@@ -73,3 +73,11 @@ type: Index
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | The component map now shows what each component offers its callers, with full method signatures, and is as easy to move around as the data map |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | Architects and agents now see each component's service contract with full signatures, and move around the component view with three detail levels and an overview map |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Scanner reads interface members and full parameters; the model records a service contract and signatures under format /1; pages and a restructured components viewer show them with three detail levels and a minimap |
+
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Working notes for the technical reference of the service contract and the components view |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Technical reference for the service contract, the signature record and the components view's detail levels and minimap — C4 descent, data model, decisions and why, limits, security and tests |
+| [reference](./phase-08-reference/reference.md) | Reference | COMPLETE | Reduced Markdown projection of reference.html, the technical reference for the service contract, the signature record and the three detail levels with minimap in the components ontology view |

@@ -6,6 +6,10 @@ type: Log
 
 ## 2026-12-13
 
+- **21:31 — REFERENCE** — reference.html (7 SVG diagrams, verified in headless Chrome) and reference.md written; copied to the feature node (`reference` edge), specification ↔ reference cross-linked, timeline updated; open point REF-1 (literal defaults not covered by the leak check); STATE REFERENCE PHASE COMPLETE
+- **21:21 — REFERENCE subagent** — gathering and authoring (Phase 08, Steps 3 – 7) · model: balanced → sonnet (project config)
+- **21:21 — REFERENCE** — scope (structured question): "Components skill only (Recommended)"; content "C4 descent + runtime", "Data model + formats", "Decisions and why", "Limits, security, tests"; source "Read the code (Recommended)"
+- **21:21 — REFERENCE** — run the reference phase
 - **21:20 — CLOSE-OUT graduation** — 4 decisions and 1 lesson written to `.speccen/` with `produced-by` edges; feature node `produced` updated; store index and timeline regenerated; Pending Architect Action → none
 - **21:20 — CLOSE-OUT review** — the four binding ADRs set to DECIDED, each with its proposal quoted (06/7 – 06/10), each with a compliance response; DD-1 – DD-22 set to ADOPTED as the Architect stated
 - **21:19 — CLOSE-OUT review** — accept *(answer to the review round 06/7 – 06/31 and its closing question "Record these decisions into their ADRs?" — read as: every proposed answer accepted, and yes to recording them into their ADRs)*

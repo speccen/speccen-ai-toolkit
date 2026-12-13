@@ -7,7 +7,7 @@ description: Reduced Markdown projection of specification.html
 
 # Service contract and navigation for the component ontology view — Specification
 
-[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · [HTML view](./specification.html)
+[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · [HTML view](./specification.html) · [Reference — what was built](../phase-08-reference/reference.html)
 
 ---
 
