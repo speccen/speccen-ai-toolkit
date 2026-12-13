@@ -15,6 +15,14 @@ description: "Client BookingsController: operations, calls and links"
 - Role: Client — inferred: name ends in Controller (id `role:BookingsController`)
 - Dependencies: `IBookingManager`, `ICheckInManager`
 
+## Service contract
+
+Inferred: no codebase interface: public methods.
+
+- `Task<BookingDto> Post(BookRequest request)` — no interface · `Clients/BookingsController.cs:21` · inferred · models [`BookRequest`](../models/BookRequest.md), [`BookingDto`](../models/BookingDto.md)
+- `Task Delete(long id)` — no interface · `Clients/BookingsController.cs:24` · inferred
+- `Task CheckIn(long id, long sessionId)` — no interface · `Clients/BookingsController.cs:27` · inferred
+
 ## Calls out
 
 | From | To | Provenance | Allowed | At | Id |

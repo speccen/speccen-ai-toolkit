@@ -15,6 +15,10 @@ description: "Engine InvoicingEngine: operations, calls and links"
 - Role: Engine — inferred: name ends in Engine (id `role:InvoicingEngine`)
 - Dependencies: `IBillingAccess`, `IBookingAccess`, `IClockUtility`
 
+## Service contract
+
+- `Task<InvoiceDto> Compose(long bookingId)` — `IInvoicingEngine` · `Engines/InvoicingEngine.cs:9` · declared · models [`InvoiceDto`](../models/InvoiceDto.md)
+
 ## Calls out
 
 | From | To | Provenance | Allowed | At | Id |

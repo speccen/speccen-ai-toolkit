@@ -16,6 +16,7 @@ type: Index
 - [code-review-rigor](./features/2026-12-01.code_review_rigor/node.md) — active
 - [ossie export for data store ontology](./features/2026-12-13.ossie_export_for_data_store_ontology/node.md) — active
 - [code layer of the system ontology](./features/2026-12-13.code_layer_of_the_system_ontology/node.md) — active
+- [service contract and navigation for the component ontology view](./features/2026-12-13.service_contract_and_navigation_for_the_component_ontology_view/node.md) — active
 
 ## Decisions
 - [Searches share the phase's `model` tier — no separate search key](./decisions/2026-11-05.code_search_tier.md) — active
@@ -41,6 +42,10 @@ type: Index
 - [The taxonomy is a JSON file of ordered roles and rules](./decisions/2026-12-13.taxonomy_file_format.md) — active
 - [Certification and agent proposals live in files a regeneration keeps](./decisions/2026-12-13.certification_file.md) — active
 - [The components layer is written to ontology/components/<codebase>/](./decisions/2026-12-13.code_layer_layout.md) — active
+- [Every component in the components layer has a service contract](./decisions/2026-12-13.service_contract_for_every_component.md) — active
+- [A contract method, an operation and a call carry one signature object](./decisions/2026-12-13.contract_method_record.md) — active
+- [Contract and signature keys are added under speccen.ontology.components/1](./decisions/2026-12-13.additive_components_format.md) — active
+- [The components viewer's pure layout logic is tested in Node from unittest](./decisions/2026-12-13.view_logic_tested_with_node.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -61,5 +66,6 @@ type: Index
 - [An example value in a scenario comes from the fixture, not from a derived name](./lessons/2026-12-13.scenario_example_values_come_from_the_fixture.md) — active
 - [Build a realistic sample with the skill's own code early: it finds defects a fixture misses](./lessons/2026-12-13.realistic_sample_finds_what_fixtures_miss.md) — active
 - [Compare a decision's text with the build before you write it into an ADR](./lessons/2026-12-13.compare_decision_text_with_the_build.md) — active
+- [Check a generated sample for empty collections](./lessons/2026-12-13.check_a_generated_sample_for_empty_collections.md) — active
 
 ## Notes

@@ -15,6 +15,16 @@ description: "ResourceAccess BookingAccess: operations, calls and links"
 - Role: ResourceAccess — inferred: name ends in Access (id `role:BookingAccess`)
 - Dependencies: `HarbourDbContext`
 
+## Service contract
+
+- `Task<BookingDto> Create(BookRequest request, object ticketType, decimal price)` — `IBookingAccess` · `Access/BookingAccess.cs:8` · declared · models [`BookRequest`](../models/BookRequest.md), [`BookingDto`](../models/BookingDto.md)
+- `Task Cancel(long bookingId)` — `IBookingAccess` · `Access/BookingAccess.cs:9` · declared
+- `Task AddToWaitlist(long eventId, long personId)` — `IBookingAccess` · `Access/BookingAccess.cs:10` · declared
+- `Task AssignSeats(long bookingId, IReadOnlyList<long> seats)` — `IBookingAccess` · `Access/BookingAccess.cs:11` · declared
+- `Task<IReadOnlyList<BookingLineDto>> Lines(long bookingId)` — `IBookingAccess` · `Access/BookingAccess.cs:12` · declared · models [`BookingLineDto`](../models/BookingLineDto.md)
+- `Task<long> Holder(long bookingId)` — `IBookingAccess` · `Access/BookingAccess.cs:13` · declared
+- `Task RecordCheckIn(long bookingId, long sessionId)` — `IBookingAccess` · `Access/BookingAccess.cs:14` · declared
+
 ## Calls out
 
 None.

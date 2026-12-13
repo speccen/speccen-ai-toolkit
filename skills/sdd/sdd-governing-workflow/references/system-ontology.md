@@ -29,8 +29,9 @@ truth by the `arch-ontology-*` skills. It has two layers today — the data stor
 └── components/<codebase>/
     ├── summary.md                        components by role, operations and the tables and APIs
     │                                     they reach, what needs attention
-    ├── components/<Name>.md              one page per component: operations, calls in and out,
-    │                                     data and API links, each with provenance and file:line
+    ├── components/<Name>.md              one page per component: service contract (signatures),
+    │                                     operations, calls in and out, data and API links, each
+    │                                     with provenance and file:line
     ├── models/<Name>.md                  one page per model exchanged between components or EF
     │                                     Core entity: properties, attributes, table and columns
     ├── components.json                   the full model, for scripts
@@ -71,9 +72,10 @@ For the components layer:
 1. The codebase's `summary.md` — the components by role, every operation with the tables and APIs
    its chain reaches, and "Needs attention" (unclassified components, calls the taxonomy does not
    allow, unresolved calls, stale certifications).
-2. Only the component pages the work touches: `components/<Name>.md` — its operations and their
-   chains, calls in and out, data and API links with ids, provenance and `file:line`. From a data
-   link, follow the table link into the data-store layer.
+2. Only the component pages the work touches: `components/<Name>.md` — its service contract
+   (each method's full signature), its operations and their chains, calls in and out, data and
+   API links with ids, provenance and `file:line`. From a data link, follow the table link into
+   the data-store layer.
 3. Only the model pages the work touches: `models/<Name>.md` — the properties of a request, DTO or
    entity with their types, `required`/nullable, defaults and validation or serialization
    attributes, where the model is exchanged, and for an entity its table and columns. Use them for

@@ -18,45 +18,45 @@ Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_e
 
 ### Client
 
-| Component | Role by | Operations | File |
-|---|---|---:|---|
-| [`BookingsController`](components/BookingsController.md) | inferred: name ends in Controller | 0 | `Clients/BookingsController.cs:9` |
-| [`EventsController`](components/EventsController.md) | inferred: name ends in Controller | 0 | `Clients/EventsController.cs:9` |
+| Component | Role by | Operations | Contract | File |
+|---|---|---:|---:|---|
+| [`BookingsController`](components/BookingsController.md) | inferred: name ends in Controller | 0 | 3 | `Clients/BookingsController.cs:9` |
+| [`EventsController`](components/EventsController.md) | inferred: name ends in Controller | 0 | 2 | `Clients/EventsController.cs:9` |
 
 ### Manager
 
-| Component | Role by | Operations | File |
-|---|---|---:|---|
-| [`BillingManager`](components/BillingManager.md) | inferred: name ends in Manager | 3 | `Managers/BillingManager.cs:14` |
-| [`BookingManager`](components/BookingManager.md) | inferred: name ends in Manager | 3 | `Managers/BookingManager.cs:15` |
-| [`CheckInManager`](components/CheckInManager.md) | inferred: name ends in Manager | 1 | `Managers/CheckInManager.cs:10` |
-| [`EventManager`](components/EventManager.md) | inferred: name ends in Manager | 2 | `Managers/EventManager.cs:13` |
+| Component | Role by | Operations | Contract | File |
+|---|---|---:|---:|---|
+| [`BillingManager`](components/BillingManager.md) | inferred: name ends in Manager | 3 | 3 | `Managers/BillingManager.cs:14` |
+| [`BookingManager`](components/BookingManager.md) | inferred: name ends in Manager | 3 | 3 | `Managers/BookingManager.cs:15` |
+| [`CheckInManager`](components/CheckInManager.md) | inferred: name ends in Manager | 1 | 1 | `Managers/CheckInManager.cs:10` |
+| [`EventManager`](components/EventManager.md) | inferred: name ends in Manager | 2 | 2 | `Managers/EventManager.cs:13` |
 
 ### Engine
 
-| Component | Role by | Operations | File |
-|---|---|---:|---|
-| [`InvoicingEngine`](components/InvoicingEngine.md) | inferred: name ends in Engine | 0 | `Engines/InvoicingEngine.cs:12` |
-| [`PricingEngine`](components/PricingEngine.md) | inferred: name ends in Engine | 0 | `Engines/PricingEngine.cs:8` |
-| [`SeatingEngine`](components/SeatingEngine.md) | inferred: name ends in Engine | 0 | `Engines/SeatingEngine.cs:11` |
+| Component | Role by | Operations | Contract | File |
+|---|---|---:|---:|---|
+| [`InvoicingEngine`](components/InvoicingEngine.md) | inferred: name ends in Engine | 0 | 1 | `Engines/InvoicingEngine.cs:12` |
+| [`PricingEngine`](components/PricingEngine.md) | inferred: name ends in Engine | 0 | 1 | `Engines/PricingEngine.cs:8` |
+| [`SeatingEngine`](components/SeatingEngine.md) | inferred: name ends in Engine | 0 | 1 | `Engines/SeatingEngine.cs:11` |
 
 ### ResourceAccess
 
-| Component | Role by | Operations | File |
-|---|---|---:|---|
-| [`BillingAccess`](components/BillingAccess.md) | inferred: name ends in Access | 0 | `Access/BillingAccess.cs:13` |
-| [`BookingAccess`](components/BookingAccess.md) | inferred: name ends in Access | 0 | `Access/BookingAccess.cs:17` |
-| [`EventAccess`](components/EventAccess.md) | inferred: name ends in Access | 0 | `Access/EventAccess.cs:14` |
-| [`HarbourDbContext`](components/HarbourDbContext.md) | declared: derives from DbContext | 0 | `Data/HarbourDbContext.cs:5` |
-| [`MailAccess`](components/MailAccess.md) | inferred: name ends in Access | 0 | `Access/MailAccess.cs:11` |
-| [`PaymentGatewayAccess`](components/PaymentGatewayAccess.md) | inferred: name ends in Access | 0 | `Access/PaymentGatewayAccess.cs:12` |
-| [`PersonAccess`](components/PersonAccess.md) | inferred: name ends in Access | 0 | `Access/PersonAccess.cs:10` |
+| Component | Role by | Operations | Contract | File |
+|---|---|---:|---:|---|
+| [`BillingAccess`](components/BillingAccess.md) | inferred: name ends in Access | 0 | 3 | `Access/BillingAccess.cs:13` |
+| [`BookingAccess`](components/BookingAccess.md) | inferred: name ends in Access | 0 | 7 | `Access/BookingAccess.cs:17` |
+| [`EventAccess`](components/EventAccess.md) | inferred: name ends in Access | 0 | 4 | `Access/EventAccess.cs:14` |
+| [`HarbourDbContext`](components/HarbourDbContext.md) | declared: derives from DbContext | 0 | 0 | `Data/HarbourDbContext.cs:5` |
+| [`MailAccess`](components/MailAccess.md) | inferred: name ends in Access | 0 | 1 | `Access/MailAccess.cs:11` |
+| [`PaymentGatewayAccess`](components/PaymentGatewayAccess.md) | inferred: name ends in Access | 0 | 2 | `Access/PaymentGatewayAccess.cs:12` |
+| [`PersonAccess`](components/PersonAccess.md) | inferred: name ends in Access | 0 | 1 | `Access/PersonAccess.cs:10` |
 
 ### Utility
 
-| Component | Role by | Operations | File |
-|---|---|---:|---|
-| [`ClockUtility`](components/ClockUtility.md) | inferred: name ends in Utility | 0 | `Utilities/ClockUtility.cs:9` |
+| Component | Role by | Operations | Contract | File |
+|---|---|---:|---:|---|
+| [`ClockUtility`](components/ClockUtility.md) | inferred: name ends in Utility | 0 | 2 | `Utilities/ClockUtility.cs:9` |
 
 ## Operations
 

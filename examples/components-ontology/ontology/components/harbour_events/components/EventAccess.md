@@ -15,6 +15,13 @@ description: "ResourceAccess EventAccess: operations, calls and links"
 - Role: ResourceAccess — inferred: name ends in Access (id `role:EventAccess`)
 - Dependencies: `HarbourDbContext`
 
+## Service contract
+
+- `Task<object> CheapestTicketType(long eventId)` — `IEventAccess` · `Access/EventAccess.cs:8` · declared
+- `Task<IReadOnlyList<SessionSummaryDto>> SessionsAfter(DateTimeOffset moment)` — `IEventAccess` · `Access/EventAccess.cs:9` · declared · models [`SessionSummaryDto`](../models/SessionSummaryDto.md)
+- `Task SetStatus(long eventId, string status)` — `IEventAccess` · `Access/EventAccess.cs:10` · declared
+- `Task<IReadOnlyList<long>> FreeSeats(long bookingId)` — `IEventAccess` · `Access/EventAccess.cs:11` · declared
+
 ## Calls out
 
 None.

@@ -15,12 +15,18 @@ description: "Manager CheckInManager: operations, calls and links"
 - Role: Manager — inferred: name ends in Manager (id `role:CheckInManager`)
 - Dependencies: `IBookingAccess`, `IPersonAccess`
 
+## Service contract
+
+- `Task CheckIn(long bookingId, long sessionId)` — `ICheckInManager` · `Managers/CheckInManager.cs:7` · declared
+
 ## Operations
 
 ### CheckIn
 
 `Managers/CheckInManager.cs:21`
 
+- Signature: `Task CheckIn(long bookingId, long sessionId)`
+- Contract: `ICheckInManager.CheckIn`
 - Takes: —
 - Returns: —
 - Reaches: `BookingAccess.Holder`, `BookingAccess.RecordCheckIn`, `PersonAccess.Find`

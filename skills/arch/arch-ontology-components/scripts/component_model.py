@@ -231,6 +231,60 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
 
     def sig(method, ns):
         return (refs(" ".join(p["type"] for p in method["params"]), ns), refs(method.get("returns"), ns))
+
+    def signature(method, ns):
+        """The full signature of a method: its text, generics, ordered parameters and return type."""
+        rtype = (method.get("returns") or "").strip()
+        task = re.fullmatch(r"(?:System\.Threading\.Tasks\.)?(?:Task|ValueTask)(?:\s*<\s*(.+)\s*>)?", rtype)
+        unwrapped = (task.group(1).strip() if task.group(1) else None) if task else (None if rtype == "void" else rtype)
+        parameters = [{"name": x["name"], "type": x["type"], "modifier": x.get("modifier"), "nullable": bool(x.get("nullable")),
+                       "default": x.get("default"), "models": refs(x["type"], ns)} for x in method["params"]]
+        generics = method.get("generics") or []
+        text = (f"{rtype} {method['name']}" + (f"<{', '.join(generics)}>" if generics else "") + "("
+                + ", ".join((f"{x['modifier']} " if x["modifier"] else "") + f"{x['type']} {x['name']}"
+                            + (f" = {x['default']}" if x["default"] is not None else "") for x in parameters) + ")")
+        return {"text": text, "generics": generics, "parameters": parameters,
+                "returns": {"type": rtype, "unwrapped": unwrapped, "async": bool(task), "models": refs(rtype, ns)}}
+
+    interfaces = {}
+    for t in types.values():
+        if t["kind"] == "interface":
+            interfaces.setdefault(t["name"], []).append(t)
+
+    def interface_of(base, ns):
+        """The scanned interface a base-list entry names: by qualified text, else the mentioning namespace."""
+        cands = interfaces.get(_short(base), [])
+        if len(cands) > 1:
+            exact = [i for i in cands if f"{i['namespace']}.{i['name']}" == base or f"{i['namespace']}.{i['name']}".endswith("." + base)]
+            same = [i for i in cands if i["namespace"] == ns]
+            cands = exact or same or cands
+        return cands[0] if cands else None
+
+    def contract(t):
+        """The service contract: the methods of the scanned interfaces the class implements (and their base
+        interfaces), declared; else the class's public methods, inferred."""
+        seen, order = set(), []
+
+        def visit(bases, ns):
+            for b in bases:
+                i = interface_of(b, ns)
+                key = (i["namespace"], i["name"]) if i else None
+                if i and key not in seen:
+                    seen.add(key)
+                    order.append(i)
+                    visit(i["bases"], i["namespace"])
+        visit(t["bases"], t["namespace"])
+        if order:
+            return [{"name": m["name"], "interface": i["name"], "file": m["file"], "line": m["line"], "provenance": "declared",
+                     "signature": signature(m, i["namespace"])} for i in order for m in i["methods"]]
+        return [{"name": m["name"], "interface": None, "file": m["file"], "line": m["line"], "provenance": "inferred",
+                 "reason": "no codebase interface: public methods", "signature": signature(m, t["namespace"])}
+                for m in sorted(t["methods"], key=lambda m: (m["file"], m["line"])) if m["public"]]
+
+    def contract_link(entries, sig_):
+        same = [e for e in entries if e["interface"] and e["name"] == sig_["name"]
+                and [x["type"] for x in e["signature"]["parameters"]] == [x["type"] for x in sig_["parameters"]]]
+        return f"{same[0]['interface']}.{same[0]['name']}" if same else None
     classification = classification or {}
 
     components = {}
@@ -246,11 +300,15 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
         if role == UNCLASSIFIED and t["kind"] != "class":
             continue
         owns = role in roles and roles[role]["owns_operations"]
+        entries = contract(t)
         components[name] = {
             "name": name, "full_name": f"{t['namespace']}.{name}" if t["namespace"] else name, "kind": t["kind"],
             "role": role, "role_provenance": prov, "role_reason": reason, "file": t["file"], "line": t["line"],
             "dependencies": sorted({_short(d["type"]) for d in t["dependencies"]}),
-            "operations": [{"name": m["name"], "file": m["file"], "line": m["line"], "takes": sig(m, t["namespace"])[0], "returns": sig(m, t["namespace"])[1]}
+            "contract": entries,
+            "operations": [{"name": m["name"], "file": m["file"], "line": m["line"], "takes": sig(m, t["namespace"])[0], "returns": sig(m, t["namespace"])[1],
+                            "signature": signature(m, t["namespace"]),
+                            "contract": contract_link(entries, {"name": m["name"], **signature(m, t["namespace"])})}
                            for m in sorted(t["methods"], key=lambda m: (m["file"], m["line"])) if owns and m["public"]],
         }
 
@@ -331,7 +389,8 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
                 tm = next((x for x in comp_types[target]["methods"] if x["name"] == c["member"] and x["public"]), None)
                 takes, returns = sig(tm, comp_types[target]["namespace"]) if tm else ([], [])
                 calls[cid] = {"id": cid, "from": frm, "to": to, "from_component": name, "to_component": target,
-                              "provenance": prov, "reason": reason, "allowed": allowed, "takes": takes, "returns": returns, **loc}
+                              "provenance": prov, "reason": reason, "allowed": allowed, "takes": takes, "returns": returns,
+                              "signature": signature(tm, comp_types[target]["namespace"]) if tm else None, **loc}
 
     def entity_table(entity):
         """Where an entity is stored: mapping (declared) or DbSet name (inferred), then matched to schema.json."""
@@ -521,7 +580,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
                    "calls": len(call_list), "data_links": len(data_links), "api_links": len(api_links),
                    "unclassified": sum(1 for c in comp_list if c["role"] == UNCLASSIFIED),
                    "disallowed_calls": sum(1 for c in call_list if c["allowed"] is False),
-                   "models": len(models), "model_links": len(model_links)},
+                   "models": len(models), "model_links": len(model_links), "contract_methods": sum(len(c["contract"]) for c in comp_list)},
         "model_roles": [r["name"] for r in taxonomy.get("model_roles", [])] + ([UNCLASSIFIED] if any(m["role"] == UNCLASSIFIED for m in models) else []),
         "components": comp_list, "models": models, "model_links": model_links, "calls": call_list, "chains": chains, "data_links": data_links, "api_links": api_links,
         "unresolved": sorted(unresolved, key=lambda u: (u["from"], u["member"])),
@@ -573,10 +632,10 @@ def summary_page(model):
         members = [x for x in model["components"] if x["role"] == role]
         if not members:
             continue
-        lines += [f"### {role}", "", "| Component | Role by | Operations | File |", "|---|---|---:|---|"]
+        lines += [f"### {role}", "", "| Component | Role by | Operations | Contract | File |", "|---|---|---:|---:|---|"]
         for x in members:
             lines.append(f"| [`{x['name']}`](components/{x['name']}.md) | {_prov(x['role_provenance'])}: {_cell(x['role_reason'])} "
-                         f"| {len(x['operations'])} | `{x['file']}:{x['line']}` |")
+                         f"| {len(x['operations'])} | {len(x.get('contract', []))} | `{x['file']}:{x['line']}` |")
         lines.append("")
     lines += ["## Operations", ""]
     ops = [(x, o) for x in model["components"] for o in x["operations"]]
@@ -658,12 +717,27 @@ def component_page(model, comp):
               f"- Type: `{comp['full_name']}` ({comp['kind']}) at `{comp['file']}:{comp['line']}`",
               f"- Role: {comp['role']} — {_prov(comp['role_provenance'])}: {comp['role_reason']} (id `role:{name}`)",
               f"- Dependencies: {', '.join(f'`{d}`' for d in comp['dependencies']) or 'none'}", ""]
+    contract = comp.get("contract", [])
+    lines += ["## Service contract", ""]
+    if not contract:
+        lines += ["None.", ""]
+    else:
+        if all(e["provenance"] == "inferred" for e in contract):
+            lines += [f"Inferred: {contract[0]['reason']}.", ""]
+        for e in contract:
+            sg = e["signature"]
+            used = sorted({k for x in sg["parameters"] for k in x["models"]} | set(sg["returns"]["models"]))
+            lines.append(f"- `{sg['text']}` — {('`' + e['interface'] + '`') if e['interface'] else 'no interface'} · "
+                         f"`{e['file']}:{e['line']}` · {e['provenance']}" + (f" · models {_model_refs(used, 1)}" if used else ""))
+        lines.append("")
     if comp["operations"]:
         lines += ["## Operations", ""]
         for o in comp["operations"]:
             key = f"{name}.{o['name']}"
             ch = model["chains"][key]
             lines += [f"### {o['name']}", "", f"`{o['file']}:{o['line']}`" + (" · the chain has a cycle" if ch["cycle"] else ""), "",
+                      *([f"- Signature: `{o['signature']['text']}`"] if o.get("signature") else []),
+                      *([f"- Contract: `{o['contract']}`"] if o.get("contract") else []),
                       f"- Takes: {_model_refs(o.get('takes', []), 1)}", f"- Returns: {_model_refs(o.get('returns', []), 1)}",
                       f"- Reaches: {', '.join(f'`{r}`' for r in ch['reaches']) or 'nothing'}",
                       f"- Tables: {', '.join(f'`{t}`' for t in ch['tables']) or 'none'}",

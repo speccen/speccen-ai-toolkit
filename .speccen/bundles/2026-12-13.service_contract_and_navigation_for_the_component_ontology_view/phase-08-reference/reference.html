@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<!--
+type: Reference
+phase: "08 — Reference"
+status: COMPLETE
+description: Technical reference for the service contract, the signature record and the three detail levels with minimap in the components ontology view, from the context down to the decisions, limits and tests
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Service contract and navigation in the component ontology view — Reference</title>
+<style>
+:root {
+  --bg: #f4f6f8; --panel: #ffffff; --sunk: #eaeef2; --ink: #17202b; --muted: #5a6574; --line: #c3ccd6;
+  --accent: #0a6c88; --accent-soft: #dcedf2; --ok: #2c7a4b; --ok-soft: #e1f1e7; --warn: #9a5800; --warn-soft: #f6ead6;
+  --bad: #b1281f; --bad-soft: #f8e1df;
+  --display: "Avenir Next Condensed", "Arial Narrow", system-ui, sans-serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1319; --panel: #151c25; --sunk: #111820; --ink: #e3e8ee; --muted: #93a0b0; --line: #2f3b49;
+    --accent: #52b6d2; --accent-soft: #11313b; --ok: #5cc28a; --ok-soft: #12291c; --warn: #e2a64a; --warn-soft: #2d2213;
+    --bad: #f07c72; --bad-soft: #321816; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1319; --panel: #151c25; --sunk: #111820; --ink: #e3e8ee; --muted: #93a0b0; --line: #2f3b49;
+  --accent: #52b6d2; --accent-soft: #11313b; --ok: #5cc28a; --ok-soft: #12291c; --warn: #e2a64a; --warn-soft: #2d2213;
+  --bad: #f07c72; --bad-soft: #321816; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.6; margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 80px; }
+.prose { max-width: 72ch; display: grid; gap: 12px; }
+header.top { display: grid; gap: 14px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+nav.bundle { font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+nav.bundle a, nav.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+nav.bundle a:hover, nav.toc a:hover, nav.bundle a:focus-visible, nav.toc a:focus-visible { border-bottom-color: var(--accent); outline: none; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.18; margin: 0; }
+h1 { font-size: clamp(28px, 5vw, 42px); font-weight: 800; }
+h2 { font-size: clamp(23px, 3.2vw, 29px); font-weight: 750; }
+h3 { font-size: 19px; font-weight: 700; margin-top: 10px; }
+p { margin: 0; }
+.lead { font-size: 18px; color: var(--muted); max-width: 68ch; }
+section { display: grid; gap: 18px; padding-block: 44px 8px; }
+.secnum { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .05em; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+code { background: var(--sunk); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { margin: 0; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+ul.tight, ol.tight { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 72ch; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; }
+.fact { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: grid; gap: 2px; min-width: 0; }
+.fact b { font-family: var(--display); font-size: 24px; font-variant-numeric: tabular-nums; }
+.fact span { font-size: 13px; color: var(--muted); }
+figure { margin: 0; display: grid; gap: 10px; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+figcaption { font-size: 14px; color: var(--muted); max-width: 84ch; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.level { display: inline-block; font-family: var(--mono); font-size: 11px; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 1px 6px; margin-right: 6px; vertical-align: 2px; }
+svg.d { display: block; width: 100%; height: auto; color: var(--muted); }
+svg.w { min-width: 900px; }
+svg.m { min-width: 760px; }
+svg.n { min-width: 640px; }
+.d text { font-family: var(--sans); fill: var(--ink); font-size: 12px; }
+.d .t { font-weight: 600; font-size: 12.5px; }
+.d .s { fill: var(--muted); font-size: 10.5px; }
+.d .lb { font-family: var(--mono); fill: var(--muted); font-size: 10.5px; }
+.d .code { font-family: var(--mono); font-size: 11px; fill: var(--ink); }
+.d .k { font-size: 10px; letter-spacing: .07em; fill: var(--muted); font-weight: 600; }
+.d .acc { fill: var(--accent); }
+.d .accb { fill: var(--accent); font-weight: 700; }
+.d .badt { fill: var(--bad); }
+.d .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.d .mute { fill: var(--sunk); stroke: var(--line); stroke-width: 1.2; }
+.d .hot { stroke: var(--accent); stroke-width: 2; }
+.d .ext { fill: var(--sunk); stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.d .bound { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.d .e { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.d .eh { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+.d .ed { stroke-dasharray: 5 4; }
+.d .life { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.d .ah { fill: var(--muted); }
+.d .ahh { fill: var(--accent); }
+.d .pok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.3; }
+.d .pwarn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.3; }
+.d .pbad { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.3; }
+.d .chip { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.1; }
+.d .act { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 13px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; background: var(--sunk); white-space: nowrap; }
+.st { display: inline-block; font-family: var(--mono); font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.st.ok { color: var(--ok); background: var(--ok-soft); border-color: var(--ok); }
+.st.acc { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 4px; white-space: nowrap; }
+.tag.req { color: var(--bad); background: var(--bad-soft); }
+.tag.corr { color: var(--warn); background: var(--warn-soft); }
+.tag.choice { color: var(--accent); background: var(--accent-soft); }
+.callout { border-left: 3px solid var(--accent); background: var(--panel); padding: 14px 18px; border-radius: 0 8px 8px 0; display: grid; gap: 8px; max-width: 80ch; }
+.callout.warn { border-left-color: var(--warn); }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="bundle" aria-label="Bundle navigation">
+  <a href="../index.md">Index</a>
+  <a href="../STATE.md">State</a>
+  <a href="../log.md">Log</a>
+  <a href="./reference.md">Reduced view (reference.md)</a>
+  <a href="../phase-04-specification/specification.html">Intent specification</a>
+</nav>
+
+<header class="top">
+  <div class="eyebrow">Phase 08 · Reference · arch-ontology-components</div>
+  <h1>Service contract and navigation in the component ontology view</h1>
+  <p class="lead">The components layer now records the service contract of every component. Each method has its ordered parameters and its return type. The view shows the contract at three detail levels, with a minimap and the navigation of the data-store view. This page shows how the skill works, how the data is shaped, and why each choice was made.</p>
+  <div class="facts" aria-label="Verification results">
+    <div class="fact"><b>83/83</b><span>tests in tests/arch-ontology pass (11 new: T-1 – T-11)</span></div>
+    <div class="fact"><b>37</b><span>contract methods in 17 components (sample)</span></div>
+    <div class="fact"><b>/1</b><span>format id unchanged: speccen.ontology.components/1</span></div>
+    <div class="fact"><b>0</b><span>keys removed or changed in components.json</span></div>
+    <div class="fact"><b>3</b><span>detail levels: Names, Contract, Signatures</span></div>
+    <div class="fact"><b>2</b><span>commits: <code>e7bbd31</code> tests, <code>d3311c6</code> feature</span></div>
+  </div>
+  <p>Test level: light. Each test failed first (<code>e7bbd31</code>) and passed after the feature (<code>d3311c6</code>). No mutant checks ran at this level. All facts on this page come from the code at <code>d3311c6</code>.</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#context">1 · Context (L1)</a>
+    <a href="#containers">2 · Containers (L2)</a>
+    <a href="#components">3 · Components (L3)</a>
+    <a href="#run">4 · One run (L4)</a>
+    <a href="#data">5 · Data model and formats</a>
+    <a href="#view">6 · The view</a>
+    <a href="#why">7 · What changed, and why</a>
+    <a href="#limits">8 · Limits, security and tests</a>
+    <a href="#refs">9 · References</a>
+  </nav>
+  <p class="lead">Read from the top. Each section goes one level deeper. Stop at any level: the picture at that level is complete.</p>
+</header>
+
+<!-- ============================================================ 1 -->
+<section id="context">
+  <div class="prose">
+    <div class="secnum">1 · Context</div>
+    <h2>Where the skill lives</h2>
+    <p>The skill <code>skills/arch/arch-ontology-components/</code> maps a .NET and EF Core codebase into the components layer of the system ontology. It reads the C# source as text. It never builds or runs the code.</p>
+    <p>A person opens <code>view.html</code>. An agent or a script reads <code>components.json</code> and the Markdown pages. The data-store skill is a separate skill. The components view links to its table pages. Its viewer was the benchmark for this change.</p>
+    <p>Before this change, the scanner skipped every interface method. All 14 interfaces of the sample had no methods. The view showed only Manager operations, as lists of model names.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d n" viewBox="0 0 900 270" role="img" aria-label="C4 level 1 context diagram of the components skill">
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker></defs>
+      <rect x="20" y="30" width="170" height="70" rx="9" class="box"/>
+      <text x="105" y="60" text-anchor="middle" class="t">Developer or agent</text>
+      <text x="105" y="80" text-anchor="middle" class="s">runs the CLI, opens the view</text>
+      <rect x="20" y="170" width="170" height="70" rx="9" class="ext"/>
+      <text x="105" y="200" text-anchor="middle" class="t">C# source</text>
+      <text x="105" y="220" text-anchor="middle" class="s">read as text, never built</text>
+      <rect x="300" y="60" width="300" height="150" rx="12" class="chip hot"/>
+      <text x="450" y="95" text-anchor="middle" class="t acc">arch-ontology-components</text>
+      <text x="450" y="123" text-anchor="middle" class="s">scans interfaces and classes</text>
+      <text x="450" y="141" text-anchor="middle" class="s">records a service contract per component</text>
+      <text x="450" y="159" text-anchor="middle" class="s">shows it at three detail levels</text>
+      <text x="450" y="190" text-anchor="middle" class="k">CHANGED</text>
+      <rect x="700" y="20" width="180" height="90" rx="9" class="chip hot"/>
+      <text x="790" y="52" text-anchor="middle" class="t acc">Components layer</text>
+      <text x="790" y="72" text-anchor="middle" class="s">components.json</text>
+      <text x="790" y="88" text-anchor="middle" class="s">pages · view.html</text>
+      <rect x="700" y="150" width="180" height="80" rx="9" class="ext"/>
+      <text x="790" y="182" text-anchor="middle" class="t">Data-store ontology</text>
+      <text x="790" y="202" text-anchor="middle" class="s">schema.json · view.html</text>
+      <path d="M190 70 L296 100" class="e" marker-end="url(#a1)"/>
+      <text x="228" y="76" class="s">inspect_components.py</text>
+      <path d="M190 200 L296 172" class="e" marker-end="url(#a1)"/>
+      <text x="232" y="200" class="s">reads</text>
+      <path d="M600 100 L696 70" class="eh" marker-end="url(#a1)"/>
+      <text x="632" y="72" class="s acc">writes</text>
+      <path d="M600 172 L696 188" class="e ed" marker-end="url(#a1)"/>
+      <text x="618" y="208" class="s">joins · links to</text>
+      <path d="M790 20 L790 8 L105 8 L105 28" class="e ed" marker-end="url(#a1)"/>
+      <text x="450" y="22" text-anchor="middle" class="s">opens view.html</text>
+    </svg>
+    <figcaption><b>C4 · L1 Context.</b> The highlighted skill and its output changed. The C# source and the data-store ontology did not change. The skill reads the schema of the data store, and the view links to the data store's own view.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="containers">
+  <div class="prose">
+    <div class="secnum">2 · Containers</div>
+    <h2>The parts of the skill</h2>
+    <p>The skill is a pipeline of three stages, run by one CLI. Standard library only (standing ADR <code>code_layer_stdlib_scanner</code>).</p>
+    <ul class="tight">
+      <li><b>scan</b> — <code>scan_csharp.py</code> turns C# source into facts: types, members, dependencies, calls.</li>
+      <li><b>build</b> — <code>component_model.py</code> turns facts and a taxonomy into the model and the Markdown pages.</li>
+      <li><b>render</b> — <code>render_view.py</code> turns the model into one self-contained <code>view.html</code>. It inlines the six viewer modules.</li>
+    </ul>
+    <p>This change touched every stage. It did not touch the CLI, the taxonomy or the index script.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d w" viewBox="0 0 960 400" role="img" aria-label="C4 level 2 container diagram of the skill and its output files">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker></defs>
+      <rect x="10" y="10" width="940" height="250" rx="12" class="bound"/>
+      <text x="26" y="32" class="lb">skills/arch/arch-ontology-components/</text>
+      <rect x="16" y="52" width="170" height="76" rx="9" class="mute"/>
+      <text x="101" y="84" text-anchor="middle" class="t">inspect_components.py</text>
+      <text x="101" y="104" text-anchor="middle" class="s">CLI · unchanged</text>
+      <rect x="205" y="52" width="170" height="76" rx="9" class="chip hot"/>
+      <text x="290" y="82" text-anchor="middle" class="t acc">scan_csharp.py</text>
+      <text x="290" y="100" text-anchor="middle" class="s">interface members</text>
+      <text x="290" y="114" text-anchor="middle" class="s">full parameters</text>
+      <rect x="410" y="52" width="190" height="76" rx="9" class="chip hot"/>
+      <text x="505" y="82" text-anchor="middle" class="t acc">component_model.py</text>
+      <text x="505" y="100" text-anchor="middle" class="s">contract · signature</text>
+      <text x="505" y="114" text-anchor="middle" class="s">pages · counts</text>
+      <rect x="640" y="52" width="140" height="76" rx="9" class="chip hot"/>
+      <text x="710" y="82" text-anchor="middle" class="t acc">render_view.py</text>
+      <text x="710" y="100" text-anchor="middle" class="s">inlines six</text>
+      <text x="710" y="114" text-anchor="middle" class="s">modules</text>
+      <rect x="810" y="52" width="130" height="76" rx="9" class="chip hot"/>
+      <text x="875" y="82" text-anchor="middle" class="t acc">viewer/</text>
+      <text x="875" y="100" text-anchor="middle" class="s">core · model · layout</text>
+      <text x="875" y="114" text-anchor="middle" class="s">draw · minimap · app</text>
+      <rect x="205" y="170" width="170" height="60" rx="9" class="mute"/>
+      <text x="290" y="196" text-anchor="middle" class="t">taxonomies/idesign.json</text>
+      <text x="290" y="214" text-anchor="middle" class="s">unchanged</text>
+      <rect x="10" y="280" width="940" height="108" rx="12" class="bound"/>
+      <text x="26" y="302" class="lb">.speccen/architecture/ontology/components/&lt;codebase&gt;/</text>
+      <rect x="26" y="318" width="250" height="56" rx="9" class="ext"/>
+      <text x="151" y="342" text-anchor="middle" class="t">skills/arch/ontology_index.py</text>
+      <text x="151" y="360" text-anchor="middle" class="s">reads format and counts · unchanged</text>
+      <rect x="310" y="318" width="160" height="56" rx="9" class="chip hot"/>
+      <text x="390" y="342" text-anchor="middle" class="t acc">components.json</text>
+      <text x="390" y="360" text-anchor="middle" class="s">new keys, same format id</text>
+      <rect x="495" y="318" width="230" height="56" rx="9" class="chip hot"/>
+      <text x="610" y="342" text-anchor="middle" class="t acc">summary.md · components/*.md</text>
+      <text x="610" y="360" text-anchor="middle" class="s">contract section and count</text>
+      <rect x="760" y="318" width="140" height="56" rx="9" class="chip hot"/>
+      <text x="830" y="342" text-anchor="middle" class="t acc">view.html</text>
+      <text x="830" y="360" text-anchor="middle" class="s">levels · minimap</text>
+      <path d="M176 90 L201 90" class="e" marker-end="url(#a2)"/>
+      <path d="M375 90 L406 90" class="eh" marker-end="url(#a2)"/>
+      <text x="390" y="82" text-anchor="middle" class="s">facts</text>
+      <path d="M600 90 L636 90" class="eh" marker-end="url(#a2)"/>
+      <path d="M806 90 L784 90" class="e" marker-end="url(#a2)"/>
+      <path d="M375 200 L450 132" class="e ed" marker-end="url(#a2)"/>
+      <path d="M470 128 L400 314" class="eh" marker-end="url(#a2)"/>
+      <path d="M540 128 L590 314" class="eh" marker-end="url(#a2)"/>
+      <path d="M730 128 L810 314" class="eh" marker-end="url(#a2)"/>
+      <path d="M310 346 L280 346" class="e ed" marker-end="url(#a2)"/>
+    </svg>
+    <figcaption><b>C4 · L2 Containers.</b> Highlighted parts changed. Muted parts did not. The model stage writes <code>components.json</code> and the pages. The render stage writes <code>view.html</code>. The index script reads only <code>format</code>, <code>codebase</code>, <code>taxonomy</code>, <code>data_store</code> and <code>counts</code> (<code>skills/arch/ontology_index.py:67</code>).</figcaption>
+  </figure>
+
+  <div class="prose">
+    <h3>Service contracts and component APIs</h3>
+    <p>This skill is a script and a static page. It is not a service. It has no DI registration, no business service contract and no host. This page does not invent one.</p>
+    <p>The skill has three boundaries and one component API.</p>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Boundary</th><th>Kind</th><th>Where</th><th>Consumers</th></tr>
+    <tr><td>CLI <code>inspect_components.py</code></td><td>Entry point</td><td><code>scripts/inspect_components.py</code></td><td>The developer, an agent. Exit codes: 0 written, 2 usage or input error, 4 a configuration value would have been written.</td></tr>
+    <tr><td><code>components.json</code></td><td>File format <code>speccen.ontology.components/1</code></td><td>Written by <code>component_model.render</code></td><td>Agents, scripts, <code>view.html</code>, the index script.</td></tr>
+    <tr><td>Component pages</td><td>Markdown format</td><td><code>summary.md</code>, <code>components/&lt;Name&gt;.md</code></td><td>Agents and people who read selectively.</td></tr>
+    <tr><td>Module <code>Layout</code></td><td>Component API (internal)</td><td><code>viewer/layout.js</code>: <code>sizes</code>, <code>cut</code>, <code>place</code>, <code>marks</code></td><td><code>draw.js</code>, <code>app.js</code>, and the Node tests T-9 and T-10. It reads no DOM.</td></tr>
+  </table></div>
+  <div class="prose">
+    <p>The Python functions <code>scan</code>, <code>build</code>, <code>render</code> and <code>pages</code> form the internal API between the stages. The tests and <code>examples/components-ontology/make_sample.py</code> call them.</p>
+    <p>The service contracts that this reference describes belong to the scanned C# code. The skill reads them and records them. The sample codebase shows the split: 14 components host a <em>declared</em> service contract (an interface in the source). The two controllers host an <em>inferred</em> contract (their public methods). <code>HarbourDbContext</code> has an empty contract. See section 5.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="components">
+  <div class="prose">
+    <div class="secnum">3 · Components</div>
+    <h2>Every function and module on the path</h2>
+    <p>The left frame shows the Python path from a C# source line to a contract entry and a page. The right frame shows the viewer modules. A new element is highlighted. A rewritten one is highlighted too. A muted one did not change.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d w" viewBox="0 0 1000 560" role="img" aria-label="C4 level 3 component diagram of the Python functions and the viewer modules">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker></defs>
+      <rect x="10" y="10" width="470" height="540" rx="12" class="bound"/>
+      <text x="26" y="32" class="lb">scripts/ (Python)</text>
+      <rect x="500" y="10" width="490" height="540" rx="12" class="bound"/>
+      <text x="516" y="32" class="lb">viewer/ (inlined into view.html)</text>
+
+      <rect x="30" y="52" width="200" height="62" rx="8" class="chip hot"/>
+      <text x="130" y="76" text-anchor="middle" class="t acc">_members()</text>
+      <text x="130" y="92" text-anchor="middle" class="s">scan_csharp.py:277</text>
+      <text x="130" y="105" text-anchor="middle" class="s">bodyless members, generics</text>
+      <rect x="260" y="52" width="200" height="62" rx="8" class="chip hot"/>
+      <text x="360" y="76" text-anchor="middle" class="t acc">params()</text>
+      <text x="360" y="92" text-anchor="middle" class="s">scan_csharp.py:221</text>
+      <text x="360" y="105" text-anchor="middle" class="s">modifier · default · [] · tuples</text>
+      <path d="M230 83 L256 83" class="eh" marker-end="url(#a3)"/>
+
+      <rect x="30" y="180" width="200" height="74" rx="8" class="chip hot"/>
+      <text x="130" y="204" text-anchor="middle" class="t acc">build()</text>
+      <text x="130" y="220" text-anchor="middle" class="s">component_model.py:190</text>
+      <text x="130" y="233" text-anchor="middle" class="s">contract · operations · calls</text>
+      <text x="130" y="246" text-anchor="middle" class="s">counts.contract_methods</text>
+      <path d="M130 114 L130 176" class="eh" marker-end="url(#a3)"/>
+      <text x="138" y="150" class="s">facts</text>
+
+      <rect x="260" y="160" width="200" height="52" rx="8" class="chip hot"/>
+      <text x="360" y="182" text-anchor="middle" class="t acc">contract()</text>
+      <text x="360" y="198" text-anchor="middle" class="s">:263 · uses interface_of() :254</text>
+      <rect x="260" y="232" width="200" height="46" rx="8" class="chip hot"/>
+      <text x="360" y="254" text-anchor="middle" class="t acc">signature()</text>
+      <text x="360" y="268" text-anchor="middle" class="s">:235 · text, parameters, returns</text>
+      <rect x="260" y="298" width="200" height="46" rx="8" class="chip hot"/>
+      <text x="360" y="320" text-anchor="middle" class="t acc">contract_link()</text>
+      <text x="360" y="334" text-anchor="middle" class="s">:284 · operation → interface method</text>
+      <path d="M230 200 L256 190" class="eh" marker-end="url(#a3)"/>
+      <path d="M230 230 L256 252" class="eh" marker-end="url(#a3)"/>
+      <path d="M230 248 L256 316" class="eh" marker-end="url(#a3)"/>
+      <path d="M360 212 L360 230" class="eh" marker-end="url(#a3)"/>
+
+      <rect x="145" y="392" width="170" height="40" rx="8" class="mute"/>
+      <text x="230" y="410" text-anchor="middle" class="t">pages()</text>
+      <text x="230" y="424" text-anchor="middle" class="s">component_model.py:843</text>
+      <path d="M110 254 L190 388" class="e" marker-end="url(#a3)"/>
+      <text x="82" y="330" class="s">model</text>
+      <rect x="30" y="470" width="200" height="56" rx="8" class="chip hot"/>
+      <text x="130" y="494" text-anchor="middle" class="t acc">component_page()</text>
+      <text x="130" y="510" text-anchor="middle" class="s">:712 · "Service contract"</text>
+      <rect x="260" y="470" width="200" height="56" rx="8" class="chip hot"/>
+      <text x="360" y="494" text-anchor="middle" class="t acc">summary_page()</text>
+      <text x="360" y="510" text-anchor="middle" class="s">:618 · "Contract" column</text>
+      <path d="M200 432 L140 466" class="eh" marker-end="url(#a3)"/>
+      <path d="M260 432 L350 466" class="eh" marker-end="url(#a3)"/>
+
+      <rect x="520" y="52" width="140" height="56" rx="8" class="chip hot"/>
+      <text x="590" y="76" text-anchor="middle" class="t acc">core.js</text>
+      <text x="590" y="94" text-anchor="middle" class="s">new · esc, svg, store</text>
+      <rect x="690" y="52" width="140" height="56" rx="8" class="mute"/>
+      <text x="760" y="76" text-anchor="middle" class="t">model.js</text>
+      <text x="760" y="94" text-anchor="middle" class="s">unchanged · graph, trace</text>
+      <rect x="520" y="190" width="140" height="62" rx="8" class="chip hot"/>
+      <text x="590" y="214" text-anchor="middle" class="t acc">draw.js</text>
+      <text x="590" y="230" text-anchor="middle" class="s">rewritten</text>
+      <text x="590" y="243" text-anchor="middle" class="s">content-sized boxes</text>
+      <rect x="690" y="190" width="140" height="62" rx="8" class="chip hot"/>
+      <text x="760" y="214" text-anchor="middle" class="t acc">layout.js</text>
+      <text x="760" y="230" text-anchor="middle" class="s">new · pure, no DOM</text>
+      <text x="760" y="243" text-anchor="middle" class="s">run by Node in T-9, T-10</text>
+      <rect x="850" y="190" width="130" height="62" rx="8" class="chip hot"/>
+      <text x="915" y="214" text-anchor="middle" class="t acc">minimap.js</text>
+      <text x="915" y="230" text-anchor="middle" class="s">new · adapted copy</text>
+      <text x="915" y="243" text-anchor="middle" class="s">of the benchmark</text>
+      <rect x="600" y="340" width="300" height="96" rx="8" class="chip hot"/>
+      <text x="750" y="366" text-anchor="middle" class="t acc">app.js</text>
+      <text x="750" y="384" text-anchor="middle" class="s">rewritten · one state object</text>
+      <text x="750" y="400" text-anchor="middle" class="code">st = {level, view, placed,</text>
+      <text x="750" y="416" text-anchor="middle" class="code">sizes, sel, op}</text>
+      <path d="M660 340 L605 256" class="eh" marker-end="url(#a3)"/>
+      <path d="M750 340 L750 256" class="eh" marker-end="url(#a3)"/>
+      <path d="M850 340 L905 256" class="eh" marker-end="url(#a3)"/>
+      <path d="M662 222 L686 222" class="eh" marker-end="url(#a3)"/>
+      <path d="M760 190 L760 112" class="e" marker-end="url(#a3)"/>
+      <text x="768" y="150" class="s">marks() uses Model.trace</text>
+      <text x="516" y="470" class="s">render_view.py inlines the modules in this order:</text>
+      <text x="516" y="486" class="lb">core · model · layout · draw · minimap · app</text>
+      <text x="516" y="508" class="s">Every module uses core.js: text goes in as text, never as HTML.</text>
+    </svg>
+    <figcaption><b>C4 · L3 Components.</b> The accent arrows show the call path from a source line to a page and to the view. <code>Layout</code> is the only viewer module without DOM access. That is why a Python test can run it in Node.</figcaption>
+  </figure>
+
+  <div class="tbl"><table>
+    <tr><th>Element</th><th>Where</th><th>What it does now</th></tr>
+    <tr><td><code>_members()</code></td><td><code>scan_csharp.py:277</code></td><td>Keeps a member without a body when the type is an interface or the member is <code>abstract</code> (<code>:302</code>, <code>:312</code>, <code>:318</code>). Records <code>generics</code> per method.</td></tr>
+    <tr><td><code>params()</code></td><td><code>scan_csharp.py:221</code></td><td>Splits the list on top-level commas (<code>_split_params</code> <code>:193</code>), finds a default at the top-level <code>=</code> (<code>_default_at</code> <code>:208</code>). Returns <code>type</code>, <code>name</code>, <code>modifier</code>, <code>nullable</code>, <code>default</code>. Keeps <code>[]</code> and tuples.</td></tr>
+    <tr><td><code>signature()</code></td><td><code>component_model.py:235</code></td><td>Builds the <code>signature</code> object from a scanned method: one-line <code>text</code>, <code>generics</code>, ordered <code>parameters</code>, <code>returns</code>. Unwraps <code>Task</code> and <code>ValueTask</code>.</td></tr>
+    <tr><td><code>contract()</code></td><td><code>component_model.py:263</code></td><td>Applies the contract rule (section 5). Returns the entries of one component.</td></tr>
+    <tr><td><code>contract_link()</code></td><td><code>component_model.py:284</code></td><td>Finds the interface method with the same name and the same parameter types. Gives <code>&lt;Interface&gt;.&lt;Method&gt;</code> or null.</td></tr>
+    <tr><td><code>build()</code></td><td><code>component_model.py:190</code></td><td>Puts <code>contract</code> on each component (<code>:308</code>), <code>signature</code> and <code>contract</code> on each operation (<code>:310-311</code>), <code>signature</code> on each call (<code>:393</code>), and <code>contract_methods</code> in <code>counts</code> (<code>:583</code>).</td></tr>
+    <tr><td><code>component_page()</code>, <code>summary_page()</code></td><td><code>component_model.py:712</code>, <code>:618</code></td><td>Write the "Service contract" section, the <code>- Signature:</code> and <code>- Contract:</code> lines, and the "Contract" column.</td></tr>
+    <tr><td><code>Layout</code></td><td><code>viewer/layout.js:4-54</code></td><td>Box content and size per level, column placement, text cut, trace marks.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="run">
+  <div class="prose">
+    <div class="secnum">4 · One run</div>
+    <h2>From a source line to a box on the screen</h2>
+    <p>The run below follows one method: <code>Task Cancel(long bookingId);</code> in the interface <code>IBookingManager</code>, at <code>examples/components-ontology/src/Managers/BookingManager.cs:10</code>. Solid arrows are calls. Dashed arrows are returns. Highlighted steps are new behaviour.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d w" viewBox="0 0 1000 560" role="img" aria-label="C4 level 4 runtime sequence from the scan to the contract, the pages and the view">
+      <defs>
+        <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker>
+        <marker id="a4h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker>
+      </defs>
+      <rect x="20" y="16" width="100" height="36" rx="7" class="box"/><text x="70" y="38" text-anchor="middle" class="t">Developer</text>
+      <rect x="160" y="16" width="140" height="36" rx="7" class="mute"/><text x="230" y="38" text-anchor="middle" class="t">inspect_components</text>
+      <rect x="330" y="16" width="140" height="36" rx="7" class="chip hot"/><text x="400" y="38" text-anchor="middle" class="t acc">scan_csharp</text>
+      <rect x="510" y="16" width="140" height="36" rx="7" class="chip hot"/><text x="580" y="38" text-anchor="middle" class="t acc">component_model</text>
+      <rect x="690" y="16" width="140" height="36" rx="7" class="chip hot"/><text x="760" y="38" text-anchor="middle" class="t acc">render_view</text>
+      <rect x="860" y="16" width="120" height="36" rx="7" class="chip hot"/><text x="920" y="38" text-anchor="middle" class="t acc">view.html</text>
+      <path d="M70 52 V545 M230 52 V545 M400 52 V545 M580 52 V545 M760 52 V545 M920 52 V545" class="life"/>
+
+      <path d="M70 90 H226" class="e" marker-end="url(#a4)"/><text x="78" y="82" class="s">1 run on src/</text>
+      <path d="M230 125 H396" class="e" marker-end="url(#a4)"/><text x="240" y="117" class="s">2 scan(src)</text>
+      <rect x="396" y="150" width="8" height="30" class="act"/>
+      <path d="M404 156 H450 V176 H404" class="eh" marker-end="url(#a4h)"/>
+      <text x="460" y="162" class="s accb">3 _members() keeps the bodyless Cancel;</text>
+      <text x="460" y="176" class="s accb">params() reads "long bookingId"</text>
+      <path d="M400 210 H234" class="e ed" marker-end="url(#a4)"/><text x="250" y="202" class="s">4 facts</text>
+      <path d="M230 245 H576" class="e" marker-end="url(#a4)"/><text x="250" y="237" class="s">5 build(facts, taxonomy)</text>
+      <rect x="576" y="265" width="8" height="34" class="act"/>
+      <path d="M584 270 H630 V294 H584" class="eh" marker-end="url(#a4h)"/>
+      <text x="640" y="276" class="s accb">6 contract() finds IBookingManager;</text>
+      <text x="640" y="290" class="s accb">signature() writes "Task Cancel(long bookingId)"</text>
+      <path d="M580 325 H234" class="e ed" marker-end="url(#a4)"/><text x="250" y="317" class="s">7 model (contract, operations, calls, counts)</text>
+      <path d="M230 360 H756" class="e" marker-end="url(#a4)"/><text x="250" y="352" class="s">8 render(model)</text>
+      <path d="M760 392 H234" class="e ed" marker-end="url(#a4)"/><text x="480" y="384" class="s">9 view.html text</text>
+      <path d="M234 424 H280 V444 H234" class="e" marker-end="url(#a4)"/>
+      <text x="290" y="436" class="s">10 pages(model); write components.json, pages, view.html</text>
+      <path d="M70 482 H916" class="e" marker-end="url(#a4)"/><text x="78" y="474" class="s">11 open view.html</text>
+      <rect x="916" y="500" width="8" height="30" class="act"/>
+      <path d="M916 506 H870 V526 H916" class="eh" marker-end="url(#a4h)"/>
+      <text x="862" y="512" text-anchor="end" class="s accb">12 Layout.sizes → Draw.render → Minimap.draw</text>
+    </svg>
+    <figcaption><b>C4 · L4 Runtime.</b> Steps 3, 6 and 12 are the new behaviour. Step 3 reads the interface method. Step 6 builds the contract entry. Step 12 sizes the box for the chosen level and draws the minimap.</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <tr><th>Step</th><th>What happens</th><th>Where</th></tr>
+    <tr><td>3</td><td>The scanner sees a member that ends in <code>;</code> in an interface. Before this change it skipped the member. Now it keeps the member and parses its parameters.</td><td><code>scan_csharp.py:302-320</code></td></tr>
+    <tr><td>6</td><td>The class lists <code>IBookingManager</code> as a base. The interface is in the scanned source. Its three methods become three <code>declared</code> contract entries.</td><td><code>component_model.py:263-282</code></td></tr>
+    <tr><td>8 – 10</td><td>The CLI writes the three file kinds. Before it writes, it checks every output for a configuration value. It writes nothing if it finds one (exit code 4).</td><td><code>inspect_components.py:89-105</code></td></tr>
+    <tr><td>12</td><td>The page reads the level from <code>localStorage</code> (default <code>contract</code>). It sizes each box, places the columns, draws the boxes and the edges, and draws the minimap.</td><td><code>app.js:13</code>, <code>:86-94</code></td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="data">
+  <div class="prose">
+    <div class="secnum">5 · Data model and formats</div>
+    <h2>The contract entry and the signature object</h2>
+    <p>The format id stays <code>speccen.ontology.components/1</code>. The change only adds keys. No key is removed. No key changes its meaning. Test T-6 proves it on the fixture.</p>
+    <h3>Where the new keys sit</h3>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Place in components.json</th><th>New key</th><th>Holds</th></tr>
+    <tr><td><code>components[]</code></td><td><code>contract</code></td><td>A list of contract entries. Every classified component has the key. The list can be empty.</td></tr>
+    <tr><td><code>components[].operations[]</code></td><td><code>signature</code>, <code>contract</code></td><td>The same signature object. <code>contract</code> is <code>"&lt;Interface&gt;.&lt;Method&gt;"</code> when the method is in the contract, else null.</td></tr>
+    <tr><td><code>calls[]</code></td><td><code>signature</code></td><td>The signature of the called method. Null when the target method is not found.</td></tr>
+    <tr><td><code>counts</code></td><td><code>contract_methods</code></td><td>The sum of the contract lengths.</td></tr>
+  </table></div>
+  <div class="prose">
+    <h3>The contract entry</h3>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Key</th><th>Type</th><th>Meaning</th></tr>
+    <tr><td><code>name</code></td><td>string</td><td>The method name. Overloads are separate entries.</td></tr>
+    <tr><td><code>interface</code></td><td>string or null</td><td>The interface that declares the method. Null for an inferred entry.</td></tr>
+    <tr><td><code>file</code>, <code>line</code></td><td>string, number</td><td>Where the method is written (the interface line for a declared entry).</td></tr>
+    <tr><td><code>provenance</code></td><td><code>declared</code> or <code>inferred</code></td><td><code>declared</code>: read from an interface in the source. <code>inferred</code>: public methods of a class without such an interface.</td></tr>
+    <tr><td><code>reason</code></td><td>string</td><td>Only on an inferred entry: <code>no codebase interface: public methods</code>.</td></tr>
+    <tr><td><code>signature</code></td><td>object</td><td>See below.</td></tr>
+  </table></div>
+  <div class="prose">
+    <h3>The signature object</h3>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Key</th><th>Meaning</th></tr>
+    <tr><td><code>text</code></td><td>The method in one line: <code>&lt;return type&gt; &lt;Name&gt;&lt;generics&gt;(&lt;modifier&gt; &lt;type&gt; &lt;name&gt; = &lt;default&gt;, …)</code>. Single spaces. No attributes.</td></tr>
+    <tr><td><code>generics</code></td><td>Method type parameters, for example <code>["T"]</code>.</td></tr>
+    <tr><td><code>parameters[]</code></td><td>In source order. Each has <code>name</code>, <code>type</code> (as written, without the modifier), <code>modifier</code> (<code>ref</code>, <code>out</code>, <code>in</code>, <code>params</code>, <code>this</code> or null), <code>nullable</code>, <code>default</code> (as written, or null) and <code>models</code> (the model types in the type).</td></tr>
+    <tr><td><code>returns</code></td><td><code>type</code> as written, <code>unwrapped</code> (without <code>Task&lt;&gt;</code> or <code>ValueTask&lt;&gt;</code>; null for a plain <code>Task</code>), <code>async</code>, <code>models</code>.</td></tr>
+  </table></div>
+
+  <div class="prose">
+    <h3>Worked example: BookingManager and Cancel</h3>
+    <p>The committed sample has the interface <code>IBookingManager</code> at <code>Managers/BookingManager.cs:7-12</code>. The class <code>BookingManager</code> implements it. The method <code>Cancel</code> is at line 10 in the interface and at line 43 in the class. This is the contract entry in <code>examples/components-ontology/ontology/components/harbour_events/components.json</code>.</p>
+  </div>
+<pre><code>"contract": [
+  { "name": "Cancel", "interface": "IBookingManager",
+    "file": "Managers/BookingManager.cs", "line": 10, "provenance": "declared",
+    "signature": {
+      "text": "Task Cancel(long bookingId)", "generics": [],
+      "parameters": [ { "name": "bookingId", "type": "long", "modifier": null,
+                        "nullable": false, "default": null, "models": [] } ],
+      "returns": { "type": "Task", "unwrapped": null, "async": true, "models": [] } } },
+  … Book (line 9), JoinWaitlist (line 11)
+]</code></pre>
+  <div class="prose">
+    <p>The operation <code>BookingManager.Cancel</code> (line 43) carries the same <code>signature</code> and the link <code>"contract": "IBookingManager.Cancel"</code>. Its <code>takes</code> and <code>returns</code> stay as they were: both are empty, because <code>long</code> and <code>Task</code> are not model types. That empty pair is why the old view said "takes none · returns none". The signature now holds the facts that the two lists could not hold.</p>
+    <p>A call carries the signature of its target. The call <code>BookingManager.Book → PricingEngine.Price</code> (<code>Managers/BookingManager.cs:35</code>) holds <code>decimal Price(object ticketType, int quantity)</code>. The component page <code>components/BookingManager.md</code> shows the entry as a line:</p>
+  </div>
+<pre><code>- `Task Cancel(long bookingId)` — `IBookingManager` · `Managers/BookingManager.cs:10` · declared</code></pre>
+
+  <div class="prose">
+    <h3>The contract rule</h3>
+    <p>Every classified component has a contract. The rule decides which methods the contract holds.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d m" viewBox="0 0 920 330" role="img" aria-label="Decision diagram of the contract rule with three sample outcomes">
+      <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker></defs>
+      <rect x="20" y="120" width="170" height="70" rx="9" class="box"/>
+      <text x="105" y="148" text-anchor="middle" class="t">A class lists base types</text>
+      <text x="105" y="168" text-anchor="middle" class="s">BookingManager : IBookingManager</text>
+      <path d="M370 100 L480 155 L370 210 L260 155 Z" class="box hot"/>
+      <text x="370" y="150" text-anchor="middle" class="t">Is a base an interface</text>
+      <text x="370" y="167" text-anchor="middle" class="t">from the scanned source?</text>
+      <path d="M190 155 L256 155" class="e" marker-end="url(#a5)"/>
+      <rect x="540" y="30" width="210" height="100" rx="9" class="chip hot"/>
+      <text x="645" y="58" text-anchor="middle" class="t acc">Declared contract</text>
+      <text x="645" y="80" text-anchor="middle" class="s">methods of each such interface,</text>
+      <text x="645" y="94" text-anchor="middle" class="s">plus the interfaces they extend</text>
+      <text x="645" y="114" text-anchor="middle" class="code">provenance: declared</text>
+      <rect x="540" y="195" width="210" height="100" rx="9" class="box"/>
+      <text x="645" y="223" text-anchor="middle" class="t">Inferred contract</text>
+      <text x="645" y="245" text-anchor="middle" class="s">public methods of the class</text>
+      <text x="645" y="259" text-anchor="middle" class="s">no codebase interface</text>
+      <text x="645" y="279" text-anchor="middle" class="code">provenance: inferred</text>
+      <path d="M440 135 L536 90" class="eh" marker-end="url(#a5)"/><text x="470" y="100" class="s accb">yes</text>
+      <path d="M440 175 L536 240" class="e" marker-end="url(#a5)"/><text x="470" y="225" class="s">no</text>
+      <rect x="770" y="40" width="140" height="80" rx="8" class="pok"/>
+      <text x="840" y="64" text-anchor="middle" class="t">BookingManager</text>
+      <text x="840" y="82" text-anchor="middle" class="s">3 declared</text>
+      <text x="840" y="98" text-anchor="middle" class="s">Book, Cancel, JoinWaitlist</text>
+      <rect x="770" y="170" width="140" height="64" rx="8" class="pwarn"/>
+      <text x="840" y="194" text-anchor="middle" class="t">BookingsController</text>
+      <text x="840" y="212" text-anchor="middle" class="s">3 inferred</text>
+      <text x="840" y="225" text-anchor="middle" class="s">Post, Delete, CheckIn</text>
+      <rect x="770" y="250" width="140" height="56" rx="8" class="mute"/>
+      <text x="840" y="274" text-anchor="middle" class="t">HarbourDbContext</text>
+      <text x="840" y="292" text-anchor="middle" class="s">empty contract</text>
+      <path d="M750 80 L766 80" class="e" marker-end="url(#a5)"/>
+      <path d="M750 225 L766 210" class="e" marker-end="url(#a5)"/>
+      <path d="M750 270 L766 276" class="e ed" marker-end="url(#a5)"/>
+      <rect x="260" y="250" width="240" height="56" rx="8" class="ext"/>
+      <text x="380" y="274" text-anchor="middle" class="t">Framework interfaces</text>
+      <text x="380" y="291" text-anchor="middle" class="s">IDisposable is not in the source: left out</text>
+      <path d="M345 207 L345 246" class="e ed" marker-end="url(#a5)"/>
+    </svg>
+    <figcaption><b>Argument diagram · the contract rule.</b> One test decides the branch: does the class list an interface that the scan found in the source? The three sample outcomes on the right come from the committed sample: 14 components are declared, 2 controllers are inferred, and <code>HarbourDbContext</code> has no public methods and no interface of its own. Interface properties and events are not recorded.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <h3>Why the signature nests in one object</h3>
+    <p>Operations already had <code>takes</code> and <code>returns</code>. Both are lists of model names. A flat new <code>returns</code> with the full return type would give one key two meanings. The Phase 03 gate check recorded this correction. The method record therefore nests parameters and return type under one <code>signature</code> object.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d m" viewBox="0 0 960 330" role="img" aria-label="Argument diagram comparing flat new keys with the nested signature object on an operation">
+      <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker></defs>
+      <text x="20" y="28" class="k">NOT TAKEN · NEW KEYS BESIDE THE OLD (ILLUSTRATION)</text>
+      <rect x="20" y="40" width="430" height="270" rx="10" class="box"/>
+      <text x="36" y="68" class="code">{ "name": "Cancel",</text>
+      <text x="36" y="90" class="code">  "takes": [],</text>
+      <rect x="28" y="102" width="414" height="26" rx="4" class="pbad"/>
+      <text x="36" y="120" class="code">  "returns": [],</text>
+      <text x="260" y="120" class="s">list of model names (existing)</text>
+      <text x="36" y="144" class="code">  "parameters": [ … ],</text>
+      <rect x="28" y="156" width="414" height="26" rx="4" class="pbad"/>
+      <text x="36" y="174" class="code">  "returns": { "type": "Task", … } }</text>
+      <text x="36" y="206" class="s">Same key. Two meanings: a list and an object.</text>
+      <text x="36" y="224" class="s">A reader of "returns" gets a list or an object.</text>
+      <text x="36" y="242" class="s">Code that reads the list breaks on an object.</text>
+      <text x="36" y="272" class="s badt">Meaning of an existing key changes.</text>
+      <text x="500" y="28" class="k">TAKEN · ONE NESTED OBJECT (components.json)</text>
+      <rect x="500" y="40" width="440" height="270" rx="10" class="box hot"/>
+      <text x="516" y="68" class="code">{ "name": "Cancel", "file": …, "line": 43,</text>
+      <rect x="508" y="80" width="424" height="46" rx="4" class="mute"/>
+      <text x="516" y="98" class="code">  "takes": [],   "returns": [],</text>
+      <text x="516" y="116" class="s">unchanged: model names, same meaning</text>
+      <rect x="508" y="134" width="424" height="120" rx="4" class="chip"/>
+      <text x="516" y="152" class="code">  "signature": { "text": "Task Cancel(long bookingId)",</text>
+      <text x="516" y="170" class="code">    "generics": [],</text>
+      <text x="516" y="188" class="code">    "parameters": [ { "name": "bookingId", "type": "long", … } ],</text>
+      <text x="516" y="206" class="code">    "returns": { "type": "Task", "unwrapped": null,</text>
+      <text x="516" y="224" class="code">                 "async": true, "models": [] } },</text>
+      <text x="516" y="246" class="code accb">  "contract": "IBookingManager.Cancel" }</text>
+      <text x="516" y="282" class="s accb">New keys only. No old key changes. The format id stays /1.</text>
+    </svg>
+    <figcaption><b>Argument diagram · nesting.</b> The left side is an illustration of the correction in the Phase 03 gate check, not a code path. The right side is the real shape of the operation in the sample.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="view">
+  <div class="prose">
+    <div class="secnum">6 · The view</div>
+    <h2>Three detail levels, a minimap and the navigation of the benchmark</h2>
+    <p>The component boxes size themselves to their content. <code>Layout.sizes</code> computes the width, the height and the method rows of each box per level (<code>layout.js:17-26</code>). Table and API boxes never change.</p>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Level</th><th>Component box</th><th>Rule</th></tr>
+    <tr><td><code>names</code></td><td>210 × 46 px</td><td>Name and a sub line, as before.</td></tr>
+    <tr><td><code>contract</code> (default)</td><td>210 px wide, 46 px + 18 px per method</td><td>One row per contract method, with the method name.</td></tr>
+    <tr><td><code>signatures</code></td><td>210 to 460 px wide, same height as Contract</td><td>One row per method with <code>signature.text</code>. The width follows the longest line at 7 px per character plus 24 px. A line over the cap ends in "…". The full text is in the row's tooltip and in the panel.</td></tr>
+  </table></div>
+  <figure class="scroll">
+    <svg class="d w" viewBox="0 0 1100 380" role="img" aria-label="Argument diagram: the BookingManager box at each detail level and the Cancel panel before and after">
+      <defs><marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker></defs>
+      <text x="16" y="36" class="k">BEFORE · ONE LEVEL</text>
+      <rect x="16" y="50" width="210" height="46" rx="6" class="mute"/>
+      <text x="26" y="69" class="t">BookingManager</text><text x="26" y="85" class="s">3 operations</text>
+      <text x="250" y="36" class="k">AFTER · NAMES · 210 × 46</text>
+      <rect x="250" y="50" width="210" height="46" rx="6" class="mute"/>
+      <text x="260" y="69" class="t">BookingManager</text><text x="260" y="85" class="s">3 operations</text>
+      <text x="484" y="36" class="k acc">AFTER · CONTRACT · 210 × 100</text>
+      <rect x="484" y="50" width="210" height="100" rx="6" class="chip hot"/>
+      <text x="494" y="69" class="t">BookingManager</text><text x="494" y="85" class="s">3 operations</text>
+      <text x="498" y="108" class="code">Book</text>
+      <text x="498" y="126" class="code accb">Cancel</text>
+      <text x="498" y="144" class="code">JoinWaitlist</text>
+      <text x="730" y="36" class="k acc">AFTER · SIGNATURES · 346 × 100</text>
+      <rect x="730" y="50" width="346" height="100" rx="6" class="chip hot"/>
+      <text x="740" y="69" class="t">BookingManager</text><text x="740" y="85" class="s">3 operations</text>
+      <text x="744" y="108" class="code">Task&lt;BookingDto&gt; Book(BookRequest request)</text>
+      <text x="744" y="126" class="code accb">Task Cancel(long bookingId)</text>
+      <text x="744" y="144" class="code">Task JoinWaitlist(long eventId, long personId)</text>
+      <rect x="16" y="200" width="450" height="150" rx="9" class="pwarn"/>
+      <text x="32" y="226" class="k">OPERATION PANEL · BEFORE</text>
+      <text x="32" y="254" class="t">BookingManager.Cancel</text>
+      <text x="32" y="280" class="code">Takes none · returns none</text>
+      <text x="32" y="308" class="s">The parameter bookingId, its type long and the</text>
+      <text x="32" y="324" class="s">Task return are not visible anywhere.</text>
+      <rect x="500" y="200" width="576" height="150" rx="9" class="chip hot"/>
+      <text x="516" y="226" class="k acc">OPERATION PANEL · AFTER</text>
+      <text x="516" y="254" class="t">BookingManager.Cancel</text>
+      <text x="516" y="280" class="code accb">Task Cancel(long bookingId)</text>
+      <text x="516" y="298" class="s">contract IBookingManager.Cancel</text>
+      <text x="516" y="324" class="code">Takes none · returns none</text>
+      <text x="740" y="324" class="s">kept for compatibility, same meaning</text>
+      <path d="M590 152 L590 196" class="eh" marker-end="url(#a7)"/>
+      <path d="M900 152 L900 196" class="eh" marker-end="url(#a7)"/>
+    </svg>
+    <figcaption><b>Argument diagram · what the reader sees for Cancel.</b> At Names the box looks as before. At Contract and Signatures the box shows the method. The panel shows the full signature and the contract link. The old "takes none · returns none" line stays, because the old lists stay. The sizes in the diagram are the sizes <code>Layout.sizes</code> returns for the sample: 210 × 46, 210 × 100 and 346 × 100. T-9 proves the same rules on the fixture.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <h3>Navigation</h3>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Control</th><th>Behaviour</th><th>Where</th></tr>
+    <tr><td>Level buttons</td><td>Set <code>st.level</code>, store it per codebase in <code>localStorage</code>, rebuild and refit the view.</td><td><code>app.js:255-257</code></td></tr>
+    <tr><td>Zoom percentage, <code>+</code>, <code>-</code>, <code>0</code>, Fit</td><td>Zoom between 0.08 and 4. <code>0</code> fits the diagram.</td><td><code>app.js:37-47</code>, <code>:273-282</code></td></tr>
+    <tr><td>Double-click</td><td>On a box: zoom to the box. On empty space: zoom in by 1.6.</td><td><code>app.js:79-83</code></td></tr>
+    <tr><td>Minimap</td><td>One rectangle per box and the visible area. Click or drag to centre the view there.</td><td><code>minimap.js</code>, <code>app.js:28</code></td></tr>
+    <tr><td>Sidebar toggle, theme</td><td>The sidebar collapses. The theme (system, light, dark) is stored per codebase.</td><td><code>app.js:258-269</code></td></tr>
+    <tr><td>Zoom below 0.45</td><td>The view shows only the box name (<code>svg.lod-low</code>). The text nodes stay in the page; CSS hides them.</td><td><code>app.js:32</code>, <code>viewer.css:70-71</code></td></tr>
+    <tr><td>Trace</td><td>A click on an operation marks the reached boxes and edges. At Contract and Signatures it also marks the reached method rows. For <code>BookingManager.Book</code> the sample marks 13 rows: the operation and its 12 reached methods.</td><td><code>app.js:102-117</code>, <code>layout.js:47-53</code></td></tr>
+    <tr><td>Deep links</td><td><code>#c=&lt;component&gt;</code>, <code>#o=&lt;Component.Operation&gt;</code>, <code>#m=&lt;model&gt;</code>.</td><td><code>app.js:288-291</code></td></tr>
+  </table></div>
+  <div class="prose">
+    <p>The view does not bring two benchmark features: dragging boxes and "Reset layout". The Architect's scope left them out (DD-6).</p>
+    <h3>Usage</h3>
+    <p>Run the CLI on a C# source folder. Open the written <code>view.html</code> in a browser. The page needs no server and makes no external request.</p>
+  </div>
+<pre><code>python skills/arch/arch-ontology-components/scripts/inspect_components.py &lt;source-folder&gt; \
+    --name &lt;codebase&gt; [--taxonomy &lt;file&gt;] [--data-store &lt;name&gt;] [--root &lt;repo-root&gt;]
+python -I examples/components-ontology/make_sample.py     # rebuild the committed sample</code></pre>
+  <div class="prose">
+    <p>Configuration: the default taxonomy is <code>taxonomies/idesign.json</code>. The skill has no other setting. It uses no dependency outside the Python standard library. The tests that run <code>layout.js</code> need <code>node</code>; they skip with a stated reason when <code>node</code> is not on <code>PATH</code>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="why">
+  <div class="prose">
+    <div class="secnum">7 · What changed, and why</div>
+    <h2>Decisions, alternatives and verdicts</h2>
+    <p>The bundle ran in autonomous mode. The delegate took each decision and the Architect reviewed all of them in one review round. Every decision below is <span class="st ok">ADOPTED</span> by the Architect. Four became ADRs with status <span class="st ok">DECIDED</span>. No prototype ran in Phase 03.</p>
+    <p>The ADRs record each decision and its basis. They do not record a reason per rejected option. The "why not" column below states the effect of each option from the Phase 02 findings and the test scenarios.</p>
+  </div>
+
+  <h3>The four ADRs</h3>
+  <div class="tbl"><table>
+    <tr><th>ADR</th><th>Status</th><th>Reach</th><th>Decision in one line</th><th>Delegated decisions</th></tr>
+    <tr><td><a href="../adrs/2026-12-13.service_contract_for_every_component.md">service_contract_for_every_component</a></td><td><span class="st ok">DECIDED</span></td><td>binding (B-1)</td><td>Every classified component has a <code>contract</code>: the methods of the scanned interfaces it implements, else its public methods as <code>inferred</code>.</td><td>DD-3, DD-7 · ADOPTED</td></tr>
+    <tr><td><a href="../adrs/2026-12-13.contract_method_record.md">contract_method_record</a></td><td><span class="st ok">DECIDED</span></td><td>binding (B-1)</td><td>A method records a <code>signature</code> object with text, generics, ordered parameters and return type. Operations and calls carry it. <code>takes</code> and <code>returns</code> stay.</td><td>DD-4, DD-12, DD-13 · ADOPTED</td></tr>
+    <tr><td><a href="../adrs/2026-12-13.additive_components_format.md">additive_components_format</a></td><td><span class="st ok">DECIDED</span></td><td>binding (B-6)</td><td>The new keys go under <code>speccen.ontology.components/1</code>. No key is removed or changed. <code>counts</code> gains <code>contract_methods</code>.</td><td>DD-8 · ADOPTED</td></tr>
+    <tr><td><a href="../adrs/2026-12-13.view_logic_tested_with_node.md">view_logic_tested_with_node</a></td><td><span class="st ok">DECIDED</span></td><td>binding (B-4)</td><td>The pure layout functions run in <code>node</code> from a Python unit test. No npm package.</td><td>DD-21 · ADOPTED</td></tr>
+  </table></div>
+
+  <h3>Alternatives not taken</h3>
+  <div class="tbl"><table>
+    <tr><th>Decision</th><th>Taken</th><th>Not taken</th><th>Why not</th></tr>
+    <tr><td rowspan="3">Which methods form the contract (DD-3, DD-7)</td><td rowspan="3">Methods of every scanned interface the class lists, with the interfaces those extend. Framework interfaces left out. Fallback: public methods, <code>inferred</code>.</td><td>The class's public methods, always</td><td>They show the implementation, not the interface. T-3 expects <code>ShowcaseEngine</code> to hold its interface methods but not <code>Helper</code>.</td></tr>
+    <tr><td>Only the component's own <code>I&lt;Name&gt;</code></td><td>It misses methods that come from a base interface, such as <code>Count</code> of <code>IShowcaseBase</code> (T-3). In the sample every component has at most one own interface, so the sample alone cannot show the gap; the fixture does.</td></tr>
+    <tr><td>Managers only (the operations)</td><td>The brief asks for "the public service contract methods" and names no role. The confirmed scope is "for all roles".</td></tr>
+    <tr><td rowspan="3">What a method records (DD-4, DD-12, DD-13)</td><td rowspan="3">A full <code>signature</code> object, also on operations and calls.</td><td>Model types only (the situation before)</td><td>It drops parameter names, order, primitive types and the <code>Task</code> wrapper. <code>Cancel</code> then shows "takes none · returns none".</td></tr>
+    <tr><td>Parameter types only</td><td>The brief asks for the parameters and the return type.</td></tr>
+    <tr><td>The type text only</td><td>It gives no structure for the next layer to read: no modifier, nullability, default or model link.</td></tr>
+    <tr><td>Format change (DD-8)</td><td>Additive under <code>/1</code>.</td><td>A new format id <code>/2</code></td><td>No key changes meaning, and only this skill reads operations, calls and contracts. The index script compares the format id for equality (<code>ontology_index.py:67</code>), so a new id would need a change there for no gain.</td></tr>
+    <tr><td rowspan="2">How the logic is tested (DD-21)</td><td rowspan="2"><code>node</code> runs the pure functions from <code>unittest</code>.</td><td>A static page check only</td><td>It cannot prove sizes, the 460 px cap or the trace marks. The earlier bundle checked the view only by a headless render.</td></tr>
+    <tr><td>A JS test runner</td><td>It adds a dependency. The standing ADR <code>code_layer_stdlib_scanner</code> says no new dependency.</td></tr>
+  </table></div>
+
+  <h3>Smaller decisions that shaped the result</h3>
+  <div class="tbl"><table>
+    <tr><th>Decision</th><th>Outcome</th><th>Not taken</th><th>Status</th></tr>
+    <tr><td>DD-5 Existing behaviour stays</td><td><code>takes</code>, <code>returns</code>, deep links, one self-contained file, read-only code access</td><td>Replace <code>takes</code> and <code>returns</code> with the signature</td><td><span class="st ok">ADOPTED</span></td></tr>
+    <tr><td>DD-6 Benchmark aids, no dragging</td><td>Zoom percentage, double-click, <code>+</code> and <code>-</code>, sidebar toggle</td><td>Full parity with dragging and Reset layout</td><td><span class="st ok">ADOPTED</span></td></tr>
+    <tr><td>DD-9 Minimap is an adapted copy</td><td><code>viewer/minimap.js</code>, no shared code</td><td>A shared module in <code>skills/arch/</code></td><td><span class="st ok">ADOPTED</span></td></tr>
+    <tr><td>DD-14 Long signatures</td><td>Grow to 460 px, then cut with "…"</td><td>Wrap lines; a fixed width</td><td><span class="st ok">ADOPTED</span></td></tr>
+    <tr><td>DD-15 Level is remembered</td><td><code>localStorage</code> per codebase, default <code>Contract</code></td><td>Default <code>Names</code></td><td><span class="st ok">ADOPTED</span></td></tr>
+    <tr><td>DD-18 Viewer structure</td><td>Six modules and one state object, as the benchmark</td><td>Extend the three old modules in place</td><td><span class="st ok">ADOPTED</span></td></tr>
+    <tr><td>DD-19 Zoom threshold</td><td>0.45, as the benchmark</td><td>Another value</td><td><span class="st ok">ADOPTED</span></td></tr>
+    <tr><td>DD-20 Signature text</td><td>One line, single spaces, no attributes</td><td>The source text verbatim</td><td><span class="st ok">ADOPTED</span></td></tr>
+    <tr><td>DD-22 Deviation 1</td><td>The earlier sample check stays red until the sample is regenerated</td><td>Regenerate the sample in plan phase 1</td><td><span class="st ok">ADOPTED</span></td></tr>
+  </table></div>
+
+  <h3>Verdicts</h3>
+  <p class="prose">Each row states whether the change was needed, or whether it was a choice that could have gone elsewhere.</p>
+  <div class="tbl"><table>
+    <tr><th>Change</th><th>Verdict</th><th>Reason</th></tr>
+    <tr><td>Scanner keeps bodyless interface and abstract members</td><td><span class="tag req">Required</span></td><td>Without it every interface has no methods. The sample had 14 empty interfaces (<code>scan_csharp.py:302</code>).</td></tr>
+    <tr><td>New <code>params()</code></td><td><span class="tag corr">Required for correctness</span></td><td>The old parser turned <code>params string[]</code> into <code>params string</code>, broke tuples and dropped defaults (Phase 02 probe).</td></tr>
+    <tr><td>A contract on every component</td><td><span class="tag req">Required</span> by the brief</td><td>The rule that picks the methods is a choice. The ADR records it.</td></tr>
+    <tr><td>One nested <code>signature</code> object</td><td><span class="tag corr">Required for correctness</span></td><td>A flat <code>returns</code> object would clash with the existing <code>returns</code> list.</td></tr>
+    <tr><td><code>takes</code> and <code>returns</code> stay</td><td><span class="tag corr">Required for compatibility</span></td><td>DD-5 and the additive format rule.</td></tr>
+    <tr><td>Additive under <code>/1</code></td><td><span class="tag choice">Choice</span></td><td>A <code>/2</code> was possible. It would add cost and no benefit.</td></tr>
+    <tr><td><code>layout.js</code> without DOM access</td><td><span class="tag req">Required</span> for the Node tests</td><td>ADR <code>view_logic_tested_with_node</code>.</td></tr>
+    <tr><td>Adapted copy of the minimap</td><td><span class="tag choice">Placement choice</span></td><td>Shared code was possible. Each skill inlines only its own <code>viewer/</code> folder.</td></tr>
+    <tr><td>Contract as default level, 0.45 threshold, remembered theme</td><td><span class="tag choice">Choice</span></td><td>They follow the benchmark and the Architect's wording. They are settings, not needs.</td></tr>
+  </table></div>
+
+  <h3>Deviation</h3>
+  <div class="callout">
+    <p><b>Deviation 1.</b> The view seam in <code>index.html</code> made the committed sample stale. The earlier sample check (<code>DocumentTests.test_documents_and_sample</code>) stayed red until plan phase 6 regenerated the sample. The plan text named T-11 where it meant the Node tests T-9 and T-10. No scenario, contract or scope changed. Decision: DD-22, <span class="st ok">ADOPTED</span>.</p>
+  </div>
+  <div class="callout">
+    <p><b>Lessons from this feature.</b> The first components bundle shipped with 14 empty interfaces, and nobody saw it: check the sample for empty collections. The headless render found that a level change must refit the view; unit tests did not find it. Read parameter text from the comment-free source, but split it on the string-blanked text: otherwise a comma inside a default string splits the parameter.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="limits">
+  <div class="prose">
+    <div class="secnum">8 · Limits, security and tests</div>
+    <h2>What the skill does not do, how it stays safe, and how it is proved</h2>
+    <h3>Known limits</h3>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Limit</th><th>Effect</th></tr>
+    <tr><td>The scanner reads text, not syntax trees (it never builds the code).</td><td>The Phase 04 specification lists what the fixture does not cover: explicit interface implementations (<code>Task IFoo.Bar()</code>), default interface methods and C# 11 static abstract members. Real codebases with source generators, or with partial interfaces across files beyond the fixture, are also untested.</td></tr>
+    <tr><td>Only interfaces declared in the scanned source count.</td><td>Framework and package interfaces are left out. A class with only such interfaces gets an <code>inferred</code> contract.</td></tr>
+    <tr><td>Interface properties and events are not recorded.</td><td>The contract holds methods only (DD-7).</td></tr>
+    <tr><td>An inferred contract is every public method.</td><td>It can list helper methods. The entry says <code>inferred</code> and gives the reason.</td></tr>
+    <tr><td>A contract link matches by name and parameter types.</td><td><code>contract_link()</code> (<code>component_model.py:284</code>) compares the parameter type text. A class method with the same types but a different meaning links too.</td></tr>
+    <tr><td>Box width is an estimate at 7 px per character.</td><td>The font can differ by system, so a line can be a little wider or narrower than its box (<code>layout.js:4</code>).</td></tr>
+    <tr><td>Below zoom 0.45 CSS hides the text, but the nodes stay.</td><td>A very large codebase at Signatures level still has many text nodes (Phase 02 estimate: thousands for hundreds of components).</td></tr>
+    <tr><td>Pointer behaviour is not driven by a test.</td><td>Minimap drag, double-click zoom and keys have no automated test. The pure functions behind them are tested (T-9, T-10). A headless render at accept showed that the page draws.</td></tr>
+    <tr><td>The stored level is not tested across page loads.</td><td><code>localStorage</code> is read once at start (<code>app.js:13</code>). A blocked store falls back to <code>contract</code>.</td></tr>
+    <tr><td>Parameter defaults are recorded as written.</td><td>The secret check compares only values from <code>appsettings*.json</code> (<code>inspect_components.py:57</code>, <code>:89</code>). A literal in a C# default value is not checked. See the open point below.</td></tr>
+  </table></div>
+
+  <div class="prose">
+    <h3>Security</h3>
+    <ul class="tight">
+      <li><b>Names stay text.</b> The view shows names from a scanned codebase. <code>Core.svg</code> sets text with <code>textContent</code> (<code>core.js:9</code>). Panels build HTML only through <code>esc()</code> (<code>core.js:5</code>, <code>app.js:7</code>). The repository's security policy puts prompt-injection weaknesses in scope.</li>
+      <li><b>The data cannot close its script tag.</b> <code>embed_json</code> escapes <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code>, U+2028 and U+2029 (<code>render_view.py:25</code>). <code>render()</code> refuses a viewer source that contains <code>&lt;/script</code> or <code>&lt;/style</code> (<code>render_view.py:36</code>). T-8 checks that the embedded data has no unescaped <code>&lt;/</code>.</li>
+      <li><b>No external request.</b> <code>view.html</code> has no external URL. T-8 checks it.</li>
+      <li><b>Read-only on the code.</b> The scanner reads files as text. It never builds or runs the code.</li>
+      <li><b>Configuration values are never recorded.</b> The CLI checks every output for a value from <code>appsettings*.json</code> and writes nothing if it finds one (exit code 4). This follows the standing ADR <code>configuration_values_never_recorded</code>.</li>
+    </ul>
+    <h3>Error handling and performance</h3>
+    <ul class="tight">
+      <li>The CLI returns a stated error and an exit code for bad input: 2 for usage, a missing folder or a bad file, 4 for a configuration value in an output.</li>
+      <li>The scanner makes one regex pass per type body. Reading interface members adds at most the number of interface members. The cost stays linear in the source size.</li>
+      <li>The same <code>components.json</code> gives a byte-identical <code>view.html</code>. The tests compare the committed sample with a fresh build (T-11).</li>
+    </ul>
+  </div>
+
+  <h3>Tests</h3>
+  <p class="prose">All 11 tests are Proof tests of class proof-1, in <code>ContractTests</code> in <code>tests/arch-ontology/test_components_ontology.py</code>. The test register shows 11 planned tests and no open divergence. Each test failed first on an assertion at <code>e7bbd31</code> and passed at <code>d3311c6</code>. The fixture gained <code>ShowcaseEngine.cs</code>, <code>LooseEngine.cs</code> and <code>MarkerEngine.cs</code> for the edge cases.</p>
+  <div class="tbl"><table>
+    <tr><th>ID</th><th>Requirement</th><th>Location</th><th>What it proves</th></tr>
+    <tr><td>T-1</td><td>R-1</td><td><code>:460</code></td><td><code>IBookingManager</code> has <code>Book</code> and <code>Cancel</code>. <code>IShowcaseEngine</code> has 6 methods, two named <code>Run</code>. <code>IMarkerEngine</code> has none.</td></tr>
+    <tr><td>T-2</td><td>R-2</td><td><code>:473</code></td><td>Parameters: <code>params string[]</code>, <code>out</code>, <code>ref</code>, a default <code>1</code>, a nullable with default <code>null</code>, a tuple as one parameter, an attribute stripped.</td></tr>
+    <tr><td>T-3</td><td>R-3</td><td><code>:487</code></td><td>The contract rule for <code>BookingManager</code>, <code>PricingEngine</code> (no <code>Surcharge</code>), <code>ShowcaseEngine</code> (no <code>IDisposable</code>), <code>LooseEngine</code> (inferred), <code>MarkerEngine</code> (empty).</td></tr>
+    <tr><td>T-4</td><td>R-4</td><td><code>:507</code></td><td>Signature text and fields for <code>Cancel</code>, <code>Book</code>, <code>TryFind</code>, <code>First</code> (generics) and <code>Range</code>.</td></tr>
+    <tr><td>T-5</td><td>R-5</td><td><code>:526</code></td><td>The operation <code>Cancel</code> has the signature, the contract link and empty <code>takes</code> and <code>returns</code>. A call carries its target's signature.</td></tr>
+    <tr><td>T-6</td><td>R-6</td><td><code>:536</code></td><td>The format id is unchanged. <code>counts.contract_methods</code> is the sum of the contracts. Every earlier key keeps its value.</td></tr>
+    <tr><td>T-7</td><td>R-7</td><td><code>:560</code></td><td>The "Service contract" section, the <code>- Signature:</code> line, the inferred note, "None." and the summary column.</td></tr>
+    <tr><td>T-8</td><td>R-8, R-9, R-10</td><td><code>:575</code></td><td>The page holds the six modules, the level buttons, the minimap host, the zoom percentage and the sidebar toggle. The data is escaped. No external URL.</td></tr>
+    <tr><td>T-9</td><td>R-8</td><td><code>:597</code></td><td>In Node: sizes per level, the 460 px cap, the "…" cut, and table boxes unchanged.</td></tr>
+    <tr><td>T-10</td><td>R-9, R-10</td><td><code>:624</code></td><td>In Node: <code>marks(data, "BookingManager.Book")</code> holds <code>PricingEngine.Price</code> and <code>VenueAccess.Get</code>. The layout bounds contain every box.</td></tr>
+    <tr><td>T-11</td><td>R-11</td><td><code>:643</code></td><td><code>SKILL.md</code> names the contract, Signatures and the minimap. The sample has the expected contracts. The committed sample equals a fresh build.</td></tr>
+  </table></div>
+  <div class="callout warn">
+    <p><b>Open point for the Architect.</b> The signature records a parameter default as written in the C# source. The configuration-value check does not cover literals in source code. The bundle did not decide whether a default needs the same protection. This page records the point and does not settle it.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="refs">
+  <div class="prose">
+    <div class="secnum">9 · References</div>
+    <h2>Source map and basis</h2>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Path</th><th>Role</th></tr>
+    <tr><td><code>skills/arch/arch-ontology-components/scripts/scan_csharp.py</code></td><td>Scanner. <code>params</code> <code>:221</code>, <code>_members</code> <code>:277</code>.</td></tr>
+    <tr><td><code>skills/arch/arch-ontology-components/scripts/component_model.py</code></td><td>Model and pages. <code>build</code> <code>:190</code>, <code>signature</code> <code>:235</code>, <code>contract</code> <code>:263</code>, <code>component_page</code> <code>:712</code>.</td></tr>
+    <tr><td><code>skills/arch/arch-ontology-components/scripts/render_view.py</code></td><td>Renders and inlines the six modules (<code>MODULES</code>, <code>:22</code>).</td></tr>
+    <tr><td><code>skills/arch/arch-ontology-components/scripts/inspect_components.py</code></td><td>CLI and file writer.</td></tr>
+    <tr><td><code>skills/arch/arch-ontology-components/viewer/</code></td><td><code>core.js</code>, <code>model.js</code>, <code>layout.js</code>, <code>draw.js</code>, <code>minimap.js</code>, <code>app.js</code>, <code>index.html</code>, <code>viewer.css</code>.</td></tr>
+    <tr><td><code>examples/components-ontology/</code></td><td>The invented sample: <code>src/</code> and <code>ontology/components/harbour_events/</code>. Rebuilt by <code>make_sample.py</code>.</td></tr>
+    <tr><td><code>tests/arch-ontology/test_components_ontology.py</code></td><td><code>ContractTests</code>, T-1 – T-11.</td></tr>
+    <tr><td><code>skills/arch/arch-ontology-data-store/viewer/</code></td><td>The benchmark. Not changed.</td></tr>
+  </table></div>
+  <div class="prose">
+    <ul class="tight">
+      <li><b>Intent:</b> <a href="../phase-04-specification/specification.html">Specification (Phase 04)</a>: what the team set out to build. This page shows what was built.</li>
+      <li><b>ADRs:</b> <a href="../adrs/2026-12-13.service_contract_for_every_component.md">service_contract_for_every_component</a>, <a href="../adrs/2026-12-13.contract_method_record.md">contract_method_record</a>, <a href="../adrs/2026-12-13.additive_components_format.md">additive_components_format</a>, <a href="../adrs/2026-12-13.view_logic_tested_with_node.md">view_logic_tested_with_node</a>. All <code>DECIDED</code>.</li>
+      <li><b>Delegated decisions:</b> <a href="../delegated-decisions.md">DD-1 – DD-22</a>, all <code>ADOPTED</code>.</li>
+      <li><b>Test register:</b> <a href="../test-register.md">test-register.md</a>.</li>
+      <li><b>Standing decisions that bind the change:</b> <code>code_layer_layout</code> (files and format id), <code>code_layer_stdlib_scanner</code> (no new dependency), <code>provenance_on_every_link</code>, <code>configuration_values_never_recorded</code>.</li>
+      <li><b>Bundle basis:</b> phases 01 – 06 of this bundle, the four ADRs, <code>delegated-decisions.md</code>, the audience seeds (<code>doc-*.md</code> in phases 02, 04 and 06) and the durable store under <code>.speccen/decisions/</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <a href="../index.md">Index</a> · <a href="../STATE.md">State</a> · <a href="../log.md">Log</a> · <a href="./reference.md">Reduced view</a> · <a href="../phase-04-specification/specification.html">Intent specification</a>
+</footer>
+</div>
+</body>
+</html>

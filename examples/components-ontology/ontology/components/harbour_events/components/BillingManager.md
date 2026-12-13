@@ -15,12 +15,20 @@ description: "Manager BillingManager: operations, calls and links"
 - Role: Manager — inferred: name ends in Manager (id `role:BillingManager`)
 - Dependencies: `IBillingAccess`, `IInvoicingEngine`, `IMailAccess`, `IPaymentGatewayAccess`
 
+## Service contract
+
+- `Task Invoice(long bookingId)` — `IBillingManager` · `Managers/BillingManager.cs:9` · declared
+- `Task<PaymentReceipt> RecordPayment(PaymentRequest request)` — `IBillingManager` · `Managers/BillingManager.cs:10` · declared · models [`PaymentReceipt`](../models/PaymentReceipt.md), [`PaymentRequest`](../models/PaymentRequest.md)
+- `Task Refund(RefundRequest request)` — `IBillingManager` · `Managers/BillingManager.cs:11` · declared · models [`RefundRequest`](../models/RefundRequest.md)
+
 ## Operations
 
 ### Invoice
 
 `Managers/BillingManager.cs:29`
 
+- Signature: `Task Invoice(long bookingId)`
+- Contract: `IBillingManager.Invoice`
 - Takes: —
 - Returns: —
 - Reaches: `BillingAccess.CreateInvoice`, `BookingAccess.Lines`, `ClockUtility.Today`, `InvoicingEngine.Compose`, `MailAccess.SendInvoice`
@@ -31,6 +39,8 @@ description: "Manager BillingManager: operations, calls and links"
 
 `Managers/BillingManager.cs:35`
 
+- Signature: `Task<PaymentReceipt> RecordPayment(PaymentRequest request)`
+- Contract: `IBillingManager.RecordPayment`
 - Takes: [`PaymentRequest`](../models/PaymentRequest.md)
 - Returns: [`PaymentReceipt`](../models/PaymentReceipt.md)
 - Reaches: `BillingAccess.AddPayment`, `PaymentGatewayAccess.Capture`
@@ -41,6 +51,8 @@ description: "Manager BillingManager: operations, calls and links"
 
 `Managers/BillingManager.cs:42`
 
+- Signature: `Task Refund(RefundRequest request)`
+- Contract: `IBillingManager.Refund`
 - Takes: [`RefundRequest`](../models/RefundRequest.md)
 - Returns: —
 - Reaches: `BillingAccess.AddRefund`, `PaymentGatewayAccess.Refund`

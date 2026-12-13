@@ -15,6 +15,12 @@ description: "ResourceAccess BillingAccess: operations, calls and links"
 - Role: ResourceAccess — inferred: name ends in Access (id `role:BillingAccess`)
 - Dependencies: `HarbourDbContext`
 
+## Service contract
+
+- `Task<InvoiceDto> CreateInvoice(long bookingId, IReadOnlyList<BookingLineDto> lines, DateOnly issuedOn)` — `IBillingAccess` · `Access/BillingAccess.cs:8` · declared · models [`BookingLineDto`](../models/BookingLineDto.md), [`InvoiceDto`](../models/InvoiceDto.md)
+- `Task AddPayment(PaymentRequest request, PaymentReceipt receipt)` — `IBillingAccess` · `Access/BillingAccess.cs:9` · declared · models [`PaymentReceipt`](../models/PaymentReceipt.md), [`PaymentRequest`](../models/PaymentRequest.md)
+- `Task AddRefund(RefundRequest request)` — `IBillingAccess` · `Access/BillingAccess.cs:10` · declared · models [`RefundRequest`](../models/RefundRequest.md)
+
 ## Calls out
 
 None.

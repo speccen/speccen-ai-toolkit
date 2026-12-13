@@ -15,12 +15,19 @@ description: "Manager EventManager: operations, calls and links"
 - Role: Manager — inferred: name ends in Manager (id `role:EventManager`)
 - Dependencies: `IClockUtility`, `IEventAccess`
 
+## Service contract
+
+- `Task<IReadOnlyList<SessionSummaryDto>> ListUpcoming()` — `IEventManager` · `Managers/EventManager.cs:9` · declared · models [`SessionSummaryDto`](../models/SessionSummaryDto.md)
+- `Task Publish(long eventId)` — `IEventManager` · `Managers/EventManager.cs:10` · declared
+
 ## Operations
 
 ### ListUpcoming
 
 `Managers/EventManager.cs:24`
 
+- Signature: `Task<IReadOnlyList<SessionSummaryDto>> ListUpcoming()`
+- Contract: `IEventManager.ListUpcoming`
 - Takes: —
 - Returns: [`SessionSummaryDto`](../models/SessionSummaryDto.md)
 - Reaches: `ClockUtility.Now`, `EventAccess.SessionsAfter`
@@ -31,6 +38,8 @@ description: "Manager EventManager: operations, calls and links"
 
 `Managers/EventManager.cs:26`
 
+- Signature: `Task Publish(long eventId)`
+- Contract: `IEventManager.Publish`
 - Takes: —
 - Returns: —
 - Reaches: `EventAccess.SetStatus`

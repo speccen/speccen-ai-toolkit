@@ -19,7 +19,7 @@ import pathlib
 import sys
 
 VIEWER = pathlib.Path(__file__).resolve().parent.parent / "viewer"
-MODULES = ("model.js", "draw.js", "app.js")
+MODULES = ("core.js", "model.js", "layout.js", "draw.js", "minimap.js", "app.js")
 
 
 def embed_json(doc):
