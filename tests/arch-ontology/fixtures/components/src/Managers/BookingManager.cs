@@ -5,7 +5,7 @@ namespace Fixture.Managers;
 
 public interface IBookingManager
 {
-    Task<int> Book(int eventId);
+    Task<Fixture.Contracts.BookingDto> Book(Fixture.Contracts.BookingRequest request);
     Task Cancel(int bookingId);
 }
 
@@ -25,13 +25,13 @@ public class BookingManager : IBookingManager
         _payments = payments;
     }
 
-    public async Task<int> Book(int eventId)
+    public async Task<Fixture.Contracts.BookingDto> Book(Fixture.Contracts.BookingRequest request)
     {
-        var price = _pricing.Price(eventId);
-        var venue = await _venues.Get(eventId);
+        var price = _pricing.Price(request.EventId);
+        var venue = await _venues.Get(request.EventId);
         _audit.Record("class Ghost is only text");
         await _payments.Charge(price);
-        return Validate(venue);
+        return new Fixture.Contracts.BookingDto { Reference = "B" + Validate(venue) };
     }
 
     public Task Cancel(int bookingId)

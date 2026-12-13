@@ -285,5 +285,115 @@ class DocumentTests(unittest.TestCase):
             self.assertEqual(fresh[rel], have[rel], f"{rel} is out of date: rerun examples/components-ontology/make_sample.py")
 
 
+def model(m, name):
+    return next(x for x in m["models"] if x["name"] == name)
+
+
+def prop(mod, name):
+    return next(p for p in mod["properties"] if p["name"] == name)
+
+
+class ModelLayerTests(unittest.TestCase):
+    def test_scanner_reads_model_detail(self):
+        # 2026-12-13.code_layer_of_the_system_ontology/T-16
+        facts = scan_mod.scan(FIXTURE / "src")
+        dto = facts["types"]["Fixture.Contracts.BookingDto"]
+        self.assertEqual(dto["summary"], "A booking as returned to clients.")
+        props = {p["name"]: p for p in dto["properties"]}
+        ref = props["Reference"]
+        self.assertEqual(ref["type"], "string")
+        self.assertTrue(ref["required"])
+        self.assertEqual([(a["name"], a["arguments"]) for a in ref["attributes"]],
+                         [("Required", None), ("MaxLength", "20"), ("JsonPropertyName", '"ref"')])
+        self.assertEqual(props["Id"]["accessors"], ["get", "init"])
+        self.assertTrue(props["Comment"]["nullable"])
+        self.assertEqual(props["Status"]["default"], "BookingStatus.Open")
+        self.assertTrue(props["LineCount"]["computed"])
+        request = {p["name"]: p for p in facts["types"]["Fixture.Contracts.BookingRequest"]["properties"]}
+        self.assertEqual(list(request), ["EventId", "Quantity", "Note"])
+        self.assertEqual([(a["name"], a["arguments"]) for a in request["Quantity"]["attributes"]], [("Range", "1, 10")])
+        self.assertEqual(request["Note"]["default"], "null")
+        status = facts["types"]["Fixture.Contracts.BookingStatus"]
+        self.assertEqual(status["kind"], "enum")
+        self.assertEqual([(m["name"], m["value"]) for m in status["members"]], [("Open", None), ("Confirmed", "2"), ("Cancelled", "9")])
+        self.assertIn({"source": "Venue", "target": "VenueDto", "reverse": True, "file": "Mapping/VenueProfile.cs", "line": 9},
+                      facts["object_maps"])
+
+    def test_model_selection(self):
+        # 2026-12-13.code_layer_of_the_system_ontology/T-17
+        m = build()
+        names = {x["name"] for x in m["models"]}
+        for n in ("BookingRequest", "BookingDto", "BookingLineDto", "BookingStatus", "VenueDto", "Venue", "Room", "Booking", "Ticket"):
+            self.assertIn(n, names)
+        for n in ("PriceCache", "BookingManager", "IBookingManager", "AppDbContext", "VenueConfiguration", "VenueProfile", "Odd"):
+            self.assertNotIn(n, names)
+        self.assertNotIn("VenueProfile", {c["name"] for c in m["components"]})
+        self.assertEqual(model(m, "BookingDto")["contains"], ["BookingLineDto", "BookingStatus"])
+
+    def test_model_roles(self):
+        # 2026-12-13.code_layer_of_the_system_ontology/T-18
+        m = build()
+        self.assertEqual((model(m, "Venue")["role"], model(m, "Venue")["role_provenance"]), ("Entity", "declared"))
+        self.assertEqual((model(m, "BookingRequest")["role"], model(m, "BookingRequest")["role_provenance"]), ("Request", "inferred"))
+        self.assertEqual(model(m, "BookingDto")["role"], "Contract")
+        self.assertEqual(model(m, "BookingStatus")["role"], "Enumeration")
+        tax = json.loads(IDESIGN.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            custom = pathlib.Path(tmp) / "t.json"
+            tax["model_roles"] = [{"name": "Message", "recognise": {"suffixes": ["Dto", "Request"]}}]
+            custom.write_text(json.dumps(tax))
+            m2 = build(taxonomy=custom)
+            self.assertEqual(model(m2, "BookingDto")["role"], "Message")
+            self.assertEqual(model(m2, "Venue")["role"], "unclassified")
+            tax["model_roles"] = [{"name": "X", "recognise": {"colour": ["red"]}}]
+            custom.write_text(json.dumps(tax))
+            with self.assertRaises(ValueError):
+                model_mod.load_taxonomy(custom)
+
+    def test_exchanges(self):
+        # 2026-12-13.code_layer_of_the_system_ontology/T-19
+        m = build()
+        book = next(o for o in component(m, "BookingManager")["operations"] if o["name"] == "Book")
+        self.assertEqual((book["takes"], book["returns"]), (["BookingRequest"], ["BookingDto"]))
+        calls = {(c["from"], c["to"]): c for c in m["calls"]}
+        price = calls[("BookingManager.Book", "PricingEngine.Price")]
+        self.assertEqual((price["takes"], price["returns"]), ([], []))
+        self.assertEqual(calls[("BookingManager.Book", "VenueAccess.Get")]["returns"], ["VenueDto"])
+        self.assertIn({"method": "BookingManager.Book", "direction": "returns"}, model(m, "BookingDto")["exchanged"])
+        self.assertIn({"method": "VenueAccess.Get", "direction": "returns"}, model(m, "VenueDto")["exchanged"])
+
+    def test_model_entity_and_column_links(self):
+        # 2026-12-13.code_layer_of_the_system_ontology/T-20
+        m = build()
+        links = {(l["model"], l["entity"]): l for l in m["model_links"]}
+        self.assertEqual(links[("VenueDto", "Venue")]["provenance"], "declared")
+        self.assertEqual(links[("BookingDto", "Booking")]["provenance"], "inferred")
+        self.assertIn("1 of 1", links[("BookingDto", "Booking")]["reason"])
+        self.assertNotIn(("BookingLineDto", "Booking"), links)
+        venue = model(m, "Venue")
+        self.assertEqual((prop(venue, "Capacity")["column"], prop(venue, "Capacity")["column_provenance"]), ("capacity_total", "declared"))
+        self.assertEqual((prop(venue, "Name")["column"], prop(venue, "Name")["column_provenance"]), ("name", "inferred"))
+        self.assertIsNone(prop(venue, "Rooms").get("column"))
+        self.assertEqual((venue["schema"], venue["table"]), ("venues", "venue"))
+
+    def test_model_pages_view_and_leak(self):
+        # 2026-12-13.code_layer_of_the_system_ontology/T-21
+        m = build()
+        pages = model_mod.pages(m)
+        self.assertIn("models/BookingDto.md", pages)
+        text = pages["models/BookingDto.md"]
+        self.assertIn("Reference", text)
+        self.assertIn("[Required]", text)
+        self.assertIn("[MaxLength(20)]", text)
+        data = re.search(r'<script type="application/json" id="components-data">(.*?)</script>', view_mod.render(m), re.S)
+        self.assertIn("BookingDto", [x["name"] for x in json.loads(data.group(1))["models"]])
+        prop(model(m, "BookingDto"), "Comment")["default"] = '"' + SECRET + '"'
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(inspect_components.Fail) as ctx:
+                inspect_components.write_outputs(tmp, m, {SECRET})
+            self.assertEqual(ctx.exception.code, 4)
+            self.assertFalse((pathlib.Path(tmp) / ".speccen").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

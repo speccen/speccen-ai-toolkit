@@ -6,6 +6,7 @@ type: Log
 
 ## 2026-12-13
 
+- **13:05 — CLOSE-OUT → SPECIFICATION (amendment 1)** — Architect: include "the canonical/dto models exchanged between components … with the models' properties, attributes, ... in detail"; "Extend this bundle"; scope "Exchanged + reachable". DD-24 – DD-30; plan phases 8 – 10; R-15 – R-20; T-16 – T-21
 - **12:57 — IMPLEMENTATION → CLOSE-OUT** — implementation accepted under delegation: T-1 – T-15 green at `3f1932c`, register synced (`--final` ok), headless render checked · mode: autonomous (bundle config)
 - **12:57 — IMPLEMENTATION** — plan phases 6 – 7: SKILL.md, governing docs, README, ARCHITECTURE, CI, `examples/components-ontology/`; Deviations 2 and 3
 - **12:51 — IMPLEMENTATION** — Architect: rename to `arch-ontology-components` ([Deviation 1](./phase-05-implementation/phase.md#deviations)); DD-11 overridden, DD-16 amended; layer folder `components/`, `components.json`, format `speccen.ontology.components/1`

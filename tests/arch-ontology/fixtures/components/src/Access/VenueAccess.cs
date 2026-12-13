@@ -4,7 +4,7 @@ namespace Fixture.Access;
 
 public interface IVenueAccess
 {
-    Task<object> Get(int id);
+    Task<Fixture.Contracts.VenueDto> Get(int id);
     Task Release(int bookingId);
 }
 
@@ -17,7 +17,7 @@ public class VenueAccess : IVenueAccess
         _db = db;
     }
 
-    public async Task<object> Get(int id)
+    public async Task<Fixture.Contracts.VenueDto> Get(int id)
     {
         var room = _db.Rooms.FirstOrDefault(r => r.VenueId == id);
         return await _db.Venues.FindAsync(id);

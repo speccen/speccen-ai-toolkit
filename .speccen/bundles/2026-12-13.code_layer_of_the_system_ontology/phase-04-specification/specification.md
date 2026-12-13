@@ -140,6 +140,52 @@ The repository SHALL hold an invented C# sample whose generated code layer is cu
 - WHEN `make_sample.py` runs
 - THEN its output equals the committed `examples/code-ontology/ontology`
 
+## Amendment 1 — models exchanged between components
+
+The Architect asked for the models exchanged between components, with their properties and attributes in detail (DD-24 – DD-30).
+
+### Requirement R-15: Models exchanged between components
+The layer SHALL record as models the codebase types in component method signatures, the types reachable from them through properties, and the EF Core entities, and no other type.
+
+#### Scenario: models exchanged between components
+- WHEN the fixture is built
+- THEN `BookingRequest`, `BookingDto`, `BookingLineDto`, `BookingStatus` and the entities are models, and `PriceCache` (used only inside an Engine) is not
+
+### Requirement R-16: Models in detail
+The layer SHALL record each model's properties with type, nullability, `required`, accessors, default and attributes with their arguments, positional record parameters as properties, enum members with values, and the XML summary.
+
+#### Scenario: models in detail
+- WHEN the fixture is built
+- THEN `BookingDto.Reference` has `[Required]` and `[MaxLength(20)]`, `BookingRequest.Quantity` is a record parameter, and `BookingStatus.Cancelled` has value 9
+
+### Requirement R-17: Model roles from the taxonomy
+The skill SHALL classify models by the taxonomy's `model_roles`, `declared` for entity and base-type rules and `inferred` otherwise.
+
+#### Scenario: model roles from the taxonomy
+- WHEN the fixture is built with the default taxonomy
+- THEN `Venue` is an Entity (declared), `BookingRequest` a Request and `BookingDto` a Contract (inferred)
+
+### Requirement R-18: Exchanges
+The layer SHALL record the models each operation and call takes and returns, and per model where it is exchanged.
+
+#### Scenario: exchanges
+- WHEN `BookingManager.Book` is read
+- THEN it takes `BookingRequest` and returns `BookingDto`, and `BookingDto` lists `BookingManager.Book` as returning it
+
+### Requirement R-19: Model, entity and column links
+The layer SHALL link a model to an entity by an AutoMapper map (`declared`) or by name and property overlap (`inferred`), and an entity's properties to the table's columns (`declared` by `[Column]`, `inferred` by name).
+
+#### Scenario: model, entity and column links
+- WHEN the fixture is built with its `schema.json`
+- THEN `VenueDto` → `Venue` is declared, `BookingDto` → `Booking` is inferred, and `Venue.Capacity` → `capacity_total` is declared
+
+### Requirement R-20: Model pages and view
+The skill SHALL write one page per model and show models in `view.html`, and the leak check SHALL cover them.
+
+#### Scenario: model pages and view
+- WHEN the fixture is written
+- THEN `models/BookingDto.md` exists with its properties, the view data holds the models, and a default value equal to a configuration value writes nothing
+
 ## Tests
 
 | ID | Target | Type | Class | Traces to | When | Retire when | What must be true |
@@ -159,6 +205,17 @@ The repository SHALL hold an invented C# sample whose generated code layer is cu
 | T-13 | the view | unit | proof-1 | R-10 | first | — | `view.html` is one file with no external URL; the data is in a JSON script element with `</` escaped; viewer sources hold no `</script`; the data has one column per role |
 | T-14 | documents and sample | unit | proof-1 | R-13, R-14 | first | — | the new SKILL.md, `system-ontology.md`, `durable-store.md`, README name the code layer; `examples/code-ontology/ontology` equals a fresh `make_sample.py` build |
 | T-15 | scanner text handling | unit | logic | R-2 | first | — | a type inside a comment or a string is not a type; file-scoped and block namespaces both read; a partial class in two files is one component |
+
+### Tests (amendment 1)
+
+| ID | Target | Type | Class | Traces to | When | Retire when | What must be true |
+|---|---|---|---|---|---|---|---|
+| T-16 | scanner: properties, attributes, records, enums, summaries | unit | proof-1 | R-16 | first | — | properties of `BookingDto` with attributes and arguments, `required`, `init`, nullable and default; `BookingRequest` positional parameters; `BookingStatus` members and values; the XML summary |
+| T-17 | model selection | unit | proof-1 | R-15 | first | — | the exchanged, reachable and entity types are models; `PriceCache`, components and interfaces are not; `Task<IReadOnlyList<BookingDto>>` unwraps to `BookingDto` |
+| T-18 | model roles | unit | proof-1 | R-17 | first | — | Entity declared for `Venue`; Request, Contract, Enumeration inferred; a custom `model_roles` changes them; an unknown rule kind is rejected |
+| T-19 | exchanges | unit | proof-1 | R-18 | first | — | `BookingManager.Book` takes `BookingRequest`, returns `BookingDto`; the call to `PricingEngine.Price` carries no model; `BookingDto.exchanged` lists the operation |
+| T-20 | model, entity and column links | unit | proof-1 | R-19 | first | — | `VenueDto` → `Venue` declared via `CreateMap`; `BookingDto` → `Booking` inferred with its overlap; `Venue.Capacity` → `capacity_total` declared, `Venue.Name` → `name` inferred; navigation properties have no column |
+| T-21 | model pages, view and leak | unit | proof-1 | R-20 | first | — | `models/BookingDto.md` lists `Reference` with `[Required]`; the view JSON has a `models` list; a default equal to a configuration value raises exit 4 and writes nothing |
 
 ## Not covered
 

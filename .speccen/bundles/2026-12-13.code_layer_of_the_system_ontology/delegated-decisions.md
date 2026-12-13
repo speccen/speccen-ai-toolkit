@@ -409,3 +409,121 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **ADR** | none — local |
 | **Status** | DELEGATED |
 
+<a id="dd-24"></a>
+## DD-24 — Which types are models
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION (amendment 1) |
+| **When** | 2026-12-13 13:05 UTC |
+| **Question** | Which types does the layer record as models? |
+| **Decision** | Every codebase type in a component's public method signature (parameters and return type, with `Task<>`, `ValueTask<>`, `IEnumerable<>`, `List<>`, `ActionResult<>`, arrays and `?` unwrapped), every type reachable from those through properties, and every EF Core entity. Components, interfaces, `DbContext`s, configurations and migrations are never models. — decided under delegation (autonomous) and by the Architect. |
+| **Basis** | Architect 13:05: "Exchanged + reachable" |
+| **Alternatives** | only signature types; every class |
+| **Materiality** | not material |
+| **Reach** | local — within the components layer's format (DD-16's binding placeholder covers the layout) |
+| **ADR** | none — local |
+| **Status** | ARCHITECT-DECIDED |
+
+
+<a id="dd-25"></a>
+## DD-25 — Model roles in the taxonomy file
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION (amendment 1) |
+| **When** | 2026-12-13 13:05 UTC |
+| **Question** | How are models classified? |
+| **Decision** | An optional `model_roles` list in the taxonomy file, same rule kinds as component roles plus `ef_entity` and `kinds`; first match wins; `ef_entity` and `base_types` are `declared`, the rest `inferred`. Default (IDesign file): Entity, Request, Response, Contract, Enumeration. — decided under delegation (autonomous). |
+| **Basis** | DD-2, DD-12 (one pluggable file); IDesign names no model roles, so the default uses neutral names |
+| **Alternatives** | a fixed list in code |
+| **Materiality** | not material |
+| **Reach** | local — within the components layer's format (DD-16's binding placeholder covers the layout) |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+
+<a id="dd-26"></a>
+## DD-26 — What a model records
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION (amendment 1) |
+| **When** | 2026-12-13 13:05 UTC |
+| **Question** | What is recorded per model and property? |
+| **Decision** | Model: name, namespace, kind, base types, generic parameters, XML `<summary>`, `file:line`. Property: name, type, nullable, `required`, accessors (`get`/`set`/`init`), computed (`=>`), default initializer text, attributes with their argument text, `file:line`; positional record parameters are properties. Enum: members and explicit values. All `declared`. — decided under delegation (autonomous) and by the Architect. |
+| **Basis** | Architect 13:05: "with the models' properties, attributes, ... in detail" |
+| **Alternatives** | names and types only |
+| **Materiality** | not material |
+| **Reach** | local — within the components layer's format (DD-16's binding placeholder covers the layout) |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+
+<a id="dd-27"></a>
+## DD-27 — Model ↔ entity and property ↔ column links
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION (amendment 1) |
+| **When** | 2026-12-13 13:05 UTC |
+| **Question** | How are models linked to entities and columns? |
+| **Decision** | AutoMapper `CreateMap<A, B>()` between a model and an entity → `declared` (with `ReverseMap`). Else a model whose name without a suffix (`Dto`, `Request`, `Response`, `Model`, `Contract`, `ViewModel`, `Command`, `Result`) equals an entity's and shares at least half its property names → `inferred`, with the overlap as reason. Entity property → column: `[Column("x")]` → `declared`; a name equal after removing case and underscores → `inferred`; navigation properties are not columns. — decided under delegation (autonomous). |
+| **Basis** | DD-6, DD-13 |
+| **Alternatives** | no model ↔ entity link |
+| **Materiality** | not material |
+| **Reach** | local — within the components layer's format (DD-16's binding placeholder covers the layout) |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+
+<a id="dd-28"></a>
+## DD-28 — Exchanges on operations and calls
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION (amendment 1) |
+| **When** | 2026-12-13 13:05 UTC |
+| **Question** | How is "exchanged between components" recorded? |
+| **Decision** | Each operation and call lists the models it takes and returns (from the target method's signature); each model lists where it is taken and returned. — decided under delegation (autonomous). |
+| **Basis** | DD-18 (chains via DI) |
+| **Alternatives** | a separate exchange list |
+| **Materiality** | not material |
+| **Reach** | local — within the components layer's format (DD-16's binding placeholder covers the layout) |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+
+<a id="dd-29"></a>
+## DD-29 — Model pages and counts
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION (amendment 1) |
+| **When** | 2026-12-13 13:05 UTC |
+| **Question** | Where are models written? |
+| **Decision** | `models/<Name>.md` (namespace-qualified when two models share a name) next to `components/`; `models` and `model_links` in `components.json`; a Models section in `summary.md`; a Models count in the ontology index. — decided under delegation (autonomous). |
+| **Basis** | DD-16 |
+| **Alternatives** | models inside component pages |
+| **Materiality** | not material |
+| **Reach** | local — within the components layer's format (DD-16's binding placeholder covers the layout) |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+
+<a id="dd-30"></a>
+## DD-30 — Models in the view
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION (amendment 1) |
+| **When** | 2026-12-13 13:05 UTC |
+| **Question** | How does `view.html` show models? |
+| **Decision** | No extra column: a Models group in the sidebar; a model's details panel (properties with attributes, entity and table, where exchanged) and the components that exchange it highlighted; an operation's panel lists the models it takes and returns. — decided under delegation (autonomous). |
+| **Basis** | DD-19 (readable on large codebases) |
+| **Alternatives** | a model column |
+| **Materiality** | not material |
+| **Reach** | local — within the components layer's format (DD-16's binding placeholder covers the layout) |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+

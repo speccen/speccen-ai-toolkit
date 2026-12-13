@@ -8,7 +8,7 @@
     "schemas": 3,
     "tables": 3,
     "views": 0,
-    "columns": 3,
+    "columns": 5,
     "primary_keys": 3,
     "foreign_keys": 0,
     "unique_constraints": 0,
@@ -60,6 +60,18 @@
         {
           "name": "id",
           "position": 1,
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "position": 2,
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "capacity_total",
+          "position": 3,
           "type": "integer",
           "nullable": false
         }

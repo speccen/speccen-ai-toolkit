@@ -7,6 +7,10 @@ namespace Fixture.Data;
 public class Venue
 {
     public int Id { get; set; }
+    public string Name { get; set; } = "";
+    [Column("capacity_total")]
+    public int Capacity { get; set; }
+    public List<Room> Rooms { get; set; } = new();
 }
 
 public class VenueConfiguration : IEntityTypeConfiguration<Venue>
