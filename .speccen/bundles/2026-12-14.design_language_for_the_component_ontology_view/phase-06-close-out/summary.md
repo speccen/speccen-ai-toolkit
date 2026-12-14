@@ -3,7 +3,7 @@ type: Summary
 phase: "06 — Close-out"
 status: COMPLETE
 phase_file: ./phase.md
-description: The component view speaks the role design language; core workflow complete under delegation; review round pending
+description: The component view speaks the role design language; core workflow complete; review round done
 ---
 
 # Phase 06 Summary — Close-out
@@ -23,12 +23,12 @@ description: The component view speaks the role design language; core workflow c
 
 **Deviations:** 3, all local, approved under delegation; iteration 2 (the Architect overrode DD-12: tables are rectangles) → [detail](../phase-05-implementation/phase.md#deviations)
 
-**Binding decisions:** 7 · ADRs: 7 (decided 0, pending 7) → [ADRs](../index.md) — pending: `role_style_in_taxonomy`, `style_values_validated`, `style_is_optional`, `format_changes_stay_additive`, `client_api_role`, `generic_role`, `legend_items_in_the_design_language`
+**Binding decisions:** 7 · ADRs: 7 (decided 7, pending 0) → [ADRs](../index.md)
 
-**Delegated decisions:** 23 → [delegated-decisions.md](../delegated-decisions.md)
+**Delegated decisions:** 23 — 22 ADOPTED, 1 OVERRIDDEN (DD-12) → [delegated-decisions.md](../delegated-decisions.md)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided — 06/1 – 06/9 promoted, 06/10 kept local → [detail](./phase.md#graduation-proposal)
 
-**Graduated to durable store:** the feature node, specification and test register (mechanical); no discretionary entry yet → [.speccen/](../../../index.md)
+**Graduated to durable store:** 7 decisions, 2 lessons, the feature node, specification and test register → [.speccen/](../../../index.md)
 
 **Open for a later feature:** [O-7 \| Schema abstraction as a cylinder] — the Architect: "A schema abstraction should be drawn as a cylinder, we don't have this yet;" → [detail](./phase.md#open-items)

@@ -47,6 +47,13 @@ type: Index
 - [A contract method, an operation and a call carry one signature object](./decisions/2026-12-13.contract_method_record.md) — active
 - [Contract and signature keys are added under speccen.ontology.components/1](./decisions/2026-12-13.additive_components_format.md) — active
 - [The components viewer's pure layout logic is tested in Node from unittest](./decisions/2026-12-13.view_logic_tested_with_node.md) — active
+- [Role colours are an optional style per taxonomy role](./decisions/2026-12-14.role_style_in_taxonomy.md) — active
+- [Taxonomy style values are validated exactly](./decisions/2026-12-14.style_values_validated.md) — active
+- [A taxonomy without styles still works](./decisions/2026-12-14.style_is_optional.md) — active
+- [Changes to components.json and the taxonomy file stay additive](./decisions/2026-12-14.format_changes_stay_additive.md) — active
+- [ClientApi is a role before Client for controllers and endpoints](./decisions/2026-12-14.client_api_role.md) — active
+- [Generic is a role with no default rule](./decisions/2026-12-14.generic_role.md) — active
+- [The design language covers all eight legend items](./decisions/2026-12-14.legend_items_in_the_design_language.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -68,5 +75,7 @@ type: Index
 - [Build a realistic sample with the skill's own code early: it finds defects a fixture misses](./lessons/2026-12-13.realistic_sample_finds_what_fixtures_miss.md) — active
 - [Compare a decision's text with the build before you write it into an ADR](./lessons/2026-12-13.compare_decision_text_with_the_build.md) — active
 - [Check a generated sample for empty collections](./lessons/2026-12-13.check_a_generated_sample_for_empty_collections.md) — active
+- [A viewer or taxonomy change makes the committed components sample stale](./lessons/2026-12-14.viewer_or_taxonomy_change_makes_the_sample_stale.md) — active
+- [Validate a value with fullmatch, not with ^…$](./lessons/2026-12-14.validate_a_value_with_fullmatch.md) — active
 
 ## Notes

@@ -8,13 +8,13 @@ type: Index
 
 | ADR | Date | Status | Description |
 |---|---|---|---|
-| [2026-12-14.client_api_role](./adrs/2026-12-14.client_api_role.md) | 2026-12-14 | PENDING | How is Client API recognised apart from Client? |
-| [2026-12-14.format_changes_stay_additive](./adrs/2026-12-14.format_changes_stay_additive.md) | 2026-12-14 | PENDING | Must changes to components.json and the taxonomy file stay additive? |
-| [2026-12-14.generic_role](./adrs/2026-12-14.generic_role.md) | 2026-12-14 | PENDING | What does Generic mean, and how is it recognised? |
-| [2026-12-14.legend_items_in_the_design_language](./adrs/2026-12-14.legend_items_in_the_design_language.md) | 2026-12-14 | PENDING | Does the design language cover all eight legend items, including Client API, Generic and Schema? |
-| [2026-12-14.role_style_in_taxonomy](./adrs/2026-12-14.role_style_in_taxonomy.md) | 2026-12-14 | PENDING | Where is the visual encoding defined, and how does it reach the view? |
-| [2026-12-14.style_is_optional](./adrs/2026-12-14.style_is_optional.md) | 2026-12-14 | PENDING | Must a taxonomy without the visual encoding still work? |
-| [2026-12-14.style_values_validated](./adrs/2026-12-14.style_values_validated.md) | 2026-12-14 | PENDING | How are style values from a taxonomy file kept safe? |
+| [2026-12-14.client_api_role](./adrs/2026-12-14.client_api_role.md) | 2026-12-14 | DECIDED | How is Client API recognised apart from Client? |
+| [2026-12-14.format_changes_stay_additive](./adrs/2026-12-14.format_changes_stay_additive.md) | 2026-12-14 | DECIDED | Must changes to components.json and the taxonomy file stay additive? |
+| [2026-12-14.generic_role](./adrs/2026-12-14.generic_role.md) | 2026-12-14 | DECIDED | What does Generic mean, and how is it recognised? |
+| [2026-12-14.legend_items_in_the_design_language](./adrs/2026-12-14.legend_items_in_the_design_language.md) | 2026-12-14 | DECIDED | Does the design language cover all eight legend items, including Client API, Generic and Schema? |
+| [2026-12-14.role_style_in_taxonomy](./adrs/2026-12-14.role_style_in_taxonomy.md) | 2026-12-14 | DECIDED | Where is the visual encoding defined, and how does it reach the view? |
+| [2026-12-14.style_is_optional](./adrs/2026-12-14.style_is_optional.md) | 2026-12-14 | DECIDED | Must a taxonomy without the visual encoding still work? |
+| [2026-12-14.style_values_validated](./adrs/2026-12-14.style_values_validated.md) | 2026-12-14 | DECIDED | How are style values from a taxonomy file kept safe? |
 
 ## Bundle Control
 

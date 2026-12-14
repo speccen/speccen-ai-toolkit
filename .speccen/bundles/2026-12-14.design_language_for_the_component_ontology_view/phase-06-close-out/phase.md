@@ -27,12 +27,12 @@ description: Close-out under delegation — three outcome seeds, feature node wi
 - Feature node `.speccen/features/2026-12-14.design_language_for_the_component_ontology_view/node.md` (spine, `builds-on`, `specification`, `tests`; `produced: []` until the Architect decides the proposal). The specification and the test register (regenerated with `--final`, exit 0) are copied into the feature folder. The store `index.md` (Features) and `timeline.md` are updated.
 - No override of a standing ADR, so path 1 (automatic graduation) writes nothing.
 
-**Binding decisions: 7 · ADRs: 7 (decided 0, pending 7)** — DD-4, DD-7, DD-8, DD-9, DD-10, DD-11, DD-13, each with its binding placeholder in `adrs/`.
+**Binding decisions: 7 · ADRs: 7 (decided 7, pending 0)** — DD-4, DD-7, DD-8, DD-9, DD-10, DD-11, DD-13, each with its binding placeholder in `adrs/`.
 
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
 
-Pending the Architect. Nothing discretionary is written to `.speccen/`.
+Decided by the Architect in the review round (log.md 14:42: "yes to all, record them into their ADRs"): 06/1 – 06/9 promoted (7 decisions, 2 lessons written to `.speccen/` with `produced-by` edges; the feature node's `produced` updated; store index and timeline regenerated); 06/10 kept local.
 
 | # | Candidate | Proposed | Evidence |
 |---|---|---|---|
@@ -50,7 +50,7 @@ Pending the Architect. Nothing discretionary is written to `.speccen/`.
 <a id="outcome"></a>
 ## Outcome
 
-The core workflow is complete under delegation. The implementation is committed. The review round (7 binding ADRs, 22 delegated decisions still DELEGATED — DD-12 OVERRIDDEN by the Architect — 10 graduation candidates) waits for the Architect.
+The core workflow is complete under delegation. The implementation is committed. The review round is done: 7 binding ADRs DECIDED, 22 delegated decisions ADOPTED, DD-12 OVERRIDDEN (tables are rectangles), 9 entries graduated.
 
 <a id="open-items"></a>
 ## Open Items
@@ -59,4 +59,3 @@ The core workflow is complete under delegation. The implementation is committed.
 |---|---|---|
 | O-6 | [O-6 \| Pre-existing guardrail failures] `scripts/check_guardrails.py` reports 4 problems on `main` too | the Architect (outside this bundle) |
 | O-7 | [O-7 \| Schema abstraction as a cylinder] The Architect (log.md 14:40): "A schema abstraction should be drawn as a cylinder, we don't have this yet;" A schema — the grouping of tables (for example `billing`, `booking`, `core`, `events` in the sample) — is drawn as a cylinder in the legend's Schema colour; tables stay rectangles. The component view has no schema node yet. | a later feature — the Architect starts it |
-| — | Review round: binding ADRs, delegated decisions, graduation proposal | the Architect |

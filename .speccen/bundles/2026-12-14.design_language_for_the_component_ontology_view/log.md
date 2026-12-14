@@ -6,6 +6,18 @@ type: Log
 
 ## 2026-12-14
 
+- **14:42 — CLOSE-OUT graduation** — 7 ADRs scribed DECIDED with compliance responses; DD-1 – DD-23 ADOPTED except DD-12 (OVERRIDDEN); 7 decisions and 2 lessons written to `.speccen/` with `produced-by` edges; feature node `produced` updated; store index and timeline regenerated; Pending Architect Action → none
+- **14:42 — CLOSE-OUT review** — yes to all, record them into their ADRs
+- **14:42 — CLOSE-OUT review** — the proposed answers of the round, accepted by that answer (06/11 – 06/33 adopt as proposed; 06/1 – 06/9 promote; 06/10 keep local):
+  - 06/11 — proposed: The colours live in the taxonomy as an optional `style.fill` per role and reach the view through `role_styles` in `components.json`.
+  - 06/12 — proposed: A style is accepted only as `{"fill": "#RRGGBB"}`, matched exactly (`fullmatch`); anything else stops the run with exit code 2.
+  - 06/13 — proposed: A taxonomy without styles still works; its boxes keep the neutral look.
+  - 06/14 — proposed: Every change to `components.json` and to the taxonomy file stays additive: no key is removed or changes meaning.
+  - 06/15 — proposed: `ClientApi` is a role placed before `Client` that takes classes ending in `Controller` or `Endpoint`; `Client` keeps `Function` and the `Clients/` folder.
+  - 06/16 — proposed: `Generic` is a role for shared, role-free code, with no default rule (only `classification.json` assigns it), that every role may call.
+  - 06/17 — proposed: All eight legend items are covered; Schema becomes a cylinder once a schema node exists (open item O-7), and tables stay rectangles.
+- **14:41 — CLOSE-OUT review** — review round
+- **14:41 — CLOSE-OUT review** — review round put to the Architect: 06/11 – 06/17 binding ADRs, 06/18 – 06/33 other delegated decisions, 06/1 – 06/10 graduation candidates
 - **14:40 — CLOSE-OUT review** — A schema abstraction should be drawn as a cylinder, we don't have this yet;
 - **14:45 — CLOSE-OUT review** — iteration 2 done: DD-12 OVERRIDDEN by the Architect; R-5, T-6, T-7, T-10 amended (Phase 04 iteration 2); tables drawn as rectangles in `#4472C4`, refactor commit `17b1877`; 93 tests pass; register `--final` ok; specification and register re-graduated to the feature folder
 - **14:36 — CLOSE-OUT review** — update specifcations and refactor

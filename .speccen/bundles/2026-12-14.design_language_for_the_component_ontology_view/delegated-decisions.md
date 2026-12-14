@@ -24,7 +24,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — sets no rule beyond this bundle |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-2"></a>
 ## DD-2 — Area is the components layer
@@ -41,7 +41,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — names the area of this bundle only |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-3"></a>
 ## DD-3 — Scope is the component view only
@@ -58,7 +58,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — a scope boundary of this bundle |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-4"></a>
 ## DD-4 — All eight legend items are in the language
@@ -74,8 +74,8 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | only the five roles the default taxonomy has today |
 | **Materiality** | not material |
 | **Reach** | binding (B-6) — extends the default role list in standing decision `2026-12-13.taxonomy_pluggable` (Client, Manager, Engine, ResourceAccess, Utility) |
-| **ADR** | [2026-12-14.legend_items_in_the_design_language](./adrs/2026-12-14.legend_items_in_the_design_language.md) — binding placeholder written in Phase 03, PENDING |
-| **Status** | DELEGATED |
+| **ADR** | [2026-12-14.legend_items_in_the_design_language](./adrs/2026-12-14.legend_items_in_the_design_language.md) — DECIDED in review question 06/17 |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-5"></a>
 ## DD-5 — Manager and Engine share one colour
@@ -92,7 +92,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — a palette value |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-6"></a>
 ## DD-6 — Shape is part of the language
@@ -109,7 +109,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — a drawing detail of the view |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-7"></a>
 ## DD-7 — A taxonomy without the visual encoding still works
@@ -125,8 +125,8 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | a required encoding in every taxonomy |
 | **Materiality** | not material |
 | **Reach** | binding (B-1, B-6) — B-1: a rule every later taxonomy must follow; B-6: extends `2026-12-13.taxonomy_file_format` |
-| **ADR** | [2026-12-14.style_is_optional](./adrs/2026-12-14.style_is_optional.md) — binding placeholder written in Phase 03, PENDING |
-| **Status** | DELEGATED |
+| **ADR** | [2026-12-14.style_is_optional](./adrs/2026-12-14.style_is_optional.md) — DECIDED in review question 06/13 |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-8"></a>
 ## DD-8 — Changes to components.json and the taxonomy file stay additive
@@ -142,8 +142,8 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | a new format version with breaking changes |
 | **Materiality** | not material |
 | **Reach** | binding (B-1, B-6) — B-1: a rule every later change to both formats must follow; B-6: applies `2026-12-13.additive_components_format` to the taxonomy file as well |
-| **ADR** | [2026-12-14.format_changes_stay_additive](./adrs/2026-12-14.format_changes_stay_additive.md) — binding placeholder written in Phase 03, PENDING |
-| **Status** | DELEGATED |
+| **ADR** | [2026-12-14.format_changes_stay_additive](./adrs/2026-12-14.format_changes_stay_additive.md) — DECIDED in review question 06/14 |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-9"></a>
 ## DD-9 — The visual encoding is an optional style per role in the taxonomy
@@ -159,8 +159,8 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | a separate palette file next to the taxonomy (a second input and CLI option); colours in viewer CSS keyed by role name (breaks `taxonomy_pluggable`) |
 | **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`): it changes the taxonomy file format and `components.json` |
 | **Reach** | binding (B-1, B-4, B-6) — B-1: every later taxonomy and view must follow it; B-4: the first visual data in the taxonomy; B-6: extends `2026-12-13.taxonomy_file_format` |
-| **ADR** | [2026-12-14.role_style_in_taxonomy](./adrs/2026-12-14.role_style_in_taxonomy.md) — binding placeholder, PENDING |
-| **Status** | DELEGATED |
+| **ADR** | [2026-12-14.role_style_in_taxonomy](./adrs/2026-12-14.role_style_in_taxonomy.md) — DECIDED in review question 06/11 |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-10"></a>
 ## DD-10 — Client API is a new role that takes the controllers
@@ -176,8 +176,8 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | leave controllers as Client and give ClientApi no default rule (only classification.json); recognise ClientApi by folder `Api`/`Controllers` only |
 | **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`): it changes how existing components are classified |
 | **Reach** | binding (B-1, B-6) — B-1: a classification rule later runs follow; B-6: extends the default role list of `2026-12-13.taxonomy_pluggable` |
-| **ADR** | [2026-12-14.client_api_role](./adrs/2026-12-14.client_api_role.md) — binding placeholder, PENDING |
-| **Status** | DELEGATED |
+| **ADR** | [2026-12-14.client_api_role](./adrs/2026-12-14.client_api_role.md) — DECIDED in review question 06/15 |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-11"></a>
 ## DD-11 — Generic is a role with no default rule
@@ -193,8 +193,8 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | a folder rule such as `Common`/`Shared` (no evidence for it); leave Generic out until it has a meaning (breaks DD-4) |
 | **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`): it adds a role whose meaning the Architect has not stated |
 | **Reach** | binding (B-1, B-6) — B-1: other roles' `may_call` must allow it; B-6: extends the default role list of `2026-12-13.taxonomy_pluggable` |
-| **ADR** | [2026-12-14.generic_role](./adrs/2026-12-14.generic_role.md) — binding placeholder, PENDING |
-| **Status** | DELEGATED |
+| **ADR** | [2026-12-14.generic_role](./adrs/2026-12-14.generic_role.md) — DECIDED in review question 06/16 |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-12"></a>
 ## DD-12 — Schema is the Tables column, drawn as cylinders
@@ -227,8 +227,8 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | escape any string at render time; accept CSS colour names |
 | **Materiality** | not material — the basis decides it (security conventions); recorded because it binds later taxonomies |
 | **Reach** | binding (B-1) — a rule every later taxonomy file must follow |
-| **ADR** | [2026-12-14.style_values_validated](./adrs/2026-12-14.style_values_validated.md) — binding placeholder, PENDING |
-| **Status** | DELEGATED |
+| **ADR** | [2026-12-14.style_values_validated](./adrs/2026-12-14.style_values_validated.md) — DECIDED in review question 06/12 |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-14"></a>
 ## DD-14 — The kind stays refactoring
@@ -245,7 +245,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — the label does not change the plan's tests |
 | **Reach** | local — the label of this bundle |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-15"></a>
 ## DD-15 — Default fills are the legend's Office theme colours
@@ -262,7 +262,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — stays inside this skill's view or this bundle's tests |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-16"></a>
 ## DD-16 — A style has only fill; the text colour is computed
@@ -279,7 +279,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — stays inside this skill's view or this bundle's tests |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-17"></a>
 ## DD-17 — The sidebar shows a role legend
@@ -296,7 +296,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — stays inside this skill's view or this bundle's tests |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-18"></a>
 ## DD-18 — The minimap uses the fills
@@ -313,7 +313,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — stays inside this skill's view or this bundle's tests |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-19"></a>
 ## DD-19 — Two earlier assertions take the new role list
@@ -330,7 +330,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — stays inside this skill's view or this bundle's tests |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-20"></a>
 ## DD-20 — Test profile: refactoring, one Safety-net test, level light
@@ -347,7 +347,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — stays inside this skill's view or this bundle's tests |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-21"></a>
 ## DD-21 — Stale sample tests resolved by plan 5.2
@@ -364,7 +364,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-22"></a>
 ## DD-22 — Draw.render takes the model; the selected minimap box keeps the accent
@@ -381,7 +381,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-23"></a>
 ## DD-23 — HEX uses fullmatch
@@ -398,4 +398,4 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
