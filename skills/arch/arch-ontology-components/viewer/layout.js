@@ -50,5 +50,10 @@ const Layout = (() => {
     if (!t) return { nodes: [], edges: [], methods: [] };
     return { nodes: [...t.nodes].sort(), edges: [...t.edges].sort(), methods: [op, ...chain.reaches] };
   }
-  return { W, H, ROW, MAX, LEVELS, sizes, cut, place, marks };
+  const DATA_FILL = "#4472C4";
+  function ink(fill) { return null; }
+  function look(node, data) { return { fill: null, ink: null, shape: "box" }; }
+  function legend(data) { return []; }
+  function cylinder(w, h) { return ""; }
+  return { W, H, ROW, MAX, LEVELS, DATA_FILL, sizes, cut, place, marks, ink, look, legend, cylinder };
 })();

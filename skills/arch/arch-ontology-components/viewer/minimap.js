@@ -5,7 +5,7 @@ const Minimap = (() => {
     const svg = Core.svg("svg", { xmlns: Core.NS, "aria-hidden": "true" }, host);
     const boxes = Core.svg("g", {}, svg);
     const viewRect = Core.svg("rect", { class: "mm-v" }, svg);
-    function draw(pos, sizes, bounds, sel) {
+    function draw(pos, sizes, bounds, sel, looks) {
       svg.setAttribute("viewBox", `${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`);
       svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
       boxes.textContent = "";

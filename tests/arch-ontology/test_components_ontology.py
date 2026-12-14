@@ -663,5 +663,278 @@ console.log(JSON.stringify({ ids, boxes, placed: Layout.place(graph, boxes), mar
         self.assertEqual(fresh, SAMPLE_JSON.read_bytes(), "rerun examples/components-ontology/make_sample.py")
 
 
+DESIGN = "2026-12-14.design_language_for_the_component_ontology_view"
+LAYOUT_SNAPSHOT = FIXTURE / "layout_snapshot.json"
+
+
+def layout_of(m):
+    """Sizes, positions and bounds of every node at the three detail levels, from the viewer's pure modules."""
+    return run_view(m, """
+const out = {};
+for (const level of ["names", "contract", "signatures"]) { const s = Layout.sizes(graph, level); const p = Layout.place(graph, s);
+  out[level] = { boxes: Object.fromEntries(Object.entries(s).map(([k, v]) => [k, { w: v.w, h: v.h }])), pos: p.pos, bounds: p.bounds }; }
+console.log(JSON.stringify(out));""")
+
+
+class DesignLanguageSafetyNet(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_layout_is_unchanged(self):
+        # 2026-12-14.design_language_for_the_component_ontology_view/T-1
+        want = json.loads(LAYOUT_SNAPSHOT.read_text(encoding="utf-8"))
+        got = layout_of(build())
+        for level in ("names", "contract", "signatures"):
+            self.assertEqual(got[level]["boxes"], want[level]["boxes"], level)
+            self.assertEqual(got[level]["pos"], want[level]["pos"], level)
+            self.assertEqual(got[level]["bounds"], want[level]["bounds"], level)
+
+
+ROLE_ORDER = ["ClientApi", "Client", "Manager", "Engine", "ResourceAccess", "Utility", "Generic"]
+ROLE_FILLS = ["#ED7D31", "#70AD47", "#FFC000", "#FFC000", "#ADB9CA", "#7030A0", "#7F6000"]
+DATA_FILL = "#4472C4"
+MODEL_KEYS = ("format", "codebase", "source", "taxonomy", "taxonomy_description", "data_store", "engine", "roles", "may_call",
+              "counts", "model_roles", "components", "models", "model_links", "calls", "chains", "data_links", "api_links",
+              "unresolved", "config_keys", "stale_certifications")
+
+FAKE_DOM = r"""
+class FakeStyle {
+  constructor() { this.props = {}; }
+  setProperty(k, v) { this.props[k] = v; }
+  getPropertyValue(k) { return this.props[k] === undefined ? "" : this.props[k]; }
+  removeProperty(k) { delete this.props[k]; }
+}
+class FakeEl {
+  constructor(tag) { this.tag = tag; this.attrs = {}; this.children = []; this.style = new FakeStyle(); this.text = null; this.dataset = {}; }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
+  appendChild(c) { this.children.push(c); return c; }
+  addEventListener() {}
+  set textContent(v) { this.children = []; this.text = v; }
+  get textContent() { return this.text == null ? "" : String(this.text); }
+}
+const document = { createElementNS: (ns, tag) => new FakeEl(tag), createElement: (tag) => new FakeEl(tag) };
+function walk(el, out) { out = out || []; out.push(el); for (const c of el.children) walk(c, out); return out; }
+function classes(el) { return (el.attrs["class"] || "").split(/\s+/).filter(Boolean); }
+"""
+
+
+def run_dom(data, body):
+    """Run the viewer's drawing modules in node on a small fake DOM with `data` (the model); return the JSON `body` prints."""
+    script = FAKE_DOM + "\n".join((SKILL / "viewer" / js).read_text(encoding="utf-8")
+                                  for js in ("core.js", "model.js", "layout.js", "draw.js", "minimap.js"))
+    script += "\nconst data = " + json.dumps(data) + ";\nconst graph = Model.build(data);\n" + body + "\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        path = pathlib.Path(tmp) / "run.js"
+        path.write_text(script, encoding="utf-8")
+        done = __import__("subprocess").run(["node", str(path)], capture_output=True, text=True, timeout=60)
+    if done.returncode:
+        raise AssertionError("node failed: " + done.stderr.strip()[-2000:])
+    return json.loads(done.stdout)
+
+
+# Draw.render with the model as the sixth argument; per node id: kind, classes, style properties and child shapes.
+DRAW_GROUPS = """
+const sizes = Layout.sizes(graph, "names");
+const placed = Layout.place(graph, sizes);
+const svg = document.createElementNS(Core.NS, "svg");
+const drawn = Draw.render(svg, graph, sizes, placed, () => {}, data);
+const kinds = {};
+for (const col of graph.cols) for (const n of col.nodes) kinds[n.id] = n.kind;
+const out = {};
+for (const [id, g] of drawn.nodeEls) out[id] = { kind: kinds[id], classes: classes(g), props: g.style.props,
+  children: g.children.map((c) => ({ tag: c.tag, classes: classes(c) })) };
+console.log(JSON.stringify(out));"""
+
+
+def plain_taxonomy(folder):
+    """A copy of the default taxonomy with no style on any role."""
+    doc = json.loads(IDESIGN.read_text(encoding="utf-8"))
+    for role in doc["roles"]:
+        role.pop("style", None)
+    path = pathlib.Path(folder) / "plain.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    return path
+
+
+class DesignLanguageTests(unittest.TestCase):
+    def test_role_styles_are_validated(self):
+        # 2026-12-14.design_language_for_the_component_ontology_view/T-2
+        base = json.loads(IDESIGN.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            def taxonomy_with(style):
+                doc = json.loads(json.dumps(base))
+                doc["roles"][0]["style"] = style
+                path = pathlib.Path(tmp) / "styled.json"
+                path.write_text(json.dumps(doc), encoding="utf-8")
+                return path
+            loaded = model_mod.load_taxonomy(taxonomy_with({"fill": "#FFC000"}))
+            self.assertEqual(loaded["roles"][0].get("style"), {"fill": "#FFC000"})
+            for bad in ("red", {}, {"fill": "red"}, {"fill": "#FFF"}, {"fill": "#12345G"},
+                        {"fill": "#FFC000", "stroke": "#000000"}, {"fill": "</style>"}):
+                with self.subTest(style=bad):
+                    with self.assertRaises(ValueError):
+                        model_mod.load_taxonomy(taxonomy_with(bad))
+            out = pathlib.Path(tmp) / "out"
+            out.mkdir()
+            bad_file = taxonomy_with({"fill": "</style>"})
+            code = inspect_components.main([str(FIXTURE / "src"), "--taxonomy", str(bad_file), "--root", str(out), "--name", "fixture"])
+            self.assertEqual(code, 2, "an invalid style must stop the run with exit code 2")
+            self.assertFalse((out / ".speccen").exists(), "an invalid style must write nothing")
+
+    def test_model_carries_role_styles(self):
+        # 2026-12-14.design_language_for_the_component_ontology_view/T-3
+        m = build()
+        styles = m.get("role_styles")
+        self.assertIsInstance(styles, dict, "components.json has no role_styles object")
+        self.assertEqual(list(styles), ROLE_ORDER)
+        self.assertEqual(list(styles.values()), [{"fill": f} for f in ROLE_FILLS])
+        self.assertEqual(m["format"], "speccen.ontology.components/1")
+        for key in MODEL_KEYS:
+            self.assertIn(key, m, key)
+        with tempfile.TemporaryDirectory() as tmp:
+            plain = build(taxonomy=plain_taxonomy(tmp))
+        self.assertEqual(plain.get("role_styles"), {})
+        self.assertEqual(plain["format"], "speccen.ontology.components/1")
+        for key in MODEL_KEYS:
+            self.assertIn(key, plain, key)
+
+    def test_default_taxonomy_covers_the_legend(self):
+        # 2026-12-14.design_language_for_the_component_ontology_view/T-4
+        tax = model_mod.load_taxonomy(IDESIGN)
+        self.assertEqual([r["name"] for r in tax["roles"]], ROLE_ORDER)
+        self.assertEqual([(r.get("style") or {}).get("fill") for r in tax["roles"]], ROLE_FILLS)
+
+        def kind_of(name, file, namespace):
+            return model_mod.classify({"name": name, "bases": [], "file": file, "namespace": namespace, "kind": "class"}, tax)[0]
+        self.assertEqual(kind_of("BookingsController", "src/Clients/BookingsController.cs", "Harbour.Clients"), "ClientApi")
+        self.assertEqual(kind_of("TicketsEndpoint", "src/Api/TicketsEndpoint.cs", "Harbour.Api"), "ClientApi")
+        self.assertEqual(kind_of("NotifyFunction", "src/Clients/NotifyFunction.cs", "Harbour.Clients"), "Client")
+        facts = scan_mod.scan(FIXTURE / "src")
+        m = model_mod.build(facts, tax, "fixture", schema=schema(),
+                            classification={"Fixture.Data.Odd": {"role": "Generic", "reason": "test"}})
+        self.assertEqual(component(m, "Odd")["role"], "Generic")
+        self.assertIn("Generic", m["may_call"].get("Manager", []))
+        self.assertIn("Generic", m["may_call"].get("Engine", []))
+        for c in m["calls"]:
+            if c["to_component"] == "Odd" and component(m, c["from_component"])["role"] in ("Manager", "Engine"):
+                self.assertIs(c["allowed"], True, c["id"])
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_boxes_show_their_role_colour(self):
+        # 2026-12-14.design_language_for_the_component_ontology_view/T-5
+        got = run_dom(build(), """
+const inks = { light: Layout.ink("#FFC000"), dark: Layout.ink("#7030A0") };
+""" + DRAW_GROUPS.replace("console.log(JSON.stringify(out));", "console.log(JSON.stringify({ inks, groups: out }));"))
+        self.assertEqual(got["inks"]["light"], "#000000")
+        self.assertEqual(got["inks"]["dark"], "#FFFFFF")
+        manager = got["groups"].get("c:BookingManager") or {}
+        self.assertIn("styled", manager.get("classes", []))
+        self.assertEqual(manager.get("props", {}).get("--role-fill"), "#FFC000")
+        self.assertEqual(manager.get("props", {}).get("--role-ink"), "#000000")
+        odd = got["groups"].get("c:Odd") or {}
+        self.assertTrue(odd, "the unclassified Odd box is drawn")
+        self.assertNotIn("--role-fill", odd.get("props", {}))
+        with tempfile.TemporaryDirectory() as tmp:
+            plain = run_dom(build(taxonomy=plain_taxonomy(tmp)), DRAW_GROUPS)
+        for nid, g in plain.items():
+            self.assertNotIn("styled", g["classes"], nid)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_tables_are_cylinders(self):
+        # 2026-12-14.design_language_for_the_component_ontology_view/T-6
+        looks = """
+const looks = {};
+for (const col of graph.cols) for (const n of col.nodes) if (n.kind === "table") looks[n.id] = Layout.look(n, data);
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            plain_model = build(taxonomy=plain_taxonomy(tmp))
+        for label, m in (("default", build()), ("no styles", plain_model)):
+            got = run_dom(m, looks + "console.log(JSON.stringify({ looks, cyl: Layout.cylinder(210, 46) }));")
+            self.assertTrue(got["looks"], "the fixture has tables")
+            for nid, lk in got["looks"].items():
+                self.assertEqual({"fill": lk.get("fill"), "shape": lk.get("shape")}, {"fill": DATA_FILL, "shape": "cylinder"},
+                                 f"{label}: {nid}")
+        cyl = got["cyl"]
+        self.assertTrue(isinstance(cyl, str) and cyl.strip(), "cylinder(210, 46) is an empty path")
+        self.assertTrue(cyl.lstrip().startswith("M"), cyl)
+        for num in re.findall(r"-?\d+(?:\.\d+)?", cyl):
+            self.assertTrue(0 <= float(num) <= 210, f"{num} is outside the 210 x 46 box: {cyl}")
+        groups = run_dom(build(), DRAW_GROUPS)
+        tables = {nid: g for nid, g in groups.items() if g["kind"] == "table"}
+        self.assertTrue(tables)
+        for nid, g in tables.items():
+            tags = [c["tag"] for c in g["children"]]
+            self.assertTrue(any(c["tag"] == "path" and "shape" in c["classes"] for c in g["children"]), f"{nid}: {tags}")
+            self.assertNotIn("rect", tags, nid)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_role_legend(self):
+        # 2026-12-14.design_language_for_the_component_ontology_view/T-7
+        body = "console.log(JSON.stringify(Layout.legend(data)));"
+        want = [{"label": r, "fill": f, "shape": "box"} for r, f in zip(ROLE_ORDER, ROLE_FILLS)]
+        want.append({"label": "Tables", "fill": DATA_FILL, "shape": "cylinder"})
+        got = [{k: e.get(k) for k in ("label", "fill", "shape")} for e in run_dom(build(), body)]
+        self.assertEqual(got, want)
+        with tempfile.TemporaryDirectory() as tmp:
+            plain = run_dom(build(taxonomy=plain_taxonomy(tmp)), body)
+        self.assertEqual([{k: e.get(k) for k in ("label", "fill", "shape")} for e in plain],
+                         [{"label": "Tables", "fill": DATA_FILL, "shape": "cylinder"}])
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_minimap_shows_the_colours(self):
+        # 2026-12-14.design_language_for_the_component_ontology_view/T-8
+        got = run_dom(build(), """
+const sizes = Layout.sizes(graph, "names");
+const placed = Layout.place(graph, sizes);
+const looks = {}, kinds = {};
+for (const col of graph.cols) for (const n of col.nodes) { looks[n.id] = Layout.look(n, data); kinds[n.id] = n.kind; }
+const host = document.createElement("div");
+const mini = Minimap.create(host, () => {});
+mini.draw(placed.pos, sizes, placed.bounds, null, looks);
+const rects = walk(host).filter((e) => e.tag === "rect" && classes(e).includes("mm-t"));
+const out = {};
+for (const id in placed.pos) {
+  const r = rects.find((e) => e.attrs.x === String(placed.pos[id].x) && e.attrs.y === String(placed.pos[id].y));
+  out[id] = { kind: kinds[id], found: !!r, fill: r && r.style.fill !== undefined ? r.style.fill : null };
+}
+console.log(JSON.stringify(out));""")
+        manager = got.get("c:BookingManager") or {}
+        self.assertTrue(manager.get("found"), "no minimap rectangle for BookingManager")
+        self.assertEqual(manager.get("fill"), "#FFC000")
+        tables = [v for v in got.values() if v["kind"] == "table"]
+        self.assertTrue(tables)
+        self.assertEqual(tables[0]["fill"], DATA_FILL)
+        odd = got.get("c:Odd") or {}
+        self.assertTrue(odd.get("found"), "no minimap rectangle for Odd")
+        self.assertFalse(odd.get("fill"), "the unclassified Odd rectangle has a fill")
+
+    def test_view_page_is_safe_and_has_the_legend(self):
+        # 2026-12-14.design_language_for_the_component_ontology_view/T-9
+        page = view_mod.render(build())
+        self.assertTrue('id="role-legend"' in page, 'view.html has no id="role-legend"')
+        self.assertIsNone(re.search(r"(src|href)\s*=\s*[\"']https?://", page))
+        data = re.search(r'<script type="application/json" id="components-data">(.*?)</script>', page, re.S)
+        self.assertIsNotNone(data)
+        self.assertNotIn("</", data.group(1))
+        parsed = json.loads(data.group(1))
+        self.assertIn("role_styles", parsed)
+
+    def test_documents_and_sample_are_current(self):
+        # 2026-12-14.design_language_for_the_component_ontology_view/T-10
+        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        for word in ("style", "role_styles", "ClientApi", "Generic", "cylinder"):
+            self.assertTrue(word in skill, f"SKILL.md does not name {word}")
+        sample = json.loads(SAMPLE_JSON.read_text(encoding="utf-8"))
+        self.assertEqual(component(sample, "BookingsController")["role"], "ClientApi")
+        self.assertEqual(component(sample, "EventsController")["role"], "ClientApi")
+        styles = sample.get("role_styles")
+        self.assertIsInstance(styles, dict, "the sample has no role_styles object")
+        self.assertEqual(len(styles), 7)
+        maker = load(SAMPLE / "make_sample.py", "components_make_sample_design")
+        with tempfile.TemporaryDirectory() as tmp:
+            maker.build(tmp)
+            fresh = (pathlib.Path(tmp) / "components" / "harbour_events" / "components.json").read_bytes()
+        self.assertEqual(fresh, SAMPLE_JSON.read_bytes(), "rerun examples/components-ontology/make_sample.py")
+
+
 if __name__ == "__main__":
     unittest.main()
