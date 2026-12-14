@@ -4,6 +4,18 @@ type: Index
 
 # Design language for the component ontology view — Analysis Bundle
 
+## Architecture Decision Records
+
+| ADR | Date | Status | Description |
+|---|---|---|---|
+| [2026-12-14.client_api_role](./adrs/2026-12-14.client_api_role.md) | 2026-12-14 | PENDING | How is Client API recognised apart from Client? |
+| [2026-12-14.format_changes_stay_additive](./adrs/2026-12-14.format_changes_stay_additive.md) | 2026-12-14 | PENDING | Must changes to components.json and the taxonomy file stay additive? |
+| [2026-12-14.generic_role](./adrs/2026-12-14.generic_role.md) | 2026-12-14 | PENDING | What does Generic mean, and how is it recognised? |
+| [2026-12-14.legend_items_in_the_design_language](./adrs/2026-12-14.legend_items_in_the_design_language.md) | 2026-12-14 | PENDING | Does the design language cover all eight legend items, including Client API, Generic and Schema? |
+| [2026-12-14.role_style_in_taxonomy](./adrs/2026-12-14.role_style_in_taxonomy.md) | 2026-12-14 | PENDING | Where is the visual encoding defined, and how does it reach the view? |
+| [2026-12-14.style_is_optional](./adrs/2026-12-14.style_is_optional.md) | 2026-12-14 | PENDING | Must a taxonomy without the visual encoding still work? |
+| [2026-12-14.style_values_validated](./adrs/2026-12-14.style_values_validated.md) | 2026-12-14 | PENDING | How are style values from a taxonomy file kept safe? |
+
 ## Bundle Control
 
 | File | Type | Description |
@@ -28,3 +40,10 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-02-code-analysis/phase.md) | Phase | COMPLETE | The view gives every component box one neutral fill and gets only role names from components.json; the taxonomy already accepts an extra key per role, so no structural blocker |
 | [summary](./phase-02-code-analysis/summary.md) | Summary | COMPLETE | Component boxes share one neutral fill and components.json carries only role names; nothing resists an additive taxonomy → components.json → view path |
+
+### Phase 03 — Compliance & Review
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Six open questions answered under delegation (four MATERIAL — unconfirmed); seven binding placeholder ADRs written; standing ADRs complied with; Definition of Ready met |
+| [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Definition of Ready met; seven binding placeholder ADRs pending; four answers MATERIAL — unconfirmed for the review round |

@@ -74,7 +74,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | only the five roles the default taxonomy has today |
 | **Materiality** | not material |
 | **Reach** | binding (B-6) — extends the default role list in standing decision `2026-12-13.taxonomy_pluggable` (Client, Manager, Engine, ResourceAccess, Utility) |
-| **ADR** | none — Phase 01 records the reach only; Phase 03 writes the binding placeholder ADR (phase.md#binding-decisions) |
+| **ADR** | [2026-12-14.legend_items_in_the_design_language](./adrs/2026-12-14.legend_items_in_the_design_language.md) — binding placeholder written in Phase 03, PENDING |
 | **Status** | DELEGATED |
 
 <a id="dd-5"></a>
@@ -125,7 +125,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | a required encoding in every taxonomy |
 | **Materiality** | not material |
 | **Reach** | binding (B-1, B-6) — B-1: a rule every later taxonomy must follow; B-6: extends `2026-12-13.taxonomy_file_format` |
-| **ADR** | none — Phase 01 records the reach only; Phase 03 writes the binding placeholder ADR (phase.md#binding-decisions) |
+| **ADR** | [2026-12-14.style_is_optional](./adrs/2026-12-14.style_is_optional.md) — binding placeholder written in Phase 03, PENDING |
 | **Status** | DELEGATED |
 
 <a id="dd-8"></a>
@@ -142,5 +142,107 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | a new format version with breaking changes |
 | **Materiality** | not material |
 | **Reach** | binding (B-1, B-6) — B-1: a rule every later change to both formats must follow; B-6: applies `2026-12-13.additive_components_format` to the taxonomy file as well |
-| **ADR** | none — Phase 01 records the reach only; Phase 03 writes the binding placeholder ADR (phase.md#binding-decisions) |
+| **ADR** | [2026-12-14.format_changes_stay_additive](./adrs/2026-12-14.format_changes_stay_additive.md) — binding placeholder written in Phase 03, PENDING |
+| **Status** | DELEGATED |
+
+<a id="dd-9"></a>
+## DD-9 — The visual encoding is an optional style per role in the taxonomy
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-14 13:40 UTC |
+| **Question** | Where is the visual encoding defined, and how does it reach the view? |
+| **Interview question** | [03/1](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | An optional `style` object on each taxonomy role (at least `fill`, a `#rrggbb` colour). `build` copies the styles into an additive `components.json` key (`role_styles`: role name → style), and the view colours each component box from it. A role without a style keeps today's neutral box. Decided under delegation (autonomous). |
+| **Basis** | decisions `2026-12-13.taxonomy_pluggable` (the taxonomy is the input; nothing hard-wires IDesign), `2026-12-13.taxonomy_file_format`, `2026-12-13.additive_components_format`; DD-7, DD-8; Phase 02 facts K-3, K-4 (extra role keys load; components.json has only names) |
+| **Alternatives** | a separate palette file next to the taxonomy (a second input and CLI option); colours in viewer CSS keyed by role name (breaks `taxonomy_pluggable`) |
+| **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`): it changes the taxonomy file format and `components.json` |
+| **Reach** | binding (B-1, B-4, B-6) — B-1: every later taxonomy and view must follow it; B-4: the first visual data in the taxonomy; B-6: extends `2026-12-13.taxonomy_file_format` |
+| **ADR** | [2026-12-14.role_style_in_taxonomy](./adrs/2026-12-14.role_style_in_taxonomy.md) — binding placeholder, PENDING |
+| **Status** | DELEGATED |
+
+<a id="dd-10"></a>
+## DD-10 — Client API is a new role that takes the controllers
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-14 13:40 UTC |
+| **Question** | How is Client API recognised apart from Client, and what stays Client? |
+| **Interview question** | [03/2](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | A new role `ClientApi` (legend label "Client API"), placed before `Client`, takes the suffixes `Controller` and `Endpoint`; `Client` keeps the suffix `Function` and the folder `Clients`. `ClientApi` may call Manager and Utility; `Client` may call ClientApi, Manager and Utility. In the sample, the two controllers move from Client to ClientApi. Decided under delegation (autonomous). |
+| **Basis** | log.md 14:03 — the legend separates Client (green) and Client API (orange); Phase 02 fact K-6 (controllers are Client today); the role-name style of `ResourceAccess` (legend "Access") |
+| **Alternatives** | leave controllers as Client and give ClientApi no default rule (only classification.json); recognise ClientApi by folder `Api`/`Controllers` only |
+| **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`): it changes how existing components are classified |
+| **Reach** | binding (B-1, B-6) — B-1: a classification rule later runs follow; B-6: extends the default role list of `2026-12-13.taxonomy_pluggable` |
+| **ADR** | [2026-12-14.client_api_role](./adrs/2026-12-14.client_api_role.md) — binding placeholder, PENDING |
+| **Status** | DELEGATED |
+
+<a id="dd-11"></a>
+## DD-11 — Generic is a role with no default rule
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-14 13:40 UTC |
+| **Question** | What does Generic mean, and how is it recognised? |
+| **Interview question** | [03/3](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | A new role `Generic` for shared, role-free code. The default taxonomy gives it no recognise rule, so only the agent's or the person's `classification.json` assigns it. It may call Utility; every other role may call Generic. Decided under delegation (autonomous). |
+| **Basis** | log.md 14:03 — the legend has Generic; Phase 02 fact: no candidate in the sample or the fixture; `SKILL.md` Step 3 (classification.json for what no rule matches) |
+| **Alternatives** | a folder rule such as `Common`/`Shared` (no evidence for it); leave Generic out until it has a meaning (breaks DD-4) |
+| **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`): it adds a role whose meaning the Architect has not stated |
+| **Reach** | binding (B-1, B-6) — B-1: other roles' `may_call` must allow it; B-6: extends the default role list of `2026-12-13.taxonomy_pluggable` |
+| **ADR** | [2026-12-14.generic_role](./adrs/2026-12-14.generic_role.md) — binding placeholder, PENDING |
+| **Status** | DELEGATED |
+
+<a id="dd-12"></a>
+## DD-12 — Schema is the Tables column, drawn as cylinders
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-14 13:40 UTC |
+| **Question** | Is Schema a taxonomy role, or the style of the existing Tables column? |
+| **Interview question** | [03/4](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | The style of the Tables column: every table node is drawn as a cylinder in a fixed data colour (the legend's blue), with a light and a dark value, in every taxonomy. Schema is not a taxonomy role. Decided under delegation (autonomous). |
+| **Basis** | Phase 02 facts K-8 (tables are a separate column of kind `table`); log.md 14:03 (Schema = blue cylinder); `2026-12-13.taxonomy_pluggable` (tables exist in every taxonomy, so a fixed data style hard-wires no IDesign role) |
+| **Alternatives** | a Schema role that classifies `DbContext` classes (moves them out of ResourceAccess); a table style key in the taxonomy |
+| **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`): it decides what the view draws |
+| **Reach** | local — a drawing choice inside the view; no format or rule outside it |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-13"></a>
+## DD-13 — Style values from a taxonomy file are validated
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-14 13:40 UTC |
+| **Question** | How is a colour from a person's taxonomy file kept safe before it reaches the page? |
+| **Interview question** | [03/5](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | `load_taxonomy` accepts a `style` only as an object whose `fill` matches `^#[0-9A-Fa-f]{6}$` and whose other keys are known; anything else is a taxonomy error (exit code 2). The view sets the colour only through an SVG attribute or CSS custom property, never through HTML. Decided under delegation (autonomous). |
+| **Basis** | `.github/SECURITY.md` (prompt-injection and unsafe content in skills are in scope); Phase 02 conventions (data set as text or escaped, `render_view.embed_json`); `load_taxonomy` rejects unknown recognise rules today |
+| **Alternatives** | escape any string at render time; accept CSS colour names |
+| **Materiality** | not material — the basis decides it (security conventions); recorded because it binds later taxonomies |
+| **Reach** | binding (B-1) — a rule every later taxonomy file must follow |
+| **ADR** | [2026-12-14.style_values_validated](./adrs/2026-12-14.style_values_validated.md) — binding placeholder, PENDING |
+| **Status** | DELEGATED |
+
+<a id="dd-14"></a>
+## DD-14 — The kind stays refactoring
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-14 13:40 UTC |
+| **Question** | Does the kind stay refactoring now that Phase 02 shows new visible output? |
+| **Interview question** | [03/6](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | Refactoring, as the Architect labelled it. Phase 04 still treats the new visuals and roles as new behaviour (Proof tests), and pins what must not change with Safety-net tests. Decided under delegation (autonomous). |
+| **Basis** | log.md 14:06 — Work kind "refactoring" |
+| **Alternatives** | feature |
+| **Materiality** | not material — the label does not change the plan's tests |
+| **Reach** | local — the label of this bundle |
+| **ADR** | none — local |
 | **Status** | DELEGATED |
