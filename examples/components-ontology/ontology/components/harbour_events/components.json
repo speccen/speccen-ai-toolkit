@@ -3,34 +3,74 @@
   "codebase": "harbour_events",
   "source": "src",
   "taxonomy": "idesign",
-  "taxonomy_description": "Juval Löwy's IDesign Method layering: Clients call Managers; Managers own the business operations and call Engines and ResourceAccess; Engines execute the work and call ResourceAccess; ResourceAccess retrieves stored data and calls external APIs; Utilities are cross-cutting.",
+  "taxonomy_description": "Juval Löwy's IDesign Method layering: Clients call Managers; Managers own the business operations and call Engines and ResourceAccess; Engines execute the work and call ResourceAccess; ResourceAccess retrieves stored data and calls external APIs; Utilities are cross-cutting. Client APIs (controllers, endpoints) are the HTTP surface that Clients call; Generic holds shared, role-free code, assigned through classification.json.",
   "data_store": "harbour_events",
   "engine": "postgresql",
   "roles": [
+    "ClientApi",
     "Client",
     "Manager",
     "Engine",
     "ResourceAccess",
-    "Utility"
+    "Utility",
+    "Generic"
   ],
   "may_call": {
-    "Client": [
+    "ClientApi": [
       "Manager",
-      "Utility"
+      "Utility",
+      "Generic"
+    ],
+    "Client": [
+      "ClientApi",
+      "Manager",
+      "Utility",
+      "Generic"
     ],
     "Manager": [
       "Engine",
       "ResourceAccess",
-      "Utility"
+      "Utility",
+      "Generic"
     ],
     "Engine": [
       "ResourceAccess",
-      "Utility"
+      "Utility",
+      "Generic"
     ],
     "ResourceAccess": [
-      "Utility"
+      "Utility",
+      "Generic"
     ],
-    "Utility": []
+    "Utility": [
+      "Generic"
+    ],
+    "Generic": [
+      "Utility"
+    ]
+  },
+  "role_styles": {
+    "ClientApi": {
+      "fill": "#ED7D31"
+    },
+    "Client": {
+      "fill": "#70AD47"
+    },
+    "Manager": {
+      "fill": "#FFC000"
+    },
+    "Engine": {
+      "fill": "#FFC000"
+    },
+    "ResourceAccess": {
+      "fill": "#ADB9CA"
+    },
+    "Utility": {
+      "fill": "#7030A0"
+    },
+    "Generic": {
+      "fill": "#7F6000"
+    }
   },
   "counts": {
     "components": 17,
@@ -855,7 +895,7 @@
       "name": "BookingsController",
       "full_name": "HarbourEvents.Clients.BookingsController",
       "kind": "class",
-      "role": "Client",
+      "role": "ClientApi",
       "role_provenance": "inferred",
       "role_reason": "name ends in Controller",
       "file": "Clients/BookingsController.cs",
@@ -1357,7 +1397,7 @@
       "name": "EventsController",
       "full_name": "HarbourEvents.Clients.EventsController",
       "kind": "class",
-      "role": "Client",
+      "role": "ClientApi",
       "role_provenance": "inferred",
       "role_reason": "name ends in Controller",
       "file": "Clients/EventsController.cs",

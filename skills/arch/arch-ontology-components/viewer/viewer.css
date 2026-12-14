@@ -39,8 +39,13 @@ button:hover { border-color:var(--accent); }
 .node .sub { fill:var(--mute); font-size:11px; }
 .node { cursor:pointer; }
 .node.unclassified rect { stroke-dasharray:4 3; }
-.node.table rect { fill:color-mix(in srgb, var(--accent) 8%, var(--box)); }
+.node.table rect { fill:var(--role-fill); }
 .node.api rect { fill:color-mix(in srgb, var(--ok) 8%, var(--box)); }
+.node.styled rect { fill:var(--role-fill); }
+.node.styled text, .node.table text { fill:var(--role-ink); }
+.node.styled .sub, .node.table .sub { fill:var(--role-ink); opacity:.8; }
+.node.styled .row.hi { fill:var(--role-ink); font-weight:700; text-decoration:underline; }
+.swatch { display:inline-block; width:22px; height:12px; border-radius:3px; margin-right:6px; vertical-align:middle; border:1px solid var(--line); }
 .node.sel rect { stroke:var(--accent); stroke-width:2.4; }
 .node.hi rect { stroke:var(--hi); stroke-width:2.4; }
 .edge { fill:none; stroke:var(--mute); stroke-width:1.4; opacity:.75; }

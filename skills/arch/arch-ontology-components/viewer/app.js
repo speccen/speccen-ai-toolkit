@@ -86,7 +86,9 @@
   function rebuild(refit) {
     st.sizes = Layout.sizes(graph, st.level);
     st.placed = Layout.place(graph, st.sizes);
-    drawn = Draw.render(svg, graph, st.sizes, st.placed, (id) => select(id));
+    drawn = Draw.render(svg, graph, st.sizes, st.placed, (id) => select(id), data);
+    st.looks = {};
+    for (const col of graph.cols) for (const n of col.nodes) st.looks[n.id] = Layout.look(n, data);
     for (const [id, g] of drawn.nodeEls) g.dataset.id = id;
     for (const b of document.querySelectorAll("[data-level]")) b.setAttribute("aria-pressed", String(b.dataset.level === st.level));
     if (refit) fit(); else applyView();
@@ -113,7 +115,7 @@
       for (const id of st.hiNodes) { const n = drawn.nodeEls.get(id); if (n) n.classList.add("hi"); }
     }
     if (st.sel) { const n = drawn.nodeEls.get(st.sel); if (n) n.classList.add("sel"); }
-    mini.draw(st.placed.pos, st.sizes, st.placed.bounds, st.sel);
+    mini.draw(st.placed.pos, st.sizes, st.placed.bounds, st.sel, st.looks);
   }
   function reset() { st.op = null; st.sel = null; st.hiNodes = null; }
 
@@ -283,6 +285,13 @@
   let resizeTimer = 0;
   new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(applyView, 60); }).observe(stage);
 
+  for (const e of Layout.legend(data)) {
+    const row = document.createElement("span"), sw = document.createElement("i");
+    sw.className = "swatch";
+    sw.style.background = e.fill;
+    row.append(sw, document.createTextNode(e.label));
+    $("role-legend").append(row);
+  }
   list("");
   rebuild(true);
   const h = decodeURIComponent(location.hash.slice(1));

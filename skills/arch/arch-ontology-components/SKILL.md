@@ -153,7 +153,10 @@ Every markdown file has YAML frontmatter (`type`, `kind`, `description`; a compo
 the component and model pages its task touches, and follows a data link to the data store's table page.
 
 `view.html` is self-contained (no network): one column per taxonomy role, then the tables and the
-external APIs; declared links solid, inferred dashed, certified bold, calls the taxonomy does not
+external APIs. Each component box has the colour of its role (the role's `style`), with black or white
+text, whichever reads better; a role without a style keeps the neutral box. Tables are boxes in
+one data colour for every taxonomy. The sidebar's Roles legend shows each styled role and the tables,
+and the minimap shows the same colours. Declared links solid, inferred dashed, certified bold, calls the taxonomy does not
 allow in red. Three detail levels: **Names** (the component only), **Contract** (the default: one
 row per service contract method) and **Signatures** (one row per full signature; a box widens up
 to 460 px and cuts a longer line, with the full text on hover); the view remembers the level and
@@ -180,6 +183,8 @@ data store's own `view.html#t=<schema>.<table>`. Its source is the `viewer/` fol
   its public methods as **operations**, each with the models it takes and returns (`takes`,
   `returns`), its `signature` and, when the method is in the contract, `contract`
   (`<Interface>.<Method>`).
+- **role_styles** — role name → `{"fill": "#RRGGBB"}` for every role with a `style`, in taxonomy
+  order (`{}` when no role has one). An addition to format `/1`.
 - **contract** — per component: the methods declared in every interface of the scanned source that
   its class lists as a base, with the interfaces those extend, in declaration order (`declared`,
   with the interface and the method's `file:line`); framework interfaces such as `IDisposable` are
@@ -235,7 +240,7 @@ or events, mappings written by hand or by Mapster or a source-generated mapper, 
   "roles": [
     {"name": "Manager", "recognise": {"suffixes": ["Manager"], "folders": ["Managers"]},
      "owns_operations": true, "accesses_data": false, "accesses_external": false,
-     "may_call": ["Engine", "ResourceAccess", "Utility"]}
+     "may_call": ["Engine", "ResourceAccess", "Utility", "Generic"], "style": {"fill": "#FFC000"}}
   ]
 }
 ```
@@ -248,3 +253,12 @@ true` (an EF Core entity) and `kinds` (for example `["enum"]`), both `declared`.
 has Entity, Enumeration, Request, Response and Contract. A model no rule matches is `unclassified`. `owns_operations` makes a role's public methods
 operations; `may_call` lists the roles it may call. The script rejects a role without these fields
 or a `may_call` naming an unknown role.
+
+The optional `style` gives a role its colour in the view: an object with exactly one key, `fill`, a
+`#RRGGBB` colour. Anything else — another key, a colour name, a short or invalid hex value — is a
+taxonomy error (exit code 2). The default file has seven roles, in this order and colour: `ClientApi`
+`#ED7D31` (suffixes `Controller`, `Endpoint` — the HTTP surface clients call), `Client` `#70AD47`
+(suffix `Function`, folder `Clients`), `Manager` and `Engine` `#FFC000`, `ResourceAccess` `#ADB9CA`,
+`Utility` `#7030A0` and `Generic` `#7F6000`. `Generic` holds shared, role-free code; it has no
+recognise rule, so only `classification.json` assigns it, and every role may call it. Tables are
+drawn as boxes in `#4472C4`; they are not a role.

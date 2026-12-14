@@ -1,0 +1,398 @@
+{
+ "contract": {
+  "bounds": {
+   "h": 550,
+   "w": 1920,
+   "x": 0,
+   "y": 0
+  },
+  "boxes": {
+   "a:PaymentClient": {
+    "h": 46,
+    "w": 210
+   },
+   "c:AppDbContext": {
+    "h": 46,
+    "w": 210
+   },
+   "c:AuditEngine": {
+    "h": 64,
+    "w": 210
+   },
+   "c:BookingManager": {
+    "h": 82,
+    "w": 210
+   },
+   "c:LooseEngine": {
+    "h": 64,
+    "w": 210
+   },
+   "c:MarkerEngine": {
+    "h": 46,
+    "w": 210
+   },
+   "c:Odd": {
+    "h": 64,
+    "w": 210
+   },
+   "c:PaymentAccess": {
+    "h": 100,
+    "w": 210
+   },
+   "c:PricingEngine": {
+    "h": 64,
+    "w": 210
+   },
+   "c:ShowcaseEngine": {
+    "h": 172,
+    "w": 210
+   },
+   "c:VenueAccess": {
+    "h": 82,
+    "w": 210
+   },
+   "t:app.Tickets": {
+    "h": 46,
+    "w": 210
+   },
+   "t:sales.booking": {
+    "h": 46,
+    "w": 210
+   },
+   "t:venues.room": {
+    "h": 46,
+    "w": 210
+   },
+   "t:venues.venue": {
+    "h": 46,
+    "w": 210
+   }
+  },
+  "pos": {
+   "a:PaymentClient": {
+    "x": 1680,
+    "y": 50
+   },
+   "c:AppDbContext": {
+    "x": 690,
+    "y": 50
+   },
+   "c:AuditEngine": {
+    "x": 360,
+    "y": 50
+   },
+   "c:BookingManager": {
+    "x": 30,
+    "y": 50
+   },
+   "c:LooseEngine": {
+    "x": 360,
+    "y": 128
+   },
+   "c:MarkerEngine": {
+    "x": 360,
+    "y": 206
+   },
+   "c:Odd": {
+    "x": 1020,
+    "y": 50
+   },
+   "c:PaymentAccess": {
+    "x": 690,
+    "y": 110
+   },
+   "c:PricingEngine": {
+    "x": 360,
+    "y": 266
+   },
+   "c:ShowcaseEngine": {
+    "x": 360,
+    "y": 344
+   },
+   "c:VenueAccess": {
+    "x": 690,
+    "y": 224
+   },
+   "t:app.Tickets": {
+    "x": 1350,
+    "y": 50
+   },
+   "t:sales.booking": {
+    "x": 1350,
+    "y": 110
+   },
+   "t:venues.room": {
+    "x": 1350,
+    "y": 170
+   },
+   "t:venues.venue": {
+    "x": 1350,
+    "y": 230
+   }
+  }
+ },
+ "names": {
+  "bounds": {
+   "h": 370,
+   "w": 1920,
+   "x": 0,
+   "y": 0
+  },
+  "boxes": {
+   "a:PaymentClient": {
+    "h": 46,
+    "w": 210
+   },
+   "c:AppDbContext": {
+    "h": 46,
+    "w": 210
+   },
+   "c:AuditEngine": {
+    "h": 46,
+    "w": 210
+   },
+   "c:BookingManager": {
+    "h": 46,
+    "w": 210
+   },
+   "c:LooseEngine": {
+    "h": 46,
+    "w": 210
+   },
+   "c:MarkerEngine": {
+    "h": 46,
+    "w": 210
+   },
+   "c:Odd": {
+    "h": 46,
+    "w": 210
+   },
+   "c:PaymentAccess": {
+    "h": 46,
+    "w": 210
+   },
+   "c:PricingEngine": {
+    "h": 46,
+    "w": 210
+   },
+   "c:ShowcaseEngine": {
+    "h": 46,
+    "w": 210
+   },
+   "c:VenueAccess": {
+    "h": 46,
+    "w": 210
+   },
+   "t:app.Tickets": {
+    "h": 46,
+    "w": 210
+   },
+   "t:sales.booking": {
+    "h": 46,
+    "w": 210
+   },
+   "t:venues.room": {
+    "h": 46,
+    "w": 210
+   },
+   "t:venues.venue": {
+    "h": 46,
+    "w": 210
+   }
+  },
+  "pos": {
+   "a:PaymentClient": {
+    "x": 1680,
+    "y": 50
+   },
+   "c:AppDbContext": {
+    "x": 690,
+    "y": 50
+   },
+   "c:AuditEngine": {
+    "x": 360,
+    "y": 50
+   },
+   "c:BookingManager": {
+    "x": 30,
+    "y": 50
+   },
+   "c:LooseEngine": {
+    "x": 360,
+    "y": 110
+   },
+   "c:MarkerEngine": {
+    "x": 360,
+    "y": 170
+   },
+   "c:Odd": {
+    "x": 1020,
+    "y": 50
+   },
+   "c:PaymentAccess": {
+    "x": 690,
+    "y": 110
+   },
+   "c:PricingEngine": {
+    "x": 360,
+    "y": 230
+   },
+   "c:ShowcaseEngine": {
+    "x": 360,
+    "y": 290
+   },
+   "c:VenueAccess": {
+    "x": 690,
+    "y": 170
+   },
+   "t:app.Tickets": {
+    "x": 1350,
+    "y": 50
+   },
+   "t:sales.booking": {
+    "x": 1350,
+    "y": 110
+   },
+   "t:venues.room": {
+    "x": 1350,
+    "y": 170
+   },
+   "t:venues.venue": {
+    "x": 1350,
+    "y": 230
+   }
+  }
+ },
+ "signatures": {
+  "bounds": {
+   "h": 550,
+   "w": 2542,
+   "x": 0,
+   "y": 0
+  },
+  "boxes": {
+   "a:PaymentClient": {
+    "h": 46,
+    "w": 210
+   },
+   "c:AppDbContext": {
+    "h": 46,
+    "w": 210
+   },
+   "c:AuditEngine": {
+    "h": 64,
+    "w": 210
+   },
+   "c:BookingManager": {
+    "h": 82,
+    "w": 460
+   },
+   "c:LooseEngine": {
+    "h": 64,
+    "w": 332
+   },
+   "c:MarkerEngine": {
+    "h": 46,
+    "w": 210
+   },
+   "c:Odd": {
+    "h": 64,
+    "w": 210
+   },
+   "c:PaymentAccess": {
+    "h": 100,
+    "w": 325
+   },
+   "c:PricingEngine": {
+    "h": 64,
+    "w": 210
+   },
+   "c:ShowcaseEngine": {
+    "h": 172,
+    "w": 460
+   },
+   "c:VenueAccess": {
+    "h": 82,
+    "w": 332
+   },
+   "t:app.Tickets": {
+    "h": 46,
+    "w": 210
+   },
+   "t:sales.booking": {
+    "h": 46,
+    "w": 210
+   },
+   "t:venues.room": {
+    "h": 46,
+    "w": 210
+   },
+   "t:venues.venue": {
+    "h": 46,
+    "w": 210
+   }
+  },
+  "pos": {
+   "a:PaymentClient": {
+    "x": 2302,
+    "y": 50
+   },
+   "c:AppDbContext": {
+    "x": 1190,
+    "y": 50
+   },
+   "c:AuditEngine": {
+    "x": 610,
+    "y": 50
+   },
+   "c:BookingManager": {
+    "x": 30,
+    "y": 50
+   },
+   "c:LooseEngine": {
+    "x": 610,
+    "y": 128
+   },
+   "c:MarkerEngine": {
+    "x": 610,
+    "y": 206
+   },
+   "c:Odd": {
+    "x": 1642,
+    "y": 50
+   },
+   "c:PaymentAccess": {
+    "x": 1190,
+    "y": 110
+   },
+   "c:PricingEngine": {
+    "x": 610,
+    "y": 266
+   },
+   "c:ShowcaseEngine": {
+    "x": 610,
+    "y": 344
+   },
+   "c:VenueAccess": {
+    "x": 1190,
+    "y": 224
+   },
+   "t:app.Tickets": {
+    "x": 1972,
+    "y": 50
+   },
+   "t:sales.booking": {
+    "x": 1972,
+    "y": 110
+   },
+   "t:venues.room": {
+    "x": 1972,
+    "y": 170
+   },
+   "t:venues.venue": {
+    "x": 1972,
+    "y": 230
+   }
+  }
+ }
+}

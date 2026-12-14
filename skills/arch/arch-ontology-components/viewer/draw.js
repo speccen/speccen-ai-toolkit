@@ -10,7 +10,7 @@ const Draw = (() => {
     const dx = Math.max(40, Math.abs(x2 - x1) / 2) * (forward ? 1 : -1);
     return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
   }
-  function render(svg, graph, sizes, placed, onNode) {
+  function render(svg, graph, sizes, placed, onNode, data) {
     svg.textContent = "";
     const root = el("g", { id: "root" }, svg);
     for (const c of placed.cols) el("text", { x: c.x + c.w / 2, y: 32, class: "colhead" }, root, c.title + " (" + c.count + ")");
@@ -25,7 +25,10 @@ const Draw = (() => {
     const nodeEls = new Map(), rowEls = new Map();
     for (const col of graph.cols) for (const n of col.nodes) {
       const p = placed.pos[n.id], b = sizes[n.id];
-      const g = el("g", { class: "node " + n.kind + (n.unclassified ? " unclassified" : ""), transform: `translate(${p.x},${p.y})`, tabindex: "0" }, root);
+      const look = Layout.look(n, data);
+      const styled = look.fill && n.kind === "component";
+      const g = el("g", { class: "node " + n.kind + (n.unclassified ? " unclassified" : "") + (styled ? " styled" : ""), transform: `translate(${p.x},${p.y})`, tabindex: "0" }, root);
+      if (look.fill) { g.style.setProperty("--role-fill", look.fill); g.style.setProperty("--role-ink", look.ink); }
       el("rect", { width: b.w, height: b.h }, g);
       el("text", { x: 10, y: 19, class: "name" }, g, Layout.cut(n.label, b.w));
       el("text", { x: 10, y: 35, class: "sub" }, g, n.sub);

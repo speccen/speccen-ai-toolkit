@@ -2,17 +2,17 @@
 type: "Component"
 id: "HarbourEvents.Clients.BookingsController"
 kind: "component"
-role: "Client"
+role: "ClientApi"
 codebase: "harbour_events"
-description: "Client BookingsController: operations, calls and links"
+description: "ClientApi BookingsController: operations, calls and links"
 ---
 
-# `BookingsController` — Client
+# `BookingsController` — ClientApi
 
 [Summary](../summary.md) · [view](../view.html#c=BookingsController)
 
 - Type: `HarbourEvents.Clients.BookingsController` (class) at `Clients/BookingsController.cs:9`
-- Role: Client — inferred: name ends in Controller (id `role:BookingsController`)
+- Role: ClientApi — inferred: name ends in Controller (id `role:BookingsController`)
 - Dependencies: `IBookingManager`, `ICheckInManager`
 
 ## Service contract

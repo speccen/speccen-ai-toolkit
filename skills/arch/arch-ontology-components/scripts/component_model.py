@@ -24,6 +24,8 @@ ROLE_FIELDS = ("name", "recognise", "owns_operations", "accesses_data", "accesse
 RECOGNISE = ("suffixes", "folders", "namespaces", "base_types")
 ENGINE_DEFAULT_SCHEMA = {"postgresql": "public", "sqlserver": "dbo"}
 MODEL_RECOGNISE = RECOGNISE + ("ef_entity", "kinds")
+STYLE_KEYS = ("fill",)
+HEX = re.compile(r"#[0-9A-Fa-f]{6}")
 NOT_COMPONENT_BASES = {"IEntityTypeConfiguration", "ModelSnapshot", "Migration", "DbContextOptions", "Profile"}
 MODEL_KINDS = ("class", "record", "struct", "enum")
 MODEL_SUFFIXES = ("ViewModel", "Dto", "DTO", "Request", "Response", "Model", "Contract", "Command", "Result")
@@ -51,6 +53,10 @@ def load_taxonomy(path):
         bad = [c for c in role["may_call"] if c not in names]
         if bad:
             raise ValueError(f"{path}: role {role['name']} may_call names unknown roles {', '.join(bad)}")
+        style = role.get("style")
+        if "style" in role and not (isinstance(style, dict) and set(style) <= set(STYLE_KEYS)
+                                    and isinstance(style.get("fill"), str) and HEX.fullmatch(style["fill"])):
+            raise ValueError(f"{path}: role {role['name']} style must be an object with a #RRGGBB fill")
     model_roles = doc.get("model_roles", [])
     if not isinstance(model_roles, list):
         raise ValueError(f"{path}: model_roles must be a list")
@@ -576,6 +582,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
         "taxonomy_description": taxonomy.get("description", ""),
         "data_store": store, "engine": (schema or {}).get("engine"), "roles": role_names,
         "may_call": {r["name"]: r["may_call"] for r in taxonomy["roles"]},
+        "role_styles": {r["name"]: {"fill": r["style"]["fill"]} for r in taxonomy["roles"] if "style" in r},
         "counts": {"components": len(comp_list), "operations": sum(len(c["operations"]) for c in comp_list),
                    "calls": len(call_list), "data_links": len(data_links), "api_links": len(api_links),
                    "unclassified": sum(1 for c in comp_list if c["role"] == UNCLASSIFIED),
