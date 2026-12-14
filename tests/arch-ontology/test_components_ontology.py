@@ -89,7 +89,7 @@ class TaxonomyTests(unittest.TestCase):
     def test_taxonomy_loading(self):
         # 2026-12-13.code_layer_of_the_system_ontology/T-3
         tax = model_mod.load_taxonomy(IDESIGN)
-        self.assertEqual([r["name"] for r in tax["roles"]], ["Client", "Manager", "Engine", "ResourceAccess", "Utility"])
+        self.assertEqual([r["name"] for r in tax["roles"]], ["ClientApi", "Client", "Manager", "Engine", "ResourceAccess", "Utility", "Generic"])
         with tempfile.TemporaryDirectory() as tmp:
             bad = pathlib.Path(tmp) / "bad.json"
             bad.write_text(json.dumps({"name": "bad", "roles": [
@@ -257,7 +257,7 @@ class OutputTests(unittest.TestCase):
         self.assertIsNotNone(data)
         self.assertNotIn("</", data.group(1))
         parsed = json.loads(data.group(1))
-        self.assertEqual(parsed["roles"][:5], ["Client", "Manager", "Engine", "ResourceAccess", "Utility"])
+        self.assertEqual(parsed["roles"][:7], ["ClientApi", "Client", "Manager", "Engine", "ResourceAccess", "Utility", "Generic"])
         for js in (SKILL / "viewer").glob("*.js"):
             self.assertNotIn("</script", js.read_text(encoding="utf-8").lower(), js.name)
 

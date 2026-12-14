@@ -50,10 +50,32 @@ const Layout = (() => {
     if (!t) return { nodes: [], edges: [], methods: [] };
     return { nodes: [...t.nodes].sort(), edges: [...t.edges].sort(), methods: [op, ...chain.reaches] };
   }
-  const DATA_FILL = "#4472C4";
-  function ink(fill) { return null; }
-  function look(node, data) { return { fill: null, ink: null, shape: "box" }; }
-  function legend(data) { return []; }
-  function cylinder(w, h) { return ""; }
+  const DATA_FILL = "#4472C4", HEX = /^#[0-9A-Fa-f]{6}$/, RY = 5;
+  /* Black or white, whichever has the higher contrast with fill (WCAG relative luminance); null for no colour. */
+  function ink(fill) {
+    if (typeof fill !== "string" || !HEX.test(fill)) return null;
+    const lin = (i) => { const c = parseInt(fill.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const l = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
+    return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#FFFFFF";
+  }
+  /* Fill, text colour and shape of a node: tables are cylinders in DATA_FILL; a component takes its role's style. */
+  function look(node, data) {
+    if (node.kind === "table") return { fill: DATA_FILL, ink: ink(DATA_FILL), shape: "cylinder" };
+    const style = node.kind === "component" && node.ref && ((data && data.role_styles) || {})[node.ref.role];
+    const fill = style && ink(style.fill) ? style.fill : null;
+    return { fill, ink: fill && ink(fill), shape: "box" };
+  }
+  /* The legend: every styled role in taxonomy order, then the tables. */
+  function legend(data) {
+    const styles = (data && data.role_styles) || {};
+    const out = ((data && data.roles) || []).filter((r) => styles[r] && ink(styles[r].fill)).map((r) => ({ label: r, fill: styles[r].fill, shape: "box" }));
+    out.push({ label: "Tables", fill: DATA_FILL, shape: "cylinder" });
+    return out;
+  }
+  /* A cylinder that fits a w × h box: the side, then the front edge of the top ellipse. */
+  function cylinder(w, h) {
+    const rx = w / 2;
+    return `M0,${RY} A${rx},${RY} 0 0 1 ${w},${RY} V${h - RY} A${rx},${RY} 0 0 1 0,${h - RY} Z M0,${RY} A${rx},${RY} 0 0 0 ${w},${RY}`;
+  }
   return { W, H, ROW, MAX, LEVELS, DATA_FILL, sizes, cut, place, marks, ink, look, legend, cylinder };
 })();

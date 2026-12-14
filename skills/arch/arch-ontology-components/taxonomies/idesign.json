@@ -1,14 +1,32 @@
 {
   "name": "idesign",
-  "description": "Juval Löwy's IDesign Method layering: Clients call Managers; Managers own the business operations and call Engines and ResourceAccess; Engines execute the work and call ResourceAccess; ResourceAccess retrieves stored data and calls external APIs; Utilities are cross-cutting.",
+  "description": "Juval Löwy's IDesign Method layering: Clients call Managers; Managers own the business operations and call Engines and ResourceAccess; Engines execute the work and call ResourceAccess; ResourceAccess retrieves stored data and calls external APIs; Utilities are cross-cutting. Client APIs (controllers, endpoints) are the HTTP surface that Clients call; Generic holds shared, role-free code, assigned through classification.json.",
   "roles": [
+    {
+      "name": "ClientApi",
+      "recognise": {
+        "suffixes": [
+          "Controller",
+          "Endpoint"
+        ]
+      },
+      "owns_operations": false,
+      "accesses_data": false,
+      "accesses_external": false,
+      "may_call": [
+        "Manager",
+        "Utility",
+        "Generic"
+      ],
+      "style": {
+        "fill": "#ED7D31"
+      }
+    },
     {
       "name": "Client",
       "recognise": {
         "suffixes": [
-          "Controller",
-          "Function",
-          "Endpoint"
+          "Function"
         ],
         "folders": [
           "Clients"
@@ -18,9 +36,14 @@
       "accesses_data": false,
       "accesses_external": false,
       "may_call": [
+        "ClientApi",
         "Manager",
-        "Utility"
-      ]
+        "Utility",
+        "Generic"
+      ],
+      "style": {
+        "fill": "#70AD47"
+      }
     },
     {
       "name": "Manager",
@@ -38,8 +61,12 @@
       "may_call": [
         "Engine",
         "ResourceAccess",
-        "Utility"
-      ]
+        "Utility",
+        "Generic"
+      ],
+      "style": {
+        "fill": "#FFC000"
+      }
     },
     {
       "name": "Engine",
@@ -56,8 +83,12 @@
       "accesses_external": false,
       "may_call": [
         "ResourceAccess",
-        "Utility"
-      ]
+        "Utility",
+        "Generic"
+      ],
+      "style": {
+        "fill": "#FFC000"
+      }
     },
     {
       "name": "ResourceAccess",
@@ -79,8 +110,12 @@
       "accesses_data": true,
       "accesses_external": true,
       "may_call": [
-        "Utility"
-      ]
+        "Utility",
+        "Generic"
+      ],
+      "style": {
+        "fill": "#ADB9CA"
+      }
     },
     {
       "name": "Utility",
@@ -95,7 +130,25 @@
       "owns_operations": false,
       "accesses_data": false,
       "accesses_external": false,
-      "may_call": []
+      "may_call": [
+        "Generic"
+      ],
+      "style": {
+        "fill": "#7030A0"
+      }
+    },
+    {
+      "name": "Generic",
+      "recognise": {},
+      "owns_operations": false,
+      "accesses_data": false,
+      "accesses_external": false,
+      "may_call": [
+        "Utility"
+      ],
+      "style": {
+        "fill": "#7F6000"
+      }
     }
   ],
   "model_roles": [

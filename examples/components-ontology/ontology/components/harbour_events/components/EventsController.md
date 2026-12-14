@@ -2,17 +2,17 @@
 type: "Component"
 id: "HarbourEvents.Clients.EventsController"
 kind: "component"
-role: "Client"
+role: "ClientApi"
 codebase: "harbour_events"
-description: "Client EventsController: operations, calls and links"
+description: "ClientApi EventsController: operations, calls and links"
 ---
 
-# `EventsController` — Client
+# `EventsController` — ClientApi
 
 [Summary](../summary.md) · [view](../view.html#c=EventsController)
 
 - Type: `HarbourEvents.Clients.EventsController` (class) at `Clients/EventsController.cs:9`
-- Role: Client — inferred: name ends in Controller (id `role:EventsController`)
+- Role: ClientApi — inferred: name ends in Controller (id `role:EventsController`)
 - Dependencies: `IEventManager`
 
 ## Service contract

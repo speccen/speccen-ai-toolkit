@@ -11,7 +11,10 @@ const Minimap = (() => {
       boxes.textContent = "";
       for (const id in pos) {
         const b = sizes[id];
-        if (b) Core.svg("rect", { class: "mm-t" + (id === sel ? " sel" : ""), x: pos[id].x, y: pos[id].y, width: b.w, height: b.h, rx: 4 }, boxes);
+        if (!b) continue;
+        const r = Core.svg("rect", { class: "mm-t" + (id === sel ? " sel" : ""), x: pos[id].x, y: pos[id].y, width: b.w, height: b.h, rx: 4 }, boxes);
+        const fill = looks && looks[id] && looks[id].fill;
+        if (fill && id !== sel) r.style.fill = fill;
       }
     }
     function view(v, stageW, stageH) {

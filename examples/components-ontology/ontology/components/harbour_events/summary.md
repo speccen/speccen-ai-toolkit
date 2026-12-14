@@ -16,7 +16,7 @@ Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_e
 
 ## Components by role
 
-### Client
+### ClientApi
 
 | Component | Role by | Operations | Contract | File |
 |---|---|---:|---:|---|
