@@ -6,6 +6,10 @@ type: Log
 
 ## 2026-12-14
 
+- **14:45 — CLOSE-OUT review** — iteration 2 done: DD-12 OVERRIDDEN by the Architect; R-5, T-6, T-7, T-10 amended (Phase 04 iteration 2); tables drawn as rectangles in `#4472C4`, refactor commit `17b1877`; 93 tests pass; register `--final` ok; specification and register re-graduated to the feature folder
+- **14:36 — CLOSE-OUT review** — update specifcations and refactor
+- **14:36 — note** — the HH:MM stamps of the delegate's own entries from 14:36 to 15:58 earlier today are estimates written ahead of the clock; the order of the entries is correct, the times are not
+- **14:35 — CLOSE-OUT review** — a single should not be rendered as a database resource, but rather as a rectangle like outher component/resources;
 - **15:58 — CLOSE-OUT** — outcome seeds, feature node (specification, test register), store index and timeline; graduation proposal (06/1 – 06/10) pending; STATE COMPLETE · mode: autonomous (bundle config)
 - **15:52 — IMPLEMENTATION → CLOSE-OUT** — implementation accepted under delegation: T-1 safety-net pass at `614f2de`, T-2 – T-10 red at `b02f4ba`, all green at `f2c902b`; register `--final` ok (level light, 0 divergences); headless render checked; verifier run 1: 12 confirmed ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config) · extensions: none
 - **15:51 — IMPLEMENTATION subagent** — gate-check verifier (Phase 05, run 1), claims K-1 – K-12 · model: session model (speccen-worker, model inherit)

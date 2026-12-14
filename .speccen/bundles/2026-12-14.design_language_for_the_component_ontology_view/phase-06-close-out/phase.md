@@ -50,7 +50,7 @@ Pending the Architect. Nothing discretionary is written to `.speccen/`.
 <a id="outcome"></a>
 ## Outcome
 
-The core workflow is complete under delegation. The implementation is committed. The review round (7 binding ADRs, 23 delegated decisions, 10 graduation candidates) waits for the Architect.
+The core workflow is complete under delegation. The implementation is committed. The review round (7 binding ADRs, 22 delegated decisions still DELEGATED — DD-12 OVERRIDDEN by the Architect — 10 graduation candidates) waits for the Architect.
 
 <a id="open-items"></a>
 ## Open Items

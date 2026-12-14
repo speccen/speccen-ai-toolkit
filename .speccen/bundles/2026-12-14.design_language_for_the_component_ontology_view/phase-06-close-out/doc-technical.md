@@ -3,7 +3,7 @@ type: Doc
 audience: technical
 expandable: true
 status: COMPLETE
-description: Taxonomy role styles, an additive role_styles key, ClientApi and Generic roles, and a coloured component view with cylinder tables, legend and minimap
+description: Taxonomy role styles, an additive role_styles key, ClientApi and Generic roles, and a coloured component view with blue table boxes, legend and minimap
 ---
 
 # Design language for the component ontology view — Technical Documentation (seed)
@@ -18,13 +18,13 @@ description: Taxonomy role styles, an additive role_styles key, ClientApi and Ge
 |---|---|
 | `skills/arch/arch-ontology-components/scripts/component_model.py` | `STYLE_KEYS`, `HEX`. `load_taxonomy` validates an optional role `style` (only `fill`, exactly `#RRGGBB`, `fullmatch`). `build` writes `role_styles`. |
 | `skills/arch/arch-ontology-components/taxonomies/idesign.json` | New role `ClientApi` (first; `Controller`, `Endpoint`). New role `Generic` (last; no rule). `Client` keeps `Function` and `Clients/`. A fill on all seven roles. `may_call` allows `Generic`. |
-| `skills/arch/arch-ontology-components/viewer/layout.js` | `DATA_FILL`, `ink` (WCAG contrast: black or white), `look`, `legend`, `cylinder`. |
-| `skills/arch/arch-ontology-components/viewer/draw.js` | `render(…, data)`. Styled groups set `--role-fill` and `--role-ink`. Tables are a cylinder `path`. |
+| `skills/arch/arch-ontology-components/viewer/layout.js` | `DATA_FILL`, `ink` (WCAG contrast: black or white), `look`, `legend`. |
+| `skills/arch/arch-ontology-components/viewer/draw.js` | `render(…, data)`. Groups with a fill set `--role-fill` and `--role-ink`; tables keep their `rect`. |
 | `skills/arch/arch-ontology-components/viewer/minimap.js` | `draw(…, looks)` fills each rectangle. The selected box keeps the accent colour. |
 | `skills/arch/arch-ontology-components/viewer/app.js` | Computes the looks per rebuild. Builds the Roles legend with DOM nodes. |
 | `skills/arch/arch-ontology-components/viewer/index.html` | A Roles block (`#role-legend`) above the line legend. |
-| `skills/arch/arch-ontology-components/viewer/viewer.css` | Rules for `.node.styled`, `.node .shape`, `.swatch`. |
-| `skills/arch/arch-ontology-components/SKILL.md` | Describes the role colours in the view, `role_styles`, the taxonomy `style` and the default colours and roles. |
+| `skills/arch/arch-ontology-components/viewer/viewer.css` | Rules for `.node.styled`, `.node.table rect` (data colour), `.swatch`. |
+| `skills/arch/arch-ontology-components/SKILL.md` | Describes the role colours in the view, tables as boxes in `#4472C4`, `role_styles`, the taxonomy `style` and the default colours and roles. |
 | `README.md` | The components row says "in the role colours". |
 | `tests/arch-ontology/test_components_ontology.py` | T-1 – T-10, the helpers `layout_of` and `run_dom`. Lines 92 and 260 expect the new role list (DD-19). |
 | `examples/components-ontology/ontology/components/harbour_events/` (`components.json`, `summary.md`, `view.html`, `components/BookingsController.md`, `components/EventsController.md`) | Rebuilt with `make_sample.py`. The controllers are now ClientApi. |

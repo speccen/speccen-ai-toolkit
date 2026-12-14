@@ -87,6 +87,15 @@ graduation-candidate: any change to a viewer or to the default taxonomy makes th
 | **Reach** | local — implements DD-13 as decided |
 | **Decision** | APPROVED (delegated) — closes a gap in the planned pattern ([DD-23](../delegated-decisions.md#dd-23)) |
 
+### Iteration 2 — 2026-12-14 (the Architect overrides DD-12)
+
+|     | Info |
+| --- | --- |
+| **Trigger** | The Architect, log.md 14:35: "a single should not be rendered as a database resource, but rather as a rectangle like outher component/resources;" |
+| **Change** | Tables are rectangles in `#4472C4`: `cylinder` and the `path` branch removed from `layout.js` and `draw.js`; `.shape`, `.swatch.cylinder` CSS removed; `.node.table rect` uses `var(--role-fill)`; `SKILL.md` updated; sample rebuilt. T-6, T-7, T-10 follow the amended R-5 ([Phase 04 iteration 2](../phase-04-specification/phase.md#iteration-2)). |
+| **Validation** | T-6, T-7 red on the iteration-1 code, then the full suite green (93); `node --check` passes; headless render: blue rectangles, legend box swatch |
+| **Decision** | the Architect's ([DD-12](../delegated-decisions.md#dd-12) OVERRIDDEN) |
+
 <a id="adrs-raised"></a>
 ## ADRs raised in this phase
 
@@ -119,6 +128,12 @@ graduation-candidate: any change to a viewer or to the default taxonomy makes th
 | T-8 | green | pass | f2c902b | `python3 -I -m unittest discover -s tests/arch-ontology`: Ran 93 tests, OK |
 | T-9 | green | pass | f2c902b | `python3 -I -m unittest discover -s tests/arch-ontology`: Ran 93 tests, OK |
 | T-10 | green | pass | f2c902b | `python3 -I -m unittest discover -s tests/arch-ontology`: Ran 93 tests, OK |
+| T-6 | red-first | red | 0ec2f50 | iteration 2, rewritten test against the iteration-1 code (`git stash` of the code): `{'fill': '#4472C4', 'shape': 'cylinder'} != {… 'box'}` |
+| T-7 | red-first | red | 0ec2f50 | iteration 2, same run: Tables entry `'shape': 'cylinder'` ≠ `'box'` |
+| T-6 | green | pass | 17b1877 | iteration 2: `unittest discover -s tests/arch-ontology` OK (93) |
+| T-7 | green | pass | 17b1877 | iteration 2: same run |
+| T-10 | green | pass | 17b1877 | iteration 2: same run (sample rebuilt) |
+| T-1 | green | pass | 17b1877 | iteration 2: layout unchanged |
 
 <a id="implementation-summary"></a>
 ## Implementation Summary

@@ -211,7 +211,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`): it decides what the view draws |
 | **Reach** | local — a drawing choice inside the view; no format or rule outside it |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | OVERRIDDEN — the Architect, log.md 14:35: "a single should not be rendered as a database resource, but rather as a rectangle like outher component/resources;" — read as: a table is a rectangle, not a cylinder; it keeps the data colour |
 
 <a id="dd-13"></a>
 ## DD-13 — Style values from a taxonomy file are validated

@@ -19,10 +19,10 @@ description: 10 planned tests (1 safety-net, 9 proof-1); 0 open divergences
 | T-4 | proof-1 | unit | R-3 | first | — | `tests/arch-ontology/test_components_ontology.py:801` | — | red | pass | mutant not required at level light |
 | T-5 | proof-1 | unit | R-4 | first | — | `tests/arch-ontology/test_components_ontology.py:823` | — | red | pass | mutant not required at level light |
 | T-6 | proof-1 | unit | R-5 | first | — | `tests/arch-ontology/test_components_ontology.py:843` | — | red | pass | mutant not required at level light |
-| T-7 | proof-1 | unit | R-6 | first | — | `tests/arch-ontology/test_components_ontology.py:871` | — | red | pass | mutant not required at level light |
-| T-8 | proof-1 | unit | R-7 | first | — | `tests/arch-ontology/test_components_ontology.py:884` | — | red | pass | mutant not required at level light |
-| T-9 | proof-1 | unit | R-6, R-8 | first | — | `tests/arch-ontology/test_components_ontology.py:911` | — | red | pass | mutant not required at level light |
-| T-10 | proof-1 | unit | R-9 | first | — | `tests/arch-ontology/test_components_ontology.py:922` | — | red | pass | mutant not required at level light |
+| T-7 | proof-1 | unit | R-6 | first | — | `tests/arch-ontology/test_components_ontology.py:866` | — | red | pass | mutant not required at level light |
+| T-8 | proof-1 | unit | R-7 | first | — | `tests/arch-ontology/test_components_ontology.py:879` | — | red | pass | mutant not required at level light |
+| T-9 | proof-1 | unit | R-6, R-8 | first | — | `tests/arch-ontology/test_components_ontology.py:906` | — | red | pass | mutant not required at level light |
+| T-10 | proof-1 | unit | R-9 | first | — | `tests/arch-ontology/test_components_ontology.py:917` | — | red | pass | mutant not required at level light |
 
 ## Mutant not required
 

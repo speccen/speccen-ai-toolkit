@@ -243,11 +243,11 @@ Test Plan — kind refactoring, profile default, level light.
 | T-3 | `build` → `role_styles` | unit | proof-1 | R-2 | first | — | with the default taxonomy `role_styles` has the 7 roles in taxonomy order with their fills; with a taxonomy without styles it is `{}`; `format` is `speccen.ontology.components/1`; every key the model had before is present |
 | T-4 | default taxonomy and classification | unit | proof-1 | R-3 | first | — | role order `ClientApi, Client, Manager, Engine, ResourceAccess, Utility, Generic`; the 7 role fills of R-3; `classify` gives a `…Controller` in `Clients/` → ClientApi, a `…Function` → Client; a fixture build with `classification.json` `{"Fixture.Data.Odd": {"role": "Generic", …}}` gives `Odd` role Generic, and a call from a Manager or Engine to a Generic component is allowed |
 | T-5 | `Layout.look`, `Layout.ink`, `Draw.render` with a stub DOM | unit | proof-1 | R-4 | first | — | `ink("#FFC000")` = `#000000`, `ink("#7030A0")` = `#FFFFFF`; the `BookingManager` group has class `styled`, `--role-fill` `#FFC000`, `--role-ink` `#000000`; the unclassified `Odd` group has no `--role-fill`; with a taxonomy without styles no group has class `styled` |
-| T-6 | tables as cylinders | unit | proof-1 | R-5 | first | — | `look` of every table node = cylinder, `DATA_FILL` `#4472C4`, also with a custom taxonomy; `Draw.render` makes a `path` with class `shape` and no `rect` for a table; `cylinder(210, 46)` starts with `M` and stays inside 210 × 46 |
-| T-7 | `Layout.legend` | unit | proof-1 | R-6 | first | — | for the default taxonomy: 7 role entries in taxonomy order with their fills, then `Tables` (cylinder, `#4472C4`); for a taxonomy without styles: only `Tables` |
+| T-6 | tables as rectangles (iteration 2) | unit | proof-1 | R-5 | first | — | `look` of every table node = box, `DATA_FILL` `#4472C4`, also with a custom taxonomy; `Draw.render` makes a `rect` and no `path` for a table |
+| T-7 | `Layout.legend` | unit | proof-1 | R-6 | first | — | for the default taxonomy: 7 role entries in taxonomy order with their fills, then `Tables` (box, `#4472C4`); for a taxonomy without styles: only `Tables` |
 | T-8 | `Minimap.draw` with a stub DOM | unit | proof-1 | R-7 | first | — | the rectangle of `c:BookingManager` has `style.fill` `#FFC000`; a table rectangle has `#4472C4`; the `Odd` rectangle has no fill set |
 | T-9 | view page | unit | proof-1 | R-6, R-8 | first | — | `view.html` has `id="role-legend"`; the embedded data has `role_styles` and no unescaped `</`; no external URL |
-| T-10 | documents and sample | unit | proof-1 | R-9 | first | — | `SKILL.md` names `style`, `role_styles`, `ClientApi`, `Generic` and "cylinder"; the sample `components.json` has `BookingsController` and `EventsController` with role `ClientApi` and 7 `role_styles`; the committed sample equals a fresh build |
+| T-10 | documents and sample | unit | proof-1 | R-9 | first | — | `SKILL.md` names `style`, `role_styles`, `ClientApi`, `Generic` and `` `#4472C4` ``; the sample `components.json` has `BookingsController` and `EventsController` with role `ClientApi` and 7 `role_styles`; the committed sample equals a fresh build |
 
 Mutant checks: required none (level light); not required T-2 – T-10.
 
@@ -270,6 +270,15 @@ Mutant checks: required none (level light); not required T-2 – T-10.
 > 3. Reviewed by the Architect before implementation continues"
 
 In `autonomous` mode the delegate decides a deviation that stays an implementation detail, and records it; a deviation that changes a requirement, a scenario, a contract or the scope is a stop.
+
+<a id="iteration-2"></a>
+## Iteration 2 — 2026-12-14 (the Architect overrides DD-12)
+
+The Architect, in the review (log.md 14:35): "a single should not be rendered as a database resource, but rather as a rectangle like outher component/resources;" Read as: a table is drawn as a rectangle like every other box, not as a cylinder; it keeps the data colour `#4472C4`.
+
+- R-5 changes: "The view SHALL draw every table node as a rectangle in the data colour `#4472C4`, for every taxonomy." The legend entry Tables is a box.
+- Plan changes (executed in Phase 05, iteration 2): remove `cylinder` and the `path` branch (`layout.js`, `draw.js`), the `.shape` and `.swatch.cylinder` CSS rules; `.node.table rect` takes `var(--role-fill)`; `SKILL.md` says boxes; rebuild the sample.
+- Test changes: T-6 becomes "tables as rectangles"; T-7 expects the Tables entry as a box; T-10 checks `#4472C4` in `SKILL.md` instead of "cylinder". The class, the requirement and the strength of each row stay; only the expected shape follows the Architect's decision.
 
 <a id="outcome"></a>
 ## Outcome

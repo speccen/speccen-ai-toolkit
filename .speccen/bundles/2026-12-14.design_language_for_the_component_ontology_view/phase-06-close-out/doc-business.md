@@ -3,14 +3,14 @@ type: Doc
 audience: business
 expandable: true
 status: COMPLETE
-description: Architects see component roles as colours, tables as cylinders, and a legend that explains both
+description: Architects see component roles as colours, tables as blue rectangles and a legend that explains both
 ---
 
 # Design language for the component ontology view — Business Process & Experience (seed)
 
 ## Capability
-- A reader sees the role of a component from its colour. Before, the reader had to find the column title. (Intent: [Phase 04 seed](../phase-04-specification/doc-business.md). Delivered as intended.)
-- A reader sees stored data as blue cylinders.
+- A reader sees the role of a component from its colour. Before, the reader had to find the column title. (Intent: [Phase 04 seed](../phase-04-specification/doc-business.md): tables as cylinders → the Architect's review → delivered as blue rectangles.)
+- A reader sees stored data as blue rectangles.
 - A legend on the page explains the colours.
 
 ## Business Process (end to end)
@@ -21,7 +21,7 @@ description: Architects see component roles as colours, tables as cylinders, and
 - The architect reads the roles by colour, and uses the legend and the minimap to find a part of the map.
 
 ## Where It Surfaces (UI/UX)
-- The component map page (`view.html`): coloured boxes, cylinder tables, a Roles legend in the sidebar and a coloured minimap.
+- The component map page (`view.html`): coloured boxes, blue table boxes, a Roles legend in the sidebar and a coloured minimap.
 - The taxonomy file: an optional `style` with a `fill` colour per role.
 
 ## What Changes for the User

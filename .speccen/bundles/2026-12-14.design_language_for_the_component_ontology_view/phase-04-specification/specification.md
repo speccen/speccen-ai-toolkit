@@ -19,7 +19,7 @@ Kind: refactoring · Mode: autonomous · Base: `03790dc` · Requirements: 9 · T
 - `components.json` gets the key `role_styles`. No earlier key changes.
 - The default taxonomy gets the roles ClientApi and Generic, and a colour for each role.
 - The view fills each box with the colour of its role. The text is black or white for contrast.
-- The view draws tables as cylinders. The sidebar shows a Roles legend. The minimap shows the colours.
+- The view draws tables as rectangles in the data colour (iteration 2: the Architect overrode the cylinder). The sidebar shows a Roles legend. The minimap shows the colours.
 
 ## Default colours
 
@@ -32,14 +32,14 @@ Kind: refactoring · Mode: autonomous · Base: `03790dc` · Requirements: 9 · T
 | ResourceAccess | `#ADB9CA` | black |
 | Utility | `#7030A0` | white |
 | Generic | `#7F6000` | white |
-| Tables (cylinder) | `#4472C4` | white |
+| Tables (box) | `#4472C4` | white |
 
 ## Decisions
 
 - **DD-9** — The style is an optional key per taxonomy role; components.json carries it as role_styles (binding placeholder, MATERIAL — unconfirmed)
 - **DD-10** — ClientApi is a new role before Client; it takes Controller and Endpoint (binding placeholder, MATERIAL — unconfirmed)
 - **DD-11** — Generic is a role with no default rule; every role may call it (binding placeholder, MATERIAL — unconfirmed)
-- **DD-12** — Schema is the Tables column, drawn as cylinders in a fixed colour (local, MATERIAL — unconfirmed)
+- **DD-12** — Schema is the Tables column in a fixed colour (shape overridden by the Architect: rectangles) (local — OVERRIDDEN by the Architect)
 - **DD-13** — fill must match #RRGGBB; other keys are errors (binding placeholder)
 - **DD-7, DD-8** — A taxonomy without styles still works; every format change is additive (binding placeholders)
 - **DD-15** — The default fills are the legend's Office theme colours (local)
@@ -117,15 +117,15 @@ The view SHALL fill each component box of a styled role with the role fill, and 
 - WHEN a box is unclassified, or its role has no style
 - THEN the box keeps the neutral look of today
 
-### Requirement R-5: Tables are cylinders
-The view SHALL draw every table node as a cylinder in the data colour `#4472C4`, for every taxonomy.
+### Requirement R-5: Tables are rectangles in the data colour (amended in iteration 2)
+The view SHALL draw every table node as a rectangle in the data colour `#4472C4`, for every taxonomy.
 
 #### Scenario: Any taxonomy
 - WHEN a custom taxonomy without styles is used
-- THEN every table is a cylinder in `#4472C4`
+- THEN every table is a rectangle in `#4472C4`
 
 ### Requirement R-6: The page has a role legend
-The view SHALL show a Roles legend: one swatch and name per styled role in taxonomy order, then Tables.
+The view SHALL show a Roles legend: one swatch and name per styled role in taxonomy order, then Tables (a box).
 
 #### Scenario: Default taxonomy
 - WHEN the default taxonomy is used

@@ -3,7 +3,7 @@ type: Summary
 phase: "05 — Implementation"
 status: COMPLETE
 phase_file: ./phase.md
-description: Implemented and accepted under delegation — role colours, cylinder tables, role legend, coloured minimap; 10 planned tests green (level light), 93 in the suite; 3 local deviations
+description: Implemented and accepted under delegation — role colours, blue table boxes, role legend, coloured minimap; 10 planned tests green (level light), 93 in the suite; 3 local deviations
 ---
 
 # Phase 05 Summary — Implementation
@@ -14,7 +14,7 @@ description: Implemented and accepted under delegation — role colours, cylinde
 
 **Work completed:** all five plan phases (red `b02f4ba`, green `f2c902b`) → [implementation summary](./phase.md#implementation-summary)
 
-**Outcome:** the component view shows each role in its legend colour with readable text, tables as cylinders, a Roles legend and a coloured minimap. The colours come from a validated `style` in the taxonomy, and the layout is unchanged → [detail](./phase.md#outcome)
+**Outcome:** the component view shows each role in its legend colour with readable text, tables as blue rectangles, a Roles legend and a coloured minimap. The colours come from a validated `style` in the taxonomy, and the layout is unchanged → [detail](./phase.md#outcome)
 
 **Tests:** 10 planned — 1 safety-net, 9 proof-1. All were seen red first and then pass. Mutant checks are not required at level light. The register shows 0 divergences ([test-register.md](../test-register.md)). The full suite passes (93 tests).
 
@@ -44,7 +44,7 @@ Self-check: done — 0 corrections. Verifier run 1: 12 confirmed, 0 slip, 0 wron
 | `test-register.md --final`, 0 divergences | pass | `sync --write --final` exit 0, "0 open divergences", level light | n/a — bundle-internal |
 | Every acceptance scenario has a passing planned test | pass | R-1 → T-2; R-2 → T-3; R-3 → T-4, T-10; R-4 → T-5; R-5 → T-6; R-6 → T-7, T-9; R-7 → T-8; R-8 → T-9; R-9 → T-10 | confirmed (run 1) |
 | No waiver | pass | no `waiver` row | n/a — bundle-internal |
-| Delivered behaviour matches the scenarios | pass | headless render (scratchpad `view.png`): 7-role legend + Tables, coloured boxes, cylinders, coloured minimap; files per Implementation Summary | confirmed (run 1) |
+| Delivered behaviour matches the scenarios | pass | headless render (scratchpad `view.png`; iteration 2 `view2.png`): 7-role legend + Tables, coloured boxes, tables as blue rectangles after iteration 2, coloured minimap; files per Implementation Summary | confirmed (run 1) |
 | Security: no markup from style values | pass | `fullmatch` validation (Deviation 3); legend built with DOM nodes | confirmed (run 1) |
 | STATE updated; index lists every file | pass | STATE and index regenerated at this transition | n/a — bundle-internal |
 | noticed-1 | T-2 prints a taxonomy error to stderr | not relevant: it is T-2's own negative CLI case (exit 2), and the test passes | verifier run 1 | — |
