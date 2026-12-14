@@ -769,7 +769,7 @@ class DesignLanguageTests(unittest.TestCase):
             loaded = model_mod.load_taxonomy(taxonomy_with({"fill": "#FFC000"}))
             self.assertEqual(loaded["roles"][0].get("style"), {"fill": "#FFC000"})
             for bad in ("red", {}, {"fill": "red"}, {"fill": "#FFF"}, {"fill": "#12345G"},
-                        {"fill": "#FFC000", "stroke": "#000000"}, {"fill": "</style>"}):
+                        {"fill": "#FFC000", "stroke": "#000000"}, {"fill": "</style>"}, {"fill": "#FFC000\n"}):
                 with self.subTest(style=bad):
                     with self.assertRaises(ValueError):
                         model_mod.load_taxonomy(taxonomy_with(bad))
