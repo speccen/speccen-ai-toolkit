@@ -23,6 +23,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [delegated-decisions](./delegated-decisions.md) | DelegatedDecisions | Decisions taken under delegation in autonomous mode — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | 10 planned tests (1 safety-net, 9 proof-1); 0 open divergences |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -58,3 +59,10 @@ type: Index
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Architects will see component roles as colours, tables as cylinders, and a legend that explains both |
 | [specification](./phase-04-specification/specification.html) | Specification | COMPLETE | Intent specification (HTML) — role colours, cylinders, legend, minimap; 9 requirements |
 | [specification.md](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent specification (reduced Markdown projection of specification.html) |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Role styles, ClientApi and Generic, coloured boxes, cylinder tables, a role legend and a coloured minimap implemented; T-1 – T-10 green; 93 tests pass |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Implemented and accepted under delegation — role colours, cylinder tables, role legend, coloured minimap; 10 planned tests green (level light), 93 in the suite; 3 local deviations |

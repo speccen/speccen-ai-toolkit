@@ -348,3 +348,54 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Reach** | local — stays inside this skill's view or this bundle's tests |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-21"></a>
+## DD-21 — Stale sample tests resolved by plan 5.2
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-14 14:32 UTC |
+| **Question** | Deviation 1 — the committed sample is stale between the seams and plan 5.2 |
+| **Interview question** | — (deviation, [phase.md](./phase-05-implementation/phase.md#deviations)) |
+| **Decision** | Approved; no early rebuild. Decided under delegation (autonomous). |
+| **Basis** | plan 5.2; Phase 02 Test conventions (sample compared byte for byte) |
+| **Alternatives** | rebuild the sample right after the seams |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-22"></a>
+## DD-22 — Draw.render takes the model; the selected minimap box keeps the accent
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-14 14:32 UTC |
+| **Question** | Deviation 2 — how data reaches Draw.render, and the selected box in the minimap |
+| **Interview question** | — (deviation, [phase.md](./phase-05-implementation/phase.md#deviations)) |
+| **Decision** | Approved: sixth argument `data`; selected box keeps the accent. Decided under delegation (autonomous). |
+| **Basis** | plan 4.2, 4.3; existing minimap selection behaviour (`minimap.js`) |
+| **Alternatives** | precomputed looks passed to Draw.render |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-23"></a>
+## DD-23 — HEX uses fullmatch
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-14 14:32 UTC |
+| **Question** | Deviation 3 — the planned `^…$` pattern accepts a trailing newline |
+| **Interview question** | — (deviation, [phase.md](./phase-05-implementation/phase.md#deviations)) |
+| **Decision** | Approved: `HEX.fullmatch` with `#[0-9A-Fa-f]{6}`. Decided under delegation (autonomous). |
+| **Basis** | DD-13 (exactly `#RRGGBB`) |
+| **Alternatives** | keep the planned pattern |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |

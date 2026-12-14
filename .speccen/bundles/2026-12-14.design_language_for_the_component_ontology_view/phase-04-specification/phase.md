@@ -131,94 +131,94 @@ Rationale: the selected strategy keeps role names out of CSS. It sets only valid
 
 ### Implementation Phases
 
-#### Phase 1: Safety net, seams and failing tests ⬜
+#### Phase 1: Safety net, seams and failing tests ✅
 
 **Why:** The layout must not move when boxes get colours and tables get a new shape. Pin the layout first, then add the seams so every Proof test runs and fails on an assertion — source: kind refactoring ([DD-14](../delegated-decisions.md#dd-14)), governing skill → Tests.
 
 ##### 1.1 Safety net
-- [ ] Write T-1 (`node`): record `Layout.sizes` and `Layout.place` for the fixture at names, contract and signatures; compare with a snapshot taken from the unchanged code and kept in the test.
-- [ ] Run T-1 on the unchanged code: it passes.
+- [x] Write T-1 (`node`): record `Layout.sizes` and `Layout.place` for the fixture at names, contract and signatures; compare with a snapshot taken from the unchanged code and kept in the test.
+- [x] Run T-1 on the unchanged code: it passes.
 
 ##### 1.2 Seams
-- [ ] `[seam]` `layout.js`: add `DATA_FILL = "#4472C4"`, `ink(fill)` returning `null`, `look(node, data)` returning `{ fill: null, ink: null, shape: "box" }`, `legend(data)` returning `[]`, `cylinder(w, h)` returning `""`; export them.
-- [ ] `[seam]` `minimap.js`: `draw(pos, sizes, bounds, sel, looks)` accepts the extra argument and ignores it.
+- [x] `[seam]` `layout.js`: add `DATA_FILL = "#4472C4"`, `ink(fill)` returning `null`, `look(node, data)` returning `{ fill: null, ink: null, shape: "box" }`, `legend(data)` returning `[]`, `cylinder(w, h)` returning `""`; export them.
+- [x] `[seam]` `minimap.js`: `draw(pos, sizes, bounds, sel, looks)` accepts the extra argument and ignores it.
 
 ##### 1.3 Failing Proof tests
-- [ ] Write T-2 – T-10 (Test Plan). Run them: each fails on an assertion (not on an import, a syntax or a `KeyError`).
+- [x] Write T-2 – T-10 (Test Plan). Run them: each fails on an assertion (not on an import, a syntax or a `KeyError`).
 
 ##### 1.4 Build and Validate
-- [ ] `python3 -I -m unittest discover -s tests/arch-ontology`: T-1 and the 83 existing tests pass; T-2 – T-10 fail red.
-- [ ] `node --check` on every viewer `.js`.
+- [x] `python3 -I -m unittest discover -s tests/arch-ontology`: T-1 and the 83 existing tests pass; T-2 – T-10 fail red.
+- [x] `node --check` on every viewer `.js`.
 
-#### Phase 2: Taxonomy validation and the model key ⬜
+#### Phase 2: Taxonomy validation and the model key ✅
 
 **Why:** The style must be safe before anything can use it, and the view needs it in `components.json` — source: [DD-13](../delegated-decisions.md#dd-13), [DD-9](../delegated-decisions.md#dd-9), [DD-8](../delegated-decisions.md#dd-8).
 
 ##### 2.1 `component_model.py`
-- [ ] Add `STYLE_KEYS = ("fill",)` and `HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")` next to `ROLE_FIELDS`.
-- [ ] In `load_taxonomy`, for a role with `style`: raise `ValueError(f"{path}: role {name} style must be an object with a #RRGGBB fill")` when `style` is not a dict, when it has a key not in `STYLE_KEYS`, or when `fill` is missing or does not match `HEX`.
-- [ ] In `build`, add `"role_styles": {r["name"]: {"fill": r["style"]["fill"]} for r in taxonomy["roles"] if "style" in r}` after `"may_call"`. Change no other key.
+- [x] Add `STYLE_KEYS = ("fill",)` and `HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")` next to `ROLE_FIELDS`.
+- [x] In `load_taxonomy`, for a role with `style`: raise `ValueError(f"{path}: role {name} style must be an object with a #RRGGBB fill")` when `style` is not a dict, when it has a key not in `STYLE_KEYS`, or when `fill` is missing or does not match `HEX`.
+- [x] In `build`, add `"role_styles": {r["name"]: {"fill": r["style"]["fill"]} for r in taxonomy["roles"] if "style" in r}` after `"may_call"`. Change no other key.
 
 ##### 2.2 Build and Validate
-- [ ] T-2, T-3 green; all earlier tests still pass.
+- [x] T-2, T-3 green; all earlier tests still pass.
 
-#### Phase 3: The default taxonomy ⬜
+#### Phase 3: The default taxonomy ✅
 
 **Why:** The legend's eight items need the two missing roles and the colours in the default file — source: [DD-4](../delegated-decisions.md#dd-4), [DD-10](../delegated-decisions.md#dd-10), [DD-11](../delegated-decisions.md#dd-11), [DD-15](../delegated-decisions.md#dd-15).
 
 ##### 3.1 `idesign.json`
-- [ ] Insert role `ClientApi` first: `recognise.suffixes` `["Controller", "Endpoint"]`, `owns_operations` false (as `Client` today, `idesign.json:17`, so the operations list does not change), `accesses_data` false, `accesses_external` false, `may_call` `["Manager", "Utility", "Generic"]`, `style.fill` `#ED7D31`.
-- [ ] `Client`: `recognise.suffixes` `["Function"]`, folders `["Clients"]` (unchanged), `may_call` `["ClientApi", "Manager", "Utility", "Generic"]`, `style.fill` `#70AD47`.
-- [ ] `Manager` `#FFC000`, may_call + `Generic`; `Engine` `#FFC000`, may_call + `Generic`; `ResourceAccess` `#ADB9CA`, may_call + `Generic`; `Utility` `#7030A0`, may_call `["Generic"]`.
-- [ ] Append role `Generic`: `recognise` `{}`, `owns_operations` false, `accesses_data` false, `accesses_external` false, `may_call` `["Utility"]`, `style.fill` `#7F6000`.
-- [ ] Description: add "Client APIs (controllers, endpoints) are the HTTP surface that Clients call; Generic holds shared, role-free code, assigned through classification.json."
+- [x] Insert role `ClientApi` first: `recognise.suffixes` `["Controller", "Endpoint"]`, `owns_operations` false (as `Client` today, `idesign.json:17`, so the operations list does not change), `accesses_data` false, `accesses_external` false, `may_call` `["Manager", "Utility", "Generic"]`, `style.fill` `#ED7D31`.
+- [x] `Client`: `recognise.suffixes` `["Function"]`, folders `["Clients"]` (unchanged), `may_call` `["ClientApi", "Manager", "Utility", "Generic"]`, `style.fill` `#70AD47`.
+- [x] `Manager` `#FFC000`, may_call + `Generic`; `Engine` `#FFC000`, may_call + `Generic`; `ResourceAccess` `#ADB9CA`, may_call + `Generic`; `Utility` `#7030A0`, may_call `["Generic"]`.
+- [x] Append role `Generic`: `recognise` `{}`, `owns_operations` false, `accesses_data` false, `accesses_external` false, `may_call` `["Utility"]`, `style.fill` `#7F6000`.
+- [x] Description: add "Client APIs (controllers, endpoints) are the HTTP surface that Clients call; Generic holds shared, role-free code, assigned through classification.json."
 
 ##### 3.2 Existing tests (DD-19)
-- [ ] `test_components_ontology.py:92`: expect `["ClientApi", "Client", "Manager", "Engine", "ResourceAccess", "Utility", "Generic"]`.
-- [ ] `test_components_ontology.py:260`: expect `parsed["roles"][:7]` equal to the same list.
+- [x] `test_components_ontology.py:92`: expect `["ClientApi", "Client", "Manager", "Engine", "ResourceAccess", "Utility", "Generic"]`.
+- [x] `test_components_ontology.py:260`: expect `parsed["roles"][:7]` equal to the same list.
 
 ##### 3.3 Build and Validate
-- [ ] T-4 green; all earlier tests pass.
+- [x] T-4 green; all earlier tests pass.
 
-#### Phase 4: The view ⬜
+#### Phase 4: The view ✅
 
 **Why:** The view must show the design language: coloured boxes, cylinder tables, a legend and a coloured minimap — source: log.md 14:02 and 14:03, [DD-12](../delegated-decisions.md#dd-12), [DD-16](../delegated-decisions.md#dd-16), [DD-17](../delegated-decisions.md#dd-17), [DD-18](../delegated-decisions.md#dd-18).
 
 ##### 4.1 `layout.js`
-- [ ] `ink(fill)`: WCAG relative luminance of `fill`; return `"#000000"` or `"#FFFFFF"`, whichever has the higher contrast ratio; `null` for a value that is not `#RRGGBB`.
-- [ ] `look(node, data)`: a `table` node → `{ fill: DATA_FILL, ink: ink(DATA_FILL), shape: "cylinder" }`; a `component` node whose `ref.role` has an entry in `data.role_styles` with a valid fill → `{ fill, ink: ink(fill), shape: "box" }`; anything else → `{ fill: null, ink: null, shape: "box" }`.
-- [ ] `legend(data)`: one `{ label: role, fill, shape: "box" }` per entry of `data.roles` that has a style, in that order; then `{ label: "Tables", fill: DATA_FILL, shape: "cylinder" }`.
-- [ ] `cylinder(w, h)`: an SVG path of a cylinder in a `w` × `h` box (top ellipse height 10).
+- [x] `ink(fill)`: WCAG relative luminance of `fill`; return `"#000000"` or `"#FFFFFF"`, whichever has the higher contrast ratio; `null` for a value that is not `#RRGGBB`.
+- [x] `look(node, data)`: a `table` node → `{ fill: DATA_FILL, ink: ink(DATA_FILL), shape: "cylinder" }`; a `component` node whose `ref.role` has an entry in `data.role_styles` with a valid fill → `{ fill, ink: ink(fill), shape: "box" }`; anything else → `{ fill: null, ink: null, shape: "box" }`.
+- [x] `legend(data)`: one `{ label: role, fill, shape: "box" }` per entry of `data.roles` that has a style, in that order; then `{ label: "Tables", fill: DATA_FILL, shape: "cylinder" }`.
+- [x] `cylinder(w, h)`: an SVG path of a cylinder in a `w` × `h` box (top ellipse height 10).
 
 ##### 4.2 `draw.js`
-- [ ] For each node, call `Layout.look`. With a fill: add class `styled`; set `--role-fill` and `--role-ink` with `g.style.setProperty`.
-- [ ] Shape `cylinder`: draw `path` with `d = Layout.cylinder(w, h)` and class `shape` instead of the `rect`; move the text 4 px down. Shape `box`: the `rect` as today.
+- [x] For each node, call `Layout.look`. With a fill: add class `styled`; set `--role-fill` and `--role-ink` with `g.style.setProperty`.
+- [x] Shape `cylinder`: draw `path` with `d = Layout.cylinder(w, h)` and class `shape` instead of the `rect`; move the text 4 px down. Shape `box`: the `rect` as today.
 
 ##### 4.3 `minimap.js`, `app.js`, `index.html`, `viewer.css`
-- [ ] `Minimap.draw(..., looks)`: set `style.fill` on a rectangle whose look has a fill.
-- [ ] `app.js`: compute `looks` once per `rebuild`; pass them to `mini.draw`; render `Layout.legend(data)` into `#role-legend` (a swatch `span` with `style.background`, and the label as text).
-- [ ] `index.html`: add the block `<h2>Roles</h2><div class="legend" id="role-legend"></div>` before the existing Legend block.
-- [ ] `viewer.css`: `.node.styled rect { fill:var(--role-fill); }`, `.node.styled text { fill:var(--role-ink); }`, `.node.styled .sub { opacity:.8; }`, `.node .shape { fill:var(--role-fill); stroke:var(--line); }` (tables set `--role-fill`), `.swatch` (box) and `.swatch.cylinder` (rounded) styles. Selection, trace and unclassified rules keep their stroke and opacity.
+- [x] `Minimap.draw(..., looks)`: set `style.fill` on a rectangle whose look has a fill.
+- [x] `app.js`: compute `looks` once per `rebuild`; pass them to `mini.draw`; render `Layout.legend(data)` into `#role-legend` (a swatch `span` with `style.background`, and the label as text).
+- [x] `index.html`: add the block `<h2>Roles</h2><div class="legend" id="role-legend"></div>` before the existing Legend block.
+- [x] `viewer.css`: `.node.styled rect { fill:var(--role-fill); }`, `.node.styled text { fill:var(--role-ink); }`, `.node.styled .sub { opacity:.8; }`, `.node .shape { fill:var(--role-fill); stroke:var(--line); }` (tables set `--role-fill`), `.swatch` (box) and `.swatch.cylinder` (rounded) styles. Selection, trace and unclassified rules keep their stroke and opacity.
 
 ##### 4.4 Build and Validate
-- [ ] T-5 – T-8 green; T-1 still passes; `node --check` on every viewer `.js`.
-- [ ] Open the regenerated sample `view.html` in a headless browser: no console error; boxes coloured; tables are cylinders; the legend lists the 7 styled roles in taxonomy order plus Tables.
+- [x] T-5 – T-8 green; T-1 still passes; `node --check` on every viewer `.js`.
+- [x] Open the regenerated sample `view.html` in a headless browser: no console error; boxes coloured; tables are cylinders; the legend lists the 7 styled roles in taxonomy order plus Tables.
 
-#### Phase 5: Documentation and sample ⬜
+#### Phase 5: Documentation and sample ✅
 
 **Why:** The skill page and the committed sample must describe and show what the code does; a test compares the sample byte for byte — source: Phase 02 Test conventions, P02-7.
 
 ##### 5.1 Documents
-- [ ] `SKILL.md` → "The taxonomy file": the optional `style` (`fill` `#RRGGBB`, validated, exit 2), the default colours, `ClientApi` and `Generic`.
-- [ ] `SKILL.md` → `view.html` paragraph: boxes in their role colour, text in black or white for contrast, tables as cylinders, the Roles legend, the coloured minimap.
-- [ ] `SKILL.md` → "What the script records": `role_styles`.
-- [ ] `README.md`: in the components row, "components by role" → "components by role, in the role colours".
+- [x] `SKILL.md` → "The taxonomy file": the optional `style` (`fill` `#RRGGBB`, validated, exit 2), the default colours, `ClientApi` and `Generic`.
+- [x] `SKILL.md` → `view.html` paragraph: boxes in their role colour, text in black or white for contrast, tables as cylinders, the Roles legend, the coloured minimap.
+- [x] `SKILL.md` → "What the script records": `role_styles`.
+- [x] `README.md`: in the components row, "components by role" → "components by role, in the role colours".
 
 ##### 5.2 Sample
-- [ ] Run `python3 -I examples/components-ontology/make_sample.py`.
+- [x] Run `python3 -I examples/components-ontology/make_sample.py`.
 
 ##### 5.3 Build and Validate
-- [ ] T-9, T-10 green; the full suite passes; `node --check` passes; `python skills/sdd/sdd-implementation/scripts/test_register.py sync <bundle>` has no divergence.
+- [x] T-9, T-10 green; the full suite passes; `node --check` passes; `python skills/sdd/sdd-implementation/scripts/test_register.py sync <bundle>` has no divergence.
 
 ### Risk Mitigation
 
