@@ -287,7 +287,7 @@
 
   for (const e of Layout.legend(data)) {
     const row = document.createElement("span"), sw = document.createElement("i");
-    sw.className = "swatch" + (e.shape === "cylinder" ? " cylinder" : "");
+    sw.className = "swatch";
     sw.style.background = e.fill;
     row.append(sw, document.createTextNode(e.label));
     $("role-legend").append(row);

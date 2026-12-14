@@ -839,45 +839,40 @@ const inks = { light: Layout.ink("#FFC000"), dark: Layout.ink("#7030A0") };
             self.assertNotIn("styled", g["classes"], nid)
 
     @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
-    def test_tables_are_cylinders(self):
+    def test_tables_are_rectangles(self):
         # 2026-12-14.design_language_for_the_component_ontology_view/T-6
         looks = """
 const looks = {};
 for (const col of graph.cols) for (const n of col.nodes) if (n.kind === "table") looks[n.id] = Layout.look(n, data);
-"""
+console.log(JSON.stringify({ looks }));"""
         with tempfile.TemporaryDirectory() as tmp:
             plain_model = build(taxonomy=plain_taxonomy(tmp))
         for label, m in (("default", build()), ("no styles", plain_model)):
-            got = run_dom(m, looks + "console.log(JSON.stringify({ looks, cyl: Layout.cylinder(210, 46) }));")
+            got = run_dom(m, looks)
             self.assertTrue(got["looks"], "the fixture has tables")
             for nid, lk in got["looks"].items():
-                self.assertEqual({"fill": lk.get("fill"), "shape": lk.get("shape")}, {"fill": DATA_FILL, "shape": "cylinder"},
+                self.assertEqual({"fill": lk.get("fill"), "shape": lk.get("shape")}, {"fill": DATA_FILL, "shape": "box"},
                                  f"{label}: {nid}")
-        cyl = got["cyl"]
-        self.assertTrue(isinstance(cyl, str) and cyl.strip(), "cylinder(210, 46) is an empty path")
-        self.assertTrue(cyl.lstrip().startswith("M"), cyl)
-        for num in re.findall(r"-?\d+(?:\.\d+)?", cyl):
-            self.assertTrue(0 <= float(num) <= 210, f"{num} is outside the 210 x 46 box: {cyl}")
         groups = run_dom(build(), DRAW_GROUPS)
         tables = {nid: g for nid, g in groups.items() if g["kind"] == "table"}
         self.assertTrue(tables)
         for nid, g in tables.items():
             tags = [c["tag"] for c in g["children"]]
-            self.assertTrue(any(c["tag"] == "path" and "shape" in c["classes"] for c in g["children"]), f"{nid}: {tags}")
-            self.assertNotIn("rect", tags, nid)
+            self.assertIn("rect", tags, nid)
+            self.assertNotIn("path", tags, nid)
 
     @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
     def test_role_legend(self):
         # 2026-12-14.design_language_for_the_component_ontology_view/T-7
         body = "console.log(JSON.stringify(Layout.legend(data)));"
         want = [{"label": r, "fill": f, "shape": "box"} for r, f in zip(ROLE_ORDER, ROLE_FILLS)]
-        want.append({"label": "Tables", "fill": DATA_FILL, "shape": "cylinder"})
+        want.append({"label": "Tables", "fill": DATA_FILL, "shape": "box"})
         got = [{k: e.get(k) for k in ("label", "fill", "shape")} for e in run_dom(build(), body)]
         self.assertEqual(got, want)
         with tempfile.TemporaryDirectory() as tmp:
             plain = run_dom(build(taxonomy=plain_taxonomy(tmp)), body)
         self.assertEqual([{k: e.get(k) for k in ("label", "fill", "shape")} for e in plain],
-                         [{"label": "Tables", "fill": DATA_FILL, "shape": "cylinder"}])
+                         [{"label": "Tables", "fill": DATA_FILL, "shape": "box"}])
 
     @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
     def test_minimap_shows_the_colours(self):
@@ -921,7 +916,7 @@ console.log(JSON.stringify(out));""")
     def test_documents_and_sample_are_current(self):
         # 2026-12-14.design_language_for_the_component_ontology_view/T-10
         skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        for word in ("style", "role_styles", "ClientApi", "Generic", "cylinder"):
+        for word in ("style", "role_styles", "ClientApi", "Generic", "`#4472C4`"):
             self.assertTrue(word in skill, f"SKILL.md does not name {word}")
         sample = json.loads(SAMPLE_JSON.read_text(encoding="utf-8"))
         self.assertEqual(component(sample, "BookingsController")["role"], "ClientApi")

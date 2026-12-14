@@ -47,17 +47,13 @@ button:hover { border-color:var(--accent); }
 .node .sub { fill:var(--mute); font-size:11px; }
 .node { cursor:pointer; }
 .node.unclassified rect { stroke-dasharray:4 3; }
-.node.table rect { fill:color-mix(in srgb, var(--accent) 8%, var(--box)); }
+.node.table rect { fill:var(--role-fill); }
 .node.api rect { fill:color-mix(in srgb, var(--ok) 8%, var(--box)); }
 .node.styled rect { fill:var(--role-fill); }
 .node.styled text, .node.table text { fill:var(--role-ink); }
 .node.styled .sub, .node.table .sub { fill:var(--role-ink); opacity:.8; }
 .node.styled .row.hi { fill:var(--role-ink); font-weight:700; text-decoration:underline; }
-.node .shape { fill:var(--role-fill); stroke:var(--line); stroke-width:1.2; }
-.node.sel .shape { stroke:var(--accent); stroke-width:2.4; }
-.node.hi .shape { stroke:var(--hi); stroke-width:2.4; }
 .swatch { display:inline-block; width:22px; height:12px; border-radius:3px; margin-right:6px; vertical-align:middle; border:1px solid var(--line); }
-.swatch.cylinder { border-radius:11px / 4px; }
 .node.sel rect { stroke:var(--accent); stroke-width:2.4; }
 .node.hi rect { stroke:var(--hi); stroke-width:2.4; }
 .edge { fill:none; stroke:var(--mute); stroke-width:1.4; opacity:.75; }
@@ -277,7 +273,7 @@ const Layout = (() => {
     if (!t) return { nodes: [], edges: [], methods: [] };
     return { nodes: [...t.nodes].sort(), edges: [...t.edges].sort(), methods: [op, ...chain.reaches] };
   }
-  const DATA_FILL = "#4472C4", HEX = /^#[0-9A-Fa-f]{6}$/, RY = 5;
+  const DATA_FILL = "#4472C4", HEX = /^#[0-9A-Fa-f]{6}$/;
   /* Black or white, whichever has the higher contrast with fill (WCAG relative luminance); null for no colour. */
   function ink(fill) {
     if (typeof fill !== "string" || !HEX.test(fill)) return null;
@@ -285,9 +281,9 @@ const Layout = (() => {
     const l = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
     return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#FFFFFF";
   }
-  /* Fill, text colour and shape of a node: tables are cylinders in DATA_FILL; a component takes its role's style. */
+  /* Fill, text colour and shape of a node: tables are boxes in DATA_FILL; a component takes its role's style. */
   function look(node, data) {
-    if (node.kind === "table") return { fill: DATA_FILL, ink: ink(DATA_FILL), shape: "cylinder" };
+    if (node.kind === "table") return { fill: DATA_FILL, ink: ink(DATA_FILL), shape: "box" };
     const style = node.kind === "component" && node.ref && ((data && data.role_styles) || {})[node.ref.role];
     const fill = style && ink(style.fill) ? style.fill : null;
     return { fill, ink: fill && ink(fill), shape: "box" };
@@ -296,15 +292,10 @@ const Layout = (() => {
   function legend(data) {
     const styles = (data && data.role_styles) || {};
     const out = ((data && data.roles) || []).filter((r) => styles[r] && ink(styles[r].fill)).map((r) => ({ label: r, fill: styles[r].fill, shape: "box" }));
-    out.push({ label: "Tables", fill: DATA_FILL, shape: "cylinder" });
+    out.push({ label: "Tables", fill: DATA_FILL, shape: "box" });
     return out;
   }
-  /* A cylinder that fits a w × h box: the side, then the front edge of the top ellipse. */
-  function cylinder(w, h) {
-    const rx = w / 2;
-    return `M0,${RY} A${rx},${RY} 0 0 1 ${w},${RY} V${h - RY} A${rx},${RY} 0 0 1 0,${h - RY} Z M0,${RY} A${rx},${RY} 0 0 0 ${w},${RY}`;
-  }
-  return { W, H, ROW, MAX, LEVELS, DATA_FILL, sizes, cut, place, marks, ink, look, legend, cylinder };
+  return { W, H, ROW, MAX, LEVELS, DATA_FILL, sizes, cut, place, marks, ink, look, legend };
 })();
 
 "use strict";
@@ -338,11 +329,9 @@ const Draw = (() => {
       const styled = look.fill && n.kind === "component";
       const g = el("g", { class: "node " + n.kind + (n.unclassified ? " unclassified" : "") + (styled ? " styled" : ""), transform: `translate(${p.x},${p.y})`, tabindex: "0" }, root);
       if (look.fill) { g.style.setProperty("--role-fill", look.fill); g.style.setProperty("--role-ink", look.ink); }
-      const dy = look.shape === "cylinder" ? 4 : 0;
-      if (look.shape === "cylinder") el("path", { d: Layout.cylinder(b.w, b.h), class: "shape" }, g);
-      else el("rect", { width: b.w, height: b.h }, g);
-      el("text", { x: 10, y: 19 + dy, class: "name" }, g, Layout.cut(n.label, b.w));
-      el("text", { x: 10, y: 35 + dy, class: "sub" }, g, n.sub);
+      el("rect", { width: b.w, height: b.h }, g);
+      el("text", { x: 10, y: 19, class: "name" }, g, Layout.cut(n.label, b.w));
+      el("text", { x: 10, y: 35, class: "sub" }, g, n.sub);
       b.rows.forEach((r, i) => {
         const t = el("text", { x: 14, y: Layout.H + i * Layout.ROW + 8, class: "row" }, g, r.text);
         el("title", {}, t, r.full);
@@ -693,7 +682,7 @@ const Minimap = (() => {
 
   for (const e of Layout.legend(data)) {
     const row = document.createElement("span"), sw = document.createElement("i");
-    sw.className = "swatch" + (e.shape === "cylinder" ? " cylinder" : "");
+    sw.className = "swatch";
     sw.style.background = e.fill;
     row.append(sw, document.createTextNode(e.label));
     $("role-legend").append(row);

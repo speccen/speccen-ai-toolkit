@@ -154,7 +154,7 @@ the component and model pages its task touches, and follows a data link to the d
 
 `view.html` is self-contained (no network): one column per taxonomy role, then the tables and the
 external APIs. Each component box has the colour of its role (the role's `style`), with black or white
-text, whichever reads better; a role without a style keeps the neutral box. Tables are cylinders in
+text, whichever reads better; a role without a style keeps the neutral box. Tables are boxes in
 one data colour for every taxonomy. The sidebar's Roles legend shows each styled role and the tables,
 and the minimap shows the same colours. Declared links solid, inferred dashed, certified bold, calls the taxonomy does not
 allow in red. Three detail levels: **Names** (the component only), **Contract** (the default: one
@@ -261,4 +261,4 @@ taxonomy error (exit code 2). The default file has seven roles, in this order an
 (suffix `Function`, folder `Clients`), `Manager` and `Engine` `#FFC000`, `ResourceAccess` `#ADB9CA`,
 `Utility` `#7030A0` and `Generic` `#7F6000`. `Generic` holds shared, role-free code; it has no
 recognise rule, so only `classification.json` assigns it, and every role may call it. Tables are
-drawn as cylinders in `#4472C4`; they are not a role.
+drawn as boxes in `#4472C4`; they are not a role.

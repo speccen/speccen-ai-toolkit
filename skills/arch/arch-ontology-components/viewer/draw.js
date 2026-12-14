@@ -29,11 +29,9 @@ const Draw = (() => {
       const styled = look.fill && n.kind === "component";
       const g = el("g", { class: "node " + n.kind + (n.unclassified ? " unclassified" : "") + (styled ? " styled" : ""), transform: `translate(${p.x},${p.y})`, tabindex: "0" }, root);
       if (look.fill) { g.style.setProperty("--role-fill", look.fill); g.style.setProperty("--role-ink", look.ink); }
-      const dy = look.shape === "cylinder" ? 4 : 0;
-      if (look.shape === "cylinder") el("path", { d: Layout.cylinder(b.w, b.h), class: "shape" }, g);
-      else el("rect", { width: b.w, height: b.h }, g);
-      el("text", { x: 10, y: 19 + dy, class: "name" }, g, Layout.cut(n.label, b.w));
-      el("text", { x: 10, y: 35 + dy, class: "sub" }, g, n.sub);
+      el("rect", { width: b.w, height: b.h }, g);
+      el("text", { x: 10, y: 19, class: "name" }, g, Layout.cut(n.label, b.w));
+      el("text", { x: 10, y: 35, class: "sub" }, g, n.sub);
       b.rows.forEach((r, i) => {
         const t = el("text", { x: 14, y: Layout.H + i * Layout.ROW + 8, class: "row" }, g, r.text);
         el("title", {}, t, r.full);

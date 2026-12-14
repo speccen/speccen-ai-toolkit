@@ -50,7 +50,7 @@ const Layout = (() => {
     if (!t) return { nodes: [], edges: [], methods: [] };
     return { nodes: [...t.nodes].sort(), edges: [...t.edges].sort(), methods: [op, ...chain.reaches] };
   }
-  const DATA_FILL = "#4472C4", HEX = /^#[0-9A-Fa-f]{6}$/, RY = 5;
+  const DATA_FILL = "#4472C4", HEX = /^#[0-9A-Fa-f]{6}$/;
   /* Black or white, whichever has the higher contrast with fill (WCAG relative luminance); null for no colour. */
   function ink(fill) {
     if (typeof fill !== "string" || !HEX.test(fill)) return null;
@@ -58,9 +58,9 @@ const Layout = (() => {
     const l = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
     return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#FFFFFF";
   }
-  /* Fill, text colour and shape of a node: tables are cylinders in DATA_FILL; a component takes its role's style. */
+  /* Fill, text colour and shape of a node: tables are boxes in DATA_FILL; a component takes its role's style. */
   function look(node, data) {
-    if (node.kind === "table") return { fill: DATA_FILL, ink: ink(DATA_FILL), shape: "cylinder" };
+    if (node.kind === "table") return { fill: DATA_FILL, ink: ink(DATA_FILL), shape: "box" };
     const style = node.kind === "component" && node.ref && ((data && data.role_styles) || {})[node.ref.role];
     const fill = style && ink(style.fill) ? style.fill : null;
     return { fill, ink: fill && ink(fill), shape: "box" };
@@ -69,13 +69,8 @@ const Layout = (() => {
   function legend(data) {
     const styles = (data && data.role_styles) || {};
     const out = ((data && data.roles) || []).filter((r) => styles[r] && ink(styles[r].fill)).map((r) => ({ label: r, fill: styles[r].fill, shape: "box" }));
-    out.push({ label: "Tables", fill: DATA_FILL, shape: "cylinder" });
+    out.push({ label: "Tables", fill: DATA_FILL, shape: "box" });
     return out;
   }
-  /* A cylinder that fits a w × h box: the side, then the front edge of the top ellipse. */
-  function cylinder(w, h) {
-    const rx = w / 2;
-    return `M0,${RY} A${rx},${RY} 0 0 1 ${w},${RY} V${h - RY} A${rx},${RY} 0 0 1 0,${h - RY} Z M0,${RY} A${rx},${RY} 0 0 0 ${w},${RY}`;
-  }
-  return { W, H, ROW, MAX, LEVELS, DATA_FILL, sizes, cut, place, marks, ink, look, legend, cylinder };
+  return { W, H, ROW, MAX, LEVELS, DATA_FILL, sizes, cut, place, marks, ink, look, legend };
 })();
