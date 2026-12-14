@@ -150,7 +150,7 @@ The view SHALL set colours only through style properties, and the page SHALL emb
 - THEN it has `id="role-legend"`, the data holds `role_styles`, no unescaped `</` and no external URL
 
 ### Requirement R-9: Documents and sample are current
-The skill page SHALL describe the style, `role_styles`, the new roles, the cylinders and the legend, and the committed sample SHALL equal a fresh build.
+The skill page SHALL describe the style, `role_styles`, the new roles, the table colour and the legend, and the committed sample SHALL equal a fresh build.
 
 #### Scenario: Sample
 - WHEN the sample is built
