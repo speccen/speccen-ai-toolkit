@@ -5,12 +5,13 @@ work-kind: refactoring
 status: active
 evidence: confirmed
 created: 2026-12-14T13:30:23Z
-updated: 2026-12-14T13:42:08Z
+updated: 2026-12-14T13:53:36Z
 date: 2026-12-14T13:30:23Z
 touches: [system-ontology, arch-ontology-components, readme]
 produced: [2026-12-14.role_style_in_taxonomy, 2026-12-14.style_values_validated, 2026-12-14.style_is_optional, 2026-12-14.format_changes_stay_additive, 2026-12-14.client_api_role, 2026-12-14.generic_role, 2026-12-14.legend_items_in_the_design_language, 2026-12-14.viewer_or_taxonomy_change_makes_the_sample_stale, 2026-12-14.validate_a_value_with_fullmatch]
 builds-on: [2026-12-13.service_contract_and_navigation_for_the_component_ontology_view]
 specification: ./specification.html
+reference: ./reference.html
 tests: ./test-register.md
 ---
 
@@ -32,5 +33,6 @@ tests: ./test-register.md
 | --- | --- |
 | **Builds on** | [2026-12-13.service_contract_and_navigation_for_the_component_ontology_view](../2026-12-13.service_contract_and_navigation_for_the_component_ontology_view/node.md) |
 | **Specification** | [specification.html](./specification.html) — intent |
+| **Reference** | [reference.html](./reference.html) — outcome |
 | **Tests** | [test-register.md](./test-register.md) — every test, its class and its runs |
 | **Produced** | [2026-12-14.role_style_in_taxonomy](../../decisions/2026-12-14.role_style_in_taxonomy.md), [2026-12-14.style_values_validated](../../decisions/2026-12-14.style_values_validated.md), [2026-12-14.style_is_optional](../../decisions/2026-12-14.style_is_optional.md), [2026-12-14.format_changes_stay_additive](../../decisions/2026-12-14.format_changes_stay_additive.md), [2026-12-14.client_api_role](../../decisions/2026-12-14.client_api_role.md), [2026-12-14.generic_role](../../decisions/2026-12-14.generic_role.md), [2026-12-14.legend_items_in_the_design_language](../../decisions/2026-12-14.legend_items_in_the_design_language.md) — decisions; [2026-12-14.viewer_or_taxonomy_change_makes_the_sample_stale](../../lessons/2026-12-14.viewer_or_taxonomy_change_makes_the_sample_stale.md), [2026-12-14.validate_a_value_with_fullmatch](../../lessons/2026-12-14.validate_a_value_with_fullmatch.md) — lessons |

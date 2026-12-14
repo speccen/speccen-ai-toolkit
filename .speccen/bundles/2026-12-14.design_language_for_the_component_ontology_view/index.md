@@ -76,3 +76,11 @@ type: Index
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | The component map now uses the architects' own colour language for roles |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | Architects see component roles as colours, tables as cylinders, and a legend that explains both |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Taxonomy role styles, an additive role_styles key, ClientApi and Generic roles, and a coloured component view with cylinder tables, legend and minimap |
+
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Working notes for the technical reference of the role design language in the components view |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Layered technical reference of the role design language in the components view, approved by the Architect |
+| [reference.md](./phase-08-reference/reference.md) | Reference | COMPLETE | Reduced Markdown projection of reference.html |

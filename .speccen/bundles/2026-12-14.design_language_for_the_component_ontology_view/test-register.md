@@ -14,7 +14,7 @@ description: 10 planned tests (1 safety-net, 9 proof-1); 0 open divergences
 | ID | Class | Type | Traces to | When | Retire when | Location | Safety net | Red first | Green | Mutant |
 |---|---|---|---|---|---|---|---|---|---|---|
 | T-1 | safety-net | unit | plan Phase 4 | before | this bundle's branch is merged to main | `tests/arch-ontology/test_components_ontology.py:682` | pass | — | pass | — |
-| T-2 | proof-1 | unit | R-1 | first | — | `tests/arch-ontology/test_components_ontology.py:760` | — | red | pass | mutant not required at level light |
+| T-2 | proof-1 | unit | R-1 | first | — | `tests/arch-ontology/test_components_ontology.py:760` | — | red | pass | killed |
 | T-3 | proof-1 | unit | R-2 | first | — | `tests/arch-ontology/test_components_ontology.py:784` | — | red | pass | mutant not required at level light |
 | T-4 | proof-1 | unit | R-3 | first | — | `tests/arch-ontology/test_components_ontology.py:801` | — | red | pass | mutant not required at level light |
 | T-5 | proof-1 | unit | R-4 | first | — | `tests/arch-ontology/test_components_ontology.py:823` | — | red | pass | mutant not required at level light |

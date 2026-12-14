@@ -7,7 +7,7 @@ description: Intent specification (reduced Markdown projection of specification.
 
 # Design language for the component ontology view — Specification
 
-[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · [HTML view](./specification.html)
+[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · [HTML view](./specification.html) · [Reference — what was built](./reference.html)
 
 ---
 

@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<!--
+type: Reference
+phase: "08 — Reference"
+status: COMPLETE
+description: Technical reference for the role design language in the components ontology view — taxonomy role styles, the role_styles key, the ClientApi and Generic roles, coloured boxes, blue table rectangles, the Roles legend and the coloured minimap — from the context down to the decisions, limits and tests
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Design language for the component ontology view — Reference</title>
+<style>
+:root {
+  --bg: #f4f6f8; --panel: #ffffff; --sunk: #eaeef2; --ink: #17202b; --muted: #5a6574; --line: #c3ccd6;
+  --accent: #0a6c88; --accent-soft: #dcedf2; --ok: #2c7a4b; --ok-soft: #e1f1e7; --warn: #9a5800; --warn-soft: #f6ead6;
+  --bad: #b1281f; --bad-soft: #f8e1df;
+  --display: "Avenir Next Condensed", "Arial Narrow", system-ui, sans-serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1319; --panel: #151c25; --sunk: #111820; --ink: #e3e8ee; --muted: #93a0b0; --line: #2f3b49;
+    --accent: #52b6d2; --accent-soft: #11313b; --ok: #5cc28a; --ok-soft: #12291c; --warn: #e2a64a; --warn-soft: #2d2213;
+    --bad: #f07c72; --bad-soft: #321816; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1319; --panel: #151c25; --sunk: #111820; --ink: #e3e8ee; --muted: #93a0b0; --line: #2f3b49;
+  --accent: #52b6d2; --accent-soft: #11313b; --ok: #5cc28a; --ok-soft: #12291c; --warn: #e2a64a; --warn-soft: #2d2213;
+  --bad: #f07c72; --bad-soft: #321816; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.6; margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 80px; }
+.prose { max-width: 72ch; display: grid; gap: 12px; }
+header.top { display: grid; gap: 14px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+nav.bundle { font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+nav.bundle a, nav.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+nav.bundle a:hover, nav.toc a:hover, nav.bundle a:focus-visible, nav.toc a:focus-visible { border-bottom-color: var(--accent); outline: none; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.18; margin: 0; }
+h1 { font-size: clamp(28px, 5vw, 42px); font-weight: 800; }
+h2 { font-size: clamp(23px, 3.2vw, 29px); font-weight: 750; }
+h3 { font-size: 19px; font-weight: 700; margin-top: 10px; }
+p { margin: 0; }
+a { color: var(--accent); }
+.lead { font-size: 18px; color: var(--muted); max-width: 68ch; }
+section { display: grid; gap: 18px; padding-block: 44px 8px; }
+.secnum { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .05em; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+code { background: var(--sunk); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { margin: 0; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+ul.tight, ol.tight { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 72ch; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; }
+.fact { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: grid; gap: 2px; min-width: 0; }
+.fact b { font-family: var(--display); font-size: 24px; font-variant-numeric: tabular-nums; }
+.fact span { font-size: 13px; color: var(--muted); }
+figure { margin: 0; display: grid; gap: 10px; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+figcaption { font-size: 14px; color: var(--muted); max-width: 84ch; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.level { display: inline-block; font-family: var(--mono); font-size: 11px; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 1px 6px; margin-right: 6px; vertical-align: 2px; }
+svg.d { display: block; width: 100%; height: auto; color: var(--muted); }
+svg.w { min-width: 900px; }
+svg.m { min-width: 760px; }
+svg.n { min-width: 640px; }
+.d text { font-family: var(--sans); fill: var(--ink); font-size: 12px; }
+.d .t { font-weight: 600; font-size: 12.5px; }
+.d .s { fill: var(--muted); font-size: 10.5px; }
+.d .lb { font-family: var(--mono); fill: var(--muted); font-size: 10.5px; }
+.d .code { font-family: var(--mono); font-size: 11px; fill: var(--ink); }
+.d .k { font-size: 10px; letter-spacing: .07em; fill: var(--muted); font-weight: 600; }
+.d .acc { fill: var(--accent); }
+.d .accb { fill: var(--accent); font-weight: 700; }
+.d .badt { fill: var(--bad); }
+.d .okt { fill: var(--ok); }
+.d .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.d .mute { fill: var(--sunk); stroke: var(--line); stroke-width: 1.2; }
+.d .hot { stroke: var(--accent); stroke-width: 2; }
+.d .ext { fill: var(--sunk); stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.d .bound { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.d .e { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.d .eh { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+.d .ed { stroke-dasharray: 5 4; }
+.d .life { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.d .ah { fill: var(--muted); }
+.d .ahh { fill: var(--accent); }
+.d .pok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.3; }
+.d .pwarn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.3; }
+.d .pbad { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.3; }
+.d .chip { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.1; }
+.d .act { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.d .kb { fill: #000000; }
+.d .kw { fill: #ffffff; }
+.d .swb { stroke: var(--line); stroke-width: 1; }
+.d .pick { fill: none; stroke: var(--accent); stroke-width: 3; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 13px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; background: var(--sunk); white-space: nowrap; }
+.st { display: inline-block; font-family: var(--mono); font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.st.ok { color: var(--ok); background: var(--ok-soft); border-color: var(--ok); }
+.st.acc { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+.st.warn { color: var(--warn); background: var(--warn-soft); border-color: var(--warn); }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 4px; white-space: nowrap; }
+.tag.req { color: var(--bad); background: var(--bad-soft); }
+.tag.corr { color: var(--warn); background: var(--warn-soft); }
+.tag.choice { color: var(--accent); background: var(--accent-soft); }
+.sw { display: inline-block; width: 38px; height: 16px; border-radius: 3px; vertical-align: -3px; border: 1px solid var(--line); }
+.callout { border-left: 3px solid var(--accent); background: var(--panel); padding: 14px 18px; border-radius: 0 8px 8px 0; display: grid; gap: 8px; max-width: 80ch; }
+.callout.warn { border-left-color: var(--warn); }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="bundle" aria-label="Bundle navigation">
+  <a href="../index.md">Index</a>
+  <a href="../STATE.md">State</a>
+  <a href="../log.md">Log</a>
+  <a href="./reference.md">Reduced view (reference.md)</a>
+  <a href="./specification.html">Intent specification</a>
+</nav>
+
+<header class="top">
+  <div class="eyebrow">Phase 08 · Reference · arch-ontology-components</div>
+  <h1>Design language for the component ontology view</h1>
+  <p class="lead">Each component box in <code>view.html</code> now has the colour of its role. A role gets its colour from an optional <code>style</code> in the taxonomy file. The script checks the colour and copies it into <code>components.json</code> as <code>role_styles</code>. The view reads the colour from that key. Tables are blue rectangles. A Roles legend and the minimap show the same colours.</p>
+  <div class="facts" aria-label="Verification results">
+    <div class="fact"><b>93/93</b><span>tests in tests/arch-ontology pass (83 before, 10 new: T-1 – T-10)</span></div>
+    <div class="fact"><b>7 + 1</b><span>default roles with a fill, plus the table colour</span></div>
+    <div class="fact"><b>/1</b><span>format id unchanged: speccen.ontology.components/1</span></div>
+    <div class="fact"><b>0</b><span>keys removed or changed in components.json or the taxonomy file</span></div>
+    <div class="fact"><b>22 + 1</b><span>delegated decisions ADOPTED + 1 OVERRIDDEN (DD-12)</span></div>
+    <div class="fact"><b>7</b><span>binding ADRs, all DECIDED</span></div>
+  </div>
+  <p>Test level: light. T-2 – T-10 failed first (<code>b02f4ba</code>) and passed after the feature (<code>f2c902b</code>). Iteration 2 (<code>17b1877</code>) changed tables from cylinders to rectangles. No mutant checks ran at this level. Base of the change: <code>03790dc</code>. Every fact on this page was read in the code at <code>b266e07</code> (branch <code>feat/component-design-language</code>), and the 93 tests were run at that commit.</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#context">1 · Context (L1)</a>
+    <a href="#containers">2 · Containers (L2)</a>
+    <a href="#components">3 · Components (L3)</a>
+    <a href="#run">4 · One run (L4)</a>
+    <a href="#data">5 · Data model and formats</a>
+    <a href="#view">6 · The view</a>
+    <a href="#why">7 · What changed, and why</a>
+    <a href="#limits">8 · Limits, security and tests</a>
+    <a href="#refs">9 · References</a>
+  </nav>
+  <p class="lead">Read from the top. Each section goes one level deeper. Stop at any level: the picture at that level is complete.</p>
+</header>
+
+<!-- ============================================================ 1 -->
+<section id="context">
+  <div class="prose">
+    <div class="secnum">1 · Context</div>
+    <h2>Where the skill lives</h2>
+    <p>The skill <code>skills/arch/arch-ontology-components/</code> maps a .NET and EF Core codebase into the components layer of the system ontology. It reads the C# source as text. It never builds or runs the code.</p>
+    <p>A person opens <code>view.html</code>. An agent or a script reads <code>components.json</code> and the Markdown pages. The person also owns the taxonomy file. The taxonomy file decides which roles exist and, since this change, which colour each role has.</p>
+    <p>Before this change, every component box had the same neutral fill. The view showed the role only in the column title. <code>components.json</code> carried the role names and nothing else about a role, so the view had no data to colour a box with.</p>
+    <p>The Architect sent a legend of eight coloured shapes: Client, Client API, Manager, Engine, Access, Schema, Utility and Generic. This change builds that legend as a design language for the view. Seven items are roles with a colour. Schema is not built yet (section 7, open item O-7).</p>
+    <p><b>Service contract.</b> This skill has no business service contract. It is a script and a static page, with no controller and no DI registration. Its callable surface is a component API (section 3).</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d n" viewBox="0 0 900 300" role="img" aria-label="C4 level 1 context diagram: the person, the taxonomy file and the C# source feed the skill; the skill writes components.json and view.html">
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="a1h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs>
+      <rect x="20" y="20" width="170" height="64" rx="9" class="box"/>
+      <text x="105" y="48" text-anchor="middle" class="t">Developer or agent</text>
+      <text x="105" y="66" text-anchor="middle" class="s">runs the CLI · opens the view</text>
+      <rect x="20" y="106" width="170" height="64" rx="9" class="ext"/>
+      <text x="105" y="134" text-anchor="middle" class="t">C# source</text>
+      <text x="105" y="152" text-anchor="middle" class="s">read as text, never built</text>
+      <rect x="20" y="198" width="170" height="82" rx="9" class="chip hot"/>
+      <text x="105" y="226" text-anchor="middle" class="t acc">Taxonomy file</text>
+      <text x="105" y="244" text-anchor="middle" class="s">JSON · roles and rules</text>
+      <text x="105" y="260" text-anchor="middle" class="s acc">new: style per role</text>
+      <rect x="300" y="50" width="300" height="190" rx="12" class="chip hot"/>
+      <text x="450" y="84" text-anchor="middle" class="t acc">arch-ontology-components</text>
+      <text x="450" y="112" text-anchor="middle" class="s">classifies each type by the taxonomy</text>
+      <text x="450" y="130" text-anchor="middle" class="s">checks the role colours</text>
+      <text x="450" y="148" text-anchor="middle" class="s">copies them into components.json</text>
+      <text x="450" y="166" text-anchor="middle" class="s">draws each box in its role colour</text>
+      <text x="450" y="212" text-anchor="middle" class="k">CHANGED</text>
+      <rect x="700" y="20" width="180" height="110" rx="9" class="chip hot"/>
+      <text x="790" y="50" text-anchor="middle" class="t acc">Components layer</text>
+      <text x="790" y="72" text-anchor="middle" class="s">components.json + role_styles</text>
+      <text x="790" y="88" text-anchor="middle" class="s">view.html · coloured boxes</text>
+      <text x="790" y="104" text-anchor="middle" class="s">Roles legend · coloured minimap</text>
+      <rect x="700" y="170" width="180" height="80" rx="9" class="ext"/>
+      <text x="790" y="202" text-anchor="middle" class="t">Data-store ontology</text>
+      <text x="790" y="222" text-anchor="middle" class="s">schema.json · not changed</text>
+      <path d="M190 62 L296 90" class="e" marker-end="url(#a1)"/>
+      <text x="206" y="62" class="s">runs</text>
+      <path d="M190 140 L296 140" class="e" marker-end="url(#a1)"/>
+      <text x="224" y="134" class="s">reads</text>
+      <path d="M190 238 L296 200" class="eh" marker-end="url(#a1h)"/>
+      <text x="232" y="212" class="s acc">reads</text>
+      <path d="M600 90 L696 76" class="eh" marker-end="url(#a1h)"/>
+      <text x="628" y="70" class="s acc">writes</text>
+      <path d="M600 200 L696 208" class="e ed" marker-end="url(#a1)"/>
+      <text x="610" y="226" class="s">joins</text>
+      <path d="M790 20 L790 8 L105 8 L105 18" class="e ed" marker-end="url(#a1)"/>
+      <text x="450" y="20" text-anchor="middle" class="s">opens view.html</text>
+    </svg>
+    <figcaption><b>C4 · L1 Context.</b> The highlighted parts changed: the taxonomy file format, the skill and its output. The C# source and the data-store ontology did not change. The skill still joins the data links to the data store's <code>schema.json</code>.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="containers">
+  <div class="prose">
+    <div class="secnum">2 · Containers</div>
+    <h2>The parts of the skill</h2>
+    <p>The skill is a pipeline of standard-library Python scripts and a browser view with no build step. The CLI runs three stages.</p>
+    <ul class="tight">
+      <li><b>scan</b> — <code>scan_csharp.py</code> turns C# source into facts. Not changed.</li>
+      <li><b>build</b> — <code>component_model.py</code> turns facts and a taxonomy into the model and the Markdown pages. Changed: it checks a role style and writes <code>role_styles</code>.</li>
+      <li><b>render</b> — <code>render_view.py</code> inlines the six viewer modules, the CSS and the data into one <code>view.html</code>. Not changed. The six modules are the same, so the new viewer code travels with no change to the renderer.</li>
+    </ul>
+    <p>The default taxonomy <code>taxonomies/idesign.json</code> changed: two new roles and a fill on all seven roles. Five viewer files changed: <code>layout.js</code>, <code>draw.js</code>, <code>minimap.js</code>, <code>app.js</code>, with <code>index.html</code> and <code>viewer.css</code>. <code>core.js</code> and <code>model.js</code> did not change.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d w" viewBox="0 0 960 410" role="img" aria-label="C4 level 2 container diagram of the skill scripts, the taxonomy, the viewer and the output files">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="a2h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs>
+      <rect x="10" y="10" width="940" height="250" rx="12" class="bound"/>
+      <text x="26" y="32" class="lb">skills/arch/arch-ontology-components/</text>
+      <rect x="16" y="52" width="170" height="76" rx="9" class="mute"/>
+      <text x="101" y="84" text-anchor="middle" class="t">inspect_components.py</text>
+      <text x="101" y="104" text-anchor="middle" class="s">CLI · unchanged</text>
+      <rect x="205" y="52" width="170" height="76" rx="9" class="mute"/>
+      <text x="290" y="84" text-anchor="middle" class="t">scan_csharp.py</text>
+      <text x="290" y="104" text-anchor="middle" class="s">unchanged</text>
+      <rect x="394" y="52" width="190" height="76" rx="9" class="chip hot"/>
+      <text x="489" y="80" text-anchor="middle" class="t acc">component_model.py</text>
+      <text x="489" y="98" text-anchor="middle" class="s">load_taxonomy checks style</text>
+      <text x="489" y="112" text-anchor="middle" class="s">build writes role_styles</text>
+      <rect x="605" y="52" width="140" height="76" rx="9" class="mute"/>
+      <text x="675" y="82" text-anchor="middle" class="t">render_view.py</text>
+      <text x="675" y="100" text-anchor="middle" class="s">inlines six modules</text>
+      <text x="675" y="114" text-anchor="middle" class="s">unchanged</text>
+      <rect x="790" y="52" width="150" height="76" rx="9" class="chip hot"/>
+      <text x="865" y="80" text-anchor="middle" class="t acc">viewer/</text>
+      <text x="865" y="98" text-anchor="middle" class="s">layout · draw · minimap</text>
+      <text x="865" y="112" text-anchor="middle" class="s">app · index · css</text>
+      <rect x="205" y="170" width="170" height="64" rx="9" class="chip hot"/>
+      <text x="290" y="196" text-anchor="middle" class="t acc">taxonomies/idesign.json</text>
+      <text x="290" y="214" text-anchor="middle" class="s">7 roles · 7 fills</text>
+      <rect x="10" y="280" width="940" height="120" rx="12" class="bound"/>
+      <text x="26" y="302" class="lb">.speccen/architecture/ontology/components/&lt;codebase&gt;/</text>
+      <rect x="16" y="318" width="250" height="68" rx="9" class="mute"/>
+      <text x="141" y="346" text-anchor="middle" class="t">summary.md · components/*.md</text>
+      <text x="141" y="364" text-anchor="middle" class="s">pages · controllers now ClientApi</text>
+      <rect x="290" y="318" width="290" height="68" rx="9" class="chip hot"/>
+      <text x="435" y="346" text-anchor="middle" class="t acc">components.json</text>
+      <text x="435" y="364" text-anchor="middle" class="s">new key role_styles · format /1</text>
+      <rect x="604" y="318" width="330" height="68" rx="9" class="chip hot"/>
+      <text x="769" y="346" text-anchor="middle" class="t acc">view.html</text>
+      <text x="769" y="364" text-anchor="middle" class="s">role colours · Roles legend · coloured minimap</text>
+      <path d="M186 90 L203 90" class="e" marker-end="url(#a2)"/>
+      <path d="M375 90 L392 90" class="e" marker-end="url(#a2)"/>
+      <path d="M584 90 L603 90" class="e" marker-end="url(#a2)"/>
+      <path d="M790 90 L747 90" class="eh" marker-end="url(#a2h)"/>
+      <text x="750" y="82" class="s acc">inlined</text>
+      <path d="M375 200 L424 130" class="eh" marker-end="url(#a2h)"/>
+      <text x="398" y="194" class="s acc">style per role</text>
+      <path d="M489 128 L489 316" class="eh" marker-end="url(#a2h)"/>
+      <text x="498" y="236" class="s acc">writes</text>
+      <path d="M690 128 L690 316" class="eh" marker-end="url(#a2h)"/>
+      <text x="699" y="236" class="s acc">writes</text>
+    </svg>
+    <figcaption><b>C4 · L2 Containers.</b> Highlighted: what this change touched. Muted: what stayed. The renderer did not change, because it already inlines every module in <code>viewer/</code>. A change to a viewer file or to <code>idesign.json</code> makes the committed sample stale until <code>make_sample.py</code> runs (lesson, section 8).</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="components">
+  <div class="prose">
+    <div class="secnum">3 · Components</div>
+    <h2>Every function on the path</h2>
+    <p>The colour travels along one path. The taxonomy file holds it. <code>load_taxonomy</code> checks it. <code>build</code> copies it. The viewer reads it from the model and decides the fill and the text colour in one pure function, <code>Layout.look</code>.</p>
+    <p>Pure decisions live in <code>layout.js</code>, which has no DOM access. This follows the standing decision <code>view_logic_tested_with_node</code>. <code>node</code> runs those functions in the tests.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d w" viewBox="0 0 960 470" role="img" aria-label="C4 level 3 component diagram: the Python functions and the viewer modules on the colour path">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="a3h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs>
+      <rect x="10" y="10" width="940" height="116" rx="12" class="bound"/>
+      <text x="26" y="30" class="lb">Python · scripts/</text>
+      <rect x="30" y="46" width="230" height="64" rx="9" class="chip hot"/>
+      <text x="145" y="72" text-anchor="middle" class="t acc">load_taxonomy(path)</text>
+      <text x="145" y="90" text-anchor="middle" class="s">style: only fill · HEX.fullmatch</text>
+      <rect x="300" y="46" width="230" height="64" rx="9" class="chip hot"/>
+      <text x="415" y="72" text-anchor="middle" class="t acc">build(facts, taxonomy, …)</text>
+      <text x="415" y="90" text-anchor="middle" class="s">role_styles: role → {fill}</text>
+      <rect x="570" y="46" width="230" height="64" rx="9" class="mute"/>
+      <text x="685" y="72" text-anchor="middle" class="t">render_view.render(model)</text>
+      <text x="685" y="90" text-anchor="middle" class="s">data and modules inlined · unchanged</text>
+      <path d="M260 78 L298 78" class="eh" marker-end="url(#a3h)"/>
+      <path d="M530 78 L568 78" class="e" marker-end="url(#a3)"/>
+      <rect x="10" y="150" width="940" height="310" rx="12" class="bound"/>
+      <text x="926" y="170" text-anchor="end" class="lb">Viewer · viewer/ (browser)</text>
+      <rect x="30" y="200" width="200" height="92" rx="9" class="chip hot"/>
+      <text x="130" y="226" text-anchor="middle" class="t acc">app.js</text>
+      <text x="130" y="244" text-anchor="middle" class="s">rebuild: looks per node</text>
+      <text x="130" y="258" text-anchor="middle" class="s">builds the Roles legend</text>
+      <text x="130" y="272" text-anchor="middle" class="s">from Layout.legend(data)</text>
+      <rect x="30" y="350" width="200" height="60" rx="9" class="mute"/>
+      <text x="130" y="376" text-anchor="middle" class="t">model.js · build(data)</text>
+      <text x="130" y="394" text-anchor="middle" class="s">unchanged</text>
+      <rect x="330" y="200" width="200" height="80" rx="9" class="chip hot"/>
+      <text x="430" y="226" text-anchor="middle" class="t acc">draw.js</text>
+      <text x="430" y="244" text-anchor="middle" class="s">render(…, data)</text>
+      <text x="430" y="258" text-anchor="middle" class="s">sets --role-fill and --role-ink</text>
+      <rect x="330" y="340" width="200" height="70" rx="9" class="chip hot"/>
+      <text x="430" y="366" text-anchor="middle" class="t acc">minimap.js</text>
+      <text x="430" y="384" text-anchor="middle" class="s">draw(…, looks)</text>
+      <rect x="640" y="190" width="290" height="150" rx="9" class="chip hot"/>
+      <text x="785" y="216" text-anchor="middle" class="t acc">layout.js · pure, no DOM</text>
+      <text x="785" y="242" text-anchor="middle" class="code">ink(fill)</text>
+      <text x="785" y="260" text-anchor="middle" class="code">look(node, data)</text>
+      <text x="785" y="278" text-anchor="middle" class="code">legend(data)</text>
+      <text x="785" y="296" text-anchor="middle" class="code">DATA_FILL = "#4472C4"</text>
+      <text x="785" y="324" text-anchor="middle" class="k">TESTED IN NODE</text>
+      <rect x="640" y="365" width="290" height="70" rx="9" class="chip hot"/>
+      <text x="785" y="391" text-anchor="middle" class="t acc">viewer.css · index.html</text>
+      <text x="785" y="409" text-anchor="middle" class="s">.node.styled · .node.table · .swatch · #role-legend</text>
+      <path d="M130 200 L130 176 L785 176 L785 188" class="eh" marker-end="url(#a3h)"/>
+      <text x="460" y="170" text-anchor="middle" class="s acc">look(node, data) · legend(data)</text>
+      <path d="M230 240 L328 240" class="eh" marker-end="url(#a3h)"/>
+      <text x="236" y="232" class="s acc">render(…, data)</text>
+      <path d="M530 240 L638 240" class="eh" marker-end="url(#a3h)"/>
+      <text x="548" y="232" class="s acc">look(node, data)</text>
+      <path d="M200 292 L328 365" class="eh" marker-end="url(#a3h)"/>
+      <text x="292" y="328" class="s acc">draw(…, looks)</text>
+      <path d="M130 292 L130 348" class="e" marker-end="url(#a3)"/>
+      <text x="138" y="324" class="s">build(data)</text>
+      <path d="M685 110 L685 128 L130 128 L130 198" class="e ed" marker-end="url(#a3)"/>
+      <text x="400" y="140" text-anchor="middle" class="s">page opens: model is the inlined JSON</text>
+    </svg>
+    <figcaption><b>C4 · L3 Components.</b> The accent arrows show the colour path. <code>Layout.look</code> is the one place that decides the fill and the text colour. <code>Draw.render</code> and <code>app.js</code> both call it: the first for the boxes, the second for the minimap and the legend.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <h3>Service contracts and component APIs</h3>
+    <p>The skill has <b>no service contract</b>. A service contract exposes a business capability through a registered service. This skill is a script and a static page. It registers no service. This section does not invent one.</p>
+    <p>The skill has a <b>component API</b>: functions that other modules and the tests call. The tests call these entry points directly. Each entry point is hosted by one module.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Entry point</th><th>Hosted in</th><th>Purpose</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><code>load_taxonomy(path)</code></td><td><code>component_model.py</code></td><td>Reads and checks a taxonomy file. Checks a role <code>style</code> when present.</td><td>The taxonomy as a dict. Raises <code>ValueError</code> on a bad file or style.</td></tr>
+      <tr><td><code>build(facts, taxonomy, codebase, schema=None, certified=None, classification=None, data_store=None)</code></td><td><code>component_model.py</code></td><td>Builds the model. Copies each role style into <code>role_styles</code>.</td><td>The model that becomes <code>components.json</code>.</td></tr>
+      <tr><td><code>render(model)</code></td><td><code>render_view.py</code></td><td>Inlines CSS, JavaScript, title and data into the page template.</td><td>The HTML text of <code>view.html</code>.</td></tr>
+      <tr><td><code>Layout.ink(fill)</code></td><td><code>layout.js</code></td><td>Picks black or white text by WCAG contrast.</td><td><code>"#000000"</code>, <code>"#FFFFFF"</code> or <code>null</code> for a value that is not <code>#RRGGBB</code>.</td></tr>
+      <tr><td><code>Layout.look(node, data)</code></td><td><code>layout.js</code></td><td>Decides the look of one node.</td><td><code>{fill, ink, shape}</code>. A table gets <code>#4472C4</code>. A component gets its role fill, or <code>null</code>.</td></tr>
+      <tr><td><code>Layout.legend(data)</code></td><td><code>layout.js</code></td><td>Lists the legend entries.</td><td>One entry per styled role in taxonomy order, then <code>Tables</code>. Each entry has <code>label</code>, <code>fill</code> and <code>shape</code>.</td></tr>
+      <tr><td><code>Draw.render(svg, graph, sizes, placed, onNode, data)</code></td><td><code>draw.js</code></td><td>Draws the boxes and edges. The sixth argument <code>data</code> is new.</td><td>The node, edge and row elements.</td></tr>
+      <tr><td><code>Minimap.create(host, onCenter).draw(pos, sizes, bounds, sel, looks)</code></td><td><code>minimap.js</code></td><td>Draws the overview. The fifth argument <code>looks</code> is new.</td><td>One rectangle per node, filled with its look.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <p>The command line is <code>inspect_components.py</code>. Its exit codes are 0 (written), 2 (usage or input error, including a bad taxonomy or style) and 4 (an output would contain a configuration value). It did not change.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="run">
+  <div class="prose">
+    <div class="secnum">4 · One run</div>
+    <h2>From a taxonomy colour to a coloured box</h2>
+    <p>One run goes through three stages. At the first stage, the CLI loads the taxonomy. A bad style stops the run here with exit code 2, and nothing is written. At the second stage, <code>build</code> writes the model, and <code>render</code> writes the page. At the third stage, the person opens the page, and the viewer draws each node.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d w" viewBox="0 0 1060 520" role="img" aria-label="C4 level 4 sequence diagram of one run, from the CLI to the drawn boxes">
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="a4h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs>
+      <rect x="15" y="10" width="110" height="40" rx="8" class="mute"/><text x="70" y="34" text-anchor="middle" class="t">CLI</text>
+      <rect x="145" y="10" width="110" height="40" rx="8" class="chip hot"/><text x="200" y="34" text-anchor="middle" class="t acc">load_taxonomy</text>
+      <rect x="275" y="10" width="110" height="40" rx="8" class="chip hot"/><text x="330" y="34" text-anchor="middle" class="t acc">build</text>
+      <rect x="405" y="10" width="110" height="40" rx="8" class="mute"/><text x="460" y="34" text-anchor="middle" class="t">render</text>
+      <rect x="545" y="10" width="110" height="40" rx="8" class="chip hot"/><text x="600" y="34" text-anchor="middle" class="t acc">app.js</text>
+      <rect x="695" y="10" width="110" height="40" rx="8" class="chip hot"/><text x="750" y="34" text-anchor="middle" class="t acc">Draw</text>
+      <rect x="825" y="10" width="110" height="40" rx="8" class="chip hot"/><text x="880" y="34" text-anchor="middle" class="t acc">Layout</text>
+      <rect x="945" y="10" width="100" height="40" rx="8" class="chip hot"/><text x="995" y="34" text-anchor="middle" class="t acc">Minimap</text>
+      <path d="M70 50 L70 510 M200 50 L200 510 M330 50 L330 510 M460 50 L460 510 M600 50 L600 510 M750 50 L750 510 M880 50 L880 510 M995 50 L995 510" class="life"/>
+      <path d="M70 90 L198 90" class="eh" marker-end="url(#a4h)"/><text x="76" y="83" class="s acc">load_taxonomy(path)</text>
+      <path d="M200 124 L72 124" class="eh ed" marker-end="url(#a4h)"/><text x="206" y="117" class="s acc">taxonomy · or ValueError</text>
+      <text x="76" y="150" class="s badt">on ValueError: exit 2, nothing written</text>
+      <path d="M70 190 L328 190" class="e" marker-end="url(#a4)"/><text x="76" y="183" class="s">build(facts, taxonomy, …)</text>
+      <path d="M330 222 L72 222" class="eh ed" marker-end="url(#a4h)"/><text x="206" y="215" class="s acc">model with role_styles</text>
+      <path d="M70 262 L458 262" class="e" marker-end="url(#a4)"/><text x="76" y="255" class="s">render(model)</text>
+      <path d="M460 292 L72 292" class="e ed" marker-end="url(#a4)"/><text x="206" y="285" class="s">view.html text</text>
+      <path d="M460 322 L598 322" class="e ed" marker-end="url(#a4)"/><text x="470" y="315" class="s">person opens the page</text>
+      <path d="M600 356 L748 356" class="eh" marker-end="url(#a4h)"/><text x="606" y="349" class="s acc">render(…, data)</text>
+      <path d="M750 386 L878 386" class="eh" marker-end="url(#a4h)"/><text x="756" y="379" class="s acc">look(node, data)</text>
+      <path d="M880 414 L752 414" class="eh ed" marker-end="url(#a4h)"/><text x="758" y="407" class="s acc">{fill, ink, shape}</text>
+      <path d="M600 444 L878 444" class="eh" marker-end="url(#a4h)"/><text x="606" y="437" class="s acc">look(node, data) · legend(data)</text>
+      <path d="M600 478 L993 478" class="eh" marker-end="url(#a4h)"/><text x="606" y="471" class="s acc">draw(pos, sizes, bounds, sel, looks)</text>
+    </svg>
+    <figcaption><b>C4 · L4 Runtime.</b> Solid arrows are calls. Dashed arrows are returns. The highlighted calls are new or changed. In the browser, <code>Draw.render</code> calls <code>Layout.look</code> for each box, and <code>app.js</code> calls it again to fill the minimap looks and the legend. The result is the same in both places, because <code>look</code> is a pure function of the node and the model.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="data">
+  <div class="prose">
+    <div class="secnum">5 · Data model and formats</div>
+    <h2>The taxonomy style and the role_styles key</h2>
+    <p>Two files carry the colour. Both changes are additive: no key is removed, and no key changes meaning (ADR <code>format_changes_stay_additive</code>).</p>
+  </div>
+
+  <div class="prose">
+    <h3>Taxonomy file: the optional style</h3>
+    <p>A role in the taxonomy file may have a <code>style</code>. The style is an object with one key, <code>fill</code>. The value is a colour in the form <code>#RRGGBB</code>. A role without a style keeps the neutral box. A taxonomy without any style still works.</p>
+  </div>
+<pre><code>{
+  "name": "Manager",
+  "recognise": { "suffixes": ["Manager"], "folders": ["Managers"] },
+  "owns_operations": true, "accesses_data": false, "accesses_external": false,
+  "may_call": ["Engine", "ResourceAccess", "Utility", "Generic"],
+  "style": { "fill": "#FFC000" }
+}</code></pre>
+  <div class="prose">
+    <p>The script accepts a style only in this form. Section 8 lists what it rejects.</p>
+    <h3>components.json: role_styles</h3>
+    <p><code>build</code> writes <code>role_styles</code>: role name to <code>{"fill": "#RRGGBB"}</code>, for every role that has a style, in taxonomy order. The value is <code>{}</code> when no role has a style. The role <code>unclassified</code> never has an entry. The format id stays <code>speccen.ontology.components/1</code>.</p>
+  </div>
+<pre><code>"role_styles": {
+  "ClientApi": {"fill": "#ED7D31"}, "Client": {"fill": "#70AD47"},
+  "Manager": {"fill": "#FFC000"},   "Engine": {"fill": "#FFC000"},
+  "ResourceAccess": {"fill": "#ADB9CA"}, "Utility": {"fill": "#7030A0"},
+  "Generic": {"fill": "#7F6000"}
+}</code></pre>
+
+  <div class="prose">
+    <h3>The default taxonomy: seven roles</h3>
+    <p>The order of the roles is the order of classification and also the order of the columns. The first rule that matches wins. <code>ClientApi</code> must come before <code>Client</code>, because a controller in a <code>Clients/</code> folder would otherwise match <code>Client</code> first.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Role</th><th>Fill</th><th>Text</th><th>Recognised by</th><th>May call</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>ClientApi</code> <span class="tag choice">new</span></td><td><span class="sw" style="background:#ED7D31"></span> <code>#ED7D31</code></td><td>black</td><td>suffix <code>Controller</code>, <code>Endpoint</code></td><td>Manager, Utility, Generic</td></tr>
+      <tr><td>2</td><td><code>Client</code></td><td><span class="sw" style="background:#70AD47"></span> <code>#70AD47</code></td><td>black</td><td>suffix <code>Function</code>; folder <code>Clients</code></td><td>ClientApi, Manager, Utility, Generic</td></tr>
+      <tr><td>3</td><td><code>Manager</code></td><td><span class="sw" style="background:#FFC000"></span> <code>#FFC000</code></td><td>black</td><td>suffix <code>Manager</code>; folder <code>Managers</code></td><td>Engine, ResourceAccess, Utility, Generic</td></tr>
+      <tr><td>4</td><td><code>Engine</code></td><td><span class="sw" style="background:#FFC000"></span> <code>#FFC000</code></td><td>black</td><td>suffix <code>Engine</code>; folder <code>Engines</code></td><td>ResourceAccess, Utility, Generic</td></tr>
+      <tr><td>5</td><td><code>ResourceAccess</code></td><td><span class="sw" style="background:#ADB9CA"></span> <code>#ADB9CA</code></td><td>black</td><td>base type <code>DbContext</code>; suffix <code>Access</code>, <code>ResourceAccess</code>, <code>Repository</code>; folder <code>Access</code>, <code>ResourceAccess</code></td><td>Utility, Generic</td></tr>
+      <tr><td>6</td><td><code>Utility</code></td><td><span class="sw" style="background:#7030A0"></span> <code>#7030A0</code></td><td>white</td><td>suffix <code>Utility</code>; folder <code>Utilities</code></td><td>Generic</td></tr>
+      <tr><td>7</td><td><code>Generic</code> <span class="tag choice">new</span></td><td><span class="sw" style="background:#7F6000"></span> <code>#7F6000</code></td><td>white</td><td>no rule: only <code>classification.json</code> assigns it</td><td>Utility</td></tr>
+      <tr><td>—</td><td>Tables (not a role)</td><td><span class="sw" style="background:#4472C4"></span> <code>#4472C4</code></td><td>white</td><td>every table node, in every taxonomy</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <p>Every role may call <code>Generic</code>, and <code>Generic</code> may call <code>Utility</code>. The text colour in the table is the result of <code>Layout.ink</code>, not a stored value. Manager and Engine share one fill, as the legend shows.</p>
+    <p>The committed sample <code>examples/components-ontology/</code> has 17 components: 7 ResourceAccess, 4 Manager, 3 Engine, 2 ClientApi and 1 Utility. It has no <code>Client</code> and no <code>Generic</code> component. The two controllers moved from <code>Client</code> to <code>ClientApi</code>. The sample has 15 tables.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="view">
+  <div class="prose">
+    <div class="secnum">6 · The view</div>
+    <h2>How a box gets its look</h2>
+    <p><code>Layout.look(node, data)</code> returns the look of one node. Three cases exist.</p>
+    <ul class="tight">
+      <li><b>Table node.</b> Fill <code>#4472C4</code>, text by contrast (white), shape <code>box</code>. This holds for every taxonomy, also a taxonomy with no style.</li>
+      <li><b>Component with a styled role.</b> The fill is the role fill. The text is black or white, whichever has the higher contrast with the fill.</li>
+      <li><b>Any other node.</b> No fill. This covers an unclassified component, a role with no style, and an external API node. The box keeps the neutral look of before: the unclassified box keeps its dashed border, and an API box keeps its green tint.</li>
+    </ul>
+    <p><code>Draw.render</code> puts the fill and the text colour on the node group as two CSS custom properties, <code>--role-fill</code> and <code>--role-ink</code>. A component group with a fill also gets the class <code>styled</code>. The stylesheet reads the properties: <code>.node.styled rect</code> and <code>.node.table rect</code> take <code>--role-fill</code>, and the matching text takes <code>--role-ink</code>. The view sets the colour only through style properties, never through HTML.</p>
+    <p>The same fill applies in the light, the dark and the system theme. Selection and trace change the stroke and the opacity. They do not change the fill, so a role colour and a trace mark do not compete. The layout is unchanged: safety-net test T-1 compares the sizes and positions of the fixture layout at three detail levels with a snapshot taken from the unchanged code.</p>
+    <h3>Roles legend and minimap</h3>
+    <p>The sidebar has a <b>Roles</b> block, <code>#role-legend</code>, above the line legend. <code>app.js</code> builds it from <code>Layout.legend(data)</code>: one swatch and name for each styled role, in taxonomy order, then <code>Tables</code> as a box. The legend lists every styled role, also a role with no component in this codebase. A taxonomy with no style gives only <code>Tables</code>.</p>
+    <p>The minimap fills each rectangle with the fill from <code>Layout.look</code>. A node without a fill stays grey. The selected node keeps the accent colour, so the selection stays visible.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="why">
+  <div class="prose">
+    <div class="secnum">7 · What changed, and why</div>
+    <h2>Decisions, alternatives and verdicts</h2>
+    <p>The bundle ran in autonomous mode. The delegate took 23 decisions. The Architect reviewed them all in one round and answered "yes to all, record them into their ADRs" (log, 14:42). The status below is the status recorded in <code>delegated-decisions.md</code>. No decision is still <code>DELEGATED</code>. Seven of them are binding and have a decided ADR.</p>
+  </div>
+
+  <div class="prose">
+    <h3>Where the colour lives: alternatives not taken</h3>
+    <p>Decision DD-9, ADR <a href="../adrs/2026-12-14.role_style_in_taxonomy.md">role_style_in_taxonomy</a>. This was the decision that shaped the whole design. The delegate marked it MATERIAL, and the Architect adopted it in the review.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Option</th><th>Verdict</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td><b>Optional <code>style.fill</code> on each taxonomy role, copied to <code>role_styles</code></b></td><td><span class="st ok">taken</span></td><td>The colour travels with the role it belongs to. Any taxonomy brings its own colours. The viewer holds no role name. The taxonomy loader already accepted extra role keys, so no new input and no new CLI option is needed.</td></tr>
+      <tr><td>A separate palette file next to the taxonomy</td><td><span class="st warn">not taken</span></td><td>It adds a second input and a second CLI option. A role and its colour then live in two files that can drift apart.</td></tr>
+      <tr><td>Colours in the viewer CSS, keyed by role name</td><td><span class="st warn">not taken</span></td><td>It hard-wires the IDesign role names into the viewer. This breaks the standing decision <code>taxonomy_pluggable</code>: another taxonomy would get no colours, or wrong ones.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="prose">
+    <h3>Argument 1 · The text colour is computed from the fill</h3>
+    <p>Decision DD-16. A style has only <code>fill</code>. The text is black or white, whichever has the higher WCAG contrast ratio with the fill. The function <code>Layout.ink</code> computes the ratio for both candidates and takes the larger.</p>
+    <p>The diagram shows why one rule is enough. A light fill takes black text. A dark fill takes white text. The case at the edge, <code>#4472C4</code>, is close: black gives 4.45 and white gives 4.72. The rule decides this case too, with no stored value.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d m" viewBox="0 0 900 250" role="img" aria-label="Argument diagram: three fills, each shown with black and with white text and its contrast ratio; the higher ratio is chosen">
+      <text x="450" y="22" text-anchor="middle" class="k">SAME RULE, THREE FILLS · THE HIGHER CONTRAST RATIO WINS</text>
+      <!-- Manager -->
+      <text x="150" y="52" text-anchor="middle" class="t">Manager / Engine · #FFC000</text>
+      <rect x="20" y="64" width="125" height="64" rx="8" fill="#FFC000" class="swb"/>
+      <text x="82" y="102" text-anchor="middle" class="t kb">Manager</text>
+      <rect x="155" y="64" width="125" height="64" rx="8" fill="#FFC000" class="swb"/>
+      <text x="217" y="102" text-anchor="middle" class="t kw">Manager</text>
+      <rect x="17" y="61" width="131" height="70" rx="10" class="pick"/>
+      <text x="82" y="150" text-anchor="middle" class="accb">black 12.79</text>
+      <text x="217" y="150" text-anchor="middle" class="s">white 1.64</text>
+      <!-- Generic -->
+      <text x="450" y="52" text-anchor="middle" class="t">Generic · #7F6000</text>
+      <rect x="320" y="64" width="125" height="64" rx="8" fill="#7F6000" class="swb"/>
+      <text x="382" y="102" text-anchor="middle" class="t kb">Generic</text>
+      <rect x="455" y="64" width="125" height="64" rx="8" fill="#7F6000" class="swb"/>
+      <text x="517" y="102" text-anchor="middle" class="t kw">Generic</text>
+      <rect x="452" y="61" width="131" height="70" rx="10" class="pick"/>
+      <text x="382" y="150" text-anchor="middle" class="s">black 3.58</text>
+      <text x="517" y="150" text-anchor="middle" class="accb">white 5.87</text>
+      <!-- Tables -->
+      <text x="750" y="52" text-anchor="middle" class="t">Tables · #4472C4</text>
+      <rect x="620" y="64" width="125" height="64" rx="8" fill="#4472C4" class="swb"/>
+      <text x="682" y="102" text-anchor="middle" class="t kb">public.venue</text>
+      <rect x="755" y="64" width="125" height="64" rx="8" fill="#4472C4" class="swb"/>
+      <text x="817" y="102" text-anchor="middle" class="t kw">public.venue</text>
+      <rect x="752" y="61" width="131" height="70" rx="10" class="pick"/>
+      <text x="682" y="150" text-anchor="middle" class="s">black 4.45</text>
+      <text x="817" y="150" text-anchor="middle" class="accb">white 4.72</text>
+      <text x="450" y="196" text-anchor="middle" class="s">ratio = (L1 + 0.05) / (L2 + 0.05), L = relative luminance of the colour · the ring marks the chosen text colour</text>
+      <text x="450" y="216" text-anchor="middle" class="s">The tables row is a close case: 4.72 against 4.45. The rule still decides it, with no stored value.</text>
+    </svg>
+    <figcaption><b>Argument diagram.</b> The same rule picks black for the gold, white for the brown and white for the blue. The ratios are the values of <code>Layout.ink</code>, computed from the colours of the table in section 5. The label <code>public.venue</code> is an example table name.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <h3>Argument 2 · fullmatch, not ^…$</h3>
+    <p>Decisions DD-13 and DD-23, ADR <a href="../adrs/2026-12-14.style_values_validated.md">style_values_validated</a>. The first plan for the check was <code>^#[0-9A-Fa-f]{6}$</code>. In Python, <code>$</code> also matches before a final newline. So the value <code>"#FFC000\n"</code> passed the planned pattern. The implementation uses <code>HEX.fullmatch</code> with <code>#[0-9A-Fa-f]{6}</code>. <code>fullmatch</code> accepts exactly seven characters. This is Deviation 3. It was approved under delegation and became a lesson in the store.</p>
+    <p>The JavaScript check in <code>layout.js</code> uses <code>^…$</code> with no multiline flag. In JavaScript, <code>$</code> matches only at the end of the text, so a trailing newline fails there too.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d m" viewBox="0 0 900 270" role="img" aria-label="Argument diagram: the value #FFC000 followed by a newline; the dollar anchor accepts it, fullmatch rejects it">
+      <text x="450" y="22" text-anchor="middle" class="k">THE VALUE "#FFC000" + NEWLINE (EIGHT CHARACTERS)</text>
+      <g id="cells">
+        <rect x="260" y="40" width="48" height="44" rx="5" class="box"/><text x="284" y="68" text-anchor="middle" class="code">#</text>
+        <rect x="312" y="40" width="48" height="44" rx="5" class="box"/><text x="336" y="68" text-anchor="middle" class="code">F</text>
+        <rect x="364" y="40" width="48" height="44" rx="5" class="box"/><text x="388" y="68" text-anchor="middle" class="code">F</text>
+        <rect x="416" y="40" width="48" height="44" rx="5" class="box"/><text x="440" y="68" text-anchor="middle" class="code">C</text>
+        <rect x="468" y="40" width="48" height="44" rx="5" class="box"/><text x="492" y="68" text-anchor="middle" class="code">0</text>
+        <rect x="520" y="40" width="48" height="44" rx="5" class="box"/><text x="544" y="68" text-anchor="middle" class="code">0</text>
+        <rect x="572" y="40" width="48" height="44" rx="5" class="box"/><text x="596" y="68" text-anchor="middle" class="code">0</text>
+        <rect x="624" y="40" width="48" height="44" rx="5" class="pbad"/><text x="648" y="68" text-anchor="middle" class="code badt">\n</text>
+      </g>
+      <path d="M260 96 L620 96" class="eh"/><path d="M260 90 L260 102 M620 90 L620 102" class="eh"/>
+      <text x="440" y="116" text-anchor="middle" class="s acc">the pattern #[0-9A-Fa-f]{6} covers seven characters</text>
+      <rect x="20" y="140" width="420" height="110" rx="10" class="pbad"/>
+      <text x="230" y="166" text-anchor="middle" class="t badt">planned: ^#[0-9A-Fa-f]{6}$ with match</text>
+      <text x="230" y="190" text-anchor="middle" class="s">$ also matches just before the final newline</text>
+      <text x="230" y="208" text-anchor="middle" class="s">the seven characters match, so the pattern ends there</text>
+      <text x="230" y="234" text-anchor="middle" class="t badt">ACCEPTED · the newline reaches the page</text>
+      <rect x="460" y="140" width="420" height="110" rx="10" class="pok"/>
+      <text x="670" y="166" text-anchor="middle" class="t okt">built: HEX.fullmatch(value)</text>
+      <text x="670" y="190" text-anchor="middle" class="s">the whole value must match the pattern</text>
+      <text x="670" y="208" text-anchor="middle" class="s">the eighth character is not part of the pattern</text>
+      <text x="670" y="234" text-anchor="middle" class="t okt">REJECTED · ValueError, exit code 2</text>
+    </svg>
+    <figcaption><b>Argument diagram.</b> Python's <code>$</code> and <code>fullmatch</code> give different answers for the same input. The first plan would have let an eighth character into a value that goes to a page. T-2 checks <code>red</code>, <code>{}</code>, <code>{"fill": "red"}</code>, <code>#FFF</code>, <code>#12345G</code>, an extra key, <code>&lt;/style&gt;</code> and, since <code>dca9e7d</code>, the newline value <code>"#FFC000\n"</code>. That case fails against the first plan's pattern and passes with <code>fullmatch</code>.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <h3>Argument 3 · The legend as sent, and what was built</h3>
+    <p>The Architect sent a legend of eight coloured shapes: seven boxes and one cylinder (Schema, blue). Decision DD-4, ADR <a href="../adrs/2026-12-14.legend_items_in_the_design_language.md">legend_items_in_the_design_language</a>: all eight items are covered. The delegate first drew Schema as a cylinder, as the Tables column (DD-12). The Architect overrode this in review (log, 14:35): "a single should not be rendered as a database resource, but rather as a rectangle like outher component/resources;". The delegate read this as: a table is a rectangle, in the data colour. Iteration 2 (<code>17b1877</code>) made that change.</p>
+    <p>Then the Architect added (log, 14:40): "A schema abstraction should be drawn as a cylinder, we don't have this yet;". A schema is the grouping of tables, for example <code>billing</code> or <code>booking</code> in the sample. The view has no schema node. This is open item O-7, for a later feature.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d w" viewBox="0 0 960 430" role="img" aria-label="Argument diagram: the eight legend items as sent, and what the view draws now">
+      <defs><marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="a7h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs>
+      <text x="170" y="24" text-anchor="middle" class="k">LEGEND AS SENT (LOG 14:03)</text>
+      <text x="760" y="24" text-anchor="middle" class="k">WHAT THE VIEW DRAWS NOW</text>
+      <!-- left column: eight items -->
+      <rect x="40" y="40" width="260" height="34" rx="6" fill="#70AD47" class="swb"/><text x="170" y="62" text-anchor="middle" class="t kb">Client</text>
+      <rect x="40" y="82" width="260" height="34" rx="6" fill="#ED7D31" class="swb"/><text x="170" y="104" text-anchor="middle" class="t kb">Client API</text>
+      <rect x="40" y="124" width="260" height="34" rx="6" fill="#FFC000" class="swb"/><text x="170" y="146" text-anchor="middle" class="t kb">Manager</text>
+      <rect x="40" y="166" width="260" height="34" rx="6" fill="#FFC000" class="swb"/><text x="170" y="188" text-anchor="middle" class="t kb">Engine</text>
+      <rect x="40" y="208" width="260" height="34" rx="6" fill="#ADB9CA" class="swb"/><text x="170" y="230" text-anchor="middle" class="t kb">Access</text>
+      <path d="M40 270 L40 296 A130 7 0 0 0 300 296 L300 270 Z" fill="#4472C4" class="swb"/><ellipse cx="170" cy="270" rx="130" ry="7" fill="#4472C4" class="swb"/><text x="170" y="292" text-anchor="middle" class="t kw">Schema (cylinder)</text>
+      <rect x="40" y="330" width="260" height="34" rx="6" fill="#7030A0" class="swb"/><text x="170" y="352" text-anchor="middle" class="t kw">Utility</text>
+      <rect x="40" y="372" width="260" height="34" rx="6" fill="#7F6000" class="swb"/><text x="170" y="394" text-anchor="middle" class="t kw">Generic</text>
+      <!-- right column -->
+      <rect x="560" y="40" width="400" height="34" rx="6" class="mute"/><text x="760" y="62" text-anchor="middle" class="s">role Client · #70AD47 · kept (suffix Function, folder Clients)</text>
+      <rect x="560" y="82" width="400" height="34" rx="6" class="chip hot"/><text x="760" y="104" text-anchor="middle" class="s acc">role ClientApi · #ED7D31 · NEW (Controller, Endpoint)</text>
+      <rect x="560" y="124" width="400" height="34" rx="6" class="mute"/><text x="760" y="146" text-anchor="middle" class="s">role Manager · #FFC000 · kept</text>
+      <rect x="560" y="166" width="400" height="34" rx="6" class="mute"/><text x="760" y="188" text-anchor="middle" class="s">role Engine · #FFC000 · kept (same colour as Manager)</text>
+      <rect x="560" y="208" width="400" height="34" rx="6" class="mute"/><text x="760" y="230" text-anchor="middle" class="s">role ResourceAccess · #ADB9CA · kept</text>
+      <rect x="560" y="256" width="400" height="52" rx="6" class="chip hot"/><text x="760" y="278" text-anchor="middle" class="s acc">Tables column · rectangle · #4472C4 · CHANGED</text><text x="760" y="296" text-anchor="middle" class="s acc">not a role · same in every taxonomy · cylinder overridden</text>
+      <rect x="560" y="330" width="400" height="34" rx="6" class="mute"/><text x="760" y="352" text-anchor="middle" class="s">role Utility · #7030A0 · kept</text>
+      <rect x="560" y="372" width="400" height="34" rx="6" class="chip hot"/><text x="760" y="394" text-anchor="middle" class="s acc">role Generic · #7F6000 · NEW (no rule, classification.json)</text>
+      <path d="M300 57 L558 57" class="e" marker-end="url(#a7)"/>
+      <path d="M300 99 L558 99" class="eh" marker-end="url(#a7h)"/>
+      <path d="M300 141 L558 141" class="e" marker-end="url(#a7)"/>
+      <path d="M300 183 L558 183" class="e" marker-end="url(#a7)"/>
+      <path d="M300 225 L558 225" class="e" marker-end="url(#a7)"/>
+      <path d="M300 282 L558 282" class="eh" marker-end="url(#a7h)"/>
+      <path d="M300 347 L558 347" class="e" marker-end="url(#a7)"/>
+      <path d="M300 389 L558 389" class="eh" marker-end="url(#a7h)"/>
+      <text x="480" y="424" text-anchor="middle" class="s badt">Open item O-7: a schema abstraction as a cylinder is not built. The view has no schema node.</text>
+    </svg>
+    <figcaption><b>Argument diagram.</b> Intent on the left, outcome on the right. Highlighted: what is new or changed. The left cylinder maps to a rectangle on the right: a table is a rectangle. A cylinder for a schema abstraction is not built, because the view has no schema node yet.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <h3>Other alternatives not taken</h3>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Decision</th><th>Taken</th><th>Not taken, and why</th></tr></thead>
+    <tbody>
+      <tr><td>Client API (DD-10, ADR <a href="../adrs/2026-12-14.client_api_role.md">client_api_role</a>)</td><td>A new role <code>ClientApi</code>, before <code>Client</code>, with suffixes <code>Controller</code> and <code>Endpoint</code>. <code>Client</code> keeps <code>Function</code> and <code>Clients/</code>.</td><td>Leave controllers as Client and give ClientApi no default rule (only <code>classification.json</code> assigns it): a default run would never colour a box as Client API. Recognise ClientApi by the folders <code>Api</code> or <code>Controllers</code> only: the controllers of the sample are in <code>Clients/</code>, so they would not match.</td></tr>
+      <tr><td>Generic (DD-11, ADR <a href="../adrs/2026-12-14.generic_role.md">generic_role</a>)</td><td>A role with no default rule. Only <code>classification.json</code> assigns it. Every role may call it.</td><td>A folder rule such as <code>Common</code> or <code>Shared</code>: no evidence in any codebase read. Leave Generic out until it has a meaning: the legend would lose an item (breaks DD-4).</td></tr>
+      <tr><td>Schema (DD-12, OVERRIDDEN)</td><td>Tables are rectangles in a fixed data colour, not a role.</td><td>A Schema role that classifies <code>DbContext</code> classes: it moves them out of ResourceAccess. A table style key in the taxonomy: not needed, because tables exist in every taxonomy. Cylinders for tables: the Architect overrode this.</td></tr>
+      <tr><td>Style keys and themes (DD-16)</td><td>Only <code>fill</code>, the same in every theme. Text by contrast.</td><td>A fill pair per theme, or a taxonomy <code>ink</code> key: more data for the person to keep right.</td></tr>
+      <tr><td>Style values (DD-13)</td><td>Exactly <code>#RRGGBB</code>.</td><td>Escape any string when drawing: the person's value would still reach the page. Accept CSS colour names: DD-13 decides one exact form, <code>#RRGGBB</code>, which one pattern checks.</td></tr>
+      <tr><td>Format (DD-8, ADR <a href="../adrs/2026-12-14.format_changes_stay_additive.md">format_changes_stay_additive</a>)</td><td>An additive key <code>role_styles</code> in format <code>/1</code>.</td><td>A new format version with breaking changes: every reader of <code>components.json</code> would have to change.</td></tr>
+      <tr><td>Optional style (DD-7, ADR <a href="../adrs/2026-12-14.style_is_optional.md">style_is_optional</a>)</td><td>A taxonomy without styles still works.</td><td>A required style in every taxonomy: every existing taxonomy file would break.</td></tr>
+      <tr><td>Reach of the language (DD-4)</td><td>All eight legend items.</td><td>Only the five roles the default taxonomy had.</td></tr>
+      <tr><td>Data to <code>Draw.render</code> (DD-22)</td><td>The model as a sixth argument.</td><td>Precomputed looks passed in.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <p>No prototype ran. The project configuration sets prototypes to 0, and no choice needed a spike.</p>
+  </div>
+
+  <div class="prose">
+    <h3>Verdicts</h3>
+    <p>Each notable change gets an honest verdict. <span class="tag req">required</span> means the request or a standing decision demands it. <span class="tag corr">correctness</span> means the code would be wrong without it. <span class="tag choice">choice</span> means a placement that could have lived elsewhere.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Change</th><th>Verdict</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Colour as a taxonomy <code>style</code></td><td><span class="tag req">required</span></td><td>The standing decision <code>taxonomy_pluggable</code> forbids role names in the viewer. The colour has to come with the taxonomy.</td></tr>
+      <tr><td>The key name <code>role_styles</code> and its shape</td><td><span class="tag choice">choice</span></td><td>Another key name or a list would carry the same data.</td></tr>
+      <tr><td><code>HEX.fullmatch</code></td><td><span class="tag corr">correctness</span></td><td>The planned pattern accepted a trailing newline.</td></tr>
+      <tr><td>The JavaScript hex check in <code>Layout.ink</code></td><td><span class="tag choice">choice</span></td><td>A second check, in the viewer. A hand-edited <code>components.json</code> with a bad fill gives a neutral box instead of a bad colour. The Python check alone already protects the normal path.</td></tr>
+      <tr><td>Role <code>ClientApi</code></td><td><span class="tag req">required</span></td><td>The legend separates Client and Client API. The rule (suffixes) is a choice.</td></tr>
+      <tr><td>Role <code>Generic</code> with no rule</td><td><span class="tag req">required</span></td><td>The legend has Generic. Having no rule is a choice: no codebase read shows a candidate.</td></tr>
+      <tr><td>Text colour by contrast</td><td><span class="tag choice">choice</span></td><td>Needed some rule so that text stays readable on seven fills. A taxonomy key could do it as well.</td></tr>
+      <tr><td>Tables as rectangles in <code>#4472C4</code></td><td><span class="tag req">required</span></td><td>The Architect decided it (log, 14:35). The colour is from the legend.</td></tr>
+      <tr><td>Roles legend and coloured minimap</td><td><span class="tag choice">choice</span></td><td>The request asked for a design language. A legend and a minimap show it in two more places (DD-17, DD-18). Neither was named in the request.</td></tr>
+      <tr><td><code>Layout.look</code> in <code>layout.js</code></td><td><span class="tag choice">choice</span></td><td>The decision lives in a pure module so that <code>node</code> can test it (standing decision <code>view_logic_tested_with_node</code>).</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="prose">
+    <h3>Delegated decisions</h3>
+    <p>Status as recorded. <code>MATERIAL</code> means the delegate took the decision under <code>stops: proceed</code> and it changed a format or a visible result. Nobody had confirmed it at that time.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>ID</th><th>Decision</th><th>Basis</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><a href="../delegated-decisions.md#dd-1">DD-1</a></td><td>Kind is refactoring, provisional.</td><td>Session answer, log 14:06</td><td><span class="st ok">ADOPTED</span></td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-2">DD-2</a></td><td>Area is the components skill: its taxonomy and its view.</td><td>log 14:02</td><td><span class="st ok">ADOPTED</span></td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-3">DD-3</a></td><td>Scope is the component view only. Data-store and system views are out.</td><td>log 14:02</td><td><span class="st ok">ADOPTED</span></td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-4">DD-4</a></td><td>All eight legend items are in the language.</td><td>The legend image, log 14:03</td><td><span class="st ok">ADOPTED</span> · ADR decided</td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-5">DD-5</a></td><td>Manager and Engine share one colour.</td><td>The legend image</td><td><span class="st ok">ADOPTED</span></td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-6">DD-6</a></td><td>Shape is part of the language: Schema a cylinder, every other item a box. In the code, <code>shape</code> stays in the look and the legend entry and today always holds <code>box</code>.</td><td>The legend image</td><td><span class="st ok">ADOPTED</span> · its Schema part is superseded by DD-12 and O-7</td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-7">DD-7</a></td><td>A taxonomy without styles still works.</td><td><code>taxonomy_pluggable</code></td><td><span class="st ok">ADOPTED</span> · ADR decided</td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-8">DD-8</a></td><td>Format changes stay additive.</td><td><code>additive_components_format</code></td><td><span class="st ok">ADOPTED</span> · ADR decided</td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-9">DD-9</a></td><td>The encoding is an optional <code>style</code> per taxonomy role. <code>MATERIAL</code></td><td>Three standing decisions, DD-7, DD-8</td><td><span class="st ok">ADOPTED</span> · ADR decided</td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-10">DD-10</a></td><td>ClientApi is a new role that takes the controllers. <code>MATERIAL</code></td><td>The legend, Phase 02 fact</td><td><span class="st ok">ADOPTED</span> · ADR decided</td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-11">DD-11</a></td><td>Generic is a role with no default rule. <code>MATERIAL</code></td><td>The legend, <code>SKILL.md</code> step 3</td><td><span class="st ok">ADOPTED</span> · ADR decided</td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-12">DD-12</a></td><td>Schema is the Tables column, drawn as cylinders. <code>MATERIAL</code></td><td>The legend, Phase 02 fact K-8</td><td><span class="st warn">OVERRIDDEN</span> by the Architect (log 14:35): tables are rectangles</td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-13">DD-13</a></td><td>Style values are validated: only <code>fill</code>, <code>#RRGGBB</code>.</td><td><code>.github/SECURITY.md</code>, data-safety conventions</td><td><span class="st ok">ADOPTED</span> · ADR decided</td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-14">DD-14</a></td><td>The kind stays refactoring.</td><td>log 14:06</td><td><span class="st ok">ADOPTED</span></td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-15">DD-15</a></td><td>Default fills are the legend's Office theme colours.</td><td>The legend image</td><td><span class="st ok">ADOPTED</span></td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-16">DD-16</a></td><td>Only <code>fill</code>. The same in every theme. Text by contrast.</td><td>DD-13; Phase 02</td><td><span class="st ok">ADOPTED</span></td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-17">DD-17</a></td><td>The sidebar shows a Roles legend. (The record names a cylinder swatch for Tables; it is a box after DD-12.)</td><td>Phase 01 H-4</td><td><span class="st ok">ADOPTED</span></td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-18">DD-18</a></td><td>The minimap uses the fills.</td><td>Phase 02 P02-6</td><td><span class="st ok">ADOPTED</span></td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-19">DD-19</a></td><td>Two earlier assertions take the new role list (test lines 92 and 260).</td><td>DD-10, DD-11</td><td><span class="st ok">ADOPTED</span></td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-20">DD-20</a></td><td>Test profile: refactoring, one Safety-net test, level light.</td><td>DD-14; bundle config</td><td><span class="st ok">ADOPTED</span></td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-21">DD-21</a></td><td>Deviation 1: the stale sample resolves at plan step 5.2.</td><td>Plan 5.2</td><td><span class="st ok">ADOPTED</span></td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-22">DD-22</a></td><td>Deviation 2: <code>Draw.render</code> takes the model. The selected minimap box keeps the accent.</td><td>Plan 4.2, 4.3</td><td><span class="st ok">ADOPTED</span></td></tr>
+      <tr><td><a href="../delegated-decisions.md#dd-23">DD-23</a></td><td>Deviation 3: <code>HEX.fullmatch</code>.</td><td>DD-13</td><td><span class="st ok">ADOPTED</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <p>The Architect decided the seven binding ADRs in the review round: <a href="../adrs/2026-12-14.role_style_in_taxonomy.md">role_style_in_taxonomy</a>, <a href="../adrs/2026-12-14.style_values_validated.md">style_values_validated</a>, <a href="../adrs/2026-12-14.style_is_optional.md">style_is_optional</a>, <a href="../adrs/2026-12-14.format_changes_stay_additive.md">format_changes_stay_additive</a>, <a href="../adrs/2026-12-14.client_api_role.md">client_api_role</a>, <a href="../adrs/2026-12-14.generic_role.md">generic_role</a> and <a href="../adrs/2026-12-14.legend_items_in_the_design_language.md">legend_items_in_the_design_language</a>. Each ADR records no stated consequences. Each compliance response says the work already followed the decision.</p>
+    <h3>Deviations and iteration 2</h3>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Item</th><th>Planned</th><th>Actual</th><th>Resolution</th></tr></thead>
+    <tbody>
+      <tr><td>Deviation 1</td><td>T-1 and the 83 old tests pass after the seams.</td><td>Two sample tests failed until plan step 5.2.</td><td>Approved (DD-21). The committed sample inlines the viewer, so it is stale until <code>make_sample.py</code> runs.</td></tr>
+      <tr><td>Deviation 2</td><td>The plan did not say how <code>data</code> reaches <code>Draw.render</code>. The minimap fills each rectangle.</td><td>A sixth argument <code>data</code>. The selected minimap box keeps the accent colour.</td><td>Approved (DD-22). No impact.</td></tr>
+      <tr><td>Deviation 3</td><td><code>^#[0-9A-Fa-f]{6}$</code> with match.</td><td><code>#[0-9A-Fa-f]{6}</code> with <code>fullmatch</code>.</td><td>Approved (DD-23). Stricter, as DD-13 decides.</td></tr>
+      <tr><td>Iteration 2</td><td>Tables drawn as cylinders (DD-12).</td><td>Tables drawn as rectangles in <code>#4472C4</code>. The <code>cylinder</code> shape, the <code>path</code> branch in <code>draw.js</code> and the <code>.shape</code> and <code>.swatch.cylinder</code> CSS rules were removed. R-5, T-6, T-7 and T-10 follow the amended requirement.</td><td>The Architect's decision. DD-12 is OVERRIDDEN. T-6 and T-7 went red on the iteration-1 code first (<code>0ec2f50</code>), then green (<code>17b1877</code>).</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="limits">
+  <div class="prose">
+    <div class="secnum">8 · Limits, security and tests</div>
+    <h2>What the skill does not do, how it stays safe, and how it is proved</h2>
+    <h3>Known limits</h3>
+    <ul class="tight">
+      <li><b>No schema node.</b> A schema abstraction as a cylinder is not built (open item O-7). It waits for a later feature that the Architect starts.</li>
+      <li><b>Dark theme.</b> A role has one fill for every theme. Only the text contrast is proven. How the fills look on the dark page background is not proven (not covered in the specification).</li>
+      <li><b>Pixels.</b> No test checks the pixels of the page. A headless render was checked by hand during implementation and iteration 2.</li>
+      <li><b>Colour values.</b> The default fills were read from the legend image (DD-15). The match with the original legend colours is not proven. The person changes a colour in <code>idesign.json</code> with no code change.</li>
+      <li><b>One key, one format.</b> A style has only <code>fill</code>, and only as <code>#RRGGBB</code>. A short form <code>#FFF</code>, a colour name, a stroke or an alpha value is an error.</li>
+      <li><b>Table colour is fixed.</b> It is the same for every taxonomy and cannot change in the taxonomy file. The external API boxes keep their old tint and are not in the Roles legend.</li>
+      <li><b>Two roles, one colour.</b> Manager and Engine have the same fill, so the colour alone does not tell them apart. The column title names the role.</li>
+      <li><b>Controllers change role on rerun.</b> The format is additive, but the role value of a controller changes from <code>Client</code> to <code>ClientApi</code> in the default taxonomy. The delegate marked this decision MATERIAL (DD-10).</li>
+      <li><b>Role order matters.</b> <code>ClientApi</code> must stay before <code>Client</code> in any taxonomy that uses a <code>Clients/</code> folder for controllers.</li>
+      <li><b>The data-store view is out of scope.</b> Its own colour per schema is not shared with this encoding (DD-3).</li>
+      <li><b>Guardrail check.</b> <code>scripts/check_guardrails.py</code> reports four problems in the governing skill's ontology guardrails (open item O-6). The report is the same on the unchanged code. It is outside this change.</li>
+    </ul>
+    <h3>Security</h3>
+    <p>A colour in a taxonomy file is data from a person, and it becomes content of a page. The repository security policy puts prompt-injection and unsafe content in skills in scope. Four measures apply.</p>
+    <ul class="tight">
+      <li><b>Strict check before use.</b> <code>load_taxonomy</code> accepts a style only as an object with the key <code>fill</code> and a value that <code>HEX.fullmatch</code> accepts. Anything else raises <code>ValueError</code>. The CLI exits with code 2 and writes nothing. T-2 proves this, also for the value <code>&lt;/style&gt;</code>.</li>
+      <li><b>Second check in the viewer.</b> <code>Layout.ink</code> returns <code>null</code> for any value that is not <code>#RRGGBB</code>. <code>look</code> and <code>legend</code> then skip the fill.</li>
+      <li><b>No HTML path.</b> The viewer sets a colour only with <code>style.setProperty</code>, <code>style.fill</code> and <code>style.background</code>. It builds the legend with DOM nodes and a text node.</li>
+      <li><b>Safe page.</b> <code>render_view.embed_json</code> escapes <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code>, U+2028 and U+2029 in the embedded data. The renderer refuses a viewer source that contains <code>&lt;/script</code> or <code>&lt;/style</code>. T-9 checks that the data holds no <code>&lt;/</code>, that the page has no external URL and that <code>role_styles</code> is in the data.</li>
+    </ul>
+    <h3>Error handling and performance</h3>
+    <p>A bad taxonomy gives exit code 2 with the file path in the message. A role with no style, an unclassified component and a bad stored fill give a neutral box, not an error. The look of a node costs constant time. The sample has 17 components. <code>Model.build</code> filters the components once per role, and the cost stays low for the sizes seen so far.</p>
+  </div>
+
+  <div class="prose">
+    <h3>Tests</h3>
+    <p>Test level light, kind refactoring. One Safety-net test (T-1) and one Proof test for each requirement. The test marker in the code is <code>2026-12-14.design_language_for_the_component_ontology_view/T-&lt;n&gt;</code>. The register at <code>test-register.md</code> was regenerated with <code>--final</code>: 10 planned tests, 0 open divergences. Mutant checks were not required at this level. Five of the tests (T-1, T-5, T-6, T-7, T-8) run the viewer code in <code>node</code> and are skipped when <code>node</code> is not on the path. T-1 passed on the unchanged code. T-2 – T-10 were red for the right reason, then green.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Test</th><th>Class</th><th>Proves</th><th>Requirement</th></tr></thead>
+    <tbody>
+      <tr><td>T-1 <code>test_layout_is_unchanged</code></td><td>safety-net</td><td>Sizes, positions and bounds of the fixture layout at three detail levels equal a snapshot taken from the unchanged code.</td><td>plan phase 4</td></tr>
+      <tr><td>T-2 <code>test_role_styles_are_validated</code></td><td>proof-1</td><td>A valid style loads. Seven bad styles raise <code>ValueError</code>. A bad style gives exit code 2 and writes nothing.</td><td>R-1</td></tr>
+      <tr><td>T-3 <code>test_model_carries_role_styles</code></td><td>proof-1</td><td><code>role_styles</code> has seven entries in taxonomy order. It is <code>{}</code> for a taxonomy with no style. The format id and every earlier key stay.</td><td>R-2</td></tr>
+      <tr><td>T-4 <code>test_default_taxonomy_covers_the_legend</code></td><td>proof-1</td><td>The seven roles and fills in order. Controllers and endpoints are ClientApi, functions are Client. Generic is assigned by classification and every role may call it.</td><td>R-3</td></tr>
+      <tr><td>T-5 <code>test_boxes_show_their_role_colour</code></td><td>proof-1</td><td>A Manager box has fill <code>#FFC000</code> and black text. Utility text is white. An unclassified box has no role fill. A taxonomy with no style gives no styled group.</td><td>R-4</td></tr>
+      <tr><td>T-6 <code>test_tables_are_rectangles</code></td><td>proof-1</td><td>Every table look is <code>#4472C4</code> with shape <code>box</code>, with and without styles. The table group draws a <code>rect</code> and no <code>path</code>.</td><td>R-5</td></tr>
+      <tr><td>T-7 <code>test_role_legend</code></td><td>proof-1</td><td>The legend has seven roles then Tables as a box. A taxonomy with no style gives only Tables.</td><td>R-6</td></tr>
+      <tr><td>T-8 <code>test_minimap_shows_the_colours</code></td><td>proof-1</td><td>The BookingManager rectangle is <code>#FFC000</code>. A table rectangle is <code>#4472C4</code>. The unclassified rectangle has no fill.</td><td>R-7</td></tr>
+      <tr><td>T-9 <code>test_view_page_is_safe_and_has_the_legend</code></td><td>proof-1</td><td><code>id="role-legend"</code> is in the page. The data holds <code>role_styles</code> and no <code>&lt;/</code>. No external URL.</td><td>R-6, R-8</td></tr>
+      <tr><td>T-10 <code>test_documents_and_sample_are_current</code></td><td>proof-1</td><td><code>SKILL.md</code> names style, <code>role_styles</code>, <code>ClientApi</code>, <code>Generic</code> and <code>#4472C4</code>. The sample has two ClientApi controllers and seven role styles. A fresh build equals the committed <code>components.json</code>.</td><td>R-9</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <p>Two earlier assertions in the same test file (lines 92 and 260 at the time) now expect the seven-role list. This follows a planned requirement change (DD-19). No assertion was weakened.</p>
+    <h3>Lessons for later work</h3>
+    <ul class="tight">
+      <li><a href="../../lessons/2026-12-14.validate_a_value_with_fullmatch.md">Validate a value with fullmatch, not with ^…$.</a></li>
+      <li><a href="../../lessons/2026-12-14.viewer_or_taxonomy_change_makes_the_sample_stale.md">A viewer or taxonomy change makes the committed components sample stale.</a> Plan the rebuild of the sample as the last step.</li>
+      <li>A fake DOM of plain objects with <code>setAttribute</code>, <code>appendChild</code> and <code>style</code> lets <code>node</code> test <code>draw.js</code> and <code>minimap.js</code> with no browser. This lesson stays local to the bundle. The tests keep the fake DOM.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="refs">
+  <div class="prose">
+    <div class="secnum">9 · References</div>
+    <h2>Source map and basis</h2>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Subject</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td>Style check, <code>STYLE_KEYS</code>, <code>HEX</code></td><td><code>skills/arch/arch-ontology-components/scripts/component_model.py</code> lines 27–28, 56–59</td></tr>
+      <tr><td><code>role_styles</code> in the model</td><td><code>component_model.py</code> line 585</td></tr>
+      <tr><td>Default taxonomy</td><td><code>skills/arch/arch-ontology-components/taxonomies/idesign.json</code></td></tr>
+      <tr><td><code>ink</code>, <code>look</code>, <code>legend</code>, <code>DATA_FILL</code></td><td><code>skills/arch/arch-ontology-components/viewer/layout.js</code> lines 53–75</td></tr>
+      <tr><td>Fill and ink as custom properties; the table rectangle</td><td><code>viewer/draw.js</code> lines 29–31; <code>viewer/viewer.css</code> lines 42–47</td></tr>
+      <tr><td>Minimap fills</td><td><code>viewer/minimap.js</code> lines 8, 16; <code>viewer/app.js</code> lines 90–91, 118</td></tr>
+      <tr><td>Roles legend</td><td><code>viewer/app.js</code> lines 288–293; <code>viewer/index.html</code> line 33</td></tr>
+      <tr><td>Renderer (unchanged)</td><td><code>scripts/render_view.py</code></td></tr>
+      <tr><td>Tests</td><td><code>tests/arch-ontology/test_components_ontology.py</code> lines 682–935; <code>tests/arch-ontology/fixtures/components/layout_snapshot.json</code></td></tr>
+      <tr><td>Committed sample</td><td><code>examples/components-ontology/</code> (<code>make_sample.py</code> rebuilds it)</td></tr>
+      <tr><td>Skill description</td><td><code>skills/arch/arch-ontology-components/SKILL.md</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <h3>Bundle basis</h3>
+    <ul class="tight">
+      <li>Intent: <a href="./specification.html">specification.html</a> (R-1 – R-9; iteration 2 amended R-5).</li>
+      <li>Analysis and plan: <a href="../phase-01-feature-analysis/phase.md">Phase 01</a>, <a href="../phase-02-code-analysis/phase.md">Phase 02</a>, <a href="../phase-03-compliance-review/phase.md">Phase 03</a>, <a href="../phase-04-specification/phase.md">Phase 04</a>.</li>
+      <li>Build: <a href="../phase-05-implementation/phase.md">Phase 05</a> (deviations 1 – 3, iteration 2), <a href="../phase-06-close-out/doc-technical.md">Phase 06 technical seed</a>, <a href="../test-register.md">test register</a>.</li>
+      <li>Decisions: <a href="../delegated-decisions.md">delegated-decisions.md</a> and the seven ADRs in <code>../adrs/</code>.</li>
+      <li>Architect's words: <a href="../log.md">log.md</a> at 14:02, 14:03, 14:35 and 14:40.</li>
+    </ul>
+    <h3>Durable store</h3>
+    <ul class="tight">
+      <li>Standing decisions used: <code>2026-12-13.taxonomy_pluggable</code>, <code>2026-12-13.taxonomy_file_format</code>, <code>2026-12-13.additive_components_format</code>, <code>2026-12-13.view_logic_tested_with_node</code>.</li>
+      <li>Graduated by this bundle: the seven decisions with the ADR names above, and two lessons (<code>validate_a_value_with_fullmatch</code>, <code>viewer_or_taxonomy_change_makes_the_sample_stale</code>).</li>
+    </ul>
+    <h3>Open items</h3>
+    <ul class="tight">
+      <li><b>O-7</b> — a schema abstraction drawn as a cylinder. Waits for a later feature.</li>
+      <li><b>O-6</b> — four guardrail problems in the governing skill. Outside this change. Waits for the Architect.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>Phase 08 reference for the bundle <code>2026-12-14.design_language_for_the_component_ontology_view</code>. Code read at <code>b266e07</code>. This page is the full, authoritative reference. <a href="./reference.md">reference.md</a> is its reduced view.</p>
+</footer>
+</div>
+</body>
+</html>

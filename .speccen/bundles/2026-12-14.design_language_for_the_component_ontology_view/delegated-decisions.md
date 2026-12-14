@@ -296,6 +296,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — stays inside this skill's view or this bundle's tests |
 | **ADR** | none — local |
+| **Later note** | 2026-12-14 — after DD-12 was OVERRIDDEN (log.md 14:35), the Tables legend entry is a box swatch, not a cylinder; the Architect asked to fix this record (log.md 14:53). Code: `layout.js` `legend()` gives Tables `shape: "box"`. |
 | **Status** | ADOPTED — the Architect, review round ("yes to all, record them into their ADRs") |
 
 <a id="dd-18"></a>

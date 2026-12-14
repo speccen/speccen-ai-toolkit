@@ -134,6 +134,8 @@ graduation-candidate: any change to a viewer or to the default taxonomy makes th
 | T-7 | green | pass | 17b1877 | iteration 2: same run |
 | T-10 | green | pass | 17b1877 | iteration 2: same run (sample rebuilt) |
 | T-1 | green | pass | 17b1877 | iteration 2: layout unchanged |
+| T-2 | mutant | killed | dca9e7d | the Architect's request (log.md 14:53): new case `{"fill": "#FFC000\n"}`; with the planned `^…$` + `match` restored temporarily, the subtest fails; restored to `fullmatch`, it passes |
+| T-2 | green | pass | dca9e7d | full suite: 93 tests OK |
 
 <a id="implementation-summary"></a>
 ## Implementation Summary

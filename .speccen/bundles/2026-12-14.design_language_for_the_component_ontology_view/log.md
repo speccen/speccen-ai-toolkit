@@ -6,6 +6,11 @@ type: Log
 
 ## 2026-12-14
 
+- **14:53 — REFERENCE** — reference approved; T-2 newline case added (`dca9e7d`, seen red against the planned pattern); DD-17 later note; reference copied to the feature node (`reference` edge), specification ↔ reference cross-linked, timeline updated; STATE REFERENCE PHASE COMPLETE
+- **14:52 — REFERENCE** — approved, add the newline test case and fix DD-17
+- **14:43 — REFERENCE subagent** — gathering and authoring (Phase 08, Steps 3 – 7) · model: balanced → sonnet (project config)
+- **14:43 — REFERENCE** — scope (structured question): "Components skill only (Recommended)"; content "C4 descent + runtime", "Data model + formats", "Decisions and why", "Limits, security, tests"; source "Read the code (Recommended)"
+- **14:42 — REFERENCE** — start reference phase
 - **14:42 — CLOSE-OUT graduation** — 7 ADRs scribed DECIDED with compliance responses; DD-1 – DD-23 ADOPTED except DD-12 (OVERRIDDEN); 7 decisions and 2 lessons written to `.speccen/` with `produced-by` edges; feature node `produced` updated; store index and timeline regenerated; Pending Architect Action → none
 - **14:42 — CLOSE-OUT review** — yes to all, record them into their ADRs
 - **14:42 — CLOSE-OUT review** — the proposed answers of the round, accepted by that answer (06/11 – 06/33 adopt as proposed; 06/1 – 06/9 promote; 06/10 keep local):
