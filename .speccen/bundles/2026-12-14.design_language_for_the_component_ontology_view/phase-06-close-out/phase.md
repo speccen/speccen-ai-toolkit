@@ -58,4 +58,5 @@ The core workflow is complete under delegation. The implementation is committed.
 | # | Item | Awaits |
 |---|---|---|
 | O-6 | [O-6 \| Pre-existing guardrail failures] `scripts/check_guardrails.py` reports 4 problems on `main` too | the Architect (outside this bundle) |
+| O-7 | [O-7 \| Schema abstraction as a cylinder] The Architect (log.md 14:40): "A schema abstraction should be drawn as a cylinder, we don't have this yet;" A schema — the grouping of tables (for example `billing`, `booking`, `core`, `events` in the sample) — is drawn as a cylinder in the legend's Schema colour; tables stay rectangles. The component view has no schema node yet. | a later feature — the Architect starts it |
 | — | Review round: binding ADRs, delegated decisions, graduation proposal | the Architect |

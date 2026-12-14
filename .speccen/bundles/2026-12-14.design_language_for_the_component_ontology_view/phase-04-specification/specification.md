@@ -162,6 +162,7 @@ Test Plan — kind refactoring, profile default, level light. See [phase.md](./p
 
 ## Not covered
 
+- A schema node. The Architect (review): a schema abstraction is drawn as a cylinder; the view has none yet (open item O-7).
 - The look of the colours in the dark theme. Only the text contrast is proven.
 - The pixels of the page. A headless render is checked by hand.
 - An exact match with the original legend colours.

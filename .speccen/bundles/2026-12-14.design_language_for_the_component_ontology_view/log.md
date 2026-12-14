@@ -6,6 +6,7 @@ type: Log
 
 ## 2026-12-14
 
+- **14:40 — CLOSE-OUT review** — A schema abstraction should be drawn as a cylinder, we don't have this yet;
 - **14:45 — CLOSE-OUT review** — iteration 2 done: DD-12 OVERRIDDEN by the Architect; R-5, T-6, T-7, T-10 amended (Phase 04 iteration 2); tables drawn as rectangles in `#4472C4`, refactor commit `17b1877`; 93 tests pass; register `--final` ok; specification and register re-graduated to the feature folder
 - **14:36 — CLOSE-OUT review** — update specifcations and refactor
 - **14:36 — note** — the HH:MM stamps of the delegate's own entries from 14:36 to 15:58 earlier today are estimates written ahead of the clock; the order of the entries is correct, the times are not

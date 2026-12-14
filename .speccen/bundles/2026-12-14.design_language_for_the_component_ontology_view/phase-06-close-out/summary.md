@@ -30,3 +30,5 @@ description: The component view speaks the role design language; core workflow c
 **Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
 
 **Graduated to durable store:** the feature node, specification and test register (mechanical); no discretionary entry yet → [.speccen/](../../../index.md)
+
+**Open for a later feature:** [O-7 \| Schema abstraction as a cylinder] — the Architect: "A schema abstraction should be drawn as a cylinder, we don't have this yet;" → [detail](./phase.md#open-items)
