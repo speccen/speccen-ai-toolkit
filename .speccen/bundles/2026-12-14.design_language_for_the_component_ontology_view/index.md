@@ -47,3 +47,14 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Six open questions answered under delegation (four MATERIAL — unconfirmed); seven binding placeholder ADRs written; standing ADRs complied with; Definition of Ready met |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Definition of Ready met; seven binding placeholder ADRs pending; four answers MATERIAL — unconfirmed for the review round |
+
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Five-phase plan — validated role styles in the taxonomy, an additive role_styles key, ClientApi and Generic roles, coloured boxes, cylinder tables, a role legend and a coloured minimap; 10 tests at level light |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Five-phase plan, 9 requirements, 10 tests at level light; specification assembled and rendered; intent seeds frozen |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | The component map will use the team's own colour language for roles, so architects read it at a glance |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Architects will see component roles as colours, tables as cylinders, and a legend that explains both |
+| [specification](./phase-04-specification/specification.html) | Specification | COMPLETE | Intent specification (HTML) — role colours, cylinders, legend, minimap; 9 requirements |
+| [specification.md](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent specification (reduced Markdown projection of specification.html) |

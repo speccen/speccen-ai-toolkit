@@ -246,3 +246,105 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Reach** | local — the label of this bundle |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-15"></a>
+## DD-15 — Default fills are the legend's Office theme colours
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-14 13:58 UTC |
+| **Question** | Which colour values does the default taxonomy use? |
+| **Interview question** | [04/1](./phase-04-specification/phase.md#interview) |
+| **Decision** | ClientApi `#ED7D31`, Client `#70AD47`, Manager `#FFC000`, Engine `#FFC000`, ResourceAccess `#ADB9CA`, Utility `#7030A0`, Generic `#7F6000`; tables `#4472C4`. Decided under delegation (autonomous). |
+| **Basis** | log.md 14:03 — the legend image; Phase 01 H-2 |
+| **Alternatives** | other shades of the same hues; separate shades for Manager and Engine (against DD-5) |
+| **Materiality** | not material |
+| **Reach** | local — stays inside this skill's view or this bundle's tests |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-16"></a>
+## DD-16 — A style has only fill; the text colour is computed
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-14 13:58 UTC |
+| **Question** | Which keys does a style have, and how does text stay readable in every theme? |
+| **Interview question** | [04/2](./phase-04-specification/phase.md#interview) |
+| **Decision** | Only `fill`. The same fill in every theme. The text colour is black or white, whichever has the higher contrast with the fill. Decided under delegation (autonomous). |
+| **Basis** | DD-13 (strict keys); Phase 02 (themes via custom properties); `.github/SECURITY.md` |
+| **Alternatives** | a per-theme fill pair; a taxonomy `ink` key |
+| **Materiality** | not material |
+| **Reach** | local — stays inside this skill's view or this bundle's tests |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-17"></a>
+## DD-17 — The sidebar shows a role legend
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-14 13:58 UTC |
+| **Question** | Does the view show a role legend? |
+| **Interview question** | [04/3](./phase-04-specification/phase.md#interview) |
+| **Decision** | Yes: a Roles block in the sidebar, one swatch and name per styled role in taxonomy order, then Tables as a cylinder swatch. Decided under delegation (autonomous). |
+| **Basis** | Phase 01 H-4; Phase 03 Domain understanding (Legend) |
+| **Alternatives** | no legend (the column titles only) |
+| **Materiality** | not material |
+| **Reach** | local — stays inside this skill's view or this bundle's tests |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-18"></a>
+## DD-18 — The minimap uses the fills
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-14 13:58 UTC |
+| **Question** | Does the minimap draw boxes in their fill? |
+| **Interview question** | [04/4](./phase-04-specification/phase.md#interview) |
+| **Decision** | Yes; a box without a fill stays grey. Decided under delegation (autonomous). |
+| **Basis** | Phase 02 P02-6 |
+| **Alternatives** | a grey minimap as today |
+| **Materiality** | not material |
+| **Reach** | local — stays inside this skill's view or this bundle's tests |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-19"></a>
+## DD-19 — Two earlier assertions take the new role list
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-14 13:58 UTC |
+| **Question** | Do the assertions that pin the old default role list change? |
+| **Interview question** | [04/5](./phase-04-specification/phase.md#interview) |
+| **Decision** | Yes: `test_components_ontology.py:92` and `:260` expect the seven roles of DD-10 and DD-11. This follows a planned requirement change; no assertion is weakened. Decided under delegation (autonomous). |
+| **Basis** | DD-10, DD-11; governing skill → Tests (assertions change only through a Phase 04 plan or a deviation) |
+| **Alternatives** | keep the old list (the tests would fail by design) |
+| **Materiality** | not material |
+| **Reach** | local — stays inside this skill's view or this bundle's tests |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-20"></a>
+## DD-20 — Test profile: refactoring, one Safety-net test, level light
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-14 13:58 UTC |
+| **Question** | What test profile and level does the plan use? |
+| **Interview question** | [04/6](./phase-04-specification/phase.md#interview) |
+| **Decision** | Kind refactoring, default profile: Safety-net T-1 over the layout the view change touches; one `proof-1` per requirement; level light, so no mutant checks. Decided under delegation (autonomous). |
+| **Basis** | DD-14; bundle `speccen-config.yaml` (`tests: light`) |
+| **Alternatives** | proof-2 property tests for `ink` (not asked for) |
+| **Materiality** | not material |
+| **Reach** | local — stays inside this skill's view or this bundle's tests |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
