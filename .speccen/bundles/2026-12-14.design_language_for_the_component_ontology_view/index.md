@@ -66,3 +66,13 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Role styles, ClientApi and Generic, coloured boxes, cylinder tables, a role legend and a coloured minimap implemented; T-1 – T-10 green; 93 tests pass |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Implemented and accepted under delegation — role colours, cylinder tables, role legend, coloured minimap; 10 planned tests green (level light), 93 in the suite; 3 local deviations |
+
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Close-out under delegation — three outcome seeds, feature node with specification and test register; 7 binding ADRs and a graduation proposal pending the Architect |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | The component view speaks the role design language; core workflow complete under delegation; review round pending |
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | The component map now uses the architects' own colour language for roles |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | Architects see component roles as colours, tables as cylinders, and a legend that explains both |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Taxonomy role styles, an additive role_styles key, ClientApi and Generic roles, and a coloured component view with cylinder tables, legend and minimap |

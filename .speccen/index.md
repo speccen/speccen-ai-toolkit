@@ -17,6 +17,7 @@ type: Index
 - [ossie export for data store ontology](./features/2026-12-13.ossie_export_for_data_store_ontology/node.md) — active
 - [code layer of the system ontology](./features/2026-12-13.code_layer_of_the_system_ontology/node.md) — active
 - [service contract and navigation for the component ontology view](./features/2026-12-13.service_contract_and_navigation_for_the_component_ontology_view/node.md) — active
+- [design language for the component ontology view](./features/2026-12-14.design_language_for_the_component_ontology_view/node.md) — active
 
 ## Decisions
 - [Searches share the phase's `model` tier — no separate search key](./decisions/2026-11-05.code_search_tier.md) — active
