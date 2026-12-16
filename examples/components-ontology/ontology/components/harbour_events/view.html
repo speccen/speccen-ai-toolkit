@@ -39,7 +39,7 @@ button:hover { border-color:var(--accent); }
 .list details.comp[open] > summary::before { content:"\25BE"; }
 .list details.comp > summary a { display:inline; flex:1; min-width:0; padding:0; }
 .list details.comp > summary .sub { font-size:12px; }
-.list a.meth { padding-left:30px; font-size:12.5px; }
+.list a.meth { padding-left:30px; font-size:12px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .list a.meth.hit { font-weight:600; color:var(--accent); }
 .list .none { margin:0; padding:2px 12px 4px 30px; font-size:12px; color:var(--mute); }
 .legend { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--mute); }
@@ -301,8 +301,8 @@ const Layout = (() => {
       const comps = [];
       for (const c of data.components) {
         if (c.role !== role) continue;
-        const methods = (c.contract || []).map((e) => ({ name: e.name, key: c.name + "." + e.name, signature: e.signature ? e.signature.text : "", hit: hit(e.name) }));
-        if (!q || hit(c.name) || methods.some((x) => x.hit)) comps.push({ name: c.name, methods });
+        const methods = (c.contract || []).map((e) => ({ name: e.name, key: c.name + "." + e.name, text: e.signature ? e.signature.text : "", hit: hit(e.name) }));
+        if (!q || hit(c.name) || methods.some((x) => x.hit)) comps.push({ name: c.name, inferred: (c.contract || []).some((e) => e.provenance === "inferred"), methods });
       }
       if (comps.length) out.push({ role, components: comps });
     }
@@ -314,7 +314,7 @@ const Layout = (() => {
     return contractList(data, q).map((s) => `<h3>${esc(s.role)}</h3>` + s.components.map((c) =>
       `<details class="comp" open><summary><a href="#c=${esc(c.name)}" data-c="${esc(c.name)}">${esc(c.name)}</a> <span class="sub">${c.methods.length}</span></summary>`
       + (c.methods.length
-        ? c.methods.map((m) => `<a class="meth${m.hit ? " hit" : ""}" href="#o=${esc(m.key)}" data-op="${esc(m.key)}" title="${esc(m.signature || m.key)}">${esc(m.name)}</a>`).join("")
+        ? c.methods.map((m) => `<a class="meth${m.hit ? " hit" : ""}" href="#o=${esc(m.key)}" data-op="${esc(m.key)}" title="${esc(m.text || m.key)}">${esc(m.name)}</a>`).join("")
         : `<p class="none">no contract methods</p>`)
       + `</details>`).join("")).join("");
   }

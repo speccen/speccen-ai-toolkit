@@ -64,8 +64,8 @@ const Layout = (() => {
       const comps = [];
       for (const c of data.components) {
         if (c.role !== role) continue;
-        const methods = (c.contract || []).map((e) => ({ name: e.name, key: c.name + "." + e.name, signature: e.signature ? e.signature.text : "", hit: hit(e.name) }));
-        if (!q || hit(c.name) || methods.some((x) => x.hit)) comps.push({ name: c.name, methods });
+        const methods = (c.contract || []).map((e) => ({ name: e.name, key: c.name + "." + e.name, text: e.signature ? e.signature.text : "", hit: hit(e.name) }));
+        if (!q || hit(c.name) || methods.some((x) => x.hit)) comps.push({ name: c.name, inferred: (c.contract || []).some((e) => e.provenance === "inferred"), methods });
       }
       if (comps.length) out.push({ role, components: comps });
     }
@@ -77,7 +77,7 @@ const Layout = (() => {
     return contractList(data, q).map((s) => `<h3>${esc(s.role)}</h3>` + s.components.map((c) =>
       `<details class="comp" open><summary><a href="#c=${esc(c.name)}" data-c="${esc(c.name)}">${esc(c.name)}</a> <span class="sub">${c.methods.length}</span></summary>`
       + (c.methods.length
-        ? c.methods.map((m) => `<a class="meth${m.hit ? " hit" : ""}" href="#o=${esc(m.key)}" data-op="${esc(m.key)}" title="${esc(m.signature || m.key)}">${esc(m.name)}</a>`).join("")
+        ? c.methods.map((m) => `<a class="meth${m.hit ? " hit" : ""}" href="#o=${esc(m.key)}" data-op="${esc(m.key)}" title="${esc(m.text || m.key)}">${esc(m.name)}</a>`).join("")
         : `<p class="none">no contract methods</p>`)
       + `</details>`).join("")).join("");
   }

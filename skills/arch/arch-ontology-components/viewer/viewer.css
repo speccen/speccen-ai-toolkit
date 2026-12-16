@@ -31,7 +31,7 @@ button:hover { border-color:var(--accent); }
 .list details.comp[open] > summary::before { content:"\25BE"; }
 .list details.comp > summary a { display:inline; flex:1; min-width:0; padding:0; }
 .list details.comp > summary .sub { font-size:12px; }
-.list a.meth { padding-left:30px; font-size:12.5px; }
+.list a.meth { padding-left:30px; font-size:12px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .list a.meth.hit { font-weight:600; color:var(--accent); }
 .list .none { margin:0; padding:2px 12px 4px 30px; font-size:12px; color:var(--mute); }
 .legend { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--mute); }
