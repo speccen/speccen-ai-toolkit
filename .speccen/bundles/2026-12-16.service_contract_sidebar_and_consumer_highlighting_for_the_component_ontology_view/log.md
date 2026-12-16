@@ -6,12 +6,19 @@ type: Log
 
 ## 2026-12-16
 
+- **07:52 — CODE ANALYSIS → COMPLIANCE & REVIEW** — delegate gate check passed ([summary](./phase-02-code-analysis/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
+- **07:50 — CODE ANALYSIS** — verifier run 2: K-11b slip (corrected), K-1b confirmed; fix attempt 1 of 5 closed
+- **07:49 — CODE ANALYSIS subagent** — gate-check verifier (Phase 02, run 2), 2 claims · model: session model (verifier rule)
+- **07:47 — CODE ANALYSIS** — verifier run 1: 13 confirmed, K-1 slip, K-11 wrong; fix attempt 1 of 5: run 1 failed rows 8
+- **07:41 — CODE ANALYSIS subagent** — gate-check verifier (Phase 02, run 1), 15 claims · model: session model (verifier rule)
+- **07:40 — note** — correction to the 07:18 note: it said "five prompts"; there are four prompts and one context entry
+- **07:28 — CODE ANALYSIS** — phase started; no new prompt (autonomous transition)
 - **07:26 — FEATURE ANALYSIS → CODE ANALYSIS** — delegate gate check passed ([summary](./phase-01-feature-analysis/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
-- **07:24 — FEATURE ANALYSIS** — delegate interview round 1 answered: 01/1 – 01/8 (DD-1 – DD-8); 01/6 and 01/7 taken under `stops: proceed` as `MATERIAL — unconfirmed`; DD-4 binding, carried to Phase 03
+- **07:24 — FEATURE ANALYSIS** — delegate interview rounds 1 and 2 answered: 01/1 – 01/8 (DD-1 – DD-8); 01/6 and 01/7 taken under `stops: proceed` as `MATERIAL — unconfirmed`; DD-4 binding, carried to Phase 03
 - **07:19 — SESSION START** — bundle created on branch `feat/contract-sidebar-consumer-highlight` · mode: autonomous (bundle config) · stops: proceed (bundle config) · tests: light (bundle config)
 - **07:19 — SESSION START** — speccen mode: autonomous stops: proceed
 - **07:19 — SESSION START** — structured questions: Id prefix "2026-12-16 (Recommended)"; Name "Use name from arguments"; Work kind "feature"; Mode "autonomous (Recommended)"; Tests "light"
-- **07:18 — note** — the five prompts below were given in this conversation before the bundle existed; they are recorded verbatim at bundle creation, oldest last, and their times are not known
+- **07:18 — note** — the four prompts below were given in this conversation before the bundle existed; they are recorded verbatim at bundle creation, oldest last, and their times are not known; the last entry is context, not a prompt
 - **07:18 — SESSION START** — start the bundle, option B, drop the Operations section; and ... clicking a component on the diagram, let's say an ENGINE, highlights the components relating to it, consuming it; analyze and report to me
 - **07:18 — before the bundle** — this left pane should be reftactored to list the service contracts of every component; analyze and report back
 - **07:18 — before the bundle** — notice only the servce contracts of the MANAGER components are mentioned in the left navigation pane; analyze and report back to me
