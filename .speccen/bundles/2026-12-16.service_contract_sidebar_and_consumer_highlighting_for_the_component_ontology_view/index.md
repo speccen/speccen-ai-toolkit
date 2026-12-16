@@ -71,3 +71,12 @@ type: Index
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | Architects navigate the component map by what each component offers and see who depends on a component |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | The map sidebar lists every component's service; any method can be traced; a click on a component shows its consumers |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | components.json gets method_chains; the viewer lists every contract, traces any method and marks a component's consumers; 5 new Proof tests |
+
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Depth-layered reference written (5 verified SVG diagrams); reduced Markdown extracted; copied into the feature folder and cross-linked with the specification |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Depth-layered technical reference for the service contract sidebar, method_chains and the consumer marks |
+| [reference](./phase-08-reference/reference.md) | Reference | COMPLETE | Reduced Markdown projection of reference.html — the service contract sidebar, method_chains, a trace for any method and the consumer marks |
+| [reference (HTML)](./phase-08-reference/reference.html) | Reference | COMPLETE | Technical reference for the service contract sidebar and consumer highlighting in the components ontology view |

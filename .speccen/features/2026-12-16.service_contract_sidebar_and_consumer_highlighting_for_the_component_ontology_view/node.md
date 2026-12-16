@@ -5,12 +5,13 @@ work-kind: feature
 status: active
 evidence: confirmed
 created: 2026-12-16T06:38:40Z
-updated: 2026-12-16T06:44:27Z
+updated: 2026-12-16T06:48:54Z
 date: 2026-12-16T06:38:40Z
 touches: [system-ontology, arch-ontology-components]
 produced: [2026-12-16.chain_for_every_contract_method, 2026-12-16.method_chains_key]
 builds-on: [2026-12-14.design_language_for_the_component_ontology_view]
 specification: ./specification.html
+reference: ./reference.html
 tests: ./test-register.md
 ---
 
@@ -32,5 +33,6 @@ tests: ./test-register.md
 | --- | --- |
 | **Builds on** | [2026-12-14.design_language_for_the_component_ontology_view](../2026-12-14.design_language_for_the_component_ontology_view/node.md) |
 | **Specification** | [specification.html](./specification.html) — intent |
+| **Reference** | [reference.html](./reference.html) — outcome |
 | **Tests** | [test-register.md](./test-register.md) — every test, its class and its runs |
 | **Produced** | [2026-12-16.chain_for_every_contract_method](../../decisions/2026-12-16.chain_for_every_contract_method.md), [2026-12-16.method_chains_key](../../decisions/2026-12-16.method_chains_key.md) — decisions |

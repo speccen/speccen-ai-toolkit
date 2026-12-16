@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<!--
+type: Reference
+phase: "08 — Reference"
+status: COMPLETE
+description: Technical reference for the service contract sidebar and consumer highlighting in the components ontology view — method_chains, the sidebar of every component's contract, a trace for any method and the consumer marks — from the context down to the decisions, limits and tests
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Service contract sidebar and consumer highlighting for the component ontology view — Reference</title>
+<style>
+:root {
+  --bg: #f4f6f8; --panel: #ffffff; --sunk: #eaeef2; --ink: #17202b; --muted: #5a6574; --line: #c3ccd6;
+  --accent: #0a6c88; --accent-soft: #dcedf2; --ok: #2c7a4b; --ok-soft: #e1f1e7; --warn: #9a5800; --warn-soft: #f6ead6;
+  --bad: #b1281f; --bad-soft: #f8e1df;
+  --display: "Avenir Next Condensed", "Arial Narrow", system-ui, sans-serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1319; --panel: #151c25; --sunk: #111820; --ink: #e3e8ee; --muted: #93a0b0; --line: #2f3b49;
+    --accent: #52b6d2; --accent-soft: #11313b; --ok: #5cc28a; --ok-soft: #12291c; --warn: #e2a64a; --warn-soft: #2d2213;
+    --bad: #f07c72; --bad-soft: #321816; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1319; --panel: #151c25; --sunk: #111820; --ink: #e3e8ee; --muted: #93a0b0; --line: #2f3b49;
+  --accent: #52b6d2; --accent-soft: #11313b; --ok: #5cc28a; --ok-soft: #12291c; --warn: #e2a64a; --warn-soft: #2d2213;
+  --bad: #f07c72; --bad-soft: #321816; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.6; margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 80px; }
+.prose { max-width: 72ch; display: grid; gap: 12px; }
+header.top { display: grid; gap: 14px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+nav.bundle { font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+nav.bundle a, nav.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+nav.bundle a:hover, nav.toc a:hover, nav.bundle a:focus-visible, nav.toc a:focus-visible { border-bottom-color: var(--accent); outline: none; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.18; margin: 0; }
+h1 { font-size: clamp(28px, 5vw, 42px); font-weight: 800; }
+h2 { font-size: clamp(23px, 3.2vw, 29px); font-weight: 750; }
+h3 { font-size: 19px; font-weight: 700; margin-top: 10px; }
+p { margin: 0; }
+a { color: var(--accent); }
+.lead { font-size: 18px; color: var(--muted); max-width: 68ch; }
+section { display: grid; gap: 18px; padding-block: 44px 8px; }
+.secnum { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .05em; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+code { background: var(--sunk); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { margin: 0; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+ul.tight, ol.tight { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 72ch; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; }
+.fact { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: grid; gap: 2px; min-width: 0; }
+.fact b { font-family: var(--display); font-size: 24px; font-variant-numeric: tabular-nums; }
+.fact span { font-size: 13px; color: var(--muted); }
+figure { margin: 0; display: grid; gap: 10px; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+figcaption { font-size: 14px; color: var(--muted); max-width: 84ch; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.level { display: inline-block; font-family: var(--mono); font-size: 11px; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 1px 6px; margin-right: 6px; vertical-align: 2px; }
+svg.d { display: block; width: 100%; height: auto; color: var(--muted); }
+svg.w { min-width: 900px; }
+svg.m { min-width: 760px; }
+svg.n { min-width: 640px; }
+.d text { font-family: var(--sans); fill: var(--ink); font-size: 12px; }
+.d .t { font-weight: 600; font-size: 12.5px; }
+.d .s { fill: var(--muted); font-size: 10.5px; }
+.d .lb { font-family: var(--mono); fill: var(--muted); font-size: 10.5px; }
+.d .code { font-family: var(--mono); font-size: 11px; fill: var(--ink); }
+.d .k { font-size: 10px; letter-spacing: .07em; fill: var(--muted); font-weight: 600; }
+.d .acc { fill: var(--accent); }
+.d .accb { fill: var(--accent); font-weight: 700; }
+.d .badt { fill: var(--bad); }
+.d .okt { fill: var(--ok); }
+.d .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.d .mute { fill: var(--sunk); stroke: var(--line); stroke-width: 1.2; }
+.d .hot { stroke: var(--accent); stroke-width: 2; }
+.d .ext { fill: var(--sunk); stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.d .bound { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.d .e { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.d .eh { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+.d .ed { stroke-dasharray: 5 4; }
+.d .life { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.d .ah { fill: var(--muted); }
+.d .ahh { fill: var(--accent); }
+.d .pok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.3; }
+.d .pwarn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.3; }
+.d .pbad { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.3; }
+.d .chip { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.1; }
+.d .act { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.d .kb { fill: #000000; }
+.d .kw { fill: #ffffff; }
+.d .swb { stroke: var(--line); stroke-width: 1; }
+.d .pick { fill: none; stroke: var(--accent); stroke-width: 3; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 13px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; background: var(--sunk); white-space: nowrap; }
+.st { display: inline-block; font-family: var(--mono); font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.st.ok { color: var(--ok); background: var(--ok-soft); border-color: var(--ok); }
+.st.acc { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+.st.warn { color: var(--warn); background: var(--warn-soft); border-color: var(--warn); }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 4px; white-space: nowrap; }
+.tag.req { color: var(--bad); background: var(--bad-soft); }
+.tag.corr { color: var(--warn); background: var(--warn-soft); }
+.tag.choice { color: var(--accent); background: var(--accent-soft); }
+.sw { display: inline-block; width: 38px; height: 16px; border-radius: 3px; vertical-align: -3px; border: 1px solid var(--line); }
+.callout { border-left: 3px solid var(--accent); background: var(--panel); padding: 14px 18px; border-radius: 0 8px 8px 0; display: grid; gap: 8px; max-width: 80ch; }
+.callout.warn { border-left-color: var(--warn); }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="bundle" aria-label="Bundle navigation">
+  <a href="../index.md">Index</a>
+  <a href="../STATE.md">State</a>
+  <a href="../log.md">Log</a>
+  <a href="./reference.md">Reduced view (reference.md)</a>
+  <a href="./specification.html">Intent specification</a>
+</nav>
+
+<header class="top">
+  <div class="eyebrow">Phase 08 · Reference · arch-ontology-components</div>
+  <h1>Service contract sidebar and consumer highlighting for the component ontology view</h1>
+  <p class="lead">The sidebar of <code>view.html</code> lists the service contract of every component. A click on any method traces its chain. A click on a component box marks the components that call it. The script writes the chain of every method into <code>components.json</code>, under the new key <code>method_chains</code>. The key <code>chains</code> does not change.</p>
+  <div class="facts" aria-label="Verification results">
+    <div class="fact"><b>98/98</b><span>tests in tests/arch-ontology pass (93 before, 5 new: T-1 – T-5)</span></div>
+    <div class="fact"><b>9 → 37</b><span>traceable entries in the sample: operations before, contract methods after</span></div>
+    <div class="fact"><b>17/17</b><span>sample components in the sidebar (before: only the Managers' operations)</span></div>
+    <div class="fact"><b>0</b><span>keys removed or changed in components.json; format id still /1</span></div>
+    <div class="fact"><b>18</b><span>delegated decisions, all ADOPTED by the Architect</span></div>
+    <div class="fact"><b>2</b><span>binding ADRs, both DECIDED and graduated</span></div>
+  </div>
+  <p>Test level: light. T-1 – T-5 failed first on assertions (<code>8f048c7</code>) and passed after the feature (<code>dd2b2f8</code>, <code>b68754d</code>). No mutant checks ran at this level. Base of the change: <code>faabcbe</code>. Every fact on this page was read in the code at <code>9801c9e</code> (branch <code>feat/contract-sidebar-consumer-highlight</code>), and the 98 tests were run at that code.</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#context">1 · Context (L1)</a>
+    <a href="#containers">2 · Containers (L2)</a>
+    <a href="#components">3 · Components (L3)</a>
+    <a href="#run">4 · Two runs (L4)</a>
+    <a href="#data">5 · The data format</a>
+    <a href="#view">6 · The sidebar and the marks</a>
+    <a href="#why">7 · What changed, and why</a>
+    <a href="#limits">8 · Limits, security and tests</a>
+    <a href="#refs">9 · References</a>
+  </nav>
+  <p class="lead">Read from the top. Each section goes one level deeper. Stop at any level: the picture at that level is complete.</p>
+</header>
+
+<!-- ============================================================ 1 -->
+<section id="context">
+  <div class="prose">
+    <div class="secnum">1 · Context</div>
+    <h2>Where the change lives</h2>
+    <p><span class="level">L1</span> The skill <code>arch-ontology-components</code> reads C# source as text. It writes the components layer of the system ontology: Markdown pages, <code>components.json</code> and one self-contained page, <code>view.html</code>. An architect opens the page in a browser. This feature changes what the page shows and what <code>components.json</code> holds. The Markdown pages do not change.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d n" viewBox="0 0 900 230" role="img" aria-label="C4 level 1: the architect, the C# source, the skill, components.json and view.html; components.json and view.html are changed">
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="a1h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs>
+      <rect x="20" y="30" width="170" height="64" rx="9" class="ext"/>
+      <text x="105" y="58" text-anchor="middle" class="t">C# source</text>
+      <text x="105" y="76" text-anchor="middle" class="s">read as text, never built</text>
+      <rect x="250" y="30" width="190" height="64" rx="9" class="box"/>
+      <text x="345" y="58" text-anchor="middle" class="t">Components skill</text>
+      <text x="345" y="76" text-anchor="middle" class="s">scan · classify · build · render</text>
+      <rect x="500" y="20" width="180" height="56" rx="9" class="chip hot"/>
+      <text x="590" y="44" text-anchor="middle" class="t acc">components.json</text>
+      <text x="590" y="62" text-anchor="middle" class="s acc">new: method_chains</text>
+      <rect x="500" y="96" width="180" height="56" rx="9" class="chip hot"/>
+      <text x="590" y="120" text-anchor="middle" class="t acc">view.html</text>
+      <text x="590" y="138" text-anchor="middle" class="s acc">new: sidebar, consumers</text>
+      <rect x="500" y="170" width="180" height="44" rx="9" class="mute"/>
+      <text x="590" y="197" text-anchor="middle" class="t">Markdown pages</text>
+      <rect x="730" y="96" width="150" height="56" rx="9" class="box"/>
+      <text x="805" y="120" text-anchor="middle" class="t">Architect</text>
+      <text x="805" y="138" text-anchor="middle" class="s">opens the page</text>
+      <path d="M190 62 H248" class="e" marker-end="url(#a1)"/>
+      <path d="M440 55 H498" class="eh" marker-end="url(#a1h)"/>
+      <path d="M440 70 C470 70 470 124 498 124" class="eh" marker-end="url(#a1h)"/>
+      <path d="M440 80 C460 80 460 192 498 192" class="e" marker-end="url(#a1)"/>
+      <path d="M728 124 H682" class="eh" marker-end="url(#a1h)"/>
+    </svg>
+    <figcaption><b>L1.</b> Accent: changed outputs. Grey: unchanged.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="containers">
+  <div class="prose">
+    <div class="secnum">2 · Containers</div>
+    <h2>The parts of the skill</h2>
+    <p><span class="level">L2</span> The skill has a Python side and a viewer side. <code>component_model.py</code> builds the model. <code>render_view.py</code> inlines six viewer modules and the model into <code>view.html</code>. The modules <code>model.js</code> and <code>layout.js</code> have no DOM access, so node tests run them. <code>app.js</code> wires the page; no test runs it.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d w" viewBox="0 0 960 250" role="img" aria-label="C4 level 2: component_model.py, components.json, render_view.py and the six viewer modules; component_model.py, model.js, layout.js and app.js changed">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker></defs>
+      <text x="20" y="22" class="k">PYTHON · STANDARD LIBRARY</text>
+      <rect x="20" y="34" width="150" height="56" rx="8" class="box"/>
+      <text x="95" y="58" text-anchor="middle" class="t">scan_csharp.py</text>
+      <text x="95" y="75" text-anchor="middle" class="s">facts from C#</text>
+      <rect x="200" y="34" width="190" height="56" rx="8" class="chip hot"/>
+      <text x="295" y="58" text-anchor="middle" class="t acc">component_model.py</text>
+      <text x="295" y="75" text-anchor="middle" class="s acc">+ _chain · + method_chains</text>
+      <rect x="420" y="34" width="170" height="56" rx="8" class="chip hot"/>
+      <text x="505" y="58" text-anchor="middle" class="t acc">components.json</text>
+      <text x="505" y="75" text-anchor="middle" class="s acc">chains · + method_chains</text>
+      <rect x="620" y="34" width="170" height="56" rx="8" class="box"/>
+      <text x="705" y="58" text-anchor="middle" class="t">render_view.py</text>
+      <text x="705" y="75" text-anchor="middle" class="s">docstring only</text>
+      <path d="M170 62 H198" class="e" marker-end="url(#a2)"/>
+      <path d="M390 62 H418" class="e" marker-end="url(#a2)"/>
+      <path d="M590 62 H618" class="e" marker-end="url(#a2)"/>
+      <path d="M705 90 V128" class="e" marker-end="url(#a2)"/>
+      <rect x="20" y="120" width="920" height="118" rx="10" class="bound"/>
+      <text x="34" y="140" class="k">VIEW.HTML · INLINED MODULES</text>
+      <rect x="40" y="154" width="120" height="64" rx="8" class="mute"/>
+      <text x="100" y="182" text-anchor="middle" class="t">core.js</text>
+      <text x="100" y="199" text-anchor="middle" class="s">esc · svg</text>
+      <rect x="180" y="154" width="150" height="64" rx="8" class="chip hot"/>
+      <text x="255" y="182" text-anchor="middle" class="t acc">model.js</text>
+      <text x="255" y="199" text-anchor="middle" class="s acc">+ chainOf</text>
+      <rect x="350" y="154" width="200" height="64" rx="8" class="chip hot"/>
+      <text x="450" y="182" text-anchor="middle" class="t acc">layout.js</text>
+      <text x="450" y="199" text-anchor="middle" class="s acc">+ consumers · contractList · paneHtml</text>
+      <rect x="570" y="154" width="120" height="64" rx="8" class="mute"/>
+      <text x="630" y="182" text-anchor="middle" class="t">draw.js</text>
+      <text x="630" y="199" text-anchor="middle" class="s">minimap.js too</text>
+      <rect x="710" y="154" width="210" height="64" rx="8" class="chip hot"/>
+      <text x="815" y="182" text-anchor="middle" class="t acc">app.js · css · index.html</text>
+      <text x="815" y="199" text-anchor="middle" class="s acc">wiring: pane, trace, click</text>
+    </svg>
+    <figcaption><b>L2.</b> Accent: changed. Grey: unchanged. <code>render_view.py</code> got a new docstring only.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="components">
+  <div class="prose">
+    <div class="secnum">3 · Components</div>
+    <h2>Every function on the path</h2>
+    <p><span class="level">L3</span> The scope has no business service contract. The skill is a command-line tool and a static page. Its public surface is the file format <code>components.json</code> (section 5) and the page. The functions below are the component API of the change: internal functions that other parts of the skill call.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Function</th><th>Hosted in</th><th>Purpose</th><th>Result</th><th>Change</th></tr></thead>
+    <tbody>
+      <tr><td><code>_chain(start, out_calls, method_tables, method_apis)</code></td><td><code>component_model.py:196</code></td><td>Walks the calls from one method, depth first, and notes a cycle.</td><td><code>{reaches, cycle, tables, apis}</code>, each list sorted</td><td><span class="st acc">new</span> (moved out of <code>build</code>)</td></tr>
+      <tr><td><code>build(…)</code></td><td><code>component_model.py</code>, chains at <code>:579</code>, <code>:580–586</code></td><td>Builds <code>chains</code> per operation, then <code>method_chains</code> per contract method and operation.</td><td>The model with both keys (<code>:604</code>)</td><td><span class="st acc">changed</span></td></tr>
+      <tr><td><code>Model.chainOf(data, key)</code></td><td><code>model.js:47</code></td><td>Finds the chain of one method.</td><td>The entry from <code>method_chains</code>, else from <code>chains</code>, else <code>null</code></td><td><span class="st acc">new</span></td></tr>
+      <tr><td><code>Model.trace(data, op)</code></td><td><code>model.js:33</code></td><td>The node ids and edge keys of a chain.</td><td><code>{nodes, edges}</code> as sets, or <code>null</code></td><td><span class="st acc">changed</span>: uses <code>chainOf</code></td></tr>
+      <tr><td><code>Layout.marks(data, op)</code></td><td><code>layout.js:47</code></td><td>What a trace marks: nodes, edges, method rows.</td><td>Sorted arrays; all empty for an unknown key</td><td><span class="st acc">changed</span>: uses <code>chainOf</code></td></tr>
+      <tr><td><code>Layout.consumers(data, name)</code></td><td><code>layout.js:54</code></td><td>The distinct other components with a call to <code>name</code>.</td><td><code>{nodes: ["c:X"…], edges: ["c:X&gt;c:name"…]}</code>, sorted</td><td><span class="st acc">new</span></td></tr>
+      <tr><td><code>Layout.contractList(data, q)</code></td><td><code>layout.js:59</code></td><td>The sidebar list, per role, filtered by <code>q</code>.</td><td><code>[{role, components: [{name, inferred, methods: [{name, key, text, hit}]}]}]</code></td><td><span class="st acc">new</span></td></tr>
+      <tr><td><code>Layout.paneHtml(data, q)</code></td><td><code>layout.js:75</code></td><td>The sidebar list as HTML; every value through <code>Core.esc</code>.</td><td>An HTML string</td><td><span class="st acc">new</span></td></tr>
+      <tr><td><code>list(q)</code>, <code>trace(op)</code>, <code>showComponent(name)</code>, <code>remark()</code>, <code>reset()</code></td><td><code>app.js:235</code>, <code>:131</code>, <code>:170</code>, <code>:104</code>, <code>:121</code></td><td>Page wiring: fill the sidebar, trace, mark consumers, apply marks, clear state.</td><td>DOM changes</td><td><span class="st acc">changed</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="run">
+  <div class="prose">
+    <div class="secnum">4 · Two runs</div>
+    <h2>A click on a box, and a click on a method</h2>
+    <p><span class="level">L4</span> Run 1: the architect clicks the box <code>SeatingEngine</code> in the sample. <code>showComponent</code> asks <code>Layout.consumers</code> for the callers and stores them as marks. <code>remark</code> applies the marks. The page dims every other box and edge.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d w" viewBox="0 0 960 330" role="img" aria-label="Sequence: click on SeatingEngine, showComponent, Layout.consumers returns BookingManager, remark marks the node and the edge">
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="a4h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs>
+      <rect x="20" y="14" width="140" height="40" rx="7" class="box"/><text x="90" y="39" text-anchor="middle" class="t">Architect</text>
+      <rect x="230" y="14" width="190" height="40" rx="7" class="chip hot"/><text x="325" y="39" text-anchor="middle" class="t acc">app.js showComponent</text>
+      <rect x="490" y="14" width="190" height="40" rx="7" class="chip hot"/><text x="585" y="39" text-anchor="middle" class="t acc">Layout.consumers</text>
+      <rect x="750" y="14" width="190" height="40" rx="7" class="box"/><text x="845" y="39" text-anchor="middle" class="t">SVG (draw.js elements)</text>
+      <path d="M90 54 V320" class="life"/><path d="M325 54 V320" class="life"/><path d="M585 54 V320" class="life"/><path d="M845 54 V320" class="life"/>
+      <path d="M90 86 H323" class="e" marker-end="url(#a4)"/><text x="100" y="80" class="code">click box c:SeatingEngine</text>
+      <path d="M325 122 H583" class="eh" marker-end="url(#a4h)"/><text x="335" y="116" class="code acc">consumers(data, "SeatingEngine")</text>
+      <path d="M585 160 H327" class="eh ed" marker-end="url(#a4h)"/><text x="345" y="154" class="code acc">{nodes:[c:BookingManager], edges:[c:BookingManager&gt;c:SeatingEngine]}</text>
+      <text x="335" y="190" class="code">st.sel = c:SeatingEngine · st.hiNodes · st.hiEdges</text>
+      <path d="M325 222 H843" class="eh" marker-end="url(#a4h)"/><text x="335" y="216" class="code acc">remark(): .hi on node and edge · svg.tracing · .sel on clicked box</text>
+      <path d="M325 262 H843" class="e" marker-end="url(#a4)"/><text x="335" y="256" class="code">detail(): role, contract, calls in and out, data, APIs</text>
+      <text x="335" y="300" class="s">Read headless at dd2b2f8: hi nodes [c:BookingManager], sel [c:SeatingEngine], 1 hi edge.</text>
+    </svg>
+    <figcaption><b>Run 1.</b> Solid: calls. Dashed: returns. Accent: new in this change.</figcaption>
+  </figure>
+  <div class="prose">
+    <p>Run 2: the architect clicks the row <code>Assign</code> under <code>SeatingEngine</code> in the sidebar. The row carries <code>data-op="SeatingEngine.Assign"</code>. <code>trace</code> reads the chain with <code>Model.chainOf</code>; before this change it returned at once, because <code>chains</code> had no such key. <code>remark</code> asks <code>Layout.marks</code>, which marks <code>SeatingEngine</code>, <code>BookingAccess</code>, <code>EventAccess</code> and three tables (5 edges). The detail panel says "Method of SeatingEngine". The row gets the class <code>on</code>. The deep link is <code>#o=SeatingEngine.Assign</code>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="data">
+  <div class="prose">
+    <div class="secnum">5 · The data format</div>
+    <h2>Two keys, one record shape</h2>
+    <p>Format <code>speccen.ontology.components/1</code> gets one key: <code>method_chains</code>. It has one entry per contract method and per operation of every component, unclassified components too. The key is <code>&lt;Component&gt;.&lt;Method&gt;</code>. The entries are sorted by key. Each entry has the same four fields as a <code>chains</code> entry. An operation's entry equals its <code>chains</code> entry, because <code>_chain</code> makes both.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d w" viewBox="0 0 960 250" role="img" aria-label="Argument diagram: chains holds 9 operation keys and keeps its meaning; method_chains holds 37 keys, a superset; a reader without method_chains falls back to chains">
+      <rect x="20" y="20" width="290" height="200" rx="10" class="mute"/>
+      <text x="40" y="46" class="t">chains — unchanged</text>
+      <text x="40" y="66" class="s">per operation only (owns_operations roles)</text>
+      <text x="40" y="96" class="code">BookingManager.Book</text>
+      <text x="40" y="116" class="code">BookingManager.Cancel</text>
+      <text x="40" y="136" class="code">… 9 keys in the sample</text>
+      <text x="40" y="176" class="s">read by the Markdown pages,</text>
+      <text x="40" y="192" class="s">and by older views</text>
+      <rect x="360" y="20" width="330" height="200" rx="10" class="chip hot"/>
+      <text x="380" y="46" class="t acc">method_chains — new</text>
+      <text x="380" y="66" class="s">every contract method and operation</text>
+      <text x="380" y="96" class="code">BookingManager.Book   = chains entry</text>
+      <text x="380" y="116" class="code acc">SeatingEngine.Assign</text>
+      <text x="380" y="136" class="code acc">PricingEngine.Price · VenueAccess.Get</text>
+      <text x="380" y="156" class="code">… 37 keys in the sample</text>
+      <text x="380" y="192" class="s">{reaches, cycle, tables, apis}</text>
+      <rect x="740" y="60" width="200" height="120" rx="10" class="box"/>
+      <text x="840" y="88" text-anchor="middle" class="t">Model.chainOf(key)</text>
+      <text x="840" y="112" text-anchor="middle" class="code">method_chains?</text>
+      <text x="840" y="132" text-anchor="middle" class="s">yes → its entry</text>
+      <text x="840" y="150" text-anchor="middle" class="s">no → chains entry</text>
+      <text x="840" y="168" text-anchor="middle" class="s">none → null</text>
+      <text x="20" y="244" class="s">The point: a new key keeps the meaning of the old one. Every reader of chains still gets operations only; a reader that wants every method reads method_chains.</text>
+    </svg>
+    <figcaption><b>Argument.</b> Putting every method into <code>chains</code> would change what the key means. Standing decision <code>2026-12-14.format_changes_stay_additive</code> forbids that.</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Rule</th><th>Effect</th><th>Proved by</th></tr></thead>
+    <tbody>
+      <tr><td>Overloads share one key</td><td>Calls are recorded per method name, so the two <code>ShowcaseEngine.Run</code> overloads in the fixture have one chain. The contract keeps two entries; the sidebar shows two rows with one key.</td><td>T-1, T-2</td></tr>
+      <tr><td>Empty chain</td><td><code>VenueAccess.Get</code> calls nothing: <code>reaches</code> is empty, its own tables stay.</td><td>T-1, T-3</td></tr>
+      <tr><td>Cycle</td><td><code>AuditEngine.Record</code> calls back into its caller: <code>cycle</code> is true; the walk stops at the repeat.</td><td>T-1</td></tr>
+      <tr><td>No contract</td><td>A component with no contract method and no operation has no key (<code>MarkerEngine</code>).</td><td>T-1</td></tr>
+      <tr><td>Older file</td><td>Without <code>method_chains</code>, the view traces operations from <code>chains</code>; another method gives no marks.</td><td>T-3</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="view">
+  <div class="prose">
+    <div class="secnum">6 · The sidebar and the marks</div>
+    <h2>What the architect sees</h2>
+    <p>The sidebar has one heading per role, in taxonomy order. <code>unclassified</code> comes last when it exists. Under a role, each component is a <code>&lt;details class="comp" open&gt;</code> group. Its summary links the component and shows its method count. Each contract entry is a row <code>a.meth</code> with <code>data-op</code>, <code>href="#o=&lt;key&gt;"</code> and the signature as <code>title</code>. A component with no contract shows "no contract methods". The Models and Tables lists follow, as before. The Operations list is gone; the operations are rows under their component.</p>
+    <p>Search keeps a component whose name or one of whose method names contains the text. It shows all of that component's methods and marks the matching rows with <code>hit</code>. The search is case-insensitive.</p>
+  </div>
+  <figure class="scroll">
+    <svg class="d w" viewBox="0 0 960 230" role="img" aria-label="Argument diagram: a click on SeatingEngine marks its caller BookingManager, not its callees BookingAccess and EventAccess">
+      <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker><marker id="a6h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahh"/></marker></defs>
+      <text x="20" y="24" class="k">MANAGER</text><text x="350" y="24" class="k">ENGINE</text><text x="680" y="24" class="k">RESOURCEACCESS</text>
+      <rect x="20" y="70" width="230" height="56" rx="8" class="chip hot"/>
+      <text x="135" y="96" text-anchor="middle" class="t acc">BookingManager</text>
+      <text x="135" y="113" text-anchor="middle" class="s acc">marked: calls SeatingEngine</text>
+      <rect x="20" y="150" width="230" height="44" rx="8" class="mute"/>
+      <text x="135" y="177" text-anchor="middle" class="t">EventManager (dimmed)</text>
+      <rect x="350" y="70" width="230" height="56" rx="8" class="box hot"/>
+      <text x="465" y="96" text-anchor="middle" class="t">SeatingEngine</text>
+      <text x="465" y="113" text-anchor="middle" class="s">clicked: .sel</text>
+      <rect x="680" y="40" width="230" height="44" rx="8" class="mute"/>
+      <text x="795" y="67" text-anchor="middle" class="t">BookingAccess (dimmed)</text>
+      <rect x="680" y="112" width="230" height="44" rx="8" class="mute"/>
+      <text x="795" y="139" text-anchor="middle" class="t">EventAccess (dimmed)</text>
+      <path d="M250 98 H348" class="eh" marker-end="url(#a6h)"/>
+      <path d="M580 90 C630 90 630 62 678 62" class="e" marker-end="url(#a6)" opacity=".35"/>
+      <path d="M580 106 C630 106 630 134 678 134" class="e" marker-end="url(#a6)" opacity=".35"/>
+      <text x="20" y="220" class="s">The point: the marks answer "who uses this component?" (impact of a change), not "what does it use?". The trace of a method answers the second question.</text>
+    </svg>
+    <figcaption><b>Argument.</b> Sample <code>harbour_events</code>. Only direct callers are marked, and a self-call does not count.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="why">
+  <div class="prose">
+    <div class="secnum">7 · What changed, and why</div>
+    <h2>Decisions, alternatives and verdicts</h2>
+    <p>Two binding decisions shape the data. The Architect decided both in the review round and both graduated to the durable store. The delegate took 18 decisions during the autonomous run; the Architect adopted all 18.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Decision</th><th>Status</th><th>Basis</th></tr></thead>
+    <tbody>
+      <tr><td>ADR <code>2026-12-16.chain_for_every_contract_method</code>: every contract method has a chain in <code>components.json</code> (option B)</td><td><span class="st ok">DECIDED</span></td><td>The Architect chose option B; binding B-1, B-6</td></tr>
+      <tr><td>ADR <code>2026-12-16.method_chains_key</code>: the chains go under the new key <code>method_chains</code>; <code>chains</code> keeps its meaning</td><td><span class="st ok">DECIDED</span></td><td>standing <code>format_changes_stay_additive</code>; binding B-1, B-6</td></tr>
+      <tr><td>DD-5: the Operations section leaves the sidebar only; the Markdown pages keep their operations</td><td><span class="st ok">ADOPTED</span></td><td>the Architect: "drop the Operations section"</td></tr>
+      <tr><td>DD-6, DD-7, DD-14: a click marks the direct callers only; a self-call does not count</td><td><span class="st ok">ADOPTED</span></td><td>the Architect: "highlights the components … consuming it"</td></tr>
+      <tr><td>DD-10: the logic is in pure functions in <code>layout.js</code></td><td><span class="st ok">ADOPTED</span></td><td>standing <code>view_logic_tested_with_node</code></td></tr>
+      <tr><td>DD-12: the groups start open; each can be closed</td><td><span class="st ok">ADOPTED</span></td><td>the Architect: "list the service contracts of every component"</td></tr>
+      <tr><td>DD-13, DD-15, DD-16: search rule; "no contract methods"; <code>#o=</code> for any method</td><td><span class="st ok">ADOPTED</span></td><td>the search rule that existed; "every component"</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Rejected alternatives</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Alternative</th><th>Why it was not taken</th></tr></thead>
+    <tbody>
+      <tr><td>The view computes the chains from <code>calls</code> (option A)</td><td>The Architect chose option B: one file holds every trace, for the view and for later layers.</td></tr>
+      <tr><td>Put every method into <code>chains</code></td><td>The meaning of the key changes; the standing additive decisions forbid that.</td></tr>
+      <tr><td>One chain entry per overload</td><td>Calls are recorded per method name; there is no data to split the walk.</td></tr>
+      <tr><td>Mark callers and callees, or every caller up the chain</td><td>The request was "consuming it"; the trace already shows what a method reaches.</td></tr>
+      <tr><td>A custom collapse control with remembered state</td><td>More state in <code>app.js</code>, which no test runs; <code>&lt;details&gt;</code> needs no script.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Verdicts</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Change</th><th>Verdict</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td><code>method_chains</code></td><td><span class="tag req">required</span></td><td>Without it, a method that is not an operation has no trace.</td></tr>
+      <tr><td><code>_chain</code> helper</td><td><span class="tag corr">required for correctness</span></td><td>One walk for both keys, so an operation's two entries cannot differ.</td></tr>
+      <tr><td><code>chainOf</code> fallback to <code>chains</code></td><td><span class="tag corr">required for correctness</span></td><td>An older <code>components.json</code> still traces its operations.</td></tr>
+      <tr><td><code>contractList</code> and <code>paneHtml</code> in <code>layout.js</code></td><td><span class="tag choice">placement choice</span></td><td>Could live in <code>app.js</code>; placed in <code>layout.js</code> so node tests run them.</td></tr>
+      <tr><td><code>hiEdges</code> in the page state</td><td><span class="tag req">required</span></td><td>Before, only nodes could be marked outside a trace.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Deviations during implementation</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Deviation</th><th>Resolution</th></tr></thead>
+    <tbody>
+      <tr><td>1 — after the seams, three earlier tests failed on the stale sample, not two as the plan said</td><td>Approved (DD-17); the sample rebuild fixed all three. The count in the plan was wrong; the cause is lesson <code>viewer_or_taxonomy_change_makes_the_sample_stale</code>.</td></tr>
+      <tr><td>2 — the first code used other <code>contractList</code> field names and a sans-serif row font</td><td>Approved (DD-18); <code>b68754d</code> made the code follow the plan.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="limits">
+  <div class="prose">
+    <div class="secnum">8 · Limits, security and tests</div>
+    <h2>What the change does not do, how it stays safe, and how it is proved</h2>
+    <ul class="tight">
+      <li>A click on a table or an API box does not mark its users.</li>
+      <li>A click marks direct callers only. It does not mark what the component calls.</li>
+      <li>Overloads share one chain: the data cannot tell which overload a call uses.</li>
+      <li>The Markdown pages do not show <code>method_chains</code>.</li>
+      <li>No test runs <code>app.js</code>. A headless Chrome check covered the wiring once (Phase 05). It did not check how a group closes on a real click, or the look.</li>
+      <li>Security: component and method names come from scanned code. <code>paneHtml</code> escapes every value; T-2 shows a name with <code>&lt;</code> as text.</li>
+    </ul>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Test</th><th>Requirement</th><th>What it proves</th><th>Location</th></tr></thead>
+    <tbody>
+      <tr><td>T-1</td><td>R-1</td><td><code>method_chains</code> on the fixture: 17 keys, the walk edges, <code>chains</code> and every earlier key unchanged</td><td><code>test_components_ontology.py:935</code></td></tr>
+      <tr><td>T-2</td><td>R-2</td><td>Sidebar list and HTML: order, overloads, empty contracts, search, escaping, no Operations section</td><td><code>:962</code></td></tr>
+      <tr><td>T-3</td><td>R-3</td><td>Trace marks for any method, an empty chain, the fallback, an unknown key</td><td><code>:996</code></td></tr>
+      <tr><td>T-4</td><td>R-4</td><td>Consumers: one, many, a cycle, none, unknown; the edges match the drawn edges</td><td><code>:1015</code></td></tr>
+      <tr><td>T-5</td><td>R-5</td><td><code>SKILL.md</code>, the legend text, 37 sample keys, the sample equals a fresh build</td><td><code>:1031</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>All five are <code>proof-1</code> unit tests in class <code>ContractSidebarTests</code>. Run: <code>python3 -I -m unittest discover -s tests/arch-ontology</code>. CI also runs <code>node --check</code> on every viewer file.</p>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="refs">
+  <div class="prose">
+    <div class="secnum">9 · References</div>
+    <h2>Source map and basis</h2>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Source</th><th>What it holds</th></tr></thead>
+    <tbody>
+      <tr><td><code>skills/arch/arch-ontology-components/scripts/component_model.py</code></td><td><code>_chain</code>, <code>chains</code>, <code>method_chains</code></td></tr>
+      <tr><td><code>skills/arch/arch-ontology-components/viewer/model.js</code>, <code>layout.js</code>, <code>app.js</code>, <code>viewer.css</code>, <code>index.html</code></td><td>The viewer</td></tr>
+      <tr><td><code>skills/arch/arch-ontology-components/SKILL.md</code></td><td>The documented view and format</td></tr>
+      <tr><td><code>tests/arch-ontology/test_components_ontology.py</code></td><td>T-1 – T-5</td></tr>
+      <tr><td><code>examples/components-ontology/</code></td><td>The <code>harbour_events</code> sample and <code>make_sample.py</code></td></tr>
+      <tr><td><a href="./specification.html">specification.html</a></td><td>The intent: requirements R-1 – R-5 and their scenarios</td></tr>
+      <tr><td>Durable store <code>.speccen/decisions/2026-12-16.chain_for_every_contract_method.md</code>, <code>2026-12-16.method_chains_key.md</code></td><td>The two graduated decisions</td></tr>
+      <tr><td>Bundle <code>2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view</code></td><td>Phases 01 – 06, the ADRs, 18 delegated decisions, the test register</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</div>
+</body>
+</html>

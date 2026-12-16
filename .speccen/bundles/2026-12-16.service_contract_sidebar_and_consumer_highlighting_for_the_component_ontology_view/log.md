@@ -6,6 +6,9 @@ type: Log
 
 ## 2026-12-16
 
+- **07:48 — REFERENCE** — complete; reference.html (5 diagrams, render verified) and reference.md; copied to the feature folder; node `reference` edge, spec ↔ reference cross-links, timeline updated
+- **07:48 — REFERENCE** — scope answers: Scope "Feature scope (Recommended)"; Content "C4 descent L1–L4 (Recommended), Data format (Recommended), Decisions and why (Recommended), Testing and limits"; Source "Read the code (Recommended)"
+- **07:45 — REFERENCE** — proceed to reference
 - **07:44 — REVIEW ROUND** — review round
 - **07:44 — REVIEW ROUND** — recorded: ADRs `2026-12-16.chain_for_every_contract_method` and `2026-12-16.method_chains_key` DECIDED with compliance responses; DD-1 – DD-18 ADOPTED; G-1, G-2 graduated to `.speccen/decisions/`; G-3 kept local; feature node `produced` and store index updated
 - **07:44 — REVIEW ROUND** — accept
