@@ -42,3 +42,14 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Two binding placeholders (a chain per contract method; the method_chains key); pure pane and consumer logic in layout.js; Markdown pages unchanged; Definition of Ready met |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Definition of Ready met; method chains under a new key method_chains (binding placeholder); pure logic in layout.js; Markdown pages unchanged |
+
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Plan in five phases — method_chains in the model, pure pane / trace / consumer functions in layout.js, app.js wiring, docs and sample; 5 requirements, 5 Proof tests |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Five-phase plan — method_chains, pure pane / trace / consumer functions in layout.js, app.js wiring, docs and sample; 5 requirements, 5 proof-1 tests at level light |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Architects will navigate the component map by what each component offers, and will see who depends on a component |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | The map sidebar lists every component's service; any method can be traced; a click on a component shows its consumers |
+| [specification](./phase-04-specification/specification.html) | Specification | COMPLETE | Intent specification — the sidebar lists every component's service contract, any method can be traced from method_chains, and a click on a component marks its consumers |
+| [specification (Markdown)](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent specification (reduced Markdown projection of specification.html) |

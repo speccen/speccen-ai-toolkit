@@ -6,6 +6,12 @@ type: Log
 
 ## 2026-12-16
 
+- **08:31 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#delegate-gate-check)); plan and Test Plan approved under delegation; specification and intent seeds frozen · mode: autonomous (bundle config)
+- **08:30 — SPECIFICATION** — verifier run 1: K-1 – K-13 confirmed
+- **08:26 — SPECIFICATION subagent** — gate-check verifier (Phase 04, run 1), 13 claims · model: session model (verifier rule)
+- **08:25 — SPECIFICATION** — `test_register.py plan` exit 0
+- **08:12 — SPECIFICATION** — delegate interview round 1: 04/1 – 04/5 (DD-12 – DD-16); 04/1 taken under `stops: proceed` as `MATERIAL — unconfirmed`
+- **08:07 — SPECIFICATION** — phase started; no new prompt (autonomous transition)
 - **08:06 — COMPLIANCE & REVIEW → SPECIFICATION** — delegate gate check passed ([summary](./phase-03-compliance-review/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
 - **08:05 — COMPLIANCE & REVIEW** — verifier run 1: K-1 – K-5 confirmed
 - **08:01 — COMPLIANCE & REVIEW subagent** — gate-check verifier (Phase 03, run 1), 5 claims · model: session model (verifier rule)

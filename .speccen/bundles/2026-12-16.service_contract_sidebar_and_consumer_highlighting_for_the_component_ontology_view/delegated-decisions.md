@@ -195,3 +195,88 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Reach** | local — no rule beyond this bundle |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-12"></a>
+## DD-12 — The pane shows the methods expanded, each component collapsible
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-16 07:14 UTC |
+| **Question** | Does the pane show every component's contract methods expanded by default, with each component collapsible? |
+| **Interview question** | [04/1](./phase-04-specification/phase.md#interview) |
+| **Decision** | Yes: a `<details open>` per component; the reader can collapse it. Taken under `stops: proceed`. Decided under delegation (autonomous). |
+| **Basis** | log.md 07:18 — "list the service contracts of every component" |
+| **Alternatives** | collapsed by default, opened by a search match or a click |
+| **Materiality** | MATERIAL — unconfirmed — it sets an acceptance scenario; the basis says "list", but not whether a list may start collapsed |
+| **Reach** | local — a UI choice |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-13"></a>
+## DD-13 — Search keeps a component on a name or method match and marks the matching methods
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-16 07:14 UTC |
+| **Question** | Does a search keep a component when its name or a method name matches, show all its methods, and mark the matching ones? |
+| **Interview question** | [04/2](./phase-04-specification/phase.md#interview) |
+| **Decision** | Yes. Decided under delegation (autonomous). |
+| **Basis** | today's search rule, `viewer/app.js:237` (a component matches by name or by a contract method name) |
+| **Alternatives** | show only the matching methods |
+| **Materiality** | not material |
+| **Reach** | local — a UI choice |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-14"></a>
+## DD-14 — Consumers are the distinct other components with a call to the clicked one
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-16 07:14 UTC |
+| **Question** | Are the consumers the distinct other components with a call to the clicked component, so that a self-call does not count? |
+| **Interview question** | [04/3](./phase-04-specification/phase.md#interview) |
+| **Decision** | Yes; an unclassified caller counts like any other. Decided under delegation (autonomous). |
+| **Basis** | [DD-7](#dd-7) (direct callers); log.md 07:18 ("consuming it") |
+| **Alternatives** | count a self-call, which highlights the clicked box as its own consumer |
+| **Materiality** | not material |
+| **Reach** | local — a UI choice |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-15"></a>
+## DD-15 — A component with no contract method is still listed
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-16 07:14 UTC |
+| **Question** | Is a component with no contract method still listed in the pane, with the text "no contract methods"? |
+| **Interview question** | [04/4](./phase-04-specification/phase.md#interview) |
+| **Decision** | Yes. Decided under delegation (autonomous). |
+| **Basis** | log.md 07:18 — "every component"; lesson `2026-12-13.check_a_generated_sample_for_empty_collections` (an empty result must be visible) |
+| **Alternatives** | leave such components out of the pane |
+| **Materiality** | not material |
+| **Reach** | local — a UI choice |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-16"></a>
+## DD-16 — #o= accepts any method; overloads trace one shared chain
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-16 07:14 UTC |
+| **Question** | Does the deep link `#o=<Component>.<Method>` accept any method that has a chain, and do two overload rows trace the one shared chain? |
+| **Interview question** | [04/5](./phase-04-specification/phase.md#interview) |
+| **Decision** | Yes to both: `#o=` keeps working for operations and now also takes any other method; both overload rows carry the same key. Decided under delegation (autonomous). |
+| **Basis** | [DD-4](#dd-4), [DD-9](#dd-9); standing decision `2026-12-13.contract_method_record` ("Overloads are separate entries") |
+| **Alternatives** | a new deep link `#k=` for methods; one pane row per overload group |
+| **Materiality** | not material |
+| **Reach** | local — extends a deep link without changing what an existing link does |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
