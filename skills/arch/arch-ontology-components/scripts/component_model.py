@@ -193,6 +193,24 @@ def _table_match(schema_doc, sch, table):
     return "unmatched", None
 
 
+def _chain(start, out_calls, method_tables, method_apis):
+    """The methods `start` reaches through calls, whether the walk meets a cycle, and the tables and APIs at its end."""
+    reaches, cycle, stack = set(), False, [(start, (start,))]
+    while stack:
+        node, path = stack.pop()
+        for nxt in out_calls.get(node, []):
+            if nxt in path:
+                cycle = True
+                continue
+            if nxt not in reaches:
+                reaches.add(nxt)
+                stack.append((nxt, path + (nxt,)))
+    nodes = {start} | reaches
+    return {"reaches": sorted(reaches), "cycle": cycle,
+            "tables": sorted({x for n in nodes for x in method_tables.get(n, [])}),
+            "apis": sorted({x for n in nodes for x in method_apis.get(n, [])})}
+
+
 def build(facts, taxonomy, codebase, schema=None, certified=None, classification=None, data_store=None):
     """The components layer's model (components.json) for one codebase."""
     types = facts["types"]
@@ -558,20 +576,14 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
     for comp in comp_list:
         for op in comp["operations"]:
             start = f"{comp['name']}.{op['name']}"
-            reaches, cycle, stack = set(), False, [(start, (start,))]
-            while stack:
-                node, path = stack.pop()
-                for nxt in out_calls.get(node, []):
-                    if nxt in path:
-                        cycle = True
-                        continue
-                    if nxt not in reaches:
-                        reaches.add(nxt)
-                        stack.append((nxt, path + (nxt,)))
-            nodes = {start} | reaches
-            chains[start] = {"reaches": sorted(reaches), "cycle": cycle,
-                             "tables": sorted({x for n in nodes for x in method_tables.get(n, [])}),
-                             "apis": sorted({x for n in nodes for x in method_apis.get(n, [])})}
+            chains[start] = _chain(start, out_calls, method_tables, method_apis)
+    method_chains = {}
+    for comp in comp_list:
+        for name in [e["name"] for e in comp["contract"]] + [op["name"] for op in comp["operations"]]:
+            key = f"{comp['name']}.{name}"
+            if key not in method_chains:
+                method_chains[key] = chains.get(key) or _chain(key, out_calls, method_tables, method_apis)
+    method_chains = dict(sorted(method_chains.items()))
 
     role_names = [r["name"] for r in taxonomy["roles"]]
     if any(c["role"] == UNCLASSIFIED for c in comp_list):
@@ -589,7 +601,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
                    "disallowed_calls": sum(1 for c in call_list if c["allowed"] is False),
                    "models": len(models), "model_links": len(model_links), "contract_methods": sum(len(c["contract"]) for c in comp_list)},
         "model_roles": [r["name"] for r in taxonomy.get("model_roles", [])] + ([UNCLASSIFIED] if any(m["role"] == UNCLASSIFIED for m in models) else []),
-        "components": comp_list, "models": models, "model_links": model_links, "calls": call_list, "chains": chains, "method_chains": {}, "data_links": data_links, "api_links": api_links,
+        "components": comp_list, "models": models, "model_links": model_links, "calls": call_list, "chains": chains, "method_chains": method_chains, "data_links": data_links, "api_links": api_links,
         "unresolved": sorted(unresolved, key=lambda u: (u["from"], u["member"])),
         "config_keys": facts["config"]["keys"],
         "stale_certifications": sorted(i for i in certified_ids if i not in known),

@@ -29,9 +29,9 @@ const Model = (() => {
     for (const a of data.api_links) add("c:" + a.component, "a:" + a.api, a.provenance, false, a);
     return { cols, edges: [...edges.values()] };
   }
-  /* The node ids and edge keys of one operation's chain. */
+  /* The node ids and edge keys of one method's chain. */
   function trace(data, op) {
-    const chain = data.chains[op];
+    const chain = chainOf(data, op);
     if (!chain) return null;
     const methods = new Set([op, ...chain.reaches]);
     const nodes = new Set([...methods].map((m) => "c:" + m.split(".")[0]));
@@ -45,7 +45,8 @@ const Model = (() => {
   }
   /* The chain of one method: method_chains when the file has it, else chains (operations only); null when none. */
   function chainOf(data, key) {
-    return (data.chains || {})[key] || null;
+    const all = data.method_chains || data.chains || {};
+    return Object.prototype.hasOwnProperty.call(all, key) ? all[key] : null;
   }
   return { build, trace, chainOf };
 })();

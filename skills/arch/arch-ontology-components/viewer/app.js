@@ -1,6 +1,6 @@
 "use strict";
 /* app.js: state, wiring and interaction — levels, zoom and pan, minimap, sidebar, trace, details,
-   deep link #c=<component>, #o=<Component.Operation> or #m=<model>. */
+   consumer highlight, deep link #c=<component>, #o=<Component.Method> or #m=<model>. */
 (() => {
   const data = JSON.parse(document.getElementById("components-data").textContent);
   const $ = (id) => document.getElementById(id);
@@ -109,15 +109,16 @@
       for (const id of m.nodes) { const n = drawn.nodeEls.get(id); if (n) n.classList.add("hi"); }
       for (const k of m.edges) { const e = drawn.edgeEls.get(k); if (e) e.classList.add("hi"); }
       for (const meth of m.methods) for (const r of drawn.rowEls.get(meth) || []) r.classList.add("hi");
-      const a = document.querySelector(`.list a[data-op="${CSS.escape(st.op)}"]`); if (a) a.classList.add("on");
+      for (const a of document.querySelectorAll(`.list a[data-op="${CSS.escape(st.op)}"]`)) a.classList.add("on");
     } else if (st.hiNodes) {
       if (st.hiNodes.size) svg.classList.add("tracing");
       for (const id of st.hiNodes) { const n = drawn.nodeEls.get(id); if (n) n.classList.add("hi"); }
+      for (const k of st.hiEdges || []) { const e = drawn.edgeEls.get(k); if (e) e.classList.add("hi"); }
     }
     if (st.sel) { const n = drawn.nodeEls.get(st.sel); if (n) n.classList.add("sel"); }
     mini.draw(st.placed.pos, st.sizes, st.placed.bounds, st.sel, st.looks);
   }
-  function reset() { st.op = null; st.sel = null; st.hiNodes = null; }
+  function reset() { st.op = null; st.sel = null; st.hiNodes = null; st.hiEdges = null; }
 
   // ---------- details ----------
   const modelLink = (n) => `<a href="#m=${esc(n)}" data-m="${esc(n)}">${esc(n)}</a>`;
@@ -128,17 +129,19 @@
     return `<code>${esc(sg.text)}</code>${used.length ? `<br><small>models ${modelList(used)}</small>` : ""}`;
   };
   function trace(op) {
-    if (!data.chains[op]) return;
+    const ch = Model.chainOf(data, op);
+    if (!ch) return;
     reset(); st.op = op;
     remark();
     history.replaceState(null, "", "#o=" + encodeURIComponent(op));
-    const ch = data.chains[op];
-    const [comp, opName] = op.split(".");
-    const o = (data.components.find((x) => x.name === comp) || { operations: [] }).operations.find((x) => x.name === opName) || {};
+    const dot = op.indexOf("."), comp = op.slice(0, dot), opName = op.slice(dot + 1);
+    const owner = data.components.find((x) => x.name === comp) || { operations: [], contract: [] };
+    const o = owner.operations.find((x) => x.name === opName);
+    const sigs = o ? [] : (owner.contract || []).filter((e) => e.name === opName && e.signature).map((e) => e.signature);
     const calls = data.calls.filter((k) => k.from === op || ch.reaches.includes(k.from));
-    detail(`<h2>${esc(op)}</h2><p>Operation of <a href="#c=${esc(comp)}" data-c="${esc(comp)}">${esc(comp)}</a>${ch.cycle ? " · the chain has a cycle" : ""}</p>
-      ${o.signature ? `<p>${sigLine(o.signature)}${o.contract ? `<br><small>contract <code>${esc(o.contract)}</code></small>` : ""}</p>` : ""}
-      <p>Takes ${modelList(o.takes)} · returns ${modelList(o.returns)}</p>
+    detail(`<h2>${esc(op)}</h2><p>${o ? "Operation" : "Method"} of <a href="#c=${esc(comp)}" data-c="${esc(comp)}">${esc(comp)}</a>${ch.cycle ? " · the chain has a cycle" : ""}</p>
+      ${o && o.signature ? `<p>${sigLine(o.signature)}${o.contract ? `<br><small>contract <code>${esc(o.contract)}</code></small>` : ""}</p>` : ""}
+      ${o ? `<p>Takes ${modelList(o.takes)} · returns ${modelList(o.returns)}</p>` : sigs.map((sg) => `<p>${sigLine(sg)}</p>`).join("")}
       <h3>Calls in the chain</h3><ul>${calls.map((k) => `<li><code>${esc(k.from)}</code> → <code>${esc(k.to)}</code> ${tag(k.provenance)}${k.allowed === false ? " " + tag("not allowed", "bad") : ""}${k.signature ? `<br><small><code>${esc(k.signature.text)}</code></small>` : ""}</li>`).join("") || "<li>none</li>"}</ul>
       <h3>Tables</h3><ul>${ch.tables.map((t) => `<li>${tableHref(t) ? `<a href="${esc(tableHref(t))}">${esc(t)}</a>` : `<code>${esc(t)}</code>`}</li>`).join("") || "<li>none</li>"}</ul>
       <h3>External APIs</h3><ul>${ch.apis.map((a) => `<li><code>${esc(a)}</code></li>`).join("") || "<li>none</li>"}</ul>`);
@@ -168,6 +171,8 @@
     const comp = data.components.find((x) => x.name === name);
     if (!comp) return;
     reset(); st.sel = "c:" + name;
+    const users = Layout.consumers(data, name);
+    st.hiNodes = new Set(users.nodes); st.hiEdges = new Set(users.edges);
     remark();
     history.replaceState(null, "", "#c=" + encodeURIComponent(name));
     const out = data.calls.filter((k) => k.from_component === name), inc = data.calls.filter((k) => k.to_component === name);
@@ -230,13 +235,7 @@
   function list(q) {
     q = (q || "").toLowerCase();
     const hit = (s) => !q || s.toLowerCase().includes(q);
-    let html = "";
-    const ops = data.components.flatMap((x) => x.operations.map((o) => x.name + "." + o.name)).filter(hit);
-    if (ops.length) html += `<h3>Operations</h3>` + ops.map((o) => `<a href="#o=${esc(o)}" data-op="${esc(o)}">${esc(o)}</a>`).join("");
-    for (const role of data.roles) {
-      const comps = data.components.filter((x) => x.role === role && (hit(x.name) || (x.contract || []).some((e) => hit(e.name))));
-      if (comps.length) html += `<h3>${esc(role)}</h3>` + comps.map((x) => `<a href="#c=${esc(x.name)}" data-c="${esc(x.name)}">${esc(x.name)} <span class="sub">${(x.contract || []).length} methods</span></a>`).join("");
-    }
+    let html = Layout.paneHtml(data, q);
     for (const role of data.model_roles || []) {
       const ms = models.filter((m) => m.role === role && (hit(m.name) || m.properties.some((p) => hit(p.name))));
       if (ms.length) html += `<h3>Models · ${esc(role)}</h3>` + ms.map((m) => `<a href="#m=${esc(m.name)}" data-m="${esc(m.name)}">${esc(m.name)} <span class="sub">${m.kind === "enum" ? m.members.length + " members" : m.properties.length + " properties"}</span></a>`).join("");
