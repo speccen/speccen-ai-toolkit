@@ -589,7 +589,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
                    "disallowed_calls": sum(1 for c in call_list if c["allowed"] is False),
                    "models": len(models), "model_links": len(model_links), "contract_methods": sum(len(c["contract"]) for c in comp_list)},
         "model_roles": [r["name"] for r in taxonomy.get("model_roles", [])] + ([UNCLASSIFIED] if any(m["role"] == UNCLASSIFIED for m in models) else []),
-        "components": comp_list, "models": models, "model_links": model_links, "calls": call_list, "chains": chains, "data_links": data_links, "api_links": api_links,
+        "components": comp_list, "models": models, "model_links": model_links, "calls": call_list, "chains": chains, "method_chains": {}, "data_links": data_links, "api_links": api_links,
         "unresolved": sorted(unresolved, key=lambda u: (u["from"], u["member"])),
         "config_keys": facts["config"]["keys"],
         "stale_certifications": sorted(i for i in certified_ids if i not in known),

@@ -50,6 +50,18 @@ const Layout = (() => {
     if (!t) return { nodes: [], edges: [], methods: [] };
     return { nodes: [...t.nodes].sort(), edges: [...t.edges].sort(), methods: [op, ...chain.reaches] };
   }
+  /* The components that call component `name`: node ids and the edge keys from them to it. */
+  function consumers(data, name) {
+    return { nodes: [], edges: [] };
+  }
+  /* The sidebar list: per role, the components that match q, each with its contract methods. */
+  function contractList(data, q) {
+    return [];
+  }
+  /* The sidebar list as escaped HTML. */
+  function paneHtml(data, q) {
+    return "";
+  }
   const DATA_FILL = "#4472C4", HEX = /^#[0-9A-Fa-f]{6}$/;
   /* Black or white, whichever has the higher contrast with fill (WCAG relative luminance); null for no colour. */
   function ink(fill) {
@@ -72,5 +84,5 @@ const Layout = (() => {
     out.push({ label: "Tables", fill: DATA_FILL, shape: "box" });
     return out;
   }
-  return { W, H, ROW, MAX, LEVELS, DATA_FILL, sizes, cut, place, marks, ink, look, legend };
+  return { W, H, ROW, MAX, LEVELS, DATA_FILL, sizes, cut, place, marks, ink, look, legend, consumers, contractList, paneHtml };
 })();

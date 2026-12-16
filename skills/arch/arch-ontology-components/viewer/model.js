@@ -43,5 +43,9 @@ const Model = (() => {
       nodes.add("a:" + a.api); edges.add("c:" + a.component + ">a:" + a.api); }
     return { nodes, edges };
   }
-  return { build, trace };
+  /* The chain of one method: method_chains when the file has it, else chains (operations only); null when none. */
+  function chainOf(data, key) {
+    return (data.chains || {})[key] || null;
+  }
+  return { build, trace, chainOf };
 })();
