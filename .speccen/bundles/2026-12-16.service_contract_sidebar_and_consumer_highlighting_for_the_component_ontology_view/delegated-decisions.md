@@ -15,7 +15,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | FEATURE ANALYSIS PHASE |
-| **When** | 2026-12-16 06:24 UTC |
+| **When** | 2026-12-16, by 06:20 UTC (Phase 01 commit `24a09ff`) |
 | **Question** | Is the kind of this request a feature? |
 | **Interview question** | [01/1](./phase-01-feature-analysis/phase.md#interview) |
 | **Decision** | Feature: the view gains a method-level pane, tracing from any method and consumer highlighting. Decided under delegation (autonomous). |
@@ -32,7 +32,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | FEATURE ANALYSIS PHASE |
-| **When** | 2026-12-16 06:24 UTC |
+| **When** | 2026-12-16, by 06:20 UTC (Phase 01 commit `24a09ff`) |
 | **Question** | Which system area does the request concern? |
 | **Interview question** | [01/2](./phase-01-feature-analysis/phase.md#interview) |
 | **Decision** | The `view.html` page of the `arch-ontology-components` skill (its left pane and its diagram), plus the trace data in `components.json` that option B adds. Decided under delegation (autonomous). |
@@ -49,7 +49,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | FEATURE ANALYSIS PHASE |
-| **When** | 2026-12-16 06:24 UTC |
+| **When** | 2026-12-16, by 06:20 UTC (Phase 01 commit `24a09ff`) |
 | **Question** | Does the left pane list the service contract methods of every component, in every role? |
 | **Interview question** | [01/3](./phase-01-feature-analysis/phase.md#interview) |
 | **Decision** | Yes: every component of every role, with each of its contract methods. Decided under delegation (autonomous). |
@@ -66,7 +66,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | FEATURE ANALYSIS PHASE |
-| **When** | 2026-12-16 06:24 UTC |
+| **When** | 2026-12-16, by 06:20 UTC (Phase 01 commit `24a09ff`) |
 | **Question** | Can every contract method in the pane be traced, with its chain recorded in `components.json` (option B)? |
 | **Interview question** | [01/4](./phase-01-feature-analysis/phase.md#interview) |
 | **Decision** | Yes: `components.json` records a chain for every contract method, as an additive change; how it is keyed is settled in Phase 03 ([O-3](./phase-01-feature-analysis/phase.md#o-3)). Decided under delegation (autonomous). |
@@ -83,7 +83,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | FEATURE ANALYSIS PHASE |
-| **When** | 2026-12-16 06:24 UTC |
+| **When** | 2026-12-16, by 06:20 UTC (Phase 01 commit `24a09ff`) |
 | **Question** | Does "drop the Operations section" apply to the view's left pane only, so that operations stay in `components.json`, `summary.md` and the component pages? |
 | **Interview question** | [01/5](./phase-01-feature-analysis/phase.md#interview) |
 | **Decision** | Yes: the pane's Operations section goes; operations stay everywhere else. Decided under delegation (autonomous). |
@@ -100,7 +100,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | FEATURE ANALYSIS PHASE |
-| **When** | 2026-12-16 06:24 UTC |
+| **When** | 2026-12-16, by 06:20 UTC (Phase 01 commit `24a09ff`) |
 | **Question** | When a component box is clicked, are the components that consume it (call it) highlighted, with the connecting edges? |
 | **Interview question** | [01/6](./phase-01-feature-analysis/phase.md#interview) |
 | **Decision** | Yes: the consumers and the edges from them to the clicked component are highlighted. Whether the components it calls are also shown (in a second style) is a hypothesis ([H-4](./phase-01-feature-analysis/phase.md#h-4)). Taken under `stops: proceed`. Decided under delegation (autonomous). |
@@ -117,7 +117,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | FEATURE ANALYSIS PHASE |
-| **When** | 2026-12-16 06:24 UTC |
+| **When** | 2026-12-16, by 06:20 UTC (Phase 01 commit `24a09ff`) |
 | **Question** | Are the consumers the direct callers (one call away), not every component upstream? |
 | **Interview question** | [01/7](./phase-01-feature-analysis/phase.md#interview) |
 | **Decision** | Direct callers. Taken under `stops: proceed`, as the most reversible answer. Decided under delegation (autonomous). |
@@ -134,7 +134,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | FEATURE ANALYSIS PHASE |
-| **When** | 2026-12-16 06:24 UTC |
+| **When** | 2026-12-16, by 06:20 UTC (Phase 01 commit `24a09ff`) |
 | **Question** | Does the highlighting apply to a component of every role, not only to an Engine, and name no role in the view? |
 | **Interview question** | [01/8](./phase-01-feature-analysis/phase.md#interview) |
 | **Decision** | Yes: every component, whatever its role; the view hard-wires no role name. Decided under delegation (autonomous). |
@@ -151,7 +151,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | COMPLIANCE & REVIEW PHASE |
-| **When** | 2026-12-16 06:56 UTC |
+| **When** | 2026-12-16, 06:25 – 06:27 UTC (between commits `444a164` and `8296ad7`) |
 | **Question** | Where in `components.json` do the chains of every contract method go? |
 | **Interview question** | [03/1](./phase-03-compliance-review/phase.md#interview) |
 | **Decision** | A new key `method_chains`, keyed `Component.Method`, same entry shape as `chains`, for every contract method and every operation; `chains` unchanged. Decided under delegation (autonomous). |
@@ -168,7 +168,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | COMPLIANCE & REVIEW PHASE |
-| **When** | 2026-12-16 06:56 UTC |
+| **When** | 2026-12-16, 06:25 – 06:27 UTC (between commits `444a164` and `8296ad7`) |
 | **Question** | Where does the logic of the pane (what it lists for a search) and of the consumers of a component live, so that a node test can run it? |
 | **Interview question** | [03/2](./phase-03-compliance-review/phase.md#interview) |
 | **Decision** | As DOM-free functions in `viewer/layout.js`, run by the existing `run_view` harness; `app.js` only turns their result into HTML and handlers. No new viewer module. Decided under delegation (autonomous). |
@@ -185,7 +185,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | COMPLIANCE & REVIEW PHASE |
-| **When** | 2026-12-16 06:56 UTC |
+| **When** | 2026-12-16, 06:25 – 06:27 UTC (between commits `444a164` and `8296ad7`) |
 | **Question** | Does a component's Markdown page get a chain per contract method in this bundle? |
 | **Interview question** | [03/3](./phase-03-compliance-review/phase.md#interview) |
 | **Decision** | No: the Markdown pages keep their operation chains; `method_chains` is in `components.json` for scripts and the view. Decided under delegation (autonomous). |
@@ -202,7 +202,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | SPECIFICATION PHASE |
-| **When** | 2026-12-16 07:14 UTC |
+| **When** | 2026-12-16, 06:27 – 06:32 UTC (between commits `8296ad7` and `faabcbe`) |
 | **Question** | Does the pane show every component's contract methods expanded by default, with each component collapsible? |
 | **Interview question** | [04/1](./phase-04-specification/phase.md#interview) |
 | **Decision** | Yes: a `<details open>` per component; the reader can collapse it. Taken under `stops: proceed`. Decided under delegation (autonomous). |
@@ -219,7 +219,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | SPECIFICATION PHASE |
-| **When** | 2026-12-16 07:14 UTC |
+| **When** | 2026-12-16, 06:27 – 06:32 UTC (between commits `8296ad7` and `faabcbe`) |
 | **Question** | Does a search keep a component when its name or a method name matches, show all its methods, and mark the matching ones? |
 | **Interview question** | [04/2](./phase-04-specification/phase.md#interview) |
 | **Decision** | Yes. Decided under delegation (autonomous). |
@@ -236,7 +236,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | SPECIFICATION PHASE |
-| **When** | 2026-12-16 07:14 UTC |
+| **When** | 2026-12-16, 06:27 – 06:32 UTC (between commits `8296ad7` and `faabcbe`) |
 | **Question** | Are the consumers the distinct other components with a call to the clicked component, so that a self-call does not count? |
 | **Interview question** | [04/3](./phase-04-specification/phase.md#interview) |
 | **Decision** | Yes; an unclassified caller counts like any other. Decided under delegation (autonomous). |
@@ -253,7 +253,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | SPECIFICATION PHASE |
-| **When** | 2026-12-16 07:14 UTC |
+| **When** | 2026-12-16, 06:27 – 06:32 UTC (between commits `8296ad7` and `faabcbe`) |
 | **Question** | Is a component with no contract method still listed in the pane, with the text "no contract methods"? |
 | **Interview question** | [04/4](./phase-04-specification/phase.md#interview) |
 | **Decision** | Yes. Decided under delegation (autonomous). |
@@ -270,7 +270,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | SPECIFICATION PHASE |
-| **When** | 2026-12-16 07:14 UTC |
+| **When** | 2026-12-16, 06:27 – 06:32 UTC (between commits `8296ad7` and `faabcbe`) |
 | **Question** | Does the deep link `#o=<Component>.<Method>` accept any method that has a chain, and do two overload rows trace the one shared chain? |
 | **Interview question** | [04/5](./phase-04-specification/phase.md#interview) |
 | **Decision** | Yes to both: `#o=` keeps working for operations and now also takes any other method; both overload rows carry the same key. Decided under delegation (autonomous). |
@@ -278,5 +278,39 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | a new deep link `#k=` for methods; one pane row per overload group |
 | **Materiality** | not material |
 | **Reach** | local — extends a deep link without changing what an existing link does |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-17"></a>
+## DD-17 — Deviation 1: three stale-sample tests failed after the seams, not two
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-16, 06:36 UTC |
+| **Question** | Does the run continue, given that plan 1.3 expected two stale-sample failures after the seams and there were three? |
+| **Interview question** | — (Phase 05 deviation) |
+| **Decision** | Approved: continue; plan 5.2 rebuilds the sample, and all three pass after it. Decided under delegation (autonomous). |
+| **Basis** | lesson `2026-12-14.viewer_or_taxonomy_change_makes_the_sample_stale`; [Deviation 1](./phase-05-implementation/phase.md#deviations) |
+| **Alternatives** | stop for the Architect |
+| **Materiality** | not material — no scenario, contract or scope changes |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-18"></a>
+## DD-18 — Deviation 2: bring contractList fields and the row font in line with the plan
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-16, 06:36 UTC |
+| **Question** | Does the code follow the plan (fields `inferred` and `text`, monospace rows), or does the plan change to follow the first code? |
+| **Interview question** | — (Phase 05 deviation) |
+| **Decision** | The code follows the plan (`b68754d`). Decided under delegation (autonomous). |
+| **Basis** | Phase 04 plan 3.2 and 4.2 (approved and frozen) |
+| **Alternatives** | change the plan |
+| **Materiality** | not material |
+| **Reach** | local |
 | **ADR** | none — local |
 | **Status** | DELEGATED |

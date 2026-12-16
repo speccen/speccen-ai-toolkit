@@ -18,6 +18,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [delegated-decisions](./delegated-decisions.md) | DelegatedDecisions | Decisions taken under delegation in autonomous mode — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -53,3 +54,10 @@ type: Index
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | The map sidebar lists every component's service; any method can be traced; a click on a component shows its consumers |
 | [specification](./phase-04-specification/specification.html) | Specification | COMPLETE | Intent specification — the sidebar lists every component's service contract, any method can be traced from method_chains, and a click on a component marks its consumers |
 | [specification (Markdown)](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent specification (reduced Markdown projection of specification.html) |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | method_chains, the service contract sidebar, a trace for any method and consumer highlighting implemented; T-1 – T-5 green; 98 tests pass |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | method_chains, the service contract sidebar, a trace for any method and consumer highlighting implemented; T-1 – T-5 green; 98 tests pass; register without divergence |

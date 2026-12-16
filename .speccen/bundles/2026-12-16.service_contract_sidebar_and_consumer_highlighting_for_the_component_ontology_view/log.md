@@ -6,6 +6,13 @@ type: Log
 
 ## 2026-12-16
 
+- **07:37 — IMPLEMENTATION → CLOSE-OUT** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#delegate-gate-check)); the delegate accepts the implementation · mode: autonomous (bundle config)
+- **07:37 — IMPLEMENTATION** — verifier run 1: K-1 – K-13 confirmed; `test_register.py sync --write --final` exit 0, no divergence
+- **07:38 — IMPLEMENTATION subagent** — gate-check verifier (Phase 05, run 1), 13 claims · model: session model (verifier rule)
+- **07:36 — IMPLEMENTATION** — Deviation 1 (DD-17) and Deviation 2 (DD-18), both local, approved under delegation; `b68754d` aligns the code with the plan
+- **07:35 — IMPLEMENTATION** — implementation and sample committed (`dd2b2f8`); 98 tests OK; headless check of the `app.js` wiring passed
+- **07:36 — note** — correction: the entry times from 07:24 to 08:31 below were estimated during the run and run ahead of the clock. The commit times are the true times (local): Phase 01 `24a09ff` 07:20, Phase 02 `444a164` 07:25, Phase 03 `8296ad7` 07:27, Phase 04 `faabcbe` 07:32. The **When** rows of DD-1 – DD-16 now give the commit bounds. From here on, entry times are read from the clock.
+- **07:33 — IMPLEMENTATION** — phase started; no new prompt (autonomous transition); plan confirmed by the delegate; seams and T-1 – T-5 committed (`8f048c7`), all five red on assertions
 - **08:31 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#delegate-gate-check)); plan and Test Plan approved under delegation; specification and intent seeds frozen · mode: autonomous (bundle config)
 - **08:30 — SPECIFICATION** — verifier run 1: K-1 – K-13 confirmed
 - **08:26 — SPECIFICATION subagent** — gate-check verifier (Phase 04, run 1), 13 claims · model: session model (verifier rule)
