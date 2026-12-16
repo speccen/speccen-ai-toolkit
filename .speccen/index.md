@@ -55,6 +55,8 @@ type: Index
 - [ClientApi is a role before Client for controllers and endpoints](./decisions/2026-12-14.client_api_role.md) — active
 - [Generic is a role with no default rule](./decisions/2026-12-14.generic_role.md) — active
 - [The design language covers all eight legend items](./decisions/2026-12-14.legend_items_in_the_design_language.md) — active
+- [A trace chain for every contract method in components.json](./decisions/2026-12-16.chain_for_every_contract_method.md) — active
+- [The chains of every method go under method_chains; chains stays per operation](./decisions/2026-12-16.method_chains_key.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active

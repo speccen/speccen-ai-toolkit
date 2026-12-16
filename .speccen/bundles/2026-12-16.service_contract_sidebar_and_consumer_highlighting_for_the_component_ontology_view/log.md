@@ -6,6 +6,10 @@ type: Log
 
 ## 2026-12-16
 
+- **07:44 — REVIEW ROUND** — review round
+- **07:44 — REVIEW ROUND** — recorded: ADRs `2026-12-16.chain_for_every_contract_method` and `2026-12-16.method_chains_key` DECIDED with compliance responses; DD-1 – DD-18 ADOPTED; G-1, G-2 graduated to `.speccen/decisions/`; G-3 kept local; feature node `produced` and store index updated
+- **07:44 — REVIEW ROUND** — accept
+- **07:44 — REVIEW ROUND** — the Architect accepted every proposed answer of the review round R/1 – R/8: R/1 ADR `2026-12-16.chain_for_every_contract_method` "yes; record it as decided"; R/2 ADR `2026-12-16.method_chains_key` "yes; record it as decided"; R/3 DD-6 yes; R/4 DD-7 yes; R/5 DD-12 yes; R/6 DD-1 – DD-5, DD-8 – DD-11, DD-13 – DD-18 adopt all; R/7 G-1, G-2 promote; R/8 G-3 keep local
 - **07:39 — CLOSE-OUT** — complete; three outcome seeds; feature node, specification and test register in the store; graduation proposal G-1 – G-3 pending; record repair: Phase 05 headless count 18 → 17 groups · mode: autonomous (bundle config)
 - **07:39 — CLOSE-OUT** — phase started; no new prompt (autonomous transition)
 - **07:37 — IMPLEMENTATION → CLOSE-OUT** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#delegate-gate-check)); the delegate accepts the implementation · mode: autonomous (bundle config)

@@ -2,7 +2,7 @@
 type: Phase
 phase: "06 — Close-out"
 status: COMPLETE
-description: Three outcome seeds written; feature node, specification and test register graduated; 2 binding ADRs pending; graduation proposal pending
+description: Three outcome seeds written; feature node, specification and test register graduated; 2 binding ADRs decided; 2 decisions graduated
 ---
 
 <a id="phase-top"></a>
@@ -26,19 +26,19 @@ description: Three outcome seeds written; feature node, specification and test r
 - Seeds: [doc-executive](./doc-executive.md), [doc-business](./doc-business.md), [doc-technical](./doc-technical.md). Each one links its Phase 04 intent seed where one exists.
 - Record repair: the Phase 05 headless check counted 18 groups. The true count is 17: the first count also matched the template string in the inlined `layout.js`. Corrected in [Phase 05](../phase-05-implementation/phase.md#headless-check).
 
-Binding decisions: 2 · ADRs: 2 (decided 0, pending 2)
+Binding decisions: 2 · ADRs: 2 (decided 2, pending 0)
 
 | Binding decision | ADR | Status |
 |---|---|---|
-| [DD-4](../delegated-decisions.md#dd-4) (B-1, B-6) | [2026-12-16.chain_for_every_contract_method](../adrs/2026-12-16.chain_for_every_contract_method.md) | PENDING |
-| [DD-9](../delegated-decisions.md#dd-9) | [2026-12-16.method_chains_key](../adrs/2026-12-16.method_chains_key.md) | PENDING |
+| [DD-4](../delegated-decisions.md#dd-4) (B-1, B-6) | [2026-12-16.chain_for_every_contract_method](../adrs/2026-12-16.chain_for_every_contract_method.md) | DECIDED (review round) |
+| [DD-9](../delegated-decisions.md#dd-9) | [2026-12-16.method_chains_key](../adrs/2026-12-16.method_chains_key.md) | DECIDED (review round) |
 
-Durable store (mechanical part, done): feature node `features/2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view/node.md` (spine; `produced: []` until the proposal is decided), `specification.html` / `.md` and `test-register.md` copied (`test_register.py sync --final` exit 0), the store `index.md` Features list and `timeline.md` updated. No override of a Tier-2 ADR → nothing graduates by necessity.
+Durable store (mechanical part, done): feature node `features/2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view/node.md` (spine; `produced` lists the two graduated decisions), `specification.html` / `.md` and `test-register.md` copied (`test_register.py sync --final` exit 0), the store `index.md` Features list and `timeline.md` updated. No override of a Tier-2 ADR → nothing graduates by necessity.
 
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
 
-Pending: the Architect decides it. Nothing discretionary was written to `.speccen/`.
+Decided by the Architect in the review round (2026-12-16): G-1 and G-2 promoted to `.speccen/decisions/`; G-3 kept local.
 
 | # | Candidate | Proposed | Evidence |
 |---|---|---|---|
@@ -49,13 +49,9 @@ Pending: the Architect decides it. Nothing discretionary was written to `.specce
 <a id="outcome"></a>
 ## Outcome
 
-Close-out done in autonomous mode. The core workflow is complete. The Architect's review is pending: the binding ADRs, the delegated decisions and the graduation proposal.
+Close-out done in autonomous mode. The core workflow is complete. The Architect's review round is done: both binding ADRs decided, all delegated decisions adopted, two decisions graduated.
 
 <a id="open-items"></a>
 ## Open Items
 
-| # | Item | Awaits |
-|---|---|---|
-| ADR | [2026-12-16.chain_for_every_contract_method \| chains for every contract method], [2026-12-16.method_chains_key \| new key method_chains] | the Architect's decision |
-| DD-6, DD-7, DD-12 | MATERIAL — unconfirmed delegated decisions | the review round |
-| G-1 – G-3 | the graduation proposal | the Architect's decision |
+none — the review round settled every item.

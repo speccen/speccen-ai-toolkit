@@ -8,8 +8,8 @@ type: Index
 
 | ADR | Date | Status | Description |
 |---|---|---|---|
-| [2026-12-16.chain_for_every_contract_method](./adrs/2026-12-16.chain_for_every_contract_method.md) | 2026-12-16 | PENDING | Every contract method has a trace chain recorded in components.json (option B), as an additive change |
-| [2026-12-16.method_chains_key](./adrs/2026-12-16.method_chains_key.md) | 2026-12-16 | PENDING | Method chains go under a new key method_chains, keyed Component.Method; chains keeps its per-operation meaning |
+| [2026-12-16.chain_for_every_contract_method](./adrs/2026-12-16.chain_for_every_contract_method.md) | 2026-12-16 | DECIDED | Every contract method has a trace chain recorded in components.json (option B), as an additive change |
+| [2026-12-16.method_chains_key](./adrs/2026-12-16.method_chains_key.md) | 2026-12-16 | DECIDED | Method chains go under a new key method_chains, keyed Component.Method; chains keeps its per-operation meaning |
 
 ## Bundle Control
 
@@ -66,7 +66,7 @@ type: Index
 
 | File | Type | Status | Description |
 |---|---|---|---|
-| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Three outcome seeds written; feature node, specification and test register graduated; 2 binding ADRs pending; graduation proposal pending |
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Three outcome seeds written; feature node, specification and test register graduated; 2 binding ADRs decided; 2 decisions graduated |
 | [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | The sidebar lists every component's service contract, any method traces from method_chains, and a click on a component marks its consumers |
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | Architects navigate the component map by what each component offers and see who depends on a component |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | The map sidebar lists every component's service; any method can be traced; a click on a component shows its consumers |

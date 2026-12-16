@@ -23,10 +23,10 @@ description: The sidebar lists every component's service contract, any method tr
 
 **Deviations:** 2, both local → [detail](../phase-05-implementation/phase.md#deviations)
 
-**Binding decisions:** 2 · ADRs: 2 (decided 0, pending 2): `2026-12-16.chain_for_every_contract_method`, `2026-12-16.method_chains_key` → [ADRs](../index.md)
+**Binding decisions:** 2 · ADRs: 2 (decided 2, pending 0) → [ADRs](../index.md)
 
-**Delegated decisions:** 18 → [delegated-decisions.md](../delegated-decisions.md)
+**Delegated decisions:** 18, all adopted by the Architect → [delegated-decisions.md](../delegated-decisions.md)
 
-**Graduated to durable store:** none yet. The feature node, the specification and the test register were written mechanically → [.speccen/](../../../index.md)
+**Graduated to durable store:** 2 decisions (`2026-12-16.chain_for_every_contract_method`, `2026-12-16.method_chains_key`), plus the feature node, the specification and the test register → [.speccen/](../../../index.md)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided — G-1, G-2 promoted, G-3 kept local → [detail](./phase.md#graduation-proposal)

@@ -24,7 +24,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — sets no rule beyond this bundle |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/6, 2026-12-16 |
 
 <a id="dd-2"></a>
 ## DD-2 — Area is the view of the components layer
@@ -41,7 +41,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — sets no rule beyond this bundle |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/6, 2026-12-16 |
 
 <a id="dd-3"></a>
 ## DD-3 — The pane lists the service contract of every component
@@ -58,7 +58,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — the Architect's words decide it |
 | **Reach** | local — a UI listing |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/6, 2026-12-16 |
 
 <a id="dd-4"></a>
 ## DD-4 — Every contract method can be traced, from trace data in components.json
@@ -75,7 +75,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — the Architect's words decide it |
 | **Reach** | binding (B-1, B-6) — B-1: every later reader of `components.json` (scripts, the business-capability layer) can rely on a chain per contract method; B-6: extends the format that `2026-12-13.additive_components_format` governs |
 | **ADR** | [2026-12-16.chain_for_every_contract_method](./adrs/2026-12-16.chain_for_every_contract_method.md) — written at the start of Phase 03 |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — decided as ADR [2026-12-16.chain_for_every_contract_method](./adrs/2026-12-16.chain_for_every_contract_method.md) (review round R/1) |
 
 <a id="dd-5"></a>
 ## DD-5 — The Operations section leaves the pane only
@@ -92,7 +92,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — follows a standing decision |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/6, 2026-12-16 |
 
 <a id="dd-6"></a>
 ## DD-6 — A click highlights the components that consume the clicked one
@@ -109,7 +109,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed — it sets an acceptance scenario, and "relating to it, consuming it" can be read as "consumers" or as "all related, consumers first" |
 | **Reach** | local — a UI interaction |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/3, 2026-12-16 |
 
 <a id="dd-7"></a>
 ## DD-7 — Consumers are the direct callers
@@ -126,7 +126,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed — it sets an acceptance scenario |
 | **Reach** | local — a UI interaction |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/4, 2026-12-16 |
 
 <a id="dd-8"></a>
 ## DD-8 — Highlighting applies to every role
@@ -143,7 +143,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — follows a standing decision |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/6, 2026-12-16 |
 
 <a id="dd-9"></a>
 ## DD-9 — Method chains go under a new key, method_chains
@@ -160,7 +160,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — the standing decisions leave only (b) |
 | **Reach** | binding (B-1, B-6) — B-1: later readers look up a method's chain under this key; B-6: extends the format the standing additive decisions govern |
 | **ADR** | [2026-12-16.method_chains_key](./adrs/2026-12-16.method_chains_key.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — decided as ADR [2026-12-16.method_chains_key](./adrs/2026-12-16.method_chains_key.md) (review round R/2) |
 
 <a id="dd-10"></a>
 ## DD-10 — The pane and consumer logic are pure functions in layout.js
@@ -177,7 +177,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — follows a standing decision |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/6, 2026-12-16 |
 
 <a id="dd-11"></a>
 ## DD-11 — The Markdown pages do not change
@@ -194,7 +194,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — no rule beyond this bundle |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/6, 2026-12-16 |
 
 <a id="dd-12"></a>
 ## DD-12 — The pane shows the methods expanded, each component collapsible
@@ -211,7 +211,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed — it sets an acceptance scenario; the basis says "list", but not whether a list may start collapsed |
 | **Reach** | local — a UI choice |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/5, 2026-12-16 |
 
 <a id="dd-13"></a>
 ## DD-13 — Search keeps a component on a name or method match and marks the matching methods
@@ -228,7 +228,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — a UI choice |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/6, 2026-12-16 |
 
 <a id="dd-14"></a>
 ## DD-14 — Consumers are the distinct other components with a call to the clicked one
@@ -245,7 +245,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — a UI choice |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/6, 2026-12-16 |
 
 <a id="dd-15"></a>
 ## DD-15 — A component with no contract method is still listed
@@ -262,7 +262,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — a UI choice |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/6, 2026-12-16 |
 
 <a id="dd-16"></a>
 ## DD-16 — #o= accepts any method; overloads trace one shared chain
@@ -279,7 +279,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — extends a deep link without changing what an existing link does |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/6, 2026-12-16 |
 
 <a id="dd-17"></a>
 ## DD-17 — Deviation 1: three stale-sample tests failed after the seams, not two
@@ -296,7 +296,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — no scenario, contract or scope changes |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/6, 2026-12-16 |
 
 <a id="dd-18"></a>
 ## DD-18 — Deviation 2: bring contractList fields and the row font in line with the plan
@@ -313,4 +313,4 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round R/6, 2026-12-16 |
