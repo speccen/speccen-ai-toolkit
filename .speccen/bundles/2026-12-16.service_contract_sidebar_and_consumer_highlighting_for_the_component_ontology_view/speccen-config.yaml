@@ -1,0 +1,4 @@
+# This bundle's overrides of .speccen/speccen-config.yaml — committed. Set only what differs.
+mode: autonomous             # chosen at session start
+stops: proceed               # stated by the Architect at session start
+tests: light                 # chosen at session start — light · standard · full
