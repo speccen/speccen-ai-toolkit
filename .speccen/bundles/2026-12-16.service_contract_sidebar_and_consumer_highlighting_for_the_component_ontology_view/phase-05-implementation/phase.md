@@ -118,7 +118,7 @@ Chrome headless (`--dump-dom`, 3 s virtual time) opened the sample `view.html` a
 | `#c=PricingEngine` | `c:BookingManager` | `c:PricingEngine` | 1 | "PricingEngine — Engine …" | — |
 | `#o=SeatingEngine.Assign` | `c:BookingAccess`, `c:EventAccess`, `c:SeatingEngine`, `t:booking.seat_assignment`, `t:core.Speakers`, `t:events.seat` | — | 5 | "Method of SeatingEngine" | the row `SeatingEngine.Assign` has `on` |
 
-On the `#c=SeatingEngine` page (read at `dd2b2f8`), the list holds 18 `<details class="comp" open>` groups and 37 method rows, and has no Operations heading. The role headings run in taxonomy order, from ClientApi to Utility. Not checked: what a person sees when closing a group (needs a real click) and the look (not covered, per the Test Plan).
+On the `#c=SeatingEngine` page (read at `dd2b2f8`), the list holds 17 `<details class="comp" open>` groups (one per component), 37 method rows and one "no contract methods" (corrected in Phase 06: the first count, 18, also counted the template string in the inlined `layout.js`), and has no Operations heading. The role headings run in taxonomy order, from ClientApi to Utility. Not checked: what a person sees when closing a group (needs a real click) and the look (not covered, per the Test Plan).
 
 <a id="test-runs"></a>
 ## Test runs

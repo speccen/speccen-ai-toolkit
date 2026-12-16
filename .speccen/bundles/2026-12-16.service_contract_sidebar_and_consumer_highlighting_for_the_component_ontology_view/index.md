@@ -61,3 +61,13 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | method_chains, the service contract sidebar, a trace for any method and consumer highlighting implemented; T-1 – T-5 green; 98 tests pass |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | method_chains, the service contract sidebar, a trace for any method and consumer highlighting implemented; T-1 – T-5 green; 98 tests pass; register without divergence |
+
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Three outcome seeds written; feature node, specification and test register graduated; 2 binding ADRs pending; graduation proposal pending |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | The sidebar lists every component's service contract, any method traces from method_chains, and a click on a component marks its consumers |
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | Architects navigate the component map by what each component offers and see who depends on a component |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | The map sidebar lists every component's service; any method can be traced; a click on a component shows its consumers |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | components.json gets method_chains; the viewer lists every contract, traces any method and marks a component's consumers; 5 new Proof tests |
