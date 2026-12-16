@@ -74,7 +74,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | option A — the view computes the chain itself, no format change; only Manager operations stay traceable |
 | **Materiality** | not material — the Architect's words decide it |
 | **Reach** | binding (B-1, B-6) — B-1: every later reader of `components.json` (scripts, the business-capability layer) can rely on a chain per contract method; B-6: extends the format that `2026-12-13.additive_components_format` governs |
-| **ADR** | carried to Phase 03 — [Binding decisions for Phase 03](./phase-01-feature-analysis/phase.md#binding-decisions) |
+| **ADR** | [2026-12-16.chain_for_every_contract_method](./adrs/2026-12-16.chain_for_every_contract_method.md) — written at the start of Phase 03 |
 | **Status** | DELEGATED |
 
 <a id="dd-5"></a>
@@ -142,5 +142,56 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Alternatives** | Engines only |
 | **Materiality** | not material |
 | **Reach** | local — follows a standing decision |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-9"></a>
+## DD-9 — Method chains go under a new key, method_chains
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-16 06:56 UTC |
+| **Question** | Where in `components.json` do the chains of every contract method go? |
+| **Interview question** | [03/1](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | A new key `method_chains`, keyed `Component.Method`, same entry shape as `chains`, for every contract method and every operation; `chains` unchanged. Decided under delegation (autonomous). |
+| **Basis** | standing decisions `2026-12-13.additive_components_format`, `2026-12-14.format_changes_stay_additive` ("no key is removed or changes meaning"); `SKILL.md:216` ("chains — per operation"); log.md 07:18 ("option B") |
+| **Alternatives** | (a) every method into `chains` — changes its meaning, would need the Architect's override of a standing ADR |
+| **Materiality** | not material — the standing decisions leave only (b) |
+| **Reach** | binding (B-1, B-6) — B-1: later readers look up a method's chain under this key; B-6: extends the format the standing additive decisions govern |
+| **ADR** | [2026-12-16.method_chains_key](./adrs/2026-12-16.method_chains_key.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-10"></a>
+## DD-10 — The pane and consumer logic are pure functions in layout.js
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-16 06:56 UTC |
+| **Question** | Where does the logic of the pane (what it lists for a search) and of the consumers of a component live, so that a node test can run it? |
+| **Interview question** | [03/2](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | As DOM-free functions in `viewer/layout.js`, run by the existing `run_view` harness; `app.js` only turns their result into HTML and handlers. No new viewer module. Decided under delegation (autonomous). |
+| **Basis** | standing decision `2026-12-13.view_logic_tested_with_node` ("The viewer's pure functions … live in `layout.js` with no DOM access; a Python unit test runs them with `node`") |
+| **Alternatives** | a new module `pane.js` (needs `render_view.MODULES` and the test's `VIEW_MODULES` updated); the logic inside `app.js` (untestable) |
+| **Materiality** | not material |
+| **Reach** | local — follows a standing decision |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-11"></a>
+## DD-11 — The Markdown pages do not change
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-16 06:56 UTC |
+| **Question** | Does a component's Markdown page get a chain per contract method in this bundle? |
+| **Interview question** | [03/3](./phase-03-compliance-review/phase.md#interview) |
+| **Decision** | No: the Markdown pages keep their operation chains; `method_chains` is in `components.json` for scripts and the view. Decided under delegation (autonomous). |
+| **Basis** | log.md 07:18 — the request names the pane and the diagram only; [DD-5](#dd-5) |
+| **Alternatives** | a "Reaches / Tables / External APIs" block per contract method on each component page |
+| **Materiality** | not material |
+| **Reach** | local — no rule beyond this bundle |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
