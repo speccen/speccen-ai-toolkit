@@ -5294,6 +5294,409 @@
       "apis": []
     }
   },
+  "method_chains": {
+    "BillingAccess.AddPayment": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "billing.payment"
+      ],
+      "apis": []
+    },
+    "BillingAccess.AddRefund": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "billing.refund"
+      ],
+      "apis": []
+    },
+    "BillingAccess.CreateInvoice": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "billing.invoice",
+        "billing.invoice_line"
+      ],
+      "apis": []
+    },
+    "BillingManager.Invoice": {
+      "reaches": [
+        "BillingAccess.CreateInvoice",
+        "BookingAccess.Lines",
+        "ClockUtility.Today",
+        "InvoicingEngine.Compose",
+        "MailAccess.SendInvoice"
+      ],
+      "cycle": false,
+      "tables": [
+        "billing.invoice",
+        "billing.invoice_line",
+        "booking.booking_line"
+      ],
+      "apis": [
+        "MailAccess"
+      ]
+    },
+    "BillingManager.RecordPayment": {
+      "reaches": [
+        "BillingAccess.AddPayment",
+        "PaymentGatewayAccess.Capture"
+      ],
+      "cycle": false,
+      "tables": [
+        "billing.payment"
+      ],
+      "apis": [
+        "PaymentGateway"
+      ]
+    },
+    "BillingManager.Refund": {
+      "reaches": [
+        "BillingAccess.AddRefund",
+        "PaymentGatewayAccess.Refund"
+      ],
+      "cycle": false,
+      "tables": [
+        "billing.refund"
+      ],
+      "apis": [
+        "PaymentGateway"
+      ]
+    },
+    "BookingAccess.AddToWaitlist": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "booking.waitlist_entry"
+      ],
+      "apis": []
+    },
+    "BookingAccess.AssignSeats": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "booking.seat_assignment"
+      ],
+      "apis": []
+    },
+    "BookingAccess.Cancel": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "booking.booking"
+      ],
+      "apis": []
+    },
+    "BookingAccess.Create": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "booking.booking",
+        "booking.booking_line"
+      ],
+      "apis": []
+    },
+    "BookingAccess.Holder": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "booking.booking"
+      ],
+      "apis": []
+    },
+    "BookingAccess.Lines": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "booking.booking_line"
+      ],
+      "apis": []
+    },
+    "BookingAccess.RecordCheckIn": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "booking.check_in"
+      ],
+      "apis": []
+    },
+    "BookingManager.Book": {
+      "reaches": [
+        "BillingAccess.CreateInvoice",
+        "BillingManager.Invoice",
+        "BookingAccess.AssignSeats",
+        "BookingAccess.Create",
+        "BookingAccess.Lines",
+        "ClockUtility.Today",
+        "EventAccess.CheapestTicketType",
+        "EventAccess.FreeSeats",
+        "InvoicingEngine.Compose",
+        "MailAccess.SendInvoice",
+        "PricingEngine.Price",
+        "SeatingEngine.Assign"
+      ],
+      "cycle": false,
+      "tables": [
+        "billing.invoice",
+        "billing.invoice_line",
+        "booking.booking",
+        "booking.booking_line",
+        "booking.seat_assignment",
+        "core.Speakers",
+        "events.seat",
+        "events.ticket_type"
+      ],
+      "apis": [
+        "MailAccess"
+      ]
+    },
+    "BookingManager.Cancel": {
+      "reaches": [
+        "BookingAccess.Cancel"
+      ],
+      "cycle": false,
+      "tables": [
+        "booking.booking"
+      ],
+      "apis": []
+    },
+    "BookingManager.JoinWaitlist": {
+      "reaches": [
+        "BookingAccess.AddToWaitlist"
+      ],
+      "cycle": false,
+      "tables": [
+        "booking.waitlist_entry"
+      ],
+      "apis": []
+    },
+    "BookingsController.CheckIn": {
+      "reaches": [
+        "BookingAccess.Holder",
+        "BookingAccess.RecordCheckIn",
+        "CheckInManager.CheckIn",
+        "PersonAccess.Find"
+      ],
+      "cycle": false,
+      "tables": [
+        "booking.booking",
+        "booking.check_in",
+        "core.person"
+      ],
+      "apis": []
+    },
+    "BookingsController.Delete": {
+      "reaches": [
+        "BookingAccess.Cancel",
+        "BookingManager.Cancel"
+      ],
+      "cycle": false,
+      "tables": [
+        "booking.booking"
+      ],
+      "apis": []
+    },
+    "BookingsController.Post": {
+      "reaches": [
+        "BillingAccess.CreateInvoice",
+        "BillingManager.Invoice",
+        "BookingAccess.AssignSeats",
+        "BookingAccess.Create",
+        "BookingAccess.Lines",
+        "BookingManager.Book",
+        "ClockUtility.Today",
+        "EventAccess.CheapestTicketType",
+        "EventAccess.FreeSeats",
+        "InvoicingEngine.Compose",
+        "MailAccess.SendInvoice",
+        "PricingEngine.Price",
+        "SeatingEngine.Assign"
+      ],
+      "cycle": false,
+      "tables": [
+        "billing.invoice",
+        "billing.invoice_line",
+        "booking.booking",
+        "booking.booking_line",
+        "booking.seat_assignment",
+        "core.Speakers",
+        "events.seat",
+        "events.ticket_type"
+      ],
+      "apis": [
+        "MailAccess"
+      ]
+    },
+    "CheckInManager.CheckIn": {
+      "reaches": [
+        "BookingAccess.Holder",
+        "BookingAccess.RecordCheckIn",
+        "PersonAccess.Find"
+      ],
+      "cycle": false,
+      "tables": [
+        "booking.booking",
+        "booking.check_in",
+        "core.person"
+      ],
+      "apis": []
+    },
+    "ClockUtility.Now": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [],
+      "apis": []
+    },
+    "ClockUtility.Today": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [],
+      "apis": []
+    },
+    "EventAccess.CheapestTicketType": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "events.ticket_type"
+      ],
+      "apis": []
+    },
+    "EventAccess.FreeSeats": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "core.Speakers",
+        "events.seat"
+      ],
+      "apis": []
+    },
+    "EventAccess.SessionsAfter": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "events.session"
+      ],
+      "apis": []
+    },
+    "EventAccess.SetStatus": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "events.event"
+      ],
+      "apis": []
+    },
+    "EventManager.ListUpcoming": {
+      "reaches": [
+        "ClockUtility.Now",
+        "EventAccess.SessionsAfter"
+      ],
+      "cycle": false,
+      "tables": [
+        "events.session"
+      ],
+      "apis": []
+    },
+    "EventManager.Publish": {
+      "reaches": [
+        "EventAccess.SetStatus"
+      ],
+      "cycle": false,
+      "tables": [
+        "events.event"
+      ],
+      "apis": []
+    },
+    "EventsController.Publish": {
+      "reaches": [
+        "EventAccess.SetStatus",
+        "EventManager.Publish"
+      ],
+      "cycle": false,
+      "tables": [
+        "events.event"
+      ],
+      "apis": []
+    },
+    "EventsController.Upcoming": {
+      "reaches": [
+        "ClockUtility.Now",
+        "EventAccess.SessionsAfter",
+        "EventManager.ListUpcoming"
+      ],
+      "cycle": false,
+      "tables": [
+        "events.session"
+      ],
+      "apis": []
+    },
+    "InvoicingEngine.Compose": {
+      "reaches": [
+        "BillingAccess.CreateInvoice",
+        "BookingAccess.Lines",
+        "ClockUtility.Today"
+      ],
+      "cycle": false,
+      "tables": [
+        "billing.invoice",
+        "billing.invoice_line",
+        "booking.booking_line"
+      ],
+      "apis": []
+    },
+    "MailAccess.SendInvoice": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [],
+      "apis": [
+        "MailAccess"
+      ]
+    },
+    "PaymentGatewayAccess.Capture": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [],
+      "apis": [
+        "PaymentGateway"
+      ]
+    },
+    "PaymentGatewayAccess.Refund": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [],
+      "apis": [
+        "PaymentGateway"
+      ]
+    },
+    "PersonAccess.Find": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [
+        "core.person"
+      ],
+      "apis": []
+    },
+    "PricingEngine.Price": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [],
+      "apis": []
+    },
+    "SeatingEngine.Assign": {
+      "reaches": [
+        "BookingAccess.AssignSeats",
+        "EventAccess.FreeSeats"
+      ],
+      "cycle": false,
+      "tables": [
+        "booking.seat_assignment",
+        "core.Speakers",
+        "events.seat"
+      ],
+      "apis": []
+    }
+  },
   "data_links": [
     {
       "id": "data:BillingAccess->Invoice",

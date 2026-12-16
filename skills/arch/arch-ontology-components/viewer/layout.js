@@ -43,12 +43,43 @@ const Layout = (() => {
     }
     return { pos, cols, bounds: { x: 0, y: 0, w: Math.max(W, x - GAPX + LEFT), h: height + 20 } };
   }
-  /* The nodes, edges and methods one operation's chain reaches. */
+  /* The nodes, edges and methods one method's chain reaches. */
   function marks(data, op) {
-    const chain = data.chains[op];
+    const chain = Model.chainOf(data, op);
     const t = chain && Model.trace(data, op);
     if (!t) return { nodes: [], edges: [], methods: [] };
     return { nodes: [...t.nodes].sort(), edges: [...t.edges].sort(), methods: [op, ...chain.reaches] };
+  }
+  /* The components that call component `name`: node ids and the edge keys from them to it. */
+  function consumers(data, name) {
+    const from = [...new Set(data.calls.filter((c) => c.to_component === name && c.from_component !== name).map((c) => c.from_component))].sort();
+    return { nodes: from.map((f) => "c:" + f), edges: from.map((f) => "c:" + f + ">c:" + name) };
+  }
+  /* The sidebar list: per role, the components that match q, each with its contract methods. */
+  function contractList(data, q) {
+    q = (q || "").toLowerCase();
+    const hit = (s) => !!q && String(s).toLowerCase().includes(q);
+    const out = [];
+    for (const role of data.roles) {
+      const comps = [];
+      for (const c of data.components) {
+        if (c.role !== role) continue;
+        const methods = (c.contract || []).map((e) => ({ name: e.name, key: c.name + "." + e.name, text: e.signature ? e.signature.text : "", hit: hit(e.name) }));
+        if (!q || hit(c.name) || methods.some((x) => x.hit)) comps.push({ name: c.name, inferred: (c.contract || []).some((e) => e.provenance === "inferred"), methods });
+      }
+      if (comps.length) out.push({ role, components: comps });
+    }
+    return out;
+  }
+  /* The sidebar list as escaped HTML. */
+  function paneHtml(data, q) {
+    const esc = Core.esc;
+    return contractList(data, q).map((s) => `<h3>${esc(s.role)}</h3>` + s.components.map((c) =>
+      `<details class="comp" open><summary><a href="#c=${esc(c.name)}" data-c="${esc(c.name)}">${esc(c.name)}</a> <span class="sub">${c.methods.length}</span></summary>`
+      + (c.methods.length
+        ? c.methods.map((m) => `<a class="meth${m.hit ? " hit" : ""}" href="#o=${esc(m.key)}" data-op="${esc(m.key)}" title="${esc(m.text || m.key)}">${esc(m.name)}</a>`).join("")
+        : `<p class="none">no contract methods</p>`)
+      + `</details>`).join("")).join("");
   }
   const DATA_FILL = "#4472C4", HEX = /^#[0-9A-Fa-f]{6}$/;
   /* Black or white, whichever has the higher contrast with fill (WCAG relative luminance); null for no colour. */
@@ -72,5 +103,5 @@ const Layout = (() => {
     out.push({ label: "Tables", fill: DATA_FILL, shape: "box" });
     return out;
   }
-  return { W, H, ROW, MAX, LEVELS, DATA_FILL, sizes, cut, place, marks, ink, look, legend };
+  return { W, H, ROW, MAX, LEVELS, DATA_FILL, sizes, cut, place, marks, ink, look, legend, consumers, contractList, paneHtml };
 })();

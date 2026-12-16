@@ -6,8 +6,9 @@
 Standard library only. The page has no external requests: the viewer's CSS and JavaScript modules
 (../viewer/) and the data are inlined, so it opens from disk (file://) and can be shared as one file.
 Components stand in one column per taxonomy role, then the tables and the external APIs they
-reach; declared links are solid, inferred dashed, certified bold; a click on an operation traces
-its chain. Table links open the data store's own view.html at that table. The same components.json gives
+reach; declared links are solid, inferred dashed, certified bold. The sidebar lists every
+component's service contract; a click on a method traces its chain, and a click on a component
+marks the components that call it. Table links open the data store's own view.html at that table. The same components.json gives
 a byte-identical view.html.
 
 Exit codes: 0 written, 2 usage or input error.

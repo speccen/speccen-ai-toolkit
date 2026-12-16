@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service contract sidebar and consumer highlighting for the component ontology view</title>
+<!--
+type: Specification
+phase: "04 — Specification"
+status: COMPLETE
+description: Intent specification — the sidebar lists every component's service contract, any method can be traced from method_chains, and a click on a component marks its consumers
+-->
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#5f5e58;--line:#d9d6cc;--card:#ffffff;--accent:#2f5d8a;--new:#e6f2e6;--newline:#3f8a4a;--chg:#fff3d6;--chgline:#b7861e;--code:#f2f0ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe6;--muted:#a8a69d;--line:#3a3935;--card:#1f1f1d;--accent:#8db6e0;--new:#1d2e1f;--newline:#6fbf7a;--chg:#33290f;--chgline:#d9a940;--code:#262624}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe6;--muted:#a8a69d;--line:#3a3935;--card:#1f1f1d;--accent:#8db6e0;--new:#1d2e1f;--newline:#6fbf7a;--chg:#33290f;--chgline:#d9a940;--code:#262624}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .3em}
+h2{font-size:1.25rem;margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.4em 0 .4em}
+p,li{max-width:72ch}
+.lede{color:var(--muted);font-size:1.05rem}
+.nav{font-size:.9rem;margin:.4em 0 1em}
+.nav a{color:var(--accent)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.facts li{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:.85rem}
+.toc{font-size:.9rem;columns:2;column-gap:24px;padding-left:18px}
+@media (max-width:600px){.toc{columns:1}}
+a{color:var(--accent)}
+code{background:var(--code);padding:1px 4px;border-radius:3px;font-size:.88em}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+tr.new td{background:var(--new)}
+tr.chg td{background:var(--chg)}
+.legend{font-size:.82rem;color:var(--muted)}
+.legend span{display:inline-block;padding:0 6px;border-radius:3px;margin-right:6px}
+.req{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px;margin:10px 0}
+.req h3{margin:.1em 0 .3em}
+.req ul{margin:.3em 0;padding-left:20px}
+figure{margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
+svg text{fill:var(--fg);font:13px system-ui,sans-serif}
+svg .box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+svg .boxnew{fill:var(--new);stroke:var(--newline);stroke-width:1.5}
+svg .boxchg{fill:var(--chg);stroke:var(--chgline);stroke-width:1.5}
+svg .arrow{stroke:var(--muted);stroke-width:1.5;fill:none;marker-end:url(#ah)}
+svg .arrownew{stroke:var(--newline);stroke-width:2;fill:none;marker-end:url(#ahn)}
+svg .small{font-size:11px;fill:var(--muted)}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.verdict{font-weight:600}
+
+h4{font-size:.95rem;margin:.8em 0 .2em}
+</style>
+</head>
+<body>
+<main>
+<p class="nav"><a href="../index.md">Index</a> · <a href="../STATE.md">State</a> · <a href="../log.md">Log</a> · <a href="./specification.md">Markdown view</a> · <a href="./reference.html">Reference — what was built</a></p>
+<h1>Service contract sidebar and consumer highlighting for the component ontology view</h1>
+<p class="lede">Intent specification. It shows what the change builds, what exists today, the decisions, the plan, and the requirements that define done.</p>
+<ul class="facts"><li>Kind: feature</li><li>Mode: autonomous</li><li>Base: <code>8296ad7</code></li><li>Requirements: 5</li><li>Tests: 5 (level light)</li><li>Delegated decisions: 16</li><li>Binding ADRs pending: 2</li></ul>
+<ol class="toc"><li><a href="#what">What the change builds</a></li><li><a href="#where">Where the change sits (L2)</a></li><li><a href="#click">A click on a component (L3)</a></li><li><a href="#decisions">Decisions</a></li><li><a href="#plan">How it is built</a></li><li><a href="#requirements">Requirements &amp; acceptance scenarios</a></li><li><a href="#tests">Tests</a></li><li><a href="#notcovered">Not covered</a></li></ol>
+
+<h2 id="what">What the change builds</h2>
+<ul>
+<li>The sidebar of the component view lists the service contract of every component, by role. Today it lists only the Manager operations.</li>
+<li>Each component is a group. The group starts open. The reader can close the group.</li>
+<li>The reader can trace any method: from the sidebar, or with <code>#o=&lt;Component&gt;.&lt;Method&gt;</code>.</li>
+<li>A click on a component box marks the components that call it, and the edges from them.</li>
+<li><code>components.json</code> gets the key <code>method_chains</code>: a trace chain for every contract method. The key <code>chains</code> stays the same.</li>
+</ul>
+
+<h2 id="where">Where the change sits (L2)</h2>
+<p>The skill reads C# source, builds a model, and writes the model, Markdown pages and one HTML view. The highlighted parts change. The other parts stay the same.</p>
+<figure><svg viewBox="0 0 860 250" width="100%" role="img" aria-label="Containers of the components skill; changed parts highlighted">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker><marker id="ahn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3f8a4a"/></marker></defs>
+<rect class="box" x="10" y="20" width="150" height="56" rx="6"/><text x="22" y="44">scan_csharp.py</text><text class="small" x="22" y="62">facts from C#</text>
+<rect class="boxchg" x="200" y="20" width="190" height="56" rx="6"/><text x="212" y="44">component_model.py</text><text class="small" x="212" y="62">+ _chain, + method_chains</text>
+<rect class="boxchg" x="430" y="20" width="190" height="56" rx="6"/><text x="442" y="44">components.json</text><text class="small" x="442" y="62">+ method_chains (chains as is)</text>
+<rect class="box" x="660" y="20" width="190" height="56" rx="6"/><text x="672" y="44">Markdown pages</text><text class="small" x="672" y="62">no change</text>
+<path class="arrow" d="M160,48 L198,48"/><path class="arrow" d="M390,48 L428,48"/><path class="arrow" d="M620,48 L658,48"/>
+<rect class="box" x="430" y="110" width="190" height="40" rx="6"/><text x="442" y="135">render_view.py → view.html</text>
+<path class="arrow" d="M525,76 L525,108"/>
+<rect class="boxchg" x="40" y="180" width="160" height="56" rx="6"/><text x="52" y="204">model.js</text><text class="small" x="52" y="222">+ chainOf (fallback)</text>
+<rect class="boxchg" x="240" y="180" width="200" height="56" rx="6"/><text x="252" y="204">layout.js</text><text class="small" x="252" y="222">+ contractList, paneHtml, consumers</text>
+<rect class="boxchg" x="480" y="180" width="170" height="56" rx="6"/><text x="492" y="204">app.js</text><text class="small" x="492" y="222">wiring: pane, trace, click</text>
+<rect class="box" x="690" y="180" width="160" height="56" rx="6"/><text x="702" y="204">draw.js, minimap.js</text><text class="small" x="702" y="222">no change</text>
+<path class="arrow" d="M525,150 L525,178"/>
+</svg><figcaption>Containers of the components skill. Yellow: changed. White: no change.</figcaption></figure>
+<p class="legend"><span style="background:var(--chg)">changed</span><span style="background:var(--card);border:1px solid var(--line)">no change</span></p>
+
+<h2 id="click">A click on a component (L3)</h2>
+<p>The click marks the callers of the component. The click does not mark the components that the clicked component calls. The click marks direct callers only.</p>
+<figure><svg viewBox="0 0 760 210" width="100%" role="img" aria-label="A click on SeatingEngine marks its consumer BookingManager">
+<defs><marker id="ahn2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3f8a4a"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs>
+<rect class="boxnew" x="20" y="70" width="170" height="50" rx="6"/><text x="32" y="100">BookingManager</text>
+<rect class="box" x="20" y="150" width="170" height="44" rx="6" opacity=".45"/><text x="32" y="177" opacity=".45">EventManager</text>
+<rect class="boxchg" x="300" y="70" width="170" height="50" rx="6"/><text x="312" y="100">SeatingEngine (clicked)</text>
+<rect class="box" x="560" y="70" width="170" height="50" rx="6" opacity=".45"/><text x="572" y="100" opacity=".45">EventAccess</text>
+<path d="M190,95 L298,95" stroke="#3f8a4a" stroke-width="2.5" fill="none" marker-end="url(#ahn2)"/>
+<path d="M470,95 L558,95" stroke="#888" stroke-width="1.5" fill="none" opacity=".45" marker-end="url(#ah2)"/>
+<text class="small" x="20" y="40">marked: the direct callers and their edges</text>
+<text class="small" x="480" y="40">not marked: what the clicked box calls</text>
+</svg><figcaption>Sample <code>harbour_events</code>: a click on <code>SeatingEngine</code> marks <code>BookingManager</code> and the edge between them. <code>SeatingEngine</code> calls <code>EventAccess</code>, but that edge is not marked. The other boxes are dimmed.</figcaption></figure>
+
+<h2 id="decisions">Decisions</h2>
+<div class="tablewrap"><table>
+<tr><th>Id</th><th>Decision</th><th>Status</th></tr>
+<tr><td>ADR <code>2026-12-16.chain_for_every_contract_method</code></td><td>Every contract method has a trace chain in <code>components.json</code> (option B). The change is additive.</td><td>binding placeholder — PENDING</td></tr>
+<tr><td>ADR <code>2026-12-16.method_chains_key</code></td><td>The chains go under the new key <code>method_chains</code>. <code>chains</code> keeps its meaning.</td><td>binding placeholder — PENDING</td></tr>
+<tr><td>DD-6, DD-7</td><td>A click marks the direct callers only.</td><td>MATERIAL — unconfirmed</td></tr>
+<tr><td>DD-10</td><td>The logic is in pure functions in <code>layout.js</code>. A node test runs them.</td><td>delegated</td></tr>
+<tr><td>DD-11</td><td>The Markdown pages do not change.</td><td>delegated</td></tr>
+<tr><td>DD-12</td><td>The groups start open. The reader can close each group.</td><td>MATERIAL — unconfirmed</td></tr>
+<tr><td>DD-13 – DD-16</td><td>Search rule, consumer rule, empty contracts, <code>#o=</code> for any method.</td><td>delegated</td></tr>
+</table></div>
+<details><summary>Rejected alternatives</summary>
+<div class="tablewrap"><table>
+<tr><th>Alternative</th><th>Why not</th></tr>
+<tr><td>Put every method into <code>chains</code></td><td>The meaning of <code>chains</code> changes. The standing additive decisions do not allow that.</td></tr>
+<tr><td>The view calculates the chains (option A)</td><td>The Architect chose option B.</td></tr>
+<tr><td>A custom open/close control with remembered state</td><td>More state in <code>app.js</code>, and no test runs <code>app.js</code>.</td></tr>
+</table></div></details>
+
+<h2 id="plan">How it is built</h2>
+<ol>
+<li><strong>Seams and failing tests.</strong> Empty functions first. Then five tests that fail.</li>
+<li><strong><code>method_chains</code> in the model.</strong> One walk helper makes the chains for operations and for all methods.</li>
+<li><strong>Pure viewer functions.</strong> <code>Model.chainOf</code> (with a fallback to <code>chains</code>), <code>Layout.contractList</code>, <code>Layout.paneHtml</code>, <code>Layout.consumers</code>.</li>
+<li><strong>Wiring.</strong> <code>app.js</code> uses the functions for the sidebar, the trace and the click. New CSS and page text.</li>
+<li><strong>Documents and sample.</strong> <code>SKILL.md</code> and the regenerated sample.</li>
+</ol>
+
+<h2 id="requirements">Requirements &amp; acceptance scenarios</h2>
+<div class="req" id="r-1"><h3>Requirement R-1: A chain for every contract method</h3>
+<p>The skill SHALL write <code>method_chains</code> in <code>components.json</code>: one entry, keyed <code>Component.Method</code>, for every contract method and every operation of every component, with the fields <code>reaches</code>, <code>cycle</code>, <code>tables</code> and <code>apis</code>. The key <code>chains</code> SHALL keep only the operation entries, and every earlier key SHALL stay.</p>
+<h4>Scenario: Every method of the fixture has a chain</h4><ul>
+<li><strong>WHEN</strong> the skill builds the fixture</li>
+<li><strong>THEN</strong> <code>method_chains</code> has 17 keys, <code>ShowcaseEngine.Run</code> once for its two overloads, <code>Odd.Touch</code> included, and no key for <code>MarkerEngine</code></li>
+<li><strong>AND</strong> <code>method_chains["PricingEngine.Price"]</code> reaches <code>VenueAccess.Get</code> and the tables <code>venues.room</code> and <code>venues.venue</code></li>
+</ul>
+<h4>Scenario: Edges of the walk</h4><ul>
+<li><strong>WHEN</strong> a method has no outgoing call, or its chain has a cycle</li>
+<li><strong>THEN</strong> <code>method_chains["VenueAccess.Get"].reaches</code> is empty, and <code>method_chains["AuditEngine.Record"].cycle</code> is true</li>
+</ul>
+<h4>Scenario: chains does not change</h4><ul>
+<li><strong>WHEN</strong> the skill builds the fixture</li>
+<li><strong>THEN</strong> <code>chains</code> has the keys <code>BookingManager.Book</code> and <code>BookingManager.Cancel</code> only, <code>method_chains["BookingManager.Book"]</code> equals <code>chains["BookingManager.Book"]</code>, and the format id is <code>speccen.ontology.components/1</code></li>
+</ul></div>
+<div class="req" id="r-2"><h3>Requirement R-2: The sidebar lists every component's service contract</h3>
+<p>The view SHALL list, per role in taxonomy order, every component of that role with each of its contract methods, as a group that starts open and that the reader can close. A search SHALL keep a component when its name or one of its method names contains the search text, and SHALL mark the matching methods. The sidebar SHALL have no Operations section.</p>
+<h4>Scenario: The full list</h4><ul>
+<li><strong>WHEN</strong> the sidebar shows the fixture with an empty search</li>
+<li><strong>THEN</strong> <code>ShowcaseEngine</code> has 7 method rows, two of them for <code>Run</code> with the same key, <code>MarkerEngine</code> shows "no contract methods", <code>unclassified</code> is the last section, and no section is called "Operations"</li>
+</ul>
+<h4>Scenario: A search</h4><ul>
+<li><strong>WHEN</strong> the search text is <code>price</code></li>
+<li><strong>THEN</strong> only <code>PricingEngine</code> is listed and its <code>Price</code> row is marked</li>
+<li><strong>WHEN</strong> the search text is <code>run</code></li>
+<li><strong>THEN</strong> <code>ShowcaseEngine</code> is listed and both <code>Run</code> rows are marked</li>
+</ul>
+<h4>Scenario: Names are text, not markup</h4><ul>
+<li><strong>WHEN</strong> a component name contains <code>&lt;</code></li>
+<li><strong>THEN</strong> the sidebar shows it escaped</li>
+</ul></div>
+<div class="req" id="r-3"><h3>Requirement R-3: Any method can be traced</h3>
+<p>The view SHALL trace any key of <code>method_chains</code>, and SHALL fall back to <code>chains</code> when <code>components.json</code> has no <code>method_chains</code>.</p>
+<h4>Scenario: A trace from an Engine method</h4><ul>
+<li><strong>WHEN</strong> the reader traces <code>PricingEngine.Price</code></li>
+<li><strong>THEN</strong> the marks hold the components <code>PricingEngine</code> and <code>VenueAccess</code>, the tables <code>venues.room</code> and <code>venues.venue</code>, and the methods <code>PricingEngine.Price</code> and <code>VenueAccess.Get</code></li>
+</ul>
+<h4>Scenario: An empty chain</h4><ul>
+<li><strong>WHEN</strong> the reader traces <code>VenueAccess.Get</code></li>
+<li><strong>THEN</strong> the marks hold the component <code>VenueAccess</code> and the method <code>VenueAccess.Get</code></li>
+</ul>
+<h4>Scenario: An older file</h4><ul>
+<li><strong>WHEN</strong> <code>components.json</code> has no <code>method_chains</code></li>
+<li><strong>THEN</strong> <code>BookingManager.Book</code> still traces, and <code>PricingEngine.Price</code> gives no marks</li>
+</ul>
+<h4>Scenario: An unknown key</h4><ul>
+<li><strong>WHEN</strong> the key is not in the chains</li>
+<li><strong>THEN</strong> the marks are empty</li>
+</ul></div>
+<div class="req" id="r-4"><h3>Requirement R-4: A click on a component marks its consumers</h3>
+<p>The view SHALL, on a click on a component box, mark the distinct other components that call it, and the edges from them to the clicked component.</p>
+<h4>Scenario: The consumers of an Engine</h4><ul>
+<li><strong>WHEN</strong> the reader clicks <code>PricingEngine</code></li>
+<li><strong>THEN</strong> <code>BookingManager</code> and the edge <code>BookingManager → PricingEngine</code> are marked</li>
+</ul>
+<h4>Scenario: More than one consumer, and a cycle</h4><ul>
+<li><strong>WHEN</strong> the reader clicks <code>VenueAccess</code></li>
+<li><strong>THEN</strong> <code>BookingManager</code> and <code>PricingEngine</code> are marked</li>
+<li><strong>WHEN</strong> the reader clicks <code>BookingManager</code></li>
+<li><strong>THEN</strong> <code>AuditEngine</code> is marked</li>
+</ul>
+<h4>Scenario: No consumer</h4><ul>
+<li><strong>WHEN</strong> the reader clicks <code>MarkerEngine</code>, or the name is unknown</li>
+<li><strong>THEN</strong> no component and no edge is marked</li>
+</ul></div>
+<div class="req" id="r-5"><h3>Requirement R-5: Documents and sample</h3>
+<p><code>SKILL.md</code> SHALL document <code>method_chains</code> and the new sidebar, the page legend SHALL say "Click a method to trace it", and the committed sample SHALL equal a fresh build.</p>
+<h4>Scenario: The sample</h4><ul>
+<li><strong>WHEN</strong> the sample is built</li>
+<li><strong>THEN</strong> <code>method_chains</code> has 37 keys, <code>method_chains["SeatingEngine.Assign"]</code> reaches <code>BookingAccess.AssignSeats</code> and <code>EventAccess.FreeSeats</code>, and the committed files equal the fresh files</li>
+</ul></div>
+
+<h2 id="tests">Tests</h2>
+<div class="tablewrap"><table>
+<tr><th>ID</th><th>Requirement</th><th>Class</th><th>What it proves</th></tr>
+<tr><td>T-1</td><td>R-1</td><td>proof-1</td><td><code>method_chains</code> on the fixture. <code>chains</code> and every earlier key do not change.</td></tr>
+<tr><td>T-2</td><td>R-2</td><td>proof-1</td><td>Sidebar list and HTML: order, overloads, empty contracts, search, escaping, no Operations section.</td></tr>
+<tr><td>T-3</td><td>R-3</td><td>proof-1</td><td>Trace marks for any method, an empty chain, the fallback, an unknown key.</td></tr>
+<tr><td>T-4</td><td>R-4</td><td>proof-1</td><td>Consumers: one, many, a cycle, none, unknown. The edges match the drawn edges.</td></tr>
+<tr><td>T-5</td><td>R-5</td><td>proof-1</td><td><code>SKILL.md</code>, the legend text, the sample <code>method_chains</code>, the sample is current.</td></tr>
+</table></div>
+
+<h2 id="notcovered">Not covered</h2>
+<ul>
+<li>The <code>app.js</code> wiring: event handlers, marks, and the detail panel text. A manual browser check covers the wiring.</li>
+<li>The visual look of the sidebar and of the dimmed boxes.</li>
+<li>Performance with hundreds of components.</li>
+</ul>
+</main>
+</body>
+</html>

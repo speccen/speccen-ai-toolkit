@@ -25,6 +25,15 @@ button:hover { border-color:var(--accent); }
 .list a { display:block; padding:3px 12px 3px 20px; color:var(--ink); text-decoration:none; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .list a:hover, .list a.on { background:color-mix(in srgb, var(--accent) 14%, transparent); }
 .list a .sub { color:var(--mute); }
+.list details.comp > summary { display:flex; align-items:center; gap:4px; padding:3px 12px 3px 8px; cursor:pointer; list-style:none; font-size:13px; }
+.list details.comp > summary::-webkit-details-marker { display:none; }
+.list details.comp > summary::before { content:"\25B8"; color:var(--mute); width:10px; flex:none; }
+.list details.comp[open] > summary::before { content:"\25BE"; }
+.list details.comp > summary a { display:inline; flex:1; min-width:0; padding:0; }
+.list details.comp > summary .sub { font-size:12px; }
+.list a.meth { padding-left:30px; font-size:12px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.list a.meth.hit { font-weight:600; color:var(--accent); }
+.list .none { margin:0; padding:2px 12px 4px 30px; font-size:12px; color:var(--mute); }
 .legend { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--mute); }
 .ln { display:inline-block; width:26px; height:0; border-top:2px solid var(--mute); margin-right:6px; vertical-align:middle; }
 .ln.inferred { border-top-style:dashed; }

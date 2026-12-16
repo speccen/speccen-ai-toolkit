@@ -931,5 +931,126 @@ console.log(JSON.stringify(out));""")
         self.assertEqual(fresh, SAMPLE_JSON.read_bytes(), "rerun examples/components-ontology/make_sample.py")
 
 
+class ContractSidebarTests(unittest.TestCase):
+    def test_method_chains_for_every_contract_method(self):
+        # 2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view/T-1
+        m = build()
+        mc = m.get("method_chains")
+        self.assertIsInstance(mc, dict)
+        want = sorted({f"{c['name']}.{e['name']}" for c in m["components"] for e in c["contract"]}
+                      | {f"{c['name']}.{o['name']}" for c in m["components"] for o in c["operations"]})
+        self.assertEqual(len(want), 17)
+        self.assertEqual(sorted(mc), want)
+        self.assertIn("ShowcaseEngine.Run", mc)
+        self.assertIn("Odd.Touch", mc)
+        self.assertFalse([k for k in mc if k.startswith("MarkerEngine.")])
+        price = mc["PricingEngine.Price"]
+        self.assertEqual(price["reaches"], ["VenueAccess.Get"])
+        self.assertEqual(price["tables"], ["venues.room", "venues.venue"])
+        self.assertFalse(price["cycle"])
+        self.assertEqual(mc["VenueAccess.Get"]["reaches"], [])
+        self.assertTrue(mc["AuditEngine.Record"]["cycle"])
+        for entry in mc.values():
+            self.assertEqual(set(entry), {"reaches", "cycle", "tables", "apis"})
+        self.assertEqual(mc["BookingManager.Book"], m["chains"]["BookingManager.Book"])
+        self.assertEqual(sorted(m["chains"]), ["BookingManager.Book", "BookingManager.Cancel"])
+        self.assertEqual(m["format"], "speccen.ontology.components/1")
+        for key in MODEL_KEYS:
+            self.assertIn(key, m, key)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_sidebar_lists_every_contract(self):
+        # 2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view/T-2
+        m = build()
+        got = run_view(m, """
+const named = JSON.parse(JSON.stringify(data));
+named.components.find((c) => c.name === "MarkerEngine").name = "Marker<b>Engine";
+console.log(JSON.stringify({ all: Layout.contractList(data, ""), html: Layout.paneHtml(data, ""),
+  price: Layout.contractList(data, "price"), run: Layout.contractList(data, "run"),
+  escaped: Layout.paneHtml(named, "") }));""")
+        roles = [s["role"] for s in got["all"]]
+        self.assertEqual(roles, [r for r in m["roles"] if any(c["role"] == r for c in m["components"])])
+        self.assertEqual(roles[-1], "unclassified")
+        comps = {c["name"]: c for s in got["all"] for c in s["components"]}
+        self.assertEqual(sorted(comps), sorted(c["name"] for c in m["components"]))
+        show = comps["ShowcaseEngine"]["methods"]
+        self.assertEqual(len(show), 7)
+        self.assertEqual([x["key"] for x in show].count("ShowcaseEngine.Run"), 2)
+        self.assertEqual(comps["MarkerEngine"]["methods"], [])
+        html = got["html"]
+        self.assertIn('data-op="VenueAccess.Get"', html)
+        self.assertIn("no contract methods", html)
+        self.assertEqual(html.count("<details"), len(m["components"]))
+        self.assertEqual(html.count("<details"), len(re.findall(r"<details[^>]*\bopen\b", html)))
+        self.assertNotIn("Operations", html)
+        price = [c for s in got["price"] for c in s["components"]]
+        self.assertEqual([c["name"] for c in price], ["PricingEngine"])
+        self.assertEqual([x["name"] for x in price[0]["methods"] if x["hit"]], ["Price"])
+        run = [c for s in got["run"] for c in s["components"]]
+        self.assertEqual([c["name"] for c in run], ["ShowcaseEngine"])
+        self.assertEqual([x["key"] for x in run[0]["methods"] if x["hit"]], ["ShowcaseEngine.Run", "ShowcaseEngine.Run"])
+        self.assertNotIn("Marker<b>Engine", got["escaped"])
+        self.assertIn("Marker&lt;b&gt;Engine", got["escaped"])
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_any_method_can_be_traced(self):
+        # 2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view/T-3
+        got = run_view(build(), """
+const old = JSON.parse(JSON.stringify(data));
+delete old.method_chains;
+console.log(JSON.stringify({ price: Layout.marks(data, "PricingEngine.Price"), get: Layout.marks(data, "VenueAccess.Get"),
+  unknown: Layout.marks(data, "Nobody.Nothing"), oldBook: Layout.marks(old, "BookingManager.Book"),
+  oldPrice: Layout.marks(old, "PricingEngine.Price") }));""")
+        price = got["price"]
+        for node in ("c:PricingEngine", "c:VenueAccess", "t:venues.room", "t:venues.venue"):
+            self.assertIn(node, price["nodes"])
+        self.assertEqual(sorted(price["methods"]), ["PricingEngine.Price", "VenueAccess.Get"])
+        self.assertEqual(got["get"]["methods"], ["VenueAccess.Get"])
+        self.assertIn("c:VenueAccess", got["get"]["nodes"])
+        self.assertIn("VenueAccess.Get", got["oldBook"]["methods"])
+        for empty in ("oldPrice", "unknown"):
+            self.assertEqual(got[empty], {"nodes": [], "edges": [], "methods": []}, empty)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_consumers_of_a_component(self):
+        # 2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view/T-4
+        got = run_view(build(), """
+const out = {};
+for (const n of ["PricingEngine", "VenueAccess", "BookingManager", "MarkerEngine", "Nobody"]) out[n] = Layout.consumers(data, n);
+out.drawn = graph.edges.map((e) => e.from + ">" + e.to);
+console.log(JSON.stringify(out));""")
+        self.assertEqual(got["PricingEngine"], {"nodes": ["c:BookingManager"], "edges": ["c:BookingManager>c:PricingEngine"]})
+        self.assertEqual(got["VenueAccess"]["nodes"], ["c:BookingManager", "c:PricingEngine"])
+        self.assertEqual(got["BookingManager"]["nodes"], ["c:AuditEngine"])
+        for none in ("MarkerEngine", "Nobody"):
+            self.assertEqual(got[none], {"nodes": [], "edges": []}, none)
+        for name in ("PricingEngine", "VenueAccess", "BookingManager"):
+            for edge in got[name]["edges"]:
+                self.assertIn(edge, got["drawn"], edge)
+
+    def test_documents_page_and_sample(self):
+        # 2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view/T-5
+        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("method_chains", skill)
+        self.assertRegex(skill, r"(?i)sidebar lists the service contract")
+        page = view_mod.render(build())
+        self.assertIn("Click a method to trace it", page)
+        self.assertNotIn("Click an operation", page)
+        sample = json.loads(SAMPLE_JSON.read_text(encoding="utf-8"))
+        mc = sample.get("method_chains") or {}
+        self.assertEqual(len(mc), 37)
+        self.assertLessEqual({"BookingAccess.AssignSeats", "EventAccess.FreeSeats"},
+                             set((mc.get("SeatingEngine.Assign") or {}).get("reaches", [])))
+        maker = load(SAMPLE / "make_sample.py", "components_make_sample_sidebar")
+        committed = SAMPLE / "ontology"
+        with tempfile.TemporaryDirectory() as tmp:
+            maker.build(tmp)
+            fresh = {p.relative_to(tmp).as_posix(): p.read_bytes() for p in pathlib.Path(tmp).rglob("*") if p.is_file()}
+        have = {p.relative_to(committed).as_posix(): p.read_bytes() for p in committed.rglob("*") if p.is_file()}
+        self.assertEqual(sorted(fresh), sorted(have))
+        for rel in fresh:
+            self.assertEqual(fresh[rel], have[rel], f"{rel} is out of date: rerun examples/components-ontology/make_sample.py")
+
+
 if __name__ == "__main__":
     unittest.main()

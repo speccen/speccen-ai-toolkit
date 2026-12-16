@@ -163,11 +163,14 @@ to 460 px and cuts a longer line, with the full text on hover); the view remembe
 the theme per codebase. A minimap in the corner shows the whole diagram and the visible area —
 click or drag in it to move there. The zoom percentage shows next to the zoom buttons; double-click
 a box to zoom to it; `+`, `-` and `0` zoom and fit; ☰ hides the sidebar; below 45 % zoom a box
-shows only its name. Search (components also match their contract method names); click an
-operation to trace its chain — at Contract and Signatures the reached methods are marked in their
-boxes; click a box for its details, which list its service contract; link to
-a component with `#c=<Name>`, an operation with `#o=<Component>.<Operation>` or a model with
-`#m=<Name>`. A model opens its properties, attributes, entity and table, and highlights the
+shows only its name. The sidebar lists the service contract of every component: per role, in
+taxonomy order, each component as a group (open by default, it can be closed) with one row per
+contract method — overloads each have a row — or "no contract methods". Search keeps a component
+whose name or method name matches, and marks the matching methods. Click a method to trace its
+chain (from `method_chains`) — at Contract and Signatures the reached methods are marked in their
+boxes; click a box for its details, which list its service contract, and to mark the components
+that call it (its consumers) with the edges from them. Link to a component with `#c=<Name>`, a
+method or operation with `#o=<Component>.<Method>` or a model with `#m=<Name>`. A model opens its properties, attributes, entity and table, and highlights the
 components that exchange it; an operation's panel lists the models it takes and returns. A table opens the
 data store's own `view.html#t=<schema>.<table>`. Its source is the `viewer/` folder;
 `scripts/render_view.py` inlines it with the data.
@@ -215,6 +218,10 @@ data store's own `view.html#t=<schema>.<table>`. Its source is the `viewer/` fol
   entity's and that shares at least half the properties of the smaller one is `inferred`.
 - **chains** — per operation: every method it reaches, whether the chain has a cycle, and the tables
   and APIs at its end.
+- **method_chains** — the same record for every contract method and every operation of every
+  component, keyed `<Component>.<Method>` (overloads share one key, because calls are recorded per
+  method name). An operation's entry equals its `chains` entry. An addition to format `/1`; `chains`
+  is unchanged. The view falls back to `chains` for a file without this key.
 - **data_links** — component → EF Core entity (through a `DbSet` on a `DbContext`) → table. The table
   comes from the model snapshot, an `IEntityTypeConfiguration`, a Fluent `ToTable` or a `[Table]`
   attribute (`declared`), else the `DbSet` name (`inferred`); the schema from the mapping,
