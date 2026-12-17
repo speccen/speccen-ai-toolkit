@@ -60,7 +60,23 @@ reviewer once; what is still open after that is `deferred` with the reason.
 
 ## Verification (Step 4)
 
-One fresh verifier per candidate (after merging duplicates by fingerprint), all launched
+### Merging duplicates
+
+Before verification, the orchestrator merges candidates that are one cause:
+
+- candidates with the same fingerprint;
+- candidates of one domain whose locations overlap and whose fixes change the same lines — for
+  example two Resolution reviewers that reach the same defect from two intent items, or one
+  reviewer that names both the ADR and the scenario that restates it.
+
+Keep one candidate: the class that names the whole cause (an ADR over the scenario that restates
+it; a symptom-only fix over the one input where it still fails). Add the other references to its
+description, join the `unit_ids`, and let every intent item that named a merged fingerprint name
+the kept one.
+
+### The verifiers
+
+One fresh verifier per candidate (after merging duplicates), all launched
 at the same time. The verifier is
 never the reviewer that raised the candidate: give it a new agent id and never the reviewer's
 conversation. Work order:

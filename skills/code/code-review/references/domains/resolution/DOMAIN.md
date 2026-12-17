@@ -120,3 +120,5 @@ never edit the intent to match the code.
 6. Treating the absence of an intent source as a finding.
 7. Judging the strength of a fix's test — that belongs to Testing.
 8. Marking an item `not` or `partly` without a record that shows it.
+9. Raising one cause under two classes (an ADR violation and the scenario that restates it, a
+   fix that is both ineffective and symptom-only): name the class that covers the whole cause.

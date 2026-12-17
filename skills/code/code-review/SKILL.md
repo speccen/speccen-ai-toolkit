@@ -125,7 +125,8 @@ and for missed classes; accepted gaps go back to the domain's reviewer once.
 Follow [references/REVIEW-AND-VERIFY.md](references/REVIEW-AND-VERIFY.md) → Verification: each
 candidate goes to a verifier that is not its reviewer, which tries to disprove it against the
 code and returns one verdict. Launch all verifiers at the same time; Step 5 starts when every
-one has returned. Gate failures become `consider`. Merge duplicates by fingerprint.
+one has returned. Gate failures become `consider`. Merge duplicates: the same fingerprint, or one
+cause raised twice (REVIEW-AND-VERIFY.md → Merging duplicates).
 
 ## Step 5 — Records
 
