@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>add a fourth test level tests none — Specification</title>
+<!--
+type: Specification
+phase: "04 — Specification"
+status: COMPLETE
+description: Intent specification — a bundle can choose test level `none` and run with no new tests; tests stay the default
+-->
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#5f5e58;--line:#d9d6cc;--card:#ffffff;--accent:#2f5d8a;--new:#e6f2e6;--newline:#3f8a4a;--chg:#fff3d6;--chgline:#b7861e;--code:#f2f0ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe6;--muted:#a8a69d;--line:#3a3935;--card:#1f1f1d;--accent:#8db6e0;--new:#1d2e1f;--newline:#6fbf7a;--chg:#33290f;--chgline:#d9a940;--code:#262624}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe6;--muted:#a8a69d;--line:#3a3935;--card:#1f1f1d;--accent:#8db6e0;--new:#1d2e1f;--newline:#6fbf7a;--chg:#33290f;--chgline:#d9a940;--code:#262624}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .3em}
+h2{font-size:1.25rem;margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.4em 0 .4em}
+p,li{max-width:72ch}
+.lede{color:var(--muted);font-size:1.05rem}
+.nav{font-size:.9rem;margin:.4em 0 1em}
+.nav a{color:var(--accent)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.facts li{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:.85rem}
+.toc{font-size:.9rem;columns:2;column-gap:24px;padding-left:18px}
+@media (max-width:600px){.toc{columns:1}}
+a{color:var(--accent)}
+code{background:var(--code);padding:1px 4px;border-radius:3px;font-size:.88em}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+tr.new td{background:var(--new)}
+tr.chg td{background:var(--chg)}
+.legend{font-size:.82rem;color:var(--muted)}
+.legend span{display:inline-block;padding:0 6px;border-radius:3px;margin-right:6px}
+.req{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px;margin:10px 0}
+.req h3{margin:.1em 0 .3em}
+.req ul{margin:.3em 0;padding-left:20px}
+figure{margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
+svg text{fill:var(--fg);font:13px system-ui,sans-serif}
+svg .box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+svg .boxnew{fill:var(--new);stroke:var(--newline);stroke-width:1.5}
+svg .boxchg{fill:var(--chg);stroke:var(--chgline);stroke-width:1.5}
+svg .arrow{stroke:var(--muted);stroke-width:1.5;fill:none;marker-end:url(#ah)}
+svg .arrownew{stroke:var(--newline);stroke-width:2;fill:none;marker-end:url(#ahn)}
+svg .small{font-size:11px;fill:var(--muted)}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.verdict{font-weight:600}
+
+h4{font-size:.95rem;margin:.8em 0 .2em}
+</style>
+</head>
+<body>
+<main>
+<p class="nav"><a href="../index.md">Index</a> · <a href="../STATE.md">State</a> · <a href="../log.md">Log</a> · Reduced view: <a href="./specification.md">specification.md</a></p>
+<h1>add a fourth test level tests none — Specification</h1>
+<p class="lede">Intent, before the build. Assembled from the phase files 01–04; they stay the source of truth.</p>
+<ul class="facts"><li>Kind: feature</li><li>Mode: autonomous</li><li>Bundle test level: light</li><li>10 requirements</li><li>14 planned tests</li></ul>
+<h2 id="context">Where the level is read (context)</h2>
+<figure><svg viewBox="0 0 760 250" width="100%" role="img" aria-label="Where the test level is read">
+<rect class="box" x="20" y="20" width="200" height="56" rx="6"/><text x="120" y="44" text-anchor="middle">Config files</text><text x="120" y="62" text-anchor="middle">tests: none · light · …</text>
+<rect class="box" x="280" y="20" width="200" height="56" rx="6"/><text x="380" y="44" text-anchor="middle">Phase 04 Test Plan</text><text x="380" y="62" text-anchor="middle">level none: a none row</text>
+<rect class="boxnew" x="540" y="20" width="200" height="56" rx="6"/><text x="640" y="44" text-anchor="middle">test_register.py</text><text x="640" y="62" text-anchor="middle">no "no proof" at none</text>
+<rect class="boxnew" x="280" y="150" width="200" height="56" rx="6"/><text x="380" y="174" text-anchor="middle">Phase 05</text><text x="380" y="192" text-anchor="middle">existing suite; evidence</text>
+<rect class="box" x="540" y="150" width="200" height="56" rx="6"/><text x="640" y="174" text-anchor="middle">Phases 06 and 07</text><text x="640" y="192" text-anchor="middle">register; reason audit</text>
+<line x1="220" y1="48" x2="280" y2="48" stroke="currentColor"/><line x1="480" y1="48" x2="540" y2="48" stroke="currentColor"/>
+<line x1="380" y1="76" x2="380" y2="150" stroke="currentColor"/><line x1="480" y1="178" x2="540" y2="178" stroke="currentColor"/>
+<line x1="640" y1="76" x2="640" y2="150" stroke="currentColor"/>
+</svg><figcaption>Green boxes change behaviour at level <code>none</code>. The other boxes only learn the new value.</figcaption></figure>
+<details><summary>Detail: the register flow after the change</summary>
+<p>See the target-state diagram in the <a href="./phase.md#implementation-plan">Implementation Plan</a> and the current flow in <a href="../phase-02-code-analysis/phase.md#code-analysis">Phase 02</a>.</p>
+</details>
+<h2 id="what-is-being-built">What is being built</h2><p>A fourth test level, <code>none</code>. A bundle that chooses it plans and writes no new tests. The Test Plan says why. The project's existing test suite still runs. Tests stay the default: nothing resolves to <code>none</code> unless the Architect sets it. <code>none</code> is not for a refactoring. Sources: <a href="../phase-01-feature-analysis/phase.md#feature-description">Phase 01</a>, log 10:30, 10:37.</p><h2 id="what-already-exists">What already exists</h2><p>The <code>tests</code> key has <code>light</code>, <code>standard</code> and <code>full</code>. At every level, every requirement needs a Proof test. Seven text sites state this rule and two register checks enforce it. No Phase 05 step runs the existing suite. The autonomous Phase 05 accept needs a passing planned test per scenario. Source: <a href="../phase-02-code-analysis/phase.md#outcome">Phase 02</a>.</p><h2 id="decisions-and-constraints">Decisions and constraints</h2><div class="tablewrap"><table><tr><th>ADR (all PENDING, binding)</th><th>Decision (proposed)</th></tr><tr><td><code>2026-12-17.tests_level_none</code></td><td><code>none</code> is a fourth value of <code>tests</code>; defaults unchanged</td></tr><tr><td><code>2026-12-17.none_lifts_not_forbids</code></td><td><code>none</code> lifts the Proof obligation; planned tests stay allowed</td></tr><tr><td><code>2026-12-17.existing_suite_runs_at_none</code></td><td>the existing suite still runs (Architect 01/3)</td></tr><tr><td><code>2026-12-17.none_not_for_refactoring</code></td><td>not for a refactoring (Architect 01/4)</td></tr><tr><td><code>2026-12-17.autonomous_accept_on_evidence_at_none</code></td><td>the autonomous accept relies on evidence (Architect 01/5)</td></tr><tr><td><code>2026-12-17.config_version_5_value_lines</code></td><td>template <code>version: 5</code>; the upgrade inserts the value's comment line</td></tr></table></div><p>Also: only the Architect sets <code>none</code> (DD-5); the reason is a <code>none</code> row (DD-9); the guardrail lock is regenerated in full (DD-6). Source: <a href="../phase-03-compliance-review/phase.md#adrs">Phase 03</a>.</p><h2 id="how-it-will-be-built">How it will be built</h2><p>Five phases: (1) the register, (2) the governing skill and configuration, (3) the phase skills and code review, (4) README, ARCHITECTURE and the guardrail lock, (5) full validation. Source:</p><p><a href="./phase.md#implementation-plan">Implementation Plan</a>.</p><h2 id="requirements-acceptance-scenarios">Requirements &amp; acceptance scenarios</h2><div class="req" id="r-1"><h3>Requirement R-1: The <code>tests</code> key accepts <code>none</code> The configuration SHALL accept <code>none</code> as a value of <code>tests</code>, at the top level and per phase, and SHALL keep the defaults (<code>standard</code> for a new project file, <code>full</code> when absent, <code>full</code> for an invalid value).</h3><p><strong>Scenario: <code>none</code> is read as <code>none</code></strong></p><ul><li>WHEN the project file sets <code>tests: none</code></li><li>THEN the register states <code><strong>Test level:</strong> none (project file, tests).</code></li></ul><p><strong>Scenario: an invalid value is still <code>full</code></strong></p><ul><li>WHEN a file sets <code>tests: nonsense</code></li><li>THEN the effective level is <code>full</code></li></ul></div><div class="req" id="r-2"><h3>Requirement R-2: The session-start Tests question offers <code>none</code> The session start SHALL offer <code>none</code> as a fourth option of the Tests question, and SHALL leave it out when the Work kind answer is <code>refactoring</code>.</h3><p><strong>Scenario: four options</strong></p><ul><li>WHEN a new bundle starts with Work kind <code>feature</code></li><li>THEN the Tests question offers <code>none</code>, <code>light</code>, <code>standard</code> and <code>full</code></li></ul><p><strong>Scenario: no <code>none</code> for a refactoring</strong></p><ul><li>WHEN the Work kind answer is <code>refactoring</code></li><li>THEN <code>none</code> is not offered</li></ul></div><div class="req" id="r-3"><h3>Requirement R-3: A Test Plan at <code>none</code> records why At level <code>none</code> the Test Plan SHALL state <code>level none</code> in its first line, SHALL hold at least one <code>none</code> row with "none, because &lt;reason&gt;", SHALL name a check for each acceptance scenario, and SHALL NOT require a Proof row per requirement. A refactoring at <code>none</code> SHALL be a stop (autonomous) or a question to the Architect (gated).</h3><p><strong>Scenario: the plan's form</strong></p><ul><li>WHEN Phase 04 writes a Test Plan at level <code>none</code></li><li>THEN the plan has the first line with <code>level none</code> and a <code>none</code> row with its reason</li></ul><p><strong>Scenario: a refactoring is refused</strong></p><ul><li>WHEN the kind is <code>refactoring</code> and the level is <code>none</code></li><li>THEN Phase 04 stops (autonomous) or asks the Architect (gated)</li></ul></div><div class="req" id="r-4"><h3>Requirement R-4: The register accepts a plan at <code>none</code> At level <code>none</code> the register SHALL NOT report <code>[R-n | no proof]</code>, SHALL report <code>[plan | none for refactoring]</code> when the first line says <code>kind refactoring</code>, SHALL check every planned row by its class without a mutant check, and SHALL keep its behaviour at the other levels.</h3><p><strong>Scenario: a test-free plan passes</strong></p><ul><li>WHEN the plan holds only a <code>none</code> row, the level is <code>none</code> and the kind is <code>feature</code></li><li>THEN <code>sync --final</code> exits 0</li></ul><p><strong>Scenario: a refactoring fails</strong></p><ul><li>WHEN the same plan says <code>kind refactoring</code></li><li>THEN <code>sync --final</code> exits 1 with <code>[plan | none for refactoring]</code></li></ul><p><strong>Scenario: a planned test is still checked</strong></p><ul><li>WHEN at <code>none</code> a planned <code>proof-1</code> row has no <code>red-first | red</code> run</li><li>THEN the register reports <code>not seen red first</code>, and never asks a mutant</li></ul><p><strong>Scenario: the other levels keep the rule</strong></p><ul><li>WHEN the same test-free plan runs at <code>light</code>, <code>standard</code> or <code>full</code></li><li>THEN each requirement is reported <code>no proof</code></li></ul></div><div class="req" id="r-5"><h3>Requirement R-5: Phase 05 runs the existing suite at <code>none</code> At level <code>none</code> Phase 05 SHALL run the project's existing suite with the command from the Phase 02 test conventions, SHALL require it to pass, and SHALL record it under <code>## Existing suite</code> — or record "no suite" with evidence.</h3><p><strong>Scenario: the suite is recorded</strong></p><ul><li>WHEN Phase 05 runs at level <code>none</code></li><li>THEN <code>phase.md</code> holds <code>## Existing suite</code> with the command, the commit, the result and the evidence</li></ul></div><div class="req" id="r-6"><h3>Requirement R-6: The autonomous accept at <code>none</code> rests on evidence At level <code>none</code> the autonomous accept SHALL require, per acceptance scenario, a passing planned test or a cited check of its THEN, a clean build, and the existing-suite result.</h3><p><strong>Scenario: the accept cites evidence</strong></p><ul><li>WHEN the delegate runs the Phase 05 gate test at level <code>none</code></li><li>THEN each scenario's gate row cites a test, or a command and its output, or a <code>file:line</code></li></ul></div><div class="req" id="r-7"><h3>Requirement R-7: Only the Architect sets <code>none</code> The workflow SHALL keep setting or lowering a bundle to <code>none</code> with the Architect; the delegate SHALL NOT do it.</h3><p><strong>Scenario: the delegate cannot lower to <code>none</code></strong></p><ul><li>WHEN an autonomous phase meets a failing test</li><li>THEN the delegate does not set the level to <code>none</code>; the rules in Invariant 12, "What stays with the Architect" item 5 and the configuration reference say so</li></ul></div><div class="req" id="r-8"><h3>Requirement R-8: The template, the upgrade and the docs show <code>none</code> The project template SHALL be <code>version: 5</code> with a <code>none</code> comment line; the upgrade to version 5 SHALL insert that line and change nothing else; <code>README.md</code> SHALL hold an identical copy of the template; README and ARCHITECTURE SHALL name <code>none</code>.</h3><p><strong>Scenario: an upgrade inserts one line</strong></p><ul><li>WHEN a version-4 project file is upgraded</li><li>THEN it gains the <code>#   none</code> line above <code>#   light</code> and <code>version: 5</code>, and nothing else changes</li></ul><p><strong>Scenario: the README copy is identical</strong></p><ul><li>WHEN the template and the README block are compared</li><li>THEN they are equal</li></ul></div><div class="req" id="r-9"><h3>Requirement R-9: Phase 07 and code review at <code>none</code> At level <code>none</code> a requirement without a Proof test SHALL NOT be a finding in Phase 07 or in <code>testing.missing-proof</code>; Phase 07 SHALL report a delivered change larger than its recorded reason.</h3><p><strong>Scenario: the reason is audited</strong></p><ul><li>WHEN Phase 07 reviews a bundle at <code>none</code></li><li>THEN it reads the <code>none</code> row and reports a change larger than the reason</li></ul></div><div class="req" id="r-10"><h3>Requirement R-10: The guardrail check passes The guardrail lock SHALL be regenerated so that <code>scripts/check_guardrails.py</code> exits 0.</h3><p><strong>Scenario: the check passes</strong></p><ul><li>WHEN <code>python3 scripts/check_guardrails.py</code> runs after the change</li><li>THEN it prints <code>ok</code> and exits 0</li></ul></div>
+</main>
+</body>
+</html>

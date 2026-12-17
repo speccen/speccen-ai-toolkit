@@ -37,7 +37,7 @@ Even in `autonomous` mode, only the Architect:
 3. changes the mode or the config files (Configuration);
 4. starts the optional passes (Phases 07 and 08) — and the delegate never starts `sdd-reconcile`
    either, a repo-level step run on main by whoever owns it, or by a CI step;
-5. waives a planned test (Invariant 10);
+5. waives a planned test, or sets or lowers the test level to `none` (Invariant 10);
 6. skips a core phase — the skip warning asks the Architect to take responsibility, and you
    cannot;
 7. sets aside an extension requirement that applies (see Extensions).

@@ -123,6 +123,10 @@ Evaluate the current codebase against the checklist below. Every finding must ci
   with no retire condition, a Proof test with no `red-first | red` or no killed mutant, and a
   requirement without a Proof test are findings. So is a profile departure (Test Plan →
   Profile) without a stated reason.
+- At test level `none`, a requirement without a Proof test is not a finding, and neither is a
+  missing mutant. Read the Test Plan's `none` row instead: a delivered change that is larger
+  than its reason claims — more files, a new behaviour, a refactoring — is a finding. A test the
+  plan still holds is checked as above.
 - Are the tests **meaningful** — do they assert observable behaviour and contract (which
   survives refactoring), rather than implementation internals (which do not)? An
   assertion-free, tautological, or structure-coupled test is a finding.

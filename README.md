@@ -251,7 +251,7 @@ and not your authority records.
   item, with cited evidence, and writes the result into that phase's summary under
   `## Delegate gate check`. Phase 04 adds a traceability check: every requirement and ADR is
   covered by a scenario, every scenario by a test, and nothing is invented. Phase 05 accepts only
-  if every scenario has a passing test and every deviation has a decision.
+  if every scenario has a passing test (at test level `none`: cited evidence) and every deviation has a decision.
 - **It stops when your recorded intent does not decide** a material choice — a contract, the data
   model, security, a new dependency — or when ADRs conflict, a gate test keeps failing, a rejected
   implementation has been retried twice, or an action cannot be undone. It collects those questions
@@ -288,7 +288,7 @@ answer). Every phase and every key is written out; `inherit` means "use the leve
 # speccen project configuration — committed. The defaults for every bundle in this repository.
 # A bundle overrides them in its own speccen-config.yaml; a person in speccen-config.local.yaml.
 
-version: 4                   # the template version — speccen adds new keys at session start
+version: 5                   # the template version — speccen adds new keys at session start
 
 # How the workflow leaves a phase:
 #   gated       stop at the end of the phase and wait for the Architect's go
@@ -304,6 +304,7 @@ stops: ask
 # or what a delegated decision decides.
 fixes: 5
 # How deep Phase 05 tests (every first test is seen red at every level):
+#   none      no new tests are required; the Test Plan says why; the existing suite still runs
 #   light     red-first and green for every Proof and Regression test; no mutant checks
 #   standard  mutant checks only for Proof tests of a fast type (unit, or the types the Test Plan lists)
 #   full      a mutant check for every Proof test
@@ -314,7 +315,7 @@ lock: false                  # true: no bundle file and no local file can change
 #   mode        inherit · gated · autonomous
 #   stops       inherit · ask · proceed — autonomous only: see the top-level stops
 #   fixes       inherit · 1 – 10 — autonomous only: see the top-level fixes
-#   tests       inherit · light · standard · full — see the top-level tests
+#   tests       inherit · none · light · standard · full — see the top-level tests
 #   model       inherit · economy · balanced · premium — the tier for the phase's subagent work
 #   prototypes  0 or more — autonomous only: prototypes the delegate may build (Phase 03)
 #   lock        true: no bundle file and no local file can change this phase
@@ -793,9 +794,10 @@ a goal of this project today.
   kind of request (feature, refactoring, fix). Phase 05 writes them in class order: Safety-net
   tests first, against the unchanged code; then the seams and the **Proof** tests, which must
   fail for the right reason before the behaviour exists; then the code; then the `after` tests.
-  Where the bundle's **test level** (`tests`: `light`, `standard` or `full`, asked at every bundle
+  Where the bundle's **test level** (`tests`: `none`, `light`, `standard` or `full`, asked at every bundle
   start) requires it, a Proof test must also turn red against a mutant of its behaviour — a test
-  never seen to fail proves nothing. Assertions derive from the contract and plan, never from the just-written
+  never seen to fail proves nothing. At `none` no new test is required: the Test Plan says why, and
+  the existing suite still runs. Assertions derive from the contract and plan, never from the just-written
   code, and a failing test is never fixed by weakening the rule it checks. A regenerated
   `test-register.md` ties every test (marker `<bundle id>/T-<n>` in the code) to its
   requirement and its runs; it graduates to the feature node at close-out. After the merge,

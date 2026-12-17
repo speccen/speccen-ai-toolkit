@@ -19,6 +19,7 @@ type: Index
 - [service contract and navigation for the component ontology view](./features/2026-12-13.service_contract_and_navigation_for_the_component_ontology_view/node.md) — active
 - [design language for the component ontology view](./features/2026-12-14.design_language_for_the_component_ontology_view/node.md) — active
 - [service contract sidebar and consumer highlighting for the component ontology view](./features/2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view/node.md) — active
+- [add a fourth test level tests none](./features/2026-12-17.add_a_fourth_test_level_tests_none/node.md) — active
 
 ## Decisions
 - [Searches share the phase's `model` tier — no separate search key](./decisions/2026-11-05.code_search_tier.md) — active

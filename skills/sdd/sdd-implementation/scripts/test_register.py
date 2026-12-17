@@ -14,9 +14,11 @@ Reads three sources and never needs a parser per language:
                        found with one `git grep`; when git grep cannot run, every tracked file is
                        read instead (one line on stderr says so). SPECCEN_MARKER_SCAN=git forces
                        git grep (an error when it cannot run), =files forces the file scan
-  * the test level   — the effective `tests` key for Phase 05: light, standard or full (read from
-                       the four config files; see effective_level). It decides which Proof tests
-                       need a "mutant | killed" run in sync --final.
+  * the test level   — the effective `tests` key for Phase 05: none, light, standard or full (read
+                       from the four config files; see effective_level). It decides which Proof
+                       tests need a "mutant | killed" run in sync --final. At `none` no requirement
+                       needs a Proof test, and the level is not allowed for a refactoring (the kind
+                       is read from the Test Plan's first line, "Test Plan — kind <kind>, …").
 
 Commands:
 
@@ -47,7 +49,7 @@ CHECKS = {"safety-net": {"pass", "fail", "error"}, "red-first": {"red", "pass", 
           "green": {"pass", "fail", "error"}, "mutant": {"killed", "survived", "error"},
           "waiver": {"waived"}}
 EMPTY = {"", "—", "-"}
-LEVELS = ["light", "standard", "full"]
+LEVELS = ["none", "light", "standard", "full"]
 PHASE_KEY = "implementation"
 DEFAULT_FAST_TYPES = {"unit"}
 MAX_MARKER_FILE = 2_000_000  # bytes; larger files are not searched for markers
@@ -204,6 +206,8 @@ class Bundle:
         plan_text = plan_file.read_text(encoding="utf-8")
         self.plan = tables(plan_text, PLAN_HEADER)
         self.level, self.level_source = effective_level(self.dir, self.repo)
+        k = re.search(r"Test Plan\s*—\s*kind\s+([\w-]+)", plan_text, re.I)
+        self.kind = k.group(1).lower() if k else None
         m = re.search(r"^\s*\**Fast types:?\**\s*(.+)$", plan_text, re.M | re.I)
         self.fast_types = ({t.strip(" `").lower() for t in m.group(1).split(",") if t.strip(" `")}
                            if m else set(DEFAULT_FAST_TYPES))
@@ -277,7 +281,7 @@ class Bundle:
         """Whether the effective level asks a killed mutant of this plan row."""
         if not row["Class"].startswith("proof-"):
             return False
-        if self.level == "light":
+        if self.level in ("none", "light"):
             return False
         if self.level == "standard":
             return row["Type"].strip().lower() in self.fast_types
@@ -323,9 +327,14 @@ def plan_divergences(b):
                 out.append(f"[{tid} | no witness] a {row['Class']} test needs a proof-1 row that traces to 'witness of {tid}'")
     proven = {r for row in b.plan if row["Class"] in ("proof-1", "proof-2", "proof-3")
               for r in ids_in(row["Traces to"], "R")}
-    for req in b.requirements:
-        if req not in proven:
-            out.append(f"[{req} | no proof] the requirement has no proof-* test")
+    if b.level == "none":
+        if b.kind == "refactoring":
+            out.append("[plan | none for refactoring] test level none is not allowed for a refactoring"
+                       " — raise the level or change the kind")
+    else:
+        for req in b.requirements:
+            if req not in proven:
+                out.append(f"[{req} | no proof] the requirement has no proof-* test")
     for req in sorted(proven - set(b.requirements), key=lambda r: int(r[2:])):
         out.append(f"[{req} | unknown requirement] a test traces to {req}, which the specification does not state")
     return out

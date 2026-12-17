@@ -261,6 +261,7 @@ phase (governing skill → **Configuration**). The mutant check is required for:
 
 | Level | Mutant check required for |
 |---|---|
+| `none` | no test |
 | `light` | no test |
 | `standard` | each Proof test whose Type is a **fast type** — `unit`, or the types the Test Plan's `Fast types:` line lists |
 | `full` | every Proof test |
@@ -318,6 +319,14 @@ Phase 04 iteration, which only the Architect starts.
 Green planned tests are part of what "implementation is complete" means: the implementation is
 not ready for the accept gate until the Test Plan's tests are written and passing (or explicitly
 waived) **and the register shows no divergence**.
+
+#### 4.5 — The existing suite (level `none`)
+
+At level `none`, after the last plan phase, run the project's existing test suite with the
+command from the Phase 02 test conventions. It must pass; a failure is fixed in the code like any
+failing test. Record it in `{{PHASE_FILE}}` under `<a id="existing-suite"></a> ## Existing suite`:
+the command, the commit, the result and its evidence. If the project has no test suite, write
+"no suite" with the Phase 02 evidence. At the other levels this step does not apply.
 
 ### Step 5 — Deviation Protocol
 
@@ -399,7 +408,7 @@ After each implementation phase is complete, update `{{FOLDER_NAME}}/STATE.md`:
 *In `autonomous` mode the notification and the wait are replaced by the gate test — see **Mode behaviour**.*
 
 When all implementation phases are complete **and the Phase 04 Test Plan's tests are written
-and passing** (or explicitly waived) **with no divergence in the register**, write `{{SUMMARY_FILE}}`
+and passing** (or explicitly waived; at level `none`, also the existing suite of Step 4.5) **with no divergence in the register**, write `{{SUMMARY_FILE}}`
 (`{{FOLDER_NAME}}/phase-05-implementation/summary.md`) — work completed, outcome, the test
 result (what was tested, all green / waived items, with the counts per class from
 [test-register.md](../test-register.md)), any deviations, and the ADRs raised in this phase
@@ -505,6 +514,7 @@ Update `{{FOLDER_NAME}}/STATE.md`:
 - [ ] Every `first` test was seen red for the right reason before its behaviour existed; every Proof test whose test level requires it killed its mutant
 - [ ] Test assertions derive from the plan/contract, not from the just-written code; no assertion, class, scenario or requirement was weakened to make a test pass
 - [ ] `test-register.md` is regenerated with `--final` and shows no divergence
+- [ ] At level `none`: the existing suite ran and passed, or its absence is recorded (`## Existing suite`)
 - [ ] `STATE.md` is updated after each phase
 - [ ] `index.md` lists every bundle file this phase wrote, with its current `status` and `description`
 - [ ] `autonomous`: `## Delegate gate check` is written in the summary, with evidence for every item
