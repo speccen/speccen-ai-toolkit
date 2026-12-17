@@ -6,6 +6,9 @@ type: Log
 
 ## 2026-12-17
 
+- **16:05 — REFERENCE** — accept
+- **15:52 — REFERENCE** — scope answers: [1 | Scope] "code-review skill (Recommended)"; [2 | Content] "C4 descent + runtime (Recommended), Records & validator, Decisions & why, Testing & evals"; [3 | Source] "Read the code (Recommended)"
+- **15:50 — REFERENCE** — proceed to reference phase
 - **15:40 — CLOSE-OUT** — review round 1: the Architect's "yes" takes every proposed answer (06/1 – 06/23) and asks to record the ADRs; 7 ADRs scribed DECIDED, 21 DDs ADOPTED, 7 decisions and 1 lesson graduated
 - **15:40 — CLOSE-OUT** — yes
 - **15:38 — CLOSE-OUT** — review round

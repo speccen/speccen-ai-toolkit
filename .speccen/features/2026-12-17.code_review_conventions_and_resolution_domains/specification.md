@@ -7,7 +7,7 @@ description: Intent specification — code-review gains a Conventions domain and
 
 # code-review conventions and resolution domains — Specification
 
-[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · [HTML](./specification.html)
+[Index](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/index.md) · [State](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/STATE.md) · [Log](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/log.md) · [HTML](./specification.html) · [Reference](./reference.html) (what was actually built)
 
 > Reduced view. `specification.html` is the full, authoritative specification; the diagrams are only there.
 
@@ -15,11 +15,11 @@ description: Intent specification — code-review gains a Conventions domain and
 
 ## What is being built
 
-The speccen `code-review` skill gets answers to two more questions about a change. First: does the change follow the project's coding style, standards and patterns? A new Conventions domain answers it. Second: does the change resolve its request — the feature request, the reported issue, or the refactoring goal? The Plan conformance domain becomes a Resolution domain that answers it. Resolution also reads the PR description and the linked issues. The review units of each step run at the same time, so the review takes less time. Source: [Phase 01](../phase-01-feature-analysis/phase.md#feature-description).
+The speccen `code-review` skill gets answers to two more questions about a change. First: does the change follow the project's coding style, standards and patterns? A new Conventions domain answers it. Second: does the change resolve its request — the feature request, the reported issue, or the refactoring goal? The Plan conformance domain becomes a Resolution domain that answers it. Resolution also reads the PR description and the linked issues. The review units of each step run at the same time, so the review takes less time. Source: [Phase 01](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/phase-01-feature-analysis/phase.md#feature-description).
 
 ## What already exists
 
-The skill is an engine with one package per domain: Security, Plan conformance, Testing and Reliability. A domain is valid when its `CLASSES.md` exists. The skill text does not say that units run at the same time. Intent comes only from a speccen blueprint or a file the person names. The records reject unknown fields, and the report has no place for intent items. The general gate turns a finding without a concrete consequence into a `consider` note. Baseline: 40 tests pass. Source: [Phase 02](../phase-02-code-analysis/phase.md#outcome).
+The skill is an engine with one package per domain: Security, Plan conformance, Testing and Reliability. A domain is valid when its `CLASSES.md` exists. The skill text does not say that units run at the same time. Intent comes only from a speccen blueprint or a file the person names. The records reject unknown fields, and the report has no place for intent items. The general gate turns a finding without a concrete consequence into a `consider` note. Baseline: 40 tests pass. Source: [Phase 02](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/phase-02-code-analysis/phase.md#outcome).
 
 ## Why the units run at the same time
 
@@ -31,19 +31,19 @@ Every decision below was taken under delegation (autonomous). Each one is **DELE
 
 | ADR (PENDING, binding) | Proposed decision | Not taken |
 |---|---|---|
-| [`2026-12-17.resolution_domain_replaces_plan_conformance`](../adrs/2026-12-17.resolution_domain_replaces_plan_conformance.md#decision) | One domain, id `resolution`; class slugs kept; old fingerprints map across; Testing alone judges test strength | Two domains side by side; keep the id `plan-conformance` |
-| [`2026-12-17.resolution_json_record`](../adrs/2026-12-17.resolution_json_record.md#decision) | A fourth run file `resolution.json`, validated (V-40 – V-47) and rendered | A key in `findings.json`; fields in `run.json` |
-| [`2026-12-17.recon_reads_issue_and_pr_text`](../adrs/2026-12-17.recon_reads_issue_and_pr_text.md#decision) | Read-only `gh` reads of PR and issue text, in a fixed order, as data | Only local files the person names |
-| [`2026-12-17.convention_rule_sources`](../adrs/2026-12-17.convention_rule_sources.md#decision) | Written rules and cited patterns; linters read, never run; CI-enforced rules left out | Written rules only; report every linter breach |
-| [`2026-12-17.conventions_gate`](../adrs/2026-12-17.conventions_gate.md#decision) | Quoted rule plus breach; consequence = the cost the rule prevents; no `critical` | Relax Rule 3 for one domain |
-| [`2026-12-17.inferred_rule_record`](../adrs/2026-12-17.inferred_rule_record.md#decision) | Two cited siblings; `reference.kind: pattern`; V-28 caps it at `low` | One example; an unchecked instruction |
-| [`2026-12-17.review_units_run_concurrently`](../adrs/2026-12-17.review_units_run_concurrently.md#decision) | Each step launches its units at the same time; steps stay in order | Concurrency in Step 3 only |
+| [`2026-12-17.resolution_domain_replaces_plan_conformance`](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/adrs/2026-12-17.resolution_domain_replaces_plan_conformance.md#decision) | One domain, id `resolution`; class slugs kept; old fingerprints map across; Testing alone judges test strength | Two domains side by side; keep the id `plan-conformance` |
+| [`2026-12-17.resolution_json_record`](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/adrs/2026-12-17.resolution_json_record.md#decision) | A fourth run file `resolution.json`, validated (V-40 – V-47) and rendered | A key in `findings.json`; fields in `run.json` |
+| [`2026-12-17.recon_reads_issue_and_pr_text`](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/adrs/2026-12-17.recon_reads_issue_and_pr_text.md#decision) | Read-only `gh` reads of PR and issue text, in a fixed order, as data | Only local files the person names |
+| [`2026-12-17.convention_rule_sources`](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/adrs/2026-12-17.convention_rule_sources.md#decision) | Written rules and cited patterns; linters read, never run; CI-enforced rules left out | Written rules only; report every linter breach |
+| [`2026-12-17.conventions_gate`](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/adrs/2026-12-17.conventions_gate.md#decision) | Quoted rule plus breach; consequence = the cost the rule prevents; no `critical` | Relax Rule 3 for one domain |
+| [`2026-12-17.inferred_rule_record`](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/adrs/2026-12-17.inferred_rule_record.md#decision) | Two cited siblings; `reference.kind: pattern`; V-28 caps it at `low` | One example; an unchecked instruction |
+| [`2026-12-17.review_units_run_concurrently`](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/adrs/2026-12-17.review_units_run_concurrently.md#decision) | Each step launches its units at the same time; steps stay in order | Concurrency in Step 3 only |
 
-Two decisions change a contract and are marked **MATERIAL — unconfirmed**: the new domain id (DD-6) and the new record file (DD-7). Source: [Phase 03](../phase-03-compliance-review/phase.md#adrs), [delegated decisions](../delegated-decisions.md).
+Two decisions change a contract and are marked **MATERIAL — unconfirmed**: the new domain id (DD-6) and the new record file (DD-7). Source: [Phase 03](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/phase-03-compliance-review/phase.md#adrs), [delegated decisions](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/delegated-decisions.md).
 
 ## How it will be built
 
-Seven phases: (1) write the failing tests; (2) rename Plan conformance to Resolution and map old fingerprints; (3) widen Resolution — intent sources, per-kind classes, `resolution.json`; (4) add the Conventions domain and rule V-28; (5) the engine text — setup, concurrency, the data rule; (6) two new fixtures and three evals; (7) README and ARCHITECTURE. Source: [Implementation Plan](./phase.md#implementation-plan).
+Seven phases: (1) write the failing tests; (2) rename Plan conformance to Resolution and map old fingerprints; (3) widen Resolution — intent sources, per-kind classes, `resolution.json`; (4) add the Conventions domain and rule V-28; (5) the engine text — setup, concurrency, the data rule; (6) two new fixtures and three evals; (7) README and ARCHITECTURE. Source: [Implementation Plan](../../bundles/2026-12-17.code_review_conventions_and_resolution_domains/phase-04-specification/phase.md#implementation-plan).
 
 ## Requirements & acceptance scenarios
 

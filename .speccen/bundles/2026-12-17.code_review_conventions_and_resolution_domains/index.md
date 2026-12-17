@@ -76,6 +76,14 @@ type: Index
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A reviewer gets a per-item ticket table — resolved, partly, not, or unknown — and convention findings that quote the rule |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Conventions domain, Resolution domain replacing Plan conformance, resolution.json (V-40 – V-47), pattern cap (V-28), concurrent units; 59 tests, 3 evals 3 of 3 |
 
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Layered technical reference for the five-domain code review (Conventions, Resolution, concurrent units) |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Layered reference for the five-domain code review — C4 descent, records and validator, decisions and why, tests and evals |
+| [reference](./phase-08-reference/reference.md) | Reference | COMPLETE | Layered technical reference for the five-domain code review — C4 descent to one run with concurrent units, the Conventions and Resolution domains, resolution.json and V-28 / V-40 – V-47, the reasons, and the test and eval evidence |
+
 ## Files
 
 - [eval-coupon_fix-review.md](./files/eval-coupon_fix-review.md)
