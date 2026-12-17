@@ -246,3 +246,54 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Reach** | local — follows from 03/5 and 03/6 |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-15"></a>
+## DD-15 — Skill-text requirements are proven by section-scoped text checks
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-17 09:55 UTC |
+| **Question** | Are the skill-text requirements proven by `unittest` text checks in a new `tests/sdd-implementation/test_skill_text.py`, class `proof-1`, each reading only the section its row names? |
+| **Interview question** | [`04/1`](./phase-04-specification/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): Yes. |
+| **Basis** | The `code_review_rigor` precedent (`tests/code-review/test_skill_text.py`); lessons `2026-11-11.text_checks_read_their_place`, `2026-11-16.run_error_checks_on_planned_text`. |
+| **Alternatives** | whole-file string checks; no tests for text |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-16"></a>
+## DD-16 — The close-out skill stays unchanged
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-17 09:55 UTC |
+| **Question** | Does the close-out skill stay unchanged, because it already graduates whatever register exists? |
+| **Interview question** | [`04/2`](./phase-04-specification/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): Yes. |
+| **Basis** | `sdd-close-out/SKILL.md:302-312` copies every row of the register; scope "4 only tests" (log 10:37). |
+| **Alternatives** | add a sentence about the `none` row |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-17"></a>
+## DD-17 — This repository's project config stays at version 4
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-17 09:55 UTC |
+| **Question** | Is this repository's own `.speccen/speccen-config.yaml` left at `version: 4`, for the next session start to upgrade? |
+| **Interview question** | [`04/3`](./phase-04-specification/phase.md#interview) |
+| **Decision** | Decided under delegation (autonomous): Yes. |
+| **Basis** | Governing skill → Configuration → Reading and ownership: the project file changes only by the Architect or the Step 0 upgrade. |
+| **Alternatives** | edit it to version 5 in Phase 05 |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |

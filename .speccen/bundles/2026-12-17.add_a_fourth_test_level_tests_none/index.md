@@ -47,6 +47,17 @@ type: Index
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Ready for Specification — six binding placeholder ADRs, eleven delegated decisions; the guardrail failures are rewordings and can be locked |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Ready for Specification — six binding placeholder ADRs, eleven delegated decisions (three MATERIAL — unconfirmed) |
 
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Five implementation phases add test level `none` to the register, the skills, the templates and the docs; 14 planned tests at level light |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Five implementation phases, ten requirements, fourteen planned tests at level light; plan and Test Plan approved under delegation |
+| [specification](./phase-04-specification/specification.html) | Specification | COMPLETE | Intent specification — a bundle can choose test level `none` and run with no new tests; tests stay the default |
+| [specification (reduced)](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent specification — a bundle can choose test level `none` and run with no new tests; tests stay the default |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Small changes can go through speccen without new tests; tests stay the default |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | A bundle can choose test level none at the start; the plan records why, and the existing suite still runs |
+
 ## Files
 
 | File | Description |
