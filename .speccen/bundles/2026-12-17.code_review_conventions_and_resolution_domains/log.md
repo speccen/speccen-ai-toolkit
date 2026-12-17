@@ -6,6 +6,7 @@ type: Log
 
 ## 2026-12-17
 
+- **15:25 — CLOSE-OUT** — complete; review round pending (7 binding ADRs, 21 delegated decisions, graduation proposal) · mode: autonomous (bundle config)
 - **15:10 — IMPLEMENTATION → CLOSE-OUT** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
 - **14:22 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
 - **14:18 — COMPLIANCE & REVIEW → SPECIFICATION** — delegate gate check passed ([summary](./phase-03-compliance-review/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)

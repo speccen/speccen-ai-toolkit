@@ -66,6 +66,16 @@ type: Index
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Executing the seven-phase plan for the Conventions and Resolution domains |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Five-domain code review delivered — Conventions added, Resolution replaces Plan conformance, concurrent units; 18 tests green, 3 evals 3 of 3 |
 
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Close-out of the five-domain code review — audience seeds, binding check, mechanical graduation, graduation proposal left pending |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Five-domain code review delivered; 18 tests green, 3 evals 3 of 3; 7 binding ADRs and the graduation proposal wait for the Architect |
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | Code reviews now also check the team's conventions and whether a change does what its ticket asks |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A reviewer gets a per-item ticket table — resolved, partly, not, or unknown — and convention findings that quote the rule |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Conventions domain, Resolution domain replacing Plan conformance, resolution.json (V-40 – V-47), pattern cap (V-28), concurrent units; 59 tests, 3 evals 3 of 3 |
+
 ## Files
 
 - [eval-coupon_fix-review.md](./files/eval-coupon_fix-review.md)
