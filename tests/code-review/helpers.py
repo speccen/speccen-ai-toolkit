@@ -123,13 +123,51 @@ def base_run(profile="standard"):
     return {"run": run, "ledger": {"units": units}, "findings": {"records": records, "resolved": []}}
 
 
+def resolution_json():
+    """A valid resolution.json for base_run(): one intent source and one resolved item.
+
+    Bundle 2026-12-17.code_review_conventions_and_resolution_domains, plan step 3.4."""
+    return {
+        "intent_sources": [{"id": "S-1", "kind": "bundle", "ref": ".speccen/bundles/2026-11-20.orders"}],
+        "items": [
+            {"id": "I-1", "source": "S-1", "quote": "R-1: a user sees only their own orders.",
+             "kind": "feature", "status": "resolved",
+             "evidence": [{"path": "app/api.py", "line": 11, "quote": "orders_for(user)"}],
+             "fingerprints": [], "missing_fact": None},
+        ],
+    }
+
+
+def as_resolution(data):
+    """Return a copy of a base_run() dict whose plan-conformance parts are Resolution parts, with a
+    resolution.json. Idempotent: a run that already uses Resolution only gains the file if missing."""
+    data = copy.deepcopy(data)
+    data["run"]["domains_selected"] = ["resolution" if d == "plan-conformance" else d
+                                       for d in data["run"]["domains_selected"]]
+
+    def swap(value):
+        return value.replace("plan-conformance", "resolution") if isinstance(value, str) else value
+
+    for unit in data["ledger"]["units"]:
+        for key in ("domain", "check_class", "reviewer"):
+            unit[key] = swap(unit[key])
+        unit["fingerprints"] = [swap(fp) for fp in unit["fingerprints"]]
+    for rec in data["findings"]["records"]:
+        for key in ("fingerprint", "domain", "check_class", "reviewer", "verifier"):
+            rec[key] = swap(rec[key])
+    if data.get("resolution") is None:
+        data["resolution"] = resolution_json()
+    return data
+
+
 def make_run(tmp, data, run_id=None, review_id=REVIEW_ID):
     """Write data (as from base_run) to <tmp>/<review_id>/<run_id>/ and return that folder."""
     data = copy.deepcopy(data)
     run_id = run_id or data["run"]["run_id"]
     d = pathlib.Path(tmp) / review_id / run_id
     d.mkdir(parents=True, exist_ok=True)
-    for name, key in (("run.json", "run"), ("coverage-ledger.json", "ledger"), ("findings.json", "findings")):
+    for name, key in (("run.json", "run"), ("coverage-ledger.json", "ledger"), ("findings.json", "findings"),
+                      ("resolution.json", "resolution")):
         if data.get(key) is not None:
             (d / name).write_text(json.dumps(data[key], indent=2), encoding="utf-8")
     return d

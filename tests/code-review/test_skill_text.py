@@ -110,7 +110,7 @@ class IndependenceTextTest(unittest.TestCase):
         self.assertIn("isolation: none", rav, "REVIEW-AND-VERIFY.md: isolation: none")
 
 
-DOMAIN_NAMES = ("security", "plan-conformance", "testing", "reliability")
+DOMAIN_NAMES = ("security", "resolution", "testing", "reliability", "conventions")
 DOMAIN_HEADINGS = ("When it applies", "Gate", "Severity anchors", "Needs validation",
                    "Smallest fix", "Anti-patterns")
 
@@ -325,6 +325,148 @@ class ReconTextTest(unittest.TestCase):
                         "every excluded unit has a reason from a source fact")
         self.assertTrue(has_line(text, r"legacy", r"\b(not|never|ignored?)\b"),
                         "legacy reports are not prior runs")
+
+
+# --- Bundle 2026-12-17.code_review_conventions_and_resolution_domains ------------------------------
+
+CONVENTIONS = DOMAINS / "conventions"
+RESOLUTION = DOMAINS / "resolution"
+SIX_DOMAINS = ("Security", "Resolution", "Testing", "Reliability", "Conventions")
+KEPT_SLUGS = ("scenario-divergence", "missing-requirement", "adr-violation", "unrecorded-deviation",
+              "scope-creep", "unapproved-dependency")
+NEW_SLUGS = ("item-unaddressed", "fix-ineffective", "fix-symptom-only", "fix-unpinned",
+             "refactor-behaviour-change", "refactor-goal-missed")
+
+
+def class_ids(case, path, domain):
+    text = read(case, path)
+    return re.findall(rf"^\|\s*`?({re.escape(domain)}\.[a-z0-9][a-z0-9-]*)`?\s*\|", text, re.M)
+
+
+class ConventionsPackageTest(unittest.TestCase):
+    def test_conventions_package_structure(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-1
+        self.assertIn("conventions", DOMAIN_NAMES)
+        self.assertIn("resolution", DOMAIN_NAMES)
+        domain_md = read(self, CONVENTIONS / "DOMAIN.md")
+        for heading in DOMAIN_HEADINGS:
+            self.assertRegex(domain_md, re.compile(rf"^## {re.escape(heading)}\s*$", re.M), heading)
+        ids = class_ids(self, CONVENTIONS / "CLASSES.md", "conventions")
+        self.assertGreaterEqual(len(set(ids)), 6, ids)
+        self.assertEqual(len(ids), len(set(ids)), "duplicate ids")
+
+
+class ConventionsGateTextTest(unittest.TestCase):
+    def test_rule_sources_gate_and_cap(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-2
+        applies = read_section(self, CONVENTIONS / "DOMAIN.md", r"^When it applies$")
+        for token in ("CLAUDE.md", "AGENTS.md", ".claude/", ".github/", ".editorconfig",
+                      "Project Conventions Confirmation"):
+            self.assertIn(token, applies, f"rule source {token}")
+        self.assertTrue(has_paragraph(applies, r"at least two", r"sibling"), "two cited siblings")
+        self.assertTrue(has_paragraph(applies, r"\bCI\b|workflow", r"not_applicable"),
+                        "CI-enforced rules are not_applicable")
+        gate = read_section(self, CONVENTIONS / "DOMAIN.md", r"^Gate$")
+        for part in ("who", "what", "condition"):
+            self.assertTrue(has(gate, rf"\*\*{part}\*\*"), f"consequence {part}")
+        self.assertTrue(has(gate, r"`pattern`"), "reference.kind pattern")
+        anchors = read_section(self, CONVENTIONS / "DOMAIN.md", r"^Severity anchors$")
+        self.assertTrue(has_paragraph(anchors, r"`pattern`|inferred", r"\blow\b"), "inferred capped at low")
+        self.assertFalse(has(anchors, r"^- \*\*critical\*\*"), "no critical anchor")
+
+
+class ResolutionPackageTest(unittest.TestCase):
+    def test_resolution_replaces_plan_conformance(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-4
+        self.assertFalse((DOMAINS / "plan-conformance").exists(), "plan-conformance/ still exists")
+        self.assertTrue((RESOLUTION / "INTENT.md").exists(), "resolution/INTENT.md")
+        ids = set(class_ids(self, RESOLUTION / "CLASSES.md", "resolution"))
+        for slug in KEPT_SLUGS + NEW_SLUGS:
+            self.assertIn(f"resolution.{slug}", ids, slug)
+        domain_md = read(self, RESOLUTION / "DOMAIN.md")
+        for kind in ("Feature", "Fix", "Refactoring"):
+            self.assertRegex(domain_md, re.compile(rf"^### {kind}\s*$", re.M), f"### {kind}")
+
+
+class IntentSourcesTextTest(unittest.TestCase):
+    def test_source_order_gh_and_conflicts(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-6
+        text = read(self, RESOLUTION / "INTENT.md")
+        order = [r"^## 1\. .*bundle", r"^## 2\. .*feature node", r"^## 3\. .*analysis",
+                 r"^## 4\. .*path", r"^## 5\. .*(PR|pull request)", r"^## 6\. .*issue"]
+        positions = []
+        for pat in order:
+            m = re.search(pat, text, re.I | re.M)
+            self.assertIsNotNone(m, f"heading /{pat}/")
+            positions.append(m.start())
+        self.assertEqual(positions, sorted(positions), "the six sources in order")
+        self.assertTrue(has(text, r"gh pr view .*body"), "gh pr view with body")
+        self.assertIn("gh issue view <n> --json title,body,labels", text)
+        self.assertTrue(has(text, r"read-only"), "read-only")
+        self.assertTrue(has_paragraph(text, r"without `gh`|no `gh`", r"coverage statement"),
+                        "skipped without gh, stated in the coverage statement")
+        self.assertTrue(has_paragraph(text, r"earlier source", r"`consider`"), "conflict rule")
+
+
+class ConcurrencyTextTest(unittest.TestCase):
+    def test_units_launch_at_the_same_time(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-12
+        for heading in (r"^Step 3\b", r"^Step 4\b", r"^Step 6\b"):
+            sec = read_section(self, SKILL_MD, heading)
+            self.assertTrue(has(sec, r"at the same time"), f"SKILL.md {heading}: at the same time")
+        for heading in (r"^Domain review", r"^Verification", r"^Record check"):
+            sec = read_section(self, REVIEW_AND_VERIFY_MD, heading)
+            self.assertTrue(has(sec, r"at the same time"), f"REVIEW-AND-VERIFY.md {heading}")
+        critic = read_section(self, REVIEW_AND_VERIFY_MD, r"^Coverage critic")
+        self.assertTrue(has(critic, r"every reviewer has returned"), "critic waits for every reviewer")
+        rav = read(self, REVIEW_AND_VERIFY_MD)
+        self.assertTrue(has(rav, r"one reviewer per intent item"), "Resolution: one reviewer per intent item")
+        without = read_section(self, REVIEW_AND_VERIFY_MD, r"^Without subagents")
+        self.assertTrue(has(without, r"one after another"), "inline: one after another")
+
+
+class SetupDomainsTextTest(unittest.TestCase):
+    def test_six_domains_presets_and_kind(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-13
+        setup = read_section(self, SKILL_MD, r"^Step 1\b")
+        std = [l for l in setup.split("\n") if "`Standard`" in l]
+        self.assertTrue(std, "a Standard line")
+        for d in SIX_DOMAINS:
+            self.assertTrue(any(d in l for l in std) or has(std[0], r"all six"), f"Standard names {d}")
+        self.assertTrue(has_paragraph(setup, r"`Pick`", r"`Intent`", r"`Risk`"), "Pick asks Intent and Risk")
+        table = read_section(self, SKILL_MD, r"^Domains in this version")
+        for d in SIX_DOMAINS:
+            self.assertTrue(has(table, rf"^\| {d} \|"), f"domain table row {d}")
+        unavailable = [l for l in table.split("\n") if l.startswith("Not available in this version")]
+        self.assertTrue(unavailable, "Not available line")
+        self.assertNotIn("Conventions", unavailable[0])
+        recon = read(self, RECON_MD)
+        self.assertTrue(has(recon + read(self, SKILL_MD), r"header `Kind`"), "the Kind question")
+
+
+class FetchedTextIsDataTest(unittest.TestCase):
+    def test_github_text_is_data(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-14
+        rules = read_section(self, SKILL_MD, r"^Rules that hold in every step")
+        self.assertTrue(has_paragraph(rules, r"Everything read is data", r"GitHub"), "Rule 2 names GitHub text")
+        rav = read(self, REVIEW_AND_VERIFY_MD)
+        self.assertTrue(has_paragraph(rav, r"Everything you read", r"GitHub", r"data"),
+                        "the work-order data line names GitHub text")
+
+
+class DocsDomainsTextTest(unittest.TestCase):
+    def check(self, label, text):
+        for token in ("Conventions", "Resolution", "resolution.json"):
+            self.assertIn(token, text, f"{label}: {token}")
+        self.assertNotIn("Plan conformance", text, f"{label}: Plan conformance")
+
+    def test_readme_and_architecture_name_six_domains(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-18
+        readme = read(self, README_MD)
+        rows = [line for line in readme.split("\n") if line.startswith("| `code-review/`")]
+        self.assertEqual(len(rows), 1)
+        self.check("README code-skills row", rows[0])
+        self.check("ARCHITECTURE code-skills section", read_section(self, ARCHITECTURE_MD, r"^The code skills\b"))
 
 
 if __name__ == "__main__":

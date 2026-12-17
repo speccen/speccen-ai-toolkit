@@ -18,6 +18,7 @@ from helpers import (
     CLASS_SECURITY,
     PRIOR_RUN_ID,
     REVIEW_TOOL,
+    as_resolution,
     base_run,
     make_run,
     run_tool,
@@ -464,6 +465,221 @@ class IssuesTest(ToolCase):
         written = sorted(out_dir.iterdir()) if out_dir.exists() else []
         self.assertEqual(written, [], "no body file for a record that is not confirmed")
         self.assertEqual(sorted(p.name for p in run_dir.iterdir()), before)
+
+
+# --- Bundle 2026-12-17.code_review_conventions_and_resolution_domains ------------------------------
+
+BUNDLE2 = "2026-12-17.code_review_conventions_and_resolution_domains"
+FP_RES_CONFIRMED = "resolution.fix-symptom-only:app/cart.py:lowercase"
+
+
+def confirmed_resolution_record():
+    """A confirmed Resolution record on ledger unit u4."""
+    data = as_resolution(base_run())
+    rec = copy.deepcopy(record_by_fp(data, FP_CONFIRMED))
+    rec.update({
+        "fingerprint": FP_RES_CONFIRMED, "domain": "resolution", "check_class": "resolution.fix-symptom-only",
+        "title": "add_coupon still applies a lowercase code twice", "unit_ids": ["u4"],
+        "reviewer": "reviewer-resolution", "verifier": "verifier-resolution",
+        "reference": {"kind": "requirement", "source": "issues/42.md", "quote": "applies once"},
+        "location": [{"path": "app/cart.py", "line_start": 20, "line_end": 24}],
+        "evidence": [{"path": "app/cart.py", "line": 21, "quote": "self.coupons.append(code)"}],
+    })
+    return rec
+
+
+def resolution_with_confirmed():
+    """as_resolution(base_run()) plus a confirmed Resolution record named by unit u4."""
+    data = as_resolution(base_run())
+    data["findings"]["records"].append(confirmed_resolution_record())
+    unit_by_id(data, "u4")["fingerprints"].append(FP_RES_CONFIRMED)
+    return data
+
+
+class PatternCapTest(ToolCase):
+    def test_pattern_reference_above_low_is_a_breach(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-3
+        data = as_resolution(base_run())
+        rec = record_by_fp(data, FP_CONFIRMED)
+        rec["reference"] = {"kind": "pattern", "source": "app/handlers/a.py:3, app/handlers/b.py:3",
+                            "quote": "@validated"}
+        rec["severity"] = "medium"
+        code, output = self.validate_data(data)
+        self.assertEqual(code, 1, output)
+        self.assertTrue(any(l.startswith("V-28") and FP_CONFIRMED in l for l in breach_lines(output)),
+                        f"a V-28 line naming {FP_CONFIRMED}: {output}")
+        rec["severity"] = "low"
+        code, output = self.validate_data(data, review_id="2026-12-01.second")
+        self.assertEqual(code, 0, output)
+
+
+OLD_FP = "plan-conformance.scenario-divergence:app/api.py:x"
+NEW_FP = "resolution.scenario-divergence:app/api.py:x"
+
+
+class FingerprintMappingTest(ToolCase):
+    def prior(self):
+        prior = as_resolution(base_run())
+        prior["run"]["run_id"] = PRIOR_RUN_ID
+        rec = copy.deepcopy(record_by_fp(prior, FP_CONFIRMED))
+        rec.update({"fingerprint": OLD_FP, "domain": "plan-conformance",
+                    "check_class": "plan-conformance.scenario-divergence"})
+        prior["findings"]["records"] = [rec]
+        make_run(self.tmp, prior)
+
+    def current(self, carry):
+        data = as_resolution(base_run())
+        data["run"]["prior_run"] = PRIOR_RUN_ID
+        if carry:
+            rec = copy.deepcopy(record_by_fp(data, FP_CONFIRMED))
+            rec.update({"fingerprint": NEW_FP, "domain": "resolution",
+                        "check_class": "resolution.scenario-divergence", "unit_ids": ["u4"],
+                        "reviewer": "reviewer-resolution", "verifier": "verifier-resolution",
+                        "prior": {"run": PRIOR_RUN_ID, "status": "open"}})
+            data["findings"]["records"].append(rec)
+            unit_by_id(data, "u4")["fingerprints"].append(NEW_FP)
+        return data
+
+    def test_old_fingerprint_carried_under_new_prefix(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-5
+        self.prior()
+        code, output = self.validate_data(self.current(carry=True))
+        self.assertEqual(code, 0, output)
+
+    def test_old_fingerprint_resolved_under_new_prefix(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-5
+        self.prior()
+        data = self.current(carry=False)
+        data["findings"]["resolved"] = [{"fingerprint": NEW_FP, "prior_run": PRIOR_RUN_ID,
+                                         "evidence": [{"path": "app/api.py", "line": 11, "quote": "fixed"}]}]
+        code, output = self.validate_data(data)
+        self.assertEqual(code, 0, output)
+
+    def test_old_fingerprint_dropped_is_a_breach(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-5
+        self.prior()
+        code, output = self.validate_data(self.current(carry=False))
+        self.assertEqual(code, 1, output)
+        self.assertTrue(any(l.startswith("V-30") for l in breach_lines(output)), output)
+
+
+class ResolutionFileMissingTest(ToolCase):
+    def test_missing_file_when_selected_is_v40(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-7
+        data = as_resolution(base_run())
+        data["resolution"] = None
+        code, output = self.validate_data(data)
+        self.assertEqual(code, 1, output)
+        self.assertTrue(any(l.startswith("V-40") for l in breach_lines(output)), output)
+
+    def test_no_file_needed_when_not_selected(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-7
+        data = as_resolution(base_run())
+        data["resolution"] = None
+        data["run"]["domains_selected"].remove("resolution")
+        data["ledger"]["units"] = [u for u in data["ledger"]["units"] if u["domain"] != "resolution"]
+        data["findings"]["records"] = [r for r in data["findings"]["records"] if r["domain"] != "resolution"]
+        code, output = self.validate_data(data)
+        self.assertEqual(code, 0, output)
+
+
+class ResolutionItemRulesTest(ToolCase):
+    def check(self, rule, mutate, review_id):
+        data = as_resolution(base_run())
+        mutate(data["resolution"])
+        code, output = self.validate_data(data, review_id=review_id)
+        self.assertEqual(code, 1, output)
+        self.assertTrue(any(l.startswith(rule) for l in breach_lines(output)), f"{rule}: {output}")
+
+    def test_each_item_rule(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-8
+        def source_kind(r): r["intent_sources"][0]["kind"] = "slack"
+        def dup_id(r): r["items"].append(copy.deepcopy(r["items"][0]))
+        def bad_source(r): r["items"][0]["source"] = "S-9"
+        def kind(r): r["items"][0]["kind"] = "chore"
+        def status(r): r["items"][0]["status"] = "maybe"
+        def no_evidence(r): r["items"][0]["evidence"] = []
+        def unknown_no_fact(r): r["items"][0].update({"status": "unknown", "evidence": [], "missing_fact": None})
+        cases = [("V-41", source_kind), ("V-42", dup_id), ("V-42", bad_source), ("V-43", kind),
+                 ("V-44", status), ("V-45", no_evidence), ("V-47", unknown_no_fact)]
+        for i, (rule, mutate) in enumerate(cases):
+            with self.subTest(rule=rule, case=mutate.__name__):
+                self.check(rule, mutate, f"2026-12-01.case_{i}")
+
+
+class ResolutionLinksTest(ToolCase):
+    def check(self, item, expect, review_id):
+        data = resolution_with_confirmed()
+        data["resolution"]["items"].append(item)
+        code, output = self.validate_data(data, review_id=review_id)
+        if expect == 0:
+            self.assertEqual(code, 0, output)
+        else:
+            self.assertEqual(code, 1, output)
+            self.assertTrue(any(l.startswith("V-46") for l in breach_lines(output)), output)
+
+    def item(self, status, fps):
+        return {"id": "I-2", "source": "S-1", "quote": "the coupon applies once", "kind": "fix",
+                "status": status, "evidence": [], "fingerprints": fps, "missing_fact": None}
+
+    def test_partly_and_not_need_a_resolution_record(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-9
+        self.check(self.item("partly", []), 1, "2026-12-01.link_10")
+        self.check(self.item("not", [FP_CONSIDER.replace("plan-conformance", "resolution")]), 1, "2026-12-01.link_11")
+        self.check(self.item("not", [FP_CONFIRMED]), 1, "2026-12-01.link_12")
+        self.check(self.item("partly", [FP_RES_CONFIRMED]), 0, "2026-12-01.link_13")
+
+
+class ResolutionValidTest(ToolCase):
+    def test_one_item_of_each_status_exits_0(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-10
+        data = resolution_with_confirmed()
+        items = data["resolution"]["items"]
+        items.append({"id": "I-2", "source": "S-1", "quote": "the coupon applies once", "kind": "fix",
+                      "status": "partly", "evidence": [], "fingerprints": [FP_RES_CONFIRMED], "missing_fact": None})
+        items.append({"id": "I-3", "source": "S-1", "quote": "the error names the code", "kind": "fix",
+                      "status": "not", "evidence": [], "fingerprints": [FP_RES_CONFIRMED], "missing_fact": None})
+        items.append({"id": "I-4", "source": "S-1", "quote": "a scheduler retries daily", "kind": "feature",
+                      "status": "unknown", "evidence": [], "fingerprints": [],
+                      "missing_fact": "the scheduler configuration is outside the repository"})
+        code, output = self.validate_data(data)
+        self.assertEqual(code, 0, output)
+
+
+class ResolutionRenderTest(ToolCase):
+    def render(self, data, review_id):
+        run_dir = make_run(self.tmp, data, review_id=review_id or "2026-12-01.sample_change")
+        code, out, err = run_tool(REVIEW_TOOL, "render", run_dir)
+        self.assertEqual(code, 0, out + err)
+        return run_dir, text_of(run_dir / "review.md")
+
+    def test_resolution_section_between_coverage_and_findings(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-11
+        data = resolution_with_confirmed()
+        data["resolution"]["items"].append(
+            {"id": "I-2", "source": "S-1", "quote": "the coupon applies once", "kind": "fix",
+             "status": "partly", "evidence": [], "fingerprints": [FP_RES_CONFIRMED], "missing_fact": None})
+        run_dir, text = self.render(data, None)
+        headings = [l for l in text.split("\n") if l.startswith("## ")]
+        self.assertIn("## Resolution", headings, headings)
+        self.assertLess(headings.index("## Coverage"), headings.index("## Resolution"))
+        self.assertLess(headings.index("## Resolution"), headings.index("## Findings"))
+        sec = text.split("## Resolution", 1)[1].split("\n## ", 1)[0]
+        self.assertTrue(has_line(sec, r"\bI-1\b", r"\bresolved\b"), sec)
+        self.assertTrue(has_line(sec, r"\bI-2\b", r"\bpartly\b", re.escape(FP_RES_CONFIRMED)), sec)
+        first = (run_dir / "review.md").read_bytes()
+        code, out, err = run_tool(REVIEW_TOOL, "render", run_dir)
+        self.assertEqual((run_dir / "review.md").read_bytes(), first, "two renders are byte-identical")
+
+    def test_no_resolution_section_when_not_selected(self):
+        # 2026-12-17.code_review_conventions_and_resolution_domains/T-11
+        data = as_resolution(base_run())
+        data["resolution"] = None
+        data["run"]["domains_selected"].remove("resolution")
+        data["ledger"]["units"] = [u for u in data["ledger"]["units"] if u["domain"] != "resolution"]
+        data["findings"]["records"] = [r for r in data["findings"]["records"] if r["domain"] != "resolution"]
+        _, text = self.render(data, "2026-12-01.no_resolution")
+        self.assertNotIn("## Resolution", text)
 
 
 if __name__ == "__main__":
