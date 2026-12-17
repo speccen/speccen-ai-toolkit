@@ -74,13 +74,13 @@ Plan confirmed by the delegate, 2026-12-17.
 |---|---|---|
 | 1.1 register tests T-1, T-5 – T-7 (and T-14) red | ✓ with Deviation 1 | `0743046`; see [Test runs](#test-runs) |
 | 1.2 `test_register.py`: `LEVELS`, kind, `mutant_required`, `plan_divergences`, docstring | ✓ | `f2aebca` |
-| 1.3 validate | ✓ | 46 tests OK at `f2aebca` |
+| 1.3 validate | ✓ | 46 test runs OK at `f2aebca` (31 distinct — see the close-out note below) |
 | 2.1 text checks red | ✓ with Deviation 1 | `7897bc8`: 9 failures, all assertions |
 | 2.2 – 2.5 governing skill, configuration, upgrade, autonomous execution | ✓ with Deviation 2 | `870d430`; T-2, T-3, T-10 green |
 | 3.2 – 3.7 specification, implementation, retrospective, Testing classes | ✓ | `6be812a`; T-4, T-8, T-9, T-12 green; `tests/code-review` 40 OK |
 | 4.2 README (template copy, two sentences), ARCHITECTURE | ✓ | `b7f7e6a`; T-11 green |
 | 4.3 guardrail lock | ✓ | `b7f7e6a`; see [Guardrail lock](#guardrail-lock) |
-| 5.1 full validation | ✓ | `tests/sdd-implementation` 55 OK, `tests/code-review` 40 OK, `tests/arch-ontology` 98 OK at `b7f7e6a`; register below |
+| 5.1 full validation | ✓ | `tests/sdd-implementation` 55 runs OK (40 distinct), `tests/code-review` 40 OK, `tests/arch-ontology` 98 OK at `b7f7e6a`; register below |
 
 <a id="guardrail-lock"></a>
 ### Guardrail lock (plan 4.3)
@@ -92,6 +92,11 @@ the diff removes 7 locked lines and adds 16: the 7 rewordings, 2 new sentences o
 ("Setting or lowering a bundle to `none` is the Architect's decision only, never a delegated one.";
 "`none` is never set by an upgrade."), the level table (now a locked table), and 6 sentences of the
 earlier ontology features that had never been locked. The check now prints `ok`.
+
+> **Close-out correction (`37ddb19`).** `NoneLevelTests` subclassed `LevelTests`, so unittest ran
+> the 15 `LevelTests` cases twice: "Ran 55" was 40 distinct tests (26 before + 5 register + 9 text).
+> The class now reuses the fixture helpers without inheriting; 40 tests pass, and the register
+> still shows no divergence. No assertion changed.
 
 <a id="test-runs"></a>
 ## Test runs

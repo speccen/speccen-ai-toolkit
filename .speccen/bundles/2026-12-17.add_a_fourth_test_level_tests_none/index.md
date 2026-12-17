@@ -66,6 +66,16 @@ type: Index
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | 14 planned tests green, register with no divergence; accepted under delegation |
 | [test-register](./test-register.md) | Test register | COMPLETE | 14 tests — 13 proof-1, 1 logic — with their runs; no divergence |
 
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Three outcome seeds; feature node, specification and register graduated; 6 binding ADRs and the graduation proposal pending |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Test level none delivered — a bundle can run with no new tests; tests stay the default |
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | Small changes can go through speccen without new tests; tests stay the default |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A bundle can choose test level none at the start; the plan records why, and the existing tests still run |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Test level none in the register script, nine skill files, the config template, README, ARCHITECTURE and the guardrail lock |
+
 ## Files
 
 | File | Description |

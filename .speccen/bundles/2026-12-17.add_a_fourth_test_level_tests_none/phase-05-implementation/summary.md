@@ -80,7 +80,7 @@ Self-check: done — 0 corrections
 Claims
 
 - K-1 (rows 12, 17) · `test_register.py sync <bundle> --final` → `ok`, exit 0 → confirmed
-- K-2 (rows 7, 8, 16) · `tests/sdd-implementation` → Ran 55, OK → confirmed
+- K-2 (rows 7, 8, 16) · `tests/sdd-implementation` → Ran 55, OK (40 distinct; the 15 `LevelTests` cases ran twice — corrected at close-out, `37ddb19`) → confirmed
 - K-3 (row 7) · `tests/code-review` 40 OK; `tests/arch-ontology` 98 OK → confirmed
 - K-4 (row 19) · `check_guardrails.py` → `ok` → confirmed
 - K-5 (row 2) · no AI attribution in branch commits → 0 → confirmed

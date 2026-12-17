@@ -6,6 +6,9 @@ type: Log
 
 ## 2026-12-17
 
+- **11:01 — CLOSE-OUT** — complete; core workflow done; review round pending (6 binding ADRs, graduation proposal) · mode: autonomous (bundle config)
+- **11:01 — CLOSE-OUT** — record repair `37ddb19`: `NoneLevelTests` no longer inherits `LevelTests` (15 cases ran twice; 40 distinct tests)
+- **11:01 — CLOSE-OUT** — phase started; seeds written; feature node, specification and register graduated
 - **10:59 — IMPLEMENTATION → CLOSE-OUT** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#delegate-gate-check)); implementation accepted under delegation · mode: autonomous (bundle config)
 - **10:59 — IMPLEMENTATION** — verifier run 1: K-1 – K-12 confirmed
 - **10:59 — IMPLEMENTATION subagent** — gate-check verifier (Phase 05, run 1), 12 claims · model: session model (verifier rule)
