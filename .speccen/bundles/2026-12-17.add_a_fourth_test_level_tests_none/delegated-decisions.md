@@ -297,3 +297,37 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Reach** | local |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-18"></a>
+## DD-18 — Deviation 1 — the text checks were written in one commit
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-17 09:58 UTC |
+| **Question** | Is it acceptable that the nine text checks were written together before any text changed, and T-14 before the register changed? |
+| **Interview question** | — (Phase 05 deviation) |
+| **Decision** | Decided under delegation (autonomous): APPROVED — order only; each test was seen red before its behaviour (T-14 needs no red-first run). |
+| **Basis** | The Test Plan's When column (first; T-14 after) and the Phase 05 rule "Every Proof and Regression test is seen red before the behaviour exists" (governing skill → Tests), which still holds. |
+| **Alternatives** | write the text checks per plan phase |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-19"></a>
+## DD-19 — Deviation 2 — the `version` key row says `5`
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-17 09:58 UTC |
+| **Question** | Is the `version` key row of `configuration.md` changed from `4` to `5`, a site the plan did not list? |
+| **Interview question** | — (Phase 05 deviation) |
+| **Decision** | Decided under delegation (autonomous): APPROVED — it keeps R-8 consistent. |
+| **Basis** | R-8 (template `version: 5`); ADR placeholder `2026-12-17.config_version_5_value_lines`. |
+| **Alternatives** | leave `4` (a contradiction) |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |

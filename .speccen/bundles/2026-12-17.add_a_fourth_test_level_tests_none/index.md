@@ -58,6 +58,14 @@ type: Index
 | [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Small changes can go through speccen without new tests; tests stay the default |
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | A bundle can choose test level none at the start; the plan records why, and the existing suite still runs |
 
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Test level none implemented in the register, nine skill files, README, ARCHITECTURE and the guardrail lock; 14 planned tests green, two local deviations |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | 14 planned tests green, register with no divergence; accepted under delegation |
+| [test-register](./test-register.md) | Test register | COMPLETE | 14 tests — 13 proof-1, 1 logic — with their runs; no divergence |
+
 ## Files
 
 | File | Description |

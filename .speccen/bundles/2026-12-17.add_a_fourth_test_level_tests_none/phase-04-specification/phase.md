@@ -133,63 +133,63 @@ One approach: the Phase 03 decisions fix it (DD-4 – DD-14). No alternative is 
 
 ### Implementation Phases
 
-#### Phase 1: The register at level `none` ⬜
+#### Phase 1: The register at level `none` ✅
 
 **Why:** the register is the one machine check of the test rules, so its tests come first and fail
 before the change; it makes every later text change checkable. — source: Phase 02
 [Executive Summary](../phase-02-code-analysis/phase.md#outcome) (two script checks), DD-9, DD-11.
 
 ##### 1.1 Failing Proof tests (register)
-- [ ] Add T-1, T-5, T-6, T-7 to `tests/sdd-implementation/test_test_register.py` (a new class `NoneLevelTests` that reuses `LevelTests.make`), each with its marker in a comment
-- [ ] Run them; each is red on an assertion (`red-first | red`)
+- [x] Add T-1, T-5, T-6, T-7 to `tests/sdd-implementation/test_test_register.py` (a new class `NoneLevelTests` that reuses `LevelTests.make`), each with its marker in a comment
+- [x] Run them; each is red on an assertion (`red-first | red`)
 
 ##### 1.2 Change `test_register.py`
-- [ ] `LEVELS = ["none", "light", "standard", "full"]`
-- [ ] Module docstring line "the effective `tests` key for Phase 05: light, standard or full" → "none, light, standard or full"; add to its next line "At `none` no requirement needs a Proof test."
-- [ ] `Bundle.__init__`: read the kind from the Test Plan's first line with `re.search(r"Test Plan\s*—\s*kind\s+([\w-]+)", plan_text, re.I)` into `self.kind` (`None` when absent)
-- [ ] `mutant_required`: return `False` when `self.level == "none"`
-- [ ] `plan_divergences`: when `b.level == "none"`, skip the `[R-n | no proof]` loop; when `b.level == "none"` and `b.kind == "refactoring"`, add `[plan | none for refactoring] test level none is not allowed for a refactoring — raise the level or change the kind`
-- [ ] `render`: the "Mutant not required" listing is unchanged; the `**Test level:**` line is unchanged (it already prints the level)
+- [x] `LEVELS = ["none", "light", "standard", "full"]`
+- [x] Module docstring line "the effective `tests` key for Phase 05: light, standard or full" → "none, light, standard or full"; add to its next line "At `none` no requirement needs a Proof test."
+- [x] `Bundle.__init__`: read the kind from the Test Plan's first line with `re.search(r"Test Plan\s*—\s*kind\s+([\w-]+)", plan_text, re.I)` into `self.kind` (`None` when absent)
+- [x] `mutant_required`: return `False` when `self.level == "none"`
+- [x] `plan_divergences`: when `b.level == "none"`, skip the `[R-n | no proof]` loop; when `b.level == "none"` and `b.kind == "refactoring"`, add `[plan | none for refactoring] test level none is not allowed for a refactoring — raise the level or change the kind`
+- [x] `render`: the "Mutant not required" listing is unchanged; the `**Test level:**` line is unchanged (it already prints the level)
 
 ##### 1.3 Build and Validate
-- [ ] `python3 -I -m unittest discover -s tests/sdd-implementation` — all pass, T-1, T-5 – T-7 green (`green | pass`)
-- [ ] T-14 written after the change and green
+- [x] `python3 -I -m unittest discover -s tests/sdd-implementation` — all pass, T-1, T-5 – T-7 green (`green | pass`)
+- [x] T-14 written after the change and green
 
-#### Phase 2: Governing skill, configuration and upgrade ⬜
+#### Phase 2: Governing skill, configuration and upgrade ✅
 
 **Why:** the governing skill and its references define the key, the session-start question and
 who may set the level; every phase skill points at them. — source: ADR placeholders
 `2026-12-17.tests_level_none`, `2026-12-17.config_version_5_value_lines`; DD-5, DD-11.
 
 ##### 2.1 Failing Proof tests (text)
-- [ ] Create `tests/sdd-implementation/test_skill_text.py` with T-2, T-3, T-10, T-11 (section-scoped, per 04/1); run them red
+- [x] Create `tests/sdd-implementation/test_skill_text.py` with T-2, T-3, T-10, T-11 (section-scoped, per 04/1); run them red
 
 ##### 2.2 `SKILL.md`
-- [ ] Step 0: "If its `version` is the current one (`4`), do nothing." → "(`5`)"
-- [ ] Tests question: text **G-1** (Appendix) replaces the paragraph from "Then ask the test level" to the `full` option line
-- [ ] Key table row `tests`: `` `none` · `light` · `standard` · `full` (`full`) ``
-- [ ] **Tests** section, "Test level" bullet: text **G-2** replaces it
-- [ ] Invariant 10: "every requirement has a Proof test" → "every requirement has a Proof test, except at test level `none` (see **Tests**)"
-- [ ] Invariant 12: "waives a test," → "waives a test, sets the test level to `none`,"
+- [x] Step 0: "If its `version` is the current one (`4`), do nothing." → "(`5`)"
+- [x] Tests question: text **G-1** (Appendix) replaces the paragraph from "Then ask the test level" to the `full` option line
+- [x] Key table row `tests`: `` `none` · `light` · `standard` · `full` (`full`) ``
+- [x] **Tests** section, "Test level" bullet: text **G-2** replaces it
+- [x] Invariant 10: "every requirement has a Proof test" → "every requirement has a Proof test, except at test level `none` (see **Tests**)"
+- [x] Invariant 12: "waives a test," → "waives a test, sets the test level to `none`,"
 
 ##### 2.3 `references/configuration.md`
-- [ ] Keys rows: `tests` values `` `none` · `light` · `standard` · `full` ``, meaning adds "`none`: no new tests are required; the Test Plan records why (`none, because …`), and the project's existing suite still runs. Not for a refactoring."; `phases.<phase>.tests` values `` `inherit` · `none` · `light` · `standard` · `full` ``
-- [ ] Level table: add the first row `| none | only the rows the plan holds (none required) | none | no mutant |`
-- [ ] Lowering rule under the level table: append "Setting or lowering a bundle to `none` is the Architect's decision only, never a delegated one."
-- [ ] Project template: `version: 5`; in the `tests` comment block insert as its second line `#   none      no new tests are required; the Test Plan says why; the existing suite still runs` (above `#   light`); legend line `#   tests       inherit · none · light · standard · full — see the top-level tests`
-- [ ] Bundle template: `tests: standard              # chosen at session start — none · light · standard · full`
+- [x] Keys rows: `tests` values `` `none` · `light` · `standard` · `full` ``, meaning adds "`none`: no new tests are required; the Test Plan records why (`none, because …`), and the project's existing suite still runs. Not for a refactoring."; `phases.<phase>.tests` values `` `inherit` · `none` · `light` · `standard` · `full` ``
+- [x] Level table: add the first row `| none | only the rows the plan holds (none required) | none | no mutant |`
+- [x] Lowering rule under the level table: append "Setting or lowering a bundle to `none` is the Architect's decision only, never a delegated one."
+- [x] Project template: `version: 5`; in the `tests` comment block insert as its second line `#   none      no new tests are required; the Test Plan says why; the existing suite still runs` (above `#   light`); legend line `#   tests       inherit · none · light · standard · full — see the top-level tests`
+- [x] Bundle template: `tests: standard              # chosen at session start — none · light · standard · full`
 
 ##### 2.4 `references/config-upgrade.md`
-- [ ] Insert after the version-4 paragraph text **U-1** (Appendix)
-- [ ] Last paragraph: text **U-2** replaces it
+- [x] Insert after the version-4 paragraph text **U-1** (Appendix)
+- [x] Last paragraph: text **U-2** replaces it
 
 ##### 2.5 `references/autonomous-execution.md`
-- [ ] Item 5: "waives a planned test (Invariant 10);" → "waives a planned test, or sets or lowers the test level to `none` (Invariant 10);"
+- [x] Item 5: "waives a planned test (Invariant 10);" → "waives a planned test, or sets or lowers the test level to `none` (Invariant 10);"
 
 ##### 2.6 Build and Validate
-- [ ] T-2, T-3, T-10, T-11 green; `tests/sdd-implementation` all pass
+- [x] T-2, T-3, T-10, T-11 green; `tests/sdd-implementation` all pass
 
-#### Phase 3: Phase skills 04, 05, 07 and code review ⬜
+#### Phase 3: Phase skills 04, 05, 07 and code review ✅
 
 **Why:** the phase skills apply the level — the plan, the runs, the accept and the audit. — source:
 ADR placeholders `2026-12-17.none_lifts_not_forbids`, `2026-12-17.existing_suite_runs_at_none`,
@@ -197,60 +197,60 @@ ADR placeholders `2026-12-17.none_lifts_not_forbids`, `2026-12-17.existing_suite
 DD-12 – DD-14.
 
 ##### 3.1 Failing Proof tests (text)
-- [ ] Add T-4, T-8, T-9, T-12 to `test_skill_text.py`; run them red
+- [x] Add T-4, T-8, T-9, T-12 to `test_skill_text.py`; run them red
 
 ##### 3.2 `sdd-specification/SKILL.md`
-- [ ] After the **Test level** paragraph of the Test Plan, insert text **S-1**
-- [ ] Class rules: "Every requirement `R-<n>` of the specification has at least one `proof-*` row." → "Every requirement `R-<n>` of the specification has at least one `proof-*` row — except at level `none`."
-- [ ] Quality Criteria: "every requirement `R-<n>` has a `proof-*` row" → "every requirement `R-<n>` has a `proof-*` row (at level `none`: at least one `none` row says why)"
+- [x] After the **Test level** paragraph of the Test Plan, insert text **S-1**
+- [x] Class rules: "Every requirement `R-<n>` of the specification has at least one `proof-*` row." → "Every requirement `R-<n>` of the specification has at least one `proof-*` row — except at level `none`."
+- [x] Quality Criteria: "every requirement `R-<n>` has a `proof-*` row" → "every requirement `R-<n>` has a `proof-*` row (at level `none`: at least one `none` row says why)"
 
 ##### 3.3 `sdd-specification/references/autonomous.md`
-- [ ] Traceability check: after "A requirement with no `proof-*` row fails;" logic, insert text **S-2**
+- [x] Traceability check: after "A requirement with no `proof-*` row fails;" logic, insert text **S-2**
 
 ##### 3.4 `sdd-implementation/SKILL.md`
-- [ ] Mutant table: add the first row `| \`none\` | no test |`
-- [ ] Insert a new step **4.5** after 4.4: text **I-1**
-- [ ] Step 7: "**and the Phase 04 Test Plan's tests are written and passing** (or explicitly waived)" → "**and the Phase 04 Test Plan's tests are written and passing** (or explicitly waived; at level `none`, also the existing suite of Step 4.5)"
-- [ ] Quality Criteria 05a: add after the register line `- [ ] At level \`none\`: the existing suite ran and passed, or its absence is recorded (\`## Existing suite\`)`
+- [x] Mutant table: add the first row `| \`none\` | no test |`
+- [x] Insert a new step **4.5** after 4.4: text **I-1**
+- [x] Step 7: "**and the Phase 04 Test Plan's tests are written and passing** (or explicitly waived)" → "**and the Phase 04 Test Plan's tests are written and passing** (or explicitly waived; at level `none`, also the existing suite of Step 4.5)"
+- [x] Quality Criteria 05a: add after the register line `- [x] At level \`none\`: the existing suite ran and passed, or its absence is recorded (\`## Existing suite\`)`
 
 ##### 3.5 `sdd-implementation/references/autonomous.md`
-- [ ] Step 7 (accept): after "every acceptance scenario of the specification has a passing planned test (cite the test);" insert text **I-2**
+- [x] Step 7 (accept): after "every acceptance scenario of the specification has a passing planned test (cite the test);" insert text **I-2**
 
 ##### 3.6 `sdd-retrospective/SKILL.md`
-- [ ] Test adequacy, after the bullet that ends "Profile) without a stated reason.": insert text **R-1**
+- [x] Test adequacy, after the bullet that ends "Profile) without a stated reason.": insert text **R-1**
 
 ##### 3.7 `code-review/.../testing/CLASSES.md`
-- [ ] `testing.missing-proof` "what to check": append " Not at test level `none`: there a bundle requirement needs no test, unless the Test Plan plans one."
+- [x] `testing.missing-proof` "what to check": append " Not at test level `none`: there a bundle requirement needs no test, unless the Test Plan plans one."
 
 ##### 3.8 Build and Validate
-- [ ] T-4, T-8, T-9, T-12 green; `tests/sdd-implementation` and `tests/code-review` all pass
+- [x] T-4, T-8, T-9, T-12 green; `tests/sdd-implementation` and `tests/code-review` all pass
 
-#### Phase 4: README, ARCHITECTURE and the guardrail lock ⬜
+#### Phase 4: README, ARCHITECTURE and the guardrail lock ✅
 
 **Why:** the README holds a copy of the template that must change with it, and the lock must
 accept the changed guardrail sentences. — source: lesson
 `2026-11-05.readme_restates_config_template`; DD-6.
 
 ##### 4.1 Failing Proof test
-- [ ] T-13 is red at the start of this phase (the check fails); T-11's README part is red until 4.2
+- [x] T-13 is red at the start of this phase (the check fails); T-11's README part is red until 4.2
 
 ##### 4.2 Docs
-- [ ] `README.md`: replace the template block with a copy of the `configuration.md` project template (byte for byte between the fences); `:253-254` "Phase 05 accepts only if every scenario has a passing test" → "Phase 05 accepts only if every scenario has a passing test (at test level `none`: cited evidence)"; `:796` "(`tests`: `light`, `standard` or `full`," → "(`tests`: `none`, `light`, `standard` or `full`,"; add after that sentence "At `none` no new test is required: the Test Plan says why, and the existing suite still runs."
-- [ ] `ARCHITECTURE.md:216`: "(`tests`: `light`, `standard`, `full`)" → "(`tests`: `none`, `light`, `standard`, `full`; at `none` no requirement needs a Proof test)"
+- [x] `README.md`: replace the template block with a copy of the `configuration.md` project template (byte for byte between the fences); `:253-254` "Phase 05 accepts only if every scenario has a passing test" → "Phase 05 accepts only if every scenario has a passing test (at test level `none`: cited evidence)"; `:796` "(`tests`: `light`, `standard` or `full`," → "(`tests`: `none`, `light`, `standard` or `full`,"; add after that sentence "At `none` no new test is required: the Test Plan says why, and the existing suite still runs."
+- [x] `ARCHITECTURE.md:216`: "(`tests`: `light`, `standard`, `full`)" → "(`tests`: `none`, `light`, `standard`, `full`; at `none` no requirement needs a Proof test)"
 
 ##### 4.3 Guardrail lock
-- [ ] `python3 scripts/check_guardrails.py --update`; then `python3 scripts/check_guardrails.py` exits 0
+- [x] `python3 scripts/check_guardrails.py --update`; then `python3 scripts/check_guardrails.py` exits 0
 
 ##### 4.4 Build and Validate
-- [ ] T-11, T-13 green
+- [x] T-11, T-13 green
 
-#### Phase 5: Full validation ⬜
+#### Phase 5: Full validation ✅
 
 **Why:** the changes touch skills that three test areas read. — source: Phase 02 test conventions.
 
 ##### 5.1 Build and Validate
-- [ ] `python3 -I -m unittest discover -s tests/sdd-implementation`, `… tests/code-review`, `… tests/arch-ontology` — all pass
-- [ ] `python3 skills/sdd/sdd-implementation/scripts/test_register.py sync <bundle> --write --final` exits 0
+- [x] `python3 -I -m unittest discover -s tests/sdd-implementation`, `… tests/code-review`, `… tests/arch-ontology` — all pass
+- [x] `python3 skills/sdd/sdd-implementation/scripts/test_register.py sync <bundle> --write --final` exits 0
 
 ### Risk Mitigation
 

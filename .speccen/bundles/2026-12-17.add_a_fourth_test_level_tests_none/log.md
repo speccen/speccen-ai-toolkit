@@ -6,6 +6,12 @@ type: Log
 
 ## 2026-12-17
 
+- **10:59 — IMPLEMENTATION → CLOSE-OUT** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#delegate-gate-check)); implementation accepted under delegation · mode: autonomous (bundle config)
+- **10:59 — IMPLEMENTATION** — verifier run 1: K-1 – K-12 confirmed
+- **10:59 — IMPLEMENTATION subagent** — gate-check verifier (Phase 05, run 1), 12 claims · model: session model (verifier rule)
+- **10:58 — IMPLEMENTATION** — register `sync --write --final` → ok; Deviations 1–2 (DD-18, DD-19)
+- **10:55 – 10:57 — IMPLEMENTATION** — plan phases 1–5: red `0743046`, `7897bc8`; green `f2aebca`, `870d430`, `6be812a`, `b7f7e6a`
+- **10:54 — IMPLEMENTATION** — phase started; conventions re-confirmed; plan confirmed by the delegate
 - **10:54 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#delegate-gate-check)); plan and Test Plan approved under delegation; specification and intent seeds frozen · mode: autonomous (bundle config)
 - **10:54 — SPECIFICATION** — verifier run 1: K-2 – K-10, K-12, K-13 confirmed; K-1, K-11 slips, plan steps 1.2 and 4.2 corrected
 - **10:53 — SPECIFICATION subagent** — gate-check verifier (Phase 04, run 1), 13 claims · model: session model (verifier rule)
