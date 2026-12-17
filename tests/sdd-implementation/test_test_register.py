@@ -168,8 +168,13 @@ Test Plan — kind {kind}, profile none, level none.
 """
 
 
-class NoneLevelTests(LevelTests):
-    """Test level `none` (bundle 2026-12-17.add_a_fourth_test_level_tests_none, Test Plan T-1, T-5 – T-7, T-14)."""
+class NoneLevelTests(unittest.TestCase):
+    """Test level `none` (bundle 2026-12-17.add_a_fourth_test_level_tests_none, Test Plan T-1, T-5 – T-7, T-14).
+
+    Reuses the LevelTests fixture helpers without inheriting its tests."""
+
+    make = LevelTests.make
+    sync = LevelTests.sync
 
     def make_none(self, level, kind="feature", plan=None, runs="# Phase 05\n"):
         _, b = self.make(project=f"tests: {level}\n", runs=runs)
