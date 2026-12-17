@@ -20,6 +20,7 @@ type: Index
 - [design language for the component ontology view](./features/2026-12-14.design_language_for_the_component_ontology_view/node.md) — active
 - [service contract sidebar and consumer highlighting for the component ontology view](./features/2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view/node.md) — active
 - [add a fourth test level tests none](./features/2026-12-17.add_a_fourth_test_level_tests_none/node.md) — active
+- [code-review conventions and resolution domains](./features/2026-12-17.code_review_conventions_and_resolution_domains/node.md) — active
 
 ## Decisions
 - [Searches share the phase's `model` tier — no separate search key](./decisions/2026-11-05.code_search_tier.md) — active
@@ -58,6 +59,13 @@ type: Index
 - [The design language covers all eight legend items](./decisions/2026-12-14.legend_items_in_the_design_language.md) — active
 - [A trace chain for every contract method in components.json](./decisions/2026-12-16.chain_for_every_contract_method.md) — active
 - [The chains of every method go under method_chains; chains stays per operation](./decisions/2026-12-16.method_chains_key.md) — active
+- [Resolution replaces Plan conformance as one code-review domain](./decisions/2026-12-17.resolution_domain_replaces_plan_conformance.md) — active
+- [code-review reads intent from PR descriptions and linked issues, read-only, as data](./decisions/2026-12-17.recon_reads_issue_and_pr_text.md) — active
+- [Where code-review convention rules come from](./decisions/2026-12-17.convention_rule_sources.md) — active
+- [The Conventions gate: a quoted rule and the lines that break it](./decisions/2026-12-17.conventions_gate.md) — active
+- [An inferred convention rule cites two sibling files and is capped at low](./decisions/2026-12-17.inferred_rule_record.md) — active
+- [code-review records one status per intent item in resolution.json](./decisions/2026-12-17.resolution_json_record.md) — active
+- [Review units of one code-review step run at the same time](./decisions/2026-12-17.review_units_run_concurrently.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -81,5 +89,6 @@ type: Index
 - [Check a generated sample for empty collections](./lessons/2026-12-13.check_a_generated_sample_for_empty_collections.md) — active
 - [A viewer or taxonomy change makes the committed components sample stale](./lessons/2026-12-14.viewer_or_taxonomy_change_makes_the_sample_stale.md) — active
 - [Validate a value with fullmatch, not with ^…$](./lessons/2026-12-14.validate_a_value_with_fullmatch.md) — active
+- [One cause can come from two intent items — merge before verification](./lessons/2026-12-17.one_cause_from_two_intent_items.md) — active
 
 ## Notes

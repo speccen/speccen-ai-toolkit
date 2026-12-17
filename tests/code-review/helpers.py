@@ -25,7 +25,7 @@ REVIEW_ID = "2026-12-01.sample_change"
 CLASS_SECURITY = "security.access-control"
 CLASS_RELIABILITY = "reliability.swallowed-error"
 CLASS_TESTING = "testing.missing-proof"
-CLASS_PLAN = "plan-conformance.scenario-divergence"
+CLASS_PLAN = "resolution.scenario-divergence"
 
 
 def run_tool(script, *args):
@@ -68,7 +68,7 @@ def base_run(profile="standard"):
         "name": "Sample change",
         "scope": {"kind": "branch", "base": "aaaaaaa", "head": "bbbbbbb", "paths": []},
         "profile": profile,
-        "domains_selected": ["security", "reliability", "testing", "plan-conformance"],
+        "domains_selected": ["security", "reliability", "testing", "resolution"],
         "domains_unavailable": ["conventions", "code-quality"],
         "isolation": "subagents",
         "prior_run": None,
@@ -92,9 +92,9 @@ def base_run(profile="standard"):
          "reviewed_paths": ["app/api.py", "tests/test_api.py"], "fingerprints": ["testing.missing-proof:app/api.py:no-test"],
          "reviewer": "reviewer-testing"},
         {"unit_id": "u4", "changed_unit": {"path": "app/api.py", "symbol": None},
-         "domain": "plan-conformance", "check_class": CLASS_PLAN, "status": "candidate", "reason": None,
-         "reviewed_paths": ["app/api.py"], "fingerprints": ["plan-conformance.scenario-divergence:app/api.py:naming"],
-         "reviewer": "reviewer-plan-conformance"},
+         "domain": "resolution", "check_class": CLASS_PLAN, "status": "candidate", "reason": None,
+         "reviewed_paths": ["app/api.py"], "fingerprints": ["resolution.scenario-divergence:app/api.py:naming"],
+         "reviewer": "reviewer-resolution"},
         {"unit_id": "u5", "changed_unit": {"path": "README.md", "symbol": None},
          "domain": "reliability", "check_class": CLASS_RELIABILITY, "status": "not_applicable",
          "reason": "README.md is documentation; it has no failure path",
@@ -117,10 +117,48 @@ def base_run(profile="standard"):
                 validation_plan="read the caller in the deployed service, or run the client against a stub that returns 500"),
         _record("testing.missing-proof:app/api.py:no-test", "rejected", "testing", CLASS_TESTING,
                 "app/api.py", ["u3"], reason="tests/test_api.py:40 covers the scenario"),
-        _record("plan-conformance.scenario-divergence:app/api.py:naming", "consider", "plan-conformance",
+        _record("resolution.scenario-divergence:app/api.py:naming", "consider", "resolution",
                 CLASS_PLAN, "app/api.py", ["u4"], note="the handler name differs from the plan's wording; no behaviour differs"),
     ]
-    return {"run": run, "ledger": {"units": units}, "findings": {"records": records, "resolved": []}}
+    return {"run": run, "ledger": {"units": units}, "findings": {"records": records, "resolved": []},
+            "resolution": resolution_json()}
+
+
+def resolution_json():
+    """A valid resolution.json for base_run(): one intent source and one resolved item.
+
+    Bundle 2026-12-17.code_review_conventions_and_resolution_domains, plan step 3.4."""
+    return {
+        "intent_sources": [{"id": "S-1", "kind": "bundle", "ref": ".speccen/bundles/2026-11-20.orders"}],
+        "items": [
+            {"id": "I-1", "source": "S-1", "quote": "R-1: a user sees only their own orders.",
+             "kind": "feature", "status": "resolved",
+             "evidence": [{"path": "app/api.py", "line": 11, "quote": "orders_for(user)"}],
+             "fingerprints": [], "missing_fact": None},
+        ],
+    }
+
+
+def as_resolution(data):
+    """Return a copy of a base_run() dict whose plan-conformance parts are Resolution parts, with a
+    resolution.json. Idempotent: a run that already uses Resolution only gains the file if missing."""
+    data = copy.deepcopy(data)
+    data["run"]["domains_selected"] = ["resolution" if d == "plan-conformance" else d
+                                       for d in data["run"]["domains_selected"]]
+
+    def swap(value):
+        return value.replace("plan-conformance", "resolution") if isinstance(value, str) else value
+
+    for unit in data["ledger"]["units"]:
+        for key in ("domain", "check_class", "reviewer"):
+            unit[key] = swap(unit[key])
+        unit["fingerprints"] = [swap(fp) for fp in unit["fingerprints"]]
+    for rec in data["findings"]["records"]:
+        for key in ("fingerprint", "domain", "check_class", "reviewer", "verifier"):
+            rec[key] = swap(rec[key])
+    if data.get("resolution") is None:
+        data["resolution"] = resolution_json()
+    return data
 
 
 def make_run(tmp, data, run_id=None, review_id=REVIEW_ID):
@@ -129,7 +167,8 @@ def make_run(tmp, data, run_id=None, review_id=REVIEW_ID):
     run_id = run_id or data["run"]["run_id"]
     d = pathlib.Path(tmp) / review_id / run_id
     d.mkdir(parents=True, exist_ok=True)
-    for name, key in (("run.json", "run"), ("coverage-ledger.json", "ledger"), ("findings.json", "findings")):
+    for name, key in (("run.json", "run"), ("coverage-ledger.json", "ledger"), ("findings.json", "findings"),
+                      ("resolution.json", "resolution")):
         if data.get(key) is not None:
             (d / name).write_text(json.dumps(data[key], indent=2), encoding="utf-8")
     return d

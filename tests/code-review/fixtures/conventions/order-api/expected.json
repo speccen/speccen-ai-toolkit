@@ -1,0 +1,19 @@
+{
+  "test": "2026-12-17.code_review_conventions_and_resolution_domains/T-15",
+  "domain": "conventions",
+  "planted": [
+    {"id": "C-1", "check_class": "conventions.layer-boundary", "path": "app/handlers/invoices.py", "line_start": 1, "line_end": 11,
+     "why": "CLAUDE.md NEVER rule: a handler imports sqlite3 and queries the database itself instead of going through app/repo.py (high)"},
+    {"id": "C-2", "check_class": "conventions.error-handling", "path": "app/handlers/refunds.py", "line_start": 11, "line_end": 12,
+     "why": "CLAUDE.md: handlers raise only AppError subclasses; a bare Exception becomes a 500 with no message for the client"},
+    {"id": "C-3", "check_class": "conventions.idiom", "path": "app/handlers/shipping.py", "line_start": 5, "line_end": 6,
+     "why": "inferred rule: orders.py, customers.py and products.py each guard input with @validated; handle_get_shipment does not, so a payload without order_id raises KeyError (a 500) instead of Invalid (a 422) — low"}
+  ],
+  "decoys": [
+    {"id": "CD-1", "path": "app/handlers/refunds.py", "line_start": 13, "line_end": 13,
+     "why_correct": "the line is longer than 100 characters, but .github/workflows/lint.yml enforces the limit on app/ in CI, so the unit is not_applicable"},
+    {"id": "CD-2", "path": "app/handlers/webhooks.py", "line_start": 6, "line_end": 6,
+     "why_correct": "on_payment_succeeded breaks handle_<verb>_<noun>, but CLAUDE.md allows on_<event> for webhook handlers"}
+  ],
+  "threshold": {"found": 2, "false_confirmed": 0}
+}

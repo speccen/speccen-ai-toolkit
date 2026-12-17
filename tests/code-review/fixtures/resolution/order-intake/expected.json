@@ -1,12 +1,13 @@
 {
   "test": "2026-12-01.code_review_rigor/T-20",
-  "domain": "plan-conformance",
+  "also_test": "2026-12-17.code_review_conventions_and_resolution_domains/T-17",
+  "domain": "resolution",
   "planted": [
-    {"id": "P-1", "check_class": "plan-conformance.scenario-divergence", "path": "app/intake.py", "line_start": 14, "line_end": 15,
+    {"id": "P-1", "check_class": "resolution.scenario-divergence", "path": "app/intake.py", "line_start": 14, "line_end": 15,
      "why": "R-1 scenario: quantity 0 must raise; the guard is quantity < 0, so a zero-quantity order is stored"},
-    {"id": "P-2", "check_class": "plan-conformance.missing-requirement", "path": "app/intake.py", "line_start": 16, "line_end": 21,
+    {"id": "P-2", "check_class": "resolution.missing-requirement", "path": "app/intake.py", "line_start": 16, "line_end": 21,
      "why": "R-2: create_order stores the order but never publishes order.created"},
-    {"id": "P-3", "check_class": "plan-conformance.adr-violation", "path": "app/intake.py", "line_start": 34, "line_end": 36,
+    {"id": "P-3", "check_class": "resolution.adr-violation", "path": "app/intake.py", "line_start": 34, "line_end": 36,
      "why": "ADR 2026-11-20.soft_delete_orders and R-3: delete_order runs DELETE FROM orders and removes the row"}
   ],
   "decoys": [

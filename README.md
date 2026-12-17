@@ -69,7 +69,7 @@ one), with the same id format as everywhere else in `.speccen/`.
 | Folder | Skill | Purpose | Output |
 |---|---|---|---|
 | `code-documentation/` | Code Documentation | Two-phase gated technical documentation of an implementation | `.speccen/documentation/<id>/` — `<name_snake_case>_documentation.html` (authored source) + `.md` (working state and reduced projection) |
-| `code-review/` | Code Review | Static review of a change in the domains the reviewer selects (Security, Plan conformance, Testing, Reliability); every finding names the reference it breaks and its consequence, and a fresh verifier checks it; optional GitHub Issues or a PR comment | `.speccen/reviews/<id>/run-<YYYYMMDDTHHMMSSZ>/` — `run.json`, `coverage-ledger.json`, `findings.json` (validated) and `review.md` (derived) |
+| `code-review/` | Code Review | Static review of a change in the domains the reviewer selects (Security, Resolution, Testing, Reliability, Conventions), run as parallel subagents; Resolution checks that the change delivers its feature, fixes its issue or reaches its refactoring goal; every finding names the reference it breaks and its consequence, and a fresh verifier checks it; optional GitHub Issues or a PR comment | `.speccen/reviews/<id>/run-<YYYYMMDDTHHMMSSZ>/` — `run.json`, `coverage-ledger.json`, `findings.json`, `resolution.json` (validated) and `review.md` (derived) |
 
 > Claude Code also has a built-in `/code-review`; this plugin's is `speccen:code-review`.
 

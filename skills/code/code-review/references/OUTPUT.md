@@ -8,10 +8,11 @@
 python <skill-dir>/scripts/review_tool.py render <run-folder>
 ```
 
-It writes `<run-folder>/review.md` from `run.json`, `coverage-ledger.json` and `findings.json`
-alone: the header (scope, profile, isolation, assessment), the coverage statement (domains, units
-per status, every exclusion reason, the domains not available in this version, the blueprint,
-the prior run), the records by verdict, and the records resolved since the prior run. Two
+It writes `<run-folder>/review.md` from `run.json`, `coverage-ledger.json`, `findings.json` and,
+when Resolution is selected, `resolution.json` alone: the header (scope, profile, isolation,
+assessment), the coverage statement (domains, units per status, every exclusion reason, the
+domains not available in this version, the blueprint, the prior run), the Resolution section
+(the intent sources and one row per intent item with its status), the records by verdict, and the records resolved since the prior run. Two
 renders of the same run are identical. To change the report, change the records, validate, and
 render again.
 
