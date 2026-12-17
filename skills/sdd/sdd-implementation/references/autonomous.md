@@ -27,7 +27,9 @@
   the requirement is wrong, and only the Architect changes those.
 - **Step 7 (accept).** Instead of notifying and waiting, run the gate test: the Phase 05a
   criteria of `../SKILL.md`; every acceptance scenario of the specification has a passing planned test
-  (cite the test); `test_register.py sync --final` exits 0 for the bundle's test level (cite its output and the level); no waiver; every deviation has a decision; the delivered behaviour matches the
+  (cite the test); at level `none`, every acceptance scenario has instead either a passing planned test or a cited
+  check that shows its THEN (a command and its output, or a `file:line`), the build is clean, and
+  the existing suite of Step 4.5 passed or is recorded as "no suite"; `test_register.py sync --final` exits 0 for the bundle's test level (cite its output and the level); no waiver; every deviation has a decision; the delivered behaviour matches the
   scenarios (cite files and tests). If it passes, the delegate accepts and the workflow advances
   to Phase 06. If it fails, fix and test again, up to the phase's effective `fixes` attempts,
   with the gate test's guards (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Gate test). If the next

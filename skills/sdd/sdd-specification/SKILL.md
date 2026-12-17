@@ -288,6 +288,17 @@ same split from the level and the Type column). At `light` and `standard`, prefe
 Proof (or a `logic` row) where the logic under test is pure, and keep integration rows for what
 only a real system can prove. A unit test is still Proof only under the rule below.
 
+**Level `none`.** At level `none` no requirement needs a Proof row. The first line states it —
+`Test Plan — kind fix, profile none, level none.` — and the table holds at least one `none` row
+whose **What must be true** reads `none, because <the reason>`, for example `| T-1 | the whole
+change | — | none | — | — | — | none, because the change is one line in a template |`. Any other
+row the plan holds is written and checked in Phase 05 by its class, with no mutant check. The
+acceptance scenarios stay; for each one, the plan names the check that will show its THEN in
+Phase 05 (a planned test, a command and its expected output, or a file to read). `none` is not
+allowed for a refactoring: if the kind is `refactoring` at level `none`, that is a stop in
+`autonomous` mode and a question to the Architect in `gated` mode — only the Architect changes
+the level or the kind.
+
 The profile is where the plan starts, not a rule: a row that departs from it says why in its
 **What must be true** cell. A kind still `provisional` at this point is an open item for the
 Architect, not a reason to skip the profile.
@@ -309,7 +320,7 @@ Architect, not a reason to skip the profile.
 - **Class** — the *why*: `safety-net`, `proof-1`, `proof-2`, `proof-3`, `logic`, `regression` or
   `none` (governing skill → **Tests**). Choose the class first; a test that cannot name its class
   and what it proves is not planned.
-  - Every requirement `R-<n>` of the specification has at least one `proof-*` row.
+  - Every requirement `R-<n>` of the specification has at least one `proof-*` row — except at level `none`.
   - A unit test is Proof only when it asserts observable behaviour and mocks nothing the project
     owns; otherwise it is `logic`, or it is not planned.
   - `proof-2` and `proof-3` rows name their **witness** (`witness: T-<n>`), and the witness row
@@ -607,7 +618,7 @@ Phase 04 output is complete when:
 - [ ] Every implementation phase states a **Why** (one to three sentences) with a source — or `no recorded rationale` is raised as an open item; a subtask carries a Why only where it is non-obvious
 - [ ] Risk mitigation table is populated
 - [ ] Test Plan is present as the exact scope table (ID, Target, Type, Class, Traces to, When, Retire when, What must be true), with behaviours to cover derived from the contract (error/failure, side effects, edges), the Not covered list, and qualitative coverage intent
-- [ ] Every test row has one class; every requirement `R-<n>` has a `proof-*` row; every `proof-2`/`proof-3` row names a `proof-1` witness; every `safety-net` row has a Retire when condition; `proof-3` rows only where the Architect asked
+- [ ] Every test row has one class; every requirement `R-<n>` has a `proof-*` row (at level `none`: at least one `none` row says why); every `proof-2`/`proof-3` row names a `proof-1` witness; every `safety-net` row has a Retire when condition; `proof-3` rows only where the Architect asked
 - [ ] The seams the `first` tests need are `[seam]` items in the plan's first implementation phase
 - [ ] `python skills/sdd/sdd-implementation/scripts/test_register.py plan {{FOLDER_NAME}}` exits 0 (it reads the plan and the specification; it writes nothing)
 - [ ] `doc-executive.md` and `doc-business.md` (forward-looking intent seeds) are written, `expandable: true`

@@ -16,7 +16,9 @@ and replaces Steps 9 and 10 with:
   and the Test Plan entries that test those scenarios. A requirement or ADR with no scenario
   fails. A scenario with no test fails. A requirement with no `proof-*` row fails; so does a `proof-2`
   or `proof-3` row without a witness, a `safety-net` row without a Retire when condition, and a
-  `proof-3` row the Architect did not ask for (`log.md`). The class of a row is a delegated
+  `proof-3` row the Architect did not ask for (`log.md`). At level `none`, a requirement needs no
+  `proof-*` row and a scenario needs no test: it needs the check the plan names for it. The Test
+  Plan must hold a `none` row with its reason, and the kind must not be `refactoring`. The class of a row is a delegated
   decision only where the basis decides it; a requirement's Proof level above `proof-1` that the
   basis leaves open is a material choice. A specification item with no source — Phase 01 intent,
   a Phase 03 decision or an ADR — is invented scope and fails. Each implementation phase's
