@@ -3,7 +3,7 @@ type: Summary
 phase: "06 — Close-out"
 status: COMPLETE
 phase_file: ./phase.md
-description: Five-domain code review delivered; 18 tests green, 3 evals 3 of 3; 7 binding ADRs and the graduation proposal wait for the Architect
+description: Five-domain code review delivered; 18 tests green, 3 evals 3 of 3; review round done — 7 ADRs decided, 8 entries graduated
 ---
 
 # Phase 06 Summary — Close-out
@@ -23,10 +23,10 @@ description: Five-domain code review delivered; 18 tests green, 3 evals 3 of 3; 
 
 **Deviations:** 2 → [detail](../phase-05-implementation/phase.md#deviations)
 
-**Binding decisions:** 15 · ADRs: 7 (decided 0, pending 7) → [ADRs](../index.md) — pending: resolution_domain_replaces_plan_conformance, recon_reads_issue_and_pr_text, convention_rule_sources, conventions_gate, review_units_run_concurrently, resolution_json_record, inferred_rule_record
+**Binding decisions:** 15 · ADRs: 7 (decided 7, pending 0) → [ADRs](../index.md)
 
-**Delegated decisions:** 21 → [delegated-decisions.md](../delegated-decisions.md)
+**Delegated decisions:** 21, all ADOPTED in the review round → [delegated-decisions.md](../delegated-decisions.md)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided → [detail](./phase.md#graduation-proposal)
 
-**Graduated to durable store:** none (feature node, specification and test register only) → [.speccen/](../../../index.md)
+**Graduated to durable store:** 7 decisions, 1 lesson, 0 notes (plus the feature node, specification and test register) → [.speccen/](../../../index.md)

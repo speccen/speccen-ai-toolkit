@@ -24,7 +24,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | material — determined by the basis (the Architect's words), not open |
 | **Reach** | binding (B-1) — the domain id and its class ids are what later review runs, re-runs and record consumers refer to |
 | **ADR** | listed for Phase 03; [2026-12-17.resolution_domain_replaces_plan_conformance](./adrs/2026-12-17.resolution_domain_replaces_plan_conformance.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/1: [ADR resolution_domain_replaces_plan_conformance](./adrs/2026-12-17.resolution_domain_replaces_plan_conformance.md) decided as proposed |
 
 <a id="dd-2"></a>
 ## DD-2 — Recon reads a linked issue or PR body with gh, read-only, as data
@@ -41,7 +41,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | material — determined by the basis (the Architect's words), not open |
 | **Reach** | binding (B-4) — the review gains a network read at Recon, a mechanism a static review did not use before |
 | **ADR** | listed for Phase 03; [2026-12-17.recon_reads_issue_and_pr_text](./adrs/2026-12-17.recon_reads_issue_and_pr_text.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/2: [ADR recon_reads_issue_and_pr_text](./adrs/2026-12-17.recon_reads_issue_and_pr_text.md) decided as proposed |
 
 <a id="dd-3"></a>
 ## DD-3 — Convention rules: written, and inferred with cited examples (inferred capped at low)
@@ -58,7 +58,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | material — determined by the basis (the Architect's words), not open |
 | **Reach** | binding (B-1) — sets a severity rule every later Conventions review must follow |
 | **ADR** | listed for Phase 03; [2026-12-17.convention_rule_sources](./adrs/2026-12-17.convention_rule_sources.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/3: [ADR convention_rule_sources](./adrs/2026-12-17.convention_rule_sources.md) decided as proposed; [ADR inferred_rule_record](./adrs/2026-12-17.inferred_rule_record.md) decided (06/5) |
 
 <a id="dd-4"></a>
 ## DD-4 — Conventions gate: a rule and a stated breach, without a runtime consequence
@@ -75,7 +75,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`) |
 | **Reach** | binding (B-1) — defines what counts as a finding for every later Conventions review |
 | **ADR** | listed for Phase 03; [2026-12-17.conventions_gate](./adrs/2026-12-17.conventions_gate.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/4: [ADR conventions_gate](./adrs/2026-12-17.conventions_gate.md) decided as proposed |
 
 <a id="dd-5"></a>
 ## DD-5 — The new domains run as parallel sub-agents
@@ -92,7 +92,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | binding (B-2) — sets how the review's runtime paths work together (concurrency of reviewers) |
 | **ADR** | listed for Phase 03; [2026-12-17.review_units_run_concurrently](./adrs/2026-12-17.review_units_run_concurrently.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/7: [ADR review_units_run_concurrently](./adrs/2026-12-17.review_units_run_concurrently.md) decided as proposed |
 
 <a id="dd-6"></a>
 ## DD-6 — The domain id becomes `resolution`; earlier Plan conformance fingerprints map across
@@ -109,7 +109,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`) — it changes the record contract |
 | **Reach** | binding (B-1) — every later run and re-run uses the new ids and the mapping rule |
 | **ADR** | [2026-12-17.resolution_domain_replaces_plan_conformance](./adrs/2026-12-17.resolution_domain_replaces_plan_conformance.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/1: [ADR resolution_domain_replaces_plan_conformance](./adrs/2026-12-17.resolution_domain_replaces_plan_conformance.md) decided as proposed |
 
 <a id="dd-7"></a>
 ## DD-7 — The Resolution table lives in a new `resolution.json`, validated and rendered
@@ -126,7 +126,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | MATERIAL — unconfirmed (taken under `stops: proceed`) — it adds a persisted record |
 | **Reach** | binding (B-1) — every later Resolution run writes and validates this file |
 | **ADR** | [2026-12-17.resolution_json_record](./adrs/2026-12-17.resolution_json_record.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/6: [ADR resolution_json_record](./adrs/2026-12-17.resolution_json_record.md) decided as proposed |
 
 <a id="dd-8"></a>
 ## DD-8 — A Conventions finding fills the existing consequence fields; Rule 3 and V-25 stay
@@ -143,7 +143,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — the record contract does not change |
 | **Reach** | binding (B-1) — defines the consequence of every later Conventions finding |
 | **ADR** | [2026-12-17.conventions_gate](./adrs/2026-12-17.conventions_gate.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/4: [ADR conventions_gate](./adrs/2026-12-17.conventions_gate.md) decided as proposed |
 
 <a id="dd-9"></a>
 ## DD-9 — Intent sources: all read, blueprint first, conflicts reported
@@ -160,7 +160,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | binding (B-1, B-4) — the order binds later runs; reading issue text is a new use of `gh` |
 | **ADR** | [2026-12-17.recon_reads_issue_and_pr_text](./adrs/2026-12-17.recon_reads_issue_and_pr_text.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/2: [ADR recon_reads_issue_and_pr_text](./adrs/2026-12-17.recon_reads_issue_and_pr_text.md) decided as proposed |
 
 <a id="dd-10"></a>
 ## DD-10 — Conventions severity anchors
@@ -177,7 +177,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | binding (B-1) |
 | **ADR** | [2026-12-17.conventions_gate](./adrs/2026-12-17.conventions_gate.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/4: [ADR conventions_gate](./adrs/2026-12-17.conventions_gate.md) decided as proposed |
 
 <a id="dd-11"></a>
 ## DD-11 — Linter settings are rules that are read, never run; CI-enforced rules are not reported
@@ -194,7 +194,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | binding (B-1) |
 | **ADR** | [2026-12-17.convention_rule_sources](./adrs/2026-12-17.convention_rule_sources.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/3: [ADR convention_rule_sources](./adrs/2026-12-17.convention_rule_sources.md) decided as proposed |
 
 <a id="dd-12"></a>
 ## DD-12 — The kind of change is per intent item, asked only when no source states it
@@ -211,7 +211,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — a procedure step of this skill that follows existing rules |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/9 |
 
 <a id="dd-13"></a>
 ## DD-13 — Which units launch together, and the barriers
@@ -228,7 +228,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | binding (B-2) |
 | **ADR** | [2026-12-17.review_units_run_concurrently](./adrs/2026-12-17.review_units_run_concurrently.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/7: [ADR review_units_run_concurrently](./adrs/2026-12-17.review_units_run_concurrently.md) decided as proposed |
 
 <a id="dd-14"></a>
 ## DD-14 — Standard holds all six domains; Pick asks in two multi-select questions
@@ -245,7 +245,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — follows the existing structured-question rule |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/10 |
 
 <a id="dd-15"></a>
 ## DD-15 — Resolution checks that a regression test reaches the reported input; Testing checks its strength
@@ -262,7 +262,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | binding (B-1) — sets a rule between two domains for later reviews |
 | **ADR** | [2026-12-17.resolution_domain_replaces_plan_conformance](./adrs/2026-12-17.resolution_domain_replaces_plan_conformance.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/1: [ADR resolution_domain_replaces_plan_conformance](./adrs/2026-12-17.resolution_domain_replaces_plan_conformance.md) decided as proposed |
 
 <a id="dd-16"></a>
 ## DD-16 — An inferred rule needs at least two cited sibling files
@@ -279,7 +279,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | binding (B-1) |
 | **ADR** | [2026-12-17.inferred_rule_record](./adrs/2026-12-17.inferred_rule_record.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/5: [ADR inferred_rule_record](./adrs/2026-12-17.inferred_rule_record.md) decided as proposed |
 
 <a id="dd-17"></a>
 ## DD-17 — `BLUEPRINTS.md` becomes `INTENT.md`
@@ -296,7 +296,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — a file name inside the package |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/11 |
 
 <a id="dd-18"></a>
 ## DD-18 — The `low` cap is checked by the validator through a `pattern` reference kind
@@ -313,7 +313,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — an additive value |
 | **Reach** | binding (B-1) |
 | **ADR** | [2026-12-17.inferred_rule_record](./adrs/2026-12-17.inferred_rule_record.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/5: [ADR inferred_rule_record](./adrs/2026-12-17.inferred_rule_record.md) decided as proposed |
 
 <a id="dd-19"></a>
 ## DD-19 — The Resolution fix eval takes its intent from a local issue export
@@ -330,7 +330,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/12 |
 
 <a id="dd-20"></a>
 ## DD-20 — Deviation 1: the domain count is five, not six
@@ -347,7 +347,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — wording; no acceptance scenario, contract or scope changes |
 | **Reach** | local |
 | **ADR** | — |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/13 |
 
 <a id="dd-21"></a>
 ## DD-21 — Deviation 2: merge one cause raised twice before verification
@@ -364,5 +364,5 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | material — it changes how many records a run reports; the rule was written after seeing eval candidates, so the Architect should judge it |
 | **Reach** | local |
 | **ADR** | — |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/8 |
 

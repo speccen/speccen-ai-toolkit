@@ -20,7 +20,7 @@ Intent: [Phase 04 seed](../phase-04-specification/doc-executive.md).
 - Risk closed: code drifts from the team's written rules without a recorded finding. In the conventions eval the review found 3 of 3 rule breaks.
 - Risk accepted: rules that only the code shows give low findings only.
 - Risk accepted: issue and pull request text is untrusted input. The review treats it as data and only reads it.
-- Risk open: 7 decisions that bind later reviews wait for the Architect (PENDING ADRs).
+- Risk closed: the 7 decisions that bind later reviews are decided by the Architect.
 
 ## What It Unblocks
 - One review that covers security, reliability, tests, conventions and intent.

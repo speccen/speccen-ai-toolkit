@@ -8,13 +8,13 @@ type: Index
 
 | ADR | Date | Status | Description |
 |---|---|---|---|
-| [2026-12-17.convention_rule_sources](./adrs/2026-12-17.convention_rule_sources.md) | 2026-12-17 | PENDING | Convention rules come from written sources and from cited patterns; inferred-rule findings are capped at low; linters are read, never run |
-| [2026-12-17.conventions_gate](./adrs/2026-12-17.conventions_gate.md) | 2026-12-17 | PENDING | A Conventions finding is a quoted rule plus the breaching lines; its consequence is the cost the rule prevents; severity anchors high/medium/low/info |
-| [2026-12-17.inferred_rule_record](./adrs/2026-12-17.inferred_rule_record.md) | 2026-12-17 | PENDING | An inferred rule needs two cited sibling files; its records carry reference.kind pattern, and validate caps them at low |
-| [2026-12-17.recon_reads_issue_and_pr_text](./adrs/2026-12-17.recon_reads_issue_and_pr_text.md) | 2026-12-17 | PENDING | Recon reads the PR description and referenced issues read-only with gh, as data, in a fixed source order |
-| [2026-12-17.resolution_domain_replaces_plan_conformance](./adrs/2026-12-17.resolution_domain_replaces_plan_conformance.md) | 2026-12-17 | PENDING | Plan conformance is widened into a Resolution domain with the id resolution; earlier fingerprints map across |
-| [2026-12-17.resolution_json_record](./adrs/2026-12-17.resolution_json_record.md) | 2026-12-17 | PENDING | A new validated run file resolution.json holds the intent sources and one item per intent with a status, rendered as a Resolution section |
-| [2026-12-17.review_units_run_concurrently](./adrs/2026-12-17.review_units_run_concurrently.md) | 2026-12-17 | PENDING | Reviewers, verifiers and record checkers of one step are launched at the same time; steps stay in order |
+| [2026-12-17.convention_rule_sources](./adrs/2026-12-17.convention_rule_sources.md) | 2026-12-17 | DECIDED | Convention rules come from written sources and from cited patterns; inferred-rule findings are capped at low; linters are read, never run |
+| [2026-12-17.conventions_gate](./adrs/2026-12-17.conventions_gate.md) | 2026-12-17 | DECIDED | A Conventions finding is a quoted rule plus the breaching lines; its consequence is the cost the rule prevents; severity anchors high/medium/low/info |
+| [2026-12-17.inferred_rule_record](./adrs/2026-12-17.inferred_rule_record.md) | 2026-12-17 | DECIDED | An inferred rule needs two cited sibling files; its records carry reference.kind pattern, and validate caps them at low |
+| [2026-12-17.recon_reads_issue_and_pr_text](./adrs/2026-12-17.recon_reads_issue_and_pr_text.md) | 2026-12-17 | DECIDED | Recon reads the PR description and referenced issues read-only with gh, as data, in a fixed source order |
+| [2026-12-17.resolution_domain_replaces_plan_conformance](./adrs/2026-12-17.resolution_domain_replaces_plan_conformance.md) | 2026-12-17 | DECIDED | Plan conformance is widened into a Resolution domain with the id resolution; earlier fingerprints map across |
+| [2026-12-17.resolution_json_record](./adrs/2026-12-17.resolution_json_record.md) | 2026-12-17 | DECIDED | A new validated run file resolution.json holds the intent sources and one item per intent with a status, rendered as a Resolution section |
+| [2026-12-17.review_units_run_concurrently](./adrs/2026-12-17.review_units_run_concurrently.md) | 2026-12-17 | DECIDED | Reviewers, verifiers and record checkers of one step are launched at the same time; steps stay in order |
 
 ## Bundle Control
 
@@ -71,7 +71,7 @@ type: Index
 | File | Type | Status | Description |
 |---|---|---|---|
 | [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Close-out of the five-domain code review — audience seeds, binding check, mechanical graduation, graduation proposal left pending |
-| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Five-domain code review delivered; 18 tests green, 3 evals 3 of 3; 7 binding ADRs and the graduation proposal wait for the Architect |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Five-domain code review delivered; 18 tests green, 3 evals 3 of 3; review round done — 7 ADRs decided, 8 entries graduated |
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | Code reviews now also check the team's conventions and whether a change does what its ticket asks |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A reviewer gets a per-item ticket table — resolved, partly, not, or unknown — and convention findings that quote the rule |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Conventions domain, Resolution domain replacing Plan conformance, resolution.json (V-40 – V-47), pattern cap (V-28), concurrent units; 59 tests, 3 evals 3 of 3 |
