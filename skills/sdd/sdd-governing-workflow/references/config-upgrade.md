@@ -81,9 +81,16 @@ default `standard` applies to a new project file only, and moving a project to `
 Architect's edit. The Step 0 line reads: "project config upgraded to version 4: added `tests`,
 `tests` on 3 phases".
 
+An upgrade to version 5 inserts one comment line into the top-level `tests` block, directly
+above `#   light`: `#   none      no new tests are required; the Test Plan says why; the existing
+suite still runs`, and sets `version: 5`. It adds no key and changes no value or other line;
+the per-phase legend keeps its text. `none` is never set by an upgrade. The Step 0 line reads:
+"project config upgraded to version 5: added the `none` comment line".
+
 The upgrade is a change to a committed file: it is announced in one line (Step 0), recorded in the
 bundle's `log.md` at the session's first entry, and committed with the next phase-transition
 commit.
 
 When the template gains a key, its `version` goes up by one, and the key, its comment and the
-value that means its absence are added above.
+value that means its absence are added above. When an existing key gains a value, its `version`
+goes up by one too, and the comment line for the value is inserted; no value changes.

@@ -273,7 +273,7 @@ Before any question is asked (the Mode and Tests questions in Step 1 read this f
 `.speccen/speccen-config.yaml`:
 
 - If the file does not exist, do nothing here: bundle creation writes it.
-- If its `version` is the current one (`4`), do nothing.
+- If its `version` is the current one (`5`), do nothing.
 - Otherwise read [`references/config-upgrade.md`](references/config-upgrade.md) and upgrade the
   file as it describes, and tell the Architect in one line which keys were added (e.g. "project
   config upgraded to version 3: added `phases.specification.fixes`"). The upgrade never changes
@@ -304,17 +304,19 @@ never to a local config file.
 
 **Then ask the test level — always, for every new bundle.** There is no setting that skips the
 question. The four questions above fill one `AskUserQuestion` call, so ask it in a second call
-(or as a follow-up question in the same turn): header `Tests`, options `light`, `standard`,
-`full`, with the configured level first and marked `(Recommended)`. The configured level is the
-bundle's `tests` value when the bundle already has one, otherwise the project's `tests` value
-(`full` if the project has none), read from the config files as the **Effective settings** say.
+(or as a follow-up question in the same turn): header `Tests`, options `none`, `light`,
+`standard`, `full`, with the configured level first and marked `(Recommended)`. The configured
+level is the bundle's `tests` value when the bundle already has one, otherwise the project's
+`tests` value (`full` if the project has none), read from the config files as the **Effective
+settings** say. Leave `none` out when the Work kind answer is `refactoring`.
+- `none` — "No new tests; the Test Plan says why; the existing suite still runs"
 - `light` — "Red-first and green for every test; no mutant checks"
 - `standard` — "Mutant checks only for Proof tests of a fast type (unit)"
 - `full` — "A mutant check for every Proof test"
 
 Skip the field only when the request text already states the level. The prose fallback asks it
 as one plain-text question that names the configured level as the default: "Test level:
-light / standard / full — configured: standard". Write the answer to the bundle's
+none / light / standard / full — configured: standard". Write the answer to the bundle's
 `speccen-config.yaml`, never to a local file — the same rule as Mode.
 
 Then:
@@ -522,7 +524,7 @@ The full key reference and the file templates are in
 | `mode` | `gated` · `autonomous` (`gated`) | `feature-analysis`, `code-analysis`, `compliance-review`, `specification`, `implementation` |
 | `stops` | `ask` · `proceed` (`ask`) — `autonomous` only | the same five |
 | `fixes` | `1` – `10` (`5`) — `autonomous` only | the same five |
-| `tests` | `light` · `standard` · `full` (`full`) | `specification`, `implementation`, `retrospective` |
+| `tests` | `none` · `light` · `standard` · `full` (`full`) | `specification`, `implementation`, `retrospective` |
 | `model` | `inherit` · `economy` · `balanced` · `premium` (`inherit`) | `code-analysis`, `compliance-review`, `specification`, `implementation`, `close-out`, `retrospective`, `reference` |
 | `prototypes` | `0` or more (`0`) — `autonomous` only | `compliance-review` |
 | `lock` | `true` · `false` (`false`) — committed files only | any of the eight |
@@ -806,12 +808,16 @@ Safety-net tests after the merge.
   test level. Where the **test level** asks for it, a Proof test is seen red a second time after
   the implementation, against a mutant of that behaviour. A Proof test whose mutant check is
   required and that a mutant does not turn red is not proof.
-- **Test level.** The effective `tests` value (`light`, `standard` or `full`; see
-  **Configuration**) decides which Proof tests need a mutant check: none at `light`, those of a
-  fast type at `standard`, all at `full`. A mutant check the level does not require is not a
-  waiver and needs no deviation. A bundle raises or lowers its level only by a recorded decision
-  (`log.md` in `gated` mode, a delegated decision in `autonomous` mode); lowering it after
-  Phase 04 is a deviation.
+- **Test level.** The effective `tests` value (`none`, `light`, `standard` or `full`; see
+  **Configuration**) decides which Proof tests need a mutant check: none at `none` and `light`,
+  those of a fast type at `standard`, all at `full`. At `none` no requirement needs a Proof
+  test: the Test Plan says why in a `none` row, any test it still plans is written and checked
+  by its class, and Phase 05 runs the project's existing suite. `none` is not allowed for a
+  refactoring. A mutant check the level does not require is not a waiver and needs no
+  deviation. A bundle raises or lowers its level only by a recorded decision (`log.md` in
+  `gated` mode, a delegated decision in `autonomous` mode); lowering it after Phase 04 is a
+  deviation. Setting or lowering a bundle to `none` is the Architect's decision only, never a
+  delegated one.
 - **The rule is fixed.** A failing test is reported and the code is fixed. A requirement, an
   acceptance scenario, a test's class or its assertion is never weakened to make a test pass;
   only the Architect changes them, through the Deviation Protocol (Phase 05) or a new Phase 04
@@ -940,7 +946,7 @@ These rules apply across all phases and all skills:
     `after` tests once the code exists. Test assertions derive from the plan and the contract,
     never reverse-engineered from the just-written code, so tests catch intent-divergence rather
     than certify it. Every Proof test is seen to fail before the behaviour exists, and — where the bundle's
-    **test level** asks for it — against a mutant after it; every requirement has a Proof test. A requirement, a scenario, a test's
+    **test level** asks for it — against a mutant after it; every requirement has a Proof test, except at test level `none` (see **Tests**). A requirement, a scenario, a test's
     class or its assertion is never weakened to make a test pass. Planned tests must pass (or be
     explicitly waived by the Architect) before the accept gate; Phase 07 reviews their adequacy.
 11. The workflow **mode** comes only from the config files (project and bundle) and is set only
@@ -953,7 +959,7 @@ These rules apply across all phases and all skills:
     decision it answered (Gate Enforcement → Binding decisions). A placeholder records the
     question (and, for a binding one, the delegate's proposed answer), holds no decision, and
     only the Architect decides it. It never decides a promotion to the durable store,
-    sets aside an extension requirement, waives a test, skips a phase, changes the mode or starts
+    sets aside an extension requirement, waives a test, sets the test level to `none`, skips a phase, changes the mode or starts
     an optional pass, `sdd-reconcile` or `sdd-remove-bundle`; it records its non-trivial decisions as delegated, never
     as the Architect's; and it stops where the decision basis does not determine a material answer.
 13. A subagent (see **Subagent Execution**) never takes a decision seat, never writes `STATE.md`,
