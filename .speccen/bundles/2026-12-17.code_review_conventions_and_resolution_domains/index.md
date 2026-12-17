@@ -23,6 +23,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [delegated-decisions](./delegated-decisions.md) | DelegatedDecisions | Decisions taken under delegation — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -57,3 +58,16 @@ type: Index
 | [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Code reviews will also check the team's conventions and whether a change does what its ticket asks |
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | A reviewer gets a per-ticket table — resolved, partly, not, or unknown — and convention findings that quote the rule |
 | [specification](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent specification — code-review gains a Conventions domain and a Resolution domain that replaces Plan conformance, with concurrent review units |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Executing the seven-phase plan for the Conventions and Resolution domains |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Five-domain code review delivered — Conventions added, Resolution replaces Plan conformance, concurrent units; 18 tests green, 3 evals 3 of 3 |
+
+## Files
+
+- [eval-coupon_fix-review.md](./files/eval-coupon_fix-review.md)
+- [eval-order_api-review.md](./files/eval-order_api-review.md)
+- [eval-order_intake-review.md](./files/eval-order_intake-review.md)

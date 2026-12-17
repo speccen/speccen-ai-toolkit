@@ -331,3 +331,38 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Reach** | local |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-20"></a>
+## DD-20 — Deviation 1: the domain count is five, not six
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-17 13:27 UTC |
+| **Question** | The plan, DD-14 and Test Plan rows T-13 and T-18 say "six domains"; the domains they list are five. Which count does the text say? |
+| **Interview question** | — (Deviation 1, `phase-05-implementation/phase.md#deviations`) |
+| **Decision** | Decided under delegation (autonomous): five — Security, Resolution, Testing, Reliability, Conventions. `Pick` keeps its two questions, because five options exceed the four that one question takes. |
+| **Basis** | The plan's own lists (`SIX_DOMAINS` in T-13, `Intent` + `Risk` in DD-14) name five domains; DD-1 replaces Plan conformance instead of adding a domain. |
+| **Alternatives** | Keep "six" — wrong against the lists. |
+| **Materiality** | not material — wording; no acceptance scenario, contract or scope changes |
+| **Reach** | local |
+| **ADR** | — |
+| **Status** | DELEGATED |
+
+<a id="dd-21"></a>
+## DD-21 — Deviation 2: merge one cause raised twice before verification
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-17 13:36 UTC |
+| **Question** | Item reviewers return the same cause under two classes (and two fingerprints). Does the engine merge them, and which one is kept? |
+| **Interview question** | — (Deviation 2, `phase-05-implementation/phase.md#deviations`) |
+| **Decision** | Decided under delegation (autonomous): merge before verification when locations overlap and the fixes change the same lines, within one domain; keep the class that names the whole cause (an ADR over the scenario that restates it; symptom-only over the one input where it still fails); join `unit_ids`; items name the kept fingerprint. |
+| **Basis** | RECORDS.md: a fingerprint is "stable across runs for the same root cause"; the eval reviewers' own notes ("the orchestrator may merge this candidate with an I-2 record"; "reported once"); fixture scoring counts one record per defect. |
+| **Alternatives** | Leave fingerprint-only merging (one cause → two confirmed records); let the verifier reject the second as a duplicate (not a verdict rule today); drop per-item reviewers (changes DD-13). |
+| **Materiality** | material — it changes how many records a run reports; the rule was written after seeing eval candidates, so the Architect should judge it |
+| **Reach** | local |
+| **ADR** | — |
+| **Status** | DELEGATED |
+
