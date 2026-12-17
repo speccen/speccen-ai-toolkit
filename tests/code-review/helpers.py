@@ -25,7 +25,7 @@ REVIEW_ID = "2026-12-01.sample_change"
 CLASS_SECURITY = "security.access-control"
 CLASS_RELIABILITY = "reliability.swallowed-error"
 CLASS_TESTING = "testing.missing-proof"
-CLASS_PLAN = "plan-conformance.scenario-divergence"
+CLASS_PLAN = "resolution.scenario-divergence"
 
 
 def run_tool(script, *args):
@@ -68,7 +68,7 @@ def base_run(profile="standard"):
         "name": "Sample change",
         "scope": {"kind": "branch", "base": "aaaaaaa", "head": "bbbbbbb", "paths": []},
         "profile": profile,
-        "domains_selected": ["security", "reliability", "testing", "plan-conformance"],
+        "domains_selected": ["security", "reliability", "testing", "resolution"],
         "domains_unavailable": ["conventions", "code-quality"],
         "isolation": "subagents",
         "prior_run": None,
@@ -92,9 +92,9 @@ def base_run(profile="standard"):
          "reviewed_paths": ["app/api.py", "tests/test_api.py"], "fingerprints": ["testing.missing-proof:app/api.py:no-test"],
          "reviewer": "reviewer-testing"},
         {"unit_id": "u4", "changed_unit": {"path": "app/api.py", "symbol": None},
-         "domain": "plan-conformance", "check_class": CLASS_PLAN, "status": "candidate", "reason": None,
-         "reviewed_paths": ["app/api.py"], "fingerprints": ["plan-conformance.scenario-divergence:app/api.py:naming"],
-         "reviewer": "reviewer-plan-conformance"},
+         "domain": "resolution", "check_class": CLASS_PLAN, "status": "candidate", "reason": None,
+         "reviewed_paths": ["app/api.py"], "fingerprints": ["resolution.scenario-divergence:app/api.py:naming"],
+         "reviewer": "reviewer-resolution"},
         {"unit_id": "u5", "changed_unit": {"path": "README.md", "symbol": None},
          "domain": "reliability", "check_class": CLASS_RELIABILITY, "status": "not_applicable",
          "reason": "README.md is documentation; it has no failure path",
@@ -117,10 +117,11 @@ def base_run(profile="standard"):
                 validation_plan="read the caller in the deployed service, or run the client against a stub that returns 500"),
         _record("testing.missing-proof:app/api.py:no-test", "rejected", "testing", CLASS_TESTING,
                 "app/api.py", ["u3"], reason="tests/test_api.py:40 covers the scenario"),
-        _record("plan-conformance.scenario-divergence:app/api.py:naming", "consider", "plan-conformance",
+        _record("resolution.scenario-divergence:app/api.py:naming", "consider", "resolution",
                 CLASS_PLAN, "app/api.py", ["u4"], note="the handler name differs from the plan's wording; no behaviour differs"),
     ]
-    return {"run": run, "ledger": {"units": units}, "findings": {"records": records, "resolved": []}}
+    return {"run": run, "ledger": {"units": units}, "findings": {"records": records, "resolved": []},
+            "resolution": resolution_json()}
 
 
 def resolution_json():

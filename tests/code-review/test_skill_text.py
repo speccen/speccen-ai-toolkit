@@ -432,7 +432,7 @@ class SetupDomainsTextTest(unittest.TestCase):
         std = [l for l in setup.split("\n") if "`Standard`" in l]
         self.assertTrue(std, "a Standard line")
         for d in SIX_DOMAINS:
-            self.assertTrue(any(d in l for l in std) or has(std[0], r"all six"), f"Standard names {d}")
+            self.assertTrue(any(d in l for l in std) or has(std[0], r"all five"), f"Standard names {d}")
         self.assertTrue(has_paragraph(setup, r"`Pick`", r"`Intent`", r"`Risk`"), "Pick asks Intent and Risk")
         table = read_section(self, SKILL_MD, r"^Domains in this version")
         for d in SIX_DOMAINS:

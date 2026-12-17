@@ -1,9 +1,9 @@
 # Records — the schema of a review run
 
-**Applies when:** writing or reading `run.json`, `coverage-ledger.json` or `findings.json`, and when `review_tool.py validate` reports a breach. This file is the schema; `scripts/review_tool.py validate` enforces it, rule by rule (V-1 …).
+**Applies when:** writing or reading `run.json`, `coverage-ledger.json`, `findings.json` or `resolution.json`, and when `review_tool.py validate` reports a breach. This file is the schema; `scripts/review_tool.py validate` enforces it, rule by rule (V-1 …).
 
 Every run folder `.speccen/reviews/<id>/run-<YYYYMMDDTHHMMSSZ>/` holds three JSON files, written
-as UTF-8. `review.md` is derived from them by `review_tool.py render` and is never edited by
+as UTF-8, and a fourth, `resolution.json`, when the Resolution domain is selected. `review.md` is derived from them by `review_tool.py render` and is never edited by
 hand. Paths in the records are repository-relative, with `/` separators.
 
 ## `run.json`
@@ -59,7 +59,7 @@ A run whose `run_status` is `complete` has no `planned` unit (V-15).
 | `check_class` | string | as in the ledger |
 | `title` | string | one line |
 | `description` | string | what is wrong, in plain words |
-| `reference` | object | `kind` (`requirement`, `scenario`, `adr`, `rule`, `boundary`, `failure-mode`, `contract`), `source` (path or id), `quote` (the exact text) |
+| `reference` | object | `kind` (`requirement`, `scenario`, `adr`, `rule`, `pattern`, `boundary`, `failure-mode`, `contract`), `source` (path or id; for `pattern`, the cited sibling files and lines), `quote` (the exact text) |
 | `location` | list | one or more `{path, line_start, line_end}`, with `1 <= line_start <= line_end` (V-22) |
 | `evidence` | list | one or more `{path, line, quote}` (V-22) |
 | `reviewer` | string | the agent id that raised the candidate |
@@ -81,15 +81,47 @@ A run whose `run_status` is `complete` has no `planned` unit (V-15).
 - Every ledger unit with status `candidate` is named in some record's `unit_ids` (V-26).
 - A unit's `domain` equals the domain of every record that names it (V-27).
 
+### Inferred rules (V-28)
+
+A `pattern` reference is a convention inferred from the code, not a written rule: its `source`
+cites at least two sibling files that follow it. A `confirmed` record with a `pattern` reference
+has severity `low` or `info`, never higher (V-28).
+
 ### `resolved` entries and re-runs (V-30, V-31)
 
 Each entry: `fingerprint`, `prior_run`, `evidence` (why the prior record no longer holds: the
 changed lines, or the fix commit).
 
-When `run.json` → `prior_run` is set, the validator reads `../<prior_run>/findings.json`. Every
+When `run.json` → `prior_run` is set, the validator reads `../<prior_run>/findings.json`. A fingerprint that starts with `plan-conformance.` (a run from before the domain became Resolution) is the same record as the fingerprint with `resolution.` in its place. Every
 prior record with verdict `confirmed` or `needs_validation` must appear in this run, either in
 `records` (same fingerprint, `prior.status` `open` or `regressed`) or in `resolved` (V-30). A
 `resolved` fingerprint must exist in the prior run (V-31).
+
+## `resolution.json`
+
+Written when `domains_selected` names `resolution`; then it is required (V-40). It holds the
+intent that Recon found ([domains/resolution/INTENT.md](domains/resolution/INTENT.md)) and the
+status of every intent item.
+
+| Field | Type | Values / rule |
+|---|---|---|
+| `intent_sources` | list | each `{id, kind, ref}`: `id` unique (`S-<n>`); `kind` `bundle`, `feature`, `analysis`, `path`, `pr`, `issue`; `ref` the path, PR number or issue number (V-41) |
+| `items` | list | one per intent item, below |
+
+Each item:
+
+| Field | Type | Values / rule |
+|---|---|---|
+| `id` | string | unique (`I-<n>`) (V-42) |
+| `source` | string | an `intent_sources` id (V-42) |
+| `quote` | string | the exact text of the item (V-42) |
+| `kind` | string | `feature`, `fix`, `refactoring` (V-43) |
+| `status` | string | `resolved`, `partly`, `not`, `unknown` (V-44) |
+| `evidence` | list | `{path, line, quote}`; at least one when `status` is `resolved` (V-45) |
+| `fingerprints` | list of strings | at least one when `status` is `partly` or `not`, each a `confirmed` or `needs_validation` record of domain `resolution` (V-46) |
+| `missing_fact` | string or null | required when `status` is `unknown` (V-47) |
+
+`render` writes a `## Resolution` section from this file, after Coverage and before Findings.
 
 ## Exit codes of `validate`
 

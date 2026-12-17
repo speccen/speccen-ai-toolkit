@@ -28,7 +28,7 @@ from helpers import (
 FP_CONFIRMED = "security.access-control:app/api.py:idor"
 FP_NEEDS_VALIDATION = "reliability.swallowed-error:app/client.py:bare-except"
 FP_REJECTED = "testing.missing-proof:app/api.py:no-test"
-FP_CONSIDER = "plan-conformance.scenario-divergence:app/api.py:naming"
+FP_CONSIDER = "resolution.scenario-divergence:app/api.py:naming"
 FP_PRIOR_ONLY = "security.access-control:app/admin.py:missing-check"
 
 
@@ -109,15 +109,15 @@ class LedgerBreachTest(ToolCase):
     def test_unit_domain_not_selected(self):
         # 2026-12-01.code_review_rigor/T-3
         data = base_run()
-        # Leave plan-conformance out of the selection: drop its unit and record, then add one
-        # excluded plan-conformance unit, so that unit is the only breach.
+        # Leave resolution out of the selection: drop its unit and record, then add one
+        # excluded resolution unit, so that unit is the only breach.
         data["run"]["domains_selected"] = ["security", "reliability", "testing"]
         data["ledger"]["units"] = [u for u in data["ledger"]["units"] if u["unit_id"] != "u4"]
         data["findings"]["records"] = [r for r in data["findings"]["records"]
                                        if r["fingerprint"] != FP_CONSIDER]
         data["ledger"]["units"].append({
             "unit_id": "u6", "changed_unit": {"path": "docs/guide.md", "symbol": None},
-            "domain": "plan-conformance", "check_class": CLASS_PLAN, "status": "not_applicable",
+            "domain": "resolution", "check_class": CLASS_PLAN, "status": "not_applicable",
             "reason": "docs/guide.md is not named by any requirement",
             "reviewed_paths": [], "fingerprints": [], "reviewer": None,
         })

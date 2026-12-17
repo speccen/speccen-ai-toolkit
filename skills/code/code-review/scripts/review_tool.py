@@ -3,9 +3,9 @@
 
 Commands:
 
-  validate <run-dir>                   check run.json, coverage-ledger.json and findings.json
-                                       against references/RECORDS.md
-  render   <run-dir>                   write <run-dir>/review.md from the three files
+  validate <run-dir>                   check run.json, coverage-ledger.json, findings.json and,
+                                       when present, resolution.json against references/RECORDS.md
+  render   <run-dir>                   write <run-dir>/review.md from those files
   issues   <run-dir> --fingerprint <fp> [--fingerprint <fp> ...] --out <dir>
                                        write one issue body file per confirmed record
 
@@ -41,6 +41,11 @@ MUST = {
     "rejected": ("reason",),
     "consider": ("note",),
 }
+PATTERN_MAX = ("low", "info")
+INTENT_SOURCE_KINDS = {"bundle", "feature", "analysis", "path", "pr", "issue"}
+ITEM_KINDS = {"feature", "fix", "refactoring"}
+ITEM_STATUS = ("resolved", "partly", "not", "unknown")
+RESOLUTION = "resolution"
 CLASS_ID = re.compile(r"^\|\s*`?([a-z0-9-]+\.[a-z0-9-]+)`?\s*\|", re.M)
 STATUS_TITLE = {"confirmed": "Confirmed", "needs_validation": "Needs validation",
                 "rejected": "Rejected", "consider": "Consider"}
@@ -73,6 +78,16 @@ def load_run(run_dir):
     return run_dir, data["run.json"], data["coverage-ledger.json"], data["findings.json"]
 
 
+def load_resolution(run_dir):
+    """resolution.json, or None when the run has none."""
+    if not (pathlib.Path(run_dir) / "resolution.json").is_file():
+        return None
+    value = load(pathlib.Path(run_dir), "resolution.json")
+    if not isinstance(value, dict):
+        raise InputError("resolution.json: the top level is not a JSON object")
+    return value
+
+
 def domain_classes(domain):
     f = DOMAINS_DIR / domain / "CLASSES.md"
     if not f.is_file():
@@ -84,7 +99,18 @@ def text(value):
     return isinstance(value, str) and value.strip() != ""
 
 
-def validate(run_dir, run, ledger, findings):
+OLD_PREFIX = "plan-conformance."
+NEW_PREFIX = "resolution."
+
+
+def canonical_fp(fp):
+    """A Plan conformance fingerprint from a run before the rename is the same Resolution record."""
+    if isinstance(fp, str) and fp.startswith(OLD_PREFIX):
+        return NEW_PREFIX + fp[len(OLD_PREFIX):]
+    return fp
+
+
+def validate(run_dir, run, ledger, findings, resolution=None):
     out = []
 
     def breach(rule, file, msg):
@@ -195,6 +221,9 @@ def validate(run_dir, run, ledger, findings):
                     breach(25, "findings.json", f"{label}: a {verdict} record must not have {k}")
             if verdict == "confirmed" and r.get("severity") not in SEVERITIES:
                 breach(25, "findings.json", f"{label}: severity {r.get('severity')!r} is not one of {list(SEVERITIES)}")
+            elif verdict == "confirmed" and isinstance(r.get("reference"), dict) \
+                    and r["reference"].get("kind") == "pattern" and r.get("severity") not in PATTERN_MAX:
+                breach(28, "findings.json", f"{label}: an inferred rule (reference.kind pattern) caps severity at low, not {r.get('severity')!r}")
             if "consequence" in MUST[verdict] and isinstance(r.get("consequence"), dict):
                 for k in ("who", "what", "condition"):
                     if not text(r["consequence"].get(k)):
@@ -248,7 +277,7 @@ def validate(run_dir, run, ledger, findings):
         if not (isinstance(e, dict) and text(e.get("fingerprint")) and text(e.get("prior_run")) and e.get("evidence")):
             breach(30, "findings.json", f"resolved entry {e!r} needs fingerprint, prior_run and evidence")
         else:
-            resolved_fps.add(e["fingerprint"])
+            resolved_fps.add(canonical_fp(e["fingerprint"]))
     if prior_run:
         prior_dir = run_dir.parent / prior_run
         try:
@@ -258,24 +287,91 @@ def validate(run_dir, run, ledger, findings):
             prior_findings = None
         if isinstance(prior_findings, dict):
             prior_records = prior_findings.get("records") or []
-            prior_fps = {p.get("fingerprint") for p in prior_records if isinstance(p, dict)}
-            carried = {r.get("fingerprint") for r in records if isinstance(r, dict)
+            prior_fps = {canonical_fp(p.get("fingerprint")) for p in prior_records if isinstance(p, dict)}
+            carried = {canonical_fp(r.get("fingerprint")) for r in records if isinstance(r, dict)
                        and isinstance(r.get("prior"), dict) and r["prior"].get("status") in ("open", "regressed")}
             for p in prior_records:
                 if isinstance(p, dict) and p.get("verdict") in ("confirmed", "needs_validation"):
                     fp = p.get("fingerprint")
-                    if fp not in carried and fp not in resolved_fps:
+                    if canonical_fp(fp) not in carried and canonical_fp(fp) not in resolved_fps:
                         breach(30, "findings.json", f"{fp}: a {p.get('verdict')} record of prior run {prior_run} is neither carried (prior.status open or regressed) nor resolved")
             for fp in resolved_fps - prior_fps:
                 breach(31, "findings.json", f"{fp}: resolved, but prior run {prior_run} has no such record")
     elif resolved_fps:
         breach(31, "findings.json", "resolved entries exist, but run.json has no prior_run")
+
+    # resolution.json
+    if RESOLUTION in selected and resolution is None:
+        breach(40, "resolution.json", "the Resolution domain is selected, but the run has no resolution.json")
+    if isinstance(resolution, dict):
+        validate_resolution(resolution, records, breach)
     return out
+
+
+def validate_resolution(resolution, records, breach):
+    f = "resolution.json"
+    sources = resolution.get("intent_sources")
+    if not isinstance(sources, list):
+        breach(41, f, "intent_sources is not a list")
+        sources = []
+    source_ids = set()
+    for s in sources:
+        if not (isinstance(s, dict) and text(s.get("id")) and text(s.get("ref"))):
+            breach(41, f, f"intent source {s!r} needs id and ref")
+            continue
+        if s["id"] in source_ids:
+            breach(41, f, f"intent source id {s['id']!r} is not unique")
+        source_ids.add(s["id"])
+        if s.get("kind") not in INTENT_SOURCE_KINDS:
+            breach(41, f, f"intent source {s['id']}: kind {s.get('kind')!r} is not one of {sorted(INTENT_SOURCE_KINDS)}")
+    items = resolution.get("items")
+    if not isinstance(items, list):
+        breach(42, f, "items is not a list")
+        items = []
+    by_fp = {r.get("fingerprint"): r for r in records if isinstance(r, dict)}
+    item_ids = set()
+    for n, it in enumerate(items):
+        if not isinstance(it, dict) or not text(it.get("id")):
+            breach(42, f, f"item {n} has no id")
+            continue
+        iid = it["id"]
+        if iid in item_ids:
+            breach(42, f, f"item id {iid!r} is not unique")
+        item_ids.add(iid)
+        if it.get("source") not in source_ids:
+            breach(42, f, f"item {iid}: source {it.get('source')!r} is not an intent_sources id")
+        if not text(it.get("quote")):
+            breach(42, f, f"item {iid}: quote is empty")
+        if it.get("kind") not in ITEM_KINDS:
+            breach(43, f, f"item {iid}: kind {it.get('kind')!r} is not one of {sorted(ITEM_KINDS)}")
+        status = it.get("status")
+        if status not in ITEM_STATUS:
+            breach(44, f, f"item {iid}: status {status!r} is not one of {list(ITEM_STATUS)}")
+        ev = it.get("evidence") or []
+        if status == "resolved":
+            good = isinstance(ev, list) and ev and all(
+                isinstance(e, dict) and text(e.get("path")) and isinstance(e.get("line"), int) and text(e.get("quote"))
+                for e in ev)
+            if not good:
+                breach(45, f, f"item {iid}: status resolved needs evidence with path, line and quote")
+        if status in ("partly", "not"):
+            fps = it.get("fingerprints") or []
+            if not isinstance(fps, list) or not fps:
+                breach(46, f, f"item {iid}: status {status} needs the fingerprint of a Resolution record")
+            for fp in fps if isinstance(fps, list) else []:
+                r = by_fp.get(fp)
+                if r is None:
+                    breach(46, f, f"item {iid}: fingerprint {fp!r} is not a record in findings.json")
+                elif r.get("domain") != RESOLUTION or r.get("verdict") not in ("confirmed", "needs_validation"):
+                    breach(46, f, f"item {iid}: {fp} is a {r.get('verdict')} record of domain {r.get('domain')!r}; "
+                                  "it must be a confirmed or needs_validation Resolution record")
+        if status == "unknown" and not text(it.get("missing_fact")):
+            breach(47, f, f"item {iid}: status unknown needs missing_fact")
 
 
 def cmd_validate(run_dir):
     run_dir, run, ledger, findings = load_run(run_dir)
-    out = validate(run_dir, run, ledger, findings)
+    out = validate(run_dir, run, ledger, findings, load_resolution(run_dir))
     for line in out:
         print(line)
     print("ok" if not out else f"{len(out)} breach(es)")
@@ -317,7 +413,28 @@ def record_block(r):
     return lines + [""]
 
 
-def render(run, ledger, findings):
+def resolution_section(resolution):
+    sources = [s for s in resolution.get("intent_sources") or [] if isinstance(s, dict)]
+    items = [i for i in resolution.get("items") or [] if isinstance(i, dict)]
+    L = ["## Resolution", ""]
+    L.append("Intent sources: " + ("; ".join(f"{s.get('id')} {s.get('kind')} `{s.get('ref')}`" for s in sources)
+                                   if sources else "none") + ".")
+    L.append("Items per status: " + " · ".join(f"{st} {sum(1 for i in items if i.get('status') == st)}"
+                                              for st in ITEM_STATUS) + ".")
+    L += ["", "| Item | Kind | Status | Source | Support |", "|---|---|---|---|---|"]
+    for i in items:
+        if i.get("status") == "resolved":
+            support = "; ".join(f"`{e.get('path')}:{e.get('line')}`" for e in i.get("evidence") or [] if isinstance(e, dict))
+        elif i.get("status") == "unknown":
+            support = f"missing: {i.get('missing_fact')}"
+        else:
+            support = ", ".join(f"`{fp}`" for fp in i.get("fingerprints") or [])
+        quote = str(i.get("quote", "")).replace("|", "\\|").replace("\n", " ")
+        L.append(f"| {i.get('id')} — {quote} | {i.get('kind')} | {i.get('status')} | {i.get('source')} | {support} |")
+    return L + [""]
+
+
+def render(run, ledger, findings, resolution=None):
     scope = run.get("scope") or {}
     assessment = run.get("assessment", "open")
     assessed = "open — not set" if assessment == "open" else f"{assessment} — set by {run.get('assessed_by')}"
@@ -356,7 +473,10 @@ def render(run, ledger, findings):
     bp = run.get("blueprint")
     L.append(f"Blueprint: {bp.get('kind')} `{bp.get('path')}`." if isinstance(bp, dict) else "Blueprint: none.")
     L.append(f"Prior run: `{run.get('prior_run')}`." if run.get("prior_run") else "Prior run: no prior run.")
-    L += ["", "## Findings", ""]
+    L.append("")
+    if RESOLUTION in (run.get("domains_selected") or []) and isinstance(resolution, dict):
+        L += resolution_section(resolution)
+    L += ["## Findings", ""]
     counts = {v: sum(1 for r in records if r.get("verdict") == v) for v in VERDICTS}
     L.append(" · ".join(f"{STATUS_TITLE[v]}: {counts[v]}" for v in VERDICTS))
     L.append("")
@@ -377,7 +497,7 @@ def render(run, ledger, findings):
             L.append(f"- `{e.get('fingerprint')}` (from {e.get('prior_run')}): {e.get('evidence')}")
     else:
         L.append("None.")
-    L += ["", "---", "", "Generated by `review_tool.py render` from `run.json`, `coverage-ledger.json` and `findings.json`. Do not edit by hand."]
+    L += ["", "---", "", "Generated by `review_tool.py render` from `run.json`, `coverage-ledger.json`, `findings.json` and, when present, `resolution.json`. Do not edit by hand."]
     return "\n".join(L) + "\n"
 
 
@@ -385,7 +505,7 @@ def cmd_render(run_dir):
     run_dir, run, ledger, findings = load_run(run_dir)
     out = run_dir / "review.md"
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(render(run, ledger, findings))
+        fh.write(render(run, ledger, findings, load_resolution(run_dir)))
     print(f"wrote {out}")
     return 0
 

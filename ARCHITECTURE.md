@@ -321,14 +321,16 @@ scoreboard of all runs. One `.speccen/` belongs to one codebase, so there is one
 
 Two standalone skills under `skills/code/`, outside the phase chain and independent of each
 other: `code-documentation` (two-phase gated technical documentation of an implementation) and
-`code-review` (static review of a change in selectable domains, with verified, structured findings;
-optional GitHub Issues or a PR comment). They predate the bundle, so they keep their own small workflow, but their output
+`code-review` (static review of a change in selectable domains — Security, Resolution, Testing,
+Reliability, Conventions — with verified, structured findings; its review units run as parallel
+subagents; optional GitHub Issues or a PR comment). They predate the bundle, so they keep their own small workflow, but their output
 follows the same rules as everything else: a fixed home under `.speccen/` that speccen derives
 (`documentation/<id>/`, `reviews/<id>/`), never a folder the user names. `code-documentation`
 follows the html + md pattern of the specification and reference phases (an authored `.html`
 deliverable with a reduced `.md` projection). `code-review` writes one `run-<YYYYMMDDTHHMMSSZ>/` folder per
-run, with `run.json`, `coverage-ledger.json` and `findings.json`, which its script validates, and a
-`review.md` derived from them.
+run, with `run.json`, `coverage-ledger.json`, `findings.json` and — when Resolution runs —
+`resolution.json` (one row per intent item from the bundle, the PR or its issues), which its
+script validates, and a `review.md` derived from them.
 
 ---
 
