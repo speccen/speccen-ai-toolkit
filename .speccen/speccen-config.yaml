@@ -1,7 +1,7 @@
 # speccen project configuration — committed. The defaults for every bundle in this repository.
 # A bundle overrides them in its own speccen-config.yaml; a person in speccen-config.local.yaml.
 
-version: 4                   # the template version — speccen adds new keys at session start
+version: 5                   # the template version — speccen adds new keys at session start
 
 # How the workflow leaves a phase:
 #   gated       stop at the end of the phase and wait for the Architect's go
@@ -16,6 +16,7 @@ stops: proceed
 # It stops sooner when a repair makes no progress or would change a conclusion.
 fixes: 5
 # How deep Phase 05 tests (every first test is seen red at every level):
+#   none      no new tests are required; the Test Plan says why; the existing suite still runs
 #   light     red-first and green for every Proof and Regression test; no mutant checks
 #   standard  mutant checks only for Proof tests of a fast type (unit, or the types the Test Plan lists)
 #   full      a mutant check for every Proof test
