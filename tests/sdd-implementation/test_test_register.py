@@ -157,5 +157,80 @@ class LevelTests(unittest.TestCase):
         self.assertIn("## Mutant not required\n\nnone", text)
 
 
+M = "2026-12-17.add_a_fourth_test_level_tests_none"
+NONE_PLAN = """# Phase 04
+
+Test Plan — kind {kind}, profile none, level none.
+
+| ID | Target | Type | Class | Traces to | When | Retire when | What must be true |
+|---|---|---|---|---|---|---|---|
+| T-1 | the whole change | — | none | — | — | — | none, because the change is one line |
+"""
+
+
+class NoneLevelTests(LevelTests):
+    """Test level `none` (bundle 2026-12-17.add_a_fourth_test_level_tests_none, Test Plan T-1, T-5 – T-7, T-14)."""
+
+    def make_none(self, level, kind="feature", plan=None, runs="# Phase 05\n"):
+        _, b = self.make(project=f"tests: {level}\n", runs=runs)
+        (b / "phase-04-specification" / "phase.md").write_text(
+            plan if plan is not None else NONE_PLAN.format(kind=kind), encoding="utf-8")
+        if plan is None:  # a test-free plan: the code holds no test marker
+            (b.parents[2] / "tests" / "t.py").write_text("# no test markers\n", encoding="utf-8")
+        return b
+
+    def test_none_is_a_level(self):
+        # 2026-12-17.add_a_fourth_test_level_tests_none/T-1
+        b = self.make_none("none")
+        self.sync(b, "--write")
+        text = (b / "test-register.md").read_text(encoding="utf-8")
+        self.assertIn("**Test level:** none (project file, tests).", text)
+        b = self.make_none("nonsense")
+        self.sync(b, "--write")
+        text = (b / "test-register.md").read_text(encoding="utf-8")
+        self.assertIn("**Test level:** full", text)
+
+    def test_test_free_plan_passes_at_none(self):
+        # 2026-12-17.add_a_fourth_test_level_tests_none/T-5
+        b = self.make_none("none")
+        code, out = self.sync(b)
+        self.assertEqual((code, out.strip()), (0, "ok"))
+        self.assertNotIn("no proof", out)
+
+    def test_refactoring_at_none_is_a_divergence(self):
+        # 2026-12-17.add_a_fourth_test_level_tests_none/T-6
+        b = self.make_none("none", kind="refactoring")
+        code, out = self.sync(b)
+        self.assertEqual(code, 1)
+        self.assertIn("[plan | none for refactoring]", out)
+        b = self.make_none("light", kind="refactoring")
+        _, out = self.sync(b)
+        self.assertNotIn("none for refactoring", out)
+
+    def test_planned_test_at_none_is_still_checked(self):
+        # 2026-12-17.add_a_fourth_test_level_tests_none/T-7
+        runs = "# Phase 05\n\n| ID | Check | Result | Commit | Evidence |\n|---|---|---|---|---|\n| T-1 | green | pass | a2 | x |\n"
+        plan = PLAN.format(extra="").replace("profile default.", "profile none, level none.")
+        b = self.make_none("none", plan=plan, runs=runs)
+        code, out = self.sync(b)
+        self.assertEqual(code, 1)
+        self.assertIn("[T-1 | not seen red first]", out)
+        runs = RUNS.replace("| T-1 | mutant | killed | a2 | x |\n", "")
+        b = self.make_none("none", plan=plan, runs=runs)
+        code, out = self.sync(b, "--write")
+        self.assertEqual((code, out.strip()), (0, "ok"))
+        text = (b / "test-register.md").read_text(encoding="utf-8")
+        self.assertIn("mutant not required at level none", text)
+
+    def test_other_levels_keep_the_proof_rule(self):
+        # 2026-12-17.add_a_fourth_test_level_tests_none/T-14
+        for level in ("light", "standard", "full"):
+            b = self.make_none(level)
+            code, out = self.sync(b)
+            self.assertEqual(code, 1, level)
+            self.assertIn("[R-1 | no proof]", out)
+            self.assertIn("[R-2 | no proof]", out)
+
+
 if __name__ == "__main__":
     unittest.main()
