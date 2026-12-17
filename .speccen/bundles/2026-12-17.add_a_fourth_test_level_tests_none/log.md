@@ -6,6 +6,14 @@ type: Log
 
 ## 2026-12-17
 
+- **12:32 — REFERENCE** — complete; copied to the feature folder, cross-linked with the specification, timeline updated
+- **12:32 — REFERENCE** — Architect prompt:
+  > ok
+- **12:07 — REFERENCE** — reference.html and reference.md written; 6 SVGs parse and render (dark and light); register regenerated after `37ddb19`; presented for review
+- **11:58 — REFERENCE subagent** — gather and author (Steps 3–7) · model: balanced → sonnet (project config)
+- **11:58 — REFERENCE** — scope agreed: 08/1 all changed parts; 08/2 C4 descent, the config format and upgrade, decisions with their status, deviations, testing, limits; 08/3 read the code at `ecae44f`
+- **11:44 — REFERENCE** — Architect prompt:
+  > proceed to reference phase
 - **11:01 — CLOSE-OUT** — complete; core workflow done; review round pending (6 binding ADRs, graduation proposal) · mode: autonomous (bundle config)
 - **11:01 — CLOSE-OUT** — record repair `37ddb19`: `NoneLevelTests` no longer inherits `LevelTests` (15 cases ran twice; 40 distinct tests)
 - **11:01 — CLOSE-OUT** — phase started; seeds written; feature node, specification and register graduated

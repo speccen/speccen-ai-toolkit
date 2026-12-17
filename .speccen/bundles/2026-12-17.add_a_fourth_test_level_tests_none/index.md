@@ -76,6 +76,15 @@ type: Index
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A bundle can choose test level none at the start; the plan records why, and the existing tests still run |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Test level none in the register script, nine skill files, the config template, README, ARCHITECTURE and the guardrail lock |
 
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Depth-layered reference written (6 verified SVG diagrams); copied into the feature folder and cross-linked with the specification |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Depth-layered reference for test level none — 6 verified SVG diagrams, decisions with their status, two register limits found |
+| [reference](./phase-08-reference/reference.html) | Reference | COMPLETE | Technical reference for test level none — the config value and upgrade, the register changes, one run, decisions with status, deviations, tests and limits |
+| [reference (reduced)](./phase-08-reference/reference.md) | Reference | COMPLETE | Reduced Markdown projection of reference.html |
+
 ## Files
 
 | File | Description |

@@ -13,20 +13,20 @@ description: 14 planned tests (13 proof-1, 1 logic); 0 open divergences
 
 | ID | Class | Type | Traces to | When | Retire when | Location | Safety net | Red first | Green | Mutant |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-1 | proof-1 | unit | R-1 | first | — | `tests/sdd-implementation/test_test_register.py:183` | — | red | pass | mutant not required at level light |
+| T-1 | proof-1 | unit | R-1 | first | — | `tests/sdd-implementation/test_test_register.py:188` | — | red | pass | mutant not required at level light |
 | T-2 | proof-1 | text | R-1 | first | — | `tests/sdd-implementation/test_skill_text.py:100` | — | red | pass | mutant not required at level light |
 | T-3 | proof-1 | text | R-2 | first | — | `tests/sdd-implementation/test_skill_text.py:119` | — | red | pass | mutant not required at level light |
 | T-4 | proof-1 | text | R-3 | first | — | `tests/sdd-implementation/test_skill_text.py:132` | — | red | pass | mutant not required at level light |
-| T-5 | proof-1 | unit | R-4 | first | — | `tests/sdd-implementation/test_test_register.py:194` | — | red | pass | mutant not required at level light |
-| T-6 | proof-1 | unit | R-4 | first | — | `tests/sdd-implementation/test_test_register.py:201` | — | red | pass | mutant not required at level light |
-| T-7 | proof-1 | unit | R-4 | first | — | `tests/sdd-implementation/test_test_register.py:211` | — | red | pass | mutant not required at level light |
+| T-5 | proof-1 | unit | R-4 | first | — | `tests/sdd-implementation/test_test_register.py:199` | — | red | pass | mutant not required at level light |
+| T-6 | proof-1 | unit | R-4 | first | — | `tests/sdd-implementation/test_test_register.py:206` | — | red | pass | mutant not required at level light |
+| T-7 | proof-1 | unit | R-4 | first | — | `tests/sdd-implementation/test_test_register.py:216` | — | red | pass | mutant not required at level light |
 | T-8 | proof-1 | text | R-5 | first | — | `tests/sdd-implementation/test_skill_text.py:150` | — | red | pass | mutant not required at level light |
 | T-9 | proof-1 | text | R-6 | first | — | `tests/sdd-implementation/test_skill_text.py:170` | — | red | pass | mutant not required at level light |
 | T-10 | proof-1 | text | R-7 | first | — | `tests/sdd-implementation/test_skill_text.py:180` | — | red | pass | mutant not required at level light |
 | T-11 | proof-1 | text | R-8 | first | — | `tests/sdd-implementation/test_skill_text.py:193` | — | red | pass | mutant not required at level light |
 | T-12 | proof-1 | text | R-9 | first | — | `tests/sdd-implementation/test_skill_text.py:215` | — | red | pass | mutant not required at level light |
 | T-13 | proof-1 | integration | R-10 | first | — | `tests/sdd-implementation/test_skill_text.py:228` | — | red | pass | mutant not required at level light |
-| T-14 | logic | unit | R-4 | after | — | `tests/sdd-implementation/test_test_register.py:226` | — | — | pass | — |
+| T-14 | logic | unit | R-4 | after | — | `tests/sdd-implementation/test_test_register.py:231` | — | — | pass | — |
 
 ## Mutant not required
 

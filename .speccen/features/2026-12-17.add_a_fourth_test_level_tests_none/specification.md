@@ -7,7 +7,7 @@ description: Intent specification — a bundle can choose test level `none` and 
 
 # add a fourth test level tests none — Specification
 
-[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · Full version: [specification.html](./specification.html)
+[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · Full version: [specification.html](./specification.html) · [Reference — what was built](./reference.html)
 
 ---
 

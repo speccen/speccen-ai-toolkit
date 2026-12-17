@@ -10,6 +10,7 @@ date: 2026-12-17T10:01:04Z
 touches: [governing-workflow, configuration, gate-test, retrospective, code-review, readme]
 produced: []
 specification: ./specification.html
+reference: ./reference.html
 tests: ./test-register.md
 ---
 
@@ -30,4 +31,5 @@ tests: ./test-register.md
 | Related | |
 | --- | --- |
 | **Specification** | [specification.html](./specification.html) — intent |
+| **Reference** | [reference.html](./reference.html) — outcome |
 | **Tests** | [test-register.md](./test-register.md) — every test, its class and its runs |
