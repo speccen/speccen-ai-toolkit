@@ -263,3 +263,71 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Reach** | binding (B-1) — sets a rule between two domains for later reviews |
 | **ADR** | [2026-12-17.resolution_domain_replaces_plan_conformance](./adrs/2026-12-17.resolution_domain_replaces_plan_conformance.md) |
 | **Status** | DELEGATED |
+
+<a id="dd-16"></a>
+## DD-16 — An inferred rule needs at least two cited sibling files
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-17 13:24 UTC |
+| **Question** | How many cited examples make a pattern an inferred rule? |
+| **Interview question** | `04/1` |
+| **Decision** | Decided under delegation (autonomous): at least two sibling files outside the change that follow the pattern, each cited with path and line, and no file in the same folder that departs from it; otherwise the breach is a `consider` note. |
+| **Basis** | DD-3 ("patterns inferred from the code with cited sibling examples"). |
+| **Alternatives** | One example; a majority count over the folder. |
+| **Materiality** | not material |
+| **Reach** | binding (B-1) |
+| **ADR** | [2026-12-17.inferred_rule_record](./adrs/2026-12-17.inferred_rule_record.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-17"></a>
+## DD-17 — `BLUEPRINTS.md` becomes `INTENT.md`
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-17 13:24 UTC |
+| **Question** | Does the intent-source reference keep its name now that it covers issues and PRs? |
+| **Interview question** | `04/2` |
+| **Decision** | Decided under delegation (autonomous): rename it `references/domains/resolution/INTENT.md`, with the blueprint sources first and the GitHub sources after them. |
+| **Basis** | DD-9 (source order). |
+| **Alternatives** | Keep `BLUEPRINTS.md` and add a second file. |
+| **Materiality** | not material |
+| **Reach** | local — a file name inside the package |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-18"></a>
+## DD-18 — The `low` cap is checked by the validator through a `pattern` reference kind
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-17 13:24 UTC |
+| **Question** | Is the inferred-rule cap only a reviewer instruction, or does `validate` check it? |
+| **Interview question** | `04/3` |
+| **Decision** | Decided under delegation (autonomous): a record that rests on an inferred rule has `reference.kind: pattern`; a new rule V-28 breaches a `confirmed` record whose `reference.kind` is `pattern` and whose severity is above `low`. `pattern` is added to the reference kinds in `RECORDS.md`. |
+| **Basis** | DD-3; the skill's practice of checking record rules in the validator (`RECORDS.md` → V-rules). |
+| **Alternatives** | Reviewer instruction only. |
+| **Materiality** | not material — an additive value |
+| **Reach** | binding (B-1) |
+| **ADR** | [2026-12-17.inferred_rule_record](./adrs/2026-12-17.inferred_rule_record.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-19"></a>
+## DD-19 — The Resolution fix eval takes its intent from a local issue export
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-17 13:24 UTC |
+| **Question** | How does a fixture eval supply issue text without calling GitHub? |
+| **Interview question** | `04/4` |
+| **Decision** | Decided under delegation (autonomous): the fixture's `blueprint/` holds `issues/42.md` (an issue export) and the eval names it as the path source; the GitHub path is covered by text checks only. |
+| **Basis** | Phase 03 → Evals without network; DD-9 (a named path is a source). |
+| **Alternatives** | A live issue in a test repository. |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |

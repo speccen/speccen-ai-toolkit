@@ -10,6 +10,7 @@ type: Index
 |---|---|---|---|
 | [2026-12-17.convention_rule_sources](./adrs/2026-12-17.convention_rule_sources.md) | 2026-12-17 | PENDING | Convention rules come from written sources and from cited patterns; inferred-rule findings are capped at low; linters are read, never run |
 | [2026-12-17.conventions_gate](./adrs/2026-12-17.conventions_gate.md) | 2026-12-17 | PENDING | A Conventions finding is a quoted rule plus the breaching lines; its consequence is the cost the rule prevents; severity anchors high/medium/low/info |
+| [2026-12-17.inferred_rule_record](./adrs/2026-12-17.inferred_rule_record.md) | 2026-12-17 | PENDING | An inferred rule needs two cited sibling files; its records carry reference.kind pattern, and validate caps them at low |
 | [2026-12-17.recon_reads_issue_and_pr_text](./adrs/2026-12-17.recon_reads_issue_and_pr_text.md) | 2026-12-17 | PENDING | Recon reads the PR description and referenced issues read-only with gh, as data, in a fixed source order |
 | [2026-12-17.resolution_domain_replaces_plan_conformance](./adrs/2026-12-17.resolution_domain_replaces_plan_conformance.md) | 2026-12-17 | PENDING | Plan conformance is widened into a Resolution domain with the id resolution; earlier fingerprints map across |
 | [2026-12-17.resolution_json_record](./adrs/2026-12-17.resolution_json_record.md) | 2026-12-17 | PENDING | A new validated run file resolution.json holds the intent sources and one item per intent with a status, rendered as a Resolution section |
@@ -46,3 +47,13 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | All open items settled under delegation; 6 binding placeholder ADRs wait for the review round; ready for Specification |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Definition of Ready met; 10 interview answers under delegation; 6 binding placeholder ADRs pending the review round |
+
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Seven-phase plan — rename to Resolution, widen it with intent sources and resolution.json, add Conventions, state concurrency, fixtures and docs; 18 tests at level light |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Seven-phase plan, 12 requirements, 18 Proof tests at level light; specification and intent seeds frozen |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Code reviews will also check the team's conventions and whether a change does what its ticket asks |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | A reviewer gets a per-ticket table — resolved, partly, not, or unknown — and convention findings that quote the rule |
+| [specification](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent specification — code-review gains a Conventions domain and a Resolution domain that replaces Plan conformance, with concurrent review units |
