@@ -4,6 +4,17 @@ type: Index
 
 # code-review conventions and resolution domains — Analysis Bundle
 
+## Architecture Decision Records
+
+| ADR | Date | Status | Description |
+|---|---|---|---|
+| [2026-12-17.convention_rule_sources](./adrs/2026-12-17.convention_rule_sources.md) | 2026-12-17 | PENDING | Convention rules come from written sources and from cited patterns; inferred-rule findings are capped at low; linters are read, never run |
+| [2026-12-17.conventions_gate](./adrs/2026-12-17.conventions_gate.md) | 2026-12-17 | PENDING | A Conventions finding is a quoted rule plus the breaching lines; its consequence is the cost the rule prevents; severity anchors high/medium/low/info |
+| [2026-12-17.recon_reads_issue_and_pr_text](./adrs/2026-12-17.recon_reads_issue_and_pr_text.md) | 2026-12-17 | PENDING | Recon reads the PR description and referenced issues read-only with gh, as data, in a fixed source order |
+| [2026-12-17.resolution_domain_replaces_plan_conformance](./adrs/2026-12-17.resolution_domain_replaces_plan_conformance.md) | 2026-12-17 | PENDING | Plan conformance is widened into a Resolution domain with the id resolution; earlier fingerprints map across |
+| [2026-12-17.resolution_json_record](./adrs/2026-12-17.resolution_json_record.md) | 2026-12-17 | PENDING | A new validated run file resolution.json holds the intent sources and one item per intent with a status, rendered as a Resolution section |
+| [2026-12-17.review_units_run_concurrently](./adrs/2026-12-17.review_units_run_concurrently.md) | 2026-12-17 | PENDING | Reviewers, verifiers and record checkers of one step are launched at the same time; steps stay in order |
+
 ## Bundle Control
 
 | File | Type | Description |
@@ -28,3 +39,10 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-02-code-analysis/phase.md) | Phase | COMPLETE | code-review is a pluggable domain engine; new domains slot in, but concurrency is unstated and the record schema has no place for a Resolution table |
 | [summary](./phase-02-code-analysis/summary.md) | Summary | COMPLETE | Pluggable engine; three gaps to close — unstated concurrency, no home for the Resolution table, and a gate that blocks consequence-free findings |
+
+### Phase 03 — Compliance & Review
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | All open items settled under delegation; 6 binding placeholder ADRs wait for the review round; ready for Specification |
+| [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Definition of Ready met; 10 interview answers under delegation; 6 binding placeholder ADRs pending the review round |
