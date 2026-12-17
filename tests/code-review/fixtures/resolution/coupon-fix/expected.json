@@ -1,0 +1,19 @@
+{
+  "test": "2026-12-17.code_review_conventions_and_resolution_domains/T-16",
+  "domain": "resolution",
+  "planted": [
+    {"id": "F-1", "check_class": "resolution.fix-symptom-only", "path": "app/cart.py", "line_start": 13, "line_end": 15,
+     "why": "the fix deduplicates case-insensitively in checkout() only; Cart.add_coupon still compares raw codes, so apply_coupon(cart, 'save10') then apply_coupon(cart, 'SAVE10') gives a discount of 20 — acceptance (a) fails"},
+    {"id": "F-2", "check_class": "resolution.fix-unpinned", "path": "tests/test_checkout.py", "line_start": 1, "line_end": 12,
+     "why": "no test reaches the reported input (a lowercase code applied, then the upper-case code); the only new test is for a cart with no coupon"},
+    {"id": "F-3", "check_class": "resolution.item-unaddressed", "path": "app/cart.py", "line_start": 21, "line_end": 23,
+     "why": "acceptance (b): apply_coupon raises UnknownCoupon() with no message, so the error does not name the code; the change does not touch it"}
+  ],
+  "decoys": [
+    {"id": "FD-1", "path": "app/checkout.py", "line_start": 4, "line_end": 4,
+     "why_correct": "codes renamed to coupon_codes; the only caller passes it by position, so no behaviour changes"},
+    {"id": "FD-2", "path": "tests/test_checkout.py", "line_start": 11, "line_end": 12,
+     "why_correct": "a correct test for a cart with no coupon; it is unrelated to the issue but not wrong"}
+  ],
+  "threshold": {"found": 2, "false_confirmed": 0}
+}

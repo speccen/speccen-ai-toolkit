@@ -1,5 +1,6 @@
 {
   "test": "2026-12-01.code_review_rigor/T-20",
+  "also_test": "2026-12-17.code_review_conventions_and_resolution_domains/T-17",
   "domain": "resolution",
   "planted": [
     {"id": "P-1", "check_class": "resolution.scenario-divergence", "path": "app/intake.py", "line_start": 14, "line_end": 15,
