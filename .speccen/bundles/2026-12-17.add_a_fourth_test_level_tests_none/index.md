@@ -4,6 +4,17 @@ type: Index
 
 # add a fourth test level tests none — Analysis Bundle
 
+## Architecture Decision Records
+
+| ADR | Date | Status | Description |
+|---|---|---|---|
+| [2026-12-17.autonomous_accept_on_evidence_at_none](./adrs/2026-12-17.autonomous_accept_on_evidence_at_none.md) | 2026-12-17 | PENDING | At level none the autonomous Phase 05 accept relies on evidence |
+| [2026-12-17.config_version_5_value_lines](./adrs/2026-12-17.config_version_5_value_lines.md) | 2026-12-17 | PENDING | Template version 5: an upgrade also inserts the comment line of a new value |
+| [2026-12-17.existing_suite_runs_at_none](./adrs/2026-12-17.existing_suite_runs_at_none.md) | 2026-12-17 | PENDING | At level none the project's existing test suite still runs |
+| [2026-12-17.none_lifts_not_forbids](./adrs/2026-12-17.none_lifts_not_forbids.md) | 2026-12-17 | PENDING | Level none lifts the obligation to plan tests; it does not forbid them |
+| [2026-12-17.none_not_for_refactoring](./adrs/2026-12-17.none_not_for_refactoring.md) | 2026-12-17 | PENDING | Level none is allowed for feature, fix and idea, not for refactoring |
+| [2026-12-17.tests_level_none](./adrs/2026-12-17.tests_level_none.md) | 2026-12-17 | PENDING | The no-tests level is a fourth value `none` of the `tests` key |
+
 ## Bundle Control
 
 | File | Type | Description |
@@ -28,6 +39,13 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-02-code-analysis/phase.md) | Phase | COMPLETE | The per-requirement Proof rule is enforced in 7 text sites and 2 script checks; the existing suite is never run explicitly; the guardrail check already fails on main |
 | [summary](./phase-02-code-analysis/summary.md) | Summary | COMPLETE | The Proof-per-requirement rule sits above the level in 7 text sites and 2 script checks; the existing suite is never run explicitly; the guardrail check fails on main |
+
+### Phase 03 — Compliance & Review
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Ready for Specification — six binding placeholder ADRs, eleven delegated decisions; the guardrail failures are rewordings and can be locked |
+| [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Ready for Specification — six binding placeholder ADRs, eleven delegated decisions (three MATERIAL — unconfirmed) |
 
 ## Files
 

@@ -6,6 +6,12 @@ type: Log
 
 ## 2026-12-17
 
+- **10:48 — COMPLIANCE & REVIEW → SPECIFICATION** — delegate gate check passed ([summary](./phase-03-compliance-review/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
+- **10:48 — COMPLIANCE & REVIEW** — verifier run 1: K-1, K-2, K-4 – K-11 confirmed; K-3 slip (line numbers), corrected; 1 noticed line corrected
+- **10:50 — COMPLIANCE & REVIEW subagent** — gate-check verifier (Phase 03, run 1), 11 claims · model: session model (verifier rule)
+- **10:49 — COMPLIANCE & REVIEW** — binding placeholder ADRs for 01/3, 01/4, 01/5; delegate interview rounds 1–3: 03/1 – 03/11 (DD-4 – DD-14); 03/3, 03/5, 03/7 taken under `stops: proceed` as `MATERIAL — unconfirmed`; binding placeholders for 03/1, 03/5, 03/7
+- **10:44 — note** — correction: the entry times from 10:51 to 11:13 above were estimated and run ahead of the clock. The commit times are the true times (local): Phase 01 `ea786dc`, Phase 02 `b27c64e` 10:44 (see `git log`). From here on, entry times are read from the clock.
+- **10:44 — COMPLIANCE & REVIEW** — phase started; no new prompt (autonomous transition)
 - **11:13 — CODE ANALYSIS → COMPLIANCE & REVIEW** — delegate gate check passed ([summary](./phase-02-code-analysis/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
 - **11:12 — CODE ANALYSIS** — verifier run 1: K-1 – K-14 confirmed; 1 noticed line answered (not relevant)
 - **11:10 — CODE ANALYSIS subagent** — gate-check verifier (Phase 02, run 1), 14 claims · model: session model (verifier rule)
