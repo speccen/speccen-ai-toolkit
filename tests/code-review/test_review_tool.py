@@ -292,8 +292,9 @@ class RenderTest(ToolCase):
         self.assertEqual(code, 0, out + err)
         review = run_dir / "review.md"
         self.assertTrue(review.exists(), "render did not write review.md")
-        self.assertEqual(sorted(p.name for p in run_dir.iterdir()), sorted(before + ["review.md"]),
-                         "render writes only review.md")
+        self.assertTrue((run_dir / "review.html").exists(), "render did not write review.html")
+        self.assertEqual(sorted(p.name for p in run_dir.iterdir()), sorted(before + ["review.html", "review.md"]),
+                         "render writes only review.html and review.md")
         text = text_of(review)
 
         for domain in data["run"]["domains_selected"]:
@@ -337,6 +338,31 @@ class RenderTest(ToolCase):
         self.assertEqual(code, 0, out + err)
         self.assertEqual(review.read_bytes(), first)
         self.assertNotIn(b"\r\n", first, "review.md uses \\n line ends")
+
+    def test_html_report_is_deterministic_self_contained_and_escaped(self):
+        data = render_run()
+        rec = data["findings"]["records"][0]
+        rec["title"] = "<script>alert(1)</script> & `x`"
+        run_dir = make_run(self.tmp, data)
+        page = run_dir / "review.html"
+        code, out, err = run_tool(REVIEW_TOOL, "render", run_dir)
+        self.assertEqual(code, 0, out + err)
+        first = page.read_bytes()
+        code, out, err = run_tool(REVIEW_TOOL, "render", run_dir)
+        self.assertEqual(page.read_bytes(), first, "two renders of review.html are byte-identical")
+        self.assertNotIn(b"\r\n", first)
+        text = first.decode("utf-8")
+        self.assertTrue(text.startswith("<!DOCTYPE html>"))
+        self.assertNotIn("<script", text, "no scripts, and record text is escaped")
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt; &amp; <code>x</code>", text)
+        self.assertNotRegex(text, r"(src|href)=\"(https?:)?//", "no external assets")
+        self.assertIn('href="review.md"', text, "links to the Markdown version")
+        for sid in ("coverage", "findings", "resolved"):
+            self.assertIn(f'id="{sid}"', text)
+        for r in data["findings"]["records"]:
+            if r is not rec:
+                self.assertIn(r["title"].replace("&", "&amp;"), text)
+        self.assertIn("open — not set", text)
 
 
 class IndependenceTest(ToolCase):
@@ -452,7 +478,7 @@ class IssuesTest(ToolCase):
         self.assertIn(rec["fix"]["invariant"], body, "fix invariant")
         self.assertIn(TRICKY_CHANGE, body, "fix change, byte for byte")
         self.assertIn(rec["fix"]["test"], body, "fix test")
-        self.assertIn("review.md", body, "path of review.md")
+        self.assertIn("review.html", body, "path of review.html")
 
     def test_needs_validation_record_exits_1_and_writes_nothing(self):
         # 2026-12-01.code_review_rigor/T-16

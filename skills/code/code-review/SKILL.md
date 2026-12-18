@@ -38,9 +38,9 @@ Invocation: `/speccen:code-review [name] [scope] [domains] [profile]`. (Claude C
 6. **Record check.** In the `standard` and `deep` profiles, a record check by a fresh agent
    re-checks every `confirmed` and `needs_validation` record before the report; in `quick` the
    verifier does both.
-7. **Validate before render.** `review.md` is written only by
-   `scripts/review_tool.py render`, and only after `scripts/review_tool.py validate` exits 0.
-   Never write or edit `review.md` by hand.
+7. **Validate before render.** The report — `review.html`, with its Markdown version
+   `review.md` next to it — is written only by `scripts/review_tool.py render`, and only after
+   `scripts/review_tool.py validate` exits 0. Never write or edit either file by hand.
 8. **The person decides.** The AI never sets the assessment and is never named as the reviewer.
 9. **Nothing leaves the machine without a confirmation.** Labels, issues and PR comments go to
    GitHub only after the person confirms that exact list, and every body goes to `gh` as a file.
@@ -153,8 +153,9 @@ fresh verifier first. Validate again.
 
 Follow [references/OUTPUT.md](references/OUTPUT.md):
 
-1. Run `python <skill-dir>/scripts/review_tool.py render <run-folder>` to write `review.md`.
-2. Tell the person where `review.md` is, with the counts per verdict, the coverage statement's
+1. Run `python <skill-dir>/scripts/review_tool.py render <run-folder>` to write `review.html`
+   (the report people read) and `review.md` (its Markdown version) next to it.
+2. Tell the person where `review.html` is (and that `review.md` is next to it), with the counts per verdict, the coverage statement's
    gaps and, when Resolution ran, the count of intent items per status (resolved, partly, not,
    unknown).
 3. Ask the person for the assessment and record it. Never set it yourself.
@@ -190,6 +191,6 @@ A review is complete when:
 - [ ] Every unit not reviewed has a reason from a source fact
 - [ ] Every record's verifier differs from its reviewer, or the run records `isolation: none`
 - [ ] The record check ran (`standard`, `deep`)
-- [ ] `review.md` was written by `review_tool.py render`
+- [ ] `review.html` and `review.md` were written by `review_tool.py render`
 - [ ] The person set the assessment, or it is `open`
 - [ ] Issues and comments, if any, went out only after confirmation, with `--body-file`

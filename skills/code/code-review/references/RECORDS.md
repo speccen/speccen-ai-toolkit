@@ -3,8 +3,8 @@
 **Applies when:** writing or reading `run.json`, `coverage-ledger.json`, `findings.json` or `resolution.json`, and when `review_tool.py validate` reports a breach. This file is the schema; `scripts/review_tool.py validate` enforces it, rule by rule (V-1 …).
 
 Every run folder `.speccen/reviews/<id>/run-<YYYYMMDDTHHMMSSZ>/` holds three JSON files, written
-as UTF-8, and a fourth, `resolution.json`, when the Resolution domain is selected. `review.md` is derived from them by `review_tool.py render` and is never edited by
-hand. Paths in the records are repository-relative, with `/` separators.
+as UTF-8, and a fourth, `resolution.json`, when the Resolution domain is selected. `review.html` (the report) and `review.md` (its Markdown version) are derived from them by
+`review_tool.py render` and are never edited by hand. Paths in the records are repository-relative, with `/` separators.
 
 ## `run.json`
 

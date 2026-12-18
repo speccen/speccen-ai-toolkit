@@ -207,8 +207,8 @@ class AssessmentTextTest(unittest.TestCase):
         self.assertTrue(has_line(skill, r"\bnever\b", r"assessment"),
                         "SKILL.md: the AI never sets the assessment")
         sec = read_section(self, OUTPUT_MD, r"^the assessment\b")
-        self.assertTrue(has(sec, r"\bafter\b[^.\n]*review\.md`?\s+exists\W+ask\b"),
-                        "the assessment is asked of the person after review.md exists")
+        self.assertTrue(has(sec, r"\bafter\b[^.\n]*review\.(html|md)`?(\s+and\s+`?review\.md`?)?\s+exists?\W+ask\b"),
+                        "the assessment is asked of the person after the report exists")
         for value in (r"\bapproved\b", r"\bchanges[_ ]requested\b", r"\brejected\b", r"\bopen\b"):
             self.assertTrue(has(sec, value), f"assessment value {value}")
 

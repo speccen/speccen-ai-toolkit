@@ -8,20 +8,25 @@
 python <skill-dir>/scripts/review_tool.py render <run-folder>
 ```
 
-It writes `<run-folder>/review.md` from `run.json`, `coverage-ledger.json`, `findings.json` and,
+It writes two files from the same records: `<run-folder>/review.html`, the report people read
+(one self-contained page: inline styles, no scripts, no external assets, light and dark themes),
+and `<run-folder>/review.md`, its Markdown version next to it, for agents, diffs and plain-text
+tools. Both come from `run.json`, `coverage-ledger.json`, `findings.json` and,
 when Resolution is selected, `resolution.json` alone: the header (scope, profile, isolation,
 assessment), the coverage statement (domains, units per status, every exclusion reason, the
 domains not available in this version, the blueprint, the prior run), the Resolution section
-(the intent sources and one row per intent item with its status), the records by verdict, and the records resolved since the prior run. Two
-renders of the same run are identical. To change the report, change the records, validate, and
+(the intent sources and one row per intent item with its status), the records by verdict, and the records resolved since the prior run.
+The HTML adds a count tile per verdict and links from each Resolution item to its records;
+`confirmed` and `needs_validation` records are expanded, `rejected` and `consider` are
+collapsed. Two renders of the same run are identical, byte for byte. To change the report, change the records, validate, and
 render again.
 
-Then tell the person where `review.md` is, the count per verdict, and the coverage gaps (units
+Then tell the person where `review.html` is (with `review.md` next to it), the count per verdict, and the coverage gaps (units
 `deferred` or `blocked`, and the domains not available).
 
 ## The assessment
 
-After `review.md` exists, ask the person for the assessment with one `AskUserQuestion` call,
+After `review.html` and `review.md` exist, ask the person for the assessment with one `AskUserQuestion` call,
 header `Assessment`: `approved`, `changes requested`, `rejected`, or `leave open`. Record the
 answer in `run.json` (`assessment`: `approved`, `changes_requested`, `rejected` or `open`;
 `assessed_by`: the person's name from `git config user.name`), validate, and render again.
@@ -70,7 +75,7 @@ When the scope is a PR, offer one summary comment (no inline comments in this ve
 
 1. Write the comment to `<run-folder>/pr-comment.md`: the assessment, the counts per verdict, one
    line per `confirmed` record (`[<severity>] <title>` — `<path>:<line>`), the coverage gaps, and
-   the path of `review.md`.
+   the path of `review.html`.
 2. Show it and ask with one `AskUserQuestion` call, header `PR comment`: `Post now`, `Cancel`.
    Post only after the person confirms:
    ```
