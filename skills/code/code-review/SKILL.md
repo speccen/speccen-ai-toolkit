@@ -10,7 +10,7 @@ problems, has each one checked by a verifier that did not raise it, records ever
 JSON that a script validates, and derives the report from those records. It reviews the state
 of the code in scope, whoever wrote it.
 
-Invocation: `/speccen:code-review [name] [scope] [domains] [profile]`. (Claude Code's built-in
+Invocation: `/speccen:code-review [name] [scope] [profile] [domains]`. (Claude Code's built-in
 `/code-review` is a different command.)
 
 ---
@@ -77,7 +77,11 @@ Every review's coverage statement names them, so nobody reads their absence as a
 
 ## Step 1 — Setup
 
-Take the **name**, the **scope**, the **domains** and the **profile** from the arguments. Fields
+Take the **name**, the **scope**, the **profile** and the **domains** from the arguments. The
+profile is one word (`quick`, `standard` or `deep`); the domains come last and may be one or
+more words (`security`, `security,reliability`, or a preset: `standard`, `security-focused`).
+`standard` is both a profile and a domain preset: the first `standard` after the scope is the
+profile, so `#57 standard` leaves the domains open and `#57 deep standard` means all five. Fields
 given in the arguments are not asked again. Ask for the open fields in **one** `AskUserQuestion`
 call, at most four questions:
 
@@ -87,13 +91,13 @@ call, at most four questions:
 - header `Scope` — `This branch vs <detected base> (Recommended)`, `Uncommitted changes`,
   `A pull request` ("Select Other and type the PR number"); "Select Other for paths or a range
   `<base>..<head>`".
+- header `Profile` — `standard (Recommended)` for a branch or a PR, `quick (Recommended)` for
+  uncommitted changes, and `deep`. A profile changes breadth and redundancy, never the evidence
+  bar.
 - header `Domains`, multi-select — `Standard` (all five domains: Security, Resolution, Testing,
   Reliability, Conventions), `Security-focused` (Security and Reliability), `Pick`. On `Pick`,
   ask one more `AskUserQuestion` call with two multi-select questions: header `Intent`
   (Resolution, Testing, Conventions) and header `Risk` (Security, Reliability).
-- header `Profile` — `standard (Recommended)` for a branch or a PR, `quick (Recommended)` for
-  uncommitted changes, and `deep`. A profile changes breadth and redundancy, never the evidence
-  bar.
 
 Then create the run folder `.speccen/reviews/<id>/run-<YYYYMMDDTHHMMSSZ>/` (UTC time):
 - `<id>` is `<prefix>.<name_snake_case>`. Reuse an existing `.speccen/reviews/*.<name_snake_case>`

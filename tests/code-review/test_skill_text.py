@@ -92,6 +92,13 @@ class SetupTextTest(unittest.TestCase):
         for preset in ("Standard", "Security-focused", "Pick"):
             self.assertIn(preset, sec, f"preset {preset}")
 
+    def test_invocation_puts_profile_before_the_domain_list(self):
+        skill = read(self, SKILL_MD)
+        self.assertIn("/speccen:code-review [name] [scope] [profile] [domains]", skill)
+        sec = read_section(self, SKILL_MD, r"\bsetup\b")
+        self.assertLess(sec.index("header `Profile`"), sec.index("header `Domains`"),
+                        "the Profile question comes before the Domains question")
+
 
 class IndependenceTextTest(unittest.TestCase):
     def test_verifier_independence_and_fallback(self):
