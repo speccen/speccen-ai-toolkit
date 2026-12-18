@@ -51,7 +51,7 @@ Each section goes one layer deeper than the one before. Stop at any layer. The p
 
 ## Where the skill lives
 
-A person starts a review with `/speccen:code-review [name] [scope] [domains] [profile]`. Claude Code has a built-in `/code-review`. That command is different.
+A person starts a review with `/speccen:code-review [name] [scope] [profile] [domains]`. Claude Code has a built-in `/code-review`. That command is different.
 
 The skill reads the diff, the code around it, and the written plan of the change. The skill never builds, runs or tests the code. It writes a run folder and a report. After a confirmation, it can file GitHub issues or post one pull-request comment.
 
@@ -114,7 +114,7 @@ Read the top row left to right. It is the call path of one review: the five skil
 
 | Item | Contract |
 |---|---|
-| Command | `/speccen:code-review [name] [scope] [domains] [profile]`. A field in the arguments is not asked again. The skill asks for the open fields in one `AskUserQuestion` call of at most four questions. |
+| Command | `/speccen:code-review [name] [scope] [profile] [domains]`. A field in the arguments is not asked again. The skill asks for the open fields in one `AskUserQuestion` call of at most four questions. |
 | Scope | `branch`, `uncommitted`, `pr`, `paths`, `range`. |
 | Domains | Presets `Standard` (all four domains), `Security-focused` (Security and Reliability), `Pick`. |
 | Profile | `quick`, `standard`, `deep`. The recommended profile is `standard` for a branch or a PR and `quick` for uncommitted changes. A profile changes breadth and redundancy. It never changes the evidence bar. |

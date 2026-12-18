@@ -49,7 +49,7 @@ Each section goes one layer deeper than the section before it. You can stop at a
 
 ## Where the skill lives
 
-A person starts a review with `/speccen:code-review [name] [scope] [domains] [profile]`. Claude Code has a built-in `/code-review`. That command is different.
+A person starts a review with `/speccen:code-review [name] [scope] [profile] [domains]`. Claude Code has a built-in `/code-review`. That command is different.
 
 The skill reads the diff, the code around the diff and the intent of the change. The skill never builds, runs or tests the code (Rule 1). It writes a run folder and a report.
 

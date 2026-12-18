@@ -198,7 +198,7 @@ svg.d .k { text-transform: none; }
   <div class="prose">
     <div class="secnum">1 · Context</div>
     <h2>Where the skill lives</h2>
-    <p>A person starts a review with <code>/speccen:code-review [name] [scope] [domains] [profile]</code>. Claude Code has a built-in <code>/code-review</code>. That command is different.</p>
+    <p>A person starts a review with <code>/speccen:code-review [name] [scope] [profile] [domains]</code>. Claude Code has a built-in <code>/code-review</code>. That command is different.</p>
     <p>The skill reads the diff, the code around it, and the written plan of the change. The skill never builds, runs or tests the code. It writes a run folder and a report. After a confirmation, it can file GitHub issues or post one pull-request comment.</p>
     <p>The old skill made one checklist pass and wrote a Markdown report. Its template let the AI fill the assessment. No second reader checked a finding. This change replaces all three.</p>
   </div>
@@ -445,7 +445,7 @@ svg.d .k { text-transform: none; }
   <div class="tbl"><table>
     <thead><tr><th>Item</th><th>Contract</th></tr></thead>
     <tbody>
-      <tr><td>Command</td><td><code>/speccen:code-review [name] [scope] [domains] [profile]</code>. A field in the arguments is not asked again. The skill asks for the open fields in one <code>AskUserQuestion</code> call of at most four questions.</td></tr>
+      <tr><td>Command</td><td><code>/speccen:code-review [name] [scope] [profile] [domains]</code>. A field in the arguments is not asked again. The skill asks for the open fields in one <code>AskUserQuestion</code> call of at most four questions.</td></tr>
       <tr><td>Scope</td><td><code>branch</code>, <code>uncommitted</code>, <code>pr</code>, <code>paths</code>, <code>range</code>.</td></tr>
       <tr><td>Domains</td><td>Presets <code>Standard</code> (all four domains), <code>Security-focused</code> (Security and Reliability), <code>Pick</code>.</td></tr>
       <tr><td>Profile</td><td><code>quick</code>, <code>standard</code>, <code>deep</code>. The recommended profile is <code>standard</code> for a branch or a PR and <code>quick</code> for uncommitted changes. A profile changes breadth and redundancy. It never changes the evidence bar.</td></tr>
