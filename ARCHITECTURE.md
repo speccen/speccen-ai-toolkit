@@ -330,7 +330,8 @@ follows the html + md pattern of the specification and reference phases (an auth
 deliverable with a reduced `.md` projection). `code-review` writes one `run-<YYYYMMDDTHHMMSSZ>/` folder per
 run, with `run.json`, `coverage-ledger.json`, `findings.json` and — when Resolution runs —
 `resolution.json` (one row per intent item from the bundle, the PR or its issues), which its
-script validates, and a `review.md` derived from them.
+script validates, and a report derived from them: `review.html` for people, with a `review.md`
+Markdown version next to it.
 
 ---
 
