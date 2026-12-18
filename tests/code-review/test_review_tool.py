@@ -364,6 +364,25 @@ class RenderTest(ToolCase):
                 self.assertIn(r["title"].replace("&", "&amp;"), text)
         self.assertIn("open — not set", text)
 
+    def test_html_coverage_columns_grouped_and_empty_ones_hidden(self):
+        data = render_run()  # units: candidate, not_applicable, out_of_scope only
+        run_dir = make_run(self.tmp, data)
+        code, out, err = run_tool(REVIEW_TOOL, "render", run_dir)
+        self.assertEqual(code, 0, out + err)
+        text = (run_dir / "review.html").read_text(encoding="utf-8")
+        table = text.split('<table class="coverage">', 1)[1].split("</table>", 1)[0]
+        head = table.split("</thead>", 1)[0]
+        heads = re.findall(r'<th class="num" title="[^"]*">([a-z_]+)</th>', head)
+        self.assertEqual(heads, ["candidate", "not_applicable", "out_of_scope"], "grouped order, empty hidden")
+        self.assertIn(">Reviewed</th>", head)
+        self.assertIn(">Skipped</th>", head)
+        self.assertNotIn(">Gaps</th>", head, "a group with no units is hidden")
+        self.assertIn("No gaps", text)
+        self.assertIn("hidden: covered, deferred, blocked, planned", text)
+        md = (run_dir / "review.md").read_text(encoding="utf-8")
+        for s in ("blocked", "covered", "deferred", "planned"):
+            self.assertIn(f"| {s} ", md.split("## Coverage", 1)[1].split("\n\n", 3)[2], "review.md keeps all columns")
+
 
 class IndependenceTest(ToolCase):
     def test_verifier_equals_reviewer(self):

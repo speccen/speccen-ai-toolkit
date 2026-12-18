@@ -16,7 +16,10 @@ when Resolution is selected, `resolution.json` alone: the header (scope, profile
 assessment), the coverage statement (domains, units per status, every exclusion reason, the
 domains not available in this version, the blueprint, the prior run), the Resolution section
 (the intent sources and one row per intent item with its status), the records by verdict, and the records resolved since the prior run.
-The HTML adds a count tile per verdict and links from each Resolution item to its records;
+The HTML adds a count tile per verdict and links from each Resolution item to its records.
+Its coverage table groups the status columns as Reviewed (`covered`, `candidate`), Skipped
+(`not_applicable`, `out_of_scope`) and Gaps (`deferred`, `blocked`, `planned`), hides a column
+with no unit in any domain and says which it hid; `review.md` keeps all seven columns. In the records,
 `confirmed` and `needs_validation` records are expanded, `rejected` and `consider` are
 collapsed. Two renders of the same run are identical, byte for byte. To change the report, change the records, validate, and
 render again.

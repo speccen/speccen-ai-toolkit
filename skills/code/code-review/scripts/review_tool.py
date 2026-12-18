@@ -49,6 +49,19 @@ ITEM_KINDS = {"feature", "fix", "refactoring"}
 ITEM_STATUS = ("resolved", "partly", "not", "unknown")
 RESOLUTION = "resolution"
 CLASS_ID = re.compile(r"^\|\s*`?([a-z0-9-]+\.[a-z0-9-]+)`?\s*\|", re.M)
+COVERAGE_GROUPS = (("Reviewed", ("covered", "candidate")),
+                   ("Skipped", ("not_applicable", "out_of_scope")),
+                   ("Gaps", ("deferred", "blocked", "planned")))
+COVERAGE_GROUP_TIP = {"Reviewed": "units a reviewer went through",
+                      "Skipped": "units excluded with a reason from a source fact",
+                      "Gaps": "units that should have been reviewed but were not"}
+UNIT_STATUS_TIP = {"covered": "reviewed, nothing found",
+                   "candidate": "reviewed and raised at least one finding",
+                   "not_applicable": "the check cannot apply to this code",
+                   "out_of_scope": "excluded from this review",
+                   "deferred": "left for a later review on purpose",
+                   "blocked": "could not be reviewed",
+                   "planned": "assigned but never finished"}
 STATUS_TITLE = {"confirmed": "Confirmed", "needs_validation": "Needs validation",
                 "rejected": "Rejected", "consider": "Consider"}
 
@@ -532,6 +545,10 @@ table{width:100%;border-collapse:collapse;background:var(--surface);border:1px s
 th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{background:var(--surface-2);font-weight:600}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 td.zero{color:var(--muted)}
+table.coverage th.grp{text-align:center;border-left:1px solid var(--line)}
+table.coverage th[title]{cursor:help;text-decoration:underline dotted var(--muted);text-underline-offset:3px}
+table.coverage .gs{border-left:1px solid var(--line)}
+table.coverage td.gap{color:var(--bad);font-weight:600}
 ul.plain{padding-left:20px;margin:8px 0}
 .pill{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
 .sev-critical{color:var(--crit)}.sev-high{color:var(--high)}.sev-medium{color:var(--med)}.sev-low{color:var(--low)}.sev-info{color:var(--info)}
@@ -674,19 +691,37 @@ def render_html(run, ledger, findings, resolution=None):
     H.append('<nav class="toc">' + "".join(f'<a href="#{a}">{t}</a>' for a, t in toc) + "</nav>")
 
     # Coverage
-    totals = " · ".join(f"{s} {sum(1 for u in units if u.get('status') == s)}" for s in statuses)
+    total = {s: sum(1 for u in units if u.get("status") == s) for s in statuses}
+    # Columns grouped by what happened to the unit; a status with no unit in any domain is hidden.
+    groups = [(g, [s for s in ss if total[s]]) for g, ss in COVERAGE_GROUPS]
+    summary = []
+    for g, ss in COVERAGE_GROUPS:
+        n = sum(total[s] for s in ss)
+        shown = [f"{s} {total[s]}" for s in ss if total[s]]
+        summary.append(f"{g} {n}" + (f" ({', '.join(shown)})" if shown else ""))
+    hidden = [s for _, ss in COVERAGE_GROUPS for s in ss if not total[s]]
     H += ['<section id="coverage"><h2>Coverage</h2>',
-          f"<p>Units per status ({len(units)} in total): {totals}.</p>",
-          "<table><thead><tr><th>Domain</th><th class=\"num\">Units</th>"
-          + "".join(f'<th class="num">{s}</th>' for s in statuses) + "</tr></thead><tbody>"]
+          f"<p>{len(units)} units in total: {' · '.join(summary)}.</p>",
+          '<table class="coverage"><thead><tr><th rowspan="2">Domain</th><th rowspan="2" class="num">Units</th>'
+          + "".join(f'<th colspan="{len(ss)}" class="grp" title="{esc(COVERAGE_GROUP_TIP[g])}">{g}</th>'
+                    for g, ss in groups if ss) + "</tr><tr>"
+          + "".join(f'<th class="num" title="{esc(UNIT_STATUS_TIP[s])}">{s}</th>' for _, ss in groups for s in ss)
+          + "</tr></thead><tbody>"]
     for d in sorted(selected):
         du = [u for u in units if u.get("domain") == d]
         cells = []
-        for s in statuses:
-            n = sum(1 for u in du if u.get("status") == s)
-            cells.append(f'<td class="num{" zero" if n == 0 else ""}">{n}</td>')
+        for gi, (_, ss) in enumerate(groups):
+            for si, s in enumerate(ss):
+                n = sum(1 for u in du if u.get("status") == s)
+                cls = "num" + (" zero" if n == 0 else "") + (" gs" if si == 0 else "") + (" gap" if gi == 2 and n else "")
+                cells.append(f'<td class="{cls}">{n}</td>')
         H.append(f'<tr><td>{esc(d)}</td><td class="num">{len(du)}</td>{"".join(cells)}</tr>')
     H.append("</tbody></table>")
+    if not groups[2][1]:
+        H.append('<p class="muted">No gaps: no unit is deferred, blocked or left planned.</p>')
+    if hidden:
+        H.append(f'<p class="muted">Columns with no units are hidden: {esc(", ".join(hidden))}. '
+                 "Hover a column heading for its meaning.</p>")
     reasons = {}
     for u in units:
         if u.get("status") in NEEDS_REASON:
