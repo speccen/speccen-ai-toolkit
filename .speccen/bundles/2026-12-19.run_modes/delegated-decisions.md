@@ -263,3 +263,20 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Reach** | local — reported, nothing built |
 | **ADR** | none — local decision |
 | **Status** | DELEGATED |
+
+<a id="dd-16"></a>
+## DD-16 — Deviation 1: Step 0's upgrade example keeps the old keys
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-19 11:40 UTC |
+| **Question** | The 6.2 leftover scan expected old keys only in `config-upgrade.md`; Step 0's example of the upgrade line also names them. Keep it? |
+| **Interview question** | — (Deviation 1) |
+| **Decision** | Decided under delegation (autonomous): APPROVED — keep the example; it is migration text that shows what the one-line upgrade report says. |
+| **Basis** | Plan Phase 6 **Why** (the final text is consistent); brief §2.3 ("one line per rewrite"). |
+| **Alternatives** | Remove the example and point to `config-upgrade.md`. |
+| **Materiality** | not material — changes no scenario, contract or scope |
+| **Reach** | local — wording of an example |
+| **ADR** | none — local decision |
+| **Status** | DELEGATED |

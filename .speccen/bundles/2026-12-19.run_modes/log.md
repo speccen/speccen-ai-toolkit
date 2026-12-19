@@ -6,6 +6,12 @@ type: Log
 
 ## 2026-12-19
 
+- **11:49 — IMPLEMENTATION → CLOSE-OUT** — delegate gate check passed; implementation accepted under delegation ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
+- **11:48 — IMPLEMENTATION** — verifier run 1: 7 confirmed, 1 slip (K-3, check command corrected); 1 noticed line answered
+- **11:44 — IMPLEMENTATION subagent** — gate-check verifier (Phase 05, run 1) · model: session model (verifier rule)
+- **11:43 — IMPLEMENTATION** — implementation complete: plan phases 1–6 (8e6a7ca, cdbd4cf, e9f02e2, cd7f856, fa4af5e); 13/13 planned tests green; `test_register.py sync --final` → ok (0 divergences); suites OK; guardrails ok (lock 247 → 256 after review of 34 removed sentences); Deviation 1 approved under delegation ([DD-16](./delegated-decisions.md#dd-16))
+- **10:58 — IMPLEMENTATION** — failing tests committed (8e6a7ca): T-1 … T-13 red on an assertion; T-6, T-7, T-12 first red for a wrong reason, rewritten before the commit
+- **10:32 — IMPLEMENTATION** — Plan confirmed by the delegate (autonomous); project conventions re-confirmed
 - **10:30 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#delegate-gate-check)); specification and intent seeds frozen · mode: autonomous (bundle config)
 - **10:29 — SPECIFICATION** — verifier run 1: 15 of 15 claims confirmed; 1 noticed line, not relevant
 - **10:27 — SPECIFICATION subagent** — gate-check verifier (Phase 04, run 1) · model: session model (verifier rule)

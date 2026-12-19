@@ -26,6 +26,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [delegated-decisions](./delegated-decisions.md) | DelegatedDecisions | Decisions taken under delegation — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -60,6 +61,13 @@ type: Index
 | [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | One word per run tells speccen how much the Architect is present |
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | The Architect chooses one mode per run; speccen asks less or more from that choice |
 | [specification](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent specification — one word per run (interactive, guided, supervised, autonomous), --mode, config version 6 with repairs, a migration that maps old values |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Run modes implemented in six plan phases; 13 of 13 planned tests green; all suites and the guardrail check pass; one local deviation |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Accepted under delegation — run modes implemented; 13/13 planned tests green, register clean, all suites and the guardrail check pass |
 
 ## Files
 
