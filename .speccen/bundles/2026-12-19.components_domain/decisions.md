@@ -263,6 +263,57 @@ description: Delegated decisions and fence records — review, adopt or override
 | **ADR** | [2026-12-19.domain_layer_layout](./adrs/2026-12-19.domain_layer_layout.md) — binding placeholder |
 | **Status** | DELEGATED |
 
+<a id="dd-16"></a>
+## DD-16 — Rule ids come from what a rule governs; every rule is one record in speccen.ontology.rules/1
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 21:30 UTC |
+| **Question** | How is a rule identified, and what is the shape of one rule record? |
+| **Interview question** | `04/1` |
+| **Decision** | Decided under delegation (autonomous). Id `<kind>:<subject>[@<where>][#<sha1 of the normalised condition text, 8 characters>]`, the hash only where a rule has no name. Record keys `id`, `family`, `kind`, `statement` (`{text, provenance}` or null), `governs` (`[{type, ref}]`), `enforced_at` (`[{source, file, line, table, constraint, text, provenance, reason}]`) and `provenance` (the strongest of its enforcement points, or `certified`). DD-2's "lifecycle/transition" kind is written as two record kinds, `lifecycle` (one per state property) and `transition` (one per write). |
+| **Basis** | log.md 21:42 "all arch-ontolog-* skills will inventorize the system, useable for an AI agent, skill, etc ..."; standing decision `2026-12-13.certification_file` (stable ids); DD-2, DD-7 |
+| **Alternatives** | Sequential ids (break on re-run); ids from file:line (break on any edit). |
+| **Materiality** | MATERIAL — unconfirmed (the data model both rule skills write) |
+| **Reach** | binding (B-1) — the behaviour skill, certifications and every reader use these ids and this record |
+| **ADR** | [2026-12-19.rule_id_and_record_format](./adrs/2026-12-19.rule_id_and_record_format.md) — binding placeholder |
+| **Status** | DELEGATED |
+
+<a id="dd-17"></a>
+## DD-17 — The domain view is a static page rendered in Python
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 21:30 UTC |
+| **Question** | How is the domain layer's `view.html` built? |
+| **Interview question** | `04/2` |
+| **Decision** | Decided under delegation (autonomous). Python renders one self-contained HTML page: per entity an inline SVG state diagram and the rule tables. No JavaScript viewer folder. |
+| **Basis** | log.md 21:42 "all arch-ontolog-* skills will inventorize the system, useable for an AI agent, skill, etc ..." (agents read the pages; the view is for people); Phase 02 (each viewer folder must be added to `arch-ontology.yml`) |
+| **Alternatives** | A JavaScript viewer like the components layer (more code, a Node test per `2026-12-13.view_logic_tested_with_node`). |
+| **Materiality** | not material |
+| **Reach** | binding (B-4) — a way of building a view that the ontology did not use before |
+| **ADR** | [2026-12-19.domain_view_rendered_in_python](./adrs/2026-12-19.domain_view_rendered_in_python.md) — binding placeholder |
+| **Status** | DELEGATED |
+
+<a id="dd-18"></a>
+## DD-18 — Single-column constraints are not domain rules
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 21:30 UTC |
+| **Question** | Are `IsRequired`, `HasMaxLength` and checks on one column recorded as rules? |
+| **Interview question** | `04/3` |
+| **Decision** | Decided under delegation (autonomous). No. They fit none of the six state kinds, and the components layer (attributes) and the data-store layer (checks) already record them. Phase 03's list of EF calls to read is narrowed by these two. |
+| **Basis** | DD-2 (the six state kinds); Phase 02 ([data model](./phase-02-code-analysis/phase.md#code-analysis): attributes in `components.json`, checks in `schema.json`) |
+| **Alternatives** | A seventh kind "validation" (outside DD-2's fixed set). |
+| **Materiality** | not material |
+| **Reach** | local — what this skill records; no later code must follow it |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
 ## Fence records
 
 <a id="fr-1"></a>
@@ -388,5 +439,33 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Fence** | `.speccen/decisions/2026-12-16.chain_for_every_contract_method.md` — `components.json` records a trace chain (`reaches`, `cycle`, `tables`, `apis`) for every contract method and every operation of every component, as an additive change — not only for the operations of the role that owns operations. |
 | **Why it stands** | "The Architect chose option B: the scanner writes the traces, so the view and every later reader (scripts, the business-capability layer) can trace any method from one file without walking the calls themselves." |
 | **Crosses** | no — DD-5 only reads `method_chains`; it does not change how chains are built |
+| **Outcome** | `complies` |
+| **Chosen by** | delegate: complies |
+
+<a id="fr-10"></a>
+## FR-10 — DD-16 keeps ids stable for certification
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 21:31 UTC |
+| **Decision** | [DD-16](#dd-16) (`04/1`) |
+| **Fence** | `.speccen/decisions/2026-12-13.certification_file.md` — Each link has a stable id (`call:`, `data:`, `api:`, `model:`, `role:`). The person lists certified ids in `certified.json`; the agent writes role proposals in `classification.json`. The skill never writes either file, re-applies both on every run, and reports certified ids that no longer exist as stale. |
+| **Why it stands** | "Generated files are never edited by hand (data-store rule 6), so a confirmation inside them would be lost on regeneration." |
+| **Crosses** | no — rule ids are stable strings derived from what a rule governs, certified in `certified.json`, stale ids reported |
+| **Outcome** | `complies` |
+| **Chosen by** | delegate: complies |
+
+<a id="fr-11"></a>
+## FR-11 — DD-17 adds no JavaScript view logic
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 21:31 UTC |
+| **Decision** | [DD-17](#dd-17) (`04/2`) |
+| **Fence** | `.speccen/decisions/2026-12-13.view_logic_tested_with_node.md` — The viewer's pure functions (box content and sizes per detail level, line cutting, trace marks, positions) live in `layout.js` with no DOM access; a Python unit test runs them with `node` and is skipped with the reason "node is not on PATH" when `node` is absent. No npm package. |
+| **Why it stands** | "View behaviour had no unit test, only a headless render; CI already runs `node --check` on the viewers, so Node adds no dependency." |
+| **Crosses** | no — the fence is about the components viewer's JavaScript; the domain view has no JavaScript and its content is tested in Python (T-14) |
 | **Outcome** | `complies` |
 | **Chosen by** | delegate: complies |
