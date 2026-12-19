@@ -3,7 +3,7 @@ type: Summary
 phase: "06 — Close-out"
 status: COMPLETE
 phase_file: ./phase.md
-description: Fence check, ADR precedence and a fail-safe dependency policy delivered; review round pending
+description: Fence check, ADR precedence and a fail-safe dependency policy delivered; review round decided
 ---
 
 # Phase 06 Summary — Close-out
@@ -23,10 +23,10 @@ description: Fence check, ADR precedence and a fail-safe dependency policy deliv
 
 **Deviations:** 2, both local, approved under delegation → [detail](../phase-05-implementation/phase.md#deviations)
 
-**Binding decisions:** 20 · ADRs: 20 (decided 0, pending 20) → [ADRs](../index.md)
+**Binding decisions:** 20 · ADRs: 20 (decided 20, pending 0) → [ADRs](../index.md)
 
 **Delegated decisions:** 24 → [decisions.md](../decisions.md)
 
-**Graduated to durable store:** none yet (feature node, specification and test register only) → [.speccen/](../../../index.md)
+**Graduated to durable store:** 20 decisions, 3 lessons (review round 06/25 – 06/47), plus the feature node, specification and test register → [.speccen/](../../../index.md)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided — all promoted → [detail](./phase.md#graduation-proposal) · [review round](./phase.md#review-round)

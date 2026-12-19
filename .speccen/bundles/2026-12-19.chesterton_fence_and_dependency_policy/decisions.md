@@ -24,7 +24,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — the brief and the decision basis determine it |
 | **Reach** | binding (B-1) — B-1: every later phase and every later run applies the fence check to this set |
 | **ADR** | [2026-12-19.fences_are_decided_adrs_and_active_decisions](./adrs/2026-12-19.fences_are_decided_adrs_and_active_decisions.md) — binding placeholder written in Phase 03 |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/7 (log.md 14:09); ADR 2026-12-19.fences_are_decided_adrs_and_active_decisions DECIDED |
 
 <a id="dd-2"></a>
 ## DD-2 — The dependency policy file is generated at session start whenever it is missing
@@ -41,7 +41,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — the brief's "always generated at session start" determines it; the alternative leaves the brief's second half without effect |
 | **Reach** | binding (B-1) — B-1: every later session start follows this rule |
 | **ADR** | [2026-12-19.dependency_policy_generated_when_missing](./adrs/2026-12-19.dependency_policy_generated_when_missing.md) — binding placeholder written in Phase 03 |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/8 (log.md 14:09); ADR 2026-12-19.dependency_policy_generated_when_missing DECIDED |
 
 <a id="dd-3"></a>
 ## DD-3 — Only the committed project file sets the dependency policy
@@ -58,7 +58,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed — security: it sets who can widen what the delegate may add to a codebase; the brief does not decide it |
 | **Reach** | binding (B-1, B-3) — B-1: every later delegated run reads the policy from this one place; B-3: a data-safety rule on a shared, committed file |
 | **ADR** | [2026-12-19.dependency_policy_set_by_project_file_only](./adrs/2026-12-19.dependency_policy_set_by_project_file_only.md) — binding placeholder written in Phase 03 |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/1 (log.md 14:09); ADR 2026-12-19.dependency_policy_set_by_project_file_only DECIDED |
 
 <a id="dd-4"></a>
 ## DD-4 — A policy rule the delegate cannot check counts as not met
@@ -75,7 +75,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — the brief's fail-safe and stop condition 8 determine it |
 | **Reach** | binding (B-1) — B-1: every later delegated run applies this rule to every new dependency |
 | **ADR** | [2026-12-19.unchecked_policy_rule_is_not_met](./adrs/2026-12-19.unchecked_policy_rule_is_not_met.md) — binding placeholder written in Phase 03 |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/9 (log.md 14:09); ADR 2026-12-19.unchecked_policy_rule_is_not_met DECIDED |
 
 <a id="dd-5"></a>
 ## DD-5 — The fence outcomes keep the brief's words; the store keeps its edge names
@@ -92,7 +92,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — the brief defines both words by the existing mechanisms; no contract changes |
 | **Reach** | binding (B-1) — B-1: every later fence record, close-out graduation and Phase 07 audit uses these names |
 | **ADR** | [2026-12-19.fence_outcome_names_map_to_store_edges](./adrs/2026-12-19.fence_outcome_names_map_to_store_edges.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/10 (log.md 14:09); ADR 2026-12-19.fence_outcome_names_map_to_store_edges DECIDED |
 
 <a id="dd-6"></a>
 ## DD-6 — The quoted Why is a durable decision's Why row or a bundle ADR's Context row
@@ -109,7 +109,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — the ADR template stays as it is |
 | **Reach** | binding (B-1) — B-1: every later fence record follows this rule |
 | **ADR** | [2026-12-19.quoted_why_comes_from_why_or_context](./adrs/2026-12-19.quoted_why_comes_from_why_or_context.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/11 (log.md 14:09); ADR 2026-12-19.quoted_why_comes_from_why_or_context DECIDED |
 
 <a id="dd-7"></a>
 ## DD-7 — An overridden bundle ADR is marked superseded by an appended section, never by an edit
@@ -126,7 +126,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed — it sets how the never-overwrite rule (Invariant 4) applies to a superseded bundle ADR; the brief does not decide it |
 | **Reach** | binding (B-1, B-6) — B-1: every later override follows it; B-6: it extends the ADR Protocol's append rule (a project convention) |
 | **ADR** | [2026-12-19.superseded_adr_marked_by_appended_section](./adrs/2026-12-19.superseded_adr_marked_by_appended_section.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/2 (log.md 14:09); ADR 2026-12-19.superseded_adr_marked_by_appended_section DECIDED |
 
 <a id="dd-8"></a>
 ## DD-8 — Fence records are FR-<n> entries in decisions.md, in every mode
@@ -143,7 +143,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — a bundle record format |
 | **Reach** | binding (B-1) — B-1: every later bundle writes and reads fence records in this form |
 | **ADR** | [2026-12-19.fence_records_numbered_fr_in_decisions_file](./adrs/2026-12-19.fence_records_numbered_fr_in_decisions_file.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/12 (log.md 14:09); ADR 2026-12-19.fence_records_numbered_fr_in_decisions_file DECIDED |
 
 <a id="dd-9"></a>
 ## DD-9 — The dependency policy does not raise the config version
@@ -160,7 +160,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — no config key or value changes |
 | **Reach** | binding (B-1) — B-1: later upgrades and readers count versions this way |
 | **ADR** | [2026-12-19.dependency_policy_keeps_config_version](./adrs/2026-12-19.dependency_policy_keeps_config_version.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/13 (log.md 14:09); ADR 2026-12-19.dependency_policy_keeps_config_version DECIDED |
 
 <a id="dd-10"></a>
 ## DD-10 — A decision touches a decided ADR when it is about what the ADR decides, names or forbids
@@ -177,7 +177,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed — it sets how much the fence check catches, and so the acceptance scenarios of the feature; the brief does not define "touches" |
 | **Reach** | binding (B-1) — B-1: every later decision in every mode is tested this way |
 | **ADR** | [2026-12-19.decision_touches_adr_test](./adrs/2026-12-19.decision_touches_adr_test.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/3 (log.md 14:09); ADR 2026-12-19.decision_touches_adr_test DECIDED |
 
 <a id="dd-11"></a>
 ## DD-11 — Fence rules stay in SKILL.md; the fence and policy procedures live in two new references
@@ -194,7 +194,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — placement of text |
 | **Reach** | binding (B-1) — B-1: later changes to the fence and the policy follow this placement |
 | **ADR** | [2026-12-19.fence_and_policy_procedures_in_references](./adrs/2026-12-19.fence_and_policy_procedures_in_references.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/14 (log.md 14:09); ADR 2026-12-19.fence_and_policy_procedures_in_references DECIDED |
 
 <a id="dd-12"></a>
 ## DD-12 — Policy order: deny, then allow, then every active rule must pass
@@ -211,7 +211,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed — security: it decides which dependencies the delegate may add |
 | **Reach** | binding (B-1) — B-1: every later delegated run evaluates dependencies in this order |
 | **ADR** | [2026-12-19.dependency_policy_evaluation_order](./adrs/2026-12-19.dependency_policy_evaluation_order.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/4 (log.md 14:09); ADR 2026-12-19.dependency_policy_evaluation_order DECIDED |
 
 <a id="dd-13"></a>
 ## DD-13 — A new dependency is a package the project did not reference before, added directly
@@ -228,7 +228,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed — security: it sets which changes the policy and the stop cover |
 | **Reach** | binding (B-1) — B-1: every later delegated run classifies dependency changes this way |
 | **ADR** | [2026-12-19.new_dependency_means_new_direct_package](./adrs/2026-12-19.new_dependency_means_new_direct_package.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/5 (log.md 14:09); ADR 2026-12-19.new_dependency_means_new_direct_package DECIDED |
 
 <a id="dd-14"></a>
 ## DD-14 — The gate self-check gets an eighth item: fences
@@ -245,7 +245,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — the brief settles the re-check; this places it |
 | **Reach** | binding (B-1) — B-1: every later gate test runs it |
 | **ADR** | [2026-12-19.gate_self_check_eighth_item_fences](./adrs/2026-12-19.gate_self_check_eighth_item_fences.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/15 (log.md 14:09); ADR 2026-12-19.gate_self_check_eighth_item_fences DECIDED |
 
 <a id="dd-15"></a>
 ## DD-15 — A fence question is the fence record with outcome stop, put in the stop round
@@ -262,7 +262,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — the brief settles it; this places it in the record format of DD-8 |
 | **Reach** | binding (B-1) — B-1: every later delegated stop on a fence uses this form |
 | **ADR** | [2026-12-19.fence_question_is_a_fence_record](./adrs/2026-12-19.fence_question_is_a_fence_record.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/16 (log.md 14:09); ADR 2026-12-19.fence_question_is_a_fence_record DECIDED |
 
 <a id="dd-16"></a>
 ## DD-16 — A newer decided ADR beats an older one only through a recorded bypass or override
@@ -279,7 +279,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed — it narrows the brief's precedence rule by the fence check, and so sets an acceptance scenario |
 | **Reach** | binding (B-1, B-6) — B-1: every later conflict between ADRs resolves this way; B-6: it extends Phase 03's Tier-2 precedence rule to every decided ADR |
 | **ADR** | [2026-12-19.newer_adr_wins_only_with_recorded_relation](./adrs/2026-12-19.newer_adr_wins_only_with_recorded_relation.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/6 (log.md 14:09); ADR 2026-12-19.newer_adr_wins_only_with_recorded_relation DECIDED |
 
 <a id="dd-17"></a>
 ## DD-17 — In interactive and guided, a crossing is an interview question; the AI writes the fence record
@@ -296,7 +296,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — the brief settles who chooses; this sets how the choice is asked and recorded |
 | **Reach** | binding (B-1) — B-1: every later `interactive` and `guided` run asks a crossing this way |
 | **ADR** | [2026-12-19.interactive_fence_crossing_is_an_interview_question](./adrs/2026-12-19.interactive_fence_crossing_is_an_interview_question.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/17 (log.md 14:09); ADR 2026-12-19.interactive_fence_crossing_is_an_interview_question DECIDED |
 
 <a id="dd-18"></a>
 ## DD-18 — In interactive and guided, a dependency question shows the policy's verdict per rule
@@ -313,7 +313,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — the Architect still decides |
 | **Reach** | binding (B-1) — B-1: every later `interactive` and `guided` dependency question carries this line |
 | **ADR** | [2026-12-19.policy_verdict_shown_as_guidance](./adrs/2026-12-19.policy_verdict_shown_as_guidance.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/18 (log.md 14:09); ADR 2026-12-19.policy_verdict_shown_as_guidance DECIDED |
 
 <a id="dd-19"></a>
 ## DD-19 — Close-out runs the fence check on every graduation candidate
@@ -330,7 +330,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — the brief settles the rule; this places it |
 | **Reach** | binding (B-1) — B-1: every later close-out runs it |
 | **ADR** | [2026-12-19.graduation_fence_check_blocks_contradicting_promotion](./adrs/2026-12-19.graduation_fence_check_blocks_contradicting_promotion.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/19 (log.md 14:09); ADR 2026-12-19.graduation_fence_check_blocks_contradicting_promotion DECIDED |
 
 <a id="dd-20"></a>
 ## DD-20 — The README describes fences and the policy; it holds no copy of the policy template
@@ -347,7 +347,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — documentation layout |
 | **Reach** | local — a documentation layout that binds no later code |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/21 (log.md 14:09) |
 
 <a id="dd-21"></a>
 ## DD-21 — Invariants 1 and 12 name the fence record, the policy file and the delegate's limits
@@ -364,7 +364,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — the brief settles the rules; this states them where the Invariants list writes and limits |
 | **Reach** | binding (B-1) — B-1: every later phase reads these Invariants |
 | **ADR** | [2026-12-19.invariants_1_and_12_extended](./adrs/2026-12-19.invariants_1_and_12_extended.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/20 (log.md 14:09); ADR 2026-12-19.invariants_1_and_12_extended DECIDED |
 
 <a id="dd-22"></a>
 ## DD-22 — The change does not add tests/sdd-implementation to CI
@@ -381,7 +381,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — no acceptance scenario depends on CI |
 | **Reach** | local — no rule for later code |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/22 (log.md 14:09) |
 
 <a id="dd-23"></a>
 ## DD-23 — Deviation 1: the Implementation Constraints name the policy too
@@ -398,7 +398,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — follows the binding rule of DD-3 |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/23 (log.md 14:09) |
 
 <a id="dd-24"></a>
 ## DD-24 — Deviation 2: T-12's scan reads paragraphs, not lines
@@ -415,4 +415,4 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — no scenario changes; flagged for the review round because a planned assertion changed form |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/24 (log.md 14:09) |
