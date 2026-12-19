@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-19
 
+- **00:52 — REFERENCE** — G-15 and G-16 graduated (1 decision, 1 lesson); feature node produced list, store index and timeline updated
+- **00:52 — REFERENCE** — agree
 - **00:48 — REFERENCE** — ADR 2026-12-20.generated_ste_explanation scribed as DECIDED with compliance response; DD-22, DD-23 ADOPTED; reference approved, copied to the feature folder, reference edge set, specification ↔ reference cross-linked, timeline updated; graduation candidates G-15, G-16 proposed
 - **00:45 — REFERENCE** — ok also agree with proposals
 - **00:40 — REFERENCE** — reference updated for Repair 2: L3 and L4 show the STE explanation step; kinds table shows the generated explanation per kind; contract and verdicts updated; rendered and checked; reference.md re-extracted

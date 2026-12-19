@@ -135,6 +135,7 @@ type: Index
 - [The domain layer is written to `ontology/domain/<codebase>/`](./decisions/2026-12-19.domain_layer_layout.md) — active
 - [Rule ids come from what a rule governs; every rule is one record in `speccen.ontology.rules/1`](./decisions/2026-12-19.rule_id_and_record_format.md) — active
 - [The domain view is a static page rendered in Python, with no JavaScript viewer](./decisions/2026-12-19.domain_view_rendered_in_python.md) — active
+- [Every rule gets a generated STE explanation from its facts; agent statements are STE too](./decisions/2026-12-20.generated_ste_explanation.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -168,5 +169,6 @@ type: Index
 - [Derive the guardrail-lock changes from the planned text, not from the checklist](./lessons/2026-12-19.derive_lock_changes_from_planned_text.md) — active
 - [A filtered index is no visibility rule: record it inferred](./lessons/2026-12-19.filtered_index_is_no_visibility_rule.md) — active
 - [Realistic state is a string code whose value set is data, decided one component up](./lessons/2026-12-19.realistic_state_is_data_decided_upstream.md) — active
+- [Read every generated sentence before committing](./lessons/2026-12-20.read_every_generated_sentence.md) — active
 
 ## Notes

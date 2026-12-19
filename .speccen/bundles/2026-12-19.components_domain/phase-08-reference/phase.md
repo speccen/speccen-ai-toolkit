@@ -43,3 +43,4 @@ Agreed with the Architect (log.md 23:07):
 | G-15 | [G-15 \| ADR `2026-12-20.generated_ste_explanation`: every rule gets a generated STE explanation; agent statements are STE] | promote | binding (B-1), decided log.md 00:45; like the 11 ADRs promoted in the review round |
 | G-16 | [G-16 \| Lesson: read every generated sentence before committing] | promote | Repair 2: the STE templates passed T-19 and still wrote "1 known states" and missed a save-hook write; only reading the output found it |
 
+Decided by the Architect (log.md 00:52, "agree"): G-15 and G-16 promoted.
