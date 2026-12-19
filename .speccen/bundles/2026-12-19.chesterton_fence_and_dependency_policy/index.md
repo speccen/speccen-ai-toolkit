@@ -19,8 +19,12 @@ type: Index
 | [2026-12-19.fence_records_numbered_fr_in_decisions_file](./adrs/2026-12-19.fence_records_numbered_fr_in_decisions_file.md) | 2026-12-19 | PENDING | Fence records are FR-<n> entries under |
 | [2026-12-19.fences_are_decided_adrs_and_active_decisions](./adrs/2026-12-19.fences_are_decided_adrs_and_active_decisions.md) | 2026-12-19 | PENDING | Fences are every DECIDED bundle ADR and every active durable decision; never PENDING, never superseded |
 | [2026-12-19.gate_self_check_eighth_item_fences](./adrs/2026-12-19.gate_self_check_eighth_item_fences.md) | 2026-12-19 | PENDING | The gate self-check's eighth item, Fences, re-checks every new decision and placeholder ADR against the fences |
+| [2026-12-19.graduation_fence_check_blocks_contradicting_promotion](./adrs/2026-12-19.graduation_fence_check_blocks_contradicting_promotion.md) | 2026-12-19 | PENDING | Close-out runs the fence check on every graduation candidate; a contradicting candidate graduates only as a bypass or after an override |
+| [2026-12-19.interactive_fence_crossing_is_an_interview_question](./adrs/2026-12-19.interactive_fence_crossing_is_an_interview_question.md) | 2026-12-19 | PENDING | In interactive and guided a crossing is an interview question [FR-<n> \| keep the fence or move it?]; the AI writes the record |
+| [2026-12-19.invariants_1_and_12_extended](./adrs/2026-12-19.invariants_1_and_12_extended.md) | 2026-12-19 | PENDING | Invariant 1 allows fence records in any mode and the policy file once; Invariant 12 forbids the delegate to bypass, override or widen |
 | [2026-12-19.new_dependency_means_new_direct_package](./adrs/2026-12-19.new_dependency_means_new_direct_package.md) | 2026-12-19 | PENDING | A new dependency is a package first referenced directly; version changes and transitive packages are not counted |
 | [2026-12-19.newer_adr_wins_only_with_recorded_relation](./adrs/2026-12-19.newer_adr_wins_only_with_recorded_relation.md) | 2026-12-19 | PENDING | A newer decided ADR wins only through a recorded Supersedes row or scoped override; otherwise it is a fence crossing |
+| [2026-12-19.policy_verdict_shown_as_guidance](./adrs/2026-12-19.policy_verdict_shown_as_guidance.md) | 2026-12-19 | PENDING | A dependency question in interactive and guided carries one policy verdict line per new dependency; the Architect decides |
 | [2026-12-19.quoted_why_comes_from_why_or_context](./adrs/2026-12-19.quoted_why_comes_from_why_or_context.md) | 2026-12-19 | PENDING | A fence record quotes a durable decision's Why row or a bundle ADR's Context row; no new ADR row |
 | [2026-12-19.superseded_adr_marked_by_appended_section](./adrs/2026-12-19.superseded_adr_marked_by_appended_section.md) | 2026-12-19 | PENDING | An overridden bundle ADR gets an appended Superseded block; its frontmatter is never edited |
 | [2026-12-19.unchecked_policy_rule_is_not_met](./adrs/2026-12-19.unchecked_policy_rule_is_not_met.md) | 2026-12-19 | PENDING | A policy rule the delegate cannot check counts as not met; the dependency is refused and the run stops |
@@ -56,6 +60,16 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Ready for Specification — no Architect ADR to process; 16 binding placeholders (DD-1 … DD-16); no standing decision crossed; all Phase 01–02 open items settled or carried to Phase 04 |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Definition of Ready satisfied — 16 binding placeholders for the review round, no standing decision crossed, open items settled or carried to Phase 04 |
+
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Six-phase plan — failing text tests, governing skill (Fences, Dependency policy, Step 0, Invariants), two new references, phase skills, README, lock — 16 requirements, 17 planned tests at level light |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Six-phase plan with 16 requirements and 17 text tests at level light; specification and intent seeds frozen |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | speccen protects recorded decisions and lets the team approve dependencies in advance |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Every decision that touches a recorded decision gets a record; a committed policy says which dependencies the delegate may add |
+| [specification](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent specification — ADR precedence, a Chesterton fence record in every mode, and a committed fail-safe dependency policy for the delegate |
 
 ## Files
 

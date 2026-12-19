@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chesterton fence and dependency policy — Specification</title>
+<!--
+type: Specification
+phase: "04 — Specification"
+status: COMPLETE
+description: Intent specification — ADR precedence, a Chesterton fence record in every mode, and a committed fail-safe dependency policy for the delegate
+-->
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#5f5e58;--line:#d9d6cc;--card:#ffffff;--accent:#2f5d8a;--new:#e6f2e6;--newline:#3f8a4a;--chg:#fff3d6;--chgline:#b7861e;--code:#f2f0ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe6;--muted:#a8a69d;--line:#3a3935;--card:#1f1f1d;--accent:#8db6e0;--new:#1d2e1f;--newline:#6fbf7a;--chg:#33290f;--chgline:#d9a940;--code:#262624}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe6;--muted:#a8a69d;--line:#3a3935;--card:#1f1f1d;--accent:#8db6e0;--new:#1d2e1f;--newline:#6fbf7a;--chg:#33290f;--chgline:#d9a940;--code:#262624}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .3em}
+h2{font-size:1.25rem;margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.4em 0 .4em}
+p,li{max-width:72ch}
+.lede{color:var(--muted);font-size:1.05rem}
+.nav{font-size:.9rem;margin:.4em 0 1em}
+.nav a{color:var(--accent)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.facts li{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:.85rem}
+.toc{font-size:.9rem;columns:2;column-gap:24px;padding-left:18px}
+@media (max-width:600px){.toc{columns:1}}
+a{color:var(--accent)}
+code{background:var(--code);padding:1px 4px;border-radius:3px;font-size:.88em}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+tr.new td{background:var(--new)}
+tr.chg td{background:var(--chg)}
+.legend{font-size:.82rem;color:var(--muted)}
+.legend span{display:inline-block;padding:0 6px;border-radius:3px;margin-right:6px}
+.req{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px;margin:10px 0}
+.req h3{margin:.1em 0 .3em}
+.req ul{margin:.3em 0;padding-left:20px}
+figure{margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
+svg text{fill:var(--fg);font:13px system-ui,sans-serif}
+svg .box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+svg .boxnew{fill:var(--new);stroke:var(--newline);stroke-width:1.5}
+svg .boxchg{fill:var(--chg);stroke:var(--chgline);stroke-width:1.5}
+svg .arrow{stroke:var(--muted);stroke-width:1.5;fill:none;marker-end:url(#ah)}
+svg .arrownew{stroke:var(--newline);stroke-width:2;fill:none;marker-end:url(#ahn)}
+svg .small{font-size:11px;fill:var(--muted)}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.verdict{font-weight:600}
+
+h4{font-size:.95rem;margin:.8em 0 .2em}
+</style>
+</head>
+<body>
+<main>
+<p class="nav"><a href="../index.md">Index</a> · <a href="../STATE.md">State</a> · <a href="../log.md">Log</a> · Reduced view: <a href="./specification.md">specification.md</a></p>
+<h1>Chesterton fence and dependency policy — Specification</h1>
+<p class="lede">Intent, before the build. Assembled from the phase files 01–04; they stay the source of truth.</p>
+<ul class="facts"><li>Kind: feature</li><li>Mode: autonomous</li><li>Test level: light</li><li>16 requirements</li><li>17 planned tests</li><li>20 binding ADRs (pending)</li></ul>
+<ul class="toc"><li><a href="#overview">The change at a glance</a></li><li><a href="#what-is-being-built">What is being built</a></li><li><a href="#what-already-exists">What already exists</a></li><li><a href="#decisions">Decisions and constraints</a></li><li><a href="#how">How it will be built</a></li><li><a href="#requirements">Requirements &amp; acceptance scenarios</a></li></ul>
+<h2 id="overview">The change at a glance</h2>
+<figure><svg viewBox="0 0 800 300" width="100%" role="img" aria-label="Fence check: a decision that touches a fence gets a fence record; a crossing follows the mode">
+<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker><marker id="ahn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#3f8a4a"/></marker></defs>
+<rect class="box" x="10" y="20" width="180" height="56" rx="6"/><text x="100" y="44" text-anchor="middle">a decision</text><text x="100" y="62" text-anchor="middle" class="small">Phases 03–06</text>
+<rect class="boxnew" x="230" y="20" width="180" height="56" rx="6"/><text x="320" y="44" text-anchor="middle">touches a fence?</text><text x="320" y="62" text-anchor="middle" class="small">touch test</text>
+<rect class="boxnew" x="450" y="20" width="160" height="56" rx="6"/><text x="530" y="44" text-anchor="middle">fence record</text><text x="530" y="62" text-anchor="middle" class="small">FR-n, reason quoted</text>
+<rect class="boxnew" x="640" y="20" width="150" height="56" rx="6"/><text x="715" y="44" text-anchor="middle">crosses?</text><text x="715" y="62" text-anchor="middle" class="small">yes or no, evidence</text>
+<line class="arrow" x1="190" y1="48" x2="228" y2="48"/><line class="arrownew" x1="410" y1="48" x2="448" y2="48"/><line class="arrownew" x1="610" y1="48" x2="638" y2="48"/>
+<rect class="boxchg" x="250" y="130" width="250" height="70" rx="6"/><text x="375" y="154" text-anchor="middle">interactive / guided</text><text x="375" y="172" text-anchor="middle" class="small">Architect: comply, bypass or override</text><text x="375" y="188" text-anchor="middle" class="small">interview question [FR-n | ...]</text>
+<rect class="boxchg" x="530" y="130" width="260" height="70" rx="6"/><text x="660" y="154" text-anchor="middle">supervised / autonomous</text><text x="660" y="172" text-anchor="middle" class="small">compliant answer: delegate complies</text><text x="660" y="188" text-anchor="middle" class="small">none: stop with a fence question</text>
+<line class="arrow" x1="700" y1="76" x2="400" y2="128"/><line class="arrow" x1="715" y1="76" x2="680" y2="128"/>
+<rect class="box" x="10" y="230" width="780" height="50" rx="6"/><text x="400" y="252" text-anchor="middle">every gate test: self-check item 8, Fences</text><text x="400" y="270" text-anchor="middle" class="small">a crossing with no recorded choice fails the gate; Phase 07 audits the records against the code</text>
+</svg><figcaption>The fence check after the change. Green: new. Yellow: depends on the mode.</figcaption></figure>
+<figure><svg viewBox="0 0 800 170" width="100%" role="img" aria-label="Dependency policy order in a delegated run">
+<defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+<rect class="boxnew" x="10" y="20" width="140" height="56" rx="6"/><text x="80" y="44" text-anchor="middle">active rule?</text><text x="80" y="62" text-anchor="middle" class="small">none: refused</text>
+<rect class="boxnew" x="180" y="20" width="140" height="56" rx="6"/><text x="250" y="44" text-anchor="middle">deny match?</text><text x="250" y="62" text-anchor="middle" class="small">yes: refused</text>
+<rect class="boxnew" x="350" y="20" width="190" height="56" rx="6"/><text x="445" y="44" text-anchor="middle">allow match?</text><text x="445" y="62" text-anchor="middle" class="small">yes: allowed (pin, max)</text>
+<rect class="boxnew" x="570" y="20" width="220" height="56" rx="6"/><text x="680" y="44" text-anchor="middle">every active rule passes?</text><text x="680" y="62" text-anchor="middle" class="small">unchecked rule: not met</text>
+<line x1="150" y1="48" x2="178" y2="48" stroke="currentColor" marker-end="url(#ah2)"/><line x1="320" y1="48" x2="348" y2="48" stroke="currentColor" marker-end="url(#ah2)"/><line x1="540" y1="48" x2="568" y2="48" stroke="currentColor" marker-end="url(#ah2)"/>
+<rect class="box" x="150" y="105" width="230" height="50" rx="6"/><text x="265" y="127" text-anchor="middle">allowed: add it</text><text x="265" y="144" text-anchor="middle" class="small">binding DD + placeholder ADR</text>
+<rect class="boxchg" x="430" y="105" width="230" height="50" rx="6"/><text x="545" y="127" text-anchor="middle">refused: stop</text><text x="545" y="144" text-anchor="middle" class="small">stop condition 3, names the rule</text>
+</svg><figcaption>The policy order in a delegated run. In interactive and guided runs the Architect decides; the policy verdict is shown as guidance.</figcaption></figure>
+<h2 id="what-is-being-built">What is being built</h2>
+<p>A decided ADR is a fence. A fence stands for a reason, also when the code no longer shows that reason.</p>
+<p>The change adds three things to speccen. First, precedence rules for ADRs. Second, a fence check: every decision that touches a fence gets a fence record. Third, a dependency policy: a committed file that says which new dependencies the delegate may add.</p>
+<p>The fence record goes into <code>decisions.md</code> in every mode. It quotes why the fence stands, and it says if the decision crosses the fence.</p>
+<p>The policy file is <code>.speccen/dependency-policy.yaml</code>. speccen writes it at session start when it is missing. As written, it allows no new dependency.</p>
+<p>Out of scope: how <code>factory</code> resolves fences, conflicts and dependencies without a stop (issue #63).</p>
+<p>Sources: <a href="../phase-01-feature-analysis/phase.md#feature-description">Phase 01</a>, <a href="../files/gh-62-chesterton-fence-and-dependency-policy.md">brief</a>.</p>
+<h2 id="what-already-exists">What already exists</h2>
+<p>Phase 03 enforces standing (Tier-2) ADRs. A bundle ADR can differ from a standing ADR only through a recorded scoped override. The durable store calls this exception an override (<code>overrides</code> ↔ <code>has-exception</code>). It calls a replacement a supersession (<code>supersedes</code> ↔ <code>superseded-by</code>).</p>
+<p>No rule asks for the reason of an ADR before a decision crosses it. A decision that touches an ADR, but does not contradict it, leaves no record.</p>
+<p>A bundle ADR has two status values, <code>DECIDED</code> and <code>PENDING</code>. A decided ADR is never edited; speccen only appends to an ADR file. <code>decisions.md</code> exists only in a delegated mode.</p>
+<p>In a delegated mode, a new dependency is always a hard stop. The stop is stated in five places.</p>
+<p>Session Start Step 0 writes only the config file. Invariant 1 allows no other file there.</p>
+<p>Source: <a href="../phase-02-code-analysis/phase.md#code-analysis">Phase 02</a>.</p>
+<h2 id="decisions">Decisions and constraints</h2>
+<p>There are 22 delegated decisions. Twenty are binding and have a placeholder ADR (<code>PENDING</code>). The Architect decides them in the review round. Six are <code>MATERIAL — unconfirmed</code>: DD-3, DD-7, DD-10, DD-12, DD-13, DD-16.</p>
+<p>The change crosses no standing decision. Eight standing decisions touch it, and each was checked against its quoted reason (<a href="../phase-03-compliance-review/phase.md#compliance">Phase 03</a>).</p>
+<p>Key decisions: the fences are decided bundle ADRs and active store decisions (DD-1). The fence outcomes use the words comply, bypass and override; bypass keeps the store edge <code>overrides</code>, override keeps <code>supersedes</code> (DD-5). An overridden bundle ADR gets an appended <code>## Superseded</code> block (DD-7). Fence records are <code>FR-&lt;n&gt;</code> entries (DD-8). Only the project file sets the policy (DD-3). The policy order is deny, then allow, then all active rules (DD-12).</p>
+<p>Full list: <a href="../decisions.md">decisions.md</a>; ADRs: <a href="../phase-03-compliance-review/phase.md#adrs">Phase 03 table</a> and <a href="./phase.md#adrs-raised">this phase</a>.</p>
+<h2 id="how">How it will be built</h2>
+<p>The rules stay in the governing skill: a <code>### Fences</code> subsection under Gate Enforcement, and a <code>## Dependency policy</code> section. The procedures go into two new references: <code>fence-check.md</code> and <code>dependency-policy.md</code>.</p>
+<p>Each phase that the brief names gets one sentence that points to the fence check. Every restated dependency stop changes to "a new dependency the policy does not allow". The gate self-check gets an eighth item, Fences. Invariants 1 and 12 change.</p>
+<p>Six implementation phases: 1 failing text tests; 2 governing skill; 3 references; 4 phase skills; 5 README and ARCHITECTURE; 6 guardrail lock and full validation.</p>
+<p>The full plan, with the Why of each phase: <a href="./phase.md#implementation-plan">Implementation Plan</a>.</p>
+<details><summary>Files the change touches</summary><div class="tablewrap"><table><tr><th>File</th><th>Change</th></tr><tr class="new"><td><code>references/fence-check.md</code></td><td>new — the fence check procedure</td></tr><tr class="new"><td><code>references/dependency-policy.md</code></td><td>new — template, order, recording</td></tr><tr class="chg"><td><code>sdd-governing-workflow/SKILL.md</code></td><td>Fences, Dependency policy, Step 0, ADR Protocol, Invariants</td></tr><tr class="chg"><td><code>references/delegated-execution.md</code></td><td>stop conditions 2 and 3, self-check item 8, Architect item 8</td></tr><tr class="chg"><td>seven phase and interview skills</td><td>one pointer each to the fence check or the policy</td></tr><tr class="chg"><td><code>README.md</code>, <code>ARCHITECTURE.md</code></td><td>section, hard-stop bullet, references list</td></tr></table></div><p class="legend"><span style="background:var(--new)">new</span><span style="background:var(--chg)">changed</span></p></details>
+<h2 id="requirements">Requirements &amp; acceptance scenarios</h2>
+<div class="req" id="r-1"><h3>Requirement R-1: ADR precedence</h3><p>The governing skill SHALL state that an ADR beats the brief, that a newer decided ADR beats an older one only when it records the relation (a <strong>Supersedes</strong> row or a scoped override, with a fence record), and that a pending ADR never beats a decided ADR. In a delegated mode, a conflict SHALL stay a stop.</p>
+<h4>Scenario: a newer ADR without a recorded relation</h4><ul><li>WHEN a newer decided ADR contradicts an older one and records no relation</li><li>THEN the skills treat it as a crossing with no recorded choice: a compliance failure, or in a delegated mode a stop</li></ul>
+<h4>Scenario: a pending ADR against a decided one</h4><ul><li>WHEN a placeholder ADR proposes the opposite of a decided ADR</li><li>THEN the decided ADR wins and the gate re-check fails the placeholder</li></ul>
+</div>
+<div class="req" id="r-2"><h3>Requirement R-2: The set of fences</h3><p>The fences SHALL be every <code>status: DECIDED</code> bundle ADR and every <code>status: active</code> durable decision. A <code>PENDING</code> ADR and a <code>superseded</code> decision SHALL NOT be fences.</p>
+<h4>Scenario: a superseded decision</h4><ul><li>WHEN a durable decision has <code>status: superseded</code></li><li>THEN no fence record is needed for it</li></ul>
+</div>
+<div class="req" id="r-3"><h3>Requirement R-3: The fence record</h3><p>Every decision that touches a fence SHALL get a fence record <code>FR-&lt;n&gt;</code> under <code>## Fence records</code> in <code>decisions.md</code>, in every mode, with the rows Phase, When, Decision, Fence, Why it stands, Crosses, Outcome and Chosen by. The record SHALL quote the whole <strong>Why</strong> row of a durable decision or the whole <strong>Context</strong> row of a bundle ADR, as data.</p>
+<h4>Scenario: an interactive bundle</h4><ul><li>WHEN an interactive run records its first fence record</li><li>THEN <code>decisions.md</code> is created and holds the <code>FR-1</code> entry</li></ul>
+<h4>Scenario: no stated reason</h4><ul><li>WHEN the fence has no <strong>Why</strong> or <strong>Context</strong> text</li><li>THEN the record says <code>no reason recorded</code>, and the fence still stands</li></ul>
+</div>
+<div class="req" id="r-4"><h3>Requirement R-4: The touch test</h3><p>A decision SHALL touch a fence when it decides the fence's subject, does or avoids something its Consequences name, or changes a file, component, key or rule the fence names. When unsure, the decision SHALL count as touching.</p>
+<h4>Scenario: an unsure case</h4><ul><li>WHEN the delegate cannot tell if a decision touches a fence</li><li>THEN the delegate writes a fence record with the outcome <code>does not cross</code> or a crossing</li></ul>
+</div>
+<div class="req" id="r-5"><h3>Requirement R-5: Outcomes per mode</h3><p>The governing skill SHALL hold the outcome table: no crossing is recorded and the run carries on; a crossing with a compliant answer lets the Architect choose comply, bypass or override in <code>interactive</code> and <code>guided</code>, and makes the delegate comply in a delegated mode; a crossing with no compliant answer lets the Architect choose bypass or override, and stops a delegated run. The delegate SHALL NEVER bypass or override.</p>
+<h4>Scenario: a delegated crossing with a compliant answer</h4><ul><li>WHEN a delegated run finds a crossing and a compliant answer exists</li><li>THEN the delegate takes the compliant answer, and the fence record says <code>complies</code></li></ul>
+</div>
+<div class="req" id="r-6"><h3>Requirement R-6: Bypass and override records</h3><p>A bypass SHALL be a scoped override with the <code>overrides</code> ↔ <code>has-exception</code> edges, and the ADR SHALL still stand. An override SHALL supersede the ADR: the new ADR has a <strong>Supersedes</strong> row, the old bundle ADR gets an appended <code>## Superseded</code> block, and its frontmatter and decision table SHALL NOT change.</p>
+<h4>Scenario: an override of a bundle ADR</h4><ul><li>WHEN the Architect chooses override on a bundle ADR</li><li>THEN the new ADR has a <strong>Supersedes</strong> row, and the old ADR ends with a <code>## Superseded</code> block that links the new ADR and the fence record</li></ul>
+</div>
+<div class="req" id="r-7"><h3>Requirement R-7: The fence question</h3><p>In a delegated mode, a crossing with no compliant answer SHALL be a stop whose fence question is the fence record itself, with the outcome <code>stop — fence question</code>. The fence question SHALL NOT be a placeholder ADR and SHALL NOT become basis.</p>
+<h4>Scenario: a fence question</h4><ul><li>WHEN a delegated run meets a crossing with no compliant answer</li><li>THEN the run stops; the stop round holds <code>[FR-&lt;n&gt; | keep the fence of ADR &lt;id&gt; or move it?]</code>; no placeholder ADR is written</li></ul>
+</div>
+<div class="req" id="r-8"><h3>Requirement R-8: Where the check runs</h3><p>The fence check SHALL run in Phase 03, Phase 04 (plan decisions and acceptance scenarios), Phase 05 (deviations) and Phase 06 (graduation). Phase 07's delegation audit SHALL check the fence records against the code.</p>
+<h4>Scenario: a contradicting graduation candidate</h4><ul><li>WHEN a close-out candidate contradicts an active durable decision with no recorded bypass or override</li><li>THEN the candidate is not promoted and goes to the Architect with its fence record</li></ul>
+</div>
+<div class="req" id="r-9"><h3>Requirement R-9: The gate re-check</h3><p>The gate self-check SHALL have an eighth item, Fences, that re-checks every new decision and placeholder ADR of the phase against the fences.</p>
+<h4>Scenario: a crossing without a choice</h4><ul><li>WHEN a phase records a crossing with no recorded choice by the Architect and no compliant answer</li><li>THEN the gate test fails; because a repair cannot change an ADR, the delegated run stops</li></ul>
+</div>
+<div class="req" id="r-10"><h3>Requirement R-10: The policy file is generated</h3><p>Session Start Step 0 SHALL write <code>.speccen/dependency-policy.yaml</code> from its template when the file is missing, whatever the config version, and SHALL NEVER rewrite an existing policy file. The config version SHALL stay 6.</p>
+<h4>Scenario: a project already at version 6</h4><ul><li>WHEN a session starts in a project at config version 6 with no policy file</li><li>THEN Step 0 writes the policy file and says so in one line; the config file is unchanged</li></ul>
+</div>
+<div class="req" id="r-11"><h3>Requirement R-11: Policy rules</h3><p>The policy SHALL be one committed file with no bundle or local layer. With no active rule it SHALL allow no new dependency. Rules SHALL apply in the order deny, allow (still pinned and counted), then every active rule. A rule the delegate cannot check SHALL count as not met. A new dependency SHALL be a package first referenced directly.</p>
+<h4>Scenario: the generated policy</h4><ul><li>WHEN the policy file is as generated (every rule commented)</li><li>THEN every new dependency is refused</li></ul>
+<h4>Scenario: an unchecked rule</h4><ul><li>WHEN <code>min_age_days</code> is active and the host cannot reach the registry</li><li>THEN the dependency is refused, and the stop names <code>min_age_days</code></li></ul>
+</div>
+<div class="req" id="r-12"><h3>Requirement R-12: The delegate and the policy</h3><p>In a delegated mode, a dependency the policy allows SHALL be added and recorded as a binding decision with its placeholder ADR. Any other new dependency SHALL be a stop. Every place that restates the dependency stop SHALL name the policy.</p>
+<h4>Scenario: an allowed dependency</h4><ul><li>WHEN the policy allows a new package</li><li>THEN the delegate adds it, records a binding DD and writes its placeholder ADR; the run does not stop</li></ul>
+</div>
+<div class="req" id="r-13"><h3>Requirement R-13: The Architect's modes</h3><p>In <code>interactive</code> and <code>guided</code>, a crossing SHALL be an interview question with the options comply, bypass and override, and a dependency question SHALL carry one policy verdict line per new dependency. The Architect SHALL decide.</p>
+<h4>Scenario: a dependency in an interactive run</h4><ul><li>WHEN a new dependency comes up in an interactive run</li><li>THEN the question shows <code>policy: allowed</code>, <code>policy: refused — &lt;rule&gt;</code> or <code>policy: not checkable — &lt;rule&gt;</code>, and the Architect decides</li></ul>
+</div>
+<div class="req" id="r-14"><h3>Requirement R-14: Invariants and the Architect's items</h3><p>Invariant 1 SHALL allow fence records in every mode and the policy file once. Invariant 12 SHALL forbid the delegate to bypass or override a fence, to widen the policy and to add a dependency the policy does not allow. What stays with the Architect SHALL list bypass, override and policy changes.</p>
+<h4>Scenario: the delegate meets a fence</h4><ul><li>WHEN a delegated run could cross a fence</li><li>THEN no rule lets the delegate bypass or override it</li></ul>
+</div>
+<div class="req" id="r-15"><h3>Requirement R-15: Placement and wiring</h3><p>The procedures SHALL live in <code>references/fence-check.md</code> and <code>references/dependency-policy.md</code>; each SHALL have an Applies when line and a link from the governing skill. The guardrail check SHALL pass.</p>
+<h4>Scenario: the guardrail check</h4><ul><li>WHEN the guardrail check runs</li><li>THEN it prints <code>ok</code></li></ul>
+</div>
+<div class="req" id="r-16"><h3>Requirement R-16: The README</h3><p>The README SHALL describe fences and the dependency policy, SHALL name both in its hard-stop bullet, SHALL hold no copy of the policy template, and its config template copy SHALL stay equal to the template.</p>
+<h4>Scenario: the README copy</h4><ul><li>WHEN the README template block and the configuration template are compared</li><li>THEN they are equal</li></ul>
+</div>
+</main>
+</body>
+</html>

@@ -280,3 +280,105 @@ description: Decisions taken under delegation — review, adopt or override
 | **Reach** | binding (B-1, B-6) — B-1: every later conflict between ADRs resolves this way; B-6: it extends Phase 03's Tier-2 precedence rule to every decided ADR |
 | **ADR** | [2026-12-19.newer_adr_wins_only_with_recorded_relation](./adrs/2026-12-19.newer_adr_wins_only_with_recorded_relation.md) |
 | **Status** | DELEGATED |
+
+<a id="dd-17"></a>
+## DD-17 — In interactive and guided, a crossing is an interview question; the AI writes the fence record
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 10:52 UTC |
+| **Question** | In `interactive` and `guided`, who writes a fence record, and how is a crossing put to the Architect? |
+| **Interview question** | `04/1` |
+| **Decision** | Decided under delegation (autonomous): The AI writes every fence record, in every mode. In `interactive` and `guided` a crossing is an interview question with the subject `[FR-<n> \| keep the fence of ADR <id> or move it?]` and the options comply (only when a compliant answer exists), bypass and override; the **Chosen by** row quotes the Architect's answer from `log.md`. |
+| **Basis** | Brief §2.2 (outcome table: "the Architect chooses: comply, **bypass** or **override**"); [DD-8](#dd-8), [DD-15](#dd-15); `sdd-interview` → The round |
+| **Alternatives** | the Architect writes the fence record — a record the Architect must type by hand in every bundle; a separate `AskUserQuestion` call — a series of decisions goes through the interview (governing skill → Structured questions) |
+| **Materiality** | not material — the brief settles who chooses; this sets how the choice is asked and recorded |
+| **Reach** | binding (B-1) — B-1: every later `interactive` and `guided` run asks a crossing this way |
+| **ADR** | [2026-12-19.interactive_fence_crossing_is_an_interview_question](./adrs/2026-12-19.interactive_fence_crossing_is_an_interview_question.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-18"></a>
+## DD-18 — In interactive and guided, a dependency question shows the policy's verdict per rule
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 10:52 UTC |
+| **Question** | How is the dependency policy "shown as guidance" in `interactive` and `guided`? |
+| **Interview question** | `04/2` |
+| **Decision** | Decided under delegation (autonomous): When a new dependency comes up, the question to the Architect carries one line, `policy: allowed` or `policy: refused — <rule>` or `policy: not checkable — <rule>`, for each new dependency. The Architect decides; the line never decides. |
+| **Basis** | Brief §2.3 ("In `interactive` and `guided`: the Architect decides, and the policy is shown as guidance"); [DD-12](#dd-12), [DD-4](#dd-4) |
+| **Alternatives** | show the whole policy file — long, and the Architect must evaluate it; show nothing unless asked — the brief says it is shown |
+| **Materiality** | not material — the Architect still decides |
+| **Reach** | binding (B-1) — B-1: every later `interactive` and `guided` dependency question carries this line |
+| **ADR** | [2026-12-19.policy_verdict_shown_as_guidance](./adrs/2026-12-19.policy_verdict_shown_as_guidance.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-19"></a>
+## DD-19 — Close-out runs the fence check on every graduation candidate
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 10:52 UTC |
+| **Question** | How does Phase 06 make sure that graduation does not contradict a decided ADR? |
+| **Interview question** | `04/3` |
+| **Decision** | Decided under delegation (autonomous): Before Step 6 resolves graduation, it runs the fence check on every candidate. A candidate that would contradict an active durable decision graduates only as a recorded bypass (path 1, with both edges) or after the Architect's override (a supersession). Otherwise it is not promoted, and the review round puts it to the Architect with its fence record. |
+| **Basis** | Brief §2.2 ("Phase 06 (graduation must not contradict a decided ADR)"); `sdd-close-out/SKILL.md:254-259` (path 1); [DD-5](#dd-5) |
+| **Alternatives** | check only the automatic overrides — a discretionary promotion could still contradict a standing decision; let the Architect find it in review — the brief asks for a check |
+| **Materiality** | not material — the brief settles the rule; this places it |
+| **Reach** | binding (B-1) — B-1: every later close-out runs it |
+| **ADR** | [2026-12-19.graduation_fence_check_blocks_contradicting_promotion](./adrs/2026-12-19.graduation_fence_check_blocks_contradicting_promotion.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-20"></a>
+## DD-20 — The README describes fences and the policy; it holds no copy of the policy template
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 10:52 UTC |
+| **Question** | Does the README hold a copy of the policy template, as it does for the config template? |
+| **Interview question** | `04/4` |
+| **Decision** | Decided under delegation (autonomous): No. The README gets a short section on fences and the dependency policy, updates its hard-stop bullet and its copy of the config template comment, and links the policy template in `references/dependency-policy.md`. |
+| **Basis** | Lesson [2026-11-05.readme_restates_config_template](../../lessons/2026-11-05.readme_restates_config_template.md) (every copy must change together); P02-8 |
+| **Alternatives** | a full copy of the policy template in the README — a second copy to keep equal |
+| **Materiality** | not material — documentation layout |
+| **Reach** | local — a documentation layout that binds no later code |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-21"></a>
+## DD-21 — Invariants 1 and 12 name the fence record, the policy file and the delegate's limits
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 10:52 UTC |
+| **Question** | How do the Invariants change? |
+| **Interview question** | `04/5` |
+| **Decision** | Decided under delegation (autonomous): Invariant 1 allows `decisions.md` with fence records in every mode, and `.speccen/dependency-policy.yaml` once at session start when it is missing. Invariant 12 adds that the delegate never bypasses or overrides a fence, never widens the dependency policy and never adds a dependency the policy does not allow. **What stays with the Architect** gains item 8: bypass or override a fence, and change the dependency policy. |
+| **Basis** | Brief §2.2 ("The delegate never bypasses or overrides"), §2.3; P02-9 (`SKILL.md:948-951`); [DD-2](#dd-2), [DD-3](#dd-3), [DD-8](#dd-8) |
+| **Alternatives** | leave the Invariants and state the rules only in the new sections — Invariant 1 would forbid what the change needs |
+| **Materiality** | not material — the brief settles the rules; this states them where the Invariants list writes and limits |
+| **Reach** | binding (B-1) — B-1: every later phase reads these Invariants |
+| **ADR** | [2026-12-19.invariants_1_and_12_extended](./adrs/2026-12-19.invariants_1_and_12_extended.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-22"></a>
+## DD-22 — The change does not add tests/sdd-implementation to CI
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 10:52 UTC |
+| **Question** | Does the change add the `tests/sdd-implementation` suite to a CI workflow (Phase 02: it runs in none)? |
+| **Interview question** | `04/6` |
+| **Decision** | Decided under delegation (autonomous): No. The new tests run locally in Phase 05 with the existing suites and the guardrail check; adding a CI job is outside the brief, and `/.github/` is owned by the team leads (CODEOWNERS). |
+| **Basis** | Brief §3, §4 (no CI); `.github/CODEOWNERS` (`/.github/ @speccen/team-leads`); P02 Test conventions |
+| **Alternatives** | add a `tests/sdd-implementation` job to a workflow |
+| **Materiality** | not material — no acceptance scenario depends on CI |
+| **Reach** | local — no rule for later code |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
