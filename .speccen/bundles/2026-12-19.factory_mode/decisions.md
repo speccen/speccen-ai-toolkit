@@ -417,6 +417,57 @@ description: Delegated decisions and fence records — review, adopt or override
 | **ADR** | [2026-12-19.factory_review_in_a_later_session](./adrs/2026-12-19.factory_review_in_a_later_session.md) — binding placeholder |
 | **Status** | DELEGATED |
 
+<a id="dd-25"></a>
+## DD-25 — Part 1's tests T-3 and T-4 change in place
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 14:20 UTC |
+| **Question** | The requirement that `factory` is refused (part 1, T-3 and T-4 of `test_run_modes.py`) ends with this feature. Are those tests changed in place, or left and superseded by new ones? |
+| **Interview question** | `04/1` |
+| **Decision** | Decided under delegation (autonomous): Change them in place, in Phase 1 of the plan, together with the new failing tests: T-3 asserts the new Step 1 wording ("an unknown value: say so in one line, then ask" and the factory skip), T-4 asserts the hint with `factory` and `--brief`. Each keeps its marker `2026-12-19.run_modes/T-<n>` and gains a comment naming this bundle's requirement. No other part-1 or part-2 test changes; T-6 stays green by planned wording (the Decisions record line is kept whole). |
+| **Basis** | P02-9 (claim K-8); Tests rule "a requirement … is never weakened to make a test pass" — here the requirement itself changes, by this feature's Phase 04, not to make a test pass; lesson [bulk_rename_rewrites_negative_assertions](../../lessons/2026-12-19.bulk_rename_rewrites_negative_assertions.md) |
+| **Alternatives** | leave T-3 and T-4 and add new tests — two tests would assert opposite text, one always red; delete them — loses the part-1 checks that still hold (the four mode lines, the resume rule) |
+| **Materiality** | not material — follows the requirement change |
+| **Reach** | local — B-1 to B-6 do not hold: a change to two test assertions that follows this feature's requirements |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-26"></a>
+## DD-26 — pr-description.md is a bundle-root file of type PullRequest
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 14:20 UTC |
+| **Question** | Where does the PR description live in the bundle, with which type, and where does the index list it? |
+| **Interview question** | `04/2` |
+| **Decision** | Decided under delegation (autonomous): `pr-description.md` at the bundle root, frontmatter `type: PullRequest`, `status: DRAFT`, `description`; no navigation bar (it is copied to an external surface, as the `doc-*.md` seeds). It is regenerated at every end of a factory run. The index lists it in Bundle Control, after `speccen-config.yaml`. |
+| **Basis** | DD-23 (the end writes `pr-description.md`); governing skill → Navigation bar (files copied to external audiences carry none); `index.md` → Bundle Control order |
+| **Alternatives** | inside `phase-08-reference/` — an unfinished run ends before 08; no file, only the PR body — lost when no PR tool exists (DD-22) |
+| **Materiality** | not material — a bundle file format |
+| **Reach** | local — follows the existing navigation-bar and index rules |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-27"></a>
+## DD-27 — STATE.md gains the Brief row only in factory bundles
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 14:20 UTC |
+| **Question** | Does every bundle's `STATE.md` get the `Brief` row of DD-14, or only factory bundles? |
+| **Interview question** | `04/3` |
+| **Decision** | Decided under delegation (autonomous): Only factory bundles: the factory start writes the row `| Brief | <issue URL or file path> |` after `Pending Architect Action`. The `STATE.md` template of other modes is unchanged. |
+| **Basis** | DD-14 (resume by brief source); bundle-creation.md STATE template; brief §3 (other modes unchanged) |
+| **Alternatives** | a Brief row in every bundle — an empty row in every non-factory bundle |
+| **Materiality** | not material — a bundle record |
+| **Reach** | local — follows DD-14 |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
 <a id="fence-records"></a>
 ## Fence records
 

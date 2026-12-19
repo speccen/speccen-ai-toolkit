@@ -64,6 +64,16 @@ type: Index
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Factory designed under delegation — a third delegated mode with one reference, 20 decisions answered (DD-5 … DD-24), 23 binding placeholder ADRs, 4 fence records, none crossed |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Definition of Ready met — factory designed as a third delegated mode; 20 decisions, 23 binding placeholder ADRs, 4 fence records, none crossed |
 
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Six-phase plan — failing text tests, governing skill, references with the new factory.md, phase skills, README and ARCHITECTURE, guardrail lock — with 17 requirements, each proved by a text test at level light |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Plan approved under delegation — six phases, 17 requirements, 17 text tests at level light; specification and intent seeds frozen |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — speccen runs a full feature flow unattended in a software factory and hands the Architect one draft pull request to review |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — start a feature run from an issue, let it finish without questions, and review the result as one draft pull request |
+| [specification](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent specification — a factory mode that runs phases 01–08 with no wait, repairs its own work, and ends with a draft pull request |
+
 ## Files
 
 | File | Description |
