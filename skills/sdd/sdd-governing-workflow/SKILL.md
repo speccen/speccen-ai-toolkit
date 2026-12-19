@@ -610,8 +610,8 @@ when its effective `stops` is `ask` and `autonomous` when it is `proceed` — it
 is the file's own `stops`, else the project file's `v5-stops`, else `ask`; `fixes: n` is
 `repairs.gate: n`; per-phase `mode`, `stops` and `fixes` are ignored. Say once per session, in one
 line, which file was mapped to what. The project file itself is rewritten once, at Step 0
-([`references/config-upgrade.md`](references/config-upgrade.md)). A bundle created before
-version 6 keeps `delegated-decisions.md`; read it when `decisions.md` is absent.
+([`references/config-upgrade.md`](references/config-upgrade.md)).
+A bundle created before version 6 keeps `delegated-decisions.md`; read it when `decisions.md` is absent.
 
 ### Reading and ownership
 

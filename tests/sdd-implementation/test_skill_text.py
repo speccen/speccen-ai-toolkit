@@ -137,7 +137,7 @@ class SpecificationTestPlanTest(TextCase):
         self.assertIn("`none, because <the reason>`", plan)
         self.assertIn("is written and checked in Phase 05 by its class, with no mutant check", plan)
         self.assertIn("`none` is not allowed for a refactoring", plan)
-        self.assertIn("that is a stop in `autonomous` mode and a question to the Architect in `gated` mode", plan)
+        self.assertIn("that is a stop in a delegated mode and a question to the Architect in `interactive` and `guided` mode", plan)
         self.assertIn("Every requirement `R-<n>` of the specification has at least one `proof-*` row"
                       " — except at level `none`.", plan)
         auto = fold(text_of(SPECIFICATION_AUTO))
@@ -189,12 +189,12 @@ class ArchitectOnlyTest(TextCase):
 
 
 class TemplateVersionTest(TextCase):
-    def test_template_version_5_and_readme_copy(self):
+    def test_template_version_and_readme_copy(self):
         # 2026-12-17.add_a_fourth_test_level_tests_none/T-11
         templates = self.sec(CONFIGURATION, r"^Templates$")
         block = fenced(templates, r"^`\.speccen/speccen-config\.yaml`")
         self.assertIsNotNone(block)
-        self.assertIn("\nversion: 5 ", block)
+        self.assertIn("\nversion: 6 ", block)
         lines = block.split("\n")
         i = lines.index("#   light     red-first and green for every Proof and Regression test; no mutant checks")
         self.assertEqual(lines[i - 1], "#   none      no new tests are required; the Test Plan says why; the existing suite still runs")
@@ -207,7 +207,7 @@ class TemplateVersionTest(TextCase):
         self.assertIn("When an existing key gains a value, its `version` goes up by one too, and the comment"
                       " line for the value is inserted; no value changes.", upgrade)
         step0 = fold(self.sec(GOVERNING, r"^Step 0 — Bring the project configuration up to date"))
-        self.assertIn("If its `version` is the current one (`5`), do nothing.", step0)
+        self.assertIn("If its `version` is the current one (`6`), do nothing.", step0)
 
 
 class RetrospectiveAndReviewTest(TextCase):

@@ -1,6 +1,6 @@
 ---
 name: sdd-close-out
-description: the Close-out Phase of speccen. Use after an implementation is accepted (by the Architect, or by its delegate in autonomous mode), to produce three audience-targeted documents (executive, business, technical) as expansion seeds, plus deviations, learnings, and results. No further code changes.
+description: the Close-out Phase of speccen. Use after an implementation is accepted (by the Architect, or by its delegate in a delegated mode), to produce three audience-targeted documents (executive, business, technical) as expansion seeds, plus deviations, learnings, and results. No further code changes.
 ---
 
 # speccen — Close-out Skill
@@ -17,7 +17,7 @@ description: the Close-out Phase of speccen. Use after an implementation is acce
 ## Purpose
 
 This skill governs the Close-out Phase of speccen. It is
-entered **only after the Architect — or, in `autonomous` mode, its delegate — accepts the
+entered **only after the Architect — or, in a delegated mode, its delegate — accepts the
 implementation** produced in Phase 05.
 
 Its responsibility is to close out the feature by producing **three audience-targeted
@@ -240,8 +240,8 @@ so this is the honest moment to decide what persists beyond the bundle.
 **Check the binding decisions first.** Count the bundle's binding decisions — DDs with reach
 `binding`, interview answers marked `binding`, deviations whose **Reach** is `binding` — and
 its binding ADRs (`reach: binding` in the frontmatter). For each binding decision that has no
-ADR and no line that says why not: in `gated` mode, put "record as ADR" to the Architect in this
-step's interview; in `autonomous` mode, write its binding placeholder now
+ADR and no line that says why not: in `interactive` and `guided` mode, put "record as ADR" to the Architect in this
+step's interview; in a delegated mode, write its binding placeholder now
 (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Binding decisions).
 Write the count line `Binding decisions: N · ADRs: M (decided D, pending P)` into
 `{{PHASE_FILE}}`.
@@ -270,7 +270,7 @@ Phase 03, and the lessons of rejected Phase 03 prototypes.
    lesson that isn't project-wide is **not** graduated; it remains in the bundle and dies with
    it. This keeps the store clean and intentional.
 
-*In `autonomous` mode path 2 is not put to anyone — see **Mode behaviour**.*
+*In a delegated mode path 2 is not put to anyone — see **Mode behaviour**.*
 
 **Write graduated entries** following the entry format (`skills/sdd/sdd-governing-workflow/references/durable-store-entries.md` → Entry format) exactly: correct `kind`
 (decision / lesson / note), `evidence`, `weight`, UTC `created`/`updated`, `origin:
@@ -370,7 +370,7 @@ index the Step 10 commit carries.
 
 ### Step 9 — Close the core workflow
 
-*In `autonomous` mode replace the closing message with the end-of-run report — see **Mode behaviour**.*
+*In a delegated mode replace the closing message with the end-of-run report — see **Mode behaviour**.*
 
 The core speccen workflow is complete at this phase. Inform the Architect, and name
 the two optional passes available — the Architect may invoke either, both (in either order),
@@ -433,11 +433,11 @@ or neither:
 
 ## Mode behaviour
 
-**`gated`** — Steps 1–10 apply as written.
+**`interactive` and `guided`** — Steps 1–10 apply as written.
 
-**`autonomous`** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
-(`skills/sdd/sdd-close-out/references/delegated.md`) and follow it. It holds every change this phase makes in `autonomous` mode. Also read it when the Architect resumes to decide a
-pending graduation proposal (Deciding the proposal later). Otherwise, in `gated` mode, do not read it.
+**Delegated modes (`supervised`, `autonomous`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+(`skills/sdd/sdd-close-out/references/delegated.md`) and follow it. It holds every change this phase makes in a delegated mode. Also read it when the Architect resumes to decide a
+pending graduation proposal (Deciding the proposal later). Otherwise, in `interactive` and `guided` mode, do not read it.
 
 ---
 
@@ -445,12 +445,12 @@ pending graduation proposal (Deciding the proposal later). Otherwise, in `gated`
 
 - Does not write or modify any code
 - Does not commit unrelated uncommitted changes — the final commit holds only this run's files
-- Does not run without the implementation having been accepted (by the Architect, or by its delegate in `autonomous` mode)
+- Does not run without the implementation having been accepted (by the Architect, or by its delegate in a delegated mode)
 - Does not close the workflow before all three audience documents are written
 - Does not fabricate TCO, cost, or budget figures in the executive document
 - Does not write the audience documents as polished prose — they are terse expansion seeds
 - Does not treat any audience document as shareable verbatim outside the development team
-- Does not self-initiate — it is entered only on the acceptance (the Architect's signal in `gated` mode, the delegate's passed gate test in `autonomous` mode)
+- Does not self-initiate — it is entered only on the acceptance (the Architect's signal in `interactive` and `guided` mode, the delegate's passed gate test in a delegated mode)
 
 ---
 
@@ -470,7 +470,7 @@ Close-out Phase is complete when:
 - [ ] Before/after results are present in `doc-technical.md` (or explicitly pending measurement)
 - [ ] `{{SUMMARY_FILE}}` is written and links to all three audience documents
 - [ ] Binding check done: every binding decision has its ADR or a line that says why not; the count line is in `phase.md` and the summary; every binding ADR is a promotion candidate
-- [ ] Durable-store graduation resolved: overrides graduated automatically (both cross-links written); project-wide candidates proposed to and decided by the Architect — or explicitly nothing to graduate (in `autonomous` mode: written as a pending Graduation Proposal)
+- [ ] Durable-store graduation resolved: overrides graduated automatically (both cross-links written); project-wide candidates proposed to and decided by the Architect — or explicitly nothing to graduate (in a delegated mode: written as a pending Graduation Proposal)
 - [ ] Feature node written (lightweight spine: `work-kind`, `date`, `touches`, `produced`; `produced-by` inverse on each graduated entry), unless the bundle was reverted; store `index.md` (every section, Documentation, System ontology, Diagnostics and Reconciliation records included) and `timeline.md` regenerated
 - [ ] The Phase 04 specification is graduated into the feature folder and the node's `specification` edge is set
 - [ ] The test register is regenerated with `--final` (exit 0), copied into the feature folder, and the node's `tests` edge is set (or the omission is explained)

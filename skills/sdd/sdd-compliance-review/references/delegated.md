@@ -1,12 +1,12 @@
-# Compliance & Review Phase (03) — autonomous mode
+# Compliance & Review Phase (03) — delegated modes
 
-**Applies when:** the effective mode of this phase is `autonomous`. Read it together with
+**Applies when:** the run's mode is a delegated mode (`supervised` or `autonomous`). Read it together with
 `skills/sdd/sdd-governing-workflow/references/delegated-execution.md`.
 
 > Part of the `sdd-compliance-review` skill (`../SKILL.md`). Step numbers, the Quality Criteria and section
 > names refer to that file. This file is the single source of truth for its content.
 
-**`autonomous`** — the delegate takes the Architect's decisions in this phase:
+**Delegated modes** — the delegate takes the Architect's decisions in this phase:
 
 - **Iteration.** Process every ADR in `adrs/` — those are the Architect's; you decide none. Run
   at most **two** iterations. If the Definition of Ready is still not met after the second, stop.
@@ -36,4 +36,4 @@
   Step 9 message.
 - **Verifier claims.** The code facts behind an ADR's rationale or a prototype's result
   (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Gate test).
-- Decision basis, stop conditions and records: **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`).
+- Decision basis, stop conditions and records: **Delegated Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`).

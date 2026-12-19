@@ -19,7 +19,7 @@ Read, in this order:
 | `phase-04-specification/phase.md` → Implementation Plan, Test Plan | the planned changes, the scope, the planned tests (`T-<n>`) |
 | `adrs/*.md` | each `DECIDED` ADR's Decision and Consequences; a `PENDING` placeholder decides nothing |
 | `phase-05-implementation/phase.md` → Deviations | each deviation and its Decision; an `APPROVED` deviation replaces the plan text it names |
-| `delegated-decisions.md` | context only; the Delegation domain (a later version) reviews it |
+| `decisions.md` (`delegated-decisions.md` in older bundles) | context only; the Delegation domain (a later version) reviews it |
 | `STATE.md` → work kind | the kind of every item from this bundle (`feature`, `fix`, `refactoring`) |
 
 ## 2. A feature node in the durable store

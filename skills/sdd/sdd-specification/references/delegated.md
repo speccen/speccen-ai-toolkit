@@ -1,12 +1,12 @@
-# Specification Phase (04) — autonomous mode
+# Specification Phase (04) — delegated modes
 
-**Applies when:** the effective mode of this phase is `autonomous`. Read it together with
+**Applies when:** the run's mode is a delegated mode (`supervised` or `autonomous`). Read it together with
 `skills/sdd/sdd-governing-workflow/references/delegated-execution.md`.
 
 > Part of the `sdd-specification` skill (`../SKILL.md`). Step numbers, the Quality Criteria and section
 > names refer to that file. This file is the single source of truth for its content.
 
-**`autonomous`** — Steps 1–8 are unchanged. The delegate approves the Implementation Plan and
+**Delegated modes** — Steps 1–8 are unchanged. The delegate approves the Implementation Plan and
 the Test Plan as part of the gate test (a recorded decision; waiving a test is never delegated)
 and replaces Steps 9 and 10 with:
 
@@ -35,4 +35,4 @@ and replaces Steps 9 and 10 with:
   point the plan changes or extends exists as described. At most one claim per plan step that
   touches existing code. The traceability rows stay with the self-check
   (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Gate test).
-- Decision basis, stop conditions and records: **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`).
+- Decision basis, stop conditions and records: **Delegated Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`).

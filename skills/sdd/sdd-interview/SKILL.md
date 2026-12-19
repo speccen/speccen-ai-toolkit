@@ -1,6 +1,6 @@
 ---
 name: sdd-interview
-description: Works through the open decisions of a speccen phase in strict rounds — a numbered table of clear questions, each with a proposed answer. In gated mode the Architect answers; in autonomous mode the delegate answers from the decision basis and records the same questions, so the decision tree stays traceable. Used in Phases 01, 03 and 04, for autonomous stops, and for the end-of-run review.
+description: Works through the open decisions of a speccen phase in strict rounds — a numbered table of clear questions, each with a proposed answer. In interactive and guided mode the Architect answers; in a delegated mode (supervised, autonomous) the delegate answers from the decision basis and records the same questions, so the decision tree stays traceable. Used in Phases 01, 03 and 04, for the stops of a delegated mode, and for the end-of-run review.
 metadata:
   inspired-by: "grilling, by Matt Pocock"
   inspired-by-url: "https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling"
@@ -17,8 +17,9 @@ metadata:
 
 A phase often has decisions to settle before it can write its output. This skill works through
 them in a strict rhythm of **rounds** — each round a numbered table of clear questions, each with a
-proposed answer. In `gated` mode the Architect answers. In `autonomous` mode the delegate answers
-from the decision basis and writes down the same questions and answers.
+proposed answer. In `interactive` and `guided` mode the Architect answers. In a delegated mode
+(`supervised`, `autonomous`) the delegate answers from the decision basis and writes down the same
+questions and answers.
 
 Either way the bundle keeps one record: what was asked, what was proposed, who decided, on what
 basis, and what depended on what. That record is a **decision tree a reviewer can follow**.
@@ -30,18 +31,18 @@ basis, and what depended on what. That record is a **decision tree a reviewer ca
 - **Phase 03:** for open questions and every undecided (`PENDING`) ADR, one question per ADR.
 - **Phase 04:** for material choices the analysis and the ADRs leave open, before the plan is
   written.
-- **Stops** in `autonomous` mode — see **Stop rounds**.
-- **The review** after an `autonomous` run — see **The review round**.
+- **Stops** in a delegated mode — see **Stop rounds**.
+- **The review** after a delegated run — see **The review round**.
 - **On request:** whenever the Architect asks to be interviewed.
 
 ## Outside a bundle (audit and code skills)
 
 The audit skills (`skills/audit/`) and the code skills (`skills/code/`) have no phases and no
-`autonomous` mode. They use this skill for a series of dependent decisions, with these
+delegated mode. They use this skill for a series of dependent decisions, with these
 adaptations; everything else (frontier, round format, answers that are not a choice, closing
 question) applies unchanged:
-- **`gated` only.** The Architect answers; the delegate never does, so there is no
-  `delegated-decisions.md`, no stop round and no review round.
+- **`interactive` only.** The Architect answers; the delegate never does, so there is no
+  `decisions.md`, no stop round and no review round.
 - **No reach.** There is no bundle and no `adrs/`, so questions get no reach marking.
 - **Numbering** uses the calling skill instead of a phase: `code-documentation/3`,
   `audit-gate/2`. The numbers run on across rounds.
@@ -107,11 +108,12 @@ Every round follows the same five steps — no step is skipped and no step is me
      plain "yes" then takes the answer and the ADR.
    - This table is the interview's own format. It does not use the `AskUserQuestion` tool.
 3. **Answer.**
-   - `gated`: wait for the Architect. Never answer for them and never continue on an assumed
+   - `interactive` and `guided`: wait for the Architect. Never answer for them and never continue on an assumed
      answer.
-   - `autonomous`: answer each question yourself from the decision basis (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`). A question the basis decides, or a non-material one it leaves open,
+   - A delegated mode: answer each question yourself from the decision basis (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`). A question the basis decides, or a non-material one it leaves open,
      you answer — it is a delegated decision. A material question the basis does not decide goes
-     into a **stop round**. In Phase 01, a question Phase 02 can investigate becomes a working
+     into a **stop round** in `supervised`; in `autonomous` you take your proposed answer (see
+     **Stop rounds**). In Phase 01, a question Phase 02 can investigate becomes a working
      hypothesis.
 4. **Record.**
    - `log.md`: every answer — the Architect's verbatim (Invariant 5), the delegate's with its
@@ -143,10 +145,10 @@ Every round follows the same five steps — no step is skipped and no step is me
   exactly that, with their words.
 - **A question back** — answer it, then ask the question again.
 
-## Stop rounds (`autonomous`)
+## Stop rounds (delegated modes)
 
 When the delegate meets material questions that the decision basis does not decide, and the
-phase's effective `stops` is `ask` (with `proceed`, see below):
+mode is `supervised` (for `autonomous`, see below):
 
 - **Collect them.** Carry on only with work that does not depend on them. Put them to the
   Architect together, as one round — at the latest when nothing independent is left, or at the
@@ -156,14 +158,14 @@ phase's effective `stops` is `ask` (with `proceed`, see below):
   but the phase's gate test cannot pass while a parked question of that phase is unanswered. A
   question that blocks stays a stop. In Phase 01, "later" makes a working hypothesis instead.
 
-**With `stops: proceed`** there is no stop round for these questions. The delegate answers each
+**In `autonomous`** there is no stop round for these questions. The delegate answers each
 with its proposed answer, as a delegated decision marked `MATERIAL — unconfirmed` (governing
 skill → Proceeding on a proposal), and the review round puts it to the Architect. Questions that
 meet a hard stop (conflicting basis, new dependency, irreversible action) still go in a stop round.
 
-## The review round (after an `autonomous` run)
+## The review round (after a delegated run)
 
-When an `autonomous` run ends, or whenever the Architect asks to review it, put one interview to
+When a delegated run ends, or whenever the Architect asks to review it, put one interview to
 the Architect:
 
 Put the questions in this order:
@@ -197,7 +199,7 @@ promotion.
 ## When the interview is done
 
 The interview ends once no open decision remains on the tree — each branch has been worked
-through and nothing rests on an assumption. In `gated` mode, then:
+through and nothing rests on an assumption. In `interactive` and `guided` mode, then:
 
 1. Give a short closing summary of the decisions — in the Architect's words where possible,
    each with its `[number | text]` subject (governing skill → Structured questions).
@@ -212,7 +214,7 @@ through and nothing rests on an assumption. In `gated` mode, then:
 3. On "not yet", ask what is wrong and run another round. On "yes", hand back to the calling
    phase, which writes its output.
 
-In `autonomous` mode there is no closing question: the recorded rounds stand, and the review
+In a delegated mode there is no closing question: the recorded rounds stand, and the review
 round puts them to the Architect afterwards.
 
 ## What this skill produces
@@ -220,11 +222,11 @@ round puts them to the Architect afterwards.
 - `log.md`: every answer, with its question reference.
 - `{{PHASE_FILE}}`: the `## Interview` section (anchor `interview`), one table per round, showing
   dependencies and who answered.
-- `delegated-decisions.md`: one `DD-<n>` per question the delegate answered, linked both ways.
+- `decisions.md`: one `DD-<n>` per question the delegate answered, linked both ways.
 - Open items, for every question answered "later" or left when the Architect stopped.
 
 The Architect's answers are their own words, so they belong to the decision basis that later
-`autonomous` phases rely on.
+phases of a delegated mode rely on.
 
 ## What this skill does NOT do
 
@@ -232,7 +234,7 @@ The Architect's answers are their own words, so they belong to the decision basi
 - Does not ask a question while its prerequisites are open
 - Does not choose a status or a promotion — it records what the Architect states
 - Does not write the phase's analysis, ADRs or `STATE.md`
-- Does not let a `gated` phase continue before its closing question is answered "yes"
+- Does not let an `interactive` or `guided` phase continue before its closing question is answered "yes"
 
 ## Quality Criteria
 
@@ -243,4 +245,4 @@ The Architect's answers are their own words, so they belong to the decision basi
 - [ ] Every delegate answer is a `DD-<n>`, linked both ways, with its reach
 - [ ] Inside a bundle, every binding question was marked `binding (B-<n>) — record as ADR` in its Proposed cell
 - [ ] Every "later" and every question left by a "stop" is an open item or a parked question
-- [ ] `gated`: the closing question was answered "yes" before the calling phase continued
+- [ ] `interactive` / `guided`: the closing question was answered "yes" before the calling phase continued

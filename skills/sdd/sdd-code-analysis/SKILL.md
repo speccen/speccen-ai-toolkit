@@ -408,7 +408,7 @@ description: <one-line outcome>
 
 ### Step 7 — Update workflow state
 
-*These steps are the `gated` hand-off. In `autonomous` mode see **Mode behaviour** below.*
+*These steps are the `interactive` and `guided` hand-off. In a delegated mode see **Mode behaviour** below.*
 
 Update `{{FOLDER_NAME}}/STATE.md`:
 - `Phase Status` → `AWAITING ARCHITECT REVIEW`
@@ -427,11 +427,11 @@ Update `{{FOLDER_NAME}}/STATE.md`:
 
 ## Mode behaviour
 
-**`gated`** — Steps 7 and 8 apply as written: the phase ends with a stop, and the Architect's
+**`interactive` and `guided`** — Steps 7 and 8 apply as written: the phase ends with a stop, and the Architect's
 signal advances it.
 
-**`autonomous`** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
-(`skills/sdd/sdd-code-analysis/references/delegated.md`) and follow it. It holds every change this phase makes in `autonomous` mode. In `gated` mode, do not read it.
+**Delegated modes (`supervised`, `autonomous`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+(`skills/sdd/sdd-code-analysis/references/delegated.md`) and follow it. It holds every change this phase makes in a delegated mode. In `interactive` and `guided` mode, do not read it.
 
 ---
 
@@ -443,7 +443,7 @@ signal advances it.
 - Does not make findings without tracing them to observed code
 - Does not generate the evolution-gap doc on generic "modernization" grounds — only on evidence-backed structural blockers
 - Does not put a solution, timeline, or cost in the evolution-gap doc
-- Does not advance to Phase 03 without the Architect's signal (`gated`) or a passed delegate gate check (`autonomous`)
+- Does not advance to Phase 03 without the Architect's signal (`interactive`, `guided`) or a passed delegate gate check (a delegated mode)
 
 ---
 
@@ -466,5 +466,5 @@ Phase 02 output is complete when:
 - [ ] Evolution-gap determination made: doc generated (evidence-backed) or negative recorded visibly in the summary
 - [ ] `{{SUMMARY_FILE}}` is written and links back to the phase file
 - [ ] `index.md` lists every bundle file this phase wrote, with its current `status` and `description`
-- [ ] `gated`: `STATE.md` reflects `AWAITING ARCHITECT REVIEW`
-- [ ] `autonomous`: `## Delegate gate check` is written in the summary, with evidence for every item
+- [ ] `interactive` / `guided`: `STATE.md` reflects `AWAITING ARCHITECT REVIEW`
+- [ ] Delegated modes: `## Delegate gate check` is written in the summary, with evidence for every item

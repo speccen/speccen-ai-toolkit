@@ -1,18 +1,18 @@
-# Feature Analysis Phase (01) — autonomous mode
+# Feature Analysis Phase (01) — delegated modes
 
-**Applies when:** the effective mode of this phase is `autonomous`. Read it together with
+**Applies when:** the run's mode is a delegated mode (`supervised` or `autonomous`). Read it together with
 `skills/sdd/sdd-governing-workflow/references/delegated-execution.md`.
 
 > Part of the `sdd-feature-analysis` skill (`../SKILL.md`). Step numbers, the Quality Criteria and section
 > names refer to that file. This file is the single source of truth for its content.
 
-**`autonomous`** — the delegate ends the phase with its gate test, in place of Steps 5 and 6:
+**Delegated modes** — the delegate ends the phase with its gate test, in place of Steps 5 and 6:
 
 - Run the interview yourself (Step 2a): the same numbered questions, answered from the decision
   basis and recorded with who answered. Phase 01 is discovery: an open question that Phase 02 can
   investigate becomes a **working hypothesis** with its target phase — not a stop. Only an open
   question that **blocks Phase 02** (for example, which system or area), and that the basis cannot
-  answer, is a stop. A non-material choice is decided and recorded in `delegated-decisions.md`.
+  answer, is a stop. A non-material choice is decided and recorded in `decisions.md`.
 - Run the Quality Criteria of `../SKILL.md` item by item with cited evidence.
 - Write `## Delegate gate check` into `{{SUMMARY_FILE}}`, then transition (Phase Transition
   Protocol). Send no Step 6 message.
@@ -22,4 +22,4 @@
   `## Binding decisions for Phase 03` in `{{PHASE_FILE}}` (one row each: `DD-<n>` subject, the
   tests that hold). Phase 03 writes their ADRs; this phase writes none
   (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Binding decisions).
-- Decision basis, stop conditions and records: **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`).
+- Decision basis, stop conditions and records: **Delegated Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`).
