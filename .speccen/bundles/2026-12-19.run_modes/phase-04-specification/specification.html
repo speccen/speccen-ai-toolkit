@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>run modes — Specification</title>
+<!--
+type: Specification
+phase: "04 — Specification"
+status: COMPLETE
+description: Intent specification — one word per run (interactive, guided, supervised, autonomous), --mode, config version 6 with repairs, a migration that maps old values
+-->
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#5f5e58;--line:#d9d6cc;--card:#ffffff;--accent:#2f5d8a;--new:#e6f2e6;--newline:#3f8a4a;--chg:#fff3d6;--chgline:#b7861e;--code:#f2f0ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe6;--muted:#a8a69d;--line:#3a3935;--card:#1f1f1d;--accent:#8db6e0;--new:#1d2e1f;--newline:#6fbf7a;--chg:#33290f;--chgline:#d9a940;--code:#262624}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe6;--muted:#a8a69d;--line:#3a3935;--card:#1f1f1d;--accent:#8db6e0;--new:#1d2e1f;--newline:#6fbf7a;--chg:#33290f;--chgline:#d9a940;--code:#262624}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .3em}
+h2{font-size:1.25rem;margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.4em 0 .4em}
+p,li{max-width:72ch}
+.lede{color:var(--muted);font-size:1.05rem}
+.nav{font-size:.9rem;margin:.4em 0 1em}
+.nav a{color:var(--accent)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.facts li{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:.85rem}
+.toc{font-size:.9rem;columns:2;column-gap:24px;padding-left:18px}
+@media (max-width:600px){.toc{columns:1}}
+a{color:var(--accent)}
+code{background:var(--code);padding:1px 4px;border-radius:3px;font-size:.88em}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+tr.new td{background:var(--new)}
+tr.chg td{background:var(--chg)}
+.legend{font-size:.82rem;color:var(--muted)}
+.legend span{display:inline-block;padding:0 6px;border-radius:3px;margin-right:6px}
+.req{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px;margin:10px 0}
+.req h3{margin:.1em 0 .3em}
+.req ul{margin:.3em 0;padding-left:20px}
+figure{margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
+svg text{fill:var(--fg);font:13px system-ui,sans-serif}
+svg .box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+svg .boxnew{fill:var(--new);stroke:var(--newline);stroke-width:1.5}
+svg .boxchg{fill:var(--chg);stroke:var(--chgline);stroke-width:1.5}
+svg .arrow{stroke:var(--muted);stroke-width:1.5;fill:none;marker-end:url(#ah)}
+svg .arrownew{stroke:var(--newline);stroke-width:2;fill:none;marker-end:url(#ahn)}
+svg .small{font-size:11px;fill:var(--muted)}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.verdict{font-weight:600}
+
+h4{font-size:.95rem;margin:.8em 0 .2em}
+</style>
+</head>
+<body>
+<main>
+<p class="nav"><a href="../index.md">Index</a> · <a href="../STATE.md">State</a> · <a href="../log.md">Log</a> · Reduced view: <a href="./specification.md">specification.md</a></p>
+<h1>run modes — Specification</h1>
+<p class="lede">Intent, before the build. Assembled from the phase files 01–04; they stay the source of truth.</p>
+<ul class="facts"><li>Kind: feature</li><li>Mode: autonomous</li><li>Bundle test level: light</li><li>12 requirements</li><li>13 planned tests</li><li>10 binding ADRs (pending)</li></ul>
+<ul class="toc"><li><a href="#context">The four modes (context)</a></li><li><a href="#what-is-being-built">What is being built</a></li><li><a href="#what-already-exists">What already exists</a></li><li><a href="#decisions">Decisions and constraints</a></li><li><a href="#how">How it will be built</a></li><li><a href="#requirements">Requirements &amp; acceptance scenarios</a></li></ul>
+<h2 id="context">The four modes (context)</h2>
+<figure><svg viewBox="0 0 780 230" width="100%" role="img" aria-label="The four run modes, from most to least Architect presence">
+<rect class="boxchg" x="10" y="20" width="175" height="74" rx="6"/><text x="97" y="44" text-anchor="middle">interactive</text><text x="97" y="62" text-anchor="middle" class="small">was gated</text><text x="97" y="80" text-anchor="middle" class="small">you answer, you give every go</text>
+<rect class="boxnew" x="205" y="20" width="175" height="74" rx="6"/><text x="292" y="44" text-anchor="middle">guided</text><text x="292" y="62" text-anchor="middle" class="small">new</text><text x="292" y="80" text-anchor="middle" class="small">you answer 01; 02 follows</text>
+<rect class="boxchg" x="400" y="20" width="175" height="74" rx="6"/><text x="487" y="44" text-anchor="middle">supervised</text><text x="487" y="62" text-anchor="middle" class="small">was autonomous + ask</text><text x="487" y="80" text-anchor="middle" class="small">delegate; stops on open choices</text>
+<rect class="boxchg" x="595" y="20" width="175" height="74" rx="6"/><text x="682" y="44" text-anchor="middle">autonomous</text><text x="682" y="62" text-anchor="middle" class="small">was autonomous + proceed</text><text x="682" y="80" text-anchor="middle" class="small">delegate; stops on hard stops</text>
+<line x1="20" y1="130" x2="760" y2="130" stroke="currentColor"/><text x="20" y="150" class="small">more Architect presence</text><text x="760" y="150" text-anchor="end" class="small">less Architect presence</text>
+<rect class="box" x="10" y="165" width="370" height="46" rx="6"/><text x="195" y="193" text-anchor="middle">Phase skills: the "Architect decides" branch</text>
+<rect class="box" x="400" y="165" width="370" height="46" rx="6"/><text x="585" y="193" text-anchor="middle">Phase skills: the "delegate decides" branch</text>
+</svg><figcaption>Yellow boxes are renamed modes. The green box is new. The two lower boxes are the branches that exist today; the four modes map onto them.</figcaption></figure>
+<details><summary>Detail: the flow after the change</summary>
+<p>See the target-state diagram in the <a href="./phase.md#implementation-plan">Implementation Plan</a> and the current flow in <a href="../phase-02-code-analysis/phase.md#code-analysis">Phase 02</a>.</p>
+</details>
+<h2 id="what-is-being-built">What is being built</h2>
+<p>One word per run tells speccen how much the Architect is present. There are four modes: <code>interactive</code> (the Architect answers and gives every go), <code>guided</code> (the Architect answers the Phase 01 interview, then Phase 02 starts with no stop), <code>supervised</code> (the delegate decides and stops on every open material decision) and <code>autonomous</code> (the delegate decides and proposes, and stops only on hard stops). The mode is chosen once per run, at session start or with <code>--mode</code>. Config version 6 removes <code>stops</code> and the per-phase <code>mode</code>, and replaces <code>fixes</code> with a <code>repairs:</code> block. <code>factory</code> is reserved for issue #63. Sources: <a href="../phase-01-feature-analysis/phase.md#feature-description">Phase 01</a>, <a href="../files/gh-61-run-modes.md">brief</a>. </p>
+<h2 id="what-already-exists">What already exists</h2>
+<p>Two keys, <code>mode</code> and <code>stops</code>, set the behaviour, at top level and per phase, with a <code>fixes</code> budget. Every phase skill already has two branches: the Architect decides, or the delegate decides. <code>ask</code> and <code>proceed</code> differ only in stop condition 1. Every upgrade so far only added keys, and the AI may not write bundle or local config files. Bundle files carry no version. 49 files name the old words. Source: <a href="../phase-02-code-analysis/phase.md#outcome">Phase 02</a>. </p>
+<h2 id="decisions">Decisions and constraints</h2>
+<p class="legend"><span style="background:var(--new)">new</span> All are binding placeholders: proposed by the delegate, decided by the Architect in the review round.</p>
+<div class="tablewrap"><table><tr><th>ADR (PENDING, binding)</th><th>Decision (proposed)</th></tr><tr class="new"><td><a href="../adrs/2026-12-19.guided_exit_from_phase_01.md"><code>2026-12-19.guided_exit_from_phase_01</code></a></td><td><code>guided</code> keeps the closing question; its "yes" and the gate test start Phase 02</td></tr><tr class="new"><td><a href="../adrs/2026-12-19.guided_phase_01_gate_test.md"><code>2026-12-19.guided_phase_01_gate_test</code></a></td><td>the delegated-mode gate test checks Phase 01 in <code>guided</code>; then a stop if it still fails</td></tr><tr class="new"><td><a href="../adrs/2026-12-19.mode_parameter_at_bundle_creation.md"><code>2026-12-19.mode_parameter_at_bundle_creation</code></a></td><td><code>--mode</code> applies only when a bundle is created</td></tr><tr class="new"><td><a href="../adrs/2026-12-19.repairs_retrospective_key_added_now.md"><code>2026-12-19.repairs_retrospective_key_added_now</code></a></td><td><code>repairs.retrospective</code> is added now, for <code>factory</code> only</td></tr><tr class="new"><td><a href="../adrs/2026-12-19.v6_upgrade_rewrites_project_file_only.md"><code>2026-12-19.v6_upgrade_rewrites_project_file_only</code></a></td><td>the upgrade rewrites the project file; other files are mapped when read</td></tr><tr class="new"><td><a href="../adrs/2026-12-19.v5_bundle_files_mapped_with_kept_stops.md"><code>2026-12-19.v5_bundle_files_mapped_with_kept_stops</code></a></td><td>new bundle files carry <code>version: 6</code>; the project keeps <code>v5-stops</code></td></tr><tr class="new"><td><a href="../adrs/2026-12-19.per_phase_setup_dropped.md"><code>2026-12-19.per_phase_setup_dropped</code></a></td><td>the per-phase setup "you own the specification and the accept" is dropped</td></tr><tr class="new"><td><a href="../adrs/2026-12-19.invalid_repairs_values_count_lowest.md"><code>2026-12-19.invalid_repairs_values_count_lowest</code></a></td><td>invalid <code>repairs</code> values count as 1, 1, 0</td></tr><tr class="new"><td><a href="../adrs/2026-12-19.delegated_reference_files_renamed.md"><code>2026-12-19.delegated_reference_files_renamed</code></a></td><td><code>delegated-execution.md</code> and <code>references/delegated.md</code></td></tr><tr class="new"><td><a href="../adrs/2026-12-19.decisions_file_type_renamed.md"><code>2026-12-19.decisions_file_type_renamed</code></a></td><td><code>decisions.md</code> has <code>type: Decisions</code></td></tr></table></div>
+<p>Standing decisions kept: the gate budget's range 1–10, default 5, invalid 1 (now <code>repairs.gate</code>). Source: <a href="../phase-03-compliance-review/phase.md#adrs">Phase 03</a>.</p>
+<details><summary>Detail: the version-6 upgrade</summary>
+<div class="tablewrap"><table><tr><th>Version 5 (effective)</th><th>Version 6</th></tr>
+<tr class="chg"><td><code>mode: gated</code> (any <code>stops</code>)</td><td><code>mode: interactive</code></td></tr>
+<tr class="chg"><td><code>mode: autonomous</code> with <code>stops: ask</code>, or <code>stops</code> missing</td><td><code>mode: supervised</code></td></tr>
+<tr class="chg"><td><code>mode: autonomous</code> with <code>stops: proceed</code></td><td><code>mode: autonomous</code></td></tr>
+<tr class="chg"><td><code>fixes: n</code></td><td><code>repairs.gate: n</code>; <code>repairs.tests: 2</code>; <code>repairs.retrospective: 2</code></td></tr>
+<tr class="new"><td>old top-level <code>stops</code></td><td><code>v5-stops</code>, read only for older bundle files</td></tr></table></div>
+<p>Only the project file is rewritten. Bundle and local files without <code>version: 6</code> are mapped when read.</p>
+</details>
+<h2 id="how">How it will be built</h2>
+<p>Six phases: (1) failing text tests, (2) the governing skill and its references, (3) the phase skills, (4) the decisions file, (5) the start command and the documentation, (6) the guardrail lock and full validation. Source: <a href="./phase.md#implementation-plan">Implementation Plan</a>. </p>
+<h2 id="requirements">Requirements &amp; acceptance scenarios</h2>
+<div class="req" id="r-1"><h3>Requirement R-1: The <code>mode</code> key takes four values</h3><p>The configuration SHALL accept <code>interactive</code>, <code>guided</code>, <code>supervised</code> and <code>autonomous</code> as values of the top-level <code>mode</code>, with <code>interactive</code> as the default, and SHALL resolve every doubt to <code>interactive</code>.</p><h4>Scenario: the four values are listed</h4><ul><li>WHEN a reader opens the key reference and the governing key table</li><li>THEN the <code>mode</code> rows list the four values, and the default is <code>interactive</code></li></ul><h4>Scenario: an invalid value is <code>interactive</code></h4><ul><li>WHEN a file sets <code>mode: nonsense</code> (or <code>mode: factory</code>)</li><li>THEN that level counts as <code>interactive</code>, and the fail-safe says so</li></ul></div><div class="req" id="r-2"><h3>Requirement R-2: One mode per run</h3><p>The configuration SHALL NOT have <code>stops</code>, <code>fixes</code>, or a per-phase <code>mode</code>, <code>stops</code> or <code>fixes</code>; the mode SHALL resolve from the top-level key only.</p><h4>Scenario: the removed keys are gone</h4><ul><li>WHEN a reader opens the key reference and the project template</li><li>THEN no row and no template line names <code>stops</code>, <code>fixes</code> or a per-phase <code>mode</code></li></ul></div><div class="req" id="r-3"><h3>Requirement R-3: The mode is chosen at session start or with <code>--mode</code></h3><p>The Session Start Protocol SHALL offer the four modes, SHALL take <code>--mode &lt;value&gt;</code> from the start command at bundle creation, SHALL refuse <code>factory</code> and unknown values in one line, and SHALL ignore a different <code>--mode</code> on resume with one line.</p><h4>Scenario: the Mode question</h4><ul><li>WHEN a new bundle has no <code>--mode</code></li><li>THEN the Mode question lists the four modes, the project default first</li></ul><h4>Scenario: a refused value</h4><ul><li>WHEN <code>--mode factory</code> is given</li><li>THEN one line says so, and the Mode question is asked</li></ul><h4>Scenario: resume with another mode</h4><ul><li>WHEN a bundle in <code>autonomous</code> resumes with <code>--mode guided</code></li><li>THEN one line says so, and the run stays <code>autonomous</code></li></ul></div><div class="req" id="r-4"><h3>Requirement R-4: <code>guided</code> leaves Phase 01 without a go signal</h3><p>In <code>guided</code> the Phase 01 skill SHALL keep the closing question, SHALL run the gate test after its "yes", SHALL start Phase 02 when the gate test passes, and SHALL stop for the Architect when the gate test still fails after <code>repairs.gate</code>.</p><h4>Scenario: the gate test passes</h4><ul><li>WHEN the Architect answers "yes" and the gate test passes</li><li>THEN Phase 02 starts with no go signal</li></ul><h4>Scenario: the gate test keeps failing</h4><ul><li>WHEN the gate test still fails after <code>repairs.gate</code> repairs</li><li>THEN the run stops and asks the Architect</li></ul></div><div class="req" id="r-5"><h3>Requirement R-5: Stop condition 1 follows the mode</h3><p>Stop condition 1 SHALL be a stop in <code>supervised</code> and SHALL be a recorded proposal in <code>autonomous</code>; hard stops SHALL stay stops in both.</p><h4>Scenario: an open material decision</h4><ul><li>WHEN the basis leaves a material decision open</li><li>THEN <code>supervised</code> stops, and <code>autonomous</code> records its proposal as <code>MATERIAL — unconfirmed (taken under autonomous)</code></li></ul></div><div class="req" id="r-6"><h3>Requirement R-6: The <code>repairs:</code> block</h3><p>The configuration SHALL have a top-level <code>repairs:</code> block with <code>gate</code> (1–10, default 5), <code>tests</code> (1–5, default 2) and <code>retrospective</code> (0–5, default 2, <code>factory</code> only); an invalid value SHALL count as 1, 1 and 0; the Phase 03 iteration cap SHALL stay two.</p><h4>Scenario: the budgets are read</h4><ul><li>WHEN a gate test fails, or a planned test stays red</li><li>THEN the budget comes from <code>repairs.gate</code> or <code>repairs.tests</code></li></ul><h4>Scenario: an invalid budget</h4><ul><li>WHEN <code>repairs.tests: many</code> is set</li><li>THEN it counts as 1</li></ul></div><div class="req" id="r-7"><h3>Requirement R-7: The version-6 upgrade rewrites the project file</h3><p>Step 0 SHALL upgrade a version-5 project file to version 6 by mapping effective values, SHALL keep the old top-level <code>stops</code> as <code>v5-stops</code>, SHALL report each removed per-phase value in one line, and SHALL set <code>version: 6</code>.</p><h4>Scenario: <code>stops</code> missing everywhere</h4><ul><li>WHEN a version-5 project file has <code>mode: autonomous</code> and no <code>stops</code></li><li>THEN version 6 has <code>mode: supervised</code> and <code>v5-stops: ask</code></li></ul><h4>Scenario: <code>proceed</code></h4><ul><li>WHEN a version-5 project file has <code>mode: autonomous</code> and <code>stops: proceed</code></li><li>THEN version 6 has <code>mode: autonomous</code> and <code>v5-stops: proceed</code></li></ul></div><div class="req" id="r-8"><h3>Requirement R-8: Older bundle and local files are mapped when read</h3><p>A bundle or local file without <code>version: 6</code> SHALL be mapped when read, with its own <code>stops</code>, else the project's <code>v5-stops</code>, else <code>ask</code>; it SHALL NOT be rewritten; new bundle files SHALL carry <code>version: 6</code>.</p><h4>Scenario: an older bundle resumes</h4><ul><li>WHEN a bundle file without <code>version</code> says <code>mode: autonomous</code>, and the project has <code>v5-stops: proceed</code></li><li>THEN the run is <code>autonomous</code>, one line names the mapping, and the file is unchanged</li></ul></div><div class="req" id="r-9"><h3>Requirement R-9: The new words replace <code>gated</code></h3><p>Every place that names the mode value <code>gated</code> SHALL name <code>interactive</code>; text that describes a skill's own fixed gates SHALL keep its words; the plugin keywords SHALL name the new modes.</p><h4>Scenario: no mode value <code>gated</code> is left</h4><ul><li>WHEN the skills, commands, agents, README, ARCHITECTURE and plugin files are scanned for `<code> </code>gated<code> </code>`</li><li>THEN the only hits are in the version-6 mapping text</li></ul></div><div class="req" id="r-10"><h3>Requirement R-10: Delegated-mode references are renamed</h3><p>The delegated-mode references SHALL be <code>delegated-execution.md</code> and <code>references/delegated.md</code>, every link SHALL resolve, and the guardrail check SHALL pass.</p><h4>Scenario: the renamed files</h4><ul><li>WHEN the guardrail check runs</li><li>THEN it prints <code>ok</code>, and no <code>autonomous-execution.md</code> or <code>references/autonomous.md</code> exists</li></ul></div><div class="req" id="r-11"><h3>Requirement R-11: The decisions file is <code>decisions.md</code></h3><p>The bundle decision record SHALL be <code>decisions.md</code> with <code>type: Decisions</code>; a bundle created before version 6 SHALL keep <code>delegated-decisions.md</code>, read when <code>decisions.md</code> is absent.</p><h4>Scenario: an older bundle</h4><ul><li>WHEN a bundle has <code>delegated-decisions.md</code> and no <code>decisions.md</code></li><li>THEN the skills read <code>delegated-decisions.md</code></li></ul></div><div class="req" id="r-12"><h3>Requirement R-12: The README stays a true copy</h3><p>The README config block SHALL equal the configuration template, and the README examples SHALL use no <code>stops</code> and no per-phase <code>mode</code>.</p><h4>Scenario: the copy</h4><ul><li>WHEN the README block and the template block are compared</li><li>THEN they are equal</li></ul></div>
+</main>
+</body>
+</html>

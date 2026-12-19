@@ -68,7 +68,7 @@ Implementation Plan.
 - If it **already exists**: do not overwrite it. Notify the Architect:
   > "An Implementation Plan already exists. Do you want me to extend it, replace it,
   > or leave it as-is?"
-  Wait for explicit instruction before proceeding. In `autonomous` mode the delegate decides on
+  Wait for explicit instruction before proceeding. In a delegated mode the delegate decides on
   the decision basis and records the choice; replacing the plan counts as a material choice.
 
 - If it **does not exist**: proceed to Step 3.
@@ -169,13 +169,13 @@ here — link to it; this subsection is the to-be view only.
 
 Settle any material choice that the analysis and the ADRs leave open with the
 **`sdd-interview`** skill (`skills/sdd/sdd-interview/SKILL.md`) before you write the plan. In
-`autonomous` mode the delegate answers what the basis decides and puts the rest to the Architect
+a delegated mode the delegate answers what the basis decides and puts the rest to the Architect
 as one stop round.
 
 **Binding decisions become ADRs here.** Run the reach tests (governing skill → Gate Enforcement
 → Binding decisions) on every decision this phase takes — in the interview and while you write
-the plan (a lock, a batch size, an ordering rule). In `gated` mode, a binding answer is recorded
-as an ADR on the interview's closing "yes". In `autonomous` mode, the delegate writes a binding
+the plan (a lock, a batch size, an ordering rule). In `interactive` and `guided` mode, a binding answer is recorded
+as an ADR on the interview's closing "yes". In a delegated mode, the delegate writes a binding
 placeholder ADR for each one it answers. List every binding ADR of this phase in
 `{{PHASE_FILE}}` under:
 
@@ -296,7 +296,7 @@ row the plan holds is written and checked in Phase 05 by its class, with no muta
 acceptance scenarios stay; for each one, the plan names the check that will show its THEN in
 Phase 05 (a planned test, a command and its expected output, or a file to read). `none` is not
 allowed for a refactoring: if the kind is `refactoring` at level `none`, that is a stop in
-`autonomous` mode and a question to the Architect in `gated` mode — only the Architect changes
+a delegated mode and a question to the Architect in `interactive` and `guided` mode — only the Architect changes
 the level or the kind.
 
 The profile is where the plan starts, not a rule: a row that departs from it says why in its
@@ -563,7 +563,7 @@ description: <one-line outcome>
 
 ### Step 9 — Update workflow state
 
-*These steps are the `gated` hand-off. In `autonomous` mode see **Mode behaviour** below.*
+*These steps are the `interactive` and `guided` hand-off. In a delegated mode see **Mode behaviour** below.*
 
 Update `{{FOLDER_NAME}}/STATE.md`:
 - `Phase Status` → `AWAITING ARCHITECT REVIEW`
@@ -580,11 +580,11 @@ Update `{{FOLDER_NAME}}/STATE.md`:
 
 ## Mode behaviour
 
-**`gated`** — Steps 9 and 10 apply as written: the Architect reviews the plan and the
+**`interactive` and `guided`** — Steps 9 and 10 apply as written: the Architect reviews the plan and the
 specification and signals go for Phase 05.
 
-**`autonomous`** — before the phase starts, read [`references/autonomous.md`](references/autonomous.md)
-(`skills/sdd/sdd-specification/references/autonomous.md`) and follow it. It holds every change this phase makes in `autonomous` mode. In `gated` mode, do not read it.
+**Delegated modes (`supervised`, `autonomous`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+(`skills/sdd/sdd-specification/references/delegated.md`) and follow it. It holds every change this phase makes in a delegated mode. In `interactive` and `guided` mode, do not read it.
 
 ---
 
@@ -596,11 +596,11 @@ specification and signals go for Phase 05.
 - Does not make the Implementation Plan vague to preserve flexibility
 - Does not fabricate TCO, cost, or budget figures in the executive seed
 - Does not write the stakeholder seeds as polished prose — they are terse, forward-looking seeds
-- Does not treat the stakeholder seeds as an approval gate — only the go signal unlocks Phase 05 (the Architect's in `gated` mode, the delegate's passed gate test in `autonomous` mode)
+- Does not treat the stakeholder seeds as an approval gate — only the go signal unlocks Phase 05 (the Architect's in `interactive` and `guided` mode, the delegate's passed gate test in a delegated mode)
 - Does not author the specification independently — it is an assembled projection of the phase files, so it cannot drift
 - Does not invent requirements or scope in the specification beyond Phase 01 intent and Phase 03 decisions
 - Does not invent a rationale — a Why cites a source, or says none is recorded
-- Does not advance to Phase 05 without the Architect's go signal (`gated`) or a passed delegate gate check (`autonomous`)
+- Does not advance to Phase 05 without the Architect's go signal (`interactive`, `guided`) or a passed delegate gate check (a delegated mode)
 
 ---
 
@@ -631,5 +631,5 @@ Phase 04 output is complete when:
 - [ ] Every binding decision of this phase has its binding ADR, listed under `## ADRs raised in this phase` in `phase.md` and in the summary
 - [ ] `{{SUMMARY_FILE}}` is written and links to the plan, the specification, and both stakeholder seeds
 - [ ] `index.md` lists every bundle file this phase wrote, with its current `status` and `description`
-- [ ] `gated`: `STATE.md` reflects `AWAITING ARCHITECT REVIEW`
-- [ ] `autonomous`: `## Delegate gate check` is written in the summary, with evidence for every item
+- [ ] `interactive` / `guided`: `STATE.md` reflects `AWAITING ARCHITECT REVIEW`
+- [ ] Delegated modes: `## Delegate gate check` is written in the summary, with evidence for every item

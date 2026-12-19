@@ -22,7 +22,7 @@ Invocation: `/speccen:arch-data-probe [question]`.
 2. **Every query is approved before it runs.** Show the SQL that `probe.py check` prints and run
    only the query ids the person approves. A query on a table above 10 million estimated rows
    needs its own confirmation. Never run a round on your own initiative, and never in
-   `autonomous` mode.
+   a delegated mode.
 3. **Aggregates only.** Results are counts, distinct counts, and min / max of dates and numbers,
    grouped only as [references/PLAN.md](references/PLAN.md) allows. Never ask for, print or
    record row values, and never work around a refusal of `probe.py`.

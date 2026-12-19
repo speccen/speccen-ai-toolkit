@@ -136,7 +136,7 @@ not merely link to them — it **brings the key reasoning onto the page**, in ST
 - **Verdict honesty.** For each notable change or addition, state an honest verdict —
   required, required-for-correctness, or a placement choice that could have lived elsewhere —
   rather than only justifying it.
-- **Delegated decisions.** Where a decision in `delegated-decisions.md` shaped the outcome, show
+- **Delegated decisions.** Where a decision in `decisions.md` (`delegated-decisions.md` in an older bundle) shaped the outcome, show
   it as a decision with its status — `DELEGATED`, `ADOPTED` or `OVERRIDDEN` — and the basis it
   cites. A `DELEGATED` decision is unreviewed: never present it as settled.
 - Link to the ADR for the full record, but the reader should understand the *why* without
@@ -147,7 +147,7 @@ not merely link to them — it **brings the key reasoning onto the page**, in ST
 ## Inputs
 
 - The entire analysis bundle — all phase files, ADRs, deviations, and `doc-*.md` seeds
-- `delegated-decisions.md`, if the bundle ran any phase `autonomous` — decisions the delegate
+- `decisions.md` (`delegated-decisions.md` in an older bundle), if the bundle ran in a delegated mode — decisions the delegate
   took, each with a status (`DELEGATED`, `ADOPTED` or `OVERRIDDEN`)
 - The **durable store** `.speccen/` (if it exists) — standing project-level
   decisions, lessons, and notes, as the authoritative *why*. Source it like the bundle; treat
@@ -189,8 +189,8 @@ Wait for the response before proceeding.
 ### Step 3 — Gather from the whole bundle
 
 Read across the bundle for material the reference should capture: the feature intent
-(`phase-01`), the code analysis and conventions (`phase-02`), the decisions (ADRs and, in an autonomous
-bundle, `delegated-decisions.md`), the plan (`phase-04`), what was built and the deviations (`phase-05`), the audience seeds (`doc-*.md`),
+(`phase-01`), the code analysis and conventions (`phase-02`), the decisions (ADRs and, in a delegated-mode
+bundle, `decisions.md`), the plan (`phase-04`), what was built and the deviations (`phase-05`), the audience seeds (`doc-*.md`),
 and the durable store. The reference restates this as a standalone document — it does not
 merely link out to the bundle.
 
@@ -359,7 +359,7 @@ Reference Phase is complete when:
 - [ ] Every structural diagram uses **delta-highlighting**; at least one **argument-diagram** is present where a decision warrants it
 - [ ] Every diagram was **verified to render** in the page
 - [ ] The **why** is on the page — rejected-alternatives and/or verdict tables at the key decisions, not only ADR links
-- [ ] If the bundle ran `autonomous`, decisions from `delegated-decisions.md` that shaped the outcome are shown with their status, none presented as settled while `DELEGATED`
+- [ ] If the bundle ran in a delegated mode, decisions from `decisions.md` that shaped the outcome are shown with their status, none presented as settled while `DELEGATED`
 - [ ] Service Contracts and Component APIs are distinguished (or their absence stated), with hosting components noted
 - [ ] `reference.md` is extracted from the HTML as a reduced projection and matches its content
 - [ ] If a feature node exists, the reference is copied into `features/<id>/`, the node's `reference` edge is set, and `timeline.md` is regenerated

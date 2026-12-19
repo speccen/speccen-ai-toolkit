@@ -74,8 +74,8 @@ interview makes clear what is known, what is assumed and what is still open — 
 decisions.
 
 Run the **`sdd-interview`** skill (`skills/sdd/sdd-interview/SKILL.md`) — rounds of numbered, clear
-questions, each with a proposed answer — over what Step 2 found open. In `gated` mode the
-Architect answers; in `autonomous` mode the delegate answers the same questions (see **Mode
+questions, each with a proposed answer — over what Step 2 found open. In `interactive` and `guided` mode the
+Architect answers; in a delegated mode the delegate answers the same questions (see **Mode
 behaviour**).
 
 - **The five essentials, only where the brief leaves them open** — missing, vague, too short to
@@ -96,7 +96,7 @@ behaviour**).
   request concerns. Everything else may stay open.
 - Questions about the code are marked "for Phase 02" and left out — Phase 01 does not read code.
 
-If nothing is open, skip the rounds. In `gated` mode, close either way with the summary and the
+If nothing is open, skip the rounds. In `interactive` and `guided` mode, close either way with the summary and the
 question **"Is this where we stand? — yes / not yet"**, and write nothing in Step 3 before the
 "yes".
 
@@ -167,7 +167,7 @@ about the code. If there are none, state that explicitly.
 
 **Open Questions** (under the `open-items` anchor) — what is still open, each with the phase that
 settles it: Phase 02 (facts in the code), Phase 03 (decisions) or Phase 04 (acceptance). In
-`gated` mode this includes the questions answered "later" or left when the interview stopped,
+`interactive` and `guided` mode this includes the questions answered "later" or left when the interview stopped,
 and those marked "for Phase 02". Only a question that blocks Phase 02 may hold the phase. If
 there are none, state that explicitly.
 
@@ -208,7 +208,7 @@ description: <one-line outcome>
 
 ### Step 5 — Update workflow state
 
-*These steps are the `gated` hand-off. In `autonomous` mode see **Mode behaviour** below.*
+*These steps are the `interactive` and `guided` hand-off. In a delegated mode see **Mode behaviour** below.*
 
 Update `{{FOLDER_NAME}}/STATE.md`:
 - `Phase Status` → `AWAITING ARCHITECT REVIEW`
@@ -226,11 +226,20 @@ in chat — direct the Architect to read the summary. State clearly what action 
 
 ## Mode behaviour
 
-**`gated`** — Steps 5 and 6 apply as written: the phase ends with a stop, and the Architect's
+**`interactive`** — Steps 5 and 6 apply as written: the phase ends with a stop, and the Architect's
 signal advances it.
 
-**`autonomous`** — before the phase starts, read [`references/autonomous.md`](references/autonomous.md)
-(`skills/sdd/sdd-feature-analysis/references/autonomous.md`) and follow it. It holds every change this phase makes in `autonomous` mode. In `gated` mode, do not read it.
+**`guided`** — you run Steps 1–4 with the Architect, as in `interactive`, including the closing
+question "Is this where we stand? — yes / not yet". After the "yes", run the Phase 01 gate test in
+place of Steps 5 and 6: the Quality Criteria item by item with evidence, and the self-check,
+written under `## Delegate gate check` in `{{SUMMARY_FILE}}` (no verifier — Phase 01 reads no code;
+`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Gate test). If it fails,
+repair it up to `repairs.gate` times; if it still fails, stop and ask the Architect. When it
+passes, transition to Phase 02 with no go signal. From Phase 02 on, `guided` runs as
+`interactive`.
+
+**Delegated modes (`supervised`, `autonomous`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+(`skills/sdd/sdd-feature-analysis/references/delegated.md`) and follow it. It holds every change this phase makes in a delegated mode. In `interactive` and `guided` mode, do not read it.
 
 ---
 
@@ -241,7 +250,7 @@ signal advances it.
 - Does not describe how the feature will be implemented
 - Does not make assumptions about the existing code structure
 - Does not force a decision the Architect cannot make yet — it records a working hypothesis instead
-- Does not advance to Phase 02 without the Architect's signal (`gated`) or a passed delegate gate check (`autonomous`)
+- Does not advance to Phase 02 without the Architect's signal (`interactive`), the Architect's "yes" to the closing question and a passed gate check (`guided`), or a passed delegate gate check (a delegated mode)
 
 ---
 
@@ -257,10 +266,10 @@ Phase 01 output is complete when:
 - [ ] The kind of request is recorded (`provisional` is allowed)
 - [ ] Known facts, working hypotheses and open items are each recorded; every open item names the phase that settles it
 - [ ] No open question blocks Phase 02
-- [ ] `gated`: the Architect answered "yes" to "Is this where we stand?"
+- [ ] `interactive` / `guided`: the Architect answered "yes" to "Is this where we stand?"
 - [ ] Open questions are listed, or explicitly stated as none
 - [ ] `{{PHASE_FILE}}` emits the required anchors
 - [ ] `{{SUMMARY_FILE}}` is written and links back to the phase file
 - [ ] `index.md` lists every bundle file this phase wrote, with its current `status` and `description`
-- [ ] `gated`: `STATE.md` reflects `AWAITING ARCHITECT REVIEW`
-- [ ] `autonomous`: `## Delegate gate check` is written in the summary, with evidence for every item
+- [ ] `interactive`: `STATE.md` reflects `AWAITING ARCHITECT REVIEW`
+- [ ] `guided` and delegated modes: `## Delegate gate check` is written in the summary, with evidence for every item

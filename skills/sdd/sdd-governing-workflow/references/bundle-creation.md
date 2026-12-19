@@ -10,14 +10,14 @@
 
 1. Take the Architect's **description of the request** as given — including any specifics (a
    class name, a pattern, a business capability, a service contract, a domain name). Do not
-   ask for more here: in `gated` mode, Phase 01's interview clears up what the description
-   leaves open (Phase 01, Step 2a).
+   ask for more here: in `interactive` and `guided` mode, Phase 01's interview clears up what
+   the description leaves open (Phase 01, Step 2a).
 2. Only if no description was given at all, ask for one — in a single plain question.
 3. Create the bundle skeleton in `{{FOLDER_NAME}}`:
    - `STATE.md` and `log.md` from the templates below; `index.md` follows in step 4
    - `speccen-config.yaml` — the bundle's overrides, from its template in
-     [`configuration.md`](configuration.md) → Templates, with `mode` from the Mode answer and
-     `tests` from the Tests answer — and
+     [`configuration.md`](configuration.md) → Templates, with `version: 6`, `mode` from the Mode
+     answer (or `--mode`) and `tests` from the Tests answer — and
      `.gitignore` (the single line `speccen-config.local.yaml`); never a local config file
    - if the project has no `.speccen/speccen-config.yaml` yet: that file from its template in
      [`configuration.md`](configuration.md) → Templates, with `mode` from the Mode answer

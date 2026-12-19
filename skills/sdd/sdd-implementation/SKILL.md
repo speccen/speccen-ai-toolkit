@@ -20,7 +20,7 @@ This skill governs the Implementation Phase of speccen.
 Implementation Phase is the first phase in which the codebase is touched. The Implementation
 Plan produced in Phase 04 is the sole guide for all changes made.
 
-The Architect retains full authority to reject the implementation at any point; in `autonomous`
+The Architect retains full authority to reject the implementation at any point; in a delegated
 mode the delegate also rejects it when the gate test fails.
 A rejection triggers Phase 05b — revert, learn, and re-enter. Once the Architect
 **accepts** the implementation, the workflow advances to Phase 06 (Documentation &
@@ -151,7 +151,7 @@ constraints on the implementation.
 
 Re-read the Implementation Plan in `phase-04-specification/phase.md`.
 
-Confirm with the Architect (in `autonomous` mode the delegate confirms the plan itself — see
+Confirm with the Architect (in a delegated mode the delegate confirms the plan itself — see
 **Mode behaviour**):
 
 > "I am about to begin implementation following the approved plan. I will execute
@@ -369,7 +369,7 @@ phase in `{{PHASE_FILE}}` under `<a id="adrs-raised"></a> ## ADRs raised in this
 table format of Phase 04 (`skills/sdd/sdd-specification/SKILL.md` → Strategy Evaluation), and
 in the summary.
 
-*In `autonomous` mode steps 3–5 are replaced — see **Mode behaviour**.*
+*In a delegated mode steps 3–5 are replaced — see **Mode behaviour**.*
 
 **Example deviation:**
 
@@ -405,7 +405,7 @@ After each implementation phase is complete, update `{{FOLDER_NAME}}/STATE.md`:
 
 ### Step 7 — On acceptance, hand off to Phase 06
 
-*In `autonomous` mode the notification and the wait are replaced by the gate test — see **Mode behaviour**.*
+*In a delegated mode the notification and the wait are replaced by the gate test — see **Mode behaviour**.*
 
 When all implementation phases are complete **and the Phase 04 Test Plan's tests are written
 and passing** (or explicitly waived; at level `none`, also the existing suite of Step 4.5) **with no divergence in the register**, write `{{SUMMARY_FILE}}`
@@ -419,7 +419,7 @@ result (what was tested, all green / waived items, with the counts per class fro
 > Please review and either accept, or reject (which triggers Rejection & Revert). On
 > acceptance, the workflow advances to Close-out."
 
-On the **acceptance** — the Architect's signal, or the delegate's passed gate test in `autonomous`
+On the **acceptance** — the Architect's signal, or the delegate's passed gate test in a delegated
 mode — the Governing Workflow advances to Phase 06,
 governed by `skills/sdd/sdd-close-out/SKILL.md`. This skill does not perform documentation itself.
 
@@ -427,16 +427,16 @@ governed by `skills/sdd/sdd-close-out/SKILL.md`. This skill does not perform doc
 
 ## Mode behaviour
 
-**`gated`** — Phase 05a and Phase 05b apply as written.
+**`interactive` and `guided`** — Phase 05a and Phase 05b apply as written.
 
-**`autonomous`** — before the phase starts, read [`references/autonomous.md`](references/autonomous.md)
-(`skills/sdd/sdd-implementation/references/autonomous.md`) and follow it. It holds every change this phase makes in `autonomous` mode. In `gated` mode, do not read it.
+**Delegated modes (`supervised`, `autonomous`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+(`skills/sdd/sdd-implementation/references/delegated.md`) and follow it. It holds every change this phase makes in a delegated mode. In `interactive` and `guided` mode, do not read it.
 
 ---
 
 ## Phase 05b — Rejection & Revert
 
-If the Architect rejects the implementation (in `autonomous` mode the delegate rejects it — see
+If the Architect rejects the implementation (in a delegated mode the delegate rejects it — see
 **Mode behaviour**):
 
 ### Step 1 — Stop all implementation activity immediately
@@ -449,14 +449,14 @@ Add to `{{PHASE_FILE}}` under `## Implementation Iterations`:
 
 ```markdown
 ### Implementation Iteration [N] — REJECTED [YYYY-MM-DD]
-**Rejection reason:** [the stated reason, verbatim — the Architect's, or in `autonomous` mode the failed check]
+**Rejection reason:** [the stated reason, verbatim — the Architect's, or in a delegated mode the failed check]
 **Reverted:** [YYYY-MM-DD]
 ```
 
 ### Step 3 — Revert the codebase
 
 The changed files are reverted via the source code repository.
-Confirm with the Architect that the revert is complete before proceeding (in `autonomous` mode
+Confirm with the Architect that the revert is complete before proceeding (in a delegated mode
 the delegate verifies it).
 
 ### Step 4 — Extract learnings
@@ -491,10 +491,10 @@ Update `{{FOLDER_NAME}}/STATE.md`:
 
 ## What This Skill Does NOT Do
 
-- Does not begin implementation without the Architect's go signal (`gated`) or a passed delegate gate check at the Phase 04 exit (`autonomous`)
+- Does not begin implementation without the Architect's go signal (`interactive`, `guided`) or a passed delegate gate check at the Phase 04 exit (a delegated mode)
 - Does not skip checklist items silently
 - Does not continue past a deviation without a decision by the Architect or its delegate
-- Does not self-accept an implementation — only the Architect accepts, or its delegate in `autonomous` mode after a passed gate test
+- Does not self-accept an implementation — only the Architect accepts, or its delegate in a delegated mode after a passed gate test
 - Does not perform documentation & cleanup — that is Phase 06's separate skill
 
 ---
@@ -517,10 +517,10 @@ Update `{{FOLDER_NAME}}/STATE.md`:
 - [ ] At level `none`: the existing suite ran and passed, or its absence is recorded (`## Existing suite`)
 - [ ] `STATE.md` is updated after each phase
 - [ ] `index.md` lists every bundle file this phase wrote, with its current `status` and `description`
-- [ ] `autonomous`: `## Delegate gate check` is written in the summary, with evidence for every item
+- [ ] Delegated modes: `## Delegate gate check` is written in the summary, with evidence for every item
 
 ### Phase 05b complete when:
-- [ ] Rejection is documented with the reason verbatim (the Architect's, or in `autonomous` mode the failed check)
+- [ ] Rejection is documented with the reason verbatim (the Architect's, or in a delegated mode the failed check)
 - [ ] Revert is confirmed
 - [ ] Learnings are documented
-- [ ] Updated Implementation Plan is approved by the Architect or its delegate (in `autonomous` mode a delegated decision, not an ADR)
+- [ ] Updated Implementation Plan is approved by the Architect or its delegate (in a delegated mode a delegated decision, not an ADR)

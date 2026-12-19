@@ -42,7 +42,7 @@ Proof, Logic or Regression test depends on.
   capture (`skills/sdd/sdd-governing-workflow/references/durable-store-entries.md`).
 - It never changes production code, and never changes a test file beyond removing the chosen
   tests and what only they used.
-- It never removes anything before the Architect's go — in `gated` and `autonomous` projects
+- It never removes anything before the Architect's go — in every mode
   alike. The delegate never starts this operation and never answers its questions (Invariant 12).
 - It never pushes. The Architect pushes, opens a PR or merges, as the project works.
 - It never commits AI attribution (Invariant 6).
@@ -160,7 +160,7 @@ The answers for a Safety-net test:
 
 When an answer differs from the rehearsal, rehearse again (Step 3) and show the new result before
 the go. A `no` to the go ends the operation: remove the worktree and its branch, and say that
-nothing changed. In `autonomous` projects this round is the same — the Architect answers.
+nothing changed. In a delegated mode this round is the same — the Architect answers.
 
 ### Step 5 — Apply
 

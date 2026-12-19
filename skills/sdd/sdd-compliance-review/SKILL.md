@@ -64,12 +64,12 @@ A `status: PENDING` placeholder holds no decision and is not a constraint.
 
 Before Step 3, collect the binding decisions of Phases 01 and 02 (governing skill → Gate
 Enforcement → Binding decisions): the interview answers marked `binding` in their `phase.md`,
-and in `autonomous` mode the DDs listed under `## Binding decisions for Phase 03`.
+and in a delegated mode the DDs listed under `## Binding decisions for Phase 03`.
 
-- `gated`: put each one to the Architect in this phase's first interview round as "record as
+- `interactive` and `guided`: put each one to the Architect in this phase's first interview round as "record as
   ADR", with the answer already given as the proposed decision.
-- `autonomous`: write its binding placeholder ADR now
-  (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Binding decisions).
+- Delegated modes: write its binding placeholder ADR now
+  (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Binding decisions).
 
 Each one then appears in the ADR table below.
 
@@ -172,9 +172,9 @@ choice** (*material* as defined in the governing skill → Gate Enforcement → 
 from a working spike would decide it better than reasoning. Most bundles skip it.
 
 **Who starts it.**
-- `gated`: propose the prototypes — which approaches, and the one question each answers — and
+- `interactive` and `guided`: propose the prototypes — which approaches, and the one question each answers — and
   wait. The Architect starts them, or picks an approach directly.
-- `autonomous`: see **Mode behaviour** (`phases.compliance-review.prototypes`).
+- Delegated modes: see **Mode behaviour** (`phases.compliance-review.prototypes`).
 
 **Subagents.** Each prototype may run as a subagent unit, in parallel (`skills/sdd/sdd-governing-workflow/references/subagent-execution.md`). The worker creates and uses the prototype's worktree as below and writes its record;
 the comparison and the choice stay in the main session.
@@ -260,8 +260,8 @@ criteria are met:
 **Handling unresolved open questions:**
 
 First put the open questions **and every undecided ADR** (`status: PENDING`) through the
-**`sdd-interview`** skill (`skills/sdd/sdd-interview/SKILL.md`). In `gated` mode the Architect
-answers; in `autonomous` mode the delegate answers what the basis decides and puts the rest to
+**`sdd-interview`** skill (`skills/sdd/sdd-interview/SKILL.md`). In `interactive` and `guided` mode the Architect
+answers; in a delegated mode the delegate answers what the basis decides and puts the rest to
 the Architect as one stop round:
 
 - **One numbered question per undecided ADR** — its question, one line of context from the
@@ -276,8 +276,8 @@ the Architect as one stop round:
 - "Later" leaves an ADR `PENDING`; it still blocks the Definition of Ready.
 - **Binding answers become ADRs.** Run the reach tests (governing skill → Gate Enforcement →
   Binding decisions) on every open question you put. Mark a binding one `binding (B-<n>)` in
-  the round and propose "record as ADR". In `gated` mode the closing "yes" writes its binding
-  ADR and scribes the Architect's answer into it. In `autonomous` mode the delegate writes a
+  the round and propose "record as ADR". In `interactive` and `guided` mode the closing "yes" writes its binding
+  ADR and scribes the Architect's answer into it. In a delegated mode the delegate writes a
   binding placeholder for each binding question it answers.
 
 Answers to open questions that are not ADRs feed the analysis — a binding answer also becomes
@@ -333,8 +333,8 @@ Definition of Ready is satisfied.
 **If ALL criteria are met**, state clearly:
 > "Definition of Ready satisfied. All criteria met. Ready for Phase 04 upon approval by the Architect or its delegate."
 
-Then, in `gated` mode, wait for the Architect's explicit go signal before advancing. In
-`autonomous` mode run the gate test instead (see **Mode behaviour**).
+Then, in `interactive` and `guided` mode, wait for the Architect's explicit go signal before advancing. In
+a delegated mode run the gate test instead (see **Mode behaviour**).
 
 ### Step 7 — Write the summary file
 
@@ -367,7 +367,7 @@ description: <one-line outcome>
 
 ### Step 8 — Update workflow state
 
-*These steps are the `gated` hand-off. In `autonomous` mode see **Mode behaviour** below.*
+*These steps are the `interactive` and `guided` hand-off. In a delegated mode see **Mode behaviour** below.*
 
 Update `{{FOLDER_NAME}}/STATE.md`:
 - `Phase Status` → `AWAITING ARCHITECT REVIEW`
@@ -383,7 +383,7 @@ Update `{{FOLDER_NAME}}/STATE.md`:
 
 ## Iteration Loop
 
-In `gated` mode Phase 03 repeats as follows:
+In `interactive` and `guided` mode Phase 03 repeats as follows:
 
 ```
 Architect adds ADR (file under adrs/ or annotation)
@@ -400,17 +400,17 @@ Architect signals: "proceed to Specification Phase"
 Governing Workflow advances to Phase 04
 ```
 
-In `gated` mode there is no limit on the number of iterations: the Architect controls the exit.
-In `autonomous` mode see **Mode behaviour**.
+In `interactive` and `guided` mode there is no limit on the number of iterations: the Architect controls the exit.
+In a delegated mode see **Mode behaviour**.
 
 ---
 
 ## Mode behaviour
 
-**`gated`** — Steps 6, 8 and 9 and the Iteration Loop apply as written.
+**`interactive` and `guided`** — Steps 6, 8 and 9 and the Iteration Loop apply as written.
 
-**`autonomous`** — before the phase starts, read [`references/autonomous.md`](references/autonomous.md)
-(`skills/sdd/sdd-compliance-review/references/autonomous.md`) and follow it. It holds every change this phase makes in `autonomous` mode. In `gated` mode, do not read it.
+**Delegated modes (`supervised`, `autonomous`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+(`skills/sdd/sdd-compliance-review/references/delegated.md`) and follow it. It holds every change this phase makes in a delegated mode. In `interactive` and `guided` mode, do not read it.
 
 ---
 
@@ -420,7 +420,7 @@ In `autonomous` mode see **Mode behaviour**.
 - Does not modify the codebase's working tree — prototype code lives only on throwaway branches in worktrees outside it (Step 5a)
 - Does not push, merge or delete a prototype branch
 - Does not overwrite, delete, or modify any ADR decision
-- Does not self-declare readiness and advance to Phase 04 — in `gated` mode only the Architect's go signal advances it; in `autonomous` mode the delegate's passed gate test does
+- Does not self-declare readiness and advance to Phase 04 — in `interactive` and `guided` mode only the Architect's go signal advances it; in a delegated mode the delegate's passed gate test does
 - Does not skip ADR compliance because the change seems minor
 - Does not add analysis beyond what ADRs and prompts indicate is needed
 
@@ -441,5 +441,5 @@ Each Compliance & Review Phase iteration is complete when:
 - [ ] Every binding decision of Phases 01–03 has its binding ADR in `adrs/` and in the ADR table (Gate Enforcement → Binding decisions)
 - [ ] `{{SUMMARY_FILE}}` is written and links back to the phase file
 - [ ] `index.md` lists every bundle file this phase wrote, with its current `status` and `description`
-- [ ] `gated`: `STATE.md` reflects `AWAITING ARCHITECT REVIEW`
-- [ ] `autonomous`: `## Delegate gate check` is written in the summary, with evidence for every item
+- [ ] `interactive` / `guided`: `STATE.md` reflects `AWAITING ARCHITECT REVIEW`
+- [ ] Delegated modes: `## Delegate gate check` is written in the summary, with evidence for every item

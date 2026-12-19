@@ -18,7 +18,7 @@
 | 06 | the three audience documents (Steps 3–5) | yes | graduation (Step 6) and the commit |
 | 07 | the review and its report (Steps 2–5) | — | GitHub issues, state, the notice |
 | 08 | gathering and authoring (Steps 3–7) | — | scope, iteration, the store copy, state, the notice |
-| any `autonomous` phase with a code or repository claim | the gate-check verifier — narrow: settles the listed claims only, never reads the bundle (Autonomous Execution → Gate test) | — | the gate decision; the self-check; the rows without a claim |
+| any phase of a delegated mode with a code or repository claim | the gate-check verifier — narrow: settles the listed claims only, never reads the bundle (Delegated Execution → Gate test) | — | the gate decision; the self-check; the rows without a claim |
 
 Nothing else runs in a subagent — a search that is not launched as this unit runs inline.
 **Decision seats never do**: gates, ADR handling, the delegate's decisions, stops and
@@ -69,7 +69,7 @@ The worker starts cold: the work order and the files on disk are all it has.
 **One writer.** Only the main session writes `STATE.md`, `log.md` and `index.md`, and only the
 main session commits. When a worker returns, check that every output exists, is complete and has
 valid frontmatter before you use it. If an output is missing or incomplete, run the unit inline
-once. In `autonomous` mode, a unit that still fails is a gate-test failure. Once the outputs
+once. In a delegated mode, a unit that still fails is a gate-test failure. Once the outputs
 are in place — the worker's or the inline run's — regenerate `index.md`: once per unit, or once
 after the last of a batch of parallel units (see **`index.md`** → When it is regenerated).
 

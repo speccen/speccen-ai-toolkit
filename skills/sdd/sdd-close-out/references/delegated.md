@@ -1,12 +1,12 @@
-# Close-out Phase (06) — autonomous mode
+# Close-out Phase (06) — delegated modes
 
-**Applies when:** the effective mode of this phase is `autonomous`. Read it together with
-`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md`.
+**Applies when:** the run's mode is a delegated mode (`supervised` or `autonomous`). Read it together with
+`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`.
 
 > Part of the `sdd-close-out` skill (`../SKILL.md`). Step numbers, the Quality Criteria and section
 > names refer to that file. This file is the single source of truth for its content.
 
-**`autonomous`** (Close-out runs under the bundle `mode`) — Steps 1–5 and 10 apply as written.
+**Delegated modes** (Close-out runs under the run's mode) — Steps 1–5 and 10 apply as written.
 Steps 6 to 9 change:
 
 - **Step 6.** Path 1 (overrides), the feature node, the graduated specification and test
@@ -15,14 +15,14 @@ Steps 6 to 9 change:
   `<a id="graduation-proposal"></a> ## Graduation Proposal` in `{{PHASE_FILE}}` and leave it
   pending. Write nothing discretionary to `.speccen/`.
 - **Step 7.** Add to the summary: `**Delegated decisions:** [count] →
-  [delegated-decisions.md](../delegated-decisions.md)`, the binding count line with the pending
+  [decisions.md](../decisions.md)`, the binding count line with the pending
   binding ADRs named, and `**Graduation proposal:** pending →
   [detail](./phase.md#graduation-proposal)`.
 - **Step 8.** `Pending Architect Action` → `Decide the binding ADRs, review the delegated
   decisions and decide the graduation proposal` (drop the first part when no binding ADR is
   pending).
 - **Step 9.** Replace the closing message with the end-of-run report described in
-  **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Transitions and the end of a run). Name the optional passes; do not
+  **Delegated Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Transitions and the end of a run). Name the optional passes; do not
   start them. If any delegated decision or gate check exists, recommend the Retrospective.
 - **Deciding the proposal later.** When the Architect resumes and decides, put the binding ADRs
   and the proposal through the review round (`sdd-interview` → The review round), scribe the
