@@ -6,6 +6,13 @@ type: Log
 
 ## 2026-12-19
 
+- **15:12 — COMPLIANCE & REVIEW → SPECIFICATION** — delegate gate check passed ([summary](./phase-03-compliance-review/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
+- **15:11 — COMPLIANCE & REVIEW** — verifier run 1: 7 confirmed, 1 slip (K-3, citation corrected to lines 71–72); 1 noticed line, corrected (carried to Phase 04 as a rule)
+- **15:09 — COMPLIANCE & REVIEW subagent** — gate-check verifier (Phase 03, run 1) · model: session model (verifier rule)
+- **15:08 — COMPLIANCE & REVIEW** — Phase 03 iteration 1 written: no Architect ADR; 10 standing decisions checked, 4 touched (FR-1 complies; FR-2 … FR-4 do not cross); Definition of Ready satisfied
+- **15:05 — COMPLIANCE & REVIEW** — interview answered under delegation (autonomous): round 1 — [03/1 | Is factory a delegated mode?] → DD-5; [03/2 | Where do the factory rules live?] → DD-6; [03/3 | How is factory remembered on resume?] → DD-7 (`MATERIAL — unconfirmed`); [03/4 | What does lock in effect mean?] → DD-8; [03/5 | How is a finding's scope marked?] → DD-9; [03/6 | How is the brief treated?] → DD-10; [03/7 | --brief outside factory?] → DD-11; [03/8 | Config version?] → DD-12; round 2 — [03/9 | Session-start answers?] → DD-13; [03/10 | New or resume?] → DD-14 (`MATERIAL — unconfirmed`); [03/11 | Run branch?] → DD-15; [03/12 | Residual waits?] → DD-16; [03/13 | Architect-only items?] → DD-17; [03/14 | Finished / unfinished record?] → DD-18; [03/15 | Fresh context?] → DD-19; [03/16 | Retrospective repair?] → DD-20; [03/17 | Order and 07/08 gates?] → DD-21; [03/18 | Push and PR?] → DD-22; round 3 — [03/19 | End of a run?] → DD-23; [03/20 | Review surface?] → DD-24; binding placeholder ADRs written for DD-5 … DD-24
+- **15:04 — COMPLIANCE & REVIEW** — binding placeholder ADRs written for DD-2, DD-3, DD-4 (Binding decisions for Phase 03); no `.speccen/extensions/`
+- **14:59 — CODE ANALYSIS** — note: the Phase 02 commit (c883252) also carried `.speccen/dependency-policy.yaml`, the project file generated at 14:38 — outside the bundle-files-only rule of the transition commit
 - **14:58 — CODE ANALYSIS → COMPLIANCE & REVIEW** — delegate gate check passed ([summary](./phase-02-code-analysis/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
 - **14:57 — CODE ANALYSIS** — verifier run 1: 13 of 13 claims confirmed; 2 noticed lines, not relevant
 - **14:52 — CODE ANALYSIS subagent** — gate-check verifier (Phase 02, run 1) · model: session model (verifier rule)
