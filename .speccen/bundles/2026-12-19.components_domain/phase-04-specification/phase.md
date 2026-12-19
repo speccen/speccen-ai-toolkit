@@ -173,12 +173,12 @@ fixture and the seams come first. — source: governing skill → **Tests**; Pha
 components fixture has no state rules)
 
 ##### 1.1 Fixture
-- [ ] `tests/arch-ontology/fixtures/domain/src/Data/Entities.cs`, with:
+- [x] `tests/arch-ontology/fixtures/domain/src/Data/Entities.cs`, with:
   - `Order` (`Id`, `Status: OrderStatus`, `ClosedAt: DateTimeOffset?`, `Total`, `Paid`,
     `IsDeleted`, `ModifiedAt`, `RowVersion` with `[Timestamp]`, `Lines`);
   - `Invoice` (`Id`, `StatusCode: string`, `Amount`);
   - `enum OrderStatus { Draft, Submitted, Approved, Closed, Cancelled }`.
-- [ ] `Data/AppDbContext.cs`, with:
+- [x] `Data/AppDbContext.cs`, with:
   - `DbSet<Order> Orders`, `DbSet<Invoice> Invoices`;
   - `modelBuilder.Entity<Order>().HasQueryFilter(o => !o.IsDeleted)`;
   - `ToTable("order", "sales", t => t.HasCheckConstraint("ck_order_closed", "closed_at IS NULL OR status = 'Closed'"))`;
@@ -186,29 +186,29 @@ components fixture has no state rules)
   - `Property(o => o.ModifiedAt).HasDefaultValueSql("now()")`;
   - an override of `SaveChangesAsync` that sets `ModifiedAt` on every modified `Order` and turns
     the delete of an `Order` into `IsDeleted = true`.
-- [ ] `Data/AuditInterceptor.cs`: `class AuditInterceptor : SaveChangesInterceptor`, which sets
+- [x] `Data/AuditInterceptor.cs`: `class AuditInterceptor : SaveChangesInterceptor`, which sets
   `ModifiedAt`.
-- [ ] `Contracts/OrderSubmitted.cs`: `record OrderSubmitted(long OrderId) : INotification`, and
+- [x] `Contracts/OrderSubmitted.cs`: `record OrderSubmitted(long OrderId) : INotification`, and
   `Handlers/OrderSubmittedHandler.cs`: `INotificationHandler<OrderSubmitted>`.
-- [ ] `Managers/OrderManager.cs`, with:
+- [x] `Managers/OrderManager.cs`, with:
   - `Submit(long id)` → `_access.Submit(id)`;
   - `Approve(long id)` → `_access.SetStatus(id, OrderStatus.Approved)`, a one-level trace with
     an enum member;
   - `Reopen(long id, OrderStatus s)` → `_access.SetStatus(id, s)`, a value from further away.
-- [ ] `Managers/InvoiceManager.cs`: `Issue(long id)` → `_invoices.SetStatus(id, "issued")`, a
+- [x] `Managers/InvoiceManager.cs`: `Issue(long id)` → `_invoices.SetStatus(id, "issued")`, a
   one-level trace with a literal.
-- [ ] `Access/OrderAccess.cs`, with:
+- [x] `Access/OrderAccess.cs`, with:
   - `Submit`: `if (order.Status != OrderStatus.Draft) throw new InvalidOperationException(...)`;
     `order.Status = OrderStatus.Submitted;` `_mediator.Publish(new OrderSubmitted(id));`;
   - `SetStatus(long id, OrderStatus status)`: `order.Status = status;`;
   - `Close`: `if (order.Paid < order.Total) throw ...;` `order.Status = OrderStatus.Closed;`
     `order.ClosedAt = DateTimeOffset.UtcNow;`.
-- [ ] `Access/InvoiceAccess.cs`: `SetStatus(long id, string status)` → `invoice.StatusCode = status;`,
+- [x] `Access/InvoiceAccess.cs`: `SetStatus(long id, string status)` → `invoice.StatusCode = status;`,
   and `Void` → `invoice.StatusCode = "void";`.
-- [ ] `Engines/ShippingEngine.cs`: `Quote(Order order)` with
+- [x] `Engines/ShippingEngine.cs`: `Quote(Order order)` with
   `switch (order.Status) { case OrderStatus.Approved: … default: … }`.
-- [ ] `Program.cs`: DI registrations for the managers, accesses and engine.
-- [ ] `tests/arch-ontology/fixtures/domain/schema.json` (format `speccen.ontology.data-store/1`):
+- [x] `Program.cs`: DI registrations for the managers, accesses and engine.
+- [x] `tests/arch-ontology/fixtures/domain/schema.json` (format `speccen.ontology.data-store/1`):
   - `sales.order`: check `ck_order_closed` over `closed_at` and `status`; check
     `ck_order_total` `(total >= 0)`; `status` check
     `status IN ('Draft','Submitted','Approved','Closed','Cancelled')`; filtered index
@@ -218,29 +218,29 @@ components fixture has no state rules)
   - `billing.invoice_status`: table.
 
 ##### 1.2 Seams
-- [ ] [seam] `skills/arch/rule_model.py`: the constants, and the functions `rule_id`,
+- [x] [seam] `skills/arch/rule_model.py`: the constants, and the functions `rule_id`,
   `make_rule`, `validate`, `strongest` and `weakest`, each raising `NotImplementedError`.
-- [ ] [seam] `skills/arch/arch-ontology-components-domain/scripts/scan_domain.py`: `scan(root)`
+- [x] [seam] `skills/arch/arch-ontology-components-domain/scripts/scan_domain.py`: `scan(root)`
   raises `NotImplementedError`.
-- [ ] [seam] `…/scripts/domain_model.py`: `build(facts, components, schema=None, certified=None, proposals=None, components_sha256=None)`, `render(model)` and `pages(model)` raise `NotImplementedError`.
-- [ ] [seam] `…/scripts/render_domain_view.py`: `render(model)` raises `NotImplementedError`.
-- [ ] [seam] `…/scripts/inspect_domain.py`: `main(argv)` parses the arguments and returns 2 for
+- [x] [seam] `…/scripts/domain_model.py`: `build(facts, components, schema=None, certified=None, proposals=None, components_sha256=None)`, `render(model)` and `pages(model)` raise `NotImplementedError`.
+- [x] [seam] `…/scripts/render_domain_view.py`: `render(model)` raises `NotImplementedError`.
+- [x] [seam] `…/scripts/inspect_domain.py`: `main(argv)` parses the arguments and returns 2 for
   usage errors; past argument parsing it raises `NotImplementedError`.
-- [ ] [seam] `skills/arch/ontology_index.py`: `DOMAIN_FORMAT = "speccen.ontology.domain/1"`;
+- [x] [seam] `skills/arch/ontology_index.py`: `DOMAIN_FORMAT = "speccen.ontology.domain/1"`;
   `_domain_section` returns `[]`.
 
 ##### 1.3 Failing tests
-- [ ] Write T-1 to T-15 in `tests/arch-ontology/test_domain_ontology.py`, each with its marker
+- [x] Write T-1 to T-15 in `tests/arch-ontology/test_domain_ontology.py`, each with its marker
   `2026-12-19.components_domain/T-<n>` in a comment. A shared fixture helper builds
   `components.json` for the domain fixture with the components skill's own code into a
   temporary root.
-- [ ] Run each one and see it fail on an assertion or `NotImplementedError`, never on an
+- [x] Run each one and see it fail on an assertion or `NotImplementedError`, never on an
   import or setup error. Record the runs in Phase 05 `test-runs`.
 
 ##### 1.4 Build and Validate
-- [ ] `python3 -I -m unittest discover -s tests/arch-ontology`: the existing 98 tests pass, and
+- [x] `python3 -I -m unittest discover -s tests/arch-ontology`: the existing 98 tests pass, and
   T-1 to T-15 fail for the right reason.
-- [ ] No new warnings from `python3 -W error -c "import ast; ast.parse(open(p).read())"` over
+- [x] No new warnings from `python3 -W error -c "import ast; ast.parse(open(p).read())"` over
   the new modules.
 
 #### Phase 2: Shared rule model
@@ -249,26 +249,26 @@ components fixture has no state rules)
 source: DD-7, DD-2, DD-16; log.md "yes, go ahead" (one shared rule model)
 
 ##### 2.1 `rule_model.py`
-- [ ] `FORMAT = "speccen.ontology.rules/1"`; `PROVENANCE = ("declared", "inferred", "certified")`;
+- [x] `FORMAT = "speccen.ontology.rules/1"`; `PROVENANCE = ("declared", "inferred", "certified")`;
   `FAMILIES = {"state": (...6 kinds...), "integration": ("gate", "route", "reject", "sequence", "derive")}`.
   The state kinds are `lifecycle`, `transition`, `invariant`, `side-effect`, `visibility`,
   `state-dependent` and `reaction` (lifecycle/transition are two record kinds of one DD-2 kind).
-- [ ] `rule_id(kind, subject, where=None, text=None)` → `"<kind>:<subject>"`, plus
+- [x] `rule_id(kind, subject, where=None, text=None)` → `"<kind>:<subject>"`, plus
   `"@<where>"` when given, plus `"#<sha1(text normalised)[:8]>"` when `text` is given and no
   name exists. A `ValueError` for an unknown kind or an empty subject.
-- [ ] `make_rule(kind, subject, *, where=None, text=None, statement=None, governs=(), enforced_at=())` → a dict with `id`, `family`, `kind`, `statement` (`{"text", "provenance"}` or `None`), `governs` (`[{"type", "ref"}]`), `enforced_at` (`[{"source": "code"|"database", "file", "line", "table", "constraint", "text", "provenance", "reason"}]`) and `provenance` = `strongest` of the enforcement provenances.
-- [ ] `validate(rule)` → a list of problems: unknown family/kind, a kind outside its family,
+- [x] `make_rule(kind, subject, *, where=None, text=None, statement=None, governs=(), enforced_at=())` → a dict with `id`, `family`, `kind`, `statement` (`{"text", "provenance"}` or `None`), `governs` (`[{"type", "ref"}]`), `enforced_at` (`[{"source": "code"|"database", "file", "line", "table", "constraint", "text", "provenance", "reason"}]`) and `provenance` = `strongest` of the enforcement provenances.
+- [x] `validate(rule)` → a list of problems: unknown family/kind, a kind outside its family,
   a provenance outside `PROVENANCE`, a missing key, a `declared` code point without `file`
   and `line`.
-- [ ] `strongest`: `certified` > `declared` > `inferred`. `weakest` is the reverse.
+- [x] `strongest`: `certified` > `declared` > `inferred`. `weakest` is the reverse.
 
 ##### 2.2 `rule-model.md`
-- [ ] The record, every field, both families with every kind and its meaning, the id scheme
+- [x] The record, every field, both families with every kind and its meaning, the id scheme
   with one example per kind, and the provenance rules (DD-11's weaker link). Frontmatter
   `type: Reference`, `kind: rule-model`.
 
 ##### 2.3 Build and Validate
-- [ ] T-1 passes; the existing tests pass.
+- [x] T-1 passes; the existing tests pass.
 
 #### Phase 3: Domain scanner
 
@@ -277,40 +277,40 @@ own helpers so the components skill stays unchanged. — source: DD-10; Phase 02
 drops body spans, `scan_csharp.py:616-617`)
 
 ##### 3.1 Loading
-- [ ] `_csharp()` loads `../../arch-ontology-components/scripts/scan_csharp.py` by path with
+- [x] `_csharp()` loads `../../arch-ontology-components/scripts/scan_csharp.py` by path with
   `importlib.util.spec_from_file_location`, and uses `mask`, `match_brace`, `match_paren`,
   `_members`, `_properties`, `split_top`, `params`, `Source`, `TYPE_DECL`, `_namespaces` and
   `_namespace_at`.
 
 ##### 3.2 Facts — `scan(root)` returns `{"types": {...}, "writes": [], "guards": [], "conditions": [], "ef": {...}, "save_hooks": [], "events": {...}}`
-- [ ] **types**: per type, its name, kind, bases, file:line, properties (from `_properties`)
+- [x] **types**: per type, its name, kind, bases, file:line, properties (from `_properties`)
   and methods with params (from `_members`).
-- [ ] **writes**: in each method body, assignments `<recv>.<Prop> = <rhs>;` and object
+- [x] **writes**: in each method body, assignments `<recv>.<Prop> = <rhs>;` and object
   initializer members `new <Type> { <Prop> = <rhs> }`, each with the type, method, receiver,
   property, rhs text, rhs kind (`literal` string or number, `enum` `X.Y`, `parameter` name of
   the method, `other`), and file:line.
-- [ ] **guards**: for each write, the conditions of every enclosing `if`/`else if`/`case`
+- [x] **guards**: for each write, the conditions of every enclosing `if`/`else if`/`case`
   (text as written, file:line), and every guard clause `if (<cond>) throw …;` earlier in the
   same method body (condition, thrown type, file:line).
-- [ ] **conditions**: every `switch (<recv>.<Prop>)` and `if (…<recv>.<Prop> ==|!=…)` in a
+- [x] **conditions**: every `switch (<recv>.<Prop>)` and `if (…<recv>.<Prop> ==|!=…)` in a
   method body, with the member, the compared values and file:line.
-- [ ] **ef**: `HasQueryFilter` (entity, lambda text), `HasCheckConstraint` (entity, name,
+- [x] **ef**: `HasQueryFilter` (entity, lambda text), `HasCheckConstraint` (entity, name,
   expression, both the `ToTable(t => t.…)` and the direct form), `HasConversion` on a
   property, `HasDefaultValue`/`HasDefaultValueSql`, `HasComputedColumnSql`,
   `IsConcurrencyToken`/`IsRowVersion`/`[Timestamp]`/`[ConcurrencyCheck]`, `ValueGeneratedOn…`,
   each with entity, property, text and file:line.
-- [ ] **save_hooks**: overrides of `SaveChanges`/`SaveChangesAsync` in a `DbContext`, and
+- [x] **save_hooks**: overrides of `SaveChanges`/`SaveChangesAsync` in a `DbContext`, and
   types with base `SaveChangesInterceptor` or `ISaveChangesInterceptor`; per hook, the
   assignments in it (`<x>.<Prop> = …`, `entry.State = EntityState.<S>`) and the entity types
   it names (`Entries<T>()`, `is T`, `as T`).
-- [ ] **events**: event types (base `INotification` or a name ending in `Event` raised through
+- [x] **events**: event types (base `INotification` or a name ending in `Event` raised through
   `Publish`/`Send`/`AddDomainEvent`/`Raise`), handlers (`INotificationHandler<T>`), and raises
   (`<recv>.<Publish|Send|AddDomainEvent|Raise>(new <Event>(…))` with method and file:line).
-- [ ] Literal text is read from `Source.text` at the masked offsets, so comments never yield
+- [x] Literal text is read from `Source.text` at the masked offsets, so comments never yield
   a fact.
 
 ##### 3.3 Build and Validate
-- [ ] T-4's and T-7's scanner assertions pass; the existing tests pass.
+- [x] T-4's and T-7's scanner assertions pass; the existing tests pass.
 
 #### Phase 4: Domain model
 
@@ -319,50 +319,50 @@ tables, with honest provenance. — source: DD-1, DD-5, DD-8, DD-9, DD-11, DD-13
 [Domain understanding, deepened](../phase-03-compliance-review/phase.md#compliance)
 
 ##### 4.1 State properties (DD-8)
-- [ ] Entities: the models with `entity` set in `components.json`.
-- [ ] Built-in rules: an entity property whose type is an enum model; a `string` or enum
+- [x] Entities: the models with `entity` set in `components.json`.
+- [x] Built-in rules: an entity property whose type is an enum model; a `string` or enum
   property whose name ends in `Status`, `State`, `Stage` or is `StatusCode`; a `bool` named
   `IsDeleted`, `IsArchived`, `IsActive`, `IsCancelled` or `Deleted`. All `declared`, with the
   reason naming the rule.
-- [ ] `proposals.json` → `state_properties`: `{"<Entity>.<Prop>": {"reason": "…"}}` adds
+- [x] `proposals.json` → `state_properties`: `{"<Entity>.<Prop>": {"reason": "…"}}` adds
   `inferred` ones; an unknown entity or property is listed under needs attention.
 
 ##### 4.2 Writes, values and operations (DD-5, DD-11)
-- [ ] A write belongs to a state property when its type is the entity, the receiver's
+- [x] A write belongs to a state property when its type is the entity, the receiver's
   declared type is the entity, or it is an initializer of the entity.
-- [ ] The value comes from the rhs: a `literal` gives that value; `enum` gives the member;
+- [x] The value comes from the rhs: a `literal` gives that value; `enum` gives the member;
   `parameter` traces one level through every call in `components.json` whose `to` is the
   writing method. It reads the caller's argument text at the call's file:line, binds it to the
   parameter by position (or by `name:`), and takes a literal or enum argument as the value.
   Provenance is `weakest(call provenance, "declared")`. Anything else is the value `unknown`.
-- [ ] Operations: every key in `method_chains` whose entry `reaches` the writing method (or
+- [x] Operations: every key in `method_chains` whose entry `reaches` the writing method (or
   the caller, for a traced value), plus the method itself when it is an operation. A write in
   an entity method gets `operations: []` and the reason "entity methods are not traced".
 
 ##### 4.3 States (DD-9)
-- [ ] Per state property, its states, each with its sources:
+- [x] Per state property, its states, each with its sources:
   - enum members (`declared`, the enum's file:line);
   - written values;
   - values in `schema.json` checks and index filters on the property's column (parsed from
     `IN (…)`, `= ANY (ARRAY[…])` and `<col> = '<v>'` / `<col> <> '<v>'`).
-- [ ] When the column has a foreign key to a table, `held_as_data: "<schema>.<table>"`, with
+- [x] When the column has a foreign key to a table, `held_as_data: "<schema>.<table>"`, with
   the statement "The full set of states is held as data in <table>; the ontology does not read
   it."
-- [ ] A `bool` flag has the states `true` and `false`.
+- [x] A `bool` flag has the states `true` and `false`.
 
 ##### 4.4 Rules (DD-1, DD-2, DD-16, DD-18) — each through `rule_model.make_rule`
-- [ ] `lifecycle:<Entity>.<Prop>`: the states, the transitions and `held_as_data`.
-- [ ] `transition:<Entity>.<Prop>-><Value>@<Component>.<Method>`: enforcement points are the
+- [x] `lifecycle:<Entity>.<Prop>`: the states, the transitions and `held_as_data`.
+- [x] `transition:<Entity>.<Prop>-><Value>@<Component>.<Method>`: enforcement points are the
   write; `guards` are listed as written; `governs` covers the property, the column and the
   operations.
-- [ ] `invariant:<Entity>#<hash>` for:
+- [x] `invariant:<Entity>#<hash>` for:
   - a guard condition (enclosing or guard clause with `throw`) that names two or more members
     of the same entity receiver;
   - a check constraint (EF or `schema.json`) whose expression names two or more of the
     entity's columns. The constraint name is the `where`.
 
   A check on one column is no rule (DD-18).
-- [ ] `side-effect:<Entity>.<Prop>@<Hook>`, for:
+- [x] `side-effect:<Entity>.<Prop>@<Hook>`, for:
   - every property a save hook assigns, with the entity named in the hook, or every entity
     when the hook names none;
   - `entry.State = EntityState.Modified` after `EntityState.Deleted` → a soft delete on the
@@ -370,21 +370,21 @@ tables, with honest provenance. — source: DD-1, DD-5, DD-8, DD-9, DD-11, DD-13
   - a database default or computed column on the entity's table;
   - `HasDefaultValue(Sql)`, `HasComputedColumnSql`, `ValueGeneratedOn…`;
   - a concurrency token or row version.
-- [ ] `visibility:<Entity>@<source>`, for:
+- [x] `visibility:<Entity>@<source>`, for:
   - `HasQueryFilter` (source `query-filter`, the lambda text);
   - a filtered index in `schema.json` on the entity's table (source: the index name, the
     filter text).
-- [ ] `state-dependent:<Entity>.<Prop>@<Component>.<Method>`: every condition on a state
+- [x] `state-dependent:<Entity>.<Prop>@<Component>.<Method>`: every condition on a state
   property in a component method, with the compared values (DD-1: the state side only).
-- [ ] `reaction:<Entity>.<Prop>-><Value>=><Event>`: an event raised in the same method as a
+- [x] `reaction:<Entity>.<Prop>-><Value>=><Event>`: an event raised in the same method as a
   transition, with the handler type names (DD-1: no handler chain).
 
 ##### 4.5 Statements, certification, needs attention (DD-4, DD-13)
-- [ ] `proposals.json` → `statements`: `{"<rule id>": "<text>"}` becomes the rule's statement,
+- [x] `proposals.json` → `statements`: `{"<rule id>": "<text>"}` becomes the rule's statement,
   `inferred`. A statement for an unknown id is listed as stale.
-- [ ] `certified.json` → `{"certified": [ids]}` sets a rule's `provenance` to `certified`; an
+- [x] `certified.json` → `{"certified": [ids]}` sets a rule's `provenance` to `certified`; an
   unknown id is listed as stale.
-- [ ] Needs attention (facts only):
+- [x] Needs attention (facts only):
   - a state written in code that a check constraint on its column does not allow;
   - an enum member that no write reaches and no check names;
   - a state property with no write;
@@ -394,7 +394,7 @@ tables, with honest provenance. — source: DD-1, DD-5, DD-8, DD-9, DD-11, DD-13
   - stale ids.
 
 ##### 4.6 Build and Validate
-- [ ] T-3 to T-10 pass; the existing tests pass.
+- [x] T-3 to T-10 pass; the existing tests pass.
 
 #### Phase 5: Outputs, view and index
 
@@ -403,44 +403,44 @@ show the new layer without erasing the others. — source: DD-15, DD-17, DD-14, 
 `2026-12-13.layer_aware_ontology_index`
 
 ##### 5.1 `domain_model.render` / `pages`
-- [ ] `domain.json`: `format`, `codebase`, `components_sha256` (DD-6), `data_store`, `counts`
+- [x] `domain.json`: `format`, `codebase`, `components_sha256` (DD-6), `data_store`, `counts`
   (entities with state, state properties, rules per kind, needs attention), `state_properties`,
   `lifecycles`, `rules`, `needs_attention` and `stale`. Keys sorted, rules by id, no
   timestamp.
-- [ ] `summary.md`: counts, one row per lifecycle (entity, property, states, `held_as_data`),
+- [x] `summary.md`: counts, one row per lifecycle (entity, property, states, `held_as_data`),
   the rule catalogue by kind (id, statement or "no statement", provenance, page link) and
   needs attention.
-- [ ] `entities/<Entity>.md`: frontmatter `type`, `kind: entity-domain`, `id`, `codebase`,
+- [x] `entities/<Entity>.md`: frontmatter `type`, `kind: entity-domain`, `id`, `codebase`,
   `description`; the lifecycle (states with sources, a transition table: to, from-guard,
   operation, provenance, `file:line`), then one section per rule kind, and links to the
   model page `../../components/<codebase>/models/<Entity>.md` and the table page.
 
 ##### 5.2 `render_domain_view.render` (DD-17)
-- [ ] One self-contained HTML file with no external URL, no `<script src>` and no network.
+- [x] One self-contained HTML file with no external URL, no `<script src>` and no network.
   Per entity, an inline SVG state diagram (states as boxes in a row, transitions as labelled
   arrows; an unknown source state drawn as `*`) and the rule tables.
 
 ##### 5.3 `inspect_domain.main`
-- [ ] Arguments: `<source>`, `--name`, `--data-store`, `--root`. Exit codes 0 written, 2 usage or
+- [x] Arguments: `<source>`, `--name`, `--data-store`, `--root`. Exit codes 0 written, 2 usage or
   input error (no folder; no or bad `components.json`, with the message "run
   /speccen:arch-ontology-components first"; an unknown data store; bad JSON), 4 configuration
   value.
-- [ ] `components_sha256` = SHA-256 of the bytes of the `components.json` it read.
-- [ ] Leak check with `inspect_components.secret_fragments` over every output, using the
+- [x] `components_sha256` = SHA-256 of the bytes of the `components.json` it read.
+- [x] Leak check with `inspect_components.secret_fragments` over every output, using the
   configuration values from `scan_csharp.scan(source)["config"]["values"]` (DD-14).
-- [ ] Writing: delete stale `entities/*.md`, write the files, `ontology_index.build_index`;
+- [x] Writing: delete stale `entities/*.md`, write the files, `ontology_index.build_index`;
   print one count line, the files and the store line.
 
 ##### 5.4 `ontology_index.py`
-- [ ] `_domain_section(units)`: `## Domain`, a table of codebase, state properties,
+- [x] `_domain_section(units)`: `## Domain`, a table of codebase, state properties,
   lifecycles, rules and needs attention, with links to the summary, entities,
   `domain.json` and the view. "None yet." when empty.
-- [ ] `build_index` appends it after Components. `store_line` adds "N domain inventories",
+- [x] `build_index` appends it after Components. `store_line` adds "N domain inventories",
   leaving out a zero part. The intro gets a **Domain** bullet and names
   `/speccen:arch-ontology-components-domain`.
 
 ##### 5.5 Build and Validate
-- [ ] T-2, T-11, T-12 and T-14 pass; the existing `IndexTests` pass unchanged.
+- [x] T-2, T-11, T-12 and T-14 pass; the existing `IndexTests` pass unchanged.
 
 #### Phase 6: Skill, readers, documents and sample
 
@@ -450,9 +450,9 @@ will inventorize the system, useable for an AI agent, skill, etc ..."; Phase 01 
 wired in); lesson `2026-12-13.realistic_sample_finds_what_fixtures_miss`
 
 ##### 6.1 `SKILL.md`
-- [ ] Frontmatter `name: arch-ontology-components-domain` and a description that names the six
+- [x] Frontmatter `name: arch-ontology-components-domain` and a description that names the six
   kinds, the inputs, the output folder and "facts, not verdicts".
-- [ ] Rules that hold in every step:
+- [x] Rules that hold in every step:
   1. C# / EF Core only;
   2. static and read-only;
   3. configuration values never recorded;
@@ -461,7 +461,7 @@ wired in); lesson `2026-12-13.realistic_sample_finds_what_fixtures_miss`
   6. the components layer is required;
   7. the output folder is derived; `certified.json` and `proposals.json` belong to the person
      and the agent.
-- [ ] Steps:
+- [x] Steps:
   1. source, name and data store;
   2. run the script;
   3. propose state properties and statements in `proposals.json`, then rerun;
@@ -473,39 +473,39 @@ wired in); lesson `2026-12-13.realistic_sample_finds_what_fixtures_miss`
   and event handlers' chains (DD-1).
 
 ##### 6.2 Readers
-- [ ] `references/system-ontology.md`:
+- [x] `references/system-ontology.md`:
   - the domain layer in "What it is" and the tree;
   - reading-order item "For the domain layer": summary → entity pages → `domain.json` only
     for cross-entity questions;
   - can/cannot establish;
   - a citing example `ontology: domain/<codebase>/entities/Order.md — transition:Order.Status->Submitted@OrderAccess.Submit (declared, Access/OrderAccess.cs:21)`;
   - stale reporting (`/speccen:arch-ontology-components-domain`).
-- [ ] Governing `SKILL.md` → **System Ontology**: one added paragraph on the domain layer.
+- [x] Governing `SKILL.md` → **System Ontology**: one added paragraph on the domain layer.
   The locked lines are unchanged.
-- [ ] `references/durable-store.md` `REF` line and `scripts/guardrails.lock`: add
+- [x] `references/durable-store.md` `REF` line and `scripts/guardrails.lock`: add
   `arch-ontology-components-domain`.
-- [ ] `skills/code/code-review/references/RECON.md` step 3: "When
+- [x] `skills/code/code-review/references/RECON.md` step 3: "When
   `.speccen/architecture/ontology/domain/` exists, also read the entity pages of the entities
   the changed units write; their state rules are references for every domain."
-- [ ] `skills/arch/arch-data-probe/SKILL.md` Step 2: read the domain entity page of each table
+- [x] `skills/arch/arch-data-probe/SKILL.md` Step 2: read the domain entity page of each table
   in the question. A `visibility` rule or a soft-delete `side-effect` is a hypothesis basis,
   with its file and line.
 
 ##### 6.3 Documents
-- [ ] `README.md` System ontology section, `ARCHITECTURE.md`, `examples/README.md`:
+- [x] `README.md` System ontology section, `ARCHITECTURE.md`, `examples/README.md`:
   the skill, the layer and the example. The rule model links `skills/arch/rule-model.md`.
 
 ##### 6.4 Sample
-- [ ] `examples/components-domain-ontology/make_sample.py` writes `data-stores/harbour_events`
+- [x] `examples/components-domain-ontology/make_sample.py` writes `data-stores/harbour_events`
   (with the data-store sample's builder), `components/harbour_events` and
   `domain/harbour_events` (with each skill's code) into
   `examples/components-domain-ontology/ontology/`, from `examples/components-ontology/src`.
-- [ ] Check the generated sample for empty collections and impossible links (lesson
+- [x] Check the generated sample for empty collections and impossible links (lesson
   `2026-12-13.check_a_generated_sample_for_empty_collections`).
-- [ ] `.github/workflows/arch-ontology.yml`: add the example path.
+- [x] `.github/workflows/arch-ontology.yml`: add the example path.
 
 ##### 6.5 Build and Validate
-- [ ] T-13 and T-15 pass; `python scripts/check_guardrails.py` exits 0.
+- [x] T-13 and T-15 pass; `python scripts/check_guardrails.py` exits 0.
 
 #### Phase 7: Validation
 
@@ -513,11 +513,11 @@ wired in); lesson `2026-12-13.realistic_sample_finds_what_fixtures_miss`
 governing skill → **Tests**
 
 ##### 7.1 Checks
-- [ ] `python3 -I -m unittest discover -s tests/arch-ontology`: all tests pass.
-- [ ] `python scripts/check_guardrails.py` exits 0.
-- [ ] `python skills/sdd/sdd-implementation/scripts/test_register.py sync <bundle> --write`
+- [x] `python3 -I -m unittest discover -s tests/arch-ontology`: all tests pass.
+- [x] `python scripts/check_guardrails.py` exits 0.
+- [x] `python skills/sdd/sdd-implementation/scripts/test_register.py sync <bundle> --write`
   exits 0.
-- [ ] Run `inspect_domain.py` twice on the fixture: identical files.
+- [x] Run `inspect_domain.py` twice on the fixture: identical files.
 
 ### Risk Mitigation
 

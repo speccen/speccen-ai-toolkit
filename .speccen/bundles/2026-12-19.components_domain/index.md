@@ -27,6 +27,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -62,3 +63,10 @@ type: Index
 | [doc-business.md](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | An inventory of how a system's data may change state, for agents, reviews and data questions |
 | [specification.html](./phase-04-specification/specification.html) | Specification (HTML) | COMPLETE | Components domain — the shared rule model and arch-ontology-components-domain, assembled from Phases 01–04 (intent and acceptance scenarios) |
 | [specification.md](./phase-04-specification/specification.md) | Specification | COMPLETE | Components domain — the shared rule model and arch-ontology-components-domain, assembled from Phases 01–04 (intent and acceptance scenarios) |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase.md](./phase-05-implementation/phase.md) | Phase | COMPLETE | Plan phases 1–7 implemented; 15 planned tests red first and green; 3 local deviations decided under delegation; 113 tests pass |
+| [summary.md](./phase-05-implementation/summary.md) | Summary | COMPLETE | Implemented as planned — shared rule model, arch-ontology-components-domain, index, readers, docs and sample; 15/15 planned tests red first and green; 113 tests pass; 3 local deviations |

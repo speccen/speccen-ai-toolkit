@@ -314,6 +314,54 @@ description: Delegated decisions and fence records — review, adopt or override
 | **ADR** | none — local |
 | **Status** | DELEGATED |
 
+<a id="dd-19"></a>
+## DD-19 — Deviation 1 — a seam for the sample script
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-19 22:25 UTC |
+| **Question** | Deviation 1: add a seam for `make_sample.py` that plan 1.2 does not list? |
+| **Decision** | Decided under delegation (autonomous). APPROVED (delegated): add the seam so T-15 is red for the right reason. |
+| **Basis** | governing skill → Tests ("never a build or setup error"); plan 6.4 |
+| **Alternatives** | Stop and ask the Architect. |
+| **Materiality** | not material |
+| **Reach** | local — implementation detail; no later code must follow it |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-20"></a>
+## DD-20 — Deviation 2 — the T-12 section extractor strips trailing newlines
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-19 22:25 UTC |
+| **Question** | Deviation 2: correct the T-12 helper that compared a section with its separator? |
+| **Decision** | Decided under delegation (autonomous). APPROVED (delegated): strip the trailing newlines of each extracted section; the byte comparison of the content stays. |
+| **Basis** | T-12 row ("byte-identical" sections); the code builds identical section content |
+| **Alternatives** | Stop and ask the Architect. |
+| **Materiality** | not material |
+| **Reach** | local — implementation detail; no later code must follow it |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-21"></a>
+## DD-21 — Deviation 3 — regenerate the two existing samples
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-19 22:25 UTC |
+| **Question** | Deviation 3: regenerate `examples/data-store-ontology` and `examples/components-ontology` after the index intro changed? |
+| **Decision** | Decided under delegation (autonomous). APPROVED (delegated): regenerate both with their own scripts; only `index.md` changed in each. |
+| **Basis** | plan 5.4 (index intro); lesson `2026-12-14.viewer_or_taxonomy_change_makes_the_sample_stale` |
+| **Alternatives** | Stop and ask the Architect. |
+| **Materiality** | not material |
+| **Reach** | local — implementation detail; no later code must follow it |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
 ## Fence records
 
 <a id="fr-1"></a>
