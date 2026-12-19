@@ -3,7 +3,7 @@ type: Summary
 phase: "06 — Close-out"
 status: COMPLETE
 phase_file: ./phase.md
-description: Factory mode delivered as skill text — 17 text tests green; review round and graduation proposal pending the Architect
+description: Factory mode delivered as skill text — 17 text tests green; all decisions accepted, 23 decisions and 2 lessons graduated
 ---
 
 # Phase 06 Summary — Close-out
@@ -23,13 +23,13 @@ description: Factory mode delivered as skill text — 17 text tests green; revie
 
 **Deviations:** 2 → [detail](../phase-05-implementation/phase.md#deviations)
 
-**Binding decisions:** 23 · ADRs: 23 (decided 0, pending 23) → [ADRs](../index.md) — all binding placeholders, pending the review round.
+**Binding decisions:** 23 · ADRs: 23 (decided 23, pending 0) → [ADRs](../index.md) — decided in the review round (log.md 15:00).
 
-**Delegated decisions:** 29 → [decisions.md](../decisions.md) — `MATERIAL — unconfirmed`: DD-2, DD-3, DD-4, DD-7, DD-14.
+**Delegated decisions:** 29, all `ADOPTED` → [decisions.md](../decisions.md)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal) (23 binding ADRs proposed `promote, if decided`; 2 lessons proposed `promote`; deviations kept local)
+**Graduation proposal:** decided → [detail](./phase.md#review-round) (G-1 … G-25 promoted; G-26 kept local)
 
-**Graduated to durable store:** mechanical only — feature node, specification, test register; no decision or lesson yet (pending the Architect) → [.speccen/](../../../index.md)
+**Graduated to durable store:** 23 decisions, 2 lessons, the feature node, the specification and the test register → [.speccen/](../../../index.md)
 
 <a id="delegate-gate-check"></a>
 ## Delegate gate check

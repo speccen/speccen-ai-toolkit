@@ -6,6 +6,9 @@ type: Log
 
 ## 2026-12-19
 
+- **15:02 — CLOSE-OUT** — review round 1: the Architect's "accept" takes every proposed answer (06/1 – 06/55) and the closing question; 23 ADRs scribed DECIDED with compliance responses, DD-1 … DD-29 ADOPTED, 23 decisions and 2 lessons graduated; feature node `produced` and the store index and timeline updated
+- **15:00 — CLOSE-OUT** — accept
+- **14:59 — CLOSE-OUT** — review
 - **15:01 — CLOSE-OUT** — complete; review round pending (23 binding ADRs, 29 delegated decisions, graduation proposal G-1 … G-26); feature node, specification and test register written to `.speccen/features/2026-12-19.factory_mode/` · mode: autonomous (bundle config)
 - **14:57 — CLOSE-OUT** — log times from 14:28 on corrected to the real clock (they had drifted ahead, up to 16:07); the phase commits 0cd5fbe … 1ac8e37 carry the real times; DD When rows corrected the same way
 - **14:56 — IMPLEMENTATION → CLOSE-OUT** — delegate gate check passed; implementation accepted under delegation ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)

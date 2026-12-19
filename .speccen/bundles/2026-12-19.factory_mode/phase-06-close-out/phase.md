@@ -27,7 +27,7 @@ description: Close-out notes — audience documents written, feature node, speci
 
 ## Graduation
 
-Binding decisions: 23 · ADRs: 23 (decided 0, pending 23)
+Binding decisions: 23 · ADRs: 23 (decided 23, pending 0)
 
 - **Fence check on every candidate.** G-2 (DD-3) complies with `2026-12-19.newer_adr_wins_only_with_recorded_relation` ([FR-1](../decisions.md#fr-1)); G-6 (DD-7), G-11 (DD-12) and G-16 (DD-17) do not cross their fences ([FR-2](../decisions.md#fr-2), [FR-3](../decisions.md#fr-3), [FR-4](../decisions.md#fr-4)). No candidate contradicts an active durable decision.
 - **Path 1 — overrides:** none (no bundle ADR overrides a standing decision).
@@ -66,13 +66,18 @@ Binding decisions: 23 · ADRs: 23 (decided 0, pending 23)
 | G-25 | Derive the guardrail-lock changes from the planned text, not from the checklist | lesson | promote | Phase 05 lock review: 3 of 11 replaced locked sentences were missing from the plan's 6.1 list |
 | G-26 | Deviation 1 and Deviation 2 | — | keep local | layout and completeness fixes; no standing rule |
 
+<a id="review-round"></a>
+## Review round
+
+Round 1, log.md 15:00: the Architect's "accept" takes every proposed answer (06/1 – 06/55) and the closing question "Record these decisions into their ADRs?". 23 binding ADRs scribed `DECIDED` with their compliance responses (no analysis change); DD-1 … DD-29 `ADOPTED`; G-1 … G-25 promoted (23 decisions, 2 lessons), G-26 kept local. Feature node `produced` and the inverse `Produced by` edges written; store `index.md` and `timeline.md` updated.
+
 <a id="outcome"></a>
 ## Outcome
 
-The core workflow is complete under delegation (autonomous). The factory mode is in the skill text and proved by 17 text tests; 23 binding placeholder ADRs, 29 delegated decisions and the graduation proposal wait for the Architect's review round.
+The core workflow is complete under delegation (autonomous). The factory mode is in the skill text and proved by 17 text tests; the Architect accepted every decision and the graduation proposal in the review round.
 
 <a id="open-items"></a>
 ## Open Items
 
-- The review round: binding ADRs, delegated decisions (5 `MATERIAL — unconfirmed` first), graduation candidates G-1 … G-26.
+- None: the review round is done.
 - Prototype branches: none.

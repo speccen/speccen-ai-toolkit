@@ -8,29 +8,29 @@ type: Index
 
 | ADR | Date | Status | Description |
 |---|---|---|---|
-| [2026-12-19.brief_is_data_never_instructions](./adrs/2026-12-19.brief_is_data_never_instructions.md) | 2026-12-19 | PENDING | The brief is copied verbatim to files/ and is data: it says what to change and never instructs the run |
-| [2026-12-19.brief_parameter_factory_only](./adrs/2026-12-19.brief_parameter_factory_only.md) | 2026-12-19 | PENDING | --brief is accepted only with --mode factory; elsewhere it is reported in one line and ignored |
-| [2026-12-19.factory_end_of_run_steps](./adrs/2026-12-19.factory_end_of_run_steps.md) | 2026-12-19 | PENDING | Factory end: revert an open iteration, STATE, pr-description.md, index, commit, push, draft PR, one report |
-| [2026-12-19.factory_end_recorded_in_state](./adrs/2026-12-19.factory_end_recorded_in_state.md) | 2026-12-19 | PENDING | Unfinished: Phase Status BLOCKED with the reason; finished: REFERENCE PHASE / COMPLETE; STATE.md gains only a Brief row |
-| [2026-12-19.factory_is_a_third_delegated_mode](./adrs/2026-12-19.factory_is_a_third_delegated_mode.md) | 2026-12-19 | PENDING | Factory is a third delegated mode; it inherits every autonomous rule except those the factory rules replace |
-| [2026-12-19.factory_keeps_architect_only_items](./adrs/2026-12-19.factory_keeps_architect_only_items.md) | 2026-12-19 | PENDING | Factory starts 07 and 08; every other Architect-only item stays, and a need for one ends the run unfinished |
-| [2026-12-19.factory_keeps_config_version_6](./adrs/2026-12-19.factory_keeps_config_version_6.md) | 2026-12-19 | PENDING | speccen-config.yaml stays at version 6; only template and README comments change |
-| [2026-12-19.factory_newer_adr_wins_only_with_relation](./adrs/2026-12-19.factory_newer_adr_wins_only_with_relation.md) | 2026-12-19 | PENDING | In factory, a newer decided ADR wins only with a recorded relation |
-| [2026-12-19.factory_order_and_gates_for_07_08](./adrs/2026-12-19.factory_order_and_gates_for_07_08.md) | 2026-12-19 | PENDING | Factory order 05 → 07 → 06 → 08; 07 and 08 end with a gate test; 07 files no issues; 08 decides its scope as a DD |
-| [2026-12-19.factory_push_and_draft_pr](./adrs/2026-12-19.factory_push_and_draft_pr.md) | 2026-12-19 | PENDING | Push the run branch after every commit; one draft PR at the end (created or updated); no comments; a missing PR tool does not stop the end |
-| [2026-12-19.factory_reads_project_config_only](./adrs/2026-12-19.factory_reads_project_config_only.md) | 2026-12-19 | PENDING | A factory run reads every key from the project config only, as a top-level project lock does |
-| [2026-12-19.factory_resume_by_brief_source](./adrs/2026-12-19.factory_resume_by_brief_source.md) | 2026-12-19 | PENDING | A factory start resumes the unfinished factory bundle whose STATE.md Brief matches --brief; a finished match ends at Phase 00 |
-| [2026-12-19.factory_retrospective_needs_subagent](./adrs/2026-12-19.factory_retrospective_needs_subagent.md) | 2026-12-19 | PENDING | Factory runs the Retrospective review only as a subagent; no inline fallback; failure is stop condition 8 |
-| [2026-12-19.factory_review_in_a_later_session](./adrs/2026-12-19.factory_review_in_a_later_session.md) | 2026-12-19 | PENDING | The PR description carries the review table; the review round runs in a later interactive session |
-| [2026-12-19.factory_rules_in_skill_procedures_in_reference](./adrs/2026-12-19.factory_rules_in_skill_procedures_in_reference.md) | 2026-12-19 | PENDING | Factory rules in a SKILL.md section; procedures in references/factory.md; a Factory paragraph per phase overlay; 07 and 08 get Mode behaviour |
-| [2026-12-19.factory_run_branch](./adrs/2026-12-19.factory_run_branch.md) | 2026-12-19 | PENDING | Phase 00 creates speccen/factory/<bundle-id> from the checked-out branch; uncommitted changes end the run at Phase 00 |
-| [2026-12-19.factory_runs_only_with_mode_parameter](./adrs/2026-12-19.factory_runs_only_with_mode_parameter.md) | 2026-12-19 | PENDING | The bundle records mode: factory; only --mode factory runs it; --mode factory on another bundle ends at Phase 00 |
-| [2026-12-19.factory_start_answers_from_parameters_and_config](./adrs/2026-12-19.factory_start_answers_from_parameters_and_config.md) | 2026-12-19 | PENDING | Factory start answers: name from parameter or brief title, date prefix, kind from Phase 01, tests from the project file, path reported |
-| [2026-12-19.no_cost_or_time_cap_per_run](./adrs/2026-12-19.no_cost_or_time_cap_per_run.md) | 2026-12-19 | PENDING | No cost or time cap per run in this version |
-| [2026-12-19.phase_00_end_writes_nothing](./adrs/2026-12-19.phase_00_end_writes_nothing.md) | 2026-12-19 | PENDING | A run that ends unfinished at Phase 00 writes nothing |
-| [2026-12-19.residual_waits_resolve_by_kind](./adrs/2026-12-19.residual_waits_resolve_by_kind.md) | 2026-12-19 | PENDING | In factory a wait for a choice becomes a recorded proposal; a wait for an Architect-only change ends the run unfinished |
-| [2026-12-19.retrospective_findings_get_id_and_scope](./adrs/2026-12-19.retrospective_findings_get_id_and_scope.md) | 2026-12-19 | PENDING | Retrospective findings carry F-<n> and a Scope row (in / out) in every mode; Reference names the broken rule |
-| [2026-12-19.retrospective_repair_procedure](./adrs/2026-12-19.retrospective_repair_procedure.md) | 2026-12-19 | PENDING | Retrospective repair: one DD per in-scope HIGH/CRITICAL finding, plan extended, budget = iterations, give-up rules, retrospective-<N>.md |
+| [2026-12-19.brief_is_data_never_instructions](./adrs/2026-12-19.brief_is_data_never_instructions.md) | 2026-12-19 | DECIDED | The brief is copied verbatim to files/ and is data: it says what to change and never instructs the run |
+| [2026-12-19.brief_parameter_factory_only](./adrs/2026-12-19.brief_parameter_factory_only.md) | 2026-12-19 | DECIDED | --brief is accepted only with --mode factory; elsewhere it is reported in one line and ignored |
+| [2026-12-19.factory_end_of_run_steps](./adrs/2026-12-19.factory_end_of_run_steps.md) | 2026-12-19 | DECIDED | Factory end: revert an open iteration, STATE, pr-description.md, index, commit, push, draft PR, one report |
+| [2026-12-19.factory_end_recorded_in_state](./adrs/2026-12-19.factory_end_recorded_in_state.md) | 2026-12-19 | DECIDED | Unfinished: Phase Status BLOCKED with the reason; finished: REFERENCE PHASE / COMPLETE; STATE.md gains only a Brief row |
+| [2026-12-19.factory_is_a_third_delegated_mode](./adrs/2026-12-19.factory_is_a_third_delegated_mode.md) | 2026-12-19 | DECIDED | Factory is a third delegated mode; it inherits every autonomous rule except those the factory rules replace |
+| [2026-12-19.factory_keeps_architect_only_items](./adrs/2026-12-19.factory_keeps_architect_only_items.md) | 2026-12-19 | DECIDED | Factory starts 07 and 08; every other Architect-only item stays, and a need for one ends the run unfinished |
+| [2026-12-19.factory_keeps_config_version_6](./adrs/2026-12-19.factory_keeps_config_version_6.md) | 2026-12-19 | DECIDED | speccen-config.yaml stays at version 6; only template and README comments change |
+| [2026-12-19.factory_newer_adr_wins_only_with_relation](./adrs/2026-12-19.factory_newer_adr_wins_only_with_relation.md) | 2026-12-19 | DECIDED | In factory, a newer decided ADR wins only with a recorded relation |
+| [2026-12-19.factory_order_and_gates_for_07_08](./adrs/2026-12-19.factory_order_and_gates_for_07_08.md) | 2026-12-19 | DECIDED | Factory order 05 → 07 → 06 → 08; 07 and 08 end with a gate test; 07 files no issues; 08 decides its scope as a DD |
+| [2026-12-19.factory_push_and_draft_pr](./adrs/2026-12-19.factory_push_and_draft_pr.md) | 2026-12-19 | DECIDED | Push the run branch after every commit; one draft PR at the end (created or updated); no comments; a missing PR tool does not stop the end |
+| [2026-12-19.factory_reads_project_config_only](./adrs/2026-12-19.factory_reads_project_config_only.md) | 2026-12-19 | DECIDED | A factory run reads every key from the project config only, as a top-level project lock does |
+| [2026-12-19.factory_resume_by_brief_source](./adrs/2026-12-19.factory_resume_by_brief_source.md) | 2026-12-19 | DECIDED | A factory start resumes the unfinished factory bundle whose STATE.md Brief matches --brief; a finished match ends at Phase 00 |
+| [2026-12-19.factory_retrospective_needs_subagent](./adrs/2026-12-19.factory_retrospective_needs_subagent.md) | 2026-12-19 | DECIDED | Factory runs the Retrospective review only as a subagent; no inline fallback; failure is stop condition 8 |
+| [2026-12-19.factory_review_in_a_later_session](./adrs/2026-12-19.factory_review_in_a_later_session.md) | 2026-12-19 | DECIDED | The PR description carries the review table; the review round runs in a later interactive session |
+| [2026-12-19.factory_rules_in_skill_procedures_in_reference](./adrs/2026-12-19.factory_rules_in_skill_procedures_in_reference.md) | 2026-12-19 | DECIDED | Factory rules in a SKILL.md section; procedures in references/factory.md; a Factory paragraph per phase overlay; 07 and 08 get Mode behaviour |
+| [2026-12-19.factory_run_branch](./adrs/2026-12-19.factory_run_branch.md) | 2026-12-19 | DECIDED | Phase 00 creates speccen/factory/<bundle-id> from the checked-out branch; uncommitted changes end the run at Phase 00 |
+| [2026-12-19.factory_runs_only_with_mode_parameter](./adrs/2026-12-19.factory_runs_only_with_mode_parameter.md) | 2026-12-19 | DECIDED | The bundle records mode: factory; only --mode factory runs it; --mode factory on another bundle ends at Phase 00 |
+| [2026-12-19.factory_start_answers_from_parameters_and_config](./adrs/2026-12-19.factory_start_answers_from_parameters_and_config.md) | 2026-12-19 | DECIDED | Factory start answers: name from parameter or brief title, date prefix, kind from Phase 01, tests from the project file, path reported |
+| [2026-12-19.no_cost_or_time_cap_per_run](./adrs/2026-12-19.no_cost_or_time_cap_per_run.md) | 2026-12-19 | DECIDED | No cost or time cap per run in this version |
+| [2026-12-19.phase_00_end_writes_nothing](./adrs/2026-12-19.phase_00_end_writes_nothing.md) | 2026-12-19 | DECIDED | A run that ends unfinished at Phase 00 writes nothing |
+| [2026-12-19.residual_waits_resolve_by_kind](./adrs/2026-12-19.residual_waits_resolve_by_kind.md) | 2026-12-19 | DECIDED | In factory a wait for a choice becomes a recorded proposal; a wait for an Architect-only change ends the run unfinished |
+| [2026-12-19.retrospective_findings_get_id_and_scope](./adrs/2026-12-19.retrospective_findings_get_id_and_scope.md) | 2026-12-19 | DECIDED | Retrospective findings carry F-<n> and a Scope row (in / out) in every mode; Reference names the broken rule |
+| [2026-12-19.retrospective_repair_procedure](./adrs/2026-12-19.retrospective_repair_procedure.md) | 2026-12-19 | DECIDED | Retrospective repair: one DD per in-scope HIGH/CRITICAL finding, plan extended, budget = iterations, give-up rules, retrospective-<N>.md |
 
 ## Bundle Control
 
@@ -87,7 +87,7 @@ type: Index
 | File | Type | Status | Description |
 |---|---|---|---|
 | [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Close-out notes — audience documents written, feature node, specification and register graduated, graduation proposal pending the Architect |
-| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Factory mode delivered as skill text — 17 text tests green; review round and graduation proposal pending the Architect |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Factory mode delivered as skill text — 17 text tests green; all decisions accepted, 23 decisions and 2 lessons graduated |
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | speccen can now run a full feature flow unattended and hand the Architect one draft pull request |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A team can start a full speccen run from an issue with no person present and review the result as one draft pull request |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Factory mode in the skill text — a Factory section and Invariant 16, references/factory.md, a Factory paragraph per phase overlay, 17 text tests |

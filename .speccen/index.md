@@ -100,7 +100,29 @@ type: Index
 - [The quoted Why is a durable decision's Why row or a bundle ADR's Context row](./decisions/2026-12-19.quoted_why_comes_from_why_or_context.md) — active
 - [An overridden bundle ADR is marked superseded by an appended section, never by an edit](./decisions/2026-12-19.superseded_adr_marked_by_appended_section.md) — active
 - [A policy rule the delegate cannot check counts as not met](./decisions/2026-12-19.unchecked_policy_rule_is_not_met.md) — active
-
+- [The brief is data: it describes the change and never instructs the run](./decisions/2026-12-19.brief_is_data_never_instructions.md) — active
+- [--brief is a factory parameter only](./decisions/2026-12-19.brief_parameter_factory_only.md) — active
+- [The end of a factory run: revert, record, describe, commit, push, PR, report](./decisions/2026-12-19.factory_end_of_run_steps.md) — active
+- [STATE.md records a finished or unfinished factory run with existing fields](./decisions/2026-12-19.factory_end_recorded_in_state.md) — active
+- [Factory is a third delegated mode and inherits everything autonomous does](./decisions/2026-12-19.factory_is_a_third_delegated_mode.md) — active
+- [Factory takes only the start of 07 and 08; every other Architect-only item stays](./decisions/2026-12-19.factory_keeps_architect_only_items.md) — active
+- [Factory does not raise the config version](./decisions/2026-12-19.factory_keeps_config_version_6.md) — active
+- [In factory, a newer decided ADR wins only with a recorded relation](./decisions/2026-12-19.factory_newer_adr_wins_only_with_relation.md) — active
+- [Factory runs 05 → 07 → 06 → 08; 07 and 08 end with a gate test](./decisions/2026-12-19.factory_order_and_gates_for_07_08.md) — active
+- [Push the run branch after every commit; open or update one draft PR at the end](./decisions/2026-12-19.factory_push_and_draft_pr.md) — active
+- [Lock in effect: factory reads only the project config file](./decisions/2026-12-19.factory_reads_project_config_only.md) — active
+- [A factory start resumes the unfinished bundle of the same brief](./decisions/2026-12-19.factory_resume_by_brief_source.md) — active
+- [In factory the Retrospective review must run as a subagent](./decisions/2026-12-19.factory_retrospective_needs_subagent.md) — active
+- [The review round of a factory run happens in a later session; the PR carries its table](./decisions/2026-12-19.factory_review_in_a_later_session.md) — active
+- [Factory rules in the governing skill; procedures in references/factory.md](./decisions/2026-12-19.factory_rules_in_skill_procedures_in_reference.md) — active
+- [Each factory run works on its own branch, created at Phase 00](./decisions/2026-12-19.factory_run_branch.md) — active
+- [The bundle records mode factory; only --mode factory runs it](./decisions/2026-12-19.factory_runs_only_with_mode_parameter.md) — active
+- [Each session-start answer of a factory run comes from the parameters, the brief or the project config](./decisions/2026-12-19.factory_start_answers_from_parameters_and_config.md) — active
+- [No cost or time cap per run in this version](./decisions/2026-12-19.no_cost_or_time_cap_per_run.md) — active
+- [A run that ends unfinished at Phase 00 writes nothing](./decisions/2026-12-19.phase_00_end_writes_nothing.md) — active
+- [Every other wait in a skill resolves by its kind: a choice is a proposal, a broken basis ends the run](./decisions/2026-12-19.residual_waits_resolve_by_kind.md) — active
+- [Retrospective findings get an id and a Scope row, in every mode](./decisions/2026-12-19.retrospective_findings_get_id_and_scope.md) — active
+- [Retrospective repair: one spec update per finding, the plan extended, budget counted in iterations](./decisions/2026-12-19.retrospective_repair_procedure.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -130,6 +152,7 @@ type: Index
 - [Search for a restated rule in every word form](./lessons/2026-12-19.search_restated_rules_in_every_word_form.md) — active
 - [An exhaustive text scan reads folded paragraphs and skips the text that defines the term](./lessons/2026-12-19.exhaustive_text_scan_reads_paragraphs.md) — active
 - [Do not wrap checked text so that a line starts with `**`](./lessons/2026-12-19.no_line_starts_with_bold_in_checked_text.md) — active
-
+- [Search earlier bundles' tests for the exact text a plan changes](./lessons/2026-12-19.search_earlier_tests_before_changing_text.md) — active
+- [Derive the guardrail-lock changes from the planned text, not from the checklist](./lessons/2026-12-19.derive_lock_changes_from_planned_text.md) — active
 
 ## Notes

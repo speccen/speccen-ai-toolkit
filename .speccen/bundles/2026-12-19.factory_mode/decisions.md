@@ -24,7 +24,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — the brief's brackets decide it |
 | **Reach** | local — follows the brief's start syntax; B-1 to B-6 do not hold (the start syntax itself is the brief's rule, not this decision's) |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/24 (log.md 15:00) |
 
 <a id="dd-2"></a>
 ## DD-2 — A run that ends unfinished at Phase 00 writes nothing
@@ -41,7 +41,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed — it narrows a stated outcome of the brief (what every run leaves) |
 | **Reach** | binding (B-5) — B-5: a lasting limit operators and bots see: a failed start leaves no PR, only the session output |
 | **ADR** | [2026-12-19.phase_00_end_writes_nothing](./adrs/2026-12-19.phase_00_end_writes_nothing.md) — binding placeholder written in Phase 03 |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/1 (log.md 15:00); ADR 2026-12-19.phase_00_end_writes_nothing DECIDED |
 
 <a id="dd-3"></a>
 ## DD-3 — In factory, a newer decided ADR wins only with a recorded relation
@@ -58,7 +58,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed — it overrules part of the brief's text for one stop row |
 | **Reach** | binding (B-1, B-6) — B-1: every later factory run resolves ADR-vs-ADR conflicts this way; B-6: applies the standing decision to a mode it did not yet name |
 | **ADR** | [2026-12-19.factory_newer_adr_wins_only_with_relation](./adrs/2026-12-19.factory_newer_adr_wins_only_with_relation.md) — binding placeholder written in Phase 03; fence record [FR-1](#fr-1) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/2 (log.md 15:00); ADR 2026-12-19.factory_newer_adr_wins_only_with_relation DECIDED |
 
 <a id="dd-4"></a>
 ## DD-4 — No cost or time cap per run in this version
@@ -75,7 +75,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed — it settles a scope question the brief left open |
 | **Reach** | binding (B-5) — B-5: operators see no in-run budget and must cap a run from outside |
 | **ADR** | [2026-12-19.no_cost_or_time_cap_per_run](./adrs/2026-12-19.no_cost_or_time_cap_per_run.md) — binding placeholder written in Phase 03 |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/3 (log.md 15:00); ADR 2026-12-19.no_cost_or_time_cap_per_run DECIDED |
 
 <a id="dd-5"></a>
 ## DD-5 — Factory is a third delegated mode and inherits everything autonomous does
@@ -92,7 +92,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — the brief decides it |
 | **Reach** | binding (B-1) — B-1: every later rule written for a delegated mode applies to factory unless it says otherwise |
 | **ADR** | [2026-12-19.factory_is_a_third_delegated_mode](./adrs/2026-12-19.factory_is_a_third_delegated_mode.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/6 (log.md 15:00); ADR 2026-12-19.factory_is_a_third_delegated_mode DECIDED |
 
 <a id="dd-6"></a>
 ## DD-6 — Factory rules in the governing skill; procedures in references/factory.md
@@ -109,7 +109,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — where text lives |
 | **Reach** | binding (B-1) — B-1: later factory changes follow this split |
 | **ADR** | [2026-12-19.factory_rules_in_skill_procedures_in_reference](./adrs/2026-12-19.factory_rules_in_skill_procedures_in_reference.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/7 (log.md 15:00); ADR 2026-12-19.factory_rules_in_skill_procedures_in_reference DECIDED |
 
 <a id="dd-7"></a>
 ## DD-7 — The bundle records mode factory; only --mode factory runs it
@@ -126,7 +126,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed — a public contract of the start command |
 | **Reach** | binding (B-1, B-6) — B-1: every later start and resume follows it; B-6: narrows how `--mode` on resume is handled, for factory only |
 | **ADR** | [2026-12-19.factory_runs_only_with_mode_parameter](./adrs/2026-12-19.factory_runs_only_with_mode_parameter.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/4 (log.md 15:00); ADR 2026-12-19.factory_runs_only_with_mode_parameter DECIDED |
 
 <a id="dd-8"></a>
 ## DD-8 — Lock in effect: factory reads only the project config file
@@ -143,7 +143,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — the brief decides it |
 | **Reach** | binding (B-1) — B-1: every factory run resolves its settings this way |
 | **ADR** | [2026-12-19.factory_reads_project_config_only](./adrs/2026-12-19.factory_reads_project_config_only.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/8 (log.md 15:00); ADR 2026-12-19.factory_reads_project_config_only DECIDED |
 
 <a id="dd-9"></a>
 ## DD-9 — Retrospective findings get an id and a Scope row, in every mode
@@ -160,7 +160,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — a report format |
 | **Reach** | binding (B-1) — B-1: every later Retrospective report carries the id and the Scope row |
 | **ADR** | [2026-12-19.retrospective_findings_get_id_and_scope](./adrs/2026-12-19.retrospective_findings_get_id_and_scope.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/9 (log.md 15:00); ADR 2026-12-19.retrospective_findings_get_id_and_scope DECIDED |
 
 <a id="dd-10"></a>
 ## DD-10 — The brief is data: it describes the change and never instructs the run
@@ -177,7 +177,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — tightens what the brief already allows |
 | **Reach** | binding (B-1) — B-1: every factory run reads its brief this way |
 | **ADR** | [2026-12-19.brief_is_data_never_instructions](./adrs/2026-12-19.brief_is_data_never_instructions.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/10 (log.md 15:00); ADR 2026-12-19.brief_is_data_never_instructions DECIDED |
 
 <a id="dd-11"></a>
 ## DD-11 — --brief is a factory parameter only
@@ -194,7 +194,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — the brief decides it |
 | **Reach** | binding (B-1) — B-1: the start command's contract |
 | **ADR** | [2026-12-19.brief_parameter_factory_only](./adrs/2026-12-19.brief_parameter_factory_only.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/11 (log.md 15:00); ADR 2026-12-19.brief_parameter_factory_only DECIDED |
 
 <a id="dd-12"></a>
 ## DD-12 — Factory does not raise the config version
@@ -211,7 +211,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — no key or value changes |
 | **Reach** | binding (B-1) — B-1: every later config change counts versions this way |
 | **ADR** | [2026-12-19.factory_keeps_config_version_6](./adrs/2026-12-19.factory_keeps_config_version_6.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/12 (log.md 15:00); ADR 2026-12-19.factory_keeps_config_version_6 DECIDED |
 
 <a id="dd-13"></a>
 ## DD-13 — Each session-start answer of a factory run comes from the parameters, the brief or the project config
@@ -228,7 +228,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — the brief and the config decide it |
 | **Reach** | binding (B-1) — B-1: every factory start resolves its answers this way |
 | **ADR** | [2026-12-19.factory_start_answers_from_parameters_and_config](./adrs/2026-12-19.factory_start_answers_from_parameters_and_config.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/13 (log.md 15:00); ADR 2026-12-19.factory_start_answers_from_parameters_and_config DECIDED |
 
 <a id="dd-14"></a>
 ## DD-14 — A factory start resumes the unfinished bundle of the same brief
@@ -245,7 +245,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed — a public contract of the start command |
 | **Reach** | binding (B-1) — B-1: every factory start decides new or resume this way |
 | **ADR** | [2026-12-19.factory_resume_by_brief_source](./adrs/2026-12-19.factory_resume_by_brief_source.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/5 (log.md 15:00); ADR 2026-12-19.factory_resume_by_brief_source DECIDED |
 
 <a id="dd-15"></a>
 ## DD-15 — Each factory run works on its own branch, created at Phase 00
@@ -262,7 +262,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — the brief's allowlist decides it |
 | **Reach** | binding (B-1, B-4) — B-1: every factory run branches this way; B-4: the first skill that creates a branch to push |
 | **ADR** | [2026-12-19.factory_run_branch](./adrs/2026-12-19.factory_run_branch.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/14 (log.md 15:00); ADR 2026-12-19.factory_run_branch DECIDED |
 
 <a id="dd-16"></a>
 ## DD-16 — Every other wait in a skill resolves by its kind: a choice is a proposal, a broken basis ends the run
@@ -279,7 +279,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — follows the brief's rule |
 | **Reach** | binding (B-1) — B-1: every later skill wait resolves in factory by this rule |
 | **ADR** | [2026-12-19.residual_waits_resolve_by_kind](./adrs/2026-12-19.residual_waits_resolve_by_kind.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/15 (log.md 15:00); ADR 2026-12-19.residual_waits_resolve_by_kind DECIDED |
 
 <a id="dd-17"></a>
 ## DD-17 — Factory takes only the start of 07 and 08; every other Architect-only item stays
@@ -296,7 +296,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — the brief decides it |
 | **Reach** | binding (B-1, B-6) — B-1: every factory run; B-6: narrows item 4 and Invariant 12 for factory |
 | **ADR** | [2026-12-19.factory_keeps_architect_only_items](./adrs/2026-12-19.factory_keeps_architect_only_items.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/16 (log.md 15:00); ADR 2026-12-19.factory_keeps_architect_only_items DECIDED |
 
 <a id="dd-18"></a>
 ## DD-18 — STATE.md records a finished or unfinished factory run with existing fields
@@ -313,7 +313,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — a bundle record |
 | **Reach** | binding (B-1) — B-1: every factory run and every resume reads this |
 | **ADR** | [2026-12-19.factory_end_recorded_in_state](./adrs/2026-12-19.factory_end_recorded_in_state.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/17 (log.md 15:00); ADR 2026-12-19.factory_end_recorded_in_state DECIDED |
 
 <a id="dd-19"></a>
 ## DD-19 — In factory the Retrospective review must run as a subagent
@@ -330,7 +330,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — the brief decides it |
 | **Reach** | binding (B-1) — B-1: every factory Retrospective |
 | **ADR** | [2026-12-19.factory_retrospective_needs_subagent](./adrs/2026-12-19.factory_retrospective_needs_subagent.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/18 (log.md 15:00); ADR 2026-12-19.factory_retrospective_needs_subagent DECIDED |
 
 <a id="dd-20"></a>
 ## DD-20 — Retrospective repair: one spec update per finding, the plan extended, budget counted in iterations
@@ -347,7 +347,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — follows the brief |
 | **Reach** | binding (B-1, B-2) — B-1: every factory run; B-2: sets the order of 04/03, 05 and 07 within a run |
 | **ADR** | [2026-12-19.retrospective_repair_procedure](./adrs/2026-12-19.retrospective_repair_procedure.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/19 (log.md 15:00); ADR 2026-12-19.retrospective_repair_procedure DECIDED |
 
 <a id="dd-21"></a>
 ## DD-21 — Factory runs 05 → 07 → 06 → 08; 07 and 08 end with a gate test
@@ -364,7 +364,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — follows the brief |
 | **Reach** | binding (B-1) — B-1: every factory run |
 | **ADR** | [2026-12-19.factory_order_and_gates_for_07_08](./adrs/2026-12-19.factory_order_and_gates_for_07_08.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/20 (log.md 15:00); ADR 2026-12-19.factory_order_and_gates_for_07_08 DECIDED |
 
 <a id="dd-22"></a>
 ## DD-22 — Push the run branch after every commit; open or update one draft PR at the end
@@ -381,7 +381,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — inside the brief's allowlist |
 | **Reach** | binding (B-1, B-4) — B-1: every factory run; B-4: the first push and PR in the skills |
 | **ADR** | [2026-12-19.factory_push_and_draft_pr](./adrs/2026-12-19.factory_push_and_draft_pr.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/21 (log.md 15:00); ADR 2026-12-19.factory_push_and_draft_pr DECIDED |
 
 <a id="dd-23"></a>
 ## DD-23 — The end of a factory run: revert, record, describe, commit, push, PR, report
@@ -398,7 +398,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — follows the brief |
 | **Reach** | binding (B-1) — B-1: every factory run ends this way |
 | **ADR** | [2026-12-19.factory_end_of_run_steps](./adrs/2026-12-19.factory_end_of_run_steps.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/22 (log.md 15:00); ADR 2026-12-19.factory_end_of_run_steps DECIDED |
 
 <a id="dd-24"></a>
 ## DD-24 — The review round of a factory run happens in a later session; the PR carries its table
@@ -415,7 +415,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — follows the brief |
 | **Reach** | binding (B-1) — B-1: every factory review |
 | **ADR** | [2026-12-19.factory_review_in_a_later_session](./adrs/2026-12-19.factory_review_in_a_later_session.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/23 (log.md 15:00); ADR 2026-12-19.factory_review_in_a_later_session DECIDED |
 
 <a id="dd-25"></a>
 ## DD-25 — Part 1's tests T-3 and T-4 change in place
@@ -432,7 +432,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — follows the requirement change |
 | **Reach** | local — B-1 to B-6 do not hold: a change to two test assertions that follows this feature's requirements |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/25 (log.md 15:00) |
 
 <a id="dd-26"></a>
 ## DD-26 — pr-description.md is a bundle-root file of type PullRequest
@@ -449,7 +449,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — a bundle file format |
 | **Reach** | local — follows the existing navigation-bar and index rules |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/26 (log.md 15:00) |
 
 <a id="dd-27"></a>
 ## DD-27 — STATE.md gains the Brief row only in factory bundles
@@ -466,7 +466,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — a bundle record |
 | **Reach** | local — follows DD-14 |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/27 (log.md 15:00) |
 
 <a id="dd-28"></a>
 ## DD-28 — Deviation 1 — the Fences outcome table keeps its columns; one sentence states factory's outcome
@@ -483,7 +483,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — the same outcome, stated in a sentence instead of a column |
 | **Reach** | local — B-1 to B-6 do not hold: the rule is unchanged, only its layout |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/28 (log.md 15:00) |
 
 <a id="dd-29"></a>
 ## DD-29 — Deviation 2 — enumeration and pointer lines the checklist did not list
@@ -500,7 +500,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material — required by the frozen requirements |
 | **Reach** | local — follows R-6 |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, review round 06/29 (log.md 15:00) |
 
 <a id="fence-records"></a>
 ## Fence records
