@@ -24,7 +24,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed (changes the data model of both inventories) |
 | **Reach** | binding (B-1) — it sets the boundary that the later `arch-ontology-components-behaviour` must follow |
 | **ADR** | [2026-12-19.state_and_component_side_of_a_rule](./adrs/2026-12-19.state_and_component_side_of_a_rule.md) — binding placeholder, written at the start of Phase 03 |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-2"></a>
 ## DD-2 — The rule model has a fixed set of kinds, changed only additively
@@ -41,7 +41,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed (the basis names the kinds but not whether they are pluggable) |
 | **Reach** | binding (B-1, B-6) — later rule skills must use the set (B-1); it extends the additive-format rule to the rule model (B-6) |
 | **ADR** | [2026-12-19.fixed_rule_kinds_additive](./adrs/2026-12-19.fixed_rule_kinds_additive.md) — binding placeholder, written at the start of Phase 03 |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-3"></a>
 ## DD-3 — The domain skill requires the components layer and records which one it read
@@ -58,7 +58,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — a precondition of this skill only |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-4"></a>
 ## DD-4 — The domain summary lists mechanical facts that need attention
@@ -75,7 +75,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — it follows the existing components-layer convention |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-5"></a>
 ## DD-5 — Each lifecycle transition links to the operations that perform it
@@ -92,7 +92,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed (part of the inventory's data model) |
 | **Reach** | binding (B-1) — the behaviour skill references transitions by these links |
 | **ADR** | [2026-12-19.transition_links_to_operations](./adrs/2026-12-19.transition_links_to_operations.md) — binding placeholder, written at the start of Phase 03 |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-6"></a>
 ## DD-6 — Staleness of the components layer is detected by a content hash, not a timestamp
@@ -108,7 +108,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — it follows the deterministic-output rule of the existing layers |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-7"></a>
 ## DD-7 — The shared rule model is a module and a format note under skills/arch/
@@ -125,7 +125,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed (the place and form of a format two skills share) |
 | **Reach** | binding (B-1) — the later behaviour skill must use this module and format |
 | **ADR** | [2026-12-19.shared_rule_model_module](./adrs/2026-12-19.shared_rule_model_module.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-8"></a>
 ## DD-8 — State properties are detected by built-in rules; the agent proposes the rest
@@ -142,7 +142,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — a detection default inside this skill; no later code must follow it |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-9"></a>
 ## DD-9 — A state set held as data is recorded as such, never read
@@ -159,7 +159,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed (data model of a lifecycle) |
 | **Reach** | binding (B-5) — a lasting limit people and agents see: a lifecycle may be incomplete by design |
 | **ADR** | [2026-12-19.state_set_held_as_data](./adrs/2026-12-19.state_set_held_as_data.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-10"></a>
 ## DD-10 — The domain scanner reuses scan_csharp.py's text helpers by path and leaves it unchanged
@@ -176,7 +176,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | binding (B-1) — those helpers become an interface the components skill must keep for the domain skill |
 | **ADR** | [2026-12-19.domain_scanner_reuses_text_helpers](./adrs/2026-12-19.domain_scanner_reuses_text_helpers.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-11"></a>
 ## DD-11 — A transition value is traced one call level, and its provenance is the weaker link
@@ -193,7 +193,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | binding (B-1) — the behaviour skill traces values by the same rule |
 | **ADR** | [2026-12-19.transition_value_one_call_level](./adrs/2026-12-19.transition_value_one_call_level.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-12"></a>
 ## DD-12 — Database triggers are out of scope and named as a gap
@@ -210,7 +210,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | binding (B-5) — a lasting limit people and agents see |
 | **ADR** | [2026-12-19.triggers_out_of_scope](./adrs/2026-12-19.triggers_out_of_scope.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-13"></a>
 ## DD-13 — Certification and agent proposals follow the components-layer files
@@ -227,7 +227,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — it follows a standing decision |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-14"></a>
 ## DD-14 — The domain output gets the same configuration-value leak check
@@ -244,7 +244,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — it follows a standing decision |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-15"></a>
 ## DD-15 — The domain layer is written to ontology/domain/<codebase>/
@@ -261,7 +261,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed (persistence layout readers depend on) |
 | **Reach** | binding (B-1) — readers and the later layers read these paths |
 | **ADR** | [2026-12-19.domain_layer_layout](./adrs/2026-12-19.domain_layer_layout.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-16"></a>
 ## DD-16 — Rule ids come from what a rule governs; every rule is one record in speccen.ontology.rules/1
@@ -278,7 +278,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed (the data model both rule skills write) |
 | **Reach** | binding (B-1) — the behaviour skill, certifications and every reader use these ids and this record |
 | **ADR** | [2026-12-19.rule_id_and_record_format](./adrs/2026-12-19.rule_id_and_record_format.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-17"></a>
 ## DD-17 — The domain view is a static page rendered in Python
@@ -295,7 +295,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | binding (B-4) — a way of building a view that the ontology did not use before |
 | **ADR** | [2026-12-19.domain_view_rendered_in_python](./adrs/2026-12-19.domain_view_rendered_in_python.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-18"></a>
 ## DD-18 — Single-column constraints are not domain rules
@@ -312,7 +312,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — what this skill records; no later code must follow it |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-19"></a>
 ## DD-19 — Deviation 1 — a seam for the sample script
@@ -328,7 +328,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — implementation detail; no later code must follow it |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-20"></a>
 ## DD-20 — Deviation 2 — the T-12 section extractor strips trailing newlines
@@ -344,7 +344,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — implementation detail; no later code must follow it |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 <a id="dd-21"></a>
 ## DD-21 — Deviation 3 — regenerate the two existing samples
@@ -360,7 +360,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — implementation detail; no later code must follow it |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
 ## Fence records
 

@@ -29,7 +29,7 @@ description: Close-out working notes — checklist verified, audience seeds writ
 
 ### Binding check
 
-Binding decisions: 11 · ADRs: 11 (decided 0, pending 11)
+Binding decisions: 11 · ADRs: 11 (decided 11, pending 0)
 
 | DD | Binding ADR (placeholder) |
 |---|---|
@@ -61,7 +61,7 @@ Every binding decision has its ADR. No deviation is binding.
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
 
-Pending: only the Architect decides it (path 2). The fence check on every candidate found no
+Decided by the Architect in the review round (log.md 22:55, "yes"): G-1 to G-13 promoted, G-14 kept local. The fence check on every candidate found no
 contradiction of an active durable decision: the binding ADRs are covered by FR-1 to FR-11, and
 the lessons contradict no decision.
 
@@ -82,18 +82,27 @@ the lessons contradict no decision.
 | G-13 | [G-13 \| Lesson: realistic state is a string code whose value set is data and whose value comes from one component up] | promote | Phase 02 finding, proven by the sample (`EventManager.Publish` → `published`). The behaviour and capability layers meet the same shape |
 | G-14 | [G-14 \| Lesson: save-hook writes are state writes; every "is it written" check must count them] | keep local | found and fixed on the fixture; specific to this skill's model |
 
+<a id="review-round"></a>
+## Review round
+
+The Architect answered "yes" to the whole round and to "Record these decisions into their ADRs?"
+(log.md 22:55).
+
+| # | Question | Proposed | Answer |
+|---|---|---|---|
+| ADR 2026-12-19.state_and_component_side_of_a_rule … ADR 2026-12-19.domain_view_rendered_in_python | the 11 binding placeholder ADRs | yes | Architect: "yes" — each scribed as DECIDED, compliance response appended |
+| DD-3, DD-4, DD-6, DD-8, DD-13, DD-14, DD-18, DD-19, DD-20, DD-21 | the other delegated decisions | adopt | Architect: "yes" — ADOPTED (the binding DDs are ADOPTED through their ADRs) |
+| G-1 … G-13 | graduation candidates | promote | Architect: "yes" — 11 decisions and 2 lessons written to `.speccen/` |
+| G-14 | save-hook writes lesson | keep local | Architect: "yes" — stays in the bundle |
+
 <a id="outcome"></a>
 ## Outcome
 
 The core workflow is complete. The domain layer ships, the readers know it, and the mechanical
-graduation is done. Eleven binding placeholder ADRs, 21 delegated decisions and the graduation
-proposal wait for the Architect's review round.
+graduation is done. The review round decided the 11 binding ADRs, adopted the 21 delegated
+decisions and graduated 11 decisions and 2 lessons.
 
 <a id="open-items"></a>
 ## Open Items
 
-| # | Item | Awaits |
-|---|---|---|
-| R-1 | [R-1 \| Decide the 11 binding placeholder ADRs] | Architect, review round |
-| R-2 | [R-2 \| Review the 21 delegated decisions] | Architect, review round |
-| R-3 | [R-3 \| Decide the graduation proposal G-1 to G-14] | Architect |
+None. The review round is complete.

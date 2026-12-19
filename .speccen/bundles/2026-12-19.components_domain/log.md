@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-19
 
+- **22:58 — CLOSE-OUT** — review round recorded: 11 binding ADRs scribed as DECIDED with compliance responses; DD-1–DD-21 ADOPTED; G-1–G-13 graduated (11 decisions, 2 lessons), G-14 kept local; feature node `produced` and store index and timeline updated
+- **22:55 — CLOSE-OUT (review round)** — yes
 - **22:48 — CLOSE-OUT** — core workflow complete; audience seeds written; feature node, specification and test register graduated; graduation proposal pending · mode: autonomous (bundle config)
 - **22:34 — IMPLEMENTATION → CLOSE-OUT** — delegate gate check passed; implementation accepted under delegation ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
 - **22:28 — IMPLEMENTATION** — deviations 1–3 decided under delegation (DD-19, DD-20, DD-21); test register synced with --final: no divergence

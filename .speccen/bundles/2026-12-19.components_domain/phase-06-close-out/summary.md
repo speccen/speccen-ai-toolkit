@@ -3,7 +3,7 @@ type: Summary
 phase: "06 — Close-out"
 status: COMPLETE
 phase_file: ./phase.md
-description: Components domain closed out — the domain layer ships; 11 binding ADRs, 21 delegated decisions and the graduation proposal wait for the review round
+description: Components domain closed out — the domain layer ships; review round done: 11 ADRs decided, 21 delegated decisions adopted, 11 decisions and 2 lessons graduated
 ---
 
 # Phase 06 Summary — Close-out
@@ -26,11 +26,11 @@ of all six kinds. The `harbour_events` sample traces `published` to `EventManage
 
 **Deviations:** 3, all local and approved under delegation → [detail](../phase-05-implementation/phase.md#deviations)
 
-**Binding decisions:** 11 · ADRs: 11 (decided 0, pending 11) → [ADRs](../index.md)
+**Binding decisions:** 11 · ADRs: 11 (decided 11, pending 0) → [ADRs](../index.md)
 
 **Delegated decisions:** 21 → [decisions.md](../decisions.md)
 
-**Graduated to durable store:** the feature node, the specification and the test register
-(mechanical). Discretionary entries: none yet. → [.speccen/](../../../index.md)
+**Graduated to durable store:** 11 decisions, 2 lessons, the feature node, the specification and
+the test register → [.speccen/](../../../index.md)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided in the review round → [detail](./phase.md#review-round)

@@ -124,6 +124,17 @@ type: Index
 - [Every other wait in a skill resolves by its kind: a choice is a proposal, a broken basis ends the run](./decisions/2026-12-19.residual_waits_resolve_by_kind.md) — active
 - [Retrospective findings get an id and a Scope row, in every mode](./decisions/2026-12-19.retrospective_findings_get_id_and_scope.md) — active
 - [Retrospective repair: one spec update per finding, the plan extended, budget counted in iterations](./decisions/2026-12-19.retrospective_repair_procedure.md) — active
+- [State side to the domain skill, component side to the behaviour skill](./decisions/2026-12-19.state_and_component_side_of_a_rule.md) — active
+- [Fixed rule kinds, changed only additively](./decisions/2026-12-19.fixed_rule_kinds_additive.md) — active
+- [Each transition links to the operations that perform it](./decisions/2026-12-19.transition_links_to_operations.md) — active
+- [The shared rule model is `skills/arch/rule_model.py` plus `skills/arch/rule-model.md`](./decisions/2026-12-19.shared_rule_model_module.md) — active
+- [A state set held as data is recorded as such, never read](./decisions/2026-12-19.state_set_held_as_data.md) — active
+- [The domain scanner reuses `scan_csharp.py`'s text helpers by path and leaves it unchanged](./decisions/2026-12-19.domain_scanner_reuses_text_helpers.md) — active
+- [A transition value is traced one call level; its provenance is the weaker link](./decisions/2026-12-19.transition_value_one_call_level.md) — active
+- [Database triggers are out of scope and named as a gap](./decisions/2026-12-19.triggers_out_of_scope.md) — active
+- [The domain layer is written to `ontology/domain/<codebase>/`](./decisions/2026-12-19.domain_layer_layout.md) — active
+- [Rule ids come from what a rule governs; every rule is one record in `speccen.ontology.rules/1`](./decisions/2026-12-19.rule_id_and_record_format.md) — active
+- [The domain view is a static page rendered in Python, with no JavaScript viewer](./decisions/2026-12-19.domain_view_rendered_in_python.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -155,5 +166,7 @@ type: Index
 - [Do not wrap checked text so that a line starts with `**`](./lessons/2026-12-19.no_line_starts_with_bold_in_checked_text.md) — active
 - [Search earlier bundles' tests for the exact text a plan changes](./lessons/2026-12-19.search_earlier_tests_before_changing_text.md) — active
 - [Derive the guardrail-lock changes from the planned text, not from the checklist](./lessons/2026-12-19.derive_lock_changes_from_planned_text.md) — active
+- [A filtered index is no visibility rule: record it inferred](./lessons/2026-12-19.filtered_index_is_no_visibility_rule.md) — active
+- [Realistic state is a string code whose value set is data, decided one component up](./lessons/2026-12-19.realistic_state_is_data_decided_upstream.md) — active
 
 ## Notes
