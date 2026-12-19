@@ -22,6 +22,7 @@ type: Index
 - [add a fourth test level tests none](./features/2026-12-17.add_a_fourth_test_level_tests_none/node.md) — active
 - [code-review conventions and resolution domains](./features/2026-12-17.code_review_conventions_and_resolution_domains/node.md) — active
 - [run modes](./features/2026-12-19.run_modes/node.md) — active
+- [Chesterton fence and dependency policy](./features/2026-12-19.chesterton_fence_and_dependency_policy/node.md) — active
 
 ## Decisions
 - [Searches share the phase's `model` tier — no separate search key](./decisions/2026-11-05.code_search_tier.md) — active
@@ -78,6 +79,27 @@ type: Index
 - [The delegated-mode references are delegated-execution.md and references/delegated.md](./decisions/2026-12-19.delegated_reference_files_renamed.md) — active
 - [The bundle decision record is decisions.md, type Decisions](./decisions/2026-12-19.decisions_file_type_renamed.md) — active
 - [The gate repair budget is repairs.gate: 1–10, default 5, an invalid value counts as 1](./decisions/2026-12-19.repairs_gate_budget.md) — active
+- [A decision touches a decided ADR when it is about what the ADR decides, names or forbids](./decisions/2026-12-19.decision_touches_adr_test.md) — active
+- [Policy order: deny, then allow, then every active rule must pass](./decisions/2026-12-19.dependency_policy_evaluation_order.md) — active
+- [The dependency policy file is generated at session start whenever it is missing](./decisions/2026-12-19.dependency_policy_generated_when_missing.md) — active
+- [The dependency policy does not raise the config version](./decisions/2026-12-19.dependency_policy_keeps_config_version.md) — active
+- [Only the committed project file sets the dependency policy](./decisions/2026-12-19.dependency_policy_set_by_project_file_only.md) — active
+- [Fence rules stay in SKILL.md; the fence and policy procedures live in two new references](./decisions/2026-12-19.fence_and_policy_procedures_in_references.md) — active
+- [The fence outcomes keep the brief's words; the store keeps its edge names](./decisions/2026-12-19.fence_outcome_names_map_to_store_edges.md) — active
+- [A fence question is the fence record with outcome stop, put in the stop round](./decisions/2026-12-19.fence_question_is_a_fence_record.md) — active
+- [Fence records are FR-<n> entries in decisions.md, in every mode](./decisions/2026-12-19.fence_records_numbered_fr_in_decisions_file.md) — active
+- [Fences are the decided ADRs of the bundle and the active decisions of the durable store](./decisions/2026-12-19.fences_are_decided_adrs_and_active_decisions.md) — active
+- [The gate self-check gets an eighth item: fences](./decisions/2026-12-19.gate_self_check_eighth_item_fences.md) — active
+- [Close-out runs the fence check on every graduation candidate](./decisions/2026-12-19.graduation_fence_check_blocks_contradicting_promotion.md) — active
+- [In interactive and guided, a crossing is an interview question; the AI writes the fence record](./decisions/2026-12-19.interactive_fence_crossing_is_an_interview_question.md) — active
+- [Invariants 1 and 12 name the fence record, the policy file and the delegate's limits](./decisions/2026-12-19.invariants_1_and_12_extended.md) — active
+- [A new dependency is a package the project did not reference before, added directly](./decisions/2026-12-19.new_dependency_means_new_direct_package.md) — active
+- [A newer decided ADR beats an older one only through a recorded bypass or override](./decisions/2026-12-19.newer_adr_wins_only_with_recorded_relation.md) — active
+- [In interactive and guided, a dependency question shows the policy's verdict per rule](./decisions/2026-12-19.policy_verdict_shown_as_guidance.md) — active
+- [The quoted Why is a durable decision's Why row or a bundle ADR's Context row](./decisions/2026-12-19.quoted_why_comes_from_why_or_context.md) — active
+- [An overridden bundle ADR is marked superseded by an appended section, never by an edit](./decisions/2026-12-19.superseded_adr_marked_by_appended_section.md) — active
+- [A policy rule the delegate cannot check counts as not met](./decisions/2026-12-19.unchecked_policy_rule_is_not_met.md) — active
+
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -104,5 +126,9 @@ type: Index
 - [One cause can come from two intent items — merge before verification](./lessons/2026-12-17.one_cause_from_two_intent_items.md) — active
 - [A bulk path rename with sed also rewrites a test's negative assertion](./lessons/2026-12-19.bulk_rename_rewrites_negative_assertions.md) — active
 - [A gate-check claim must not depend on a shell glob that can match nothing](./lessons/2026-12-19.verifier_claim_without_glob.md) — active
+- [Search for a restated rule in every word form](./lessons/2026-12-19.search_restated_rules_in_every_word_form.md) — active
+- [An exhaustive text scan reads folded paragraphs and skips the text that defines the term](./lessons/2026-12-19.exhaustive_text_scan_reads_paragraphs.md) — active
+- [Do not wrap checked text so that a line starts with `**`](./lessons/2026-12-19.no_line_starts_with_bold_in_checked_text.md) — active
+
 
 ## Notes

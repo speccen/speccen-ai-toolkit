@@ -87,7 +87,7 @@ version: 6                   # the template version — speccen adds new keys at
 #   guided       you answer the Phase 01 interview; Phase 02 follows without a stop, then you give every go
 #   supervised   the delegate decides; it stops on every open material decision and every hard stop
 #   autonomous   the delegate decides and proposes; it stops only on hard stops
-# Hard stops (new dependency, conflicting ADRs, irreversible action, failed gate or tests) always halt.
+# Hard stops (a new dependency the dependency policy does not allow, conflicting ADRs, a fence question, irreversible action, failed gate or tests) always halt.
 mode: interactive
 # How often the delegate repairs before it stops. A repair also stops when it makes no progress,
 # or would change a conclusion, an ADR or what a delegated decision decides.

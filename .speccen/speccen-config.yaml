@@ -1,20 +1,22 @@
 # speccen project configuration — committed. The defaults for every bundle in this repository.
 # A bundle overrides them in its own speccen-config.yaml; a person in speccen-config.local.yaml.
 
-version: 5                   # the template version — speccen adds new keys at session start
+version: 6                   # the template version — speccen adds new keys at session start
 
-# How the workflow leaves a phase:
-#   gated       stop at the end of the phase and wait for the Architect's go
-#   autonomous  the Architect's delegate decides, and advances once the gate test passes
-mode: autonomous
-# What the delegate does with a material decision the recorded intent leaves open (autonomous only):
-#   ask      stop and wait for the Architect (default)
-#   proceed  take its own proposed answer, record it as unconfirmed, and put it to the review round
+# How much the Architect is present — one mode for the whole run:
+#   interactive  you answer every interview and give every go
+#   guided       you answer the Phase 01 interview; Phase 02 follows without a stop, then you give every go
+#   supervised   the delegate decides; it stops on every open material decision and every hard stop
+#   autonomous   the delegate decides and proposes; it stops only on hard stops
 # Hard stops (new dependency, conflicting ADRs, irreversible action, failed gate or tests) always halt.
-stops: proceed
-# How many times the delegate repairs a failing gate test before it stops (autonomous only, 1–10).
-# It stops sooner when a repair makes no progress or would change a conclusion.
-fixes: 5
+mode: autonomous
+v5-stops: proceed            # read only for bundle files written before version 6
+# How often the delegate repairs before it stops. A repair also stops when it makes no progress,
+# or would change a conclusion, an ADR or what a delegated decision decides.
+repairs:
+  gate: 5                    # 1–10 — repairs of a failing gate test, per phase
+  tests: 2                   # 1–5  — reverts and retries of a still-red planned test
+  retrospective: 2           # 0–5  — factory only; no mode reads it yet
 # How deep Phase 05 tests (every first test is seen red at every level):
 #   none      no new tests are required; the Test Plan says why; the existing suite still runs
 #   light     red-first and green for every Proof and Regression test; no mutant checks
@@ -23,46 +25,28 @@ fixes: 5
 tests: full
 lock: false                  # true: no bundle file and no local file can change anything
 
-# Per phase. "inherit" means: use the mode above, or the session's model.
-#   mode        inherit · gated · autonomous
-#   stops       inherit · ask · proceed — autonomous only: see the top-level stops
-#   fixes       inherit · 1 – 10 — autonomous only: see the top-level fixes
-#   tests       inherit · light · standard · full — see the top-level tests
+# Per phase. "inherit" means: use the level above, or the session's model.
+#   tests       inherit · none · light · standard · full — see the top-level tests
 #   model       inherit · economy · balanced · premium — the tier for the phase's subagent work
-#   prototypes  0 or more — autonomous only: prototypes the delegate may build (Phase 03)
+#   prototypes  0 or more — delegated modes only: prototypes the delegate may build (Phase 03)
 #   lock        true: no bundle file and no local file can change this phase
 # Tiers say what the work needs. Each person maps them to models in their local file.
 # Decision seats and the gate-test verifier always run on the session's model.
 phases:
   feature-analysis:          # 01 — discovery interview
-    mode: inherit
-    stops: inherit
-    fixes: inherit
     lock: false
   code-analysis:             # 02 — evidence reading runs as a subagent
-    mode: inherit
-    stops: inherit
-    fixes: inherit
     model: economy
     lock: false
   compliance-review:         # 03 — ADR interview; optional prototypes run as subagents
-    mode: inherit
-    stops: inherit
-    fixes: inherit
     model: balanced
     prototypes: 0
     lock: false
   specification:             # 04 — the plan and the intent freeze
-    mode: inherit
-    stops: inherit
-    fixes: inherit
     tests: inherit
     model: inherit           # searches
     lock: false
   implementation:            # 05 — the code and the accept
-    mode: inherit
-    stops: inherit
-    fixes: inherit
     tests: inherit
     model: inherit           # searches
     lock: false

@@ -40,7 +40,8 @@ Even in a delegated mode, only the Architect:
 5. waives a planned test, or sets or lowers the test level to `none` (Invariant 10);
 6. skips a core phase — the skip warning asks the Architect to take responsibility, and you
    cannot;
-7. sets aside an extension requirement that applies (see Extensions).
+7. sets aside an extension requirement that applies (see Extensions);
+8. bypasses or overrides a fence, and changes the dependency policy.
 
 Everything else the Architect decides in `interactive` mode is yours to decide in a delegated mode.
 
@@ -57,6 +58,9 @@ You may decide only on these sources, in this order:
 
 Nothing else is a basis. When these sources do not determine the answer, you do not choose what
 seems best: you stop (see **Stop conditions**).
+
+When two sources conflict, precedence (governing skill → Gate Enforcement → Fences) names the side you must
+comply with; the conflict itself is still a stop (stop condition 2).
 
 ## Gate test
 
@@ -89,7 +93,7 @@ At the end of every phase of a delegated mode — and at the end of Phase 01 in 
   - **Hard cap: 15 claims per run.** If more qualify, keep the 15 whose failure would change a
     conclusion, and mark the rest `not on list — low risk`.
   - Each phase's `references/delegated.md` names the source of its claims.
-- **Self-check.** Check every row yourself for the seven common failures, and fix what you find.
+- **Self-check.** Check every row yourself for the eight common failures, and fix what you find.
   Run it at the same time as the verifier (next bullet):
   1. **Quotes** — every quote of the Architect matches `log.md` word for word.
   2. **References** — every `path:line` and anchor still points at what the row says; re-open
@@ -104,6 +108,9 @@ At the end of every phase of a delegated mode — and at the end of Phase 01 in 
   7. **Reach** — every decision this phase recorded has a reach. Each binding decision has its
      binding ADR, linked both ways (Phases 03–05), or is listed to carry to Phase 03 (Phases
      01–02), or its **ADR** row says why not.
+  8. **Fences** — every decision and placeholder ADR this phase recorded that touches a fence has its
+     `FR-<n>`; no fence record says it crosses without the Architect's recorded choice or a compliant
+     answer; no placeholder ADR proposes to cross a fence ([`fence-check.md`](fence-check.md)).
   Record the self-check in one line above the gate table: `Self-check: done — N corrections`.
 - **Verifier.** Where the host can run subagents, launch the **verifier** (`speccen-worker`, on
   the session model — see Subagent Execution) with the verifier work order. Launch it as soon as
@@ -185,8 +192,9 @@ Stop — do not continue, do not guess — when:
 
 1. the basis leaves more than one reasonable answer to a **material** decision — unless the
    mode is `autonomous` (see **Proceeding on a proposal**);
-2. the basis conflicts with itself: ADR against ADR, or an ADR against the brief;
-3. a new dependency is needed;
+2. the basis conflicts with itself: ADR against ADR, or an ADR against the brief; or a decision crosses a
+   fence and no compliant answer exists — the fence question ([`fence-check.md`](fence-check.md));
+3. a new dependency is needed that the dependency policy does not allow ([`dependency-policy.md`](dependency-policy.md));
 4. a deviation goes beyond implementation detail — it would change an acceptance scenario, a
    contract, the scope or the **Why** of its plan phase (smaller deviations you decide and
    record);
@@ -258,6 +266,8 @@ decisions) gets an ADR in addition to its `DD-<n>`. You do not decide that ADR: 
   `PENDING` until the Architect decides it; the end-of-run report counts it.
 - **The DD keeps its answer.** Work goes on with your proposed answer, exactly as without the
   ADR.
+- **An allowed dependency.** A new dependency the dependency policy allows is recorded as a binding DD with
+  its placeholder ADR in the phase that adds it ([`dependency-policy.md`](dependency-policy.md) → Recording).
 
 Format — the Phase 03 placeholder format, plus the `reach:` key, the **Reach** and
 **Delegated decision** rows, and your proposed answer in **Decision**:
@@ -299,14 +309,14 @@ the DD's **ADR** row.
 
 ## Decisions record
 
-`decisions.md` is an append-only bundle file, created at the first recorded decision (a bundle
-that never runs in a delegated mode has none). Entries are numbered `DD-1`, `DD-2`, …. A bundle
+`decisions.md` is an append-only bundle file, created at the first recorded decision or fence record — in
+any mode for a fence record ([`fence-check.md`](fence-check.md)); a bundle with neither has none. Entries are numbered `DD-1`, `DD-2`, …. A bundle
 created before version 6 keeps `delegated-decisions.md`; read it when `decisions.md` is absent.
 
 ```markdown
 ---
 type: Decisions
-description: Decisions taken under delegation — review, adopt or override
+description: Delegated decisions and fence records — review, adopt or override
 ---
 
 # [FEATURE_NAME] — Decisions

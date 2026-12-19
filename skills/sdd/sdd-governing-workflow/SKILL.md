@@ -39,6 +39,8 @@ occurs and you cannot read the file, do not improvise the procedure: stop and te
 | [`references/subagent-execution.md`](references/subagent-execution.md) | before dispatching any subagent unit |
 | [`references/durable-store.md`](references/durable-store.md) | reading the durable store, and before any write to it |
 | [`references/durable-store-entries.md`](references/durable-store-entries.md) | writing, graduating, copying or reconciling a durable-store entry |
+| [`references/fence-check.md`](references/fence-check.md) | a decision, plan item, acceptance scenario, deviation or graduation candidate may touch a decided ADR (Phases 03–06); every gate test; Phase 07's audit |
+| [`references/dependency-policy.md`](references/dependency-policy.md) | Session Start Step 0 finds no `.speccen/dependency-policy.yaml`; a new dependency comes up in any phase |
 | [`references/system-ontology.md`](references/system-ontology.md) | `.speccen/architecture/ontology/index.md` exists and a phase reads the system ontology (Phases 02–05, 07, 08) |
 
 ---
@@ -74,7 +76,7 @@ A bundle and the feature node it graduates share this id, so
 ├── index.md                     # type: Index — regenerable listing, no live state
 ├── STATE.md                     # type: State — live workflow state pointer, never regenerated
 ├── log.md                       # type: Log — verbatim Prompt Log + transition timeline
-├── decisions.md                 # type: Decisions — OPTIONAL; written in a delegated mode
+├── decisions.md                 # type: Decisions — OPTIONAL; delegated decisions, and fence records in any mode
 ├── test-register.md             # type: TestRegister — from Phase 05 on; regenerated, never hand-edited
 ├── speccen-config.yaml          # this bundle's overrides — committed
 ├── speccen-config.local.yaml    # OPTIONAL personal override — never committed; only at the Architect's request
@@ -180,7 +182,7 @@ ADR frontmatter is in **ADR Protocol**. The other types are defined by the skill
 | `Prototype` | `phase-03-compliance-review/prototype-<N>.md` | `sdd-compliance-review` |
 | `Retrospective` | `phase-07-retrospective/retrospective.md` | `sdd-retrospective` |
 | `Reference` | `phase-08-reference/reference.html` / `reference.md` | `sdd-reference` |
-| `Decisions` | `decisions.md` | `references/delegated-execution.md` |
+| `Decisions` | `decisions.md` | `references/delegated-execution.md`; fence records: `references/fence-check.md` |
 | `TestRegister` | `test-register.md` | `sdd-implementation` (Step 4.4) |
 
 Audience seeds appear at three moments: Phase 02 (optional `doc-evolution-gap.md`, provisional),
@@ -281,6 +283,10 @@ Before any question is asked (the Mode and Tests questions in Step 1 read this f
   `mode: autonomous`; `fixes: 5` → `repairs.gate: 5`; kept `v5-stops: proceed`"). Only the
   version-6 upgrade rewrites values, and it keeps the run's behaviour; every other upgrade only
   adds keys.
+- Then check `.speccen/dependency-policy.yaml`. If it does not exist, write it from its
+  template in [`references/dependency-policy.md`](references/dependency-policy.md), whatever the config version, and
+  tell the Architect in one line: "dependency policy generated: no active rules, so no new dependency is
+  allowed". Never rewrite an existing policy file. The policy file does not change the config `version`.
 
 ### Step 1 — Resolve the bundle (structured question set)
 
@@ -511,6 +517,45 @@ that links the `DD-<n>`, and the DD links the ADR back.
 - The end-of-run report and the Phase 06 summary show the count: `Binding decisions: N · ADRs:
   M (decided D, pending P)`. N and M differ only where a line says why.
 
+### Fences
+
+A decided ADR is a **fence**: it stands for a reason, even when the code no longer shows that reason
+(Chesterton's fence). The fences are every `status: DECIDED` ADR in the bundle's `adrs/` and every
+`status: active` decision in the durable store. A `status: PENDING` ADR and a `superseded` decision are
+never fences.
+
+**Precedence.**
+- An ADR beats the brief.
+- A newer decided ADR beats an older one only when it records the relation: a **Supersedes** row
+  (override) or a scoped override (bypass), each with its fence record. A newer ADR that contradicts an
+  older one without that record is a crossing with no recorded choice.
+- A pending ADR never beats a decided ADR.
+- In a delegated mode a conflict stays a stop (stop condition 2): precedence tells the delegate which side
+  it must comply with, and it never lets the delegate settle the conflict.
+
+**The fence check.** Every decision that touches a fence gets a **fence record** `FR-<n>` in
+`decisions.md`, in every mode. It quotes why the fence stands and says whether the decision crosses it.
+Read [`references/fence-check.md`](references/fence-check.md) for the touch test, the record and the check
+points.
+
+| | `interactive` / `guided` | `supervised` / `autonomous` |
+|---|---|---|
+| does not cross | recorded, carry on | recorded, carry on |
+| crosses, a compliant answer exists | the Architect chooses: comply, bypass or override | the delegate complies and records it |
+| crosses, nothing complies | the Architect chooses: bypass or override | stop with a fence question |
+
+- **Bypass** is a scoped override: a one-time exception for this bundle, recorded with the `overrides` ↔
+  `has-exception` edges, which graduates at close-out. The ADR still stands.
+- **Override** supersedes the ADR through the ADR Protocol, recorded with the `supersedes` ↔
+  `superseded-by` edges. The new ADR gets a **Supersedes** row, and the old one is marked superseded.
+- **The delegate never bypasses or overrides.** A fence question is a fence record in the bundle, never a
+  placeholder ADR: it has no **Supersedes** row and never becomes basis.
+- The check runs in Phase 03 (the ADR check), Phase 04 (plan decisions and acceptance scenarios), Phase 05
+  (deviations) and Phase 06 (graduation must not contradict a decided ADR). The gate test of every phase
+  re-checks every new decision and placeholder ADR against the fences; a crossing without the Architect's
+  recorded choice fails the gate. Phase 07's delegation audit checks afterwards that no code or decision
+  crossed a fence.
+
 ---
 
 ## Configuration
@@ -634,6 +679,25 @@ A bundle created before version 6 keeps `delegated-decisions.md`; read it when `
 
 ---
 
+## Dependency policy
+
+`.speccen/dependency-policy.yaml` says which new dependencies the delegate may add. It is one committed
+file: there is no bundle or local policy file, and no config key changes what it allows. The AI writes it
+once, at Session Start Step 0, when it is missing; after that only the Architect changes it.
+
+- **With no active rule it allows no new dependency.** As generated, every rule is commented out.
+- A **new dependency** is a package, module or tool that a manifest, lock file or build file references for
+  the first time as a direct dependency. A version change of a package already referenced, and a
+  transitive package, are not new dependencies.
+- **`supervised` and `autonomous`:** a new dependency that the policy allows is added and recorded as a
+  binding decision with its placeholder ADR. Any other new dependency is a stop (stop condition 3). A rule
+  the delegate cannot check counts as not met.
+- **`interactive` and `guided`:** the Architect decides; the question shows the policy's verdict as
+  guidance.
+- The evaluation order and the template are in [`references/dependency-policy.md`](references/dependency-policy.md).
+
+---
+
 ## Extensions
 
 A project can add its own rules to a phase — without forking speccen — as **extensions**:
@@ -739,6 +803,7 @@ description: <one-line summary of the decision>
 | **Status** | DECIDED / PENDING |
 | **Context** | [background and considerations] |
 | **Decision** | [what was decided] |
+| **Supersedes** | [<id>](./<id>.md) — <why> — override only |
 
 <a id="consequences"></a>
 
@@ -755,6 +820,20 @@ description: <one-line summary of the decision>
 | **Analysis Updates** | [How the analysis was updated in response] |
 | **Sections Affected** | [Which files/sections were changed] |
 ```
+
+When an override supersedes a bundle ADR, append this block to the old ADR, below its last block:
+
+```markdown
+## Superseded YYYY-MM-DD
+
+|     | Info |
+| --- | --- |
+| **Superseded by** | [<new id>](./<new id>.md) |
+| **Fence record** | [FR-<n>](../decisions.md#fr-<n>) |
+```
+
+Its frontmatter and decision table stay as they are. A reader treats an ADR with this block as
+superseded: it is no fence.
 
 ---
 
@@ -804,7 +883,7 @@ type: Index
 |---|---|---|
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
-| [decisions](./decisions.md) | Decisions | Decisions taken under delegation — review, adopt or override |
+| [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
 | [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
@@ -892,11 +971,11 @@ read as well. A phase that neither reads nor writes the store does not read thes
 - **Phase 02** reads the store as prior art and fence-awareness; a durable lesson is evidence
   for an evolution-gap structural-blockage indicator, and `timeline.md` + the feature nodes
   show what touched the components now under analysis.
-- **Phase 03** reads Tier-2 ADRs as standing constraints and **enforces** them, and records any
-  scoped override (which then graduates at close-out).
+- **Phase 03** reads Tier-2 ADRs as standing constraints and **enforces** them through the fence check, and records any
+  bypass — a scoped override (which then graduates at close-out).
 - **Phase 05** tags its deviations and learnings as graduation candidates.
 - **Phase 06** resolves graduation (automatic overrides + proposed promotions; every binding
-  ADR is proposed for promotion), **writes the
+  ADR is proposed for promotion; graduation never contradicts a decided ADR (the fence check)), **writes the
   feature node** (with its `produced`/`touches` edges), **graduates the Phase 04 specification**
   and the **test register** into the feature folder, and regenerates the store's `index.md` and
   `timeline.md`.
@@ -948,8 +1027,8 @@ These rules apply across all phases and all skills:
 1. Before Phase 05, the AI writes only to:
    - the current phase's `phase.md` and `summary.md` (and, in Phase 03, its `prototype-<N>.md` records), `STATE.md`, `log.md`, and `adrs/` (new ADR files, or compliance responses appended to existing ones);
    - once, at bundle creation: `speccen-config.yaml`, the bundle's `.gitignore` and the empty `files/.gitkeep` — and, if they do not exist yet, `.speccen/speccen-config.yaml` and `.speccen/.gitignore` (and a `.gitignore` line again, if it is missing when the Architect asks for a local config file);
-   - at session start, the missing keys and `version` of `.speccen/speccen-config.yaml`, or its one version-6 rewrite (`config-upgrade.md`);
-   - in a delegated mode, `decisions.md`;
+   - at session start, the missing keys and `version` of `.speccen/speccen-config.yaml`, or its one version-6 rewrite (`config-upgrade.md`); and `.speccen/dependency-policy.yaml` once, when it is missing;
+   - `decisions.md` — delegated decisions in a delegated mode, fence records in every mode;
    - `index.md`, which may be regenerated at any time.
 
    Phase 05 is the only phase that modifies the codebase; Phases 01–04 and the optional passes
@@ -1001,7 +1080,7 @@ These rules apply across all phases and all skills:
     decision it answered (Gate Enforcement → Binding decisions). A placeholder records the
     question (and, for a binding one, the delegate's proposed answer), holds no decision, and
     only the Architect decides it. It never decides a promotion to the durable store,
-    sets aside an extension requirement, waives a test, sets the test level to `none`, skips a phase, changes the mode or starts
+    sets aside an extension requirement, bypasses or overrides a fence, widens the dependency policy, adds a dependency the policy does not allow, waives a test, sets the test level to `none`, skips a phase, changes the mode or starts
     an optional pass, `sdd-reconcile` or `sdd-remove-bundle`; it records its non-trivial decisions as delegated, never
     as the Architect's; and where the decision basis does not determine a material answer it
     stops in `supervised` and records its proposal for review in `autonomous`.

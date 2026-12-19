@@ -29,9 +29,11 @@
   answers, they either edit the placeholder to `DECIDED` or ask you to record it — and then only
   per **Scribing a stated decision** (`skills/sdd/sdd-governing-workflow/references/adr-scribing.md`). An answer that states no decision leaves the placeholder
   `PENDING` and the stop stands.
-- **Conflicts.** An ADR that conflicts with another ADR or with the brief is a stop. So is an
-  analysis that would require overriding a standing (Tier-2) ADR — that override is the
-  Architect's ADR to write.
+- **Conflicts.** An ADR that conflicts with another ADR or with the brief is a stop — precedence names the
+  side to comply with, never settles it. So is an analysis that would cross a decided ADR when no compliant
+  answer exists: write the fence question as its fence record
+  (`skills/sdd/sdd-governing-workflow/references/fence-check.md`); the bypass or override is the Architect's to
+  choose.
 - **End.** Write `## Delegate gate check` into `{{SUMMARY_FILE}}`, then transition. Send no
   Step 9 message.
 - **Verifier claims.** The code facts behind an ADR's rationale or a prototype's result

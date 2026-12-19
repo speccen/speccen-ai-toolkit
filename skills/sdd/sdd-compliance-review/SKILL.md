@@ -73,18 +73,20 @@ and in a delegated mode the DDs listed under `## Binding decisions for Phase 03`
 
 Each one then appears in the ADR table below.
 
-#### Enforce project-level (Tier-2) ADRs, and detect overrides
+#### Enforce decided ADRs — the fence check
 
 Read the **standing project-level ADRs** in `.speccen/decisions/` (if the
 store exists). These constrain this feature, not only the bundle's own ADRs — a feature must
 comply with the project's standing decisions, or they are merely archived opinions.
 
-Precedence: a Tier-2 ADR governs by default. A bundle (Tier-1) ADR may diverge from a Tier-2
-one **only** through an explicit, recorded **scoped override**. For each place the analysis or
-a bundle ADR contradicts a Tier-2 ADR:
+Precedence (governing skill → Gate Enforcement → Fences): an ADR beats the brief; a newer decided ADR beats
+an older one only through a recorded bypass or override; a pending ADR never beats a decided one. Run the
+fence check (`skills/sdd/sdd-governing-workflow/references/fence-check.md`) for every place the analysis, a
+bundle ADR or a placeholder touches a fence. A bundle (Tier-1) ADR may diverge from a Tier-2 one **only**
+through an explicit, recorded **scoped override**. For each place that contradicts a Tier-2 ADR:
 
 - **If the divergence is sanctioned** — the Architect intends this feature to do it
-  differently — record it as a scoped override on the bundle ADR, using the governing skill's
+  differently — record it as a scoped override (a bypass) on the bundle ADR, using the governing skill's
   relationship fields: `Overrides: <tier-2 id> — scope: <this feature> — parent still valid
   elsewhere`. This override is **graduation-bound by necessity** (it will graduate to the
   durable store at Phase 06 close-out, per
@@ -255,6 +257,7 @@ criteria are met:
 - [ ] No unresolved ambiguities remain that could cause the Implementation Plan to be based on incorrect assumptions
 - [ ] The open items Phase 01 assigned to Phases 02 and 03 are resolved, and the kind of request is confirmed — or each is explicitly carried to Phase 04
 - [ ] If prototypes were run: the choice is recorded as an ADR, and every prototype record has its outcome (`ACCEPTED` or `REJECTED`)
+- [ ] Every decision of this phase that touches a fence has its fence record `FR-<n>` in `decisions.md`
 - [ ] The Architect or its delegate has signalled readiness to proceed to Specification Phase
 
 **Handling unresolved open questions:**
@@ -439,6 +442,7 @@ Each Compliance & Review Phase iteration is complete when:
 - [ ] Definition of Ready is explicitly evaluated against all eight criteria
 - [ ] Every prototype that was run has a `prototype-<N>.md` with its outcome, its worktree was removed after the choice, and none of its code is in your working tree (normally your feature branch)
 - [ ] Every binding decision of Phases 01–03 has its binding ADR in `adrs/` and in the ADR table (Gate Enforcement → Binding decisions)
+- [ ] Every decision of this phase that touches a fence has its fence record `FR-<n>` in `decisions.md`
 - [ ] `{{SUMMARY_FILE}}` is written and links back to the phase file
 - [ ] `index.md` lists every bundle file this phase wrote, with its current `status` and `description`
 - [ ] `interactive` / `guided`: `STATE.md` reflects `AWAITING ARCHITECT REVIEW`

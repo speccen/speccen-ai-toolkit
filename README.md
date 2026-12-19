@@ -263,7 +263,8 @@ and not your authority records.
   `## Delegate gate check`. Phase 04 adds a traceability check: every requirement and ADR is
   covered by a scenario, every scenario by a test, and nothing is invented. Phase 05 accepts only
   if every scenario has a passing test (at test level `none`: cited evidence) and every deviation has a decision.
-- **It stops on hard stops** — when ADRs conflict, a new dependency is needed, a gate test keeps
+- **It stops on hard stops** — when ADRs conflict, a decision would cross a fence and nothing
+  complies, a new dependency is needed that the dependency policy does not allow, a gate test keeps
   failing (`repairs.gate`), a rejected implementation has been retried `repairs.tests` times, or an
   action cannot be undone — and, in `supervised`, also when your recorded intent does not decide a
   material choice: a contract, the data model, security, the plan's structure. In `autonomous` it
@@ -283,14 +284,30 @@ and not your authority records.
   binding answer of yours. In a delegated mode the delegate writes a pending placeholder ADR next to its `DD-n`,
   with its proposed answer, and carries on. Close-out proposes every binding ADR for promotion
   to the durable store, so the rule outlives the bundle.
-- **Some things stay yours:** deciding ADRs, promoting knowledge to the durable store, waiving a
-  test, skipping a phase, changing the mode, and starting the optional passes (retrospective and
+- **Some things stay yours:** deciding ADRs, bypassing or overriding a fence, changing the
+  dependency policy, promoting knowledge to the durable store, waiving a test, skipping a phase, changing the mode, and starting the optional passes (retrospective and
   reference).
 - **A run ends at close-out**, with one numbered review round: first each binding placeholder
   ADR, named as `[ADR <id> | the question]`, then each delegated decision, named as
   `[DD-<n> | what was decided]` (adopt, override or later), and each graduation candidate
   (promote, keep local or later). One "yes" to "Record these decisions into their ADRs?" turns
   the decided placeholders into full ADRs.
+
+### Fences and the dependency policy
+
+A decided ADR is a **fence**: it stands for a reason, even when the code no longer shows that
+reason. Every decision that touches a fence gets a fence record (`FR-<n>` in `decisions.md`), in
+every mode. The record quotes why the fence stands and says whether the decision crosses it. When it
+crosses, you choose — comply, **bypass** (a one-time exception for this feature) or **override**
+(a new ADR that supersedes the old one). In a delegated mode the delegate complies when it can; when
+nothing complies, the run stops with one fence question. The delegate never bypasses or overrides.
+
+`.speccen/dependency-policy.yaml` says which new dependencies the delegate may add without a stop.
+speccen writes it at session start when it is missing, with every rule commented out — so it allows
+nothing until you set rules. An allowed dependency is added and recorded for your review; any other
+is a hard stop. In `interactive` and `guided` runs you decide, and the policy's verdict is shown as
+guidance. The template and the rules are in
+[`references/dependency-policy.md`](skills/sdd/sdd-governing-workflow/references/dependency-policy.md).
 
 ### The project defaults
 
@@ -308,7 +325,7 @@ version: 6                   # the template version — speccen adds new keys at
 #   guided       you answer the Phase 01 interview; Phase 02 follows without a stop, then you give every go
 #   supervised   the delegate decides; it stops on every open material decision and every hard stop
 #   autonomous   the delegate decides and proposes; it stops only on hard stops
-# Hard stops (new dependency, conflicting ADRs, irreversible action, failed gate or tests) always halt.
+# Hard stops (a new dependency the dependency policy does not allow, conflicting ADRs, a fence question, irreversible action, failed gate or tests) always halt.
 mode: interactive
 # How often the delegate repairs before it stops. A repair also stops when it makes no progress,
 # or would change a conclusion, an ADR or what a delegated decision decides.
