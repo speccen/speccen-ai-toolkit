@@ -430,7 +430,7 @@ Update `{{FOLDER_NAME}}/STATE.md`:
 **`interactive` and `guided`** — Steps 7 and 8 apply as written: the phase ends with a stop, and the Architect's
 signal advances it.
 
-**Delegated modes (`supervised`, `autonomous`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+**Delegated modes (`supervised`, `autonomous`, `factory`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
 (`skills/sdd/sdd-code-analysis/references/delegated.md`) and follow it. It holds every change this phase makes in a delegated mode. In `interactive` and `guided` mode, do not read it.
 
 ---

@@ -16,7 +16,7 @@
 | `mode` | `interactive` · `guided` · `supervised` · `autonomous` | The run's mode, top level only — one mode per run. `interactive`: the Architect answers and gives every go. `guided`: as `interactive`, but Phase 01 is left by its gate test. `supervised`: the delegate decides; an open material decision is a stop. `autonomous`: the delegate decides; it takes its own proposal on an open material decision and records it for review (Delegated Execution → Proceeding on a proposal) |
 | `repairs.gate` | `1` – `10` | Delegated modes, and `guided`'s Phase 01; default `5`. How many fix attempts the delegate makes on a failing gate test before it stops (Delegated Execution → Gate test) |
 | `repairs.tests` | `1` – `5` | Delegated modes; default `2`. How many times a rejected implementation is reverted and retried before it stops (Delegated Execution → Stop conditions, 6) |
-| `repairs.retrospective` | `0` – `5` | `factory` only; default `2`. No mode reads it yet |
+| `repairs.retrospective` | `0` – `5` | `factory` only; default `2`. Counts retrospective repair iterations |
 | `v5-stops` | `ask` · `proceed` | **Project file only**, written by the version-6 upgrade. Read only to map a bundle or local file written before version 6 (governing skill → Configuration → Files written before version 6) |
 | `tests` | `none` · `light` · `standard` · `full` | How deep the testing goes; the default at that level. `none`: no new tests are required; the Test Plan records why (`none, because …`), and the project's existing suite still runs. Not for a refactoring. `light`: red-first and green for every Proof and Regression test, no mutant check. `standard`: also a mutant check for each Proof test of a **fast type**. `full`: a mutant check for each Proof test. Every first test is seen red at every level. Absent everywhere means `full` |
 | `phases.<phase>.tests` | `inherit` · `none` · `light` · `standard` · `full` | The test level for one phase. `inherit` means no value at this level |
@@ -94,7 +94,7 @@ mode: interactive
 repairs:
   gate: 5                    # 1–10 — repairs of a failing gate test, per phase
   tests: 2                   # 1–5  — reverts and retries of a still-red planned test
-  retrospective: 2           # 0–5  — factory only; no mode reads it yet
+  retrospective: 2           # 0–5  — factory only: retrospective repair iterations
 # How deep Phase 05 tests (every first test is seen red at every level):
 #   none      no new tests are required; the Test Plan says why; the existing suite still runs
 #   light     red-first and green for every Proof and Regression test; no mutant checks

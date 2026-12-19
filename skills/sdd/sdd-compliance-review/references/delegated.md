@@ -1,6 +1,6 @@
 # Compliance & Review Phase (03) — delegated modes
 
-**Applies when:** the run's mode is a delegated mode (`supervised` or `autonomous`). Read it together with
+**Applies when:** the run's mode is a delegated mode (`supervised`, `autonomous` or `factory`). Read it together with
 `skills/sdd/sdd-governing-workflow/references/delegated-execution.md`.
 
 > Part of the `sdd-compliance-review` skill (`../SKILL.md`). Step numbers, the Quality Criteria and section
@@ -39,3 +39,4 @@
 - **Verifier claims.** The code facts behind an ADR's rationale or a prototype's result
   (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Gate test).
 - Decision basis, stop conditions and records: **Delegated Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`).
+- **Factory.** See [`factory.md`](../../sdd-governing-workflow/references/factory.md) → Running the phases: the ADR wins over the brief, the newer decided ADR wins only with a recorded relation, two iterations at most, and a prototype choice is a proposal.

@@ -1,6 +1,6 @@
 ---
 name: sdd-retrospective
-description: Optional post-06 pass of speccen. Use when the Architect requests a review of the implemented code against the bundle's plan, project conventions, and security standards. Produces a bundle-native Retrospective Report and, optionally, GitHub Issues. In a bundle that ran any phase autonomous, it also audits the delegate's decisions and gate checks against the code. No code is modified.
+description: Optional post-06 pass of speccen (in a factory run it always runs, after 05 and before 06). Use when the Architect requests a review of the implemented code against the bundle's plan, project conventions, and security standards. Produces a bundle-native Retrospective Report and, optionally, GitHub Issues. In a bundle that ran any phase autonomous, it also audits the delegate's decisions and gate checks against the code. No code is modified.
 ---
 
 # speccen — Retrospective Skill
@@ -17,7 +17,8 @@ description: Optional post-06 pass of speccen. Use when the Architect requests a
 ## Purpose
 
 This skill governs the **Retrospective Phase** — an **optional, independent pass**
-run **after** the core workflow completes at Phase 06, only when the Architect requests it.
+run **after** the core workflow completes at Phase 06, only when the Architect requests it. In
+`factory` it always runs, after Phase 05 and before Phase 06 (**Mode behaviour**).
 It performs a **state-based review** of the implemented code — it reviews the current
 codebase state, not authorship. The code may have been written by AI, human, or both.
 
@@ -192,10 +193,11 @@ REJECTED>`, one-line `description`) and the navigation bar under the H1. Body:
 
 ### CRITICAL
 
-#### [Finding title]
+#### F-<n> — [Finding title]
 | | |
 |---|---|
 | **File** | `path/to/file.cs:line` |
+| **Scope** | `in` — the change introduced it · `out` — it was there before, in code the change touched |
 | **Description** | [what the issue is] |
 | **Evidence** | [code reference or snippet] |
 | **Recommendation** | [how to fix] |
@@ -231,6 +233,9 @@ REJECTED>`, one-line `description`) and the navigation bar under the H1. Body:
 | Rationale | [why] |
 | Next steps | [what should happen next] |
 ```
+
+Number the findings `F-1`, `F-2`, … in the report (in `factory`, `F-<iteration>.<n>`). **Reference**
+names the rule the finding breaks.
 
 The reviewer is always a person; the AI is only a co-reviewer and never the named reviewer
 or author.
@@ -315,9 +320,21 @@ Then regenerate `index.md` so the Phase 07 files appear.
 
 ---
 
+## Mode behaviour
+
+**`factory`** — the pass always runs, after Phase 05 and before Phase 06. Steps 2–5 run only as the
+subagent unit; an inline run is stop condition 8. Step 6 does not run: a run files no issues. Each
+iteration writes `retrospective-<N>.md`. The pass ends with a gate test — the Quality Criteria item
+by item with evidence, written under `## Delegate gate check` in `summary.md` — then retrospective
+repair ([`factory.md`](../sdd-governing-workflow/references/factory.md)) or Phase 06.
+
+**Every other mode** — the pass is optional and changes nothing.
+
+---
+
 ## What This Skill Does NOT Do
 
-- Does not run unless the Architect explicitly requests a review
+- Does not run unless the Architect explicitly requests a review — except in `factory`, where it always runs after Phase 05
 - Does not modify any code — it reports only
 - Does not auto-approve or self-decide the assessment (the Architect decides)
 - Does not assume AI authorship — it reviews all code equally

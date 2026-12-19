@@ -181,10 +181,10 @@ class StopOutcomesTest(TextCase):
         rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in fac.split("\n")
                 if re.match(r"^\| \d \|", l)]
         self.assertEqual([tuple(r) for r in rows], self.ROWS)
-        fences = self.sec(GOVERNING, r"^Fences$")
-        self.assertIn("| | `interactive` / `guided` | `supervised` / `autonomous` | `factory` |", fences)
-        self.assertIn("| crosses, nothing complies | the Architect chooses: bypass or override | stop with a fence"
-                      " question | end unfinished with the fence question |", fences)
+        # Deviation 1 (DD-28): the outcome table of part 2 stays; one sentence under it states factory's outcome
+        fences = self.fsec(GOVERNING, r"^Fences$")
+        self.assertIn("`factory` follows the `supervised` / `autonomous` column, except that a crossing nothing"
+                      " complies with ends the run unfinished with the fence question (**Factory**).", fences)
         policy = self.fsec(GOVERNING, r"^Dependency policy$")
         self.assertIn("- **`supervised`, `autonomous` and `factory`:**", policy)
         self.assertIn("In `factory` a dependency the policy does not allow is designed around, or the run ends"

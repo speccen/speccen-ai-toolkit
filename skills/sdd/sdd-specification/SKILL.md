@@ -586,7 +586,7 @@ Update `{{FOLDER_NAME}}/STATE.md`:
 **`interactive` and `guided`** — Steps 9 and 10 apply as written: the Architect reviews the plan and the
 specification and signals go for Phase 05.
 
-**Delegated modes (`supervised`, `autonomous`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+**Delegated modes (`supervised`, `autonomous`, `factory`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
 (`skills/sdd/sdd-specification/references/delegated.md`) and follow it. It holds every change this phase makes in a delegated mode. In `interactive` and `guided` mode, do not read it.
 
 ---

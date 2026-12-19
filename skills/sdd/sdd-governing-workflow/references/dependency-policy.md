@@ -75,9 +75,10 @@ new direct dependency brings in is not counted separately.
 
 ## Recording
 
-`supervised` and `autonomous`: an allowed dependency is a binding `DD-<n>` with its placeholder ADR
+`supervised`, `autonomous` and `factory`: an allowed dependency is a binding `DD-<n>` with its placeholder ADR
 (B-4 when the codebase did not use it before, else B-1), in the phase that adds it; a refused one is
-stop condition 3, and the stop names the rule. `interactive` and `guided`: the question carries one
+stop condition 3, and the stop names the rule. In `factory` a refused one is designed around, or the
+run ends unfinished, naming the rule. `interactive` and `guided`: the question carries one
 line per new dependency — `policy: allowed`, `policy: refused — <rule>` or `policy: not checkable — <rule>`. The Architect decides; the line never decides.
 
 ## Generation

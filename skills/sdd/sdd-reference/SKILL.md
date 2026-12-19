@@ -1,6 +1,6 @@
 ---
 name: sdd-reference
-description: Optional post-06 pass of speccen. Use when the Architect requests a comprehensive technical reference for the implemented feature. Fully self-contained; sources the whole bundle. Produces a layered HTML reference (and a reduced Markdown projection) for the development team. No code is modified.
+description: Optional post-06 pass of speccen (in a factory run it always runs, after 06). Use when the Architect requests a comprehensive technical reference for the implemented feature. Fully self-contained; sources the whole bundle. Produces a layered HTML reference (and a reduced Markdown projection) for the development team. No code is modified.
 ---
 
 # speccen — Reference Skill
@@ -23,7 +23,8 @@ requests it. It produces one **comprehensive, layered technical reference** for 
 development team.
 
 It is read-only with respect to the codebase. The Architect is the sole decision authority.
-This pass does not gate, and is not gated by, Phase 07 (Retrospective).
+This pass does not gate, and is not gated by, Phase 07 (Retrospective). In `factory` it always runs,
+after Phase 06 (**Mode behaviour**).
 
 **This skill owns no workflow machinery of its own.** No private phase model, no in-document
 workflow-state table, no in-document prompt log, no git-commit protocol — all of that belongs
@@ -324,6 +325,18 @@ Then regenerate `index.md` so the Phase 08 files appear.
 > "Reference Phase is complete. The reference is at
 > `phase-08-reference/reference.html`. The Retrospective Phase is still
 > available as a separate optional pass if you want it."
+
+---
+
+## Mode behaviour
+
+**`factory`** — the pass runs after Phase 06. Step 2 is decided by the delegate and recorded as a
+delegated decision: what the change touched, every content area of the menu that applies, and the
+code read directly. Step 8 is replaced by a gate test — the Quality Criteria item by item with
+evidence, written under `## Delegate gate check` in `summary.md`. Step 12 sends no notice: the end
+of the factory run follows ([`factory.md`](../sdd-governing-workflow/references/factory.md)).
+
+**Every other mode** — Steps 1–12 apply as written.
 
 ---
 
