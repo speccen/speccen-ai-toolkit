@@ -250,6 +250,11 @@ Write the count line `Binding decisions: N · ADRs: M (decided D, pending P)` in
 learnings tagged as graduation candidates in Phase 05, any scoped overrides recorded in
 Phase 03, and the lessons of rejected Phase 03 prototypes.
 
+**Fence check.** Run the fence check (governing skill → Gate Enforcement → Fences) on every
+candidate. A candidate that would contradict an active durable decision graduates only as a
+recorded bypass (path 1) or after the Architect's override; otherwise it is not promoted, and it
+goes to the Architect with its fence record.
+
 **Resolve graduation by two paths:**
 
 1. **Automatic — overrides.** Any bundle ADR that overrides a Tier-2 (project-level) ADR

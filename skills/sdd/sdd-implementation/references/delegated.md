@@ -12,8 +12,9 @@
   Plan yourself: record "Plan confirmed by the delegate" with the date in `{{PHASE_FILE}}`, and do
   not wait.
 - **Step 3.** Execute as written. The report after each plan phase (Step 6) is a progress report
-  and does not stop the run. A new dependency, a build error you cannot resolve and a
-  null-safety risk the plan does not address are stops.
+  and does not stop the run. A new dependency the dependency policy does not allow, a build error
+  you cannot resolve and a null-safety risk the plan does not address are stops; a dependency the
+  policy allows is added and recorded as a binding decision with its placeholder ADR.
 - **Step 5 (deviation).** Stop implementing and document the deviation (steps 1–2). Then, if it
   changes no acceptance scenario, no contract and no scope, and the phase's **Why** still holds,
   decide it: set `Decision` to

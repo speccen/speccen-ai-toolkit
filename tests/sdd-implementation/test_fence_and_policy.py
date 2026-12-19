@@ -264,15 +264,20 @@ class DelegatePolicyTest(TextCase):
                       fold(text_of(IMPLEMENTATION_DELEGATED)))
         template = fenced(self.sec(CONFIGURATION, r"^Templates$"), r"^`\.speccen/speccen-config\.yaml`")
         self.assertIn("\n" + C_1 + "\n", template)
-        # exhaustive: every line under skills/ and in README.md that says "new dependency" names the policy,
-        # except config-upgrade.md, which shows the comment of a historical upgrade
+        # exhaustive: every paragraph or list item under skills/ and in README.md that says "new dependency"
+        # names the policy — except the text that defines the policy (the governing skill's Dependency policy
+        # section and dependency-policy.md) and config-upgrade.md, which shows the comment of a historical
+        # upgrade (Deviation 2: the unit is the folded paragraph or item, not the wrapped line)
         offenders = []
         for path in [README] + sorted((REPO / "skills").rglob("*.md")):
-            if path.name == "config-upgrade.md":
+            if path.name in ("config-upgrade.md", "dependency-policy.md"):
                 continue
-            for n, line in enumerate(text_of(path).split("\n"), 1):
-                if re.search(r"new dependency", line, re.I) and "polic" not in line:
-                    offenders.append(f"{path.relative_to(REPO)}:{n}")
+            text = text_of(path)
+            if path == GOVERNING:
+                text = text.replace(section(text, r"^Dependency policy$") or "", "")
+            for item in fold(text).split("\n"):
+                if re.search(r"new dependency", item, re.I) and "polic" not in item:
+                    offenders.append(f"{path.relative_to(REPO)}: {item.strip()[:80]}")
         self.assertEqual(offenders, [])
 
 

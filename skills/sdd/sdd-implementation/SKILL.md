@@ -63,7 +63,8 @@ These constraints apply throughout Phase 05 and cannot be overridden by prompt w
   of introducing new bugs. Avoid scope creep.
 - **No new dependencies** — do not introduce new NuGet packages or external libraries
   without explicit Architect approval. If a dependency appears necessary, stop and raise
-  it as a deviation before proceeding.
+  it as a deviation before proceeding. In a delegated mode, a new dependency the dependency
+  policy allows is approved in advance (governing skill → Dependency policy).
 - **No unnecessary comments** — do not add explanatory comments to code unless they
   were present in the original or are explicitly required by the Implementation Plan.
 - **Null safety is critical** — every new or modified code path must be reviewed for
@@ -331,6 +332,8 @@ the command, the commit, the result and its evidence. If the project has no test
 ### Step 5 — Deviation Protocol
 
 If at any point the implementation requires deviating from the approved plan:
+
+Run the fence check on the deviation before it is decided (governing skill → Gate Enforcement → Fences).
 
 1. **Stop immediately** — do not continue implementing
 2. Document the deviation in `{{PHASE_FILE}}` under `<a id="deviations"></a> ## Deviations`:

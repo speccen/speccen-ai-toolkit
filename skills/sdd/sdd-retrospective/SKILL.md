@@ -150,6 +150,8 @@ Evaluate the current codebase against the checklist below. Every finding must ci
   plan. Material choices should have been stops.
 - Title these findings with the prefix `[Delegation]` and cite the `DD-n` or the gate-check row
   in the Reference field.
+- Check the fence records (`FR-<n>` in `decisions.md`) against the code: no code and no
+  decision crosses a fence without the Architect's recorded bypass or override.
 
 **Change delta (if git available)**
 - What changed between the implementation commit and current HEAD?

@@ -161,7 +161,8 @@ mode is `supervised` (for `autonomous`, see below):
 **In `autonomous`** there is no stop round for these questions. The delegate answers each
 with its proposed answer, as a delegated decision marked `MATERIAL — unconfirmed` (governing
 skill → Proceeding on a proposal), and the review round puts it to the Architect. Questions that
-meet a hard stop (conflicting basis, new dependency, irreversible action) still go in a stop round.
+meet a hard stop (conflicting basis, a fence question, a new dependency the dependency policy does
+not allow, irreversible action) still go in a stop round.
 
 ## The review round (after a delegated run)
 

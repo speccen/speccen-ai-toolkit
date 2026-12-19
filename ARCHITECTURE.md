@@ -53,7 +53,7 @@ sdd-governing-workflow       Orchestrator + single source of truth for all conve
                              a named trigger: bundle creation, configuration keys and
                              templates, config upgrade, extensions, ADR scribing, STE style,
                              delegated execution, subagent execution, durable-store layout
-                             and entries.
+                             and entries, fence check, dependency policy.
 
 ── Core workflow (strictly sequential, each gated — by the Architect or its delegate) ──
 sdd-feature-analysis         Understand WHAT is requested. No code access, no solution.

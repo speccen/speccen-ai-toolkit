@@ -24,8 +24,9 @@ and replaces Steps 9 and 10 with:
   a Phase 03 decision or an ADR — is invented scope and fails. Each implementation phase's
   **Why** must cite such a source too, or the phase fails.
 - **Material choices.** Work through them with the interview. A contract, data-model,
-  persistence, security, dependency or plan-structure choice that the basis does not determine
-  goes to the Architect in one stop round, with your proposed answer.
+  persistence, security or plan-structure choice that the basis does not determine goes to the
+  Architect in one stop round, with your proposed answer. A new dependency goes there too, unless
+  the dependency policy allows it (governing skill → Dependency policy).
 - **Binding decisions.** Give every DD its reach. For each binding one, write its binding
   placeholder ADR and list it under `## ADRs raised in this phase` (`../SKILL.md` → Strategy
   Evaluation). It does not block the go for Phase 05.

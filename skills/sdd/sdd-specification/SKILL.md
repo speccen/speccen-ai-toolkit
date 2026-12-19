@@ -191,6 +191,9 @@ placeholder ADR for each one it answers. List every binding ADR of this phase in
 Keep the section with one row `| — | — | — | none |` when there are none. Do not edit Phase 03's
 ADR table.
 
+**Fences.** Run the fence check on every plan decision and every acceptance scenario that
+touches a fence (governing skill → Gate Enforcement → Fences); its fence records go to `decisions.md`.
+
 If the analysis identified multiple viable approaches:
 
 | Strategy | Impact | Risk | Complexity | Verdict |
@@ -629,6 +632,7 @@ Phase 04 output is complete when:
 - [ ] The specification includes a **Requirements & acceptance scenarios** section (`SHALL` / `WHEN–THEN`), covering error/edge behaviour, not only the happy path
 - [ ] Specification diagrams were verified to render
 - [ ] Every binding decision of this phase has its binding ADR, listed under `## ADRs raised in this phase` in `phase.md` and in the summary
+- [ ] Every plan decision and acceptance scenario that touches a fence has its fence record
 - [ ] `{{SUMMARY_FILE}}` is written and links to the plan, the specification, and both stakeholder seeds
 - [ ] `index.md` lists every bundle file this phase wrote, with its current `status` and `description`
 - [ ] `interactive` / `guided`: `STATE.md` reflects `AWAITING ARCHITECT REVIEW`
