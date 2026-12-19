@@ -44,7 +44,7 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
     <span class="fact"><b>19</b> proof-1 tests: 15 at <code>79ca749</code>, 2 in Repair 1, 2 in Repair 2 (<code>01a1999</code>)</span>
     <span class="fact"><b>0</b> lines changed in <code>arch-ontology-components</code></span>
     <span class="fact"><b>1</b> guardrail lock line changed</span>
-    <span class="fact"><b>11</b> ADRs decided, <b>1</b> pending · <b>21</b> delegated decisions adopted, <b>2</b> to review</span>
+    <span class="fact"><b>12</b> ADRs decided · <b>23</b> delegated decisions adopted</span>
     <span class="fact">test level <b>light</b></span>
   </div>
   <nav class="toc">
@@ -185,7 +185,7 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
       <text class="small mono lbl" x="890" y="344" text-anchor="end">transition:Order.Status-&gt;Approved@OrderAccess.SetStatus</text>
       <path class="hot" d="M305 376 H880" marker-end="url(#m4h)"/><text class="small lbl" x="312" y="370" fill="var(--new)">explain(rule) → "`OrderAccess.SetStatus` sets `Order.Status` to `Approved`. …"</text>
     </svg>
-    <figcaption>Solid = a call, dashed = a return. The orange steps are new behaviour: the one-level trace (ADR <code>transition_value_one_call_level</code>) and the record through the shared model (ADR <code>rule_id_and_record_format</code>), and the STE explanation of the record (ADR <code>generated_ste_explanation</code>, pending).</figcaption>
+    <figcaption>Solid = a call, dashed = a return. The orange steps are new behaviour: the one-level trace (ADR <code>transition_value_one_call_level</code>) and the record through the shared model (ADR <code>rule_id_and_record_format</code>), and the STE explanation of the record (ADR <code>generated_ste_explanation</code>).</figcaption>
   </figure>
 </section>
 
@@ -271,7 +271,7 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
 <section id="decisions">
   <div class="secnum">8 · DECISIONS</div>
   <h2>ADRs and delegated decisions</h2>
-  <p class="prose">The run was autonomous. The delegate proposed every decision. The Architect decided all 11 binding ADRs and adopted all 21 delegated decisions in the review round (log.md 22:55). After close-out, the repairs added DD-22 (view grouping) and DD-23 (STE explanations): both are <span class="tag t-chg">DELEGATED</span>, not yet reviewed, and DD-23 has a pending binding ADR.</p>
+  <p class="prose">The run was autonomous. The delegate proposed every decision. The Architect decided all 12 binding ADRs (11 in the review round, 1 after Repair 2) and adopted all 21 delegated decisions in the review round (log.md 22:55). After close-out, the repairs added DD-22 (view grouping) and DD-23 (STE explanations): the Architect adopted both, and decided DD-23's binding ADR (log.md 00:45).</p>
   <table>
     <tr><th>ADR</th><th>Reach</th><th>Status</th><th>Decision</th></tr>
     <tr><td><code>state_and_component_side_of_a_rule</code></td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td>state side to the domain skill, component side to the behaviour skill</td></tr>
@@ -285,7 +285,7 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
     <tr><td><code>domain_layer_layout</code></td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td><code>ontology/domain/&lt;codebase&gt;/</code></td></tr>
     <tr><td><code>rule_id_and_record_format</code></td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td>ids from what a rule governs; <code>speccen.ontology.rules/1</code></td></tr>
     <tr><td><code>domain_view_rendered_in_python</code></td><td>B-4</td><td><span class="tag t-ok">DECIDED</span></td><td>a static view rendered in Python</td></tr>
-    <tr><td><code>generated_ste_explanation</code> (Repair 2)</td><td>B-1</td><td><span class="tag t-chg">PENDING</span></td><td>proposed: every rule gets a generated STE explanation; agent statements are STE too — not decided yet</td></tr>
+    <tr><td><code>generated_ste_explanation</code> (Repair 2)</td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td>every rule gets a generated STE explanation; agent statements are STE too</td></tr>
   </table>
   <p class="prose">Other delegated decisions that shaped the outcome, all <span class="tag t-ok">ADOPTED</span>: DD-3 (the components layer is required), DD-4 (needs attention lists facts only), DD-6 (SHA-256 instead of a timestamp), DD-8 (built-in state detection), DD-13 (certified.json and proposals.json), DD-14 (leak check), DD-18 (no single-column constraints as rules). Standing decisions complied with: FR-1 to FR-11, all <code>complies</code>.</p>
 </section>
@@ -299,8 +299,8 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
     <tr><td>2</td><td>T-12 compares two index sections</td><td>the test helper strips the trailing separator; the byte comparison stays</td><td>APPROVED (delegated), DD-20, adopted</td></tr>
     <tr><td>3</td><td>the two older samples not listed</td><td>both regenerated: only their <code>index.md</code> intro changed</td><td>APPROVED (delegated), DD-21, adopted</td></tr>
   </table>
-  <p class="prose"><strong>Repair 1</strong> (after close-out, requested by the Architect): the view showed literal backticks under "Needs attention", and 14 <code>created_at</code> defaults filled the side-effect table. The view now renders code spans and groups repeated defaults (R-16, R-17, DD-22 <span class="tag t-chg">DELEGATED</span>). The data and the agent pages do not change.</p>
-  <p class="prose"><strong>Repair 2</strong> (requested by the Architect): the rules had no explanation in plain language. Every rule now has a generated STE <code>explanation</code> of its facts, shown in the summary, the entity pages and the view. Agent statements must be STE too, and the sample keeps STE statements in <code>proposals.json</code> (R-18, R-19, DD-23 <span class="tag t-chg">DELEGATED</span>, ADR pending).</p>
+  <p class="prose"><strong>Repair 1</strong> (after close-out, requested by the Architect): the view showed literal backticks under "Needs attention", and 14 <code>created_at</code> defaults filled the side-effect table. The view now renders code spans and groups repeated defaults (R-16, R-17, DD-22 <span class="tag t-ok">ADOPTED</span>). The data and the agent pages do not change.</p>
+  <p class="prose"><strong>Repair 2</strong> (requested by the Architect): the rules had no explanation in plain language. Every rule now has a generated STE <code>explanation</code> of its facts, shown in the summary, the entity pages and the view. Agent statements must be STE too, and the sample keeps STE statements in <code>proposals.json</code> (R-18, R-19, DD-23 <span class="tag t-ok">ADOPTED</span>, ADR decided).</p>
 </section>
 
 <section id="tests">

@@ -10,7 +10,7 @@ description: Components domain — the shared rule model and arch-ontology-compo
 
 ---
 
-> Reduced projection of [specification.html](./specification.html). The phase files are the
+> Outcome: [reference.html](./reference.html). Reduced projection of [specification.html](./specification.html). The phase files are the
 > source: [01](../phase-01-feature-analysis/phase.md) · [02](../phase-02-code-analysis/phase.md) ·
 > [03](../phase-03-compliance-review/phase.md) · [04](./phase.md).
 

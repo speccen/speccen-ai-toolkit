@@ -1,7 +1,7 @@
 ---
 type: Phase
 phase: "08 — Reference"
-status: IN PROGRESS
+status: COMPLETE
 description: Working notes for the technical reference of the shared rule model and arch-ontology-components-domain
 ---
 
@@ -34,3 +34,12 @@ Agreed with the Architect (log.md 23:07):
 - A fact corrected while writing: the sample has 23 rules, not 22 (`domain.json` counts).
 - `reference.md` is extracted from the HTML by script: headings, prose, tables and captions.
 - Updated after Repair 2 (log.md 00:36): L3 names `explain()`; L4 adds the explanation step; the kinds table has a column with the fixture's generated explanation per kind; the contract and verdict tables name `explanation`. Rendered again; the long L4 label was shortened.
+
+<a id="graduation-proposal"></a>
+## Graduation proposal (after Repairs 1–2)
+
+| # | Candidate | Proposed | Evidence |
+|---|---|---|---|
+| G-15 | [G-15 \| ADR `2026-12-20.generated_ste_explanation`: every rule gets a generated STE explanation; agent statements are STE] | promote | binding (B-1), decided log.md 00:45; like the 11 ADRs promoted in the review round |
+| G-16 | [G-16 \| Lesson: read every generated sentence before committing] | promote | Repair 2: the STE templates passed T-19 and still wrote "1 known states" and missed a save-hook write; only reading the output found it |
+

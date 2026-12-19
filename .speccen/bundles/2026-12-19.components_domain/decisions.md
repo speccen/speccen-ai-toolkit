@@ -376,7 +376,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — presentation of one view |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, log.md 00:45 |
 
 <a id="dd-23"></a>
 ## DD-23 — Every rule gets a generated STE explanation from its facts
@@ -392,7 +392,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed (adds a key to the rule format) |
 | **Reach** | binding (B-1) — the behaviour skill must explain its rules the same way |
 | **ADR** | [2026-12-20.generated_ste_explanation](./adrs/2026-12-20.generated_ste_explanation.md) — binding placeholder |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — the Architect, log.md 00:45 |
 
 ## Fence records
 

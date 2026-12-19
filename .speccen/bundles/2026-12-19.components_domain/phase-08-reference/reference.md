@@ -19,7 +19,7 @@ A shared rule model and the skill `arch-ontology-components-domain`. The skill r
 - **19** proof-1 tests: 15 at `79ca749`, 2 in Repair 1, 2 in Repair 2 (`01a1999`)
 - **0** lines changed in `arch-ontology-components`
 - **1** guardrail lock line changed
-- **11** ADRs decided, **1** pending · **21** delegated decisions adopted, **2** to review
+- **12** ADRs decided · **23** delegated decisions adopted
 - test level **light**
 
 ## Where the domain layer lives
@@ -57,7 +57,7 @@ The skill has no business service contract: it registers no service and no contr
 
 On the fixture, `OrderAccess.SetStatus` writes its parameter. The value is decided one component up, in `OrderManager.Approve`. This sequence shows how the skill turns that into one transition with an operation.
 
-*Diagram (see reference.html):* Solid = a call, dashed = a return. The orange steps are new behaviour: the one-level trace (ADR `transition_value_one_call_level`) and the record through the shared model (ADR `rule_id_and_record_format`), and the STE explanation of the record (ADR `generated_ste_explanation`, pending).
+*Diagram (see reference.html):* Solid = a call, dashed = a return. The orange steps are new behaviour: the one-level trace (ADR `transition_value_one_call_level`) and the record through the shared model (ADR `rule_id_and_record_format`), and the STE explanation of the record (ADR `generated_ste_explanation`).
 
 ## The rule record and the six state kinds
 
@@ -131,7 +131,7 @@ The plan put both under visibility (R-8). The implementation kept that, but mark
 
 ## ADRs and delegated decisions
 
-The run was autonomous. The delegate proposed every decision. The Architect decided all 11 binding ADRs and adopted all 21 delegated decisions in the review round (log.md 22:55). After close-out, the repairs added DD-22 (view grouping) and DD-23 (STE explanations): both are DELEGATED, not yet reviewed, and DD-23 has a pending binding ADR.
+The run was autonomous. The delegate proposed every decision. The Architect decided all 12 binding ADRs (11 in the review round, 1 after Repair 2) and adopted all 21 delegated decisions in the review round (log.md 22:55). After close-out, the repairs added DD-22 (view grouping) and DD-23 (STE explanations): the Architect adopted both, and decided DD-23's binding ADR (log.md 00:45).
 
 | ADR | Reach | Status | Decision |
 |---|---|---|---|
@@ -146,7 +146,7 @@ The run was autonomous. The delegate proposed every decision. The Architect deci
 | `domain_layer_layout` | B-1 | DECIDED | `ontology/domain/<codebase>/` |
 | `rule_id_and_record_format` | B-1 | DECIDED | ids from what a rule governs; `speccen.ontology.rules/1` |
 | `domain_view_rendered_in_python` | B-4 | DECIDED | a static view rendered in Python |
-| `generated_ste_explanation` (Repair 2) | B-1 | PENDING | proposed: every rule gets a generated STE explanation; agent statements are STE too — not decided yet |
+| `generated_ste_explanation` (Repair 2) | B-1 | DECIDED | every rule gets a generated STE explanation; agent statements are STE too |
 
 Other delegated decisions that shaped the outcome, all ADOPTED: DD-3 (the components layer is required), DD-4 (needs attention lists facts only), DD-6 (SHA-256 instead of a timestamp), DD-8 (built-in state detection), DD-13 (certified.json and proposals.json), DD-14 (leak check), DD-18 (no single-column constraints as rules). Standing decisions complied with: FR-1 to FR-11, all `complies`.
 
@@ -158,9 +158,9 @@ Other delegated decisions that shaped the outcome, all ADOPTED: DD-3 (the compon
 | 2 | T-12 compares two index sections | the test helper strips the trailing separator; the byte comparison stays | APPROVED (delegated), DD-20, adopted |
 | 3 | the two older samples not listed | both regenerated: only their `index.md` intro changed | APPROVED (delegated), DD-21, adopted |
 
-**Repair 1** (after close-out, requested by the Architect): the view showed literal backticks under "Needs attention", and 14 `created_at` defaults filled the side-effect table. The view now renders code spans and groups repeated defaults (R-16, R-17, DD-22 DELEGATED). The data and the agent pages do not change.
+**Repair 1** (after close-out, requested by the Architect): the view showed literal backticks under "Needs attention", and 14 `created_at` defaults filled the side-effect table. The view now renders code spans and groups repeated defaults (R-16, R-17, DD-22 ADOPTED). The data and the agent pages do not change.
 
-**Repair 2** (requested by the Architect): the rules had no explanation in plain language. Every rule now has a generated STE `explanation` of its facts, shown in the summary, the entity pages and the view. Agent statements must be STE too, and the sample keeps STE statements in `proposals.json` (R-18, R-19, DD-23 DELEGATED, ADR pending).
+**Repair 2** (requested by the Architect): the rules had no explanation in plain language. Every rule now has a generated STE `explanation` of its facts, shown in the summary, the entity pages and the view. Agent statements must be STE too, and the sample keeps STE statements in `proposals.json` (R-18, R-19, DD-23 ADOPTED, ADR decided).
 
 ## Proof per requirement
 

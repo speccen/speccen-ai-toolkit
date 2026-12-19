@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-19
 
+- **00:48 — REFERENCE** — ADR 2026-12-20.generated_ste_explanation scribed as DECIDED with compliance response; DD-22, DD-23 ADOPTED; reference approved, copied to the feature folder, reference edge set, specification ↔ reference cross-linked, timeline updated; graduation candidates G-15, G-16 proposed
+- **00:45 — REFERENCE** — ok also agree with proposals
 - **00:40 — REFERENCE** — reference updated for Repair 2: L3 and L4 show the STE explanation step; kinds table shows the generated explanation per kind; contract and verdicts updated; rendered and checked; reference.md re-extracted
 - **00:36 — REFERENCE** — update reference
 - **00:30 — REFERENCE** — Repair 2 recorded: R-18, R-19; T-19/T-20 red at a86b75d, green at 01a1999; 117 tests OK; register --final: 0 divergences; DD-23 with binding placeholder ADR 2026-12-20.generated_ste_explanation, FR-12; store copies, feature node and reference updated
