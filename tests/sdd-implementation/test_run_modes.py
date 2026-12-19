@@ -92,7 +92,8 @@ class SessionStartModeTest(TextCase):
             self.assertIn(line, step1)
         flat = fold(step1)
         self.assertIn("`--mode <value>` in `$ARGUMENTS` answers this question at bundle creation", flat)
-        self.assertIn("`factory` or an unknown value: say so in one line, then ask", flat)
+        # changed by 2026-12-19.factory_mode (R-1)
+        self.assertIn("(an unknown value: say so in one line, then ask). `--mode factory` skips Steps 1 and 2", flat)
         step3 = fold(self.sec(GOVERNING, r"^Step 3 — Resume Session Protocol"))
         self.assertIn("a `--mode` that differs from the bundle's mode is reported in one line and ignored", step3)
 
@@ -101,7 +102,9 @@ class SessionStartModeTest(TextCase):
         text = text_of(START)
         hint = [l for l in text.split("\n") if l.startswith("argument-hint:")]
         self.assertEqual(len(hint), 1)
-        self.assertIn("--mode interactive|guided|supervised|autonomous", hint[0])
+        # changed by 2026-12-19.factory_mode (R-1)
+        self.assertIn("--mode interactive|guided|supervised|autonomous|factory", hint[0])
+        self.assertIn("--brief <issue-url|file>", hint[0])
         body = fold(text.split("---", 2)[2])
         self.assertIn("If `$ARGUMENTS` contains `--mode <value>`, pass it through", body)
 
