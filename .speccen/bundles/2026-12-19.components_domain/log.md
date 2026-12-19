@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-19
 
+- **00:40 — REFERENCE** — reference updated for Repair 2: L3 and L4 show the STE explanation step; kinds table shows the generated explanation per kind; contract and verdicts updated; rendered and checked; reference.md re-extracted
+- **00:36 — REFERENCE** — update reference
 - **00:30 — REFERENCE** — Repair 2 recorded: R-18, R-19; T-19/T-20 red at a86b75d, green at 01a1999; 117 tests OK; register --final: 0 divergences; DD-23 with binding placeholder ADR 2026-12-20.generated_ste_explanation, FR-12; store copies, feature node and reference updated
 - **00:05 — REFERENCE** — yes
 - **00:02 — REFERENCE** — the domain rules are not explained in STE english?

@@ -13,7 +13,7 @@ description: Technical reference of the shared rule model and arch-ontology-comp
 
 > Reduced view. [reference.html](./reference.html) is the full, authoritative reference: it holds the five diagrams (L1 context, L2 containers, L3 components, L4 one run, the one-level-trace argument), which this view lists by caption only.
 
-A shared rule model and the skill `arch-ontology-components-domain`. The skill reads a .NET / EF Core codebase and its components layer, and writes the internal state rules as the third layer of the system ontology. The rules are facts with provenance, for agents first.
+A shared rule model and the skill `arch-ontology-components-domain`. The skill reads a .NET / EF Core codebase and its components layer, and writes the internal state rules as the third layer of the system ontology. The rules are facts with provenance, each explained in Simplified Technical English, for agents first.
 
 - **117** tests pass (98 → 117)
 - **19** proof-1 tests: 15 at `79ca749`, 2 in Repair 1, 2 in Repair 2 (`01a1999`)
@@ -38,7 +38,7 @@ One new skill folder and one new shared module carry the feature. The shared ind
 
 One entry script runs a second pipeline after the components one. It reads three inputs, builds the rules through the shared model, checks every output for configuration values, and writes the layer and the index.
 
-*Diagram (see reference.html):* Every box with a line reference is a function in the committed code. `build` works in eight steps: transitions, states and lifecycles, invariants, side effects, visibility, state-dependent behaviour, reactions, and statements with certification (`domain_model.py:233–518`).
+*Diagram (see reference.html):* Every box with a line reference is a function in the committed code. `build` works in eight steps: transitions, states and lifecycles, invariants, side effects, visibility, state-dependent behaviour, reactions, STE explanations (`explain`, Repair 2), and statements with certification.
 
 ## Service contract and component API
 
@@ -46,7 +46,7 @@ The skill has no business service contract: it registers no service and no contr
 
 | Contract | Kind | Operations / content | Guarantees |
 |---|---|---|---|
-| `domain/<codebase>/` files | reader contract (service-like) | `domain.json` (`speccen.ontology.domain/1`), `summary.md`, `entities/<Entity>.md`, `view.html` | deterministic bytes; no timestamp; every rule passes `rule_model.validate`; stale ids listed; no configuration value |
+| `domain/<codebase>/` files | reader contract (service-like) | `domain.json` (`speccen.ontology.domain/1`), `summary.md`, `entities/<Entity>.md`, `view.html` | deterministic bytes; no timestamp; every rule passes `rule_model.validate` and has an STE `explanation`; stale ids listed; no configuration value |
 | `inspect_domain.py` | command line | `<source> --name --data-store --root` | exit 0 written · 2 input error (names `/speccen:arch-ontology-components` when the layer is missing) · 4 configuration value, nothing written |
 | `rule_model` | component API, shared | `rule_id`, `make_rule`, `validate`, `strongest`, `weakest` | ids are a pure function of kind, subject, where and normalised text |
 | `scan_domain.scan(root)` | component API | writes, guards, conditions, EF rules, save hooks, events, invocations, DbSets, config | a fact only where a pattern states it; `file:line` on each |
@@ -57,7 +57,7 @@ The skill has no business service contract: it registers no service and no contr
 
 On the fixture, `OrderAccess.SetStatus` writes its parameter. The value is decided one component up, in `OrderManager.Approve`. This sequence shows how the skill turns that into one transition with an operation.
 
-*Diagram (see reference.html):* Solid = a call, dashed = a return. The orange steps are new behaviour: the one-level trace (ADR `transition_value_one_call_level`) and the record through the shared model (ADR `rule_id_and_record_format`).
+*Diagram (see reference.html):* Solid = a call, dashed = a return. The orange steps are new behaviour: the one-level trace (ADR `transition_value_one_call_level`) and the record through the shared model (ADR `rule_id_and_record_format`), and the STE explanation of the record (ADR `generated_ste_explanation`, pending).
 
 ## The rule record and the six state kinds
 
@@ -77,15 +77,15 @@ Example of a generated explanation: "`OrderAccess.Submit` sets `Order.Status` to
 
 ### The six kinds, with the fixture's rules
 
-| Kind | Fixture example | Read from | Extra keys |
-|---|---|---|---|
-| lifecycle | `lifecycle:Order.Status`: Draft, Submitted, Approved, Closed, Cancelled | enum members, written values, check and filter values, FK to a lookup table | `states` (with sources), `transitions`, `held_as_data` |
-| transition | `transition:Order.Status->Submitted@OrderAccess.Submit`, guard `order!.Status != OrderStatus.Draft`, throws `InvalidOperationException` | writes, guards, invocations, `method_chains` | `value`, `guards`, `from` |
-| invariant | `invariant:Order@ck_order_closed`; `invariant:Order#764907a4` (`order!.Paid < order.Total`) | guards over ≥ 2 members; checks over ≥ 2 columns | `condition`, `throws` |
-| side-effect | `side-effect:Order.ModifiedAt@AppDbContext.SaveChangesAsync`; soft delete on `Order.IsDeleted` | save hooks, defaults, computed columns, concurrency tokens | `effect`, `when`, `hook` |
-| visibility | `visibility:Order@query-filter` (`o => !o.IsDeleted`) | `HasQueryFilter`; filtered indexes (`inferred`) | `effect` |
-| state-dependent | `state-dependent:Order.Status@ShippingEngine.Quote`, value Approved | `switch` / `if` on a state property in a component | `values`, `form` |
-| reaction | `reaction:Order.Status->Submitted=>OrderSubmitted`, handler `OrderSubmittedHandler` | an event raised in the transition's method | `event`, `transition`, `handlers` |
+| Kind | Fixture example | Read from | Extra keys | Generated explanation (STE) |
+|---|---|---|---|---|
+| lifecycle | `lifecycle:Order.Status`: Draft, Submitted, Approved, Closed, Cancelled | enum members, written values, check and filter values, FK to a lookup table | `states` (with sources), `transitions`, `held_as_data` | `Order.Status` has 5 known states: `Draft`, `Submitted`, `Approved`, `Closed`, `Cancelled`. 4 recorded writes change it. |
+| transition | `transition:Order.Status->Submitted@OrderAccess.Submit`, guard `order!.Status != OrderStatus.Draft`, throws `InvalidOperationException` | writes, guards, invocations, `method_chains` | `value`, `guards`, `from` | `OrderAccess.Submit` sets `Order.Status` to `Submitted`. It throws `InvalidOperationException` when `order!.Status != OrderStatus.Draft` is true. The operation `OrderManager.Submit` starts it. |
+| invariant | `invariant:Order@ck_order_closed`; `invariant:Order#764907a4` (`order!.Paid < order.Total`) | guards over ≥ 2 members; checks over ≥ 2 columns | `condition`, `throws` | `OrderAccess.Close` throws `InvalidOperationException` when `order!.Paid < order.Total` is true. |
+| side-effect | `side-effect:Order.ModifiedAt@AppDbContext.SaveChangesAsync`; soft delete on `Order.IsDeleted` | save hooks, defaults, computed columns, concurrency tokens | `effect`, `when`, `hook` | A delete of `Order` does not remove the row. `AppDbContext.SaveChangesAsync` sets `Order.IsDeleted` to `true`. |
+| visibility | `visibility:Order@query-filter` (`o => !o.IsDeleted`) | `HasQueryFilter`; filtered indexes (`inferred`) | `effect` | Every EF Core query on `Order` reads only rows where `o => !o.IsDeleted` is true. |
+| state-dependent | `state-dependent:Order.Status@ShippingEngine.Quote`, value Approved | `switch` / `if` on a state property in a component | `values`, `form` | `ShippingEngine.Quote` acts differently for these values of `Order.Status`: `Approved`. |
+| reaction | `reaction:Order.Status->Submitted=>OrderSubmitted`, handler `OrderSubmittedHandler` | an event raised in the transition's method | `event`, `transition`, `handlers` | When `Order.Status` becomes `Submitted`, `OrderAccess.Submit` publishes `OrderSubmitted`. `OrderSubmittedHandler` handles it. |
 
 ## Two points a reader can miss
 
@@ -125,6 +125,7 @@ The plan put both under visibility (R-8). The implementation kept that, but mark
 | `components_sha256` | required — the components layer has no timestamp by design |
 | Domain section in `ontology_index.py` | required — the index is the only entry point |
 | Readers (RECON, data probe, references) | required — an inventory nobody reads has no value |
+| `explanation` on every rule | required — without it a rule is only an id; the agent step that writes statements does not always run (Repair 2) |
 | `view.html` | placement choice — for people only; could have waited. Repair 1 renders code spans and groups repeated defaults |
 | Side effects from every database default | placement choice — honest but noisy: 16 of the sample's 23 rules are database defaults, 14 of them `created_at`. `domain.json` keeps all 16 for agents; since Repair 1 the view shows the 14 as one expandable row |
 

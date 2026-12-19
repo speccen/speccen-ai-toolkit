@@ -38,7 +38,7 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
 <header class="top">
   <div class="eyebrow">speccen · system ontology · domain layer · bundle 2026-12-19.components_domain</div>
   <h1>Components domain — the state rules of a codebase</h1>
-  <p class="lead">A shared rule model and the skill <code>arch-ontology-components-domain</code>. The skill reads a .NET / EF Core codebase and its components layer, and writes the internal state rules as the third layer of the system ontology. The rules are facts with provenance, for agents first.</p>
+  <p class="lead">A shared rule model and the skill <code>arch-ontology-components-domain</code>. The skill reads a .NET / EF Core codebase and its components layer, and writes the internal state rules as the third layer of the system ontology. The rules are facts with provenance, each explained in Simplified Technical English, for agents first.</p>
   <div class="facts">
     <span class="fact"><b>117</b> tests pass (98 → 117)</span>
     <span class="fact"><b>19</b> proof-1 tests: 15 at <code>79ca749</code>, 2 in Repair 1, 2 in Repair 2 (<code>01a1999</code>)</span>
@@ -124,7 +124,7 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
       <rect class="new" x="260" y="20" width="200" height="56" rx="8"/><text x="360" y="44" text-anchor="middle" font-weight="bold">inspect_domain.main</text><text class="small mono" x="360" y="62" text-anchor="middle">inspect_domain.py:94</text>
       <rect class="new" x="260" y="110" width="200" height="56" rx="8"/><text x="360" y="134" text-anchor="middle" font-weight="bold">scan_domain.scan</text><text class="small mono" x="360" y="152" text-anchor="middle">scan_domain.py:320</text>
       <rect class="muted" x="260" y="200" width="200" height="56" rx="8"/><text x="360" y="224" text-anchor="middle">scan_csharp helpers</text><text class="small" x="360" y="242" text-anchor="middle">mask · _members · Source · scan()</text>
-      <rect class="new" x="510" y="110" width="200" height="56" rx="8"/><text x="610" y="134" text-anchor="middle" font-weight="bold">domain_model.build</text><text class="small mono" x="610" y="152" text-anchor="middle">domain_model.py:210</text>
+      <rect class="new" x="510" y="110" width="200" height="56" rx="8"/><text x="610" y="134" text-anchor="middle" font-weight="bold">domain_model.build</text><text class="small mono" x="610" y="152" text-anchor="middle">:210 · explain() → STE</text>
       <rect class="new" x="510" y="200" width="200" height="56" rx="8"/><text x="610" y="224" text-anchor="middle" font-weight="bold">rule_model.make_rule</text><text class="small mono" x="610" y="242" text-anchor="middle">rule_model.py:56</text>
       <rect class="new" x="760" y="20" width="200" height="56" rx="8"/><text x="860" y="44" text-anchor="middle" font-weight="bold">write_layer</text><text class="small" x="860" y="62" text-anchor="middle">leak check → exit 4</text>
       <rect class="new" x="760" y="110" width="200" height="70" rx="8"/><text x="860" y="132" text-anchor="middle">render · pages</text><text class="small" x="860" y="150" text-anchor="middle">domain.json · summary.md</text><text class="small" x="860" y="166" text-anchor="middle">entities/*.md · view.html</text>
@@ -138,7 +138,7 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
       <path class="hot" d="M710 130 H756" marker-end="url(#m3h)"/><path class="hot" d="M860 106 V80" marker-end="url(#m3h)"/><path class="hot" d="M860 180 V206" marker-end="url(#m3h)"/>
       <text class="small" x="20" y="310">The accent path is one run. scan_csharp is reused, not changed (0 lines in git diff main).</text>
     </svg>
-    <figcaption>Every box with a line reference is a function in the committed code. <code>build</code> works in eight steps: transitions, states and lifecycles, invariants, side effects, visibility, state-dependent behaviour, reactions, and statements with certification (<code>domain_model.py:233–518</code>).</figcaption>
+    <figcaption>Every box with a line reference is a function in the committed code. <code>build</code> works in eight steps: transitions, states and lifecycles, invariants, side effects, visibility, state-dependent behaviour, reactions, STE explanations (<code>explain</code>, Repair 2), and statements with certification.</figcaption>
   </figure>
 </section>
 
@@ -148,7 +148,7 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
   <p class="prose">The skill has no business service contract: it registers no service and no controller consumes it. Its contract with its readers is the <strong>file format</strong>, and its contract with people is the <strong>command line</strong>.</p>
   <table>
     <tr><th>Contract</th><th>Kind</th><th>Operations / content</th><th>Guarantees</th></tr>
-    <tr><td><code>domain/&lt;codebase&gt;/</code> files</td><td>reader contract (service-like)</td><td><code>domain.json</code> (<code>speccen.ontology.domain/1</code>), <code>summary.md</code>, <code>entities/&lt;Entity&gt;.md</code>, <code>view.html</code></td><td>deterministic bytes; no timestamp; every rule passes <code>rule_model.validate</code>; stale ids listed; no configuration value</td></tr>
+    <tr><td><code>domain/&lt;codebase&gt;/</code> files</td><td>reader contract (service-like)</td><td><code>domain.json</code> (<code>speccen.ontology.domain/1</code>), <code>summary.md</code>, <code>entities/&lt;Entity&gt;.md</code>, <code>view.html</code></td><td>deterministic bytes; no timestamp; every rule passes <code>rule_model.validate</code> and has an STE <code>explanation</code>; stale ids listed; no configuration value</td></tr>
     <tr><td><code>inspect_domain.py</code></td><td>command line</td><td><code>&lt;source&gt; --name --data-store --root</code></td><td>exit 0 written · 2 input error (names <code>/speccen:arch-ontology-components</code> when the layer is missing) · 4 configuration value, nothing written</td></tr>
     <tr><td><code>rule_model</code></td><td>component API, shared</td><td><code>rule_id</code>, <code>make_rule</code>, <code>validate</code>, <code>strongest</code>, <code>weakest</code></td><td>ids are a pure function of kind, subject, where and normalised text</td></tr>
     <tr><td><code>scan_domain.scan(root)</code></td><td>component API</td><td>writes, guards, conditions, EF rules, save hooks, events, invocations, DbSets, config</td><td>a fact only where a pattern states it; <code>file:line</code> on each</td></tr>
@@ -162,7 +162,7 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
   <h2>How <code>Order.Status → Approved</code> is found</h2>
   <p class="prose">On the fixture, <code>OrderAccess.SetStatus</code> writes its parameter. The value is decided one component up, in <code>OrderManager.Approve</code>. This sequence shows how the skill turns that into one transition with an operation.</p>
   <figure>
-    <svg viewBox="0 0 980 360" width="980" height="360" role="img" aria-label="L4 runtime sequence">
+    <svg viewBox="0 0 980 410" width="980" height="410" role="img" aria-label="L4 runtime sequence">
       <defs><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
       <marker id="m4h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahh" d="M0 0L10 5L0 10z"/></marker></defs>
       <g text-anchor="middle">
@@ -172,7 +172,7 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
         <rect class="box" x="630" y="10" width="150" height="34" rx="6"/><text x="705" y="32">rule_model</text>
         <rect class="box" x="810" y="10" width="150" height="34" rx="6"/><text x="885" y="32">domain.json</text>
       </g>
-      <path class="edge" d="M105 44 V350"/><path class="edge" d="M305 44 V350"/><path class="edge" d="M505 44 V350"/><path class="edge" d="M705 44 V350"/><path class="edge" d="M885 44 V350"/>
+      <path class="edge" d="M105 44 V400"/><path class="edge" d="M305 44 V400"/><path class="edge" d="M505 44 V400"/><path class="edge" d="M705 44 V400"/><path class="edge" d="M885 44 V400"/>
       <path class="edge" d="M105 72 H300" marker-end="url(#m4)"/><text class="small lbl" x="112" y="66">write: order!.Status = status  (OrderAccess.cs:37) · value_kind parameter</text>
       <path class="edge" d="M105 104 H300" marker-end="url(#m4)"/><text class="small lbl" x="112" y="98">invocation: _access.SetStatus(id, OrderStatus.Approved)  (OrderManager.cs:17)</text>
       <path class="edge" d="M305 136 H500" marker-end="url(#m4)"/><text class="small lbl" x="312" y="130">calls where to == OrderAccess.SetStatus</text>
@@ -183,8 +183,9 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
       <path class="hot" d="M305 288 H700" marker-end="url(#m4h)"/><text class="small lbl" x="312" y="282">make_rule("transition", "Order.Status->Approved", where="OrderAccess.SetStatus", …)</text>
       <path class="hot" d="M705 322 H880" marker-end="url(#m4h)"/><text class="small mono lbl" x="712" y="316">provenance = weakest(call, declared)</text>
       <text class="small mono lbl" x="890" y="344" text-anchor="end">transition:Order.Status-&gt;Approved@OrderAccess.SetStatus</text>
+      <path class="hot" d="M305 376 H880" marker-end="url(#m4h)"/><text class="small lbl" x="312" y="370" fill="var(--new)">explain(rule) → "`OrderAccess.SetStatus` sets `Order.Status` to `Approved`. …"</text>
     </svg>
-    <figcaption>Solid = a call, dashed = a return. The orange steps are new behaviour: the one-level trace (ADR <code>transition_value_one_call_level</code>) and the record through the shared model (ADR <code>rule_id_and_record_format</code>).</figcaption>
+    <figcaption>Solid = a call, dashed = a return. The orange steps are new behaviour: the one-level trace (ADR <code>transition_value_one_call_level</code>) and the record through the shared model (ADR <code>rule_id_and_record_format</code>), and the STE explanation of the record (ADR <code>generated_ste_explanation</code>, pending).</figcaption>
   </figure>
 </section>
 
@@ -205,14 +206,14 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
   <p class="prose">Example of a generated explanation: "<code>OrderAccess.Submit</code> sets <code>Order.Status</code> to <code>Submitted</code>. It throws <code>InvalidOperationException</code> when <code>order!.Status != OrderStatus.Draft</code> is true. The operation <code>OrderManager.Submit</code> starts it."</p>
   <h3>The six kinds, with the fixture's rules</h3>
   <table>
-    <tr><th>Kind</th><th>Fixture example</th><th>Read from</th><th>Extra keys</th></tr>
-    <tr><td>lifecycle</td><td><code>lifecycle:Order.Status</code>: Draft, Submitted, Approved, Closed, Cancelled</td><td>enum members, written values, check and filter values, FK to a lookup table</td><td><code>states</code> (with sources), <code>transitions</code>, <code>held_as_data</code></td></tr>
-    <tr><td>transition</td><td><code>transition:Order.Status-&gt;Submitted@OrderAccess.Submit</code>, guard <code>order!.Status != OrderStatus.Draft</code>, throws <code>InvalidOperationException</code></td><td>writes, guards, invocations, <code>method_chains</code></td><td><code>value</code>, <code>guards</code>, <code>from</code></td></tr>
-    <tr><td>invariant</td><td><code>invariant:Order@ck_order_closed</code>; <code>invariant:Order#764907a4</code> (<code>order!.Paid &lt; order.Total</code>)</td><td>guards over ≥ 2 members; checks over ≥ 2 columns</td><td><code>condition</code>, <code>throws</code></td></tr>
-    <tr><td>side-effect</td><td><code>side-effect:Order.ModifiedAt@AppDbContext.SaveChangesAsync</code>; soft delete on <code>Order.IsDeleted</code></td><td>save hooks, defaults, computed columns, concurrency tokens</td><td><code>effect</code>, <code>when</code>, <code>hook</code></td></tr>
-    <tr><td>visibility</td><td><code>visibility:Order@query-filter</code> (<code>o =&gt; !o.IsDeleted</code>)</td><td><code>HasQueryFilter</code>; filtered indexes (<code>inferred</code>)</td><td><code>effect</code></td></tr>
-    <tr><td>state-dependent</td><td><code>state-dependent:Order.Status@ShippingEngine.Quote</code>, value Approved</td><td><code>switch</code> / <code>if</code> on a state property in a component</td><td><code>values</code>, <code>form</code></td></tr>
-    <tr><td>reaction</td><td><code>reaction:Order.Status-&gt;Submitted=&gt;OrderSubmitted</code>, handler <code>OrderSubmittedHandler</code></td><td>an event raised in the transition's method</td><td><code>event</code>, <code>transition</code>, <code>handlers</code></td></tr>
+    <tr><th>Kind</th><th>Fixture example</th><th>Read from</th><th>Extra keys</th><th>Generated explanation (STE)</th></tr>
+    <tr><td>lifecycle</td><td><code>lifecycle:Order.Status</code>: Draft, Submitted, Approved, Closed, Cancelled</td><td>enum members, written values, check and filter values, FK to a lookup table</td><td><code>states</code> (with sources), <code>transitions</code>, <code>held_as_data</code></td><td><code>Order.Status</code> has 5 known states: <code>Draft</code>, <code>Submitted</code>, <code>Approved</code>, <code>Closed</code>, <code>Cancelled</code>. 4 recorded writes change it.</td></tr>
+    <tr><td>transition</td><td><code>transition:Order.Status-&gt;Submitted@OrderAccess.Submit</code>, guard <code>order!.Status != OrderStatus.Draft</code>, throws <code>InvalidOperationException</code></td><td>writes, guards, invocations, <code>method_chains</code></td><td><code>value</code>, <code>guards</code>, <code>from</code></td><td><code>OrderAccess.Submit</code> sets <code>Order.Status</code> to <code>Submitted</code>. It throws <code>InvalidOperationException</code> when <code>order!.Status != OrderStatus.Draft</code> is true. The operation <code>OrderManager.Submit</code> starts it.</td></tr>
+    <tr><td>invariant</td><td><code>invariant:Order@ck_order_closed</code>; <code>invariant:Order#764907a4</code> (<code>order!.Paid &lt; order.Total</code>)</td><td>guards over ≥ 2 members; checks over ≥ 2 columns</td><td><code>condition</code>, <code>throws</code></td><td><code>OrderAccess.Close</code> throws <code>InvalidOperationException</code> when <code>order!.Paid &lt; order.Total</code> is true.</td></tr>
+    <tr><td>side-effect</td><td><code>side-effect:Order.ModifiedAt@AppDbContext.SaveChangesAsync</code>; soft delete on <code>Order.IsDeleted</code></td><td>save hooks, defaults, computed columns, concurrency tokens</td><td><code>effect</code>, <code>when</code>, <code>hook</code></td><td>A delete of <code>Order</code> does not remove the row. <code>AppDbContext.SaveChangesAsync</code> sets <code>Order.IsDeleted</code> to <code>true</code>.</td></tr>
+    <tr><td>visibility</td><td><code>visibility:Order@query-filter</code> (<code>o =&gt; !o.IsDeleted</code>)</td><td><code>HasQueryFilter</code>; filtered indexes (<code>inferred</code>)</td><td><code>effect</code></td><td>Every EF Core query on <code>Order</code> reads only rows where <code>o =&gt; !o.IsDeleted</code> is true.</td></tr>
+    <tr><td>state-dependent</td><td><code>state-dependent:Order.Status@ShippingEngine.Quote</code>, value Approved</td><td><code>switch</code> / <code>if</code> on a state property in a component</td><td><code>values</code>, <code>form</code></td><td><code>ShippingEngine.Quote</code> acts differently for these values of <code>Order.Status</code>: <code>Approved</code>.</td></tr>
+    <tr><td>reaction</td><td><code>reaction:Order.Status-&gt;Submitted=&gt;OrderSubmitted</code>, handler <code>OrderSubmittedHandler</code></td><td>an event raised in the transition's method</td><td><code>event</code>, <code>transition</code>, <code>handlers</code></td><td>When <code>Order.Status</code> becomes <code>Submitted</code>, <code>OrderAccess.Submit</code> publishes <code>OrderSubmitted</code>. <code>OrderSubmittedHandler</code> handles it.</td></tr>
   </table>
 </section>
 
@@ -261,6 +262,7 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
     <tr><td><code>components_sha256</code></td><td><span class="tag t-ok">required</span> — the components layer has no timestamp by design</td></tr>
     <tr><td>Domain section in <code>ontology_index.py</code></td><td><span class="tag t-ok">required</span> — the index is the only entry point</td></tr>
     <tr><td>Readers (RECON, data probe, references)</td><td><span class="tag t-ok">required</span> — an inventory nobody reads has no value</td></tr>
+    <tr><td><code>explanation</code> on every rule</td><td><span class="tag t-ok">required</span> — without it a rule is only an id; the agent step that writes statements does not always run (Repair 2)</td></tr>
     <tr><td><code>view.html</code></td><td><span class="tag t-chg">placement choice</span> — for people only; could have waited. Repair 1 renders code spans and groups repeated defaults</td></tr>
     <tr><td>Side effects from every database default</td><td><span class="tag t-chg">placement choice</span> — honest but noisy: 16 of the sample's 23 rules are database defaults, 14 of them <code>created_at</code>. <code>domain.json</code> keeps all 16 for agents; since Repair 1 the view shows the 14 as one expandable row</td></tr>
   </table>
