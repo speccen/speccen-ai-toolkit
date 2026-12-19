@@ -424,5 +424,51 @@ class ViewRepairTests(unittest.TestCase):
         self.assertIn("<tr><td><code>side-effect:Booking.BookedAt@default</code>", page)
 
 
+def _sentences_without_code(text):
+    plain = re.sub(r"`[^`]*`", "X", text)
+    return [x.strip() for x in re.split(r"(?<=[.!?])\s+", plain) if x.strip()]
+
+
+class ExplanationTests(unittest.TestCase):
+    # 2026-12-19.components_domain/T-19
+    def test_every_rule_explained_in_ste(self):
+        _, model = shared()
+        for r in model["rules"]:
+            self.assertTrue(r.get("explanation"), r["id"])
+            for sentence in _sentences_without_code(r["explanation"]):
+                self.assertLessEqual(len(sentence.split()), 20, f"{r['id']}: {sentence}")
+        self.assertEqual(rule(model, "transition:Order.Status->Submitted@OrderAccess.Submit")["explanation"],
+                         "`OrderAccess.Submit` sets `Order.Status` to `Submitted`. It throws `InvalidOperationException` "
+                         "when `order!.Status != OrderStatus.Draft` is true. The operation `OrderManager.Submit` starts it.")
+        self.assertEqual(rule(model, "visibility:Order@query-filter")["explanation"],
+                         "Every EF Core query on `Order` reads only rows where `o => !o.IsDeleted` is true.")
+        self.assertIn("The database holds the full list of states in `billing.invoice_status`. The ontology does not read it.",
+                      rule(model, "lifecycle:Invoice.StatusCode")["explanation"])
+
+    # 2026-12-19.components_domain/T-20
+    def test_explanations_shown_and_statements_ste(self):
+        ws, model = shared()
+        submitted = rule(model, "transition:Order.Status->Submitted@OrderAccess.Submit")["explanation"]
+        self.assertIn(submitted, (ws.folder / "entities" / "Order.md").read_text(encoding="utf-8"))
+        self.assertIn("| Explanation |", (ws.folder / "summary.md").read_text(encoding="utf-8"))
+        page = (ws.folder / "view.html").read_text(encoding="utf-8")
+        self.assertIn("Every EF Core query on <code>Order</code> reads only rows where <code>o =&gt; !o.IsDeleted</code> is true.", page)
+        sample = json.loads((SAMPLE_VIEW.parent / "domain.json").read_text(encoding="utf-8"))
+        published = [r for r in sample["rules"] if r["id"] == "transition:Event.StatusCode->published@EventAccess.SetStatus"][0]
+        self.assertIsNotNone(published["statement"])
+        self.assertEqual(published["statement"]["provenance"], "inferred")
+        self.assertIn(html_escape(published["statement"]["text"]), SAMPLE_VIEW.read_text(encoding="utf-8"))
+        skill = (DOMAIN_SKILL / "SKILL.md").read_text(encoding="utf-8")
+        step3 = re.search(r"## Step 3(.*?)(?=\n## )", skill, re.S).group(1)
+        self.assertIn("STE", step3)
+        self.assertIn("ste-style.md", step3)
+        self.assertIn("`explanation`", (ARCH / "rule-model.md").read_text(encoding="utf-8"))
+
+
+def html_escape(text):
+    import html as _html
+    return _html.escape(text, quote=True)
+
+
 if __name__ == "__main__":
     unittest.main()
