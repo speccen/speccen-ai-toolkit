@@ -23,7 +23,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Alternatives** | (a) The domain skill records reactions end to end, handler chain included. (b) The behaviour skill records all state-dependent behaviour, even inside one component. |
 | **Materiality** | MATERIAL — unconfirmed (changes the data model of both inventories) |
 | **Reach** | binding (B-1) — it sets the boundary that the later `arch-ontology-components-behaviour` must follow |
-| **ADR** | to be written at the start of Phase 03 (listed under [Binding decisions for Phase 03](./phase-01-feature-analysis/phase.md#binding-decisions-for-phase-03)) |
+| **ADR** | [2026-12-19.state_and_component_side_of_a_rule](./adrs/2026-12-19.state_and_component_side_of_a_rule.md) — binding placeholder, written at the start of Phase 03 |
 | **Status** | DELEGATED |
 
 <a id="dd-2"></a>
@@ -40,7 +40,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Alternatives** | A pluggable kind list in a configuration file, like the component taxonomy (`2026-12-13.taxonomy_pluggable`). |
 | **Materiality** | MATERIAL — unconfirmed (the basis names the kinds but not whether they are pluggable) |
 | **Reach** | binding (B-1, B-6) — later rule skills must use the set (B-1); it extends the additive-format rule to the rule model (B-6) |
-| **ADR** | to be written at the start of Phase 03 (listed under [Binding decisions for Phase 03](./phase-01-feature-analysis/phase.md#binding-decisions-for-phase-03)) |
+| **ADR** | [2026-12-19.fixed_rule_kinds_additive](./adrs/2026-12-19.fixed_rule_kinds_additive.md) — binding placeholder, written at the start of Phase 03 |
 | **Status** | DELEGATED |
 
 <a id="dd-3"></a>
@@ -91,7 +91,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Alternatives** | Transitions without operation links; the behaviour skill adds the links later. |
 | **Materiality** | MATERIAL — unconfirmed (part of the inventory's data model) |
 | **Reach** | binding (B-1) — the behaviour skill references transitions by these links |
-| **ADR** | to be written at the start of Phase 03 (listed under [Binding decisions for Phase 03](./phase-01-feature-analysis/phase.md#binding-decisions-for-phase-03)) |
+| **ADR** | [2026-12-19.transition_links_to_operations](./adrs/2026-12-19.transition_links_to_operations.md) — binding placeholder, written at the start of Phase 03 |
 | **Status** | DELEGATED |
 
 <a id="dd-6"></a>
@@ -109,3 +109,284 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Reach** | local — it follows the deterministic-output rule of the existing layers |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-7"></a>
+## DD-7 — The shared rule model is a module and a format note under skills/arch/
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:10 UTC |
+| **Question** | Where does the shared rule model live, and in what form? |
+| **Interview question** | `03/1` |
+| **Decision** | Decided under delegation (autonomous). A shared module `skills/arch/rule_model.py` (format name, families, kinds, rule-id builder, validation), loaded by path like `ontology_index.py`, and its format described in `skills/arch/rule-model.md`, which both rule skills and `references/system-ontology.md` point to. |
+| **Basis** | Standing decision `2026-12-13.layer_aware_ontology_index` (a shared module loaded by path); Phase 02 finding that `skills/arch/` shares code only that way ([phase 02](./phase-02-code-analysis/phase.md#code-analysis)); log.md 21:42 "yes, go ahead" (one shared rule model, owned by neither skill) |
+| **Alternatives** | Inside the domain skill, copied later by the behaviour skill; one JSON Schema file only. |
+| **Materiality** | MATERIAL — unconfirmed (the place and form of a format two skills share) |
+| **Reach** | binding (B-1) — the later behaviour skill must use this module and format |
+| **ADR** | [2026-12-19.shared_rule_model_module](./adrs/2026-12-19.shared_rule_model_module.md) — binding placeholder |
+| **Status** | DELEGATED |
+
+<a id="dd-8"></a>
+## DD-8 — State properties are detected by built-in rules; the agent proposes the rest
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:10 UTC |
+| **Question** | Is state detection configurable like the taxonomy? |
+| **Interview question** | `03/2` |
+| **Decision** | Decided under delegation (autonomous). No configuration file now. Built-in rules detect a state property: an enum-typed property of an entity, a string or enum property whose name ends in `Status`, `State`, `Stage` or `StatusCode`, and a `bool` flag named `IsDeleted`, `IsArchived`, `IsActive`, `IsCancelled` or `Deleted`. The agent proposes other properties in the layer's proposals file, recorded `inferred` with a reason. A configuration file can be added later as an additive change. |
+| **Basis** | Phase 02: state in the sample is a `string StatusCode` (`examples/components-ontology/src/Data/Entities.cs:12`); standing decision `2026-12-13.code_layer_stdlib_scanner` (the agent classifies only the rest) |
+| **Alternatives** | A pluggable detection file now, like the taxonomy. |
+| **Materiality** | not material |
+| **Reach** | local — a detection default inside this skill; no later code must follow it |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-9"></a>
+## DD-9 — A state set held as data is recorded as such, never read
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:10 UTC |
+| **Question** | How does a lifecycle represent a state set held as data? |
+| **Interview question** | `03/3` |
+| **Decision** | Decided under delegation (autonomous). A lifecycle lists the states known from enum members, literals written in code, and values that a database check constraint or index filter declares, each with its source. When a foreign key links the state column to a lookup table, the lifecycle also records that the full set of states is held as data in that table, which the ontology does not read. It never queries the table. |
+| **Basis** | `arch-ontology-data-store` reads metadata only (its SKILL.md, "never reads table data"); Phase 02 findings `make_sample.py:101,125` (lookup tables) and `:103` (filter value) |
+| **Alternatives** | Read the lookup rows (breaks the metadata-only rule); leave the set unmarked (hides the gap). |
+| **Materiality** | MATERIAL — unconfirmed (data model of a lifecycle) |
+| **Reach** | binding (B-5) — a lasting limit people and agents see: a lifecycle may be incomplete by design |
+| **ADR** | [2026-12-19.state_set_held_as_data](./adrs/2026-12-19.state_set_held_as_data.md) — binding placeholder |
+| **Status** | DELEGATED |
+
+<a id="dd-10"></a>
+## DD-10 — The domain scanner reuses scan_csharp.py's text helpers by path and leaves it unchanged
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:10 UTC |
+| **Question** | Does the domain scanner extend `scan_csharp.py` additively or run its own pass? |
+| **Interview question** | `03/4` |
+| **Decision** | Decided under delegation (autonomous). Its own pass: a new `scan_domain.py` in the domain skill loads `scan_csharp.py` by path and calls its text helpers (`mask`, `match_brace`, `match_paren`, `_members`, `_properties`, `split_top`, `params`) to read statement facts. `scan_csharp.py` and `components.json` stay unchanged. |
+| **Basis** | Standing decision `2026-12-13.code_layer_stdlib_scanner`; Phase 01 Scope (no change to what `arch-ontology-components` extracts); Phase 02 (`scan()` drops body spans, `scan_csharp.py:616-617`) |
+| **Alternatives** | Add statement facts to `scan_csharp.py` (changes the components skill and its tests); copy the helpers (two copies drift). |
+| **Materiality** | not material |
+| **Reach** | binding (B-1) — those helpers become an interface the components skill must keep for the domain skill |
+| **ADR** | [2026-12-19.domain_scanner_reuses_text_helpers](./adrs/2026-12-19.domain_scanner_reuses_text_helpers.md) — binding placeholder |
+| **Status** | DELEGATED |
+
+<a id="dd-11"></a>
+## DD-11 — A transition value is traced one call level, and its provenance is the weaker link
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:10 UTC |
+| **Question** | How far is a transition value traced across calls? |
+| **Interview question** | `03/5` |
+| **Decision** | Decided under delegation (autonomous). One call level. When a method writes a parameter to a state property and a caller passes a literal for that parameter, the transition to that literal is recorded with the caller's operation. Its provenance is the weaker of the call link (from `components.json`) and the binding of argument to parameter: `declared` only when both are declared. Values that come from further away are not traced; the write is recorded with the state value `unknown`. |
+| **Basis** | Phase 02 (`EventManager.cs:26` → `EventAccess.cs:33`); standing decision `2026-12-13.provenance_on_every_link`; [DD-10](#dd-10) |
+| **Alternatives** | No tracing (the sample's `Publish` → `published` transition is lost); full data-flow tracing (beyond a text scanner). |
+| **Materiality** | not material |
+| **Reach** | binding (B-1) — the behaviour skill traces values by the same rule |
+| **ADR** | [2026-12-19.transition_value_one_call_level](./adrs/2026-12-19.transition_value_one_call_level.md) — binding placeholder |
+| **Status** | DELEGATED |
+
+<a id="dd-12"></a>
+## DD-12 — Database triggers are out of scope and named as a gap
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:10 UTC |
+| **Question** | Are database triggers in scope? |
+| **Interview question** | `03/6` |
+| **Decision** | Decided under delegation (autonomous). No. `schema.json` does not record triggers, and this bundle does not change `arch-ontology-data-store`. The domain skill lists triggers under "what it cannot see". |
+| **Basis** | Phase 01 Scope (no change to `arch-ontology-data-store`); Phase 02 (`schema.json` records no triggers) |
+| **Alternatives** | Extend the data-store skill to read triggers (out of scope). |
+| **Materiality** | not material |
+| **Reach** | binding (B-5) — a lasting limit people and agents see |
+| **ADR** | [2026-12-19.triggers_out_of_scope](./adrs/2026-12-19.triggers_out_of_scope.md) — binding placeholder |
+| **Status** | DELEGATED |
+
+<a id="dd-13"></a>
+## DD-13 — Certification and agent proposals follow the components-layer files
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:10 UTC |
+| **Question** | Do certification and agent proposals use the components layer's pattern? |
+| **Interview question** | `03/7` |
+| **Decision** | Decided under delegation (autonomous). Yes: in the domain folder, the person's `certified.json` lists certified rule ids, and the agent's `proposals.json` holds proposed state properties and rule statements. The skill never writes either file, re-applies both on every run, and lists stale ids. |
+| **Basis** | Standing decision `2026-12-13.certification_file` |
+| **Alternatives** | Certify inside the generated file. |
+| **Materiality** | not material |
+| **Reach** | local — it follows a standing decision |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-14"></a>
+## DD-14 — The domain output gets the same configuration-value leak check
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:10 UTC |
+| **Question** | Does the domain skill apply the configuration-value leak check before it writes? |
+| **Interview question** | `03/8` |
+| **Decision** | Decided under delegation (autonomous). Yes. Literals read from code are recorded, so every output is checked for configuration values exactly as the components layer does, and nothing is written on a hit (exit 4). |
+| **Basis** | Standing decision `2026-12-13.configuration_values_never_recorded` |
+| **Alternatives** | No check (literals could carry a value). |
+| **Materiality** | not material |
+| **Reach** | local — it follows a standing decision |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-15"></a>
+## DD-15 — The domain layer is written to ontology/domain/<codebase>/
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:10 UTC |
+| **Question** | Where and in what files is the domain layer written? |
+| **Interview question** | `03/9` |
+| **Decision** | Decided under delegation (autonomous). `.speccen/architecture/ontology/domain/<codebase>/`: `domain.json` (format `speccen.ontology.domain/1`, rules in the shared rule model), `summary.md` (lifecycles, the rule catalogue by kind, needs attention), `entities/<Entity>.md` (one page per entity with its lifecycle and every state rule on it), `view.html`, and the person's `certified.json` and the agent's `proposals.json`. `ontology_index.py` gets a Domain section and counts it in the store line. |
+| **Basis** | Standing decisions `2026-12-13.code_layer_layout` and `2026-12-13.layer_aware_ontology_index`; log.md 21:42 "all arch-ontolog-* skills will inventorize the system, useable for an AI agent, skill, etc ..."; [DD-7](#dd-7) |
+| **Alternatives** | Inside `components/<codebase>/` (mixes two skills' outputs); one page per rule (too many small pages for an agent). |
+| **Materiality** | MATERIAL — unconfirmed (persistence layout readers depend on) |
+| **Reach** | binding (B-1) — readers and the later layers read these paths |
+| **ADR** | [2026-12-19.domain_layer_layout](./adrs/2026-12-19.domain_layer_layout.md) — binding placeholder |
+| **Status** | DELEGATED |
+
+## Fence records
+
+<a id="fr-1"></a>
+## FR-1 — DD-2 extends the additive-format rule to the rule model
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:12 UTC |
+| **Decision** | [DD-2](#dd-2) (`01/2`) |
+| **Fence** | `.speccen/decisions/2026-12-14.format_changes_stay_additive.md` — Every change to `components.json` and to the taxonomy file stays additive: no key is removed or changes meaning. |
+| **Why it stands** | "Extends `2026-12-13.additive_components_format` to the taxonomy file: an additive change keeps every reader and every existing taxonomy working." |
+| **Crosses** | no — DD-2 applies the same additive rule to a new format (the rule model); `components.json` and the taxonomy file are not changed |
+| **Outcome** | `complies` |
+| **Chosen by** | delegate: complies |
+
+<a id="fr-2"></a>
+## FR-2 — DD-7 follows the shared-module pattern
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:12 UTC |
+| **Decision** | [DD-7](#dd-7) (`03/1`) |
+| **Fence** | `.speccen/decisions/2026-12-13.layer_aware_ontology_index.md` — `skills/arch/ontology_index.py` builds `.speccen/architecture/ontology/index.md` from `data-stores/*/schema.json` and `components/*/components.json`, one section per layer; every `arch-ontology-*` skill loads it by path after it writes, so no write erases another layer. Its intro states the provenance model. |
+| **Why it stands** | "The old `build_index` lived in the data-store skill and rebuilt the index with data stores only; a second layer would have been erased by the next data-store run." |
+| **Crosses** | no — `rule_model.py` is a second shared module loaded by path, the same mechanism; the index stays the one module that builds `index.md` |
+| **Outcome** | `complies` |
+| **Chosen by** | delegate: complies |
+
+<a id="fr-3"></a>
+## FR-3 — DD-8 hard-wires no taxonomy role name
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:12 UTC |
+| **Decision** | [DD-8](#dd-8) (`03/2`) |
+| **Fence** | `.speccen/decisions/2026-12-13.taxonomy_pluggable.md` — A taxonomy file classifies components; `taxonomies/idesign.json` (Client, Manager, Engine, ResourceAccess, Utility) is the default example. No skill, layer or report hard-wires IDesign's role names. |
+| **Why it stands** | "The Architect: "inspired by Löwy, but not the only taxonomy supported ofcourse, just mentioned as a line of thinking"." |
+| **Crosses** | no — the detection rules use property names and types only, never a role name; the domain skill reads roles from `components.json` as the taxonomy named them |
+| **Outcome** | `complies` |
+| **Chosen by** | delegate: complies |
+
+<a id="fr-4"></a>
+## FR-4 — DD-10 keeps the standard-library text scanner
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:12 UTC |
+| **Decision** | [DD-10](#dd-10) (`03/4`) |
+| **Fence** | `.speccen/decisions/2026-12-13.code_layer_stdlib_scanner.md` — `scan_csharp.py` reads the C# source as text, without a build. Each fact it finds is `declared` with `file:line`. The agent proposes roles only for what no taxonomy rule matches, in `classification.json`, recorded as `inferred`. Roslyn stays an option for later. |
+| **Why it stands** | "No new dependency (stop condition 3; data-store rule 7); CI has no .NET SDK; the tests are deterministic and standard-library only." |
+| **Crosses** | no — `scan_domain.py` is a standard-library text reader on the same helpers; no build, no Roslyn, no new dependency |
+| **Outcome** | `complies` |
+| **Chosen by** | delegate: complies |
+
+<a id="fr-5"></a>
+## FR-5 — DD-11 keeps provenance on every link
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:12 UTC |
+| **Decision** | [DD-11](#dd-11) (`03/5`) |
+| **Fence** | `.speccen/decisions/2026-12-13.provenance_on_every_link.md` — In the components layer every component role, model role, call, data link, API link, model → entity link and property → column link has its `file:line` and a provenance: `declared` (read from the code), `inferred` (by a rule or convention, with its reason) or `certified` (in `certified.json`). Later layers keep the same model. |
+| **Why it stands** | "The Architect chose "inferred and certified" for the business layer, which must tell facts from guesses; the data-store layer is facts only." |
+| **Crosses** | no — every traced transition carries `file:line` and the weaker of its two provenances, so a guess is never shown as a fact |
+| **Outcome** | `complies` |
+| **Chosen by** | delegate: complies |
+
+<a id="fr-6"></a>
+## FR-6 — DD-13 uses the certification file pattern
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:12 UTC |
+| **Decision** | [DD-13](#dd-13) (`03/7`) |
+| **Fence** | `.speccen/decisions/2026-12-13.certification_file.md` — Each link has a stable id (`call:`, `data:`, `api:`, `model:`, `role:`). The person lists certified ids in `certified.json`; the agent writes role proposals in `classification.json`. The skill never writes either file, re-applies both on every run, and reports certified ids that no longer exist as stale. |
+| **Why it stands** | "Generated files are never edited by hand (data-store rule 6), so a confirmation inside them would be lost on regeneration." |
+| **Crosses** | no — the same two person/agent files, never written by the skill, re-applied each run, stale ids listed |
+| **Outcome** | `complies` |
+| **Chosen by** | delegate: complies |
+
+<a id="fr-7"></a>
+## FR-7 — DD-14 applies the configuration-value leak check
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:12 UTC |
+| **Decision** | [DD-14](#dd-14) (`03/8`) |
+| **Fence** | `.speccen/decisions/2026-12-13.configuration_values_never_recorded.md` — The components layer records `appsettings*.json` key names, never values; a base address is recorded only as the host of a literal in code. Before writing, every output is checked for configuration values (at least 8 characters, not a plain word, and each `key=value` part of a connection string except `Database` / `Initial Catalog`); a hit writes nothing (exit 4). |
+| **Why it stands** | "`.github/SECURITY.md` puts secrets in scope; the data-store skill already has a leak check (rule 2)." |
+| **Crosses** | no — the domain output gets the same check and exit code 4 |
+| **Outcome** | `complies` |
+| **Chosen by** | delegate: complies |
+
+<a id="fr-8"></a>
+## FR-8 — DD-15 follows the layer layout
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:12 UTC |
+| **Decision** | [DD-15](#dd-15) (`03/9`) |
+| **Fence** | `.speccen/decisions/2026-12-13.code_layer_layout.md` — `.speccen/architecture/ontology/components/<codebase_snake_case>/`: `components.json` (format `speccen.ontology.components/1`), `summary.md`, `components/<Name>.md`, `models/<Name>.md` (the full name when two models share a short name), `view.html`, and the person's `certified.json` and the agent's `classification.json`. |
+| **Why it stands** | "The data-store layout (one source JSON, derived pages for selective loading, a view); the business layer reads these files. The Architect named the layer *components*." |
+| **Crosses** | no — a new folder `domain/<codebase>/` with the same shape (source JSON, summary, pages, view, person/agent files); `components/<codebase>/` is unchanged |
+| **Outcome** | `complies` |
+| **Chosen by** | delegate: complies |
+
+<a id="fr-9"></a>
+## FR-9 — DD-5 reads method_chains as recorded
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-19 21:12 UTC |
+| **Decision** | [DD-5](#dd-5) (`01/5`), checked in Phase 03 |
+| **Fence** | `.speccen/decisions/2026-12-16.chain_for_every_contract_method.md` — `components.json` records a trace chain (`reaches`, `cycle`, `tables`, `apis`) for every contract method and every operation of every component, as an additive change — not only for the operations of the role that owns operations. |
+| **Why it stands** | "The Architect chose option B: the scanner writes the traces, so the view and every later reader (scripts, the business-capability layer) can trace any method from one file without walking the calls themselves." |
+| **Crosses** | no — DD-5 only reads `method_chains`; it does not change how chains are built |
+| **Outcome** | `complies` |
+| **Chosen by** | delegate: complies |

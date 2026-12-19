@@ -6,6 +6,11 @@ type: Log
 
 ## 2026-12-19
 
+- **22:18 — COMPLIANCE & REVIEW → SPECIFICATION** — delegate gate check passed ([summary](./phase-03-compliance-review/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
+- **22:14 — COMPLIANCE & REVIEW** — fence records FR-1 to FR-9 written, all `complies` ([decisions](./decisions.md#fence-records))
+- **22:12 — COMPLIANCE & REVIEW** — delegate interview round 2 recorded: 03/5 → DD-11, 03/9 → DD-15 ([interview](./phase-03-compliance-review/phase.md#interview))
+- **22:10 — COMPLIANCE & REVIEW** — delegate interview round 1 recorded: 03/1 → DD-7, 03/2 → DD-8, 03/3 → DD-9, 03/4 → DD-10, 03/6 → DD-12, 03/7 → DD-13, 03/8 → DD-14 ([interview](./phase-03-compliance-review/phase.md#interview))
+- **22:08 — COMPLIANCE & REVIEW** — binding placeholder ADRs written for DD-1, DD-2, DD-5 (Phase 01) and DD-7, DD-9, DD-10, DD-11, DD-12, DD-15
 - **22:02 — CODE ANALYSIS → COMPLIANCE & REVIEW** — delegate gate check passed ([summary](./phase-02-code-analysis/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
 - **21:58 — CODE ANALYSIS** — fix attempt 1 of 5: run 1 failed rows Behavioural Analysis (claim 3: a "none found" grep returned 1 line, a comment at component_model.py:388); evidence corrected, claim 3 re-checked in run 2
 - **21:50 — CODE ANALYSIS** — DD-6 recorded (staleness by content hash) ([decisions](./decisions.md#dd-6))
