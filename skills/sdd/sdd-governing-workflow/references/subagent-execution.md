@@ -16,7 +16,7 @@
 | 05 | the **test writer**: writes the planned Proof tests (and every test the plan times `first`) from the Test Plan, the specification and the seams — never from code beyond the seams (Step 3.3) | yes | running them, the red-for-the-right-reason judgement, the `test-runs` rows |
 | 05 | the **mutant check**: for each Proof test, makes the smallest change that breaks the behaviour the test names, in a throwaway worktree, runs that test and reports (Step 4.3) | yes | the verdict on a surviving mutant, the `test-runs` rows |
 | 06 | the three audience documents (Steps 3–5) | yes | graduation (Step 6) and the commit |
-| 07 | the review and its report (Steps 2–5) | — | GitHub issues, state, the notice |
+| 07 | the review and its report (Steps 2–5) | — | GitHub issues, state, the notice — in `factory` the unit never runs inline (governing skill → **Factory**) |
 | 08 | gathering and authoring (Steps 3–7) | — | scope, iteration, the store copy, state, the notice |
 | any phase of a delegated mode with a code or repository claim | the gate-check verifier — narrow: settles the listed claims only, never reads the bundle (Delegated Execution → Gate test) | — | the gate decision; the self-check; the rows without a claim |
 
@@ -69,7 +69,8 @@ The worker starts cold: the work order and the files on disk are all it has.
 **One writer.** Only the main session writes `STATE.md`, `log.md` and `index.md`, and only the
 main session commits. When a worker returns, check that every output exists, is complete and has
 valid frontmatter before you use it. If an output is missing or incomplete, run the unit inline
-once. In a delegated mode, a unit that still fails is a gate-test failure. Once the outputs
+once. A factory Retrospective review never runs inline: that is stop condition 8, and the run ends
+unfinished. In a delegated mode, a unit that still fails is a gate-test failure. Once the outputs
 are in place — the worker's or the inline run's — regenerate `index.md`: once per unit, or once
 after the last of a batch of parallel units (see **`index.md`** → When it is regenerated).
 
@@ -118,5 +119,6 @@ so it runs on the session model.
   session's model when a stronger model was requested.
 
 So: if the host cannot launch `speccen-worker`, or the launch fails, run the unit inline on the
-session model and say so once per session. Never claim a model the host did not confirm — say
+session model and say so once per session. A factory Retrospective review never runs inline: that is
+stop condition 8, and the run ends unfinished. Never claim a model the host did not confirm — say
 which model was requested, and that the host did not confirm it, where that is the case.

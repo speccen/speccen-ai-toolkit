@@ -1,6 +1,6 @@
 ---
 name: sdd-interview
-description: Works through the open decisions of a speccen phase in strict rounds — a numbered table of clear questions, each with a proposed answer. In interactive and guided mode the Architect answers; in a delegated mode (supervised, autonomous) the delegate answers from the decision basis and records the same questions, so the decision tree stays traceable. Used in Phases 01, 03 and 04, for the stops of a delegated mode, and for the end-of-run review.
+description: Works through the open decisions of a speccen phase in strict rounds — a numbered table of clear questions, each with a proposed answer. In interactive and guided mode the Architect answers; in a delegated mode (supervised, autonomous, factory) the delegate answers from the decision basis and records the same questions, so the decision tree stays traceable. Used in Phases 01, 03 and 04, for the stops of a delegated mode, and for the end-of-run review.
 metadata:
   inspired-by: "grilling, by Matt Pocock"
   inspired-by-url: "https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling"
@@ -18,7 +18,7 @@ metadata:
 A phase often has decisions to settle before it can write its output. This skill works through
 them in a strict rhythm of **rounds** — each round a numbered table of clear questions, each with a
 proposed answer. In `interactive` and `guided` mode the Architect answers. In a delegated mode
-(`supervised`, `autonomous`) the delegate answers from the decision basis and writes down the same
+(`supervised`, `autonomous`, `factory`) the delegate answers from the decision basis and writes down the same
 questions and answers.
 
 Either way the bundle keeps one record: what was asked, what was proposed, who decided, on what
@@ -112,7 +112,7 @@ Every round follows the same five steps — no step is skipped and no step is me
      answer.
    - A delegated mode: answer each question yourself from the decision basis (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`). A question the basis decides, or a non-material one it leaves open,
      you answer — it is a delegated decision. A material question the basis does not decide goes
-     into a **stop round** in `supervised`; in `autonomous` you take your proposed answer (see
+     into a **stop round** in `supervised`; in `autonomous` and `factory` you take your proposed answer (see
      **Stop rounds**). In Phase 01, a question Phase 02 can investigate becomes a working
      hypothesis.
 4. **Record.**
@@ -158,16 +158,18 @@ mode is `supervised` (for `autonomous`, see below):
   but the phase's gate test cannot pass while a parked question of that phase is unanswered. A
   question that blocks stays a stop. In Phase 01, "later" makes a working hypothesis instead.
 
-**In `autonomous`** there is no stop round for these questions. The delegate answers each
+**In `autonomous` and `factory`** there is no stop round for these questions. The delegate answers each
 with its proposed answer, as a delegated decision marked `MATERIAL — unconfirmed` (governing
 skill → Proceeding on a proposal), and the review round puts it to the Architect. Questions that
 meet a hard stop (conflicting basis, a fence question, a new dependency the dependency policy does
-not allow, irreversible action) still go in a stop round.
+not allow, irreversible action) still go in a stop round. In `factory` a hard stop ends the run
+unfinished instead (governing skill → **Factory**).
 
 ## The review round (after a delegated run)
 
 When a delegated run ends, or whenever the Architect asks to review it, put one interview to
-the Architect:
+the Architect. After a factory run, the round runs in a later session that the Architect starts;
+the draft pull request's description carries its table.
 
 Put the questions in this order:
 

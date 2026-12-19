@@ -1,6 +1,6 @@
 # Specification Phase (04) — delegated modes
 
-**Applies when:** the run's mode is a delegated mode (`supervised` or `autonomous`). Read it together with
+**Applies when:** the run's mode is a delegated mode (`supervised`, `autonomous` or `factory`). Read it together with
 `skills/sdd/sdd-governing-workflow/references/delegated-execution.md`.
 
 > Part of the `sdd-specification` skill (`../SKILL.md`). Step numbers, the Quality Criteria and section
@@ -37,3 +37,4 @@ and replaces Steps 9 and 10 with:
   touches existing code. The traceability rows stay with the self-check
   (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Gate test).
 - Decision basis, stop conditions and records: **Delegated Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`).
+- **Factory.** In retrospective repair, extend the plan in a section `## Retrospective repair <N>` (Step 2) and freeze the specification again at the gate.

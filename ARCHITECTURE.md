@@ -159,11 +159,13 @@ the value that means what its absence meant, and bumps its `version`; the one up
 rewrites `mode` + `stops` into one mode and `fixes` into `repairs:`, keeping the run's behaviour. The project file is
 configuration, not a store entry.
 
-- **Four modes, one per run.** `interactive` — every phase ends at an Architect gate; the
+- **Five modes, one per run.** `interactive` — every phase ends at an Architect gate; the
   default. `guided` — as `interactive`, but Phase 01 is left by its gate test. `supervised` — the
   Architect's delegate takes the Architect's decisions and advances once each phase's gate test
   passes, and stops on every open material decision. `autonomous` — as `supervised`, but it takes
-  its own proposal on such a decision and records it for review. The mode is chosen at session
+  its own proposal on such a decision and records it for review. `factory` — a delegated mode that
+  runs 01 to 08 with no wait, started only by `--mode factory --brief`, and ends with a draft pull
+  request. The mode is chosen at session
   start (or with `--mode`) and kept for the whole bundle; there is no per-phase mode.
 - **Resolution.** `mode` and `repairs` (the gate, test and retrospective repair budgets) come from
   the top-level key in the bundle local, bundle, project local and project files, in that order,

@@ -1,0 +1,39 @@
+# speccen dependency policy — committed. Read by the delegate in supervised, autonomous and factory runs.
+# A new dependency that this policy does not allow is never added by the delegate.
+# In interactive and guided runs the Architect decides; this file is shown as guidance.
+#
+# With no active rules (everything commented, as generated) NO new dependency is allowed.
+
+version: 1
+
+# Where packages may come from, per ecosystem.
+# registries:
+#   nuget:  [https://api.nuget.org/v3/index.json]
+#   npm:    [https://registry.npmjs.org]
+#   pypi:   [https://pypi.org/simple]
+
+# Licences allowed (SPDX ids). Anything else is refused.
+# licences: [MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC]
+
+# A version must have been published at least this long ago (guards against fresh supply-chain attacks).
+# min_age_days: 14
+
+# Versions must be pinned exactly (no ranges, no floating tags).
+# pin: exact
+
+# At most this many new direct dependencies per run.
+# max_new_per_run: 2
+
+# Always refused, whatever the rules above say.
+# deny:
+#   - npm:event-stream
+#   - nuget:SomeVendor.*
+
+# Always allowed — still pinned, still recorded as a decision.
+# allow:
+#   - nuget:Microsoft.Extensions.*
+#   - npm:@types/*
+
+# Dev and test-only dependencies: the same rules, unless set here.
+# dev:
+#   max_new_per_run: 3

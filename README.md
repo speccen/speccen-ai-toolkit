@@ -246,8 +246,15 @@ One mode per run, from most to least of your presence — chosen at session star
   recorded intent leaves open, and on every hard stop.
 - **`autonomous`** — the delegate decides and advances; on an open material choice it takes its
   own proposal and records it for your review; only hard stops halt it.
+- **`factory`** — the whole flow, 01 to 08, with nobody at the keyboard: started only by
+  `speccen:start --mode factory --brief <issue-url | file>`; every stop becomes a decision, an
+  unfinished end, or an out-of-scope note; the Retrospective runs before close-out and can repair
+  the specification; the run ends with a draft pull request, which is the review.
 
-`supervised` and `autonomous` are the **delegated modes**.
+`supervised`, `autonomous` and `factory` are the **delegated modes**. A factory run works on its own
+branch `speccen/factory/<bundle-id>`, pushes only that branch, and opens only a draft pull request;
+it never merges, deploys or files issues. Its rules are in the governing skill (**Factory**) and its
+procedures in `skills/sdd/sdd-governing-workflow/references/factory.md`.
 
 ### Delegated modes
 
@@ -332,7 +339,7 @@ mode: interactive
 repairs:
   gate: 5                    # 1–10 — repairs of a failing gate test, per phase
   tests: 2                   # 1–5  — reverts and retries of a still-red planned test
-  retrospective: 2           # 0–5  — factory only; no mode reads it yet
+  retrospective: 2           # 0–5  — factory only: retrospective repair iterations
 # How deep Phase 05 tests (every first test is seen red at every level):
 #   none      no new tests are required; the Test Plan says why; the existing suite still runs
 #   light     red-first and green for every Proof and Regression test; no mutant checks

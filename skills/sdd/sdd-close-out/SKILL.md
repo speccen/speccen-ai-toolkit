@@ -440,7 +440,7 @@ or neither:
 
 **`interactive` and `guided`** — Steps 1–10 apply as written.
 
-**Delegated modes (`supervised`, `autonomous`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+**Delegated modes (`supervised`, `autonomous`, `factory`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
 (`skills/sdd/sdd-close-out/references/delegated.md`) and follow it. It holds every change this phase makes in a delegated mode. Also read it when the Architect resumes to decide a
 pending graduation proposal (Deciding the proposal later). Otherwise, in `interactive` and `guided` mode, do not read it.
 

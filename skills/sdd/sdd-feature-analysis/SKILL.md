@@ -238,7 +238,7 @@ repair it up to `repairs.gate` times; if it still fails, stop and ask the Archit
 passes, transition to Phase 02 with no go signal. From Phase 02 on, `guided` runs as
 `interactive`.
 
-**Delegated modes (`supervised`, `autonomous`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+**Delegated modes (`supervised`, `autonomous`, `factory`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
 (`skills/sdd/sdd-feature-analysis/references/delegated.md`) and follow it. It holds every change this phase makes in a delegated mode. In `interactive` and `guided` mode, do not read it.
 
 ---

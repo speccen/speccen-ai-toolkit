@@ -1,6 +1,6 @@
 # Close-out Phase (06) — delegated modes
 
-**Applies when:** the run's mode is a delegated mode (`supervised` or `autonomous`). Read it together with
+**Applies when:** the run's mode is a delegated mode (`supervised`, `autonomous` or `factory`). Read it together with
 `skills/sdd/sdd-governing-workflow/references/delegated-execution.md`.
 
 > Part of the `sdd-close-out` skill (`../SKILL.md`). Step numbers, the Quality Criteria and section
@@ -30,3 +30,4 @@ Steps 6 to 9 change:
   (`skills/sdd/sdd-governing-workflow/references/durable-store-entries.md` → Entry format), update the feature node's `produced` list and the inverse `produced-by`
   edges, regenerate the store index and timeline, and set `Pending Architect Action` to `none`
   once no review is outstanding.
+- **Factory.** Close-out runs after Phase 07 and its repair. Step 9 sends no report: Phase 08 follows. Step 10 commits on the run's branch, then pushes.

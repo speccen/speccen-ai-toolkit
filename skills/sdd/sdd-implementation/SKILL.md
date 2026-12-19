@@ -432,7 +432,7 @@ governed by `skills/sdd/sdd-close-out/SKILL.md`. This skill does not perform doc
 
 **`interactive` and `guided`** — Phase 05a and Phase 05b apply as written.
 
-**Delegated modes (`supervised`, `autonomous`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+**Delegated modes (`supervised`, `autonomous`, `factory`)** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
 (`skills/sdd/sdd-implementation/references/delegated.md`) and follow it. It holds every change this phase makes in a delegated mode. In `interactive` and `guided` mode, do not read it.
 
 ---

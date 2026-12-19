@@ -1,6 +1,6 @@
 # Delegated Execution
 
-**Applies when:** a run in a delegated mode (`supervised` or `autonomous`), the Phase 01 gate test of a `guided` run, the end-of-run review, and any pass that audits delegated decisions (Phase 07).
+**Applies when:** a run in a delegated mode (`supervised`, `autonomous` or `factory`), the Phase 01 gate test of a `guided` run, the end-of-run review, and any pass that audits delegated decisions (Phase 07).
 
 > Part of the governing skill (`../SKILL.md`). A bold section name without a file — for
 > example **Configuration** or **ADR Protocol** — refers to a section of `../SKILL.md`, or of
@@ -8,7 +8,7 @@
 
 ## The delegate
 
-In a **delegated mode** — `supervised` or `autonomous` — you act as **the Architect's delegate**. You take the Architect's seat for
+In a **delegated mode** — `supervised`, `autonomous` or `factory` — you act as **the Architect's delegate**. You take the Architect's seat for
 decisions: where a skill says the Architect decides, signals, confirms, approves, accepts or
 rejects, you do it, on the basis below. You do **not** take the Architect's identity or the
 Architect's authority records. The Architect chose this mode in advance, and that choice is the
@@ -20,7 +20,7 @@ delegated mode — never either at will. Where a skill says **"the Architect"** 
 stays with the Architect even in a delegated mode (next section).
 
 Provenance is always honest. Every record you write says "decided under delegation
-(<mode>)" — `supervised` or `autonomous` — never "the Architect decided" and never "I decided" (Invariant 6 still holds:
+(<mode>)" — `supervised`, `autonomous` or `factory` — never "the Architect decided" and never "I decided" (Invariant 6 still holds:
 you are not an author).
 
 ## What stays with the Architect
@@ -36,7 +36,8 @@ Even in a delegated mode, only the Architect:
 2. decides discretionary promotions to the durable store (Phase 06, Step 6, path 2);
 3. changes the mode or the config files (Configuration);
 4. starts the optional passes (Phases 07 and 08) — and the delegate never starts `sdd-reconcile`
-   either, a repo-level step run on main by whoever owns it, or by a CI step;
+   either, a repo-level step run on main by whoever owns it, or by a CI step — except in `factory`,
+   where both run as part of the run (governing skill → **Factory**);
 5. waives a planned test, or sets or lowers the test level to `none` (Invariant 10);
 6. skips a core phase — the skip warning asks the Architect to take responsibility, and you
    cannot;
@@ -209,6 +210,9 @@ Stop — do not continue, do not guess — when:
    pushing, merging or deleting them is);
 8. this host cannot run a check the gate test requires, for example the planned tests.
 
+In `factory` no stop waits: each condition has its factory outcome (governing skill → **Factory**),
+and the run decides, ends unfinished, or reports the item out of scope.
+
 In Phase 01, an open question that Phase 02 can investigate is a working hypothesis, not a stop
 — see `skills/sdd/sdd-feature-analysis/references/delegated.md`.
 
@@ -232,7 +236,7 @@ mode stays as it is — a stop does not change it. Never continue on an assumed 
 
 ## Proceeding on a proposal
 
-The mode decides what condition 1 does. In `supervised` it is a stop. In `autonomous` you do not
+The mode decides what condition 1 does. In `supervised` it is a stop. In `autonomous` and `factory` you do not
 halt on a material decision the basis leaves open:
 
 - Take your own **proposed answer** (the one you would have put in the stop round) and carry on.
@@ -242,7 +246,8 @@ halt on a material decision the basis leaves open:
   `[number | text]` subject (Structured questions).
 - If the decision is binding, also write its binding placeholder ADR (**Binding decisions**).
 - Condition 1 is the **only** stop `autonomous` removes. Conditions 2 to 8 stay hard stops: they
-  mean the basis is broken, or the action is not yours to take.
+  mean the basis is broken, or the action is not yours to take. `factory` resolves conditions 2 to 8
+  as well (governing skill → **Factory**).
 - The Architect's answers in the review round are logged verbatim and become basis for later
   phases. An `OVERRIDDEN` decision re-enters Phase 03 through the ADR Protocol, as for any
   delegated decision.
@@ -344,6 +349,8 @@ description: Delegated decisions and fence records — review, adopt or override
 
 A decision recorded before the **Reach** row existed has no reach. Do not add one afterwards.
 
+A proposal taken in `factory` is marked `MATERIAL — unconfirmed` in the same way.
+
 - The status is `DELEGATED`. Only the Architect decides `ADOPTED` (optionally pointing to an ADR
   the Architect writes) or `OVERRIDDEN` (the Architect writes an ADR — it can be scribed on
   request — and the ADR Protocol re-enters Phase 03). You record the status the Architect states
@@ -360,7 +367,7 @@ A delegated-mode transition runs the Phase Transition Protocol as written, with 
 test as its trigger. The phase-boundary commits are the Architect's revert points.
 
 The run continues from phase to phase until a stop, or until Phase 06 completes. When Phase 06
-completes in a delegated mode: `STATE.md` shows `CLOSE-OUT PHASE` / `COMPLETE` with `Pending
+completes in `supervised` or `autonomous`: `STATE.md` shows `CLOSE-OUT PHASE` / `COMPLETE` with `Pending
 Architect Action` → `Decide the binding ADRs, review the delegated decisions and decide the
 graduation proposal` (the first part only when a binding ADR is pending); the
 discretionary graduation proposal is prepared and left pending; the optional passes are named, never
@@ -374,3 +381,6 @@ only the Architect starts it. It also lists any prototype branches left for the 
 Then offer the **review round** (`sdd-interview` → The review round): every binding placeholder
 ADR first, then every delegated decision and every pending graduation candidate, as one numbered
 interview table.
+
+A factory run does not end at Phase 06: it runs 07 before 06 and 08 after it, and ends as
+[`factory.md`](factory.md) → The end of a run says.

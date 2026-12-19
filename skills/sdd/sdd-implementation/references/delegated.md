@@ -1,6 +1,6 @@
 # Implementation Phase (05) — delegated modes
 
-**Applies when:** the run's mode is a delegated mode (`supervised` or `autonomous`). Read it together with
+**Applies when:** the run's mode is a delegated mode (`supervised`, `autonomous` or `factory`). Read it together with
 `skills/sdd/sdd-governing-workflow/references/delegated-execution.md`.
 
 > Part of the `sdd-implementation` skill (`../SKILL.md`). Step numbers, the Quality Criteria and section
@@ -48,3 +48,4 @@
   (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Gate test).
 - Write `## Delegate gate check` into `{{SUMMARY_FILE}}`. Decision basis, stop conditions and
   records: **Delegated Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`).
+- **Factory.** A deviation may change how, never what. After the accept, Phase 07 runs next, not Phase 06.

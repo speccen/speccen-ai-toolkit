@@ -1,6 +1,6 @@
 # Code Analysis Phase (02) — delegated modes
 
-**Applies when:** the run's mode is a delegated mode (`supervised` or `autonomous`). Read it together with
+**Applies when:** the run's mode is a delegated mode (`supervised`, `autonomous` or `factory`). Read it together with
 `skills/sdd/sdd-governing-workflow/references/delegated-execution.md`.
 
 > Part of the `sdd-code-analysis` skill (`../SKILL.md`). Step numbers, the Quality Criteria and section
@@ -23,3 +23,4 @@
   tests that hold). Phase 03 writes their ADRs; this phase writes none
   (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Binding decisions).
 - Decision basis, stop conditions and records: **Delegated Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`).
+- **Factory.** An open question the basis cannot answer and whose answer is material is a proposal, recorded `MATERIAL — unconfirmed`; one that blocks Phase 03 ends the run unfinished.

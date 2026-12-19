@@ -34,6 +34,9 @@
 5. Read the **Feature Analysis skill**: `skills/sdd/sdd-feature-analysis/SKILL.md`
 6. Execute Phase 01 under the governance of that skill.
 
+In `factory` the factory start creates the bundle ([`factory.md`](factory.md) → Phase 00): no
+question is asked, the composed path is reported, and `STATE.md` gets the row `| Brief | <issue URL or file path> |` after `Pending Architect Action`.
+
 ## STATE.md template
 
 ```markdown

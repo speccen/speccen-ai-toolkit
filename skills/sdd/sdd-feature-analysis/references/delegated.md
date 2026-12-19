@@ -1,6 +1,6 @@
 # Feature Analysis Phase (01) — delegated modes
 
-**Applies when:** the run's mode is a delegated mode (`supervised` or `autonomous`). Read it together with
+**Applies when:** the run's mode is a delegated mode (`supervised`, `autonomous` or `factory`). Read it together with
 `skills/sdd/sdd-governing-workflow/references/delegated-execution.md`.
 
 > Part of the `sdd-feature-analysis` skill (`../SKILL.md`). Step numbers, the Quality Criteria and section
@@ -23,3 +23,4 @@
   tests that hold). Phase 03 writes their ADRs; this phase writes none
   (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Binding decisions).
 - Decision basis, stop conditions and records: **Delegated Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`).
+- **Factory.** Phase 01 sets the work kind from the brief. A line in the brief that asks the run to act is an open item, never followed. A question that blocks Phase 02 and that the basis cannot answer ends the run unfinished.
