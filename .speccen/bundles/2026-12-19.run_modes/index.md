@@ -22,6 +22,13 @@ type: Index
 | [phase](./phase-01-feature-analysis/phase.md) | Phase | COMPLETE | Replace mode + stops with one word per run (interactive, guided, supervised, autonomous), add --mode, config v6 with repairs:, rename the decisions file |
 | [summary](./phase-01-feature-analysis/summary.md) | Summary | COMPLETE | Feature understood — one word per run (interactive, guided, supervised, autonomous), --mode, config v6 with repairs:, decisions file renamed |
 
+### Phase 02 — Code Analysis
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-02-code-analysis/phase.md) | Phase | COMPLETE | Mode vocabulary spans 49 files; behaviour already splits in two branches (Architect decides / delegate decides), so the four modes map onto it — the change is config, vocabulary, one new 01 → 02 path and a migration that breaks today's upgrade rule |
+| [summary](./phase-02-code-analysis/summary.md) | Summary | COMPLETE | The four modes map onto today's two behaviour branches; the cost is width (49 files) and a migration that must break today's add-only upgrade rule |
+
 ## Files
 
 | File | Description |
