@@ -86,7 +86,7 @@ sdd-remove-bundle            Retires the bundle's Safety-net tests and deletes t
                              Writes no durable-store entry. (sdd-reconcile, the store
                              maintenance operation, is the other repo-level skill.)
 
-── Shared skill (used by gated phases) ──
+── Shared skill (used by Phases 01, 03 and 04) ──
 sdd-interview                Works through open decisions in rounds — a numbered list, each
                              question with a proposed answer. The Architect answers in
                              interactive and guided mode; the delegate answers and records the
