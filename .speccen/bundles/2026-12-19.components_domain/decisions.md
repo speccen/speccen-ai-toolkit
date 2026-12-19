@@ -93,3 +93,19 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Reach** | binding (B-1) — the behaviour skill references transitions by these links |
 | **ADR** | to be written at the start of Phase 03 (listed under [Binding decisions for Phase 03](./phase-01-feature-analysis/phase.md#binding-decisions-for-phase-03)) |
 | **Status** | DELEGATED |
+
+<a id="dd-6"></a>
+## DD-6 — Staleness of the components layer is detected by a content hash, not a timestamp
+
+|     | Info |
+| --- | --- |
+| **Phase** | CODE ANALYSIS PHASE |
+| **When** | 2026-12-19 20:55 UTC |
+| **Question** | How does the domain skill record which `components.json` it read (DD-3), when the components layer has no timestamp? |
+| **Decision** | Decided under delegation (autonomous). The domain output records the SHA-256 of the `components.json` it read. A reader sees the components layer is newer when the hashes differ. This refines how DD-3 records the file, not what DD-3 decides. |
+| **Basis** | `skills/arch/arch-ontology-components/SKILL.md` rule 7 ("No file has a timestamp, so unchanged code gives identical files"); [DD-3](#dd-3) |
+| **Alternatives** | A timestamp (breaks deterministic output); no record. |
+| **Materiality** | not material |
+| **Reach** | local — it follows the deterministic-output rule of the existing layers |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
