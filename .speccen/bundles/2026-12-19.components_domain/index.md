@@ -70,3 +70,13 @@ type: Index
 |---|---|---|---|
 | [phase.md](./phase-05-implementation/phase.md) | Phase | COMPLETE | Plan phases 1–7 implemented; 15 planned tests red first and green; 3 local deviations decided under delegation; 113 tests pass |
 | [summary.md](./phase-05-implementation/summary.md) | Summary | COMPLETE | Implemented as planned — shared rule model, arch-ontology-components-domain, index, readers, docs and sample; 15/15 planned tests red first and green; 113 tests pass; 3 local deviations |
+
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase.md](./phase-06-close-out/phase.md) | Phase | COMPLETE | Close-out working notes — checklist verified, audience seeds written, binding check, mechanical graduation done, graduation proposal pending |
+| [summary.md](./phase-06-close-out/summary.md) | Summary | COMPLETE | Components domain closed out — the domain layer ships; 11 binding ADRs, 21 delegated decisions and the graduation proposal wait for the review round |
+| [doc-executive.md](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | speccen records the state rules of a .NET system, so agents and people can answer questions about how its data changes |
+| [doc-business.md](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | speccen now lists how a system's data may change state — including rules that never show from outside — for agents, reviews and data questions |
+| [doc-technical.md](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | A shared rule model and arch-ontology-components-domain — the state rules of a .NET / EF Core codebase as the domain layer of the system ontology |
