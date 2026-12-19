@@ -17,9 +17,10 @@ code is written, because the cost of fixing a wrong assumption in a document is 
 the cost of fixing it in shipped code is not.
 
 The AI never self-initiates a phase transition, never modifies code before the implementation
-phase, and never refers to itself as the author of any artifact. In `gated` mode — the
-default — every gate waits for an explicit Architect signal; in `autonomous` mode the Architect
-has delegated that decision in advance (see Configuration below).
+phase, and never refers to itself as the author of any artifact. In `interactive` mode — the
+default — every gate waits for an explicit Architect signal (`guided` too, after Phase 01); in a
+delegated mode (`supervised`, `autonomous`) the Architect has delegated that decision in advance
+(see Configuration below).
 
 ---
 
@@ -51,7 +52,7 @@ sdd-governing-workflow       Orchestrator + single source of truth for all conve
                              a specific moment live in its references/ folder and are read at
                              a named trigger: bundle creation, configuration keys and
                              templates, config upgrade, extensions, ADR scribing, STE style,
-                             autonomous execution, subagent execution, durable-store layout
+                             delegated execution, subagent execution, durable-store layout
                              and entries.
 
 ── Core workflow (strictly sequential, each gated — by the Architect or its delegate) ──
@@ -73,7 +74,7 @@ sdd-close-out                Cleanup, outcome audience seeds, and graduation of 
 ── Optional post-06 passes (independent, Architect-invoked, read-only, any order or none) ──
 sdd-retrospective            Review the implemented code vs plan, conventions, security, and
                              standing ADRs. Produces a Retrospective Report; optional GitHub Issues. In an
-                             autonomous bundle it also audits the delegate's decisions and gate checks.
+                             delegated-mode bundle it also audits the delegate's decisions and gate checks.
 sdd-reference                Comprehensive, self-contained technical reference, authored as
                              a depth-layered HTML page (C4 L1-L4, delta-highlighted diagrams)
                              with a reduced Markdown projection. STE. Service
@@ -87,9 +88,9 @@ sdd-remove-bundle            Retires the bundle's Safety-net tests and deletes t
 
 ── Shared skill (used by gated phases) ──
 sdd-interview                Works through open decisions in rounds — a numbered list, each
-                             question with a proposed answer. The Architect answers in gated
-                             mode; the delegate answers and records the same questions in
-                             autonomous mode, so the decision tree stays traceable. Used in 01,
+                             question with a proposed answer. The Architect answers in
+                             interactive and guided mode; the delegate answers and records the
+                             same questions in a delegated mode, so the decision tree stays traceable. Used in 01,
                              03 and 04, for stops and for the end-of-run review. Inspired by
                              Matt Pocock's grilling.
 ```
@@ -112,7 +113,7 @@ compact `summary.md`, and a resuming reader loads only `STATE.md` plus the curre
 ├── STATE.md                live workflow state (current phase, pending action)
 ├── log.md                  every user prompt, verbatim, newest-first
 ├── index.md                regenerable listing
-├── delegated-decisions.md  autonomous mode only: the delegate's decision record
+├── decisions.md            delegated modes: the delegate's decision record
 ├── test-register.md        from Phase 05: every planned test, its class and its runs (regenerated)
 ├── speccen-config.yaml     this bundle's overrides of the project configuration (+ optional local override, uncommitted)
 ├── files/                  supporting files for this request (an empty .gitkeep keeps it in git)
@@ -154,42 +155,46 @@ Small YAML files at two levels set how the workflow runs: the **project** defaul
 one person differ without changing what the team committed. They are **inputs from the
 Architect**, not documents: no frontmatter, no navigation bar, and the AI only reads them — except
 that at each session start it adds to the project file any key a newer template introduced, with
-the value that means what its absence meant, and bumps its `version`. The project file is
+the value that means what its absence meant, and bumps its `version`; the one upgrade to version 6
+rewrites `mode` + `stops` into one mode and `fixes` into `repairs:`, keeping the run's behaviour. The project file is
 configuration, not a store entry.
 
-- **Two modes.** `gated` — every phase ends at an Architect gate; the default. `autonomous` — the
+- **Four modes, one per run.** `interactive` — every phase ends at an Architect gate; the
+  default. `guided` — as `interactive`, but Phase 01 is left by its gate test. `supervised` — the
   Architect's delegate takes the Architect's decisions and advances once each phase's gate test
-  passes.
-- **Per phase.** `phases.<phase>.mode` sets one phase; `inherit` means "use the level above".
-- **Resolution.** The most specific setting wins: the phase's own mode in the bundle local,
-  bundle, project local and project files, then the top-level `mode` in the same order, then
-  `gated`.
+  passes, and stops on every open material decision. `autonomous` — as `supervised`, but it takes
+  its own proposal on such a decision and records it for review. The mode is chosen at session
+  start (or with `--mode`) and kept for the whole bundle; there is no per-phase mode.
+- **Resolution.** `mode` and `repairs` (the gate, test and retrospective repair budgets) come from
+  the top-level key in the bundle local, bundle, project local and project files, in that order,
+  then the default `interactive`. A file written before version 6 is mapped when read.
 - **Model tiers.** Phases with subagent work name a tier — `economy`, `balanced`, `premium` or
   `inherit` — not a model. The project file maps tiers to Claude Code models; each person can remap
   them for their own budget or host. Decision seats stay on the session's model.
 - **Subagents.** Decision-free units (searches, 02's evidence reading, 03's prototypes, 06's
   audience drafts, the 07 and 08 passes) run in a `speccen-worker` subagent on their tier's model;
-  the autonomous gate-check verifier runs in one on the session's model. The main session is the
+  the delegate's gate-check verifier runs in one on the session's model. The main session is the
   only writer of state.
 - **Locks.** A lock in the project file binds the bundle file and every personal file; a lock in
   the bundle file binds only personal files; a lock in a personal file counts for nothing.
-- **Fail-safe.** Every doubt resolves to `gated`: an invalid value is `gated` at its own level
-  (never skipped to a more permissive one), and an unreadable file makes the whole bundle `gated`.
+- **Fail-safe.** Every doubt resolves to `interactive`: an invalid mode is `interactive` at its
+  own level (never skipped to a more permissive one), and an unreadable file makes the whole bundle
+  `interactive`.
 - **Ownership.** The AI writes the project file once (with the first bundle) and each bundle file
   once (from the session-start Mode question). It never chooses, changes or infers the mode on its
   own (Invariant 11).
 - **Audit.** Personal files are invisible to teammates, so each transition entry in the committed
-  `log.md` records the effective mode and the file it came from.
-- **The delegate.** In `autonomous` mode the agent acts as the Architect's delegate: it takes the
+  `log.md` records the run's mode and the file it came from.
+- **The delegate.** In a delegated mode the agent acts as the Architect's delegate: it takes the
   decision seat, never the Architect's identity or authority records. It decides on a fixed basis
   (ADRs, the Architect's recorded prompts, the conventions, frozen artifacts), proves each phase
-  with an evidenced gate test, stops when that basis does not decide a material choice, and records
-  what it decides in `delegated-decisions.md`. A decision that binds code after the feature (its
+  with an evidenced gate test, stops (`supervised`) or records its proposal (`autonomous`) when
+  that basis does not decide a material choice, and records what it decides in `decisions.md`. A decision that binds code after the feature (its
   *reach* is `binding`) also gets a pending placeholder ADR, so it surfaces as an ADR in the
   review round instead of dying with the bundle. ADR decisions, durable-store promotions, test
   waivers, phase skips, mode changes and the optional passes stay with the Architect.
 
-The rules live in the governing skill → "Configuration" and "Autonomous Execution"; the README →
+The rules live in the governing skill → "Configuration" and "Delegated Execution"; the README →
 "Configuration" shows how to use them.
 
 ---
@@ -343,8 +348,8 @@ Markdown version next to it.
 | The authoritative rules and all conventions | `skills/sdd/sdd-governing-workflow/SKILL.md` |
 | A specific phase's behaviour | that phase's `skills/sdd/sdd-*/SKILL.md` |
 | The bundle model and its rationale | `README.md` → "The analysis bundle" |
-| How to set the workflow mode, per bundle or per phase | `README.md` → "Configuration" |
-| How autonomous mode works | `skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` |
+| How to set the workflow mode for a run | `README.md` → "Configuration" |
+| How the delegated modes work | `skills/sdd/sdd-governing-workflow/references/delegated-execution.md` |
 | How extensions add project rules to a phase | governing skill → "Extensions" |
 | How subagents and per-phase models work | `skills/sdd/sdd-governing-workflow/references/subagent-execution.md` |
 | The durable store's full design | governing skill → "Durable Store" |

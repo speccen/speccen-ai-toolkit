@@ -28,8 +28,10 @@
         "refactoring",
         "architecture",
         "software-development",
+        "interactive",
+        "guided",
+        "supervised",
         "autonomous",
-        "gated",
         "adr"
       ],
       "category": "workflow",

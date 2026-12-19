@@ -41,7 +41,7 @@ All their output lives under `.speccen/`.
 | `sdd-reference/` | Reference | REFERENCE PHASE *(optional, post-06)* |
 | `sdd-reconcile/` | Store Reconciliation | *not a phase — repo-level store op, run on main after a merge* |
 | `sdd-remove-bundle/` | Bundle Removal | *not a phase — repo-level op, run on main after a merge: retires the bundle's Safety-net tests and deletes the bundle, after a rehearsal and your go* |
-| `sdd-interview/` | Interview | *not a phase — works through open decisions in rounds of numbered questions, each with a proposed answer; you answer in `gated` mode, the delegate records its own answers in `autonomous` mode* |
+| `sdd-interview/` | Interview | *not a phase — works through open decisions in rounds of numbered questions, each with a proposed answer; you answer in `interactive` and `guided` mode, the delegate records its own answers in `autonomous` mode* |
 
 ### Application maturity audit (`skills/audit/`)
 
@@ -206,7 +206,7 @@ Read skills/sdd/sdd-governing-workflow/SKILL.md and follow its Session Start Pro
 
 Either way, the Governing Workflow skill handles everything from there — new session or
 resume. A new session asks for an id prefix, the feature name, the work kind and the mode
-(see [Configuration](#configuration)).
+(see [Configuration](#configuration)); `/speccen:start --mode <mode>` answers the mode up front.
 
 ---
 
@@ -228,19 +228,30 @@ them are plain YAML with no frontmatter, and you edit them by hand.
 
 The project file always lists every setting speccen offers. At the start of every session speccen
 checks it against the current template — its `version` and every key — and adds whatever a newer
-speccen introduced, with the value its absence means (`inherit`, `ask`, `5`, `full`, `0`, `false`),
-and tells you which keys it added. It never changes a value you set, your comments or your order,
-and it never fills in a bundle file or a personal file.
+speccen introduced, with the value its absence means (`interactive`, `inherit`, `5`, `full`, `0`,
+`false`), and tells you which keys it added. It never changes a value you set, your comments or your
+order, and it never fills in a bundle file or a personal file — with one exception: the upgrade to
+version 6 rewrites `mode` + `stops` into one mode and `fixes` into `repairs:` (see below).
 
 ### Modes
 
-- **`gated`** — the default. Every phase ends with a stop; nothing advances without your go.
-- **`autonomous`** — the Architect's delegate decides and advances, stopping when your recorded
-  intent does not decide.
+One mode per run, from most to least of your presence — chosen at session start (or with
+`--mode`) and kept for the whole bundle:
 
-### Autonomous mode
+- **`interactive`** — the default. You answer every interview; every phase ends with a stop, and
+  nothing advances without your go.
+- **`guided`** — you answer the Phase 01 interview; once its gate test passes, Phase 02 starts
+  without a stop. From then on, as `interactive`.
+- **`supervised`** — the delegate decides and advances; it stops on every material choice your
+  recorded intent leaves open, and on every hard stop.
+- **`autonomous`** — the delegate decides and advances; on an open material choice it takes its
+  own proposal and records it for your review; only hard stops halt it.
 
-In `autonomous` mode an agent acts as **your delegate**. It takes your decisions in the phase —
+`supervised` and `autonomous` are the **delegated modes**.
+
+### Delegated modes
+
+In a delegated mode an agent acts as **your delegate**. It takes your decisions in the phase —
 signalling readiness, approving the plan, accepting the implementation — but not your identity
 and not your authority records.
 
@@ -252,13 +263,15 @@ and not your authority records.
   `## Delegate gate check`. Phase 04 adds a traceability check: every requirement and ADR is
   covered by a scenario, every scenario by a test, and nothing is invented. Phase 05 accepts only
   if every scenario has a passing test (at test level `none`: cited evidence) and every deviation has a decision.
-- **It stops when your recorded intent does not decide** a material choice — a contract, the data
-  model, security, a new dependency — or when ADRs conflict, a gate test keeps failing, a rejected
-  implementation has been retried twice, or an action cannot be undone. It collects those questions
+- **It stops on hard stops** — when ADRs conflict, a new dependency is needed, a gate test keeps
+  failing (`repairs.gate`), a rejected implementation has been retried `repairs.tests` times, or an
+  action cannot be undone — and, in `supervised`, also when your recorded intent does not decide a
+  material choice: a contract, the data model, security, the plan's structure. In `autonomous` it
+  takes its proposal on such a choice instead, marked `MATERIAL — unconfirmed`. It collects those questions
   into one numbered round with its proposed answers, each item named as `[number | text]` so you
   can answer from the message alone; you answer "yes", "no, use X" or "later",
   and it carries on.
-- **It records what it decides.** Non-trivial choices go into `delegated-decisions.md` as `DD-n`
+- **It records what it decides.** Non-trivial choices go into `decisions.md` as `DD-n`
   entries marked "decided under delegation", for you to adopt or override. Every interview
   question it answers is recorded with who answered it, so you can follow its decision tree. It never decides an ADR — it can only raise a pending
   placeholder question, as Phase 03 does today, and, only if you ask, record your stated decision
@@ -266,8 +279,8 @@ and not your authority records.
 - **Binding decisions become ADRs, whoever takes them.** Every decision gets a *reach*: `local`,
   or `binding` when it sets a rule that code after this feature must follow — a lock, an ordering
   rule, a limit on shared storage, a new mechanism, a lasting limit users see, or a change to a
-  standing ADR. In `gated` mode the interview proposes "record as ADR" for a binding answer of
-  yours. In `autonomous` mode the delegate writes a pending placeholder ADR next to its `DD-n`,
+  standing ADR. In `interactive` and `guided` mode the interview proposes "record as ADR" for a
+  binding answer of yours. In a delegated mode the delegate writes a pending placeholder ADR next to its `DD-n`,
   with its proposed answer, and carries on. Close-out proposes every binding ADR for promotion
   to the durable store, so the rule outlives the bundle.
 - **Some things stay yours:** deciding ADRs, promoting knowledge to the durable store, waiving a
@@ -288,21 +301,21 @@ answer). Every phase and every key is written out; `inherit` means "use the leve
 # speccen project configuration — committed. The defaults for every bundle in this repository.
 # A bundle overrides them in its own speccen-config.yaml; a person in speccen-config.local.yaml.
 
-version: 5                   # the template version — speccen adds new keys at session start
+version: 6                   # the template version — speccen adds new keys at session start
 
-# How the workflow leaves a phase:
-#   gated       stop at the end of the phase and wait for the Architect's go
-#   autonomous  the Architect's delegate decides, and advances once the gate test passes
-mode: gated
-# What the delegate does with a material decision the recorded intent leaves open (autonomous only):
-#   ask      stop and wait for the Architect (default)
-#   proceed  take its own proposed answer, record it as unconfirmed, and put it to the review round
+# How much the Architect is present — one mode for the whole run:
+#   interactive  you answer every interview and give every go
+#   guided       you answer the Phase 01 interview; Phase 02 follows without a stop, then you give every go
+#   supervised   the delegate decides; it stops on every open material decision and every hard stop
+#   autonomous   the delegate decides and proposes; it stops only on hard stops
 # Hard stops (new dependency, conflicting ADRs, irreversible action, failed gate or tests) always halt.
-stops: ask
-# How many times the delegate repairs a failing gate test before it stops (autonomous only, 1–10).
-# It stops sooner when a repair makes no progress, or would change a conclusion, an ADR
-# or what a delegated decision decides.
-fixes: 5
+mode: interactive
+# How often the delegate repairs before it stops. A repair also stops when it makes no progress,
+# or would change a conclusion, an ADR or what a delegated decision decides.
+repairs:
+  gate: 5                    # 1–10 — repairs of a failing gate test, per phase
+  tests: 2                   # 1–5  — reverts and retries of a still-red planned test
+  retrospective: 2           # 0–5  — factory only; no mode reads it yet
 # How deep Phase 05 tests (every first test is seen red at every level):
 #   none      no new tests are required; the Test Plan says why; the existing suite still runs
 #   light     red-first and green for every Proof and Regression test; no mutant checks
@@ -311,46 +324,28 @@ fixes: 5
 tests: standard
 lock: false                  # true: no bundle file and no local file can change anything
 
-# Per phase. "inherit" means: use the mode above, or the session's model.
-#   mode        inherit · gated · autonomous
-#   stops       inherit · ask · proceed — autonomous only: see the top-level stops
-#   fixes       inherit · 1 – 10 — autonomous only: see the top-level fixes
+# Per phase. "inherit" means: use the level above, or the session's model.
 #   tests       inherit · none · light · standard · full — see the top-level tests
 #   model       inherit · economy · balanced · premium — the tier for the phase's subagent work
-#   prototypes  0 or more — autonomous only: prototypes the delegate may build (Phase 03)
+#   prototypes  0 or more — delegated modes only: prototypes the delegate may build (Phase 03)
 #   lock        true: no bundle file and no local file can change this phase
 # Tiers say what the work needs. Each person maps them to models in their local file.
 # Decision seats and the gate-test verifier always run on the session's model.
 phases:
   feature-analysis:          # 01 — discovery interview
-    mode: inherit
-    stops: inherit
-    fixes: inherit
     lock: false
   code-analysis:             # 02 — evidence reading runs as a subagent
-    mode: inherit
-    stops: inherit
-    fixes: inherit
     model: economy
     lock: false
   compliance-review:         # 03 — ADR interview; optional prototypes run as subagents
-    mode: inherit
-    stops: inherit
-    fixes: inherit
     model: balanced
     prototypes: 0
     lock: false
   specification:             # 04 — the plan and the intent freeze
-    mode: inherit
-    stops: inherit
-    fixes: inherit
     tests: inherit
     model: economy           # searches
     lock: false
   implementation:            # 05 — the code and the accept
-    mode: inherit
-    stops: inherit
-    fixes: inherit
     tests: inherit
     model: economy           # searches
     lock: false
@@ -408,12 +403,12 @@ A bundle's `speccen-config.yaml` holds only what differs from the project:
 
 ```yaml
 # This bundle's overrides of .speccen/speccen-config.yaml — committed. Set only what differs.
-mode: gated                  # chosen at session start
+version: 6                   # the template version this file was written under
+mode: interactive            # chosen at session start (or --mode) — kept for the whole run
+tests: standard              # chosen at session start — none · light · standard · full
 
 # For example:
 # phases:
-#   specification:
-#     mode: gated
 #   compliance-review:
 #     prototypes: 2
 ```
@@ -421,25 +416,21 @@ mode: gated                  # chosen at session start
 Two setups worth knowing — each as a few lines in the project or the bundle file:
 
 ```yaml
-# The delegate analyses; you own the specification and the accept
-mode: autonomous
-phases:
-  specification:
-    mode: gated
-    lock: true
-  implementation:
-    mode: gated
-    lock: true
+# You state the intent in Phase 01; the code analysis follows without a stop
+mode: guided
 ```
 
 ```yaml
 # Fully autonomous: no halt on open material choices, prototypes for the rest
 mode: autonomous
-stops: proceed
 phases:
   compliance-review:
     prototypes: 2
 ```
+
+A mode holds for the whole run: there is no per-phase mode. A bundle or personal file written
+before version 6 is mapped when it is read (`mode: gated` → `interactive`; `mode: autonomous` → `supervised` or
+`autonomous`, by its old `stops`), never rewritten.
 
 Your personal bundle file changes only your own sessions:
 
@@ -450,16 +441,10 @@ mode: autonomous
 
 ### Which setting wins
 
-For each phase, the most specific setting wins:
-
-1. the phase's own `mode` — your bundle file, then the bundle file, then your project file, then
-   the project file;
-2. then the top-level `mode`, in the same order;
-3. then `gated`.
-
-`stops` and `fixes` resolve the same way: the phase's own value, then the top-level value, then
-their defaults `ask` and `5`. `model` and `prototypes` have only a phase value; without one, they
-are `inherit` and `0`.
+`mode` and `repairs` have only a top-level value: your bundle file, then the bundle file, then your
+project file, then the project file, then the default (`interactive`; `repairs` 5, 2, 2). For
+`tests`, the phase's own value wins, then the top-level value, then `full`. `model` and `prototypes`
+have only a phase value; without one, they are `inherit` and `0`.
 
 `inherit` counts as "not set here". A `lock: true` in the project file shuts out the bundle file
 and every personal file for that phase (or for everything, at the top level); a lock in the bundle
@@ -467,8 +452,9 @@ file shuts out only personal files. A lock in a personal file does nothing.
 
 ### Safety
 
-- Every doubt resolves to `gated`: an invalid value is `gated` at the level where it was
-  written, and an unreadable file makes the whole bundle `gated` until it is fixed.
+- Every doubt resolves to `interactive`: an invalid mode is `interactive` at the level where it
+  was written, an invalid `repairs` value counts as its lowest (1, 1, 0), and an unreadable file
+  makes the whole bundle `interactive` until it is fixed.
 - The AI never chooses or changes the mode on its own. Saying "just run through it" in chat
   changes nothing; it offers to put the setting in your local file and writes it only after you
   confirm.
@@ -511,7 +497,8 @@ formatting step, or a document template.
 - **Visible in every phase.** Each `phase.md` has an **Extensions applied** table — every file,
   with its why, where it applied and its outcome — and the summary and `log.md` name them too.
 - **Conflicts are yours to settle.** An extension that contradicts an ADR, your brief or another
-  extension becomes an interview question in `gated` mode and a stop in `autonomous` mode.
+  extension becomes an interview question in `interactive` and `guided` mode and a stop in a
+  delegated mode.
 
 Extensions are instructions the AI follows, so protect the folder in `CODEOWNERS`, for example
 `/.speccen/extensions/ @speccen/team-leads`. A complete example — required test kinds — is in
@@ -532,7 +519,7 @@ files rather than one growing document. Its shape:
 ├── index.md                              # regenerable root listing — links + descriptions, no live state
 ├── STATE.md                              # live workflow state: current phase, status, pending action
 ├── log.md                                # every user prompt, verbatim, date-grouped newest-first
-├── delegated-decisions.md                # autonomous mode only: decisions the delegate took, for you to adopt or override
+├── decisions.md                          # delegated modes: decisions the delegate took, for you to adopt or override
 ├── test-register.md                      # from Phase 05: every planned test, its class and its runs — regenerated, never hand-edited
 ├── speccen-config.yaml                   # this bundle's overrides of the project configuration — committed
 ├── speccen-config.local.yaml             # optional personal override — never committed (the bundle's .gitignore ignores it)
@@ -772,9 +759,9 @@ a goal of this project today.
 
 ### Governing rules
 
-- **The Architect is the only authority who can advance a phase.** In `gated` mode — the
+- **The Architect is the only authority who can advance a phase.** In `interactive` mode — the
   default — the AI never self-initiates a transition: it stops at every gate and waits for an
-  explicit signal. In `autonomous` mode the Architect has delegated that decision in advance (see
+  explicit signal; `guided` does the same after Phase 01. In a delegated mode the Architect has delegated that decision in advance (see
   [Configuration](#configuration)); the AI never authorizes a transition the configuration does
   not.
 - **The codebase is never touched before the IMPLEMENTATION PHASE.** Phases 01–04 build

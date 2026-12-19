@@ -1,7 +1,7 @@
 ---
 name: sdd-governing-workflow
 description: Governs speccen for software development and refactoring. Use when starting or resuming a structured analysis session with a Software Architect. Orchestrates all other workflow skills across phases.
-argument-hint: "['<feature-name>' — optional; speccen derives the bundle location and asks for anything missing]"
+argument-hint: "[--mode interactive|guided|supervised|autonomous] ['<feature-name>'] — both optional; speccen derives the bundle location and asks for anything missing"
 ---
 
 # speccen — Governing Workflow Skill
