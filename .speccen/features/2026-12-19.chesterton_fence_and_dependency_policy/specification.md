@@ -7,7 +7,7 @@ description: Intent specification — ADR precedence, a Chesterton fence record 
 
 # Chesterton fence and dependency policy — Specification
 
-[Index](../../index.md) · [State](../../bundles/2026-12-19.chesterton_fence_and_dependency_policy/STATE.md) · [Log](../../bundles/2026-12-19.chesterton_fence_and_dependency_policy/log.md) · Full version: [specification.html](./specification.html)
+[Index](../../index.md) · [State](../../bundles/2026-12-19.chesterton_fence_and_dependency_policy/STATE.md) · [Log](../../bundles/2026-12-19.chesterton_fence_and_dependency_policy/log.md) · Full version: [specification.html](./specification.html) · Outcome: [reference.html](./reference.html)
 
 ---
 

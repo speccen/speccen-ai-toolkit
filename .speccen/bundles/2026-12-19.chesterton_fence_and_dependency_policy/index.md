@@ -87,7 +87,15 @@ type: Index
 | [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Fence check, ADR precedence and a fail-safe dependency policy delivered; review round decided |
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | speccen now protects recorded decisions and lets the team approve dependencies in advance |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | Each decision that touches a recorded decision now gets a record; a committed policy says which dependencies the delegate may add |
-| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Fence check, ADR precedence and dependency policy added to the governing skill, two new references and nine phase or interview skills |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Fence check, ADR precedence and dependency policy added to the governing skill, two new references and seven phase and interview skills (ten files) |
+
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Working notes for the technical reference of the fence check and the dependency policy |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Layered reference of the fence check, ADR precedence and the dependency policy — approved by the Architect |
+| [reference](./phase-08-reference/reference.md) | Reference | COMPLETE | Reference for the fence check, ADR precedence and the dependency policy — C4 descent, policy and records, decisions and why, testing and guardrails |
 
 ## Files
 

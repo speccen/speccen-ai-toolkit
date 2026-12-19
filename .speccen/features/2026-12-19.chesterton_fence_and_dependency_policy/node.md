@@ -5,11 +5,12 @@ work-kind: feature
 status: active
 evidence: confirmed
 created: 2026-12-19T12:31:18Z
-updated: 2026-12-19T13:10:05Z
+updated: 2026-12-19T13:19:44Z
 date: 2026-12-19T12:31:18Z
 touches: [governing-workflow, gate-test, interview, retrospective, readme]
 produced: [2026-12-19.decision_touches_adr_test, 2026-12-19.dependency_policy_evaluation_order, 2026-12-19.dependency_policy_generated_when_missing, 2026-12-19.dependency_policy_keeps_config_version, 2026-12-19.dependency_policy_set_by_project_file_only, 2026-12-19.fence_and_policy_procedures_in_references, 2026-12-19.fence_outcome_names_map_to_store_edges, 2026-12-19.fence_question_is_a_fence_record, 2026-12-19.fence_records_numbered_fr_in_decisions_file, 2026-12-19.fences_are_decided_adrs_and_active_decisions, 2026-12-19.gate_self_check_eighth_item_fences, 2026-12-19.graduation_fence_check_blocks_contradicting_promotion, 2026-12-19.interactive_fence_crossing_is_an_interview_question, 2026-12-19.invariants_1_and_12_extended, 2026-12-19.new_dependency_means_new_direct_package, 2026-12-19.newer_adr_wins_only_with_recorded_relation, 2026-12-19.policy_verdict_shown_as_guidance, 2026-12-19.quoted_why_comes_from_why_or_context, 2026-12-19.superseded_adr_marked_by_appended_section, 2026-12-19.unchecked_policy_rule_is_not_met, 2026-12-19.search_restated_rules_in_every_word_form, 2026-12-19.exhaustive_text_scan_reads_paragraphs, 2026-12-19.no_line_starts_with_bold_in_checked_text]
 specification: ./specification.html
+reference: ./reference.html
 tests: ./test-register.md
 ---
 
@@ -30,6 +31,7 @@ tests: ./test-register.md
 | Related | |
 | --- | --- |
 | **Specification** | [specification.html](./specification.html) — intent |
+| **Reference** | [reference.html](./reference.html) — outcome |
 | **Builds on** | [2026-12-19.run_modes](../2026-12-19.run_modes/node.md) — part 1 of the run-modes redesign |
 | **Produced** | [2026-12-19.decision_touches_adr_test](../../decisions/2026-12-19.decision_touches_adr_test.md) — A decision touches a decided ADR when it is about what the ADR decides, names or forbids |
 | **Produced** | [2026-12-19.dependency_policy_evaluation_order](../../decisions/2026-12-19.dependency_policy_evaluation_order.md) — Policy order: deny, then allow, then every active rule must pass |

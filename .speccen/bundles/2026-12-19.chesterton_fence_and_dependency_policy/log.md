@@ -6,6 +6,12 @@ type: Log
 
 ## 2026-12-19
 
+- **14:20 — REFERENCE** — complete; reference copied to `.speccen/features/2026-12-19.chesterton_fence_and_dependency_policy/` (node `reference` edge set, specification ↔ reference cross-linked, bundle links pointed at the bundle folder in the copy); timeline updated
+- **14:20 — REFERENCE** — create branch, generate commit message, commit, push, pr, approve+merge, wait for the version to bump and pull
+- **14:19 — REFERENCE** — approve
+- **14:18 — REFERENCE** — subagent output checked: reference.html and reference.md written; 6 SVGs parse (each rendered with rsvg-convert by the worker); no broken link; all decisions shown ADOPTED / DECIDED; close-out count corrected ("nine" → "seven phase and interview skills (ten files)") in doc-technical.md and the Phase 06 summary; presented to the Architect for approval
+- **14:11 — REFERENCE subagent** — Phase 08 gathering and authoring (Steps 3–7) · model: balanced → sonnet (project config)
+- **14:11 — REFERENCE** — scope answers: [1 | Scope] "Fence and policy rules (Recommended)"; [2 | Content] "C4 + runtime (Recommended), Decisions & why (Recommended), Policy & records, Testing & guardrails"; [3 | Source] "Read the code (Recommended)"
 - **14:10 — CLOSE-OUT** — review round 1: the Architect's "accept" takes every proposed answer (06/1 – 06/47) and the closing question; 20 ADRs scribed DECIDED with compliance responses, DD-1 … DD-24 ADOPTED, 20 decisions and 3 lessons graduated; feature node `produced` and the store index and timeline updated
 - **14:09 — CLOSE-OUT** — accept
 - **14:07 — CLOSE-OUT** — review round

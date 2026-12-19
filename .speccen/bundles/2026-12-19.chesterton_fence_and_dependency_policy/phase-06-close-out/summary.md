@@ -12,7 +12,7 @@ description: Fence check, ADR precedence and a fail-safe dependency policy deliv
 
 ---
 
-**Work completed:** ADR precedence, the fence record and check in every mode, and the committed dependency policy are in the governing skill, two new references, nine phase and interview skills, the README and ARCHITECTURE.
+**Work completed:** ADR precedence, the fence record and check in every mode, and the committed dependency policy are in the governing skill, two new references, seven phase and interview skills (ten files), the README and ARCHITECTURE.
 
 **Outcome:** 17 planned tests green (level light); `tests/sdd-implementation` 53 → 70 tests; all suites and the guardrail check pass (lock 256 → 278); 8 of 8 restated dependency stops name the policy.
 

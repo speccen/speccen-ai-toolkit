@@ -3,7 +3,7 @@ type: Doc
 audience: technical
 expandable: true
 status: COMPLETE
-description: Fence check, ADR precedence and dependency policy added to the governing skill, two new references and nine phase or interview skills
+description: Fence check, ADR precedence and dependency policy added to the governing skill, two new references and seven phase and interview skills (ten files)
 ---
 
 # Chesterton fence and dependency policy — Technical Documentation (seed)
