@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """The domain layer's view.html: one self-contained page rendered in Python (no JavaScript, no network).
 
-Per state property, an inline SVG state diagram — the states as boxes in a row, each transition as a
-labelled arrow from its source state (or from `*` when the code does not say) — followed by the rule
-tables of every kind.
+It uses the design of speccen's specification and reference pages: the same colour tokens (light and
+dark), an eyebrow and a fact strip, numbered sections, panels for diagrams and tables, and provenance
+tags. Per state property, an inline SVG state diagram — the states as boxes in a row, each transition as
+a labelled arrow from its source state (or from `*` when the code does not say) — then the rule tables
+of every kind, each rule with its STE explanation.
 """
 
 import html
@@ -11,7 +13,32 @@ import re
 
 KIND_TITLES = {"transition": "Transitions", "invariant": "Cross-field invariants", "side-effect": "Implicit side effects",
                "visibility": "Hidden visibility", "state-dependent": "State-dependent behaviour", "reaction": "Reactions"}
-BOX_W, BOX_H, GAP, TOP = 120, 34, 40, 60
+PROVENANCE_TAG = {"declared": "t-ok", "inferred": "t-chg", "certified": "t-new"}
+BOX_W, BOX_H, GAP, TOP = 120, 34, 40, 24
+
+STYLE = """
+:root{--bg:#f4f6f8;--panel:#fff;--sunk:#eaeef2;--ink:#17202b;--muted:#5a6574;--line:#c3ccd6;--accent:#0a6c88;--accent-soft:#dcedf2;--new:#b86b00;--new-soft:#fbeed8;--ok:#2c7a4b;--ok-soft:#e1f1e7;--bad:#b1281f;--bad-soft:#f8e1df;
+--sans:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1319;--panel:#151c25;--sunk:#111820;--ink:#e3e8ee;--muted:#93a0b0;--line:#2f3b49;--accent:#52b6d2;--accent-soft:#11313b;--new:#e2a64a;--new-soft:#2d2213;--ok:#5cc28a;--ok-soft:#12291c;--bad:#f07c72;--bad-soft:#321816;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 80px}.prose{max-width:72ch}
+header.top{display:grid;gap:12px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(28px,5vw,42px);margin:0;line-height:1.15}h2{font-size:26px;margin:0;line-height:1.2}h3{font-size:18px;margin:12px 0 0}
+p{margin:0}.lead{font-size:18px;color:var(--muted);max-width:70ch}
+nav.toc a{margin-right:14px;color:var(--accent);text-decoration:none}nav.toc{font-size:14px;line-height:2}
+section{display:grid;gap:16px;padding-top:40px}.secnum{font-family:var(--mono);font-size:12px;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:1px 5px;border-radius:4px}
+.facts{display:flex;flex-wrap:wrap;gap:10px}.fact{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}.fact b{font-family:var(--mono);color:var(--accent)}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;display:grid;gap:10px}figcaption{font-size:14px;color:var(--muted);max-width:80ch}
+.statement{font-style:italic}.held{color:var(--new)}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--panel)}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--sunk)}
+tr.group td{background:var(--sunk)}details ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}summary{cursor:pointer}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:4px}.t-new{background:var(--new-soft);color:var(--new)}.t-chg{background:var(--accent-soft);color:var(--accent)}.t-ok{background:var(--ok-soft);color:var(--ok)}.t-bad{background:var(--bad-soft);color:var(--bad)}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:4px}
+svg{font-family:var(--sans);font-size:13px}svg text{fill:var(--ink)}svg .state{fill:var(--new-soft);stroke:var(--new);stroke-width:2}svg .star{fill:var(--sunk);stroke:var(--line);stroke-dasharray:4}
+svg .arc{fill:none;stroke:var(--muted);stroke-width:1.3}svg .ah{fill:var(--muted)}svg .label{font-family:var(--mono);font-size:11px;fill:var(--muted);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+"""
 
 
 def _e(text):
@@ -21,6 +48,10 @@ def _e(text):
 def _text(text):
     """Escaped text with `code` spans rendered as <code>…</code>; no backtick is left."""
     return re.sub(r"`([^`]*)`", r"<code>\1</code>", _e(text)).replace("`", "")
+
+
+def _tag(provenance):
+    return f"<span class='tag {PROVENANCE_TAG.get(provenance, 't-bad')}'>{_e(provenance)}</span>"
 
 
 def _default_groups(rules):
@@ -33,14 +64,14 @@ def _default_groups(rules):
     return {name: rs for name, rs in groups.items() if len(rs) >= 2}
 
 
-def _row(r):
-    st = r["statement"]["text"] if r["statement"] else ""
-    return (f"<tr><td><code>{_e(r['id'])}</code></td><td>{_text(r.get('explanation', ''))}</td><td>{_text(st)}</td><td>{_e(r['provenance'])}</td>"
-            f"<td>{_e(_where(r['enforced_at']))}</td></tr>")
-
-
 def _where(points):
     return "; ".join(f"{p['file']}:{p['line']}" if p["source"] == "code" else f"{p['table']} {p['constraint']}" for p in points)
+
+
+def _row(r):
+    st = r["statement"]["text"] if r["statement"] else ""
+    return (f"<tr><td><code>{_e(r['id'])}</code></td><td>{_text(r.get('explanation', ''))}</td>"
+            f"<td class='statement'>{_text(st)}</td><td>{_tag(r['provenance'])}</td><td>{_e(_where(r['enforced_at']))}</td></tr>")
 
 
 def _diagram(lifecycle, transitions):
@@ -57,11 +88,12 @@ def _diagram(lifecycle, transitions):
         for f in (t.get("from") or ["*"]):
             if f in x:
                 arcs.append((f, t["value"], t["id"].split("@", 1)[1]))
-    height = TOP + BOX_H + 40 + 22 * len(arcs)
+    height = TOP + BOX_H + 30 + 22 * len(arcs)
+    marker = "ah-" + re.sub(r"[^A-Za-z0-9]+", "-", lifecycle["id"])
     out = [f'<svg data-lifecycle="{_e(lifecycle["id"])}" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
            f'role="img" aria-label="{_e(lifecycle["id"])}">',
-           '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">'
-           '<path d="M0 0 L10 5 L0 10 z"/></marker></defs>']
+           f'<defs><marker id="{marker}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">'
+           '<path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs>']
     for n in nodes:
         cls = "star" if n == "*" else "state"
         out.append(f'<rect class="{cls}" x="{x[n]}" y="{TOP}" width="{BOX_W}" height="{BOX_H}" rx="6"/>'
@@ -69,7 +101,7 @@ def _diagram(lifecycle, transitions):
     for i, (f, to, where) in enumerate(arcs):
         y = TOP + BOX_H + 18 + 22 * i
         x1, x2 = x[f] + BOX_W / 2, x[to] + BOX_W / 2
-        out.append(f'<path class="arc" d="M{x1} {TOP + BOX_H} V{y} H{x2} V{TOP + BOX_H + 2}" marker-end="url(#arrow)"/>'
+        out.append(f'<path class="arc" d="M{x1} {TOP + BOX_H} V{y} H{x2} V{TOP + BOX_H + 2}" marker-end="url(#{marker})"/>'
                    f'<text class="label" x="{min(x1, x2) + 6}" y="{y - 4}">{_e(where)}</text>')
     out.append("</svg>")
     return "".join(out)
@@ -78,41 +110,59 @@ def _diagram(lifecycle, transitions):
 def render(model):
     rules = model["rules"]
     by_id = {r["id"]: r for r in rules}
-    parts = [f"<h1>Domain — {_e(model['codebase'])}</h1>",
-             f"<p>{model['counts']['rules']} rules on {model['counts']['state_properties']} state properties. "
-             "Solid boxes are states; an arrow is a transition, labelled with the method that writes it; "
-             "<code>*</code> means the code does not say the source state.</p>"]
-    for lc in (r for r in rules if r["kind"] == "lifecycle"):
+    c = model["counts"]
+    lifecycles = [r for r in rules if r["kind"] == "lifecycle"]
+    kinds = [(k, t) for k, t in KIND_TITLES.items() if any(r["kind"] == k for r in rules)]
+    facts = [f"<span class='fact'><b>{c['rules']}</b> rules</span>",
+             f"<span class='fact'><b>{c['state_properties']}</b> state properties</span>",
+             f"<span class='fact'><b>{len(lifecycles)}</b> lifecycles</span>"]
+    facts += [f"<span class='fact'><b>{c.get(k, 0)}</b> {_e(t.lower())}</span>" for k, t in kinds]
+    facts.append(f"<span class='fact'><b>{len(model['needs_attention'])}</b> need attention</span>")
+    toc = ["<a href='#lifecycles'>Lifecycles</a>"] + [f"<a href='#{k}'>{_e(t)}</a>" for k, t in kinds]
+    if model["needs_attention"]:
+        toc.append("<a href='#attention'>Needs attention</a>")
+    parts = ["<header class='top'>",
+             f"<div class='eyebrow'>speccen · system ontology · domain layer · {_e(model['codebase'])}</div>",
+             f"<h1>Domain — {_e(model['codebase'])}</h1>",
+             "<p class='lead'>The state rules of the codebase: facts with provenance, each with an explanation in "
+             "Simplified Technical English. A statement in italics is the agent's sentence about what the rule means.</p>",
+             f"<div class='facts'>{''.join(facts)}</div>",
+             f"<nav class='toc'>{''.join(toc)}</nav>", "</header>"]
+    n = 1
+    parts.append(f"<section id='lifecycles'><div class='secnum'>{n} · LIFECYCLES</div><h2>Lifecycles</h2>"
+                 "<p class='prose'>A highlighted box is a state. An arrow is a transition, labelled with the method that "
+                 "writes it. <code>*</code> means the code does not say the source state.</p>")
+    for lc in lifecycles:
         ts = [by_id[t] for t in lc["transitions"] if t in by_id]
-        parts.append(f"<section><h2>{_e(lc['id'].split(':', 1)[1])}</h2>")
-        parts.append(f"<p>{_text(lc.get('explanation', ''))}</p>")
+        parts.append(f"<figure><h3>{_e(lc['id'].split(':', 1)[1])} {_tag(lc['provenance'])}</h3>")
+        parts.append(f"<p class='prose'>{_text(lc.get('explanation', ''))}</p>")
         if lc.get("statement"):
-            parts.append(f"<p><em>{_text(lc['statement']['text'])}</em> ({_e(lc['statement']['provenance'])})</p>")
-        parts.append(_diagram(lc, ts) + "</section>")
-    for kind, title in KIND_TITLES.items():
+            parts.append(f"<p class='prose statement'>{_text(lc['statement']['text'])} {_tag(lc['statement']['provenance'])}</p>")
+        parts.append(_diagram(lc, ts) + "</figure>")
+    parts.append("</section>")
+    for kind, title in kinds:
+        n += 1
         rs = [r for r in rules if r["kind"] == kind]
-        if not rs:
-            continue
-        parts.append(f"<h2>{title}</h2><table><thead><tr><th>Rule</th><th>Explanation</th><th>Statement</th><th>Provenance</th><th>Where</th></tr></thead><tbody>")
+        parts.append(f"<section id='{kind}'><div class='secnum'>{n} · {_e(title.upper())}</div><h2>{title}</h2>"
+                     "<figure><table><thead><tr><th>Rule</th><th>Explanation</th><th>Statement</th><th>Provenance</th>"
+                     "<th>Where</th></tr></thead><tbody>")
         groups = _default_groups(rs) if kind == "side-effect" else {}
         grouped = {r["id"] for g in groups.values() for r in g}
         for r in rs:
             if r["id"] not in grouped:
                 parts.append(_row(r))
         for name, g in sorted(groups.items()):
-            provenance = ", ".join(sorted({r["provenance"] for r in g}))
+            provenance = sorted({r["provenance"] for r in g})
             items = "".join(f"<li><code>{_e(r['id'])}</code> — {_text(r.get('explanation', ''))}</li>" for r in g)
             parts.append(f"<tr class='group'><td colspan='3'><details><summary>database default of <code>{_e(name)}</code> on "
-                         f"{len(g)} entities</summary><ul>{items}</ul></details></td><td>{_e(provenance)}</td>"
+                         f"{len(g)} entities</summary><ul>{items}</ul></details></td><td>{''.join(_tag(p) for p in provenance)}</td>"
                          f"<td>{len(g)} tables</td></tr>")
-        parts.append("</tbody></table>")
+        parts.append("</tbody></table></figure></section>")
     if model["needs_attention"]:
-        parts.append("<h2>Needs attention</h2><ul>" + "".join(f"<li>{_text(n)}</li>" for n in model["needs_attention"]) + "</ul>")
-    style = ("body{font-family:system-ui,sans-serif;margin:2em;color:#222}table{border-collapse:collapse;margin:1em 0;font-size:.9em}"
-             "th,td{border:1px solid #ccc;padding:.3em .5em;text-align:left;vertical-align:top}th{background:#f2f2f2}"
-             "rect.state{fill:#FFC000;stroke:#7F6000}rect.star{fill:#eee;stroke:#999;stroke-dasharray:4}"
-             "svg text{font-size:12px}path.arc{fill:none;stroke:#333}text.label{fill:#555;font-size:11px}"
-             ".held{color:#7F6000}section{margin:1.5em 0;overflow-x:auto}tr.group td{background:#fafafa}details ul{margin:.4em 0}")
+        n += 1
+        parts.append(f"<section id='attention'><div class='secnum'>{n} · NEEDS ATTENTION</div><h2>Needs attention</h2>"
+                     "<ul class='tight prose'>" + "".join(f"<li>{_text(x)}</li>" for x in model["needs_attention"]) + "</ul></section>")
     return ("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
-            f"<title>Domain — {_e(model['codebase'])}</title><style>{style}</style></head><body>"
-            + "".join(parts) + "</body></html>\n")
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+            f"<title>Domain — {_e(model['codebase'])}</title><style>{STYLE}</style></head><body><div class='wrap'>"
+            + "".join(parts) + "</div></body></html>\n")

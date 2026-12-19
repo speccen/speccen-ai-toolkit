@@ -154,7 +154,8 @@ Navigation fixes, and change nothing else in that file. If it does not exist, do
     ├── summary.md                         lifecycles, the rules by kind, what needs attention
     ├── entities/<Entity>.md               one entity: its state properties and every state rule on it
     ├── domain.json                        the full model, for scripts
-    ├── view.html                          a page for people: one state diagram per lifecycle, rule tables
+    ├── view.html                          a page for people: one state diagram per lifecycle, rule tables,
+    │                                      in the design of speccen's specification and reference pages
     ├── certified.json                     the person's: certified rule ids (optional)
     └── proposals.json                     the agent's: proposed state properties and statements (optional)
 ```
