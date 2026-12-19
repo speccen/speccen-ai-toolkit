@@ -429,8 +429,8 @@ governed by `skills/sdd/sdd-close-out/SKILL.md`. This skill does not perform doc
 
 **`gated`** — Phase 05a and Phase 05b apply as written.
 
-**`autonomous`** — before the phase starts, read [`references/autonomous.md`](references/autonomous.md)
-(`skills/sdd/sdd-implementation/references/autonomous.md`) and follow it. It holds every change this phase makes in `autonomous` mode. In `gated` mode, do not read it.
+**`autonomous`** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+(`skills/sdd/sdd-implementation/references/delegated.md`) and follow it. It holds every change this phase makes in `autonomous` mode. In `gated` mode, do not read it.
 
 ---
 

@@ -1,7 +1,7 @@
 # Close-out Phase (06) — autonomous mode
 
 **Applies when:** the effective mode of this phase is `autonomous`. Read it together with
-`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md`.
+`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`.
 
 > Part of the `sdd-close-out` skill (`../SKILL.md`). Step numbers, the Quality Criteria and section
 > names refer to that file. This file is the single source of truth for its content.
@@ -22,7 +22,7 @@ Steps 6 to 9 change:
   decisions and decide the graduation proposal` (drop the first part when no binding ADR is
   pending).
 - **Step 9.** Replace the closing message with the end-of-run report described in
-  **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Transitions and the end of a run). Name the optional passes; do not
+  **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Transitions and the end of a run). Name the optional passes; do not
   start them. If any delegated decision or gate check exists, recommend the Retrospective.
 - **Deciding the proposal later.** When the Architect resumes and decides, put the binding ADRs
   and the proposal through the review round (`sdd-interview` → The review round), scribe the

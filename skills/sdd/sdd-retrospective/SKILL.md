@@ -52,7 +52,7 @@ The review draws on the whole bundle as its blueprint:
 - Project conventions in `.claude/` and `.github/` (as scanned in Phase 02)
 - `delegated-decisions.md` and each phase's `## Delegate gate check` (in its `summary.md`), if
   the bundle ran any phase `autonomous` — the delegate's own choices and self-checks (see
-  **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md`))
+  **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`))
 - The current codebase, via Claude Code CLI or Copilot CLI
 - Git history, to identify the change delta since implementation, where available
 

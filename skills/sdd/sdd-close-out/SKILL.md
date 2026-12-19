@@ -242,7 +242,7 @@ so this is the honest moment to decide what persists beyond the bundle.
 its binding ADRs (`reach: binding` in the frontmatter). For each binding decision that has no
 ADR and no line that says why not: in `gated` mode, put "record as ADR" to the Architect in this
 step's interview; in `autonomous` mode, write its binding placeholder now
-(`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Binding decisions).
+(`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Binding decisions).
 Write the count line `Binding decisions: N · ADRs: M (decided D, pending P)` into
 `{{PHASE_FILE}}`.
 
@@ -435,8 +435,8 @@ or neither:
 
 **`gated`** — Steps 1–10 apply as written.
 
-**`autonomous`** — before the phase starts, read [`references/autonomous.md`](references/autonomous.md)
-(`skills/sdd/sdd-close-out/references/autonomous.md`) and follow it. It holds every change this phase makes in `autonomous` mode. Also read it when the Architect resumes to decide a
+**`autonomous`** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+(`skills/sdd/sdd-close-out/references/delegated.md`) and follow it. It holds every change this phase makes in `autonomous` mode. Also read it when the Architect resumes to decide a
 pending graduation proposal (Deciding the proposal later). Otherwise, in `gated` mode, do not read it.
 
 ---

@@ -34,8 +34,8 @@ Then:
 - Carry on as for any new ADR: **ADR Protocol** steps 4–8 (state, compliance response, index)
   — for a binding ADR, as **Binding decisions** (Gate Enforcement) says instead of steps 4–7.
 
-**A binding decision with no ADR file yet** (`gated` mode, or a binding DD the review round
-adopts as an ADR). First write the binding placeholder (`autonomous-execution.md` → Binding
+**A binding decision with no ADR file yet** (`interactive` or `guided` mode, or a binding DD the review round
+adopts as an ADR). First write the binding placeholder (`delegated-execution.md` → Binding
 decisions, format), with `Decision` → `TBD based on Architect input` when no delegate answered it
 and no **Delegated decision** row when no DD exists. Then scribe into it as above, in the same
 step. Conditions 1 to 4 apply unchanged: the "yes" is the request, and the answer in `log.md` is

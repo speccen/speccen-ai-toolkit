@@ -229,8 +229,8 @@ in chat — direct the Architect to read the summary. State clearly what action 
 **`gated`** — Steps 5 and 6 apply as written: the phase ends with a stop, and the Architect's
 signal advances it.
 
-**`autonomous`** — before the phase starts, read [`references/autonomous.md`](references/autonomous.md)
-(`skills/sdd/sdd-feature-analysis/references/autonomous.md`) and follow it. It holds every change this phase makes in `autonomous` mode. In `gated` mode, do not read it.
+**`autonomous`** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+(`skills/sdd/sdd-feature-analysis/references/delegated.md`) and follow it. It holds every change this phase makes in `autonomous` mode. In `gated` mode, do not read it.
 
 ---
 

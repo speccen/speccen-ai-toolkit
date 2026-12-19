@@ -18,19 +18,21 @@ key is missing. If it is not current:
   lines for that key — including its line in a shared comment block, such as the per-phase legend
   above `phases:`. Inserting such a line is adding, not changing a comment.
 - **An added key keeps the effective setting unchanged**: it gets the value that means what its
-  absence meant — `mode: gated`, `stops: ask`, `fixes: 5`, `tests: full` and `lock: false` at the top; `inherit` for a
-  phase's `mode`, `stops`, `fixes`, `tests` and `model`; `0` for `prototypes`; `false` for a phase's `lock`; and the built-in
-  fallback for a tier under `models`. So a phase's `model` is added as `inherit`, not as the
+  absence meant — `mode: interactive`, `repairs` with `gate: 5`, `tests: 2` and `retrospective: 2`,
+  `tests: full` and `lock: false` at the top; `inherit` for a phase's `tests` and `model`; `0` for
+  `prototypes`; `false` for a phase's `lock`; and the built-in fallback for a tier under `models`.
+  (Before version 6 the absence values also named `mode: gated`, `stops: ask` and `fixes: 5`.) So a phase's `model` is added as `inherit`, not as the
   template's tier — choosing a tier is the Architect's change to make.
 - **Set `version`** to the template's version (add it if missing).
-- **Never change anything already there**: not a value (even an invalid one — the fail-safe
+- **Never change anything already there** — except the version-6 upgrade below: not a value (even an invalid one — the fail-safe
   handles it), not a comment, not the order, not a key the template does not know.
 - **A newer file is left alone.** A `version` higher than the template's was written by a later
   speccen: change nothing, and say once "the project config is from a newer speccen version".
 - **A file that cannot be read** as the YAML subset is not upgraded: it already makes the bundle
-  `gated` until it is fixed (see the fail-safe).
+  `interactive` until it is fixed (see the fail-safe).
 - **Only the project file.** The bundle file holds only what differs, and the local files only
-  what a person set — neither is ever filled in.
+  what a person set — neither is ever filled in or rewritten. Files written before version 6 are
+  mapped when read (governing skill → Configuration → Files written before version 6).
 
 **Example.** A project file written before `stops` and `version` existed — `mode: autonomous`, no
 `stops` anywhere — gets these lines, marked `+`, and nothing else, when it is upgraded to version 1:
@@ -86,6 +88,33 @@ above `#   light`: `#   none      no new tests are required; the Test Plan says 
 suite still runs`, and sets `version: 5`. It adds no key and changes no value or other line;
 the per-phase legend keeps its text. `none` is never set by an upgrade. The Step 0 line reads:
 "project config upgraded to version 5: added the `none` comment line".
+
+## Upgrading to version 6 — the one upgrade that rewrites
+
+Version 6 replaces `mode` + `stops` with one mode per run and `fixes` with `repairs:`. It is the only
+upgrade that changes values, and only in the project file. A file at version 1 – 4 is first brought
+to version 5 as above, then upgraded to version 6. Map the effective value, never the word:
+
+| Version 5 (effective) | Version 6 |
+|---|---|
+| `mode: gated` (any `stops`) | `mode: interactive` |
+| `mode: autonomous` with `stops: ask`, or with `stops` missing everywhere | `mode: supervised` |
+| `mode: autonomous` with `stops: proceed` | `mode: autonomous` |
+| `fixes: n` (or none) | `repairs.gate: n` (or `5`); `repairs.tests: 2`; `repairs.retrospective: 2` |
+
+Keep the old top-level `stops` as `v5-stops:` (`ask` when it was missing), with the comment
+`# read only for bundle files written before version 6`, directly below `mode`. Remove `stops`,
+`fixes` and every per-phase `mode`, `stops` and `fixes`; for each per-phase value that differed
+from `inherit`, say in one line which phase lost which value. Replace the comment lines of the
+removed keys with the template's comment lines for `mode` and `repairs`, and the per-phase legend
+with the template's legend. Set `version: 6`. Every other line — other values, comments, order,
+keys the template does not know — stays as it is.
+
+The Step 0 line names every rewrite, for example: "project config upgraded to version 6:
+`mode: autonomous` + `stops: proceed` → `mode: autonomous`; `fixes: 5` → `repairs.gate: 5`; kept
+`v5-stops: proceed`; removed `phases.specification.mode: gated`". The run's behaviour stays the
+same, except that a removed per-phase value no longer applies — the line names each one, so the
+Architect can set the run's `mode` instead.
 
 The upgrade is a change to a committed file: it is announced in one line (Step 0), recorded in the
 bundle's `log.md` at the session's first entry, and committed with the next phase-transition

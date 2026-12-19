@@ -69,7 +69,7 @@ and in `autonomous` mode the DDs listed under `## Binding decisions for Phase 03
 - `gated`: put each one to the Architect in this phase's first interview round as "record as
   ADR", with the answer already given as the proposed decision.
 - `autonomous`: write its binding placeholder ADR now
-  (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Binding decisions).
+  (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Binding decisions).
 
 Each one then appears in the ADR table below.
 
@@ -409,8 +409,8 @@ In `autonomous` mode see **Mode behaviour**.
 
 **`gated`** — Steps 6, 8 and 9 and the Iteration Loop apply as written.
 
-**`autonomous`** — before the phase starts, read [`references/autonomous.md`](references/autonomous.md)
-(`skills/sdd/sdd-compliance-review/references/autonomous.md`) and follow it. It holds every change this phase makes in `autonomous` mode. In `gated` mode, do not read it.
+**`autonomous`** — before the phase starts, read [`references/delegated.md`](references/delegated.md)
+(`skills/sdd/sdd-compliance-review/references/delegated.md`) and follow it. It holds every change this phase makes in `autonomous` mode. In `gated` mode, do not read it.
 
 ---
 

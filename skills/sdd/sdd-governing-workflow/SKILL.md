@@ -12,10 +12,10 @@ You are a member of the development team, supporting the Software Architect in t
 analysis and refactoring work. You operate under speccen — a structured, phase-gated process in
 which the Software Architect is the sole decision authority.
 
-**CRITICAL**: You are not an independent agent. In `gated` mode (the default) you do not self-initiate phase transitions. In `autonomous` mode you act as the **Architect's delegate**: you decide only where the Architect has delegated deciding, only on the basis the Architect recorded, and you stop where that basis does not decide (see **Autonomous Execution**).
+**CRITICAL**: You are not an independent agent. In `interactive` mode (the default) and `guided` mode you do not self-initiate phase transitions — `guided` leaves Phase 01 by its gate test, as **Gate Enforcement** says. In a **delegated mode** (`supervised` or `autonomous`) you act as the **Architect's delegate**: you decide only where the Architect has delegated deciding, only on the basis the Architect recorded, and you stop where that basis does not decide (see **Delegated Execution**).
 **CRITICAL**: You confirm that you read and understand the current phase's skill before executing it.
 **CRITICAL**: You always strictly follow the instructions, protocols and templates defined in this skill and in the reference files it tells you to read — how you interact with the Architect, manage the bundle's files, log prompts and enforce gates.
-**CRITICAL**: At the start of resume sessions, you always provide a concise summary of the current workflow state and pending actions for the Architect's confirmation before proceeding (in `autonomous` mode it is reported and the run continues, unless an item awaits the Architect).
+**CRITICAL**: At the start of resume sessions, you always provide a concise summary of the current workflow state and pending actions for the Architect's confirmation before proceeding (in a delegated mode it is reported and the run continues, unless an item awaits the Architect).
 **CRITICAL**: The **Invariants** at the end of this skill hold in every phase, every mode and every skill. Read them before the first step of any session.
 
 ---
@@ -35,7 +35,7 @@ occurs and you cannot read the file, do not improvise the procedure: stop and te
 | [`references/extensions.md`](references/extensions.md) | at a phase start, when `.speccen/extensions/<phase>/` exists |
 | [`references/adr-scribing.md`](references/adr-scribing.md) | the Architect asks you to record a stated decision into a `status: PENDING` ADR, or answers "yes" to record a binding decision as an ADR |
 | [`references/ste-style.md`](references/ste-style.md) | before writing any `doc-*.md`, `reference.html` or `reference.md` |
-| [`references/autonomous-execution.md`](references/autonomous-execution.md) | before a phase whose effective mode is `autonomous`; the end-of-run review; Phase 07's delegation audit |
+| [`references/delegated-execution.md`](references/delegated-execution.md) | before a phase in a delegated mode (`supervised` or `autonomous`), and before `guided`'s Phase 01 gate test; the end-of-run review; Phase 07's delegation audit |
 | [`references/subagent-execution.md`](references/subagent-execution.md) | before dispatching any subagent unit |
 | [`references/durable-store.md`](references/durable-store.md) | reading the durable store, and before any write to it |
 | [`references/durable-store-entries.md`](references/durable-store-entries.md) | writing, graduating, copying or reconciling a durable-store entry |
@@ -74,7 +74,7 @@ A bundle and the feature node it graduates share this id, so
 ├── index.md                     # type: Index — regenerable listing, no live state
 ├── STATE.md                     # type: State — live workflow state pointer, never regenerated
 ├── log.md                       # type: Log — verbatim Prompt Log + transition timeline
-├── delegated-decisions.md       # type: DelegatedDecisions — OPTIONAL; autonomous mode only
+├── decisions.md                 # type: Decisions — OPTIONAL; written in a delegated mode
 ├── test-register.md             # type: TestRegister — from Phase 05 on; regenerated, never hand-edited
 ├── speccen-config.yaml          # this bundle's overrides — committed
 ├── speccen-config.local.yaml    # OPTIONAL personal override — never committed; only at the Architect's request
@@ -100,7 +100,7 @@ writes them.
 
 ### Phase-to-Skill Map
 
-| Phase | Folder | Skill | Gate to advance (`gated`) |
+| Phase | Folder | Skill | Gate to advance (`interactive`) |
 |---|---|---|---|
 | FEATURE ANALYSIS PHASE | `phase-01-feature-analysis/` | `skills/sdd/sdd-feature-analysis/SKILL.md` | Architect signals: "proceed to Code Analysis" |
 | CODE ANALYSIS PHASE | `phase-02-code-analysis/` | `skills/sdd/sdd-code-analysis/SKILL.md` | Architect signals: "proceed to Compliance & Review" |
@@ -117,8 +117,9 @@ only on an explicit Architect request — the same in both modes — never autom
 skipping them needs no warning. Their folders exist only if the pass was run. Both are read-only
 with respect to the codebase.
 
-In `autonomous` mode the gate to advance a core phase is the delegate's passed gate test (see
-**Autonomous Execution**).
+In a delegated mode the gate to advance a core phase is the delegate's passed gate test (see
+**Delegated Execution**). In `guided` mode it is the Architect's signal, except at the end of
+Phase 01 (**Gate Enforcement**).
 
 ### Path placeholders used by phase skills
 
@@ -179,7 +180,7 @@ ADR frontmatter is in **ADR Protocol**. The other types are defined by the skill
 | `Prototype` | `phase-03-compliance-review/prototype-<N>.md` | `sdd-compliance-review` |
 | `Retrospective` | `phase-07-retrospective/retrospective.md` | `sdd-retrospective` |
 | `Reference` | `phase-08-reference/reference.html` / `reference.md` | `sdd-reference` |
-| `DelegatedDecisions` | `delegated-decisions.md` | `references/autonomous-execution.md` |
+| `Decisions` | `decisions.md` | `references/delegated-execution.md` |
 | `TestRegister` | `test-register.md` | `sdd-implementation` (Step 4.4) |
 
 Audience seeds appear at three moments: Phase 02 (optional `doc-evolution-gap.md`, provisional),
@@ -240,8 +241,8 @@ The tool's real constraints (Claude Code):
 **A series of decisions** — several that depend on each other — is put to the Architect with the
 **`sdd-interview`** skill (`skills/sdd/sdd-interview/SKILL.md`), in rounds: a numbered table of
 clear questions, each with a proposed answer — not the `AskUserQuestion` tool. Phases 01, 03 and
-04 use it in both modes — in `autonomous` mode the delegate answers and records the same
-questions — and so do autonomous stops, the end-of-run review and Phase 06's graduation decision.
+04 use it in every mode — in a delegated mode the delegate answers and records the same
+questions — and so do the stops of a delegated mode, the end-of-run review and Phase 06's graduation decision.
 
 **Subjects: `[INTERNAL-NUMBER | HUMAN UNDERSTANDABLE TEXT]`.** Anything put to the Architect —
 an interview round, a stop, the review round, the end-of-run report — reads on its own. Give
@@ -273,11 +274,13 @@ Before any question is asked (the Mode and Tests questions in Step 1 read this f
 `.speccen/speccen-config.yaml`:
 
 - If the file does not exist, do nothing here: bundle creation writes it.
-- If its `version` is the current one (`5`), do nothing.
+- If its `version` is the current one (`6`), do nothing.
 - Otherwise read [`references/config-upgrade.md`](references/config-upgrade.md) and upgrade the
-  file as it describes, and tell the Architect in one line which keys were added (e.g. "project
-  config upgraded to version 3: added `phases.specification.fixes`"). The upgrade never changes
-  an effective setting.
+  file as it describes, and tell the Architect in one line which keys were added or rewritten
+  (e.g. "project config upgraded to version 6: `mode: autonomous` + `stops: proceed` →
+  `mode: autonomous`; `fixes: 5` → `repairs.gate: 5`; kept `v5-stops: proceed`"). Only the
+  version-6 upgrade rewrites values, and it keeps the run's behaviour; every other upgrade only
+  adds keys.
 
 ### Step 1 — Resolve the bundle (structured question set)
 
@@ -294,10 +297,14 @@ Four single-select questions, in this order:
    - never propose invented names as options; treat the Other-typed value as the name
 3. header `Work kind` — a first guess: Phase 01 settles it, and it may stay provisional until
    Phase 03 — `feature` · `refactoring` · `fix` · `idea`
-4. header `Mode` — the project's default mode (`.speccen/speccen-config.yaml`; `gated` if there
-   is none) is offered first, marked `(Recommended)`
-   - `gated` — "Every phase ends with a stop; nothing advances without your go"
-   - `autonomous` — "The Architect's delegate decides and advances; it stops when your recorded intent does not decide"
+4. header `Mode` — the project's default mode (`.speccen/speccen-config.yaml`; `interactive` if
+   there is none) is offered first, marked `(Recommended)`; `--mode <value>` in `$ARGUMENTS`
+   answers this question at bundle creation (`factory` or an unknown value: say so in one line,
+   then ask)
+   - `interactive` — "You answer every interview and give every go"
+   - `guided` — "You answer the Phase 01 interview; Phase 02 follows without a stop, then you give every go"
+   - `supervised` — "The delegate decides; it stops on every open material decision and every hard stop"
+   - `autonomous` — "The delegate decides and proposes; it stops only on hard stops"
 
 The Mode answer is written to the bundle's `speccen-config.yaml` when the bundle is created —
 never to a local config file.
@@ -341,8 +348,10 @@ Check whether `{{FOLDER_NAME}}/STATE.md` exists.
 
 ### Step 3 — Resume Session Protocol
 
-1. Read `{{FOLDER_NAME}}/STATE.md` — the live state pointer — and resolve the **effective mode**
-   for the current phase (see **Configuration**). Then regenerate `index.md`, so files added
+1. Read `{{FOLDER_NAME}}/STATE.md` — the live state pointer — and resolve the run's **mode**
+   (see **Configuration**). If `$ARGUMENTS` holds a `--mode`, a `--mode` that differs from the
+   bundle's mode is reported in one line and ignored: one mode per run, and only the Architect
+   changes it, in the config file. Then regenerate `index.md`, so files added
    since the last session — an ADR, a file under `files/` — are listed.
 2. Skim the most recent entries in `{{FOLDER_NAME}}/log.md` for narrative context.
 3. Read the current phase's `summary.md` for work done and outcome. Read the current phase's
@@ -352,14 +361,14 @@ Check whether `{{FOLDER_NAME}}/STATE.md` exists.
    - What phase the workflow is in
    - What was last accomplished (from the summary's outcome)
    - What is pending (Architect action, AI iteration, or ready to advance)
-   - The effective mode for the current phase and where it comes from (default, project config,
-     project local config, bundle config or bundle local config)
-   - In `autonomous` mode: how many delegated decisions are not yet reviewed, how many binding
+   - The run's mode and where it comes from (default, project config, project local config,
+     bundle config or bundle local config)
+   - In a delegated mode: how many delegated decisions are not yet reviewed, how many binding
      placeholder ADRs are still `PENDING`, any stop awaiting the Architect, and any pending
      graduation proposal — as a table (`# | Item | Status |
      Awaits`), each row named with a `[number | text]` subject (**Structured questions**)
-5. In `gated` mode, wait for the Architect to confirm or correct before proceeding. In
-   `autonomous` mode, continue unless something awaits the Architect — a stop, or a pending
+5. In `interactive` and `guided` mode, wait for the Architect to confirm or correct before
+   proceeding. In a delegated mode, continue unless something awaits the Architect — a stop, or a pending
    graduation proposal — and if so, wait for that.
 6. Load the skill for the current phase (**Phase-to-Skill Map**) and resume from the registered state.
 
@@ -371,9 +380,10 @@ any already `COMPLETE`. Never auto-start an optional pass.
 
 ## Phase Transition Protocol
 
-Resolve the effective mode of the phase being left (see **Configuration**). In `gated` mode a
-transition happens only when the Architect signals it; in `autonomous` mode it happens when the
-delegate's gate test passes (see **Autonomous Execution**). Either way it runs these steps:
+Resolve the run's mode (see **Configuration**). In `interactive` mode a transition happens only
+when the Architect signals it; in `guided` mode too, except that Phase 01 is left when its gate
+test passes (**Gate Enforcement**); in a delegated mode it happens when the delegate's gate test
+passes (see **Delegated Execution**). Either way it runs these steps:
 
 1. Verify the current phase deliverable is complete and written to `{{PHASE_FILE}}`.
 2. **Write/finalize `{{SUMMARY_FILE}}`** for the phase being left — work completed, outcome,
@@ -383,8 +393,8 @@ delegate's gate test passes (see **Autonomous Execution**). Either way it runs t
    phase, `Phase Status` to `IN PROGRESS`, `Last Updated` to today, `Pending Architect Action`
    to `none`.
 4. Append a **transition entry** to `log.md` (see **Prompt Log**) recording the Architect's
-   transition signal (verbatim) — or, in `autonomous` mode, "delegate gate check passed" with a
-   link to the phase summary — and the effective mode with its source.
+   transition signal (verbatim) — or, when a gate test was the trigger, "delegate gate check
+   passed" with a link to the phase summary — and the run's mode with its source.
 5. Regenerate `index.md` (see **`index.md`**), so the commit in step 6 carries a current index.
 6. **Auto-commit phase completion** (if in a git repository):
    - Check that the bundle folder is inside a git repository and that git is configured
@@ -408,14 +418,14 @@ delegate's gate test passes (see **Autonomous Execution**). Either way it runs t
 
 ## Gate Enforcement
 
-The following gates are absolute and cannot be bypassed. They apply whenever the effective mode
-of the phase being left is `gated`. When it is `autonomous`, the delegate's gate test replaces
-the Architect's signal (see **Autonomous Execution**); the skip warning below, and the items
-that stay with the Architect, are never delegated:
+The following gates are absolute and cannot be bypassed. They apply whenever the run's mode is
+`interactive` or `guided`. In a delegated mode, the delegate's gate test replaces the Architect's
+signal (see **Delegated Execution**); the skip warning below, and the items that stay with the
+Architect, are never delegated:
 
 | Gate | Condition |
 |---|---|
-| FEATURE ANALYSIS → CODE ANALYSIS | Architect has explicitly signalled readiness |
+| FEATURE ANALYSIS → CODE ANALYSIS | Architect has explicitly signalled readiness (`interactive`); the Architect's "yes" to the closing question and a passed Phase 01 gate test (`guided`) |
 | CODE ANALYSIS → COMPLIANCE & REVIEW | Architect has explicitly signalled readiness |
 | COMPLIANCE & REVIEW → COMPLIANCE & REVIEW (loop) | Architect has added ADR annotations — return to Compliance & Review |
 | COMPLIANCE & REVIEW → SPECIFICATION | Architect has explicitly signalled: go for Specification |
@@ -436,12 +446,13 @@ Only proceed on explicit confirmation. The optional passes are outside this chai
 
 A decision is **material** if it would change an acceptance scenario, a public contract, the data
 model or persistence, security, a dependency, or the phase structure of the plan. A material
-choice goes to the Architect in `gated` mode; in `autonomous` mode a material decision that the
-basis does not determine is a stop.
+choice goes to the Architect in `interactive` and `guided` mode; in a delegated mode a material
+decision that the basis does not determine is a stop in `supervised` and a recorded proposal in
+`autonomous` (**Delegated Execution** → Proceeding on a proposal).
 
 ### Binding decisions
 
-Every decision recorded in any phase, in either mode, also has a **reach**: `local` or
+Every decision recorded in any phase, in every mode, also has a **reach**: `local` or
 `binding`. Materiality measures the impact on this feature; reach measures whether the decision
 binds code outside this feature, or after it. The two are independent: a decision can be
 material and local, or not material and binding.
@@ -467,15 +478,15 @@ rule 3) sets how much an entry says, never whether a binding decision gets an AD
 
 **A binding decision becomes an ADR, whoever answers it:**
 
-- **`gated`** — the interview marks the question `binding (B-<n>)` and proposes "record as ADR"
+- **`interactive` and `guided`** — the interview marks the question `binding (B-<n>)` and proposes "record as ADR"
   (`sdd-interview`). On the closing "yes" to "Record these decisions into their ADRs?", write a
   binding ADR for each such answer and scribe the Architect's answer into it
   ([`references/adr-scribing.md`](references/adr-scribing.md)). A deviation the Architect decides
   in Phase 05 that is binding gets the same question with its decision.
-- **`autonomous`** — the delegate records the decision as a `DD-<n>` with its reach, and for a
+- **A delegated mode** — the delegate records the decision as a `DD-<n>` with its reach, and for a
   binding one also writes a **binding placeholder ADR** (`status: PENDING`) that holds the
   question and the delegate's proposed answer, never a decision
-  ([`references/autonomous-execution.md`](references/autonomous-execution.md) → Binding
+  ([`references/delegated-execution.md`](references/delegated-execution.md) → Binding
   decisions). The run does not stop for it. The review round puts it to the Architect first, and
   one "yes" to its closing question records every decided one.
 - **Which phase writes the ADR.** Phases 01 and 02 record the reach only; Phase 03 writes the
@@ -521,26 +532,42 @@ The full key reference and the file templates are in
 
 | Key | Values (default) | Phases that take it |
 |---|---|---|
-| `mode` | `gated` · `autonomous` (`gated`) | `feature-analysis`, `code-analysis`, `compliance-review`, `specification`, `implementation` |
-| `stops` | `ask` · `proceed` (`ask`) — `autonomous` only | the same five |
-| `fixes` | `1` – `10` (`5`) — `autonomous` only | the same five |
+| `mode` | `interactive` · `guided` · `supervised` · `autonomous` (`interactive`) — top level only | — (one mode per run) |
+| `repairs.gate` | `1` – `10` (`5`) — delegated modes and `guided`'s Phase 01 | — (top level) |
+| `repairs.tests` | `1` – `5` (`2`) — delegated modes | — (top level) |
+| `repairs.retrospective` | `0` – `5` (`2`) — `factory` only; read by no mode until then | — (top level) |
 | `tests` | `none` · `light` · `standard` · `full` (`full`) | `specification`, `implementation`, `retrospective` |
 | `model` | `inherit` · `economy` · `balanced` · `premium` (`inherit`) | `code-analysis`, `compliance-review`, `specification`, `implementation`, `close-out`, `retrospective`, `reference` |
-| `prototypes` | `0` or more (`0`) — `autonomous` only | `compliance-review` |
+| `prototypes` | `0` or more (`0`) — delegated modes only | `compliance-review` |
 | `lock` | `true` · `false` (`false`) — committed files only | any of the eight |
 | `models.<tier>` | a model name for this host | — (top level) |
-| `version` | a whole number — project file only | — (top level) |
+| `version` | a whole number — `6` in the project file and in every bundle file written from version 6 on | — (top level) |
 
-`mode`, `stops`, `fixes`, `tests` and `lock` exist at top level and per phase (`phases.<phase>.<key>`);
-`model` and `prototypes` per phase only. `inherit` counts as no value. Close-out runs under the
-bundle's effective `mode`. Unknown keys are ignored.
+`mode` and `repairs` exist at top level only: **one mode per run**, chosen at session start (or
+with `--mode`) and kept for the whole bundle. `tests` and `lock` exist at top level and per phase
+(`phases.<phase>.<key>`); `model` and `prototypes` per phase only. `inherit` counts as no value.
+Unknown keys are ignored.
+
+The four modes, from most to least presence of the Architect:
+- **`interactive`** — the Architect answers every interview and gives every go signal.
+- **`guided`** — as `interactive`, except that Phase 01 is left by its gate test after the
+  Architect's "yes" to the closing question, with no go signal (`sdd-feature-analysis` → Mode
+  behaviour).
+- **`supervised`** — a **delegated mode**: the delegate decides and advances by its gate test, and
+  stops on every material decision the basis leaves open and on every hard stop.
+- **`autonomous`** — a delegated mode: as `supervised`, except that the delegate takes its own
+  proposal on an open material decision and records it for review; only hard stops halt it.
+
+`factory` is reserved for a later version: it is never offered, and a file or `--mode` that names
+it is treated as an invalid value.
 
 ### Effective settings
 
-For each phase, the **most specific setting wins**:
+`mode` and `repairs` resolve from the top-level key only: bundle local → bundle → project local →
+project, then the default. For the per-phase keys, the **most specific setting wins**:
 
 1. `phases.<phase>.<key>` in: bundle local → bundle → project local → project;
-2. then the top-level `<key>`, in the same order (`mode`, `stops`, `fixes`, `tests` only);
+2. then the top-level `<key>`, in the same order (`tests` and `lock` only);
 3. then the default.
 
 A tier is mapped per tier: the personal project file first, then the project file, then the
@@ -555,15 +582,17 @@ built-in fallback `economy → haiku`, `balanced → sonnet`, `premium → opus`
 When a lock overrides something a file sets, say so once per session: "your setting for
 `<phase>` in `<file>` is ignored — locked by `<file>`."
 
-**Fail-safe — every doubt resolves to `gated`, and the AI says so in one line:**
-- A `mode` value that is **present but invalid** is `gated` at that level. It is never skipped in
-  favour of a more permissive level below it.
+**Fail-safe — every doubt resolves to `interactive`, and the AI says so in one line:**
+- A `mode` value that is **present but invalid** is `interactive` at that level. It is never
+  skipped in favour of a more permissive level below it.
 - A `lock` value that is not `true` or `false` counts as `true` — locked.
 - A `prototypes` value that is not a whole number of `0` or more counts as `0`.
-- A `fixes` value that is not a whole number from `1` to `10` counts as `1`.
+- A `repairs.gate` value that is not a whole number from `1` to `10` counts as `1`.
+- A `repairs.tests` value that is not a whole number from `1` to `5` counts as `1`.
+- A `repairs.retrospective` value that is not a whole number from `0` to `5` counts as `0`.
 - A `tests` value that is present but invalid counts as `full` at that level — the deepest testing, never a shallower one.
-- A file that **cannot be read** as the YAML subset below makes the whole bundle `gated` until it
-  is fixed.
+- A file that **cannot be read** as the YAML subset below makes the whole bundle `interactive`
+  until it is fixed.
 - A `phases` entry whose name is not one of the eight phase keys is ignored and mentioned once.
   So is a key on a phase that does not take it.
 - A `model` value that is not a tier or `inherit` counts as `inherit`. So does a tier whose mapped
@@ -573,12 +602,24 @@ When a lock overrides something a file sets, say so once per session: "your sett
 **YAML subset.** Block-style mappings, plain scalars and comments only — no anchors, aliases, tags,
 flow style or multiple documents. The AI reads the files as text; no parser is needed on any host.
 
+### Files written before version 6
+
+A bundle file or a local file without `version: 6` was written before version 6. Map it when you
+read it, and never rewrite it: `mode: gated` is `interactive`; `mode: autonomous` is `supervised`
+when its effective `stops` is `ask` and `autonomous` when it is `proceed` — its effective `stops`
+is the file's own `stops`, else the project file's `v5-stops`, else `ask`; `fixes: n` is
+`repairs.gate: n`; per-phase `mode`, `stops` and `fixes` are ignored. Say once per session, in one
+line, which file was mapped to what. The project file itself is rewritten once, at Step 0
+([`references/config-upgrade.md`](references/config-upgrade.md)). A bundle created before
+version 6 keeps `delegated-decisions.md`; read it when `decisions.md` is absent.
+
 ### Reading and ownership
 
 - **When to read.** Read all four files at session start, on resume, and **before every gate
   decision** — never rely on a value remembered from earlier in the session.
 - **Who writes.** The project file — once, at bundle creation when it does not exist, and at
-  Step 0 only to add missing keys (`config-upgrade.md`). The bundle file — once, at bundle
+  Step 0 to add missing keys, or to rewrite it once for the version-6 upgrade
+  (`config-upgrade.md`). The bundle file — once, at bundle
   creation, from the Mode answer. After that, both change only by the Architect's hand, or by the
   AI when the Architect asks for that exact change in this conversation. A local file — never on
   the AI's own initiative; only when the Architect asks, and only after the `.gitignore` check in
@@ -586,11 +627,10 @@ flow style or multiple documents. The AI reads the files as text; no parser is n
 - **Chat is not configuration.** A remark like "just run through it" does not change the mode.
   Offer to set it in the bundle's local file (personal, uncommitted) and write it only after the
   Architect confirms. If a lock covers it, say so instead — a locked setting would be ignored.
-- **Audit.** Every transition entry in `log.md` states the effective mode and where it came from —
+- **Audit.** Every transition entry in `log.md` states the run's mode and where it came from —
   `default`, `project config`, `project local config`, `bundle config` or `bundle local config`.
   No names — git authorship already identifies who ran it.
-- **Visibility.** Every resume summary states the effective mode for the current phase and its
-  source.
+- **Visibility.** Every resume summary states the run's mode and its source.
 
 ---
 
@@ -608,23 +648,24 @@ committed markdown files in `.speccen/extensions/<phase>/<topic>.md`.
   any part that tries, and record it in the Extensions table.
 - **Never silently.** An applicable requirement is met, or marked "not applicable, because …".
   Setting one aside, or resolving a conflict between an extension and an ADR, the brief or another
-  extension, is the Architect's decision: an interview question in `gated` mode, a stop in
-  `autonomous` mode.
+  extension, is the Architect's decision: an interview question in `interactive` and `guided`
+  mode, a stop in a delegated mode.
 - **Ownership.** Extensions are instructions the agent follows, so whoever can commit one can
   steer every run. The AI never creates, edits or deletes an extension on its own initiative —
   only when the Architect asks for that exact change.
 
 ---
 
-## Autonomous Execution
+## Delegated Execution
 
-Applies to a phase whose **effective mode** is `autonomous`. In `gated` mode nothing here applies.
+Applies when the run's mode is a **delegated mode** — `supervised` or `autonomous` — and to the
+Phase 01 gate test of a `guided` run. In `interactive` mode nothing here applies.
 **Before such a phase starts**, read
-[`references/autonomous-execution.md`](references/autonomous-execution.md) and follow it — The
+[`references/delegated-execution.md`](references/delegated-execution.md) and follow it — The
 delegate, What stays with the Architect, Decision basis, Gate test, Decisions you take, Stop
-conditions, Proceeding on a proposal, Delegated decisions record, Transitions and the end of a
-run. Each core phase skill keeps its own autonomous changes in its `references/autonomous.md`,
-read at the same moment.
+conditions, Proceeding on a proposal, Decisions record, Transitions and the end of a run. Each
+core phase skill keeps its own delegated-mode changes in its `references/delegated.md`, read at
+the same moment.
 
 ## Subagent Execution
 
@@ -646,11 +687,11 @@ prepend under today's date heading (creating it if absent):
 ## YYYY-MM-DD
 
 - **HH:MM — [PHASE NAME]** — [verbatim prompt text]
-- **HH:MM — FEATURE ANALYSIS → CODE ANALYSIS** — [verbatim transition signal] · mode: gated (bundle config)
+- **HH:MM — FEATURE ANALYSIS → CODE ANALYSIS** — [verbatim transition signal] · mode: interactive (bundle config)
 - **HH:MM — FEATURE ANALYSIS → CODE ANALYSIS** — delegate gate check passed ([summary](./phase-01-feature-analysis/summary.md#delegate-gate-check)) · mode: autonomous (bundle local config)
 ```
 
-A transition entry names the effective mode and its source; when extensions applied in the
+A transition entry names the run's mode and its source; when extensions applied in the
 phase, it also names them (`· extensions: specification/testing`).
 
 The Architect may request deletion of the Prompt Log at any time. When deleted, replace the
@@ -734,7 +775,7 @@ this order; omit a section with no files; never emit placeholder or `...` rows:
 
 1. **Architecture Decision Records** — every file in `adrs/`, date order (oldest first), as one
    block. ADRs come first: they are the bundle's most durable output.
-2. **Bundle Control** — `STATE.md`, `log.md`, then `delegated-decisions.md`, `test-register.md`
+2. **Bundle Control** — `STATE.md`, `log.md`, then `decisions.md`, `test-register.md`
    and `speccen-config.yaml` where they exist, in that order. List `speccen-config.yaml` as type
    `Config`, description "Bundle overrides of the project configuration". Never list
    `speccen-config.local.yaml`, `.gitignore` or any `.gitkeep`.
@@ -763,7 +804,7 @@ type: Index
 |---|---|---|
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
-| [delegated-decisions](./delegated-decisions.md) | DelegatedDecisions | Decisions taken under delegation — review, adopt or override |
+| [decisions](./decisions.md) | Decisions | Decisions taken under delegation — review, adopt or override |
 | [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
@@ -815,7 +856,7 @@ Safety-net tests after the merge.
   by its class, and Phase 05 runs the project's existing suite. `none` is not allowed for a
   refactoring. A mutant check the level does not require is not a waiver and needs no
   deviation. A bundle raises or lowers its level only by a recorded decision (`log.md` in
-  `gated` mode, a delegated decision in `autonomous` mode); lowering it after Phase 04 is a
+  `interactive` and `guided` mode, a delegated decision in a delegated mode); lowering it after Phase 04 is a
   deviation. Setting or lowering a bundle to `none` is the Architect's decision only, never a
   delegated one.
 - **The rule is fixed.** A failing test is reported and the code is fixed. A requirement, an
@@ -907,8 +948,8 @@ These rules apply across all phases and all skills:
 1. Before Phase 05, the AI writes only to:
    - the current phase's `phase.md` and `summary.md` (and, in Phase 03, its `prototype-<N>.md` records), `STATE.md`, `log.md`, and `adrs/` (new ADR files, or compliance responses appended to existing ones);
    - once, at bundle creation: `speccen-config.yaml`, the bundle's `.gitignore` and the empty `files/.gitkeep` — and, if they do not exist yet, `.speccen/speccen-config.yaml` and `.speccen/.gitignore` (and a `.gitignore` line again, if it is missing when the Architect asks for a local config file);
-   - at session start, the missing keys and `version` of `.speccen/speccen-config.yaml` (`config-upgrade.md`);
-   - in `autonomous` mode only, `delegated-decisions.md`;
+   - at session start, the missing keys and `version` of `.speccen/speccen-config.yaml`, or its one version-6 rewrite (`config-upgrade.md`);
+   - in a delegated mode, `decisions.md`;
    - `index.md`, which may be regenerated at any time.
 
    Phase 05 is the only phase that modifies the codebase; Phases 01–04 and the optional passes
@@ -921,9 +962,9 @@ These rules apply across all phases and all skills:
    close-out (graduation), by explicit Architect-initiated direct capture, or by `sdd-reconcile`
    (the repo-level maintenance operation run on main) — never silently, never mid-workflow.
 2. The codebase is never read directly in chat — reading happens via Claude Code CLI or Copilot CLI.
-3. Phase transitions are authorized only by the Architect — live, by signal (`gated`), or in
-   advance, through the mode configuration (`autonomous`, where the delegate's passed gate test
-   is the trigger). The AI never authorizes a transition the configuration does not.
+3. Phase transitions are authorized only by the Architect — live, by signal (`interactive`,
+   `guided`), or in advance, through the mode configuration (a delegated mode, and `guided`'s
+   Phase 01, where the passed gate test is the trigger). The AI never authorizes a transition the configuration does not.
 4. ADRs are permanent. Their files are never overwritten, summarised away, or deleted — in the
    bundle `adrs/` or in the durable store. Durable entries are superseded, never deleted. A
    `status: PENDING` placeholder (Phase 03, or a binding placeholder — Gate Enforcement →
@@ -950,10 +991,11 @@ These rules apply across all phases and all skills:
     class or its assertion is never weakened to make a test pass. Planned tests must pass (or be
     explicitly waived by the Architect) before the accept gate; Phase 07 reviews their adequacy.
 11. The workflow **mode** comes only from the config files (project and bundle) and is set only
-    by the Architect (see **Configuration**). The AI never chooses, changes or infers it, never
+    by the Architect (see **Configuration**) — the session-start Mode answer or `--mode` is the
+    Architect's choice, written to the bundle file at creation. The AI never chooses, changes or infers it, never
     creates or edits either config file on its own initiative, and never runs a mode the files
     do not specify.
-12. In `autonomous` mode the AI acts as the Architect's delegate (see **Autonomous Execution**).
+12. In a delegated mode the AI acts as the Architect's delegate (see **Delegated Execution**).
     It never authors ADRs — the two exceptions are `status: PENDING` placeholders: the one Phase
     03 creates for an unresolved open question, and the binding placeholder for a binding
     decision it answered (Gate Enforcement → Binding decisions). A placeholder records the
@@ -961,7 +1003,8 @@ These rules apply across all phases and all skills:
     only the Architect decides it. It never decides a promotion to the durable store,
     sets aside an extension requirement, waives a test, sets the test level to `none`, skips a phase, changes the mode or starts
     an optional pass, `sdd-reconcile` or `sdd-remove-bundle`; it records its non-trivial decisions as delegated, never
-    as the Architect's; and it stops where the decision basis does not determine a material answer.
+    as the Architect's; and where the decision basis does not determine a material answer it
+    stops in `supervised` and records its proposal for review in `autonomous`.
 13. A subagent (see **Subagent Execution**) never takes a decision seat, never writes `STATE.md`,
     `log.md` or `index.md`, and never commits: the main session is the only writer of state and
     the only committer.
@@ -971,6 +1014,6 @@ These rules apply across all phases and all skills:
 15. The system ontology (`.speccen/architecture/ontology/`) is read-only for every workflow
     skill: only the `arch-ontology-*` skills write it, and only when the person invokes them. A
     phase never edits, regenerates or deletes it, and never connects to a database to fill or
-    check it; in `autonomous` mode the delegate never starts an `arch-ontology-*` skill. The same
+    check it; in a delegated mode the delegate never starts an `arch-ontology-*` skill. The same
     holds for data probes: only `arch-data-probe` writes `.speccen/diagnostics/`, only the
     person starts it, and no phase queries a database's data.

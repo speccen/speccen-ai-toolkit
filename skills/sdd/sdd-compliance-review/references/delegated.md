@@ -1,7 +1,7 @@
 # Compliance & Review Phase (03) — autonomous mode
 
 **Applies when:** the effective mode of this phase is `autonomous`. Read it together with
-`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md`.
+`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`.
 
 > Part of the `sdd-compliance-review` skill (`../SKILL.md`). Step numbers, the Quality Criteria and section
 > names refer to that file. This file is the single source of truth for its content.
@@ -23,7 +23,7 @@
   unresolved open questions): answer what the basis decides, and record each answer as a
   delegated decision linked to its question, with its reach. A binding one also gets its
   binding placeholder ADR in the same step
-  (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Binding decisions). Material ones the basis does not decide go to the
+  (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Binding decisions). Material ones the basis does not decide go to the
   Architect as one stop round. One still undecided after that — answered "later" — becomes the
   placeholder ADR described in Step 6 (`status: PENDING`, which blocks exactly as it does today). When the Architect
   answers, they either edit the placeholder to `DECIDED` or ask you to record it — and then only
@@ -35,5 +35,5 @@
 - **End.** Write `## Delegate gate check` into `{{SUMMARY_FILE}}`, then transition. Send no
   Step 9 message.
 - **Verifier claims.** The code facts behind an ADR's rationale or a prototype's result
-  (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Gate test).
-- Decision basis, stop conditions and records: **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md`).
+  (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Gate test).
+- Decision basis, stop conditions and records: **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`).

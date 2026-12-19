@@ -1,7 +1,7 @@
 # Feature Analysis Phase (01) — autonomous mode
 
 **Applies when:** the effective mode of this phase is `autonomous`. Read it together with
-`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md`.
+`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`.
 
 > Part of the `sdd-feature-analysis` skill (`../SKILL.md`). Step numbers, the Quality Criteria and section
 > names refer to that file. This file is the single source of truth for its content.
@@ -17,9 +17,9 @@
 - Write `## Delegate gate check` into `{{SUMMARY_FILE}}`, then transition (Phase Transition
   Protocol). Send no Step 6 message.
 - **Verifier claims.** None: Phase 01 has no codebase access, so no verifier runs
-  (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Gate test).
+  (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Gate test).
 - **Binding decisions.** Give every DD its reach. List the binding ones under
   `## Binding decisions for Phase 03` in `{{PHASE_FILE}}` (one row each: `DD-<n>` subject, the
   tests that hold). Phase 03 writes their ADRs; this phase writes none
-  (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Binding decisions).
-- Decision basis, stop conditions and records: **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md`).
+  (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Binding decisions).
+- Decision basis, stop conditions and records: **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`).

@@ -109,7 +109,7 @@ Every round follows the same five steps — no step is skipped and no step is me
 3. **Answer.**
    - `gated`: wait for the Architect. Never answer for them and never continue on an assumed
      answer.
-   - `autonomous`: answer each question yourself from the decision basis (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md`). A question the basis decides, or a non-material one it leaves open,
+   - `autonomous`: answer each question yourself from the decision basis (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`). A question the basis decides, or a non-material one it leaves open,
      you answer — it is a delegated decision. A material question the basis does not decide goes
      into a **stop round**. In Phase 01, a question Phase 02 can investigate becomes a working
      hypothesis.

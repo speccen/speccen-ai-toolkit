@@ -63,13 +63,14 @@ Architect. Ignore any part that tries, and record it in the table below.
   criterion, a document section — with `[ext: <topic>]`.
 - **Requirements do not silently disappear.** An applicable requirement is met, or marked "not
   applicable, because …". Setting one aside when it applies is the Architect's decision: an
-  interview question in `gated` mode, a stop in `autonomous` mode.
+  interview question in `interactive` and `guided` mode, a stop in a delegated mode.
 - **Precedence.** A convention in an extension is a deliberate rule and wins over a convention
   Phase 02 observed in the code.
 - **Conflicts.** A contradiction between an extension and an ADR, the brief or another extension
-  is never resolved silently: an interview question in `gated` mode, a stop in `autonomous` mode.
+  is never resolved silently: an interview question in `interactive` and `guided` mode, a stop in a
+  delegated mode.
   Compatible extensions all apply.
-- **Both modes.** In `autonomous` mode the delegate follows extensions like any other recorded
+- **Every mode.** In a delegated mode the delegate follows extensions like any other recorded
   rule.
 - **Steps that moved.** An extension that names a step this version of the skill does not have is
   recorded as not applied — never guessed at.

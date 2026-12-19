@@ -1,7 +1,7 @@
 # Specification Phase (04) — autonomous mode
 
 **Applies when:** the effective mode of this phase is `autonomous`. Read it together with
-`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md`.
+`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`.
 
 > Part of the `sdd-specification` skill (`../SKILL.md`). Step numbers, the Quality Criteria and section
 > names refer to that file. This file is the single source of truth for its content.
@@ -34,5 +34,5 @@ and replaces Steps 9 and 10 with:
 - **Verifier claims.** The plan's anchors in the existing code: every file, symbol and integration
   point the plan changes or extends exists as described. At most one claim per plan step that
   touches existing code. The traceability rows stay with the self-check
-  (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md` → Gate test).
-- Decision basis, stop conditions and records: **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/autonomous-execution.md`).
+  (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md` → Gate test).
+- Decision basis, stop conditions and records: **Autonomous Execution** (`skills/sdd/sdd-governing-workflow/references/delegated-execution.md`).

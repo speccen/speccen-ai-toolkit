@@ -1,6 +1,6 @@
-# Autonomous Execution
+# Delegated Execution
 
-**Applies when:** a phase whose effective mode is `autonomous`, the end-of-run review, and any pass that audits delegated decisions (Phase 07).
+**Applies when:** a run in a delegated mode (`supervised` or `autonomous`), the Phase 01 gate test of a `guided` run, the end-of-run review, and any pass that audits delegated decisions (Phase 07).
 
 > Part of the governing skill (`../SKILL.md`). A bold section name without a file — for
 > example **Configuration** or **ADR Protocol** — refers to a section of `../SKILL.md`, or of
@@ -8,24 +8,24 @@
 
 ## The delegate
 
-In `autonomous` mode you act as **the Architect's delegate**. You take the Architect's seat for
+In a **delegated mode** — `supervised` or `autonomous` — you act as **the Architect's delegate**. You take the Architect's seat for
 decisions: where a skill says the Architect decides, signals, confirms, approves, accepts or
 rejects, you do it, on the basis below. You do **not** take the Architect's identity or the
 Architect's authority records. The Architect chose this mode in advance, and that choice is the
 authority you act under.
 
 Skills write **"the Architect or its delegate"** at every touchpoint you may take. It means the
-Architect when the phase's effective mode is `gated` and the delegate when it is `autonomous` —
-never either at will. Where a skill says **"the Architect"** alone, that item stays with the
-Architect even in `autonomous` mode (next section).
+Architect when the run's mode is `interactive` or `guided` and the delegate when it is a
+delegated mode — never either at will. Where a skill says **"the Architect"** alone, that item
+stays with the Architect even in a delegated mode (next section).
 
 Provenance is always honest. Every record you write says "decided under delegation
-(autonomous)" — never "the Architect decided" and never "I decided" (Invariant 6 still holds:
+(<mode>)" — `supervised` or `autonomous` — never "the Architect decided" and never "I decided" (Invariant 6 still holds:
 you are not an author).
 
 ## What stays with the Architect
 
-Even in `autonomous` mode, only the Architect:
+Even in a delegated mode, only the Architect:
 
 1. authors ADRs — the two exceptions are `status: PENDING` placeholders: the one Phase 03
    creates for an unresolved open question, and the binding placeholder you write for a binding
@@ -42,7 +42,7 @@ Even in `autonomous` mode, only the Architect:
    cannot;
 7. sets aside an extension requirement that applies (see Extensions).
 
-Everything else the Architect decides in `gated` mode is yours to decide in `autonomous` mode.
+Everything else the Architect decides in `interactive` mode is yours to decide in a delegated mode.
 
 ## Decision basis
 
@@ -60,12 +60,12 @@ seems best: you stop (see **Stop conditions**).
 
 ## Gate test
 
-At the end of every `autonomous` phase, before the transition, run the **gate test**:
+At the end of every phase of a delegated mode — and at the end of Phase 01 in `guided` — before the transition, run the **gate test**:
 
 - Evaluate the phase's own Quality Criteria checklist **item by item with cited evidence** — a
   file, anchor, scenario id or test name. A criterion that asks for the Architect's signal or
   approval is met by your recorded decision and its basis.
-- Run the phase-specific checks in the phase skill's `references/autonomous.md` (its **Mode behaviour**).
+- Run the phase-specific checks in the phase skill's `references/delegated.md` (its **Mode behaviour**).
 - Write the result into the phase's `summary.md` under the fixed heading
   `## Delegate gate check`: one row per item — `item | result | evidence | verified`.
 - **Who checks what.** The self-check owns everything inside the bundle. The verifier owns only
@@ -88,7 +88,7 @@ At the end of every `autonomous` phase, before the transition, run the **gate te
     change does not touch is cited by file and is not on the list.
   - **Hard cap: 15 claims per run.** If more qualify, keep the 15 whose failure would change a
     conclusion, and mark the rest `not on list — low risk`.
-  - Each phase's `references/autonomous.md` names the source of its claims.
+  - Each phase's `references/delegated.md` names the source of its claims.
 - **Self-check.** Check every row yourself for the seven common failures, and fix what you find.
   Run it at the same time as the verifier (next bullet):
   1. **Quotes** — every quote of the Architect matches `log.md` word for word.
@@ -134,8 +134,8 @@ At the end of every `autonomous` phase, before the transition, run the **gate te
 - No question of this phase that was parked with "later" is still unanswered.
 - Every active extension of this phase was applied: each applicable requirement is met or marked
   "not applicable, because …", and the Extensions table in `phase.md` is complete.
-- If any item fails, fix it and run the test again — up to the phase's effective `fixes`
-  attempts (Configuration; default `5`). A later verifier run re-checks only (a) the `wrong`
+- If any item fails, fix it and run the test again — up to `repairs.gate` attempts
+  (Configuration; default `5`). A later verifier run re-checks only (a) the `wrong`
   claims, (b) the claims whose file changed during the fix, and (c) any `noticed:` line promoted
   to a claim. Slips are never re-checked. Rows it does not re-check keep their last
   `confirmed (run N)`.
@@ -152,7 +152,7 @@ At the end of every `autonomous` phase, before the transition, run the **gate te
   `MATERIAL — unconfirmed`. Each new or changed entry keeps the decision's answer and states
   the repair; the review round still puts every one of them to the Architect.
 
-  Log each attempt as `fix attempt <n> of <fixes>: run <N> failed rows <list>`.
+  Log each attempt as `fix attempt <n> of <repairs.gate>: run <N> failed rows <list>`.
 - After a stop, the Architect's answer sets which claims the next verifier run re-checks, and
   whether further fix attempts are allowed. Without that, one run follows, and a `wrong` claim
   stops again. Claims it does not re-check keep their last result. The verifier reports on every
@@ -165,7 +165,7 @@ passed.
 
 When a decision arises that the basis leaves open and that is **not material**, decide it. If the
 answer could reasonably have gone another way and it affects the work product, record it in
-`delegated-decisions.md`. Pure style within the conventions is not recorded. A **binding**
+`decisions.md`. Pure style within the conventions is not recorded. A **binding**
 decision is always recorded, also when the basis decides it (**Binding decisions** below).
 
 Give every decision you record its **reach** (governing skill → Gate Enforcement → Binding
@@ -184,16 +184,17 @@ decision that the basis does not determine is a stop.
 Stop — do not continue, do not guess — when:
 
 1. the basis leaves more than one reasonable answer to a **material** decision — unless the
-   phase's effective `stops` is `proceed` (see **Proceeding on a proposal**);
+   mode is `autonomous` (see **Proceeding on a proposal**);
 2. the basis conflicts with itself: ADR against ADR, or an ADR against the brief;
 3. a new dependency is needed;
 4. a deviation goes beyond implementation detail — it would change an acceptance scenario, a
    contract, the scope or the **Why** of its plan phase (smaller deviations you decide and
    record);
-5. a gate test still fails after the fix budget, makes no progress, or needs a fix that changes
-   a conclusion, an ADR or what a delegated decision decides (Gate test);
-6. a planned test still fails after the retry budget: a rejected implementation is reverted and
-   retried **at most twice**, and the Phase 03 loop runs **at most two** iterations;
+5. a gate test still fails after `repairs.gate` attempts, makes no progress, or needs a fix
+   that changes a conclusion, an ADR or what a delegated decision decides (Gate test);
+6. a planned test still fails after `repairs.tests` reverts and retries (default `2`): a
+   rejected implementation is reverted and retried at most that many times. The Phase 03 loop
+   runs at most two iterations.
 7. an action is irreversible or outside the skills — a force-push, a deploy, deleting data, any
    external side effect, or a revert that cannot be limited to the files this iteration changed
    (creating prototype worktrees and branches as Phase 03 Step 5a defines is not such an action;
@@ -201,12 +202,12 @@ Stop — do not continue, do not guess — when:
 8. this host cannot run a check the gate test requires, for example the planned tests.
 
 In Phase 01, an open question that Phase 02 can investigate is a working hypothesis, not a stop
-— see `skills/sdd/sdd-feature-analysis/references/autonomous.md`.
+— see `skills/sdd/sdd-feature-analysis/references/delegated.md`.
 
 A stop produces:
 
 - `STATE.md`: `Phase Status` → `AWAITING ARCHITECT REVIEW`; `Pending Architect Action` →
-  `Stopped (autonomous) — <one-line reason>`, where an item the reason names has its
+  `Stopped (<mode>) — <one-line reason>`, where an item the reason names has its
   `[number | text]` subject;
 - the phase's `summary.md`: an open item with the exact question, the options, your lean and the
   evidence — every item with a `[number | text]` subject, readable without the rest of the bundle
@@ -219,12 +220,12 @@ Collect before you stop: carry on only with work that does not depend on the ope
 put them to the Architect together. Then wait. The Architect's answers are logged verbatim
 (Invariant 5) and become part of the basis. "Later" parks a question that does not block the rest
 of the phase — the run carries on, but that phase's gate test cannot pass while it is open. The
-mode stays `autonomous` — a stop does not change it. Never continue on an assumed answer.
+mode stays as it is — a stop does not change it. Never continue on an assumed answer.
 
 ## Proceeding on a proposal
 
-`stops` (see Configuration) decides what condition 1 does. With `ask` — the default — it is a
-stop. With `proceed`, you do not halt on a material decision the basis leaves open:
+The mode decides what condition 1 does. In `supervised` it is a stop. In `autonomous` you do not
+halt on a material decision the basis leaves open:
 
 - Take your own **proposed answer** (the one you would have put in the stop round) and carry on.
   Choose the answer the basis supports best; where it supports none, the most reversible one.
@@ -232,7 +233,7 @@ stop. With `proceed`, you do not halt on a material decision the basis leaves op
   visible in the review round, and in the phase `summary.md` under its open items, with a
   `[number | text]` subject (Structured questions).
 - If the decision is binding, also write its binding placeholder ADR (**Binding decisions**).
-- Condition 1 is the **only** stop `proceed` removes. Conditions 2 to 8 stay hard stops: they
+- Condition 1 is the **only** stop `autonomous` removes. Conditions 2 to 8 stay hard stops: they
   mean the basis is broken, or the action is not yours to take.
 - The Architect's answers in the review round are logged verbatim and become basis for later
   phases. An `OVERRIDDEN` decision re-enters Phase 03 through the ADR Protocol, as for any
@@ -250,9 +251,9 @@ decisions) gets an ADR in addition to its `DD-<n>`. You do not decide that ADR: 
 - **Where.** `adrs/<prefix>.<short_snake_case>.md`. In Phases 04 and 05, also list it under
   `## ADRs raised in this phase` (anchor `adrs-raised`) in `phase.md` and `summary.md`. Phase
   03 lists it in its ADR table, with compliance `pending decision`.
-- **It does not stop the run** under `stops: ask` or `proceed`. A binding decision the basis
-  does not determine is still a stop under `ask` (stop condition 1); the placeholder is for the
-  binding decisions you do answer.
+- **It does not stop the run** in `supervised` or `autonomous`. A binding decision the basis
+  does not determine is still a stop in `supervised` (stop condition 1); the placeholder is for
+  the binding decisions you do answer.
 - **It does not block a gate**, and writing it does not run **ADR Protocol** steps 4–5. It stays
   `PENDING` until the Architect decides it; the end-of-run report counts it.
 - **The DD keeps its answer.** Work goes on with your proposed answer, exactly as without the
@@ -280,7 +281,7 @@ description: <one-line summary of the question>
 | **Status** | PENDING ARCHITECT INPUT |
 | **Context** | [why it had to be decided, and the options] |
 | **Reach** | B-1 — [evidence] <br/> B-4 — [evidence] |
-| **Delegated decision** | [DD-<n>](../delegated-decisions.md#dd-<n>) |
+| **Delegated decision** | [DD-<n>](../decisions.md#dd-<n>) |
 | **Decision** | Proposed by the delegate, not decided: [the DD's answer] |
 
 <a id="consequences"></a>
@@ -296,18 +297,19 @@ then append its compliance response (governing skill → Binding decisions). If 
 deletes a placeholder instead, write `none — placeholder deleted by the Architect (<date>)` in
 the DD's **ADR** row.
 
-## Delegated decisions record
+## Decisions record
 
-`delegated-decisions.md` is an append-only bundle file, created at the first recorded decision (a
-bundle that never runs `autonomous` has none). Entries are numbered `DD-1`, `DD-2`, …:
+`decisions.md` is an append-only bundle file, created at the first recorded decision (a bundle
+that never runs in a delegated mode has none). Entries are numbered `DD-1`, `DD-2`, …. A bundle
+created before version 6 keeps `delegated-decisions.md`; read it when `decisions.md` is absent.
 
 ```markdown
 ---
-type: DelegatedDecisions
-description: Decisions taken under delegation in autonomous mode — review, adopt or override
+type: Decisions
+description: Decisions taken under delegation — review, adopt or override
 ---
 
-# [FEATURE_NAME] — Delegated Decisions
+# [FEATURE_NAME] — Decisions
 
 [Index](./index.md) · [State](./STATE.md) · [Log](./log.md)
 
@@ -321,10 +323,10 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **When** | YYYY-MM-DD HH:MM UTC |
 | **Question** | [what had to be decided] |
 | **Interview question** | [its reference, for example `01/7` — when the decision came from an interview] |
-| **Decision** | [what was decided under delegation (autonomous)] |
+| **Decision** | [what was decided under delegation (<mode>)] |
 | **Basis** | [ADR ids, log.md entries, convention names, frozen-artifact anchors] |
 | **Alternatives** | [the options not taken] |
-| **Materiality** | [`not material` · `MATERIAL — unconfirmed` (taken under `stops: proceed`)] |
+| **Materiality** | [`not material` · `MATERIAL — unconfirmed` (taken under `autonomous`)] |
 | **Reach** | [`local` · `binding (B-<n>, …)` — each test that holds, with its evidence] |
 | **ADR** | [the binding ADR that links back — binding decisions only; or `none — <why>`] |
 | **Status** | DELEGATED |
@@ -344,11 +346,11 @@ A decision recorded before the **Reach** row existed has no reach. Do not add on
 
 ## Transitions and the end of a run
 
-An `autonomous` transition runs the Phase Transition Protocol as written, with the passed gate
+A delegated-mode transition runs the Phase Transition Protocol as written, with the passed gate
 test as its trigger. The phase-boundary commits are the Architect's revert points.
 
 The run continues from phase to phase until a stop, or until Phase 06 completes. When Phase 06
-completes under `autonomous`: `STATE.md` shows `CLOSE-OUT PHASE` / `COMPLETE` with `Pending
+completes in a delegated mode: `STATE.md` shows `CLOSE-OUT PHASE` / `COMPLETE` with `Pending
 Architect Action` → `Decide the binding ADRs, review the delegated decisions and decide the
 graduation proposal` (the first part only when a binding ADR is pending); the
 discretionary graduation proposal is prepared and left pending; the optional passes are named, never
