@@ -26,8 +26,8 @@ type: Index
 
 | File | Type | Status | Description |
 |---|---|---|---|
-| [phase](./phase-02-code-analysis/phase.md) | Phase | IN PROGRESS | Code analysis of the command, the governing skill and the phase skills a factory mode changes |
-| [summary](./phase-02-code-analysis/summary.md) | Summary | IN PROGRESS | Code analysis in progress |
+| [phase](./phase-02-code-analysis/phase.md) | Phase | COMPLETE | Factory touches the start command, the session start, the delegated-execution rules, the phase map and four phase skills; nothing today branches, pushes or opens a PR, and nine locked guardrail sentences refuse factory |
+| [summary](./phase-02-code-analysis/summary.md) | Summary | COMPLETE | Factory fits as a third delegated mode with one overlay; nine locked guardrail sentences and two part-1 tests state today's refusal; nothing branches, pushes or opens a PR yet |
 
 ## Files
 
