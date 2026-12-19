@@ -1,0 +1,21 @@
+---
+type: "Entity"
+kind: "entity-domain"
+id: "Refund"
+codebase: "harbour_events"
+description: "State rules of Refund: 0 state properties, 1 rules"
+---
+
+# `Refund` — state rules
+
+Model: [`Refund`](../../../components/harbour_events/models/Refund.md) in the components layer.
+
+## Implicit side effects
+
+### `side-effect:Refund.created_at@default`
+
+- Provenance: **declared**
+- Effect: database default now()
+- Governs: column `billing.refund.created_at`
+- Enforced at:
+  - `billing.refund` default of created_at — `now()` (declared)

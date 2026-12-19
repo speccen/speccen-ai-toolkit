@@ -327,7 +327,7 @@ class IndexTests(unittest.TestCase):
 
             def section(text, name):
                 m = re.search(rf"^## {name}\n.*?(?=^## |\Z)", text, re.S | re.M)
-                return m.group(0) if m else None
+                return m.group(0).rstrip("\n") if m else None
             for name in ("Data stores", "Components"):
                 self.assertEqual(section(index, name), section(without, name))
         finally:

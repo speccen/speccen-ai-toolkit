@@ -1,0 +1,21 @@
+---
+type: "Entity"
+kind: "entity-domain"
+id: "InvoiceLine"
+codebase: "harbour_events"
+description: "State rules of InvoiceLine: 0 state properties, 1 rules"
+---
+
+# `InvoiceLine` — state rules
+
+Model: [`InvoiceLine`](../../../components/harbour_events/models/InvoiceLine.md) in the components layer.
+
+## Implicit side effects
+
+### `side-effect:InvoiceLine.created_at@default`
+
+- Provenance: **declared**
+- Effect: database default now()
+- Governs: column `billing.invoice_line.created_at`
+- Enforced at:
+  - `billing.invoice_line` default of created_at — `now()` (declared)

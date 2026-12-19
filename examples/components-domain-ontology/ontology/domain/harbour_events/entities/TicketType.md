@@ -1,0 +1,21 @@
+---
+type: "Entity"
+kind: "entity-domain"
+id: "TicketType"
+codebase: "harbour_events"
+description: "State rules of TicketType: 0 state properties, 1 rules"
+---
+
+# `TicketType` — state rules
+
+Model: [`TicketType`](../../../components/harbour_events/models/TicketType.md) in the components layer.
+
+## Implicit side effects
+
+### `side-effect:TicketType.created_at@default`
+
+- Provenance: **declared**
+- Effect: database default now()
+- Governs: column `events.ticket_type.created_at`
+- Enforced at:
+  - `events.ticket_type` default of created_at — `now()` (declared)

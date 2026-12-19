@@ -1,0 +1,29 @@
+---
+type: "Entity"
+kind: "entity-domain"
+id: "Seat"
+codebase: "harbour_events"
+description: "State rules of Seat: 0 state properties, 2 rules"
+---
+
+# `Seat` — state rules
+
+Model: [`Seat`](../../../components/harbour_events/models/Seat.md) in the components layer.
+
+## Implicit side effects
+
+### `side-effect:Seat.Accessible@default`
+
+- Provenance: **declared**
+- Effect: database default false
+- Governs: column `events.seat.accessible`
+- Enforced at:
+  - `events.seat` default of accessible — `false` (declared)
+
+### `side-effect:Seat.created_at@default`
+
+- Provenance: **declared**
+- Effect: database default now()
+- Governs: column `events.seat.created_at`
+- Enforced at:
+  - `events.seat` default of created_at — `now()` (declared)

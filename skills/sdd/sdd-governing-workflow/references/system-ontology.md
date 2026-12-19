@@ -10,9 +10,11 @@
 ## What it is
 
 The system ontology is a set of plain files with facts about the system, derived from a source of
-truth by the `arch-ontology-*` skills. It has two layers today — the data stores, from
-`arch-ontology-data-store`, and the components layer of the codebases, from `arch-ontology-components`
-— and a business capability layer is planned on top:
+truth by the `arch-ontology-*` skills. It has three layers today — the data stores, from
+`arch-ontology-data-store`; the components layer of the codebases, from `arch-ontology-components`;
+and the domain layer, the state rules of a codebase, from `arch-ontology-components-domain` — and a
+behaviour layer (the rules that drive how components call each other) and a business capability
+layer are planned on top:
 
 ```
 .speccen/architecture/ontology/
@@ -37,7 +39,20 @@ truth by the `arch-ontology-*` skills. It has two layers today — the data stor
     ├── components.json                   the full model, for scripts
     ├── view.html                         a view for people — never read by a phase
     └── certified.json, classification.json   the person's confirmations and the agent's role proposals
+└── domain/<codebase>/
+    ├── summary.md                        lifecycles, the state rules by kind, what needs attention
+    ├── entities/<Entity>.md              one page per entity: its state properties and every state
+    │                                     rule on it, each with where it is enforced and its provenance
+    ├── domain.json                       the full model, for scripts (rules in speccen.ontology.rules/1)
+    ├── view.html                         state diagrams for people — never read by a phase
+    └── certified.json, proposals.json    the person's confirmations and the agent's proposals
 ```
+
+**Rules.** Every business rule is one record in the shared rule format
+(`skills/arch/rule-model.md`). It has a stable id built from what it governs, for example
+`transition:Order.Status->Submitted@OrderAccess.Submit`. It also has a kind and its enforcement
+points: `file:line` in code, or a table and constraint in the database. A rule's **statement** is an
+agent's sentence. It stays `inferred` until the person certifies the rule.
 
 **Provenance.** Every fact in the data-store layer is `declared` by the database catalog. In the
 components layer every role and link states its provenance: `declared` (read from the code at its
@@ -84,6 +99,26 @@ For the components layer:
 4. `components.json` only for a question across many components (for example, every operation that
    writes a given table) — query it rather than reading it whole.
 
+For the domain layer:
+
+1. The codebase's domain `summary.md`. It has these sections:
+   - every lifecycle, with its states and, when the set of states lives in a lookup table, the
+     table that holds it ("held as data");
+   - the rule catalogue by kind: transitions, cross-field invariants, implicit side effects, hidden
+     visibility, state-dependent behaviour, reactions;
+   - "Needs attention".
+2. Only the entity pages the work touches: `entities/<Entity>.md`. A page holds every state rule on
+   the entity, with these details:
+   - transitions, with their guards as written, the thrown exception and the operations that
+     perform them;
+   - invariants, side effects (save hooks, soft deletes, defaults, concurrency tokens) and visibility
+     rules (query filters);
+   - each rule's enforcement points, with their provenance.
+
+   Read the entity pages before a change to how an entity is saved, read, deleted or moved
+   between states.
+3. `domain.json` only for a question across many entities. Query it rather than reading it whole.
+
 Searches over the ontology may run as search units ([subagent-execution.md](subagent-execution.md)
 → Search), like searches over the code.
 
@@ -99,6 +134,22 @@ Searches over the ontology may run as search units ([subagent-execution.md](suba
   its provenance. **It cannot establish** what reflection, source generators, convention-based DI,
   raw SQL, stored procedures, delegates or events do: such calls and tables are missing, not wrong.
   Treat an `inferred` link as a hypothesis to check in the code before a finding rests on it.
+- **The domain layer can establish** the state rules the source text and the catalog state:
+  - writes to state properties with their literal or enum values, traced one call level;
+  - guards and guard clauses as written;
+  - cross-field checks;
+  - save hooks, query filters, defaults and concurrency tokens;
+  - events raised with a transition.
+
+  **It cannot establish** these things:
+  - states held as data in a lookup table, because the table is named, never read;
+  - triggers;
+  - values traced further than one call;
+  - guards in other forms;
+  - the chains of event handlers.
+
+  A lifecycle may therefore be incomplete. "Needs attention" says where. A statement is a
+  hypothesis until it is `certified`.
 - **It is a snapshot.** It may lag behind the code. Before a finding rests on it, check it
   against the code's own data definitions (migrations, models, DDL scripts, ORM mappings):
   - Agreement: cite both.
@@ -113,7 +164,9 @@ Searches over the ontology may run as search units ([subagent-execution.md](suba
 Cite an ontology fact like code evidence, with its path and the fact:
 `ontology: data-stores/<database>/tables/<schema>.<table>.md — FK_X: (A) → schema.T (Id), on delete CASCADE`,
 or, for a component link, with its id and provenance:
-`ontology: components/<codebase>/components/BookingManager.md — call:BookingManager.Book->PricingEngine.Price (declared, Managers/BookingManager.cs:34)`.
+`ontology: components/<codebase>/components/BookingManager.md — call:BookingManager.Book->PricingEngine.Price (declared, Managers/BookingManager.cs:34)`,
+or, for a state rule, with its rule id and provenance:
+`ontology: domain/<codebase>/entities/Order.md — transition:Order.Status->Submitted@OrderAccess.Submit (declared, Access/OrderAccess.cs:29)`.
 Quote only the rows the finding needs; never copy whole pages or `schema.json` into the bundle.
 
 ## When the work changes a data store
@@ -124,7 +177,9 @@ a structural change outside that list as a deviation. Phase 06 reports, among th
 is now stale and that the person can regenerate it with `/speccen:arch-ontology-data-store`.
 Likewise, when the change adds, removes or rewires components, operations or data access in a
 codebase the components layer describes, Phase 06 reports that layer as stale
-(`/speccen:arch-ontology-components`). No phase regenerates either.
+(`/speccen:arch-ontology-components`). When the change alters how an entity's state is written,
+guarded, saved, filtered or raised as an event, Phase 06 reports the domain layer as stale
+(`/speccen:arch-ontology-components-domain`). No phase regenerates any of them.
 
 ## When it is missing or incomplete
 

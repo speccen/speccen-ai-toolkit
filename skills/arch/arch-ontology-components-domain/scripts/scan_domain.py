@@ -1,6 +1,398 @@
 #!/usr/bin/env python3
-"""Statement facts of a C# codebase for the domain layer, read as text on scan_csharp.py's helpers."""
+"""Statement facts of a C# codebase for the domain layer, read as text — without building it.
+
+    python scan_domain.py <source-folder>      print the facts as JSON (configuration values left out)
+
+Standard library only. It loads the components skill's scanner (scan_csharp.py) by path and uses its
+text helpers (mask, match_brace, match_paren, _members, Source, TYPE_DECL, …), so both skills read C#
+the same way; scan_csharp.py itself is not changed. A fact is reported only where a pattern states it
+with certainty, at its file:line. Facts:
+
+  base        scan_csharp.scan(root): types with properties and attributes, DbSets, registrations,
+              configuration keys (values only in memory, for the leak check)
+  methods     per type and method: parameters, local variable types (declared, or `var x = …<DbSet>…`)
+  writes      `<receiver>.<Property> = <value>;` and `new <Type> { <Property> = <value> }` in method
+              bodies, with the value's kind (literal, member, parameter, other), the conditions of the
+              enclosing if / else if / case, and the guard clauses `if (…) throw new X(…)` before it
+  conditions  `switch (<receiver>.<Property>)` and `if (… <receiver>.<Property> ==|!= <value> …)`
+  ef          HasQueryFilter, HasCheckConstraint, HasConversion, HasDefaultValue(Sql),
+              HasComputedColumnSql, IsConcurrencyToken, IsRowVersion, ValueGeneratedOn…
+  save_hooks  SaveChanges / SaveChangesAsync overrides on a DbContext, and save interceptors, with
+              the writes in them and the entity types they name
+  events      event types (INotification), handlers (INotificationHandler<T>), and raises
+              (`.Publish|Send|AddDomainEvent|Raise(new <Event>(…))`)
+"""
+
+import importlib.util
+import json
+import pathlib
+import re
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+SCAN_CSHARP = HERE.parent.parent / "arch-ontology-components" / "scripts" / "scan_csharp.py"
+IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
+ASSIGN = re.compile(r"(?<![\w.])(?P<recv>" + IDENT + r"(?:\s*!)?(?:\s*\.\s*" + IDENT + r"(?:\s*!)?)*)\s*\.\s*(?P<prop>" + IDENT + r")\s*=(?![=>])")
+INIT = re.compile(r"\bnew\s+(?P<type>" + IDENT + r")\s*(?:\(\s*\))?\s*\{")
+GUARD = re.compile(r"\bif\s*\(")
+THROW = re.compile(r"\s*\{?\s*throw\s+new\s+(?P<type>[\w.]+)")
+SWITCH = re.compile(r"\bswitch\s*\(\s*(?P<recv>" + IDENT + r")\s*!?\s*\.\s*(?P<prop>" + IDENT + r")\s*\)")
+CASE = re.compile(r"\bcase\s+(?:" + IDENT + r"\s*\.\s*)?(?P<val>" + IDENT + r"|\"[^\"]*\")\s*:")
+COMPARE = re.compile(r"(?<![\w.])(?P<recv>" + IDENT + r")\s*!?\s*\.\s*(?P<prop>" + IDENT + r")\s*(?P<op>==|!=)\s*(?P<val>(?:" + IDENT + r"\s*\.\s*)?" + IDENT + r"|\"[^\"]*\")")
+LOCAL_DECL = re.compile(r"(?<![\w.<])(?P<type>" + IDENT + r")\??\s+(?P<name>" + IDENT + r")\s*=(?![=>])")
+LOCAL_VAR_DBSET = re.compile(r"\bvar\s+(?P<name>" + IDENT + r")\s*=\s*(?:await\s+)?" + IDENT + r"\s*\.\s*(?P<set>" + IDENT + r")\s*\.")
+FOREACH = re.compile(r"\bforeach\s*\(\s*var\s+(?P<name>" + IDENT + r")\s+in\s+(?P<src>[^)]*)\)")
+ENTRIES = re.compile(r"\bEntries\s*<\s*(?P<type>" + IDENT + r")\s*>")
+RAISE = re.compile(r"\.\s*(?P<verb>Publish|Send|AddDomainEvent|Raise)\s*\(\s*new\s+(?P<event>" + IDENT + r")\s*\(")
+ENTITY_CALL = re.compile(r"\.\s*Entity\s*<\s*(?P<entity>[\w.]+)\s*>\s*\(\s*\)")
+PROPERTY_CALL = re.compile(r"\.\s*Property\s*\(\s*" + IDENT + r"\s*=>\s*" + IDENT + r"\s*\.\s*(?P<prop>" + IDENT + r")\s*\)")
+KEYWORDS = {"if", "for", "foreach", "while", "switch", "catch", "using", "lock", "return", "new", "await", "throw", "var",
+            "case", "else", "do", "try", "finally", "yield", "in", "out", "ref", "is", "as", "default", "public", "private",
+            "protected", "internal", "static", "readonly", "const"}
+
+
+def _load_csharp():
+    spec = importlib.util.spec_from_file_location("scan_csharp_for_domain", SCAN_CSHARP)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+CS = _load_csharp()
+
+
+def _short(type_text):
+    return CS.short(type_text) if type_text else type_text
+
+
+def _squash(text):
+    return " ".join(text.split())
+
+
+def _statement_end(s, start, limit):
+    """Offset of the `;` that ends the expression starting at start, skipping nested brackets."""
+    depth = 0
+    for k in range(start, limit):
+        c = s[k]
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            if depth == 0:
+                return k
+            depth -= 1
+        elif c in ";," and depth == 0:
+            return k
+    return limit
+
+
+def _value(src, start, end, params):
+    """The value text of an assignment and its kind: literal, member (X.Y), parameter or other."""
+    text = _squash(src.code[start:end]).rstrip(";").strip()
+    m = re.fullmatch(r'"([^"\\]*)"', text)
+    if m:
+        return text, "literal", m.group(1)
+    if re.fullmatch(r"-?\d+(?:\.\d+)?[mMdDfFlL]?|true|false", text):
+        return text, "literal", text
+    m = re.fullmatch(r"(" + IDENT + r")\s*\.\s*(" + IDENT + r")", text)
+    if m:
+        return text, "member", {"type": m.group(1), "member": m.group(2)}
+    if text in params:
+        return text, "parameter", text
+    return text, "other", None
+
+
+def _enclosing(s, span, offset):
+    """Brace offsets that enclose offset inside the method span, outermost first."""
+    stack = []
+    for k in range(span[0], offset):
+        if s[k] == "{":
+            stack.append(k)
+        elif s[k] == "}" and stack:
+            stack.pop()
+    return stack
+
+
+def _header(s, brace, floor):
+    """The text before a block's opening brace, back to the previous statement boundary."""
+    k = brace - 1
+    depth = 0
+    while k > floor:
+        c = s[k]
+        if c == ")":
+            depth += 1
+        elif c == "(":
+            depth -= 1
+        elif c in ";{}" and depth == 0:
+            break
+        k -= 1
+    return k + 1
+
+
+def _condition(src, start, limit):
+    """The condition text of `if (…)` found at or after start (before limit), and its line."""
+    m = GUARD.search(src.struct, start, limit)
+    if not m:
+        return None
+    close = CS.match_paren(src.struct, m.end() - 1)
+    return {"text": _squash(src.code[m.end():close]), "line": src.line(m.start()), "end": close}
+
+
+def _guards(src, span, offset):
+    """The conditions that guard a statement: enclosing if / else if / case, a braceless if directly
+    before it, and guard clauses `if (…) throw new X(…);` earlier in the same method."""
+    s = src.struct
+    out = []
+    for brace in _enclosing(s, span, offset):
+        head = _header(s, brace, span[0])
+        text = s[head:brace]
+        if re.match(r"\s*(?:else\s+)?if\s*\(", text):
+            c = _condition(src, head, brace)
+            if c:
+                out.append({"kind": "if", "text": c["text"], "line": c["line"], "throws": None})
+        elif re.match(r"\s*else\s*$", text):
+            out.append({"kind": "else", "text": "else", "line": src.line(brace), "throws": None})
+        cases = [m for m in CASE.finditer(s, brace, offset) if not _enclosing(s, (brace + 1, offset), m.start())]
+        if cases and re.match(r"\s*switch\s*\(", s[_header(s, brace, span[0]):brace]):
+            last = cases[-1]
+            out.append({"kind": "case", "text": _squash(src.code[last.start():last.end()]), "line": src.line(last.start()), "throws": None})
+    # a braceless if directly before the statement
+    stmt = _header(s, offset, span[0])
+    c = _condition(src, stmt, offset)
+    if c and not s[c["end"] + 1:offset].strip().startswith("throw"):
+        out.append({"kind": "if", "text": c["text"], "line": c["line"], "throws": None})
+    # guard clauses before the statement, at the same or an outer block
+    depth_here = len(_enclosing(s, span, offset))
+    for m in GUARD.finditer(s, span[0], offset):
+        close = CS.match_paren(s, m.end() - 1)
+        if close >= offset:
+            continue
+        t = THROW.match(s, close + 1)
+        if not t or len(_enclosing(s, span, m.start())) > depth_here:
+            continue
+        out.append({"kind": "guard", "text": _squash(src.code[m.end():close]), "line": src.line(m.start()),
+                    "throws": _short(t.group("type"))})
+    return out
+
+
+def _locals(src, span, params):
+    """Local variable types in a method: parameters, `T x = …`, `var x = …<DbSet>.…`, and
+    `foreach (var e in X.Entries<T>())`."""
+    s = src.struct
+    out = {p["name"]: {"type": _short(p["type"])} for p in params}
+    for m in LOCAL_DECL.finditer(s, span[0], span[1]):
+        if m.group("type") not in KEYWORDS and m.group("name") not in out:
+            out[m.group("name")] = {"type": m.group("type")}
+    for m in LOCAL_VAR_DBSET.finditer(s, span[0], span[1]):
+        out[m.group("name")] = {"dbset": m.group("set")}
+    for m in FOREACH.finditer(s, span[0], span[1]):
+        e = ENTRIES.search(m.group("src"))
+        if e:
+            out[m.group("name")] = {"entry_of": e.group("type")}
+    return out
+
+
+def _writes(src, span, params, owner, method):
+    s = src.struct
+    out = []
+    names = {p["name"] for p in params}
+    for m in ASSIGN.finditer(s, span[0], span[1]):
+        recv = re.sub(r"\s|!", "", m.group("recv"))
+        end = _statement_end(s, m.end(), span[1])
+        text, kind, value = _value(src, m.end(), end, names)
+        out.append({"type": owner, "method": method, "file": src.rel, "line": src.line(m.start("prop")),
+                    "receiver": recv, "property": m.group("prop"), "text": _squash(src.code[m.start():end]),
+                    "value_text": text, "value_kind": kind, "value": value, "guards": _guards(src, span, m.start()),
+                    "params": [p["name"] for p in params]})
+    for m in INIT.finditer(s, span[0], span[1]):
+        close = CS.match_brace(s, m.end() - 1)
+        for part_start, part in _parts(s, m.end(), close):
+            pm = re.match(r"\s*(" + IDENT + r")\s*=(?![=>])", part)
+            if not pm:
+                continue
+            vstart = part_start + pm.end()
+            vend = part_start + len(part)
+            text, kind, value = _value(src, vstart, vend, names)
+            out.append({"type": owner, "method": method, "file": src.rel, "line": src.line(part_start + pm.start(1)),
+                        "receiver": f"new {m.group('type')}", "initializer_of": m.group("type"), "property": pm.group(1),
+                        "text": _squash(src.code[part_start:vend]), "value_text": text, "value_kind": kind, "value": value,
+                        "guards": _guards(src, span, m.start()), "params": [p["name"] for p in params]})
+    return out
+
+
+INVOKE = re.compile(r"(?<![\w.])(?P<recv>" + IDENT + r")\s*\.\s*(?P<member>" + IDENT + r")\s*(?:<[^>()]*>)?\s*\(")
+
+
+def _invocations(src, span, owner, method):
+    """Every `<receiver>.<Member>(<arguments>)` in a method body, with each argument's text."""
+    s, out = src.struct, []
+    for m in INVOKE.finditer(s, span[0], span[1]):
+        close = CS.match_paren(s, m.end() - 1)
+        args = [_squash(src.code[b:b + len(p)]) for b, p in _parts(s, m.end(), close)]
+        out.append({"type": owner, "method": method, "file": src.rel, "line": src.line(m.start("member")),
+                    "receiver": m.group("recv"), "member": m.group("member"), "args": args})
+    return out
+
+
+def _parts(s, start, end):
+    """Top-level comma-separated parts of s[start:end], each with its start offset."""
+    parts, depth, begin = [], 0, start
+    for k in range(start, end):
+        c = s[k]
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        elif c == "," and depth == 0:
+            parts.append((begin, s[begin:k]))
+            begin = k + 1
+    parts.append((begin, s[begin:end]))
+    return [(b, p) for b, p in parts if p.strip()]
+
+
+def _conditions(src, span, owner, method):
+    s = src.struct
+    out = []
+    for m in SWITCH.finditer(s, span[0], span[1]):
+        brace = s.find("{", m.end())
+        close = CS.match_brace(s, brace) if brace >= 0 else m.end()
+        values = []
+        for c in CASE.finditer(s, brace, close):
+            v = c.group("val").strip('"')
+            if v not in values:
+                values.append(v)
+        out.append({"type": owner, "method": method, "file": src.rel, "line": src.line(m.start()), "form": "switch",
+                    "receiver": m.group("recv"), "property": m.group("prop"), "values": values,
+                    "text": _squash(src.code[m.start():CS.match_paren(s, s.index("(", m.start()))+1])})
+    for g in GUARD.finditer(s, span[0], span[1]):
+        close = CS.match_paren(s, g.end() - 1)
+        cond_code = src.code[g.end():close]
+        for c in COMPARE.finditer(s, g.end(), close):
+            val = re.sub(r"\s", "", src.code[c.start("val"):c.end("val")]).split(".")[-1].strip('"')
+            out.append({"type": owner, "method": method, "file": src.rel, "line": src.line(g.start()), "form": "if",
+                        "receiver": c.group("recv"), "property": c.group("prop"), "values": [val],
+                        "text": _squash(cond_code)})
+    return out
+
+
+def _ef(src, bases_of):
+    """EF Core fluent rules per entity: in `Entity<T>()…;` statements and in IEntityTypeConfiguration<T> bodies."""
+    s, out = src.struct, []
+
+    def scan_statement(entity, start, end):
+        prop = None
+        for m in re.finditer(r"\.\s*(?P<call>" + IDENT + r")\s*(?:<[^>()]*>)?\s*\(", s[start:end]):
+            call = m.group("call")
+            at = start + m.start()
+            open_paren = start + m.end() - 1
+            close = CS.match_paren(s, open_paren)
+            args = src.code[open_paren + 1:close]
+            line = src.line(at)
+            if call == "Property":
+                pm = PROPERTY_CALL.match(s, at)
+                prop = pm.group("prop") if pm else None
+            elif call == "HasQueryFilter":
+                out.append({"rule": "query-filter", "entity": entity, "property": None, "text": _squash(args), "file": src.rel, "line": line})
+            elif call == "HasCheckConstraint":
+                lits = re.findall(r'"((?:[^"\\]|\\.)*)"', args)
+                if len(lits) >= 2:
+                    out.append({"rule": "check", "entity": entity, "property": None, "name": lits[0], "text": lits[1],
+                                "file": src.rel, "line": line})
+            elif call in ("HasConversion", "HasDefaultValue", "HasDefaultValueSql", "HasComputedColumnSql",
+                          "IsConcurrencyToken", "IsRowVersion") or call.startswith("ValueGeneratedOn"):
+                generic = re.match(r"\.\s*" + call + r"\s*<([^>()]*)>", s[at:close])
+                text = _squash(args) or (generic.group(1).strip() if generic else "")
+                out.append({"rule": call, "entity": entity, "property": prop, "text": text, "file": src.rel, "line": line})
+
+    for m in ENTITY_CALL.finditer(s):
+        end = s.find(";", m.end())
+        scan_statement(_short(m.group("entity")), m.end(), end if end > 0 else len(s))
+    for m in CS.TYPE_DECL.finditer(s):
+        cfg = re.search(r"\bIEntityTypeConfiguration\s*<\s*([\w.]+)\s*>", m.group("bases") or "")
+        if cfg and m.group("open") == "{":
+            close = CS.match_brace(s, m.end() - 1)
+            for st in re.finditer(r"\b" + IDENT + r"\s*(?=\.\s*(?:Property|HasQueryFilter|ToTable|HasCheckConstraint)\b)", s[m.end():close]):
+                begin = m.end() + st.end()
+                end = s.find(";", begin)
+                scan_statement(_short(cfg.group(1)), begin, end if end > 0 else close)
+    return out
 
 
 def scan(root):
-    raise NotImplementedError
+    """Every domain fact of the *.cs files under root."""
+    root = pathlib.Path(root)
+    base = CS.scan(root)
+    facts = {"root": root.name, "types": {}, "writes": [], "conditions": [], "ef": [], "save_hooks": [],
+             "events": {"types": [], "handlers": [], "raises": []}, "invocations": [],
+             "dbsets": base["ef"]["dbsets"], "config": base["config"]}
+    for full, t in sorted(base["types"].items()):
+        facts["types"][t["name"]] = {"name": t["name"], "kind": t["kind"], "bases": [_short(b) for b in t["bases"]],
+                                     "file": t["file"], "line": t["line"], "members": t.get("members", []),
+                                     "methods": [{"name": m["name"], "params": [{"name": x["name"], "type": x.get("type")} for x in m.get("params", [])]}
+                                                 for m in t.get("methods", [])],
+                                     "properties": [{"name": p["name"], "type": p.get("type"), "attributes": p.get("attributes", []),
+                                                     "line": p.get("line")} for p in t.get("properties", [])]}
+    sources = [CS.Source(root, p) for p in sorted(root.rglob("*.cs")) if not CS.SKIP & set(p.relative_to(root).parts)]
+    for src in sources:
+        for m in CS.TYPE_DECL.finditer(src.struct):
+            if m.group("open") != "{":
+                continue
+            name = m.group("name")
+            bases = [_short(b) for b in CS.split_bases(m.group("bases"))]
+            close = CS.match_brace(src.struct, m.end() - 1)
+            methods, _, _ = CS._members(src, m.end() - 1, close, name, m.group("kind"))
+            is_context = any(b == "DbContext" or b.endswith("DbContext") for b in bases)
+            is_interceptor = any(b in ("SaveChangesInterceptor", "ISaveChangesInterceptor") for b in bases)
+            for meth in methods:
+                span = meth.get("span")
+                if not span:
+                    continue
+                params = meth["params"]
+                locals_ = _locals(src, span, params)
+                writes = _writes(src, span, params, name, meth["name"])
+                for w in writes:
+                    w["locals"] = locals_
+                hook = (is_context and meth["name"] in ("SaveChanges", "SaveChangesAsync")) or is_interceptor
+                if hook:
+                    body = src.struct[span[0]:span[1]]
+                    facts["save_hooks"].append({"type": name, "method": meth["name"], "file": src.rel, "line": meth["line"],
+                                                "kind": "interceptor" if is_interceptor else "override",
+                                                "entities": sorted({e.group("type") for e in ENTRIES.finditer(body)} |
+                                                                   set(re.findall(r"\b(?:is|as)\s+(" + IDENT + r")\b", body))),
+                                                "writes": writes})
+                else:
+                    facts["writes"] += writes
+                facts["conditions"] += _conditions(src, span, name, meth["name"])
+                facts["invocations"] += _invocations(src, span, name, meth["name"])
+                for r in RAISE.finditer(src.struct, span[0], span[1]):
+                    facts["events"]["raises"].append({"type": name, "method": meth["name"], "event": r.group("event"),
+                                                      "verb": r.group("verb"), "file": src.rel, "line": src.line(r.start())})
+            if any(b == "INotification" for b in bases):
+                facts["events"]["types"].append({"name": name, "file": src.rel, "line": src.line(m.start("name"))})
+            for b in CS.split_bases(m.group("bases")):
+                h = re.match(r"\s*INotificationHandler\s*<\s*([\w.]+)\s*>", b)
+                if h:
+                    facts["events"]["handlers"].append({"name": name, "event": _short(h.group(1)), "file": src.rel,
+                                                        "line": src.line(m.start("name"))})
+        facts["ef"] += _ef(src, None)
+    # record-style events declared with a primary constructor and `;`
+    for m_src in sources:
+        for m in CS.TYPE_DECL.finditer(m_src.struct):
+            if m.group("open") == ";" and "INotification" in [_short(b) for b in CS.split_bases(m.group("bases"))]:
+                facts["events"]["types"].append({"name": m.group("name"), "file": m_src.rel, "line": m_src.line(m.start("name"))})
+    facts["events"]["types"] = sorted({e["name"]: e for e in facts["events"]["types"]}.values(), key=lambda e: e["name"])
+    return facts
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 1:
+        print(__doc__.strip().split("\n\n")[1].strip(), file=sys.stderr)
+        return 2
+    facts = scan(argv[0])
+    facts["config"].pop("values", None)
+    print(json.dumps(facts, indent=2, ensure_ascii=False, default=str))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

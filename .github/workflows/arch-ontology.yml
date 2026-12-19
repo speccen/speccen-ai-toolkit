@@ -8,6 +8,7 @@ on:
       - 'tests/arch-ontology/**'
       - 'examples/data-store-ontology/**'
       - 'examples/components-ontology/**'
+      - 'examples/components-domain-ontology/**'
   workflow_dispatch:
 
 jobs:

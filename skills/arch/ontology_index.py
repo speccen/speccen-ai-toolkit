@@ -8,6 +8,7 @@ layer, so a write by one skill keeps the other layers' rows. Layers, in order:
 
     data-stores/<name>/schema.json   (arch-ontology-data-store, format speccen.ontology.data-store/1)
     components/<name>/components.json            (arch-ontology-components,       format speccen.ontology.components/1)
+    domain/<name>/domain.json                    (arch-ontology-components-domain, format speccen.ontology.domain/1)
 """
 
 import json
@@ -37,16 +38,23 @@ reason) or `certified` (confirmed by a person).
   operations, calls in and out, and data and API links, each with its provenance and location;
   `models/<Name>.md` holds one model exchanged between components (or an EF Core entity): its
   properties with types and attributes, where it is exchanged, and its entity, table and columns.
-- **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`) or `components.json`
-  (format `speccen.ontology.components/1`).
+- **Domain:** a codebase's domain `summary.md` lists its state rules — lifecycles, transitions,
+  cross-field invariants, implicit side effects, hidden visibility, state-dependent behaviour and
+  reactions — and what needs attention; `entities/<Entity>.md` holds one entity's state properties and
+  every state rule on it, each with where it is enforced and its provenance. A rule's statement is
+  an agent's sentence (`inferred`) until the person certifies the rule. The rule format is
+  `speccen.ontology.rules/1` (`skills/arch/rule-model.md`).
+- **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`), `components.json`
+  (format `speccen.ontology.components/1`) or `domain.json` (format `speccen.ontology.domain/1`).
 - **For semantic-layer tools**, read a data store's `ossie.json`: the same structure as an Apache
   Ossie 0.3.0.dev0 semantic model, derived from `schema.json` (datasets, fields, keys, relationships).
 - **For people**, open a layer's `view.html`: a browsable diagram in one file.
 - **Facts, not meaning.** A column named like another table's key is not a relationship unless a
   foreign key says so; a class named like a role is only `inferred` to play it. Row counts are
-  engine estimates. Regenerate with `/speccen:arch-ontology-data-store` or
-  `/speccen:arch-ontology-components`; never edit generated files by hand (`certified.json` and
-  `classification.json` are the person's).
+  engine estimates. Regenerate with `/speccen:arch-ontology-data-store`,
+  `/speccen:arch-ontology-components` or `/speccen:arch-ontology-components-domain`; never edit
+  generated files by hand (`certified.json`, `classification.json` and `proposals.json` are the
+  person's and the agent's).
 """
 
 
@@ -103,7 +111,17 @@ def _components_section(codebases):
 
 
 def _domain_section(units):
-    return []
+    lines = ["## Domain", ""]
+    if not units:
+        return lines + ["None yet.", ""]
+    lines += ["| Codebase | State properties | Lifecycles | Rules | Needs attention | Files |", "|---|---:|---:|---:|---:|---|"]
+    for folder, doc in units:
+        c = doc.get("counts", {})
+        lines.append(f"| [`{_cell(doc.get('codebase', folder))}`](domain/{folder}/summary.md) | {c.get('state_properties', 0)} "
+                     f"| {c.get('lifecycle', 0)} | {c.get('rules', 0)} | {c.get('needs_attention', 0)} "
+                     f"| [summary](domain/{folder}/summary.md) · [entities](domain/{folder}/entities/) · "
+                     f"[domain.json](domain/{folder}/domain.json) · [view](domain/{folder}/view.html) |")
+    return lines + [""]
 
 
 def build_index(ontology_root):
@@ -114,6 +132,9 @@ def build_index(ontology_root):
     lines += ["# System ontology", "", INDEX_INTRO]
     lines += _data_store_section(_units(root, "data-stores", "schema.json", DATA_STORE_FORMAT))
     lines += _components_section(_units(root, "components", "components.json", COMPONENTS_FORMAT))
+    domains = _units(root, "domain", "domain.json", DOMAIN_FORMAT)
+    if domains:
+        lines += _domain_section(domains)
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
@@ -126,7 +147,9 @@ def store_line(ontology_root):
     root = pathlib.Path(ontology_root)
     stores = len(list((root / "data-stores").glob("*/schema.json")))
     codebases = len(list((root / "components").glob("*/components.json")))
-    parts = [p for n, p in ((stores, _plural(stores, "data store")), (codebases, _plural(codebases, "codebase"))) if n]
+    domains = len(list((root / "domain").glob("*/domain.json")))
+    parts = [p for n, p in ((stores, _plural(stores, "data store")), (codebases, _plural(codebases, "codebase")),
+                            (domains, _plural(domains, "domain inventory").replace("inventorys", "inventories"))) if n]
     return "- [System ontology](./architecture/ontology/index.md) — " + (", ".join(parts) or "empty")
 
 

@@ -1,0 +1,21 @@
+---
+type: "Entity"
+kind: "entity-domain"
+id: "Session"
+codebase: "harbour_events"
+description: "State rules of Session: 0 state properties, 1 rules"
+---
+
+# `Session` — state rules
+
+Model: [`Session`](../../../components/harbour_events/models/Session.md) in the components layer.
+
+## Implicit side effects
+
+### `side-effect:Session.created_at@default`
+
+- Provenance: **declared**
+- Effect: database default now()
+- Governs: column `events.session.created_at`
+- Enforced at:
+  - `events.session` default of created_at — `now()` (declared)
