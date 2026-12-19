@@ -16,6 +16,7 @@ import sys
 
 DATA_STORE_FORMAT = "speccen.ontology.data-store/1"
 COMPONENTS_FORMAT = "speccen.ontology.components/1"
+DOMAIN_FORMAT = "speccen.ontology.domain/1"
 
 INDEX_INTRO = """\
 The system ontology: facts about this system, written for agents and people, in layers. Each layer
@@ -99,6 +100,10 @@ def _components_section(codebases):
                      f"| [summary](components/{folder}/summary.md) · [components](components/{folder}/components/) · [models](components/{folder}/models/) · "
                      f"[components.json](components/{folder}/components.json) · [view](components/{folder}/view.html) |")
     return lines + [""]
+
+
+def _domain_section(units):
+    return []
 
 
 def build_index(ontology_root):
