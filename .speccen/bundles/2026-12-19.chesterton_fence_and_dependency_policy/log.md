@@ -6,6 +6,12 @@ type: Log
 
 ## 2026-12-19
 
+- **11:45 — COMPLIANCE & REVIEW → SPECIFICATION** — delegate gate check passed ([summary](./phase-03-compliance-review/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
+- **11:45 — COMPLIANCE & REVIEW** — verifier run 1: 12 of 12 claims confirmed; 1 noticed line, not relevant (carried to Phase 04 as a rule)
+- **11:44 — COMPLIANCE & REVIEW subagent** — gate-check verifier (Phase 03, run 1) · model: session model (verifier rule)
+- **11:43 — COMPLIANCE & REVIEW** — Phase 03 iteration 1 written: no Architect ADR; 8 standing decisions checked against their quoted Why, none crossed; Definition of Ready satisfied
+- **11:41 — COMPLIANCE & REVIEW** — interview answered under delegation (autonomous): round 1 — [03/1 | Which names does the change use for the scoped exception and the supersession?] → DD-5; [03/2 | What text does a fence record quote as "why it stands" for a bundle ADR?] → DD-6; [03/3 | How is an older bundle ADR marked superseded without editing it?] → DD-7 (`MATERIAL — unconfirmed`); [03/4 | How are fence records numbered and shaped in decisions.md?] → DD-8; [03/6 | Does adding the policy file raise the config version?] → DD-9; [03/7 | When does a decision "touch" a decided ADR?] → DD-10 (`MATERIAL — unconfirmed`); [03/8 | Where do the new rules and procedures live?] → DD-11; [03/9 | How do the policy's rules combine for one new dependency?] → DD-12 (`MATERIAL — unconfirmed`); [03/10 | What counts as a "new dependency"?] → DD-13 (`MATERIAL — unconfirmed`); [03/11 | How does every gate test re-check new decisions and placeholders against the fences?] → DD-14; round 2 — [03/5 | Where does the fence question of a delegated stop live?] → DD-15; [03/12 | How do "the newer decided ADR beats an older one" and Phase 03's Tier-2 rule hold together?] → DD-16 (`MATERIAL — unconfirmed`); binding placeholder ADRs written for DD-5 … DD-16
+- **11:40 — COMPLIANCE & REVIEW** — binding placeholder ADRs written for DD-1 … DD-4 (Binding decisions for Phase 03); no `.speccen/extensions/`
 - **11:39 — CODE ANALYSIS → COMPLIANCE & REVIEW** — delegate gate check passed ([summary](./phase-02-code-analysis/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
 - **11:39 — CODE ANALYSIS** — verifier run 1: 15 of 15 claims confirmed; 1 noticed line, not relevant
 - **11:38 — CODE ANALYSIS subagent** — gate-check verifier (Phase 02, run 1) · model: session model (verifier rule)
