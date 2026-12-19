@@ -39,6 +39,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -73,6 +74,21 @@ type: Index
 | [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — speccen runs a full feature flow unattended in a software factory and hands the Architect one draft pull request to review |
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — start a feature run from an issue, let it finish without questions, and review the result as one draft pull request |
 | [specification](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent specification — a factory mode that runs phases 01–08 with no wait, repairs its own work, and ends with a draft pull request |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Factory mode implemented in six plan phases — 17 planned tests red first then green, all suites and the guardrail check green, two deviations decided under delegation |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Factory mode implemented and accepted under delegation — 17/17 planned tests red first then green, register clean, all suites and guardrails green |
+
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | speccen can now run a full feature flow unattended and hand the Architect one draft pull request |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A team can start a full speccen run from an issue with no person present and review the result as one draft pull request |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Factory mode in the skill text — a Factory section and Invariant 16, references/factory.md, a Factory paragraph per phase overlay, 17 text tests |
 
 ## Files
 

@@ -468,6 +468,40 @@ description: Delegated decisions and fence records — review, adopt or override
 | **ADR** | none — local |
 | **Status** | DELEGATED |
 
+<a id="dd-28"></a>
+## DD-28 — Deviation 1 — the Fences outcome table keeps its columns; one sentence states factory's outcome
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-19 14:55 UTC |
+| **Question** | Plan item G-12 adds a `factory` column to the Fences outcome table, but part 2's durable test T-5 (`test_fence_and_policy.py:105-119`) pins that table row by row. Add the column and change part 2's test, or state factory's outcome another way? |
+| **Interview question** | — (Deviation 1, [phase-05](./phase-05-implementation/phase.md#deviations)) |
+| **Decision** | Decided under delegation (autonomous): Keep the table as part 2 left it, and add one sentence under it: "`factory` follows the `supervised` / `autonomous` column, except that a crossing nothing complies with ends the run unfinished with the fence question (**Factory**)." T-7 asserts that sentence instead of the column. APPROVED (delegated) — the outcome stated is the same (R-7, the Factory table's fence row); only its place changes. |
+| **Basis** | `sdd-implementation/references/delegated.md` → Step 5 (a deviation that changes no scenario, contract or scope is the delegate's); R-7; Test Plan note "Every other existing test stays green unchanged" |
+| **Alternatives** | add the column and change part 2's T-5 in place — a second feature's durable test changed for a layout choice |
+| **Materiality** | not material — the same outcome, stated in a sentence instead of a column |
+| **Reach** | local — B-1 to B-6 do not hold: the rule is unchanged, only its layout |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-29"></a>
+## DD-29 — Deviation 2 — enumeration and pointer lines the checklist did not list
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-19 14:55 UTC |
+| **Question** | R-6 requires every text that names the delegated modes to name `factory`, and R-10/R-11 put 07 and 08 in the run, but the plan's checklist did not list every such line: the provenance line and the first lines of `delegated-execution.md`, the `sdd-interview` description and its two in-text mode lists, the `delegated-execution.md` row of the Reference files table, and a pointer sentence in the Purpose of `sdd-retrospective` and `sdd-reference` (and their descriptions). Change them? |
+| **Interview question** | — (Deviation 2, [phase-05](./phase-05-implementation/phase.md#deviations)) |
+| **Decision** | Decided under delegation (autonomous): Yes: each names `factory` the way R-6 states, or points to the skill's new Mode behaviour. APPROVED (delegated) — required by R-6, R-10 and R-11; no scenario, contract or scope changes. The provenance line was a locked REF sentence and is part of the lock update. |
+| **Basis** | Specification R-6 ("every text that names the delegated modes SHALL name `factory`"), R-10, R-11; `sdd-implementation/references/delegated.md` → Step 5 |
+| **Alternatives** | leave them — the skills would contradict R-6 in eight places |
+| **Materiality** | not material — required by the frozen requirements |
+| **Reach** | local — follows R-6 |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
 <a id="fence-records"></a>
 ## Fence records
 

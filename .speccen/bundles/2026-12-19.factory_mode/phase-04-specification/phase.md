@@ -120,75 +120,75 @@ DD-25 … DD-27 are local. No plan decision or acceptance scenario touches a fen
 
 ### Implementation Phases
 
-#### Phase 1: Failing text tests
+#### Phase 1: Failing text tests ✅
 
 **Why:** The Proof tests come first and must fail on an assertion before the text exists; the skill text is the behaviour — source: Invariant 10; [Phase 02 Test conventions](../phase-02-code-analysis/phase.md#code-analysis); [DD-25](../decisions.md#dd-25).
 
 ##### 1.1 New and changed tests
-- [ ] Create `tests/sdd-implementation/test_factory_mode.py` with T-1 … T-17 (Test Plan), each with the marker comment `# 2026-12-19.factory_mode/T-<n>`, reading only the place its row names through `section`, `table_row`, `fold`, `text_of` from `test_skill_text.py`.
-- [ ] Add path constants `FACTORY` (`references/factory.md`), `START` (`commands/start.md`), `INTERVIEW`, `REFERENCE`, `RETROSPECTIVE`, `SUBAGENT`, `BUNDLE_CREATION`, `ARCHITECTURE`, and a list of the six core-phase overlay paths.
-- [ ] Change `test_run_modes.py` T-3 (`"`factory` or an unknown value: say so in one line, then ask"` → `"an unknown value: say so in one line, then ask"` and `"`--mode factory` skips Steps 1 and 2"`) and T-4 (the hint holds `--mode interactive|guided|supervised|autonomous|factory` and `--brief`), each with a comment `# changed by 2026-12-19.factory_mode (R-1)`.
-- [ ] Run the planned negative and exhaustive checks against the appendix text before Phase 1 ends (lesson [run_error_checks_on_planned_text](../../../lessons/2026-11-16.run_error_checks_on_planned_text.md)).
+- [x] Create `tests/sdd-implementation/test_factory_mode.py` with T-1 … T-17 (Test Plan), each with the marker comment `# 2026-12-19.factory_mode/T-<n>`, reading only the place its row names through `section`, `table_row`, `fold`, `text_of` from `test_skill_text.py`.
+- [x] Add path constants `FACTORY` (`references/factory.md`), `START` (`commands/start.md`), `INTERVIEW`, `REFERENCE`, `RETROSPECTIVE`, `SUBAGENT`, `BUNDLE_CREATION`, `ARCHITECTURE`, and a list of the six core-phase overlay paths.
+- [x] Change `test_run_modes.py` T-3 (`"`factory` or an unknown value: say so in one line, then ask"` → `"an unknown value: say so in one line, then ask"` and `"`--mode factory` skips Steps 1 and 2"`) and T-4 (the hint holds `--mode interactive|guided|supervised|autonomous|factory` and `--brief`), each with a comment `# changed by 2026-12-19.factory_mode (R-1)`.
+- [x] Run the planned negative and exhaustive checks against the appendix text before Phase 1 ends (lesson [run_error_checks_on_planned_text](../../../lessons/2026-11-16.run_error_checks_on_planned_text.md)).
 
 ##### 1.2 Build and Validate
-- [ ] `python3 -I -m unittest discover -s tests/sdd-implementation` — T-1 … T-17 and the changed T-3, T-4 red on an assertion (never an import or setup error); the other existing tests green.
-- [ ] Commit the failing tests.
+- [x] `python3 -I -m unittest discover -s tests/sdd-implementation` — T-1 … T-17 and the changed T-3, T-4 red on an assertion (never an import or setup error); the other existing tests green.
+- [x] Commit the failing tests.
 
-#### Phase 2: Governing skill
+#### Phase 2: Governing skill ✅
 
 **Why:** The governing skill holds every rule resident and every phase skill defers to it, so the factory rules land here before the reference and the phase paragraphs that point to them — source: [DD-6](../decisions.md#dd-6); Phase 02 Architecture Overview.
 
 ##### 2.1 Mode definition and start
-- [ ] G-1 (Identity), G-4 and G-5 (Step 1), G-6 (Step 3), G-7, G-8 and G-9 (Configuration), G-10 (Delegated Execution).
+- [x] G-1 (Identity), G-4 and G-5 (Step 1), G-6 (Step 3), G-7, G-8 and G-9 (Configuration), G-10 (Delegated Execution).
 ##### 2.2 The Factory section
-- [ ] G-11, a new `## Factory` section after `## Delegated Execution`; G-2 (Reference files row).
+- [x] G-11, a new `## Factory` section after `## Delegated Execution`; G-2 (Reference files row).
 ##### 2.3 Phase map, fences, policy, layout
-- [ ] G-3, G-12, G-13, G-17.
+- [x] G-3, G-12, G-13, G-17.
 ##### 2.4 Invariants
-- [ ] G-14 (Invariant 12), G-15 (new Invariant 16), G-16 (Invariant 1).
+- [x] G-14 (Invariant 12), G-15 (new Invariant 16), G-16 (Invariant 1).
   **Why:** the allowlist is the one rule a factory run must never break, so it is an Invariant — source: brief §2.2 row 7; `.github/SECURITY.md` (in scope: "Instructions or commands that could cause an assistant to run unintended or destructive actions").
 ##### 2.5 Build and Validate
-- [ ] T-1, T-3 (SKILL part), T-5, T-6 (governing part), T-7 (G-11, G-12, G-13), T-9 (G-15), T-10 (G-3, G-7) green.
+- [x] T-1, T-3 (SKILL part), T-5, T-6 (governing part), T-7 (G-11, G-12, G-13), T-9 (G-15), T-10 (G-3, G-7) green.
 
-#### Phase 3: References
+#### Phase 3: References ✅
 
 **Why:** The procedures are read only in a factory run, so they go into one reference that the Factory section links, and the existing references gain one line each — source: [DD-6](../decisions.md#dd-6); active decision `2026-12-19.fence_and_policy_procedures_in_references`.
 
 ##### 3.1 `references/factory.md`
-- [ ] Write F-1: the header with `**Applies when:**`, the six sections and the asserted sentences.
+- [x] Write F-1: the header with `**Applies when:**`, the six sections and the asserted sentences.
 ##### 3.2 Existing references
-- [ ] D-1 … D-5 (`delegated-execution.md`, keeping "`MATERIAL — unconfirmed` (taken under `autonomous`)" and "Condition 1 is the **only** stop `autonomous` removes." whole); SU-1, SU-2; C-1; BC-1; DP-1.
+- [x] D-1 … D-5 (`delegated-execution.md`, keeping "`MATERIAL — unconfirmed` (taken under `autonomous`)" and "Condition 1 is the **only** stop `autonomous` removes." whole); SU-1, SU-2; C-1; BC-1; DP-1.
 ##### 3.3 Build and Validate
-- [ ] T-2 … T-5, T-7 (D, DP), T-8, T-9, T-12, T-14, T-15 (F part) green; `python3 scripts/check_guardrails.py` shows only the planned lock differences.
+- [x] T-2 … T-5, T-7 (D, DP), T-8, T-9, T-12, T-14, T-15 (F part) green; `python3 scripts/check_guardrails.py` shows only the planned lock differences.
 
-#### Phase 4: Phase skills and the start command
+#### Phase 4: Phase skills and the start command ✅
 
 **Why:** Each phase skill says what it does differently in factory, so a phase read on its own is correct — source: [DD-6](../decisions.md#dd-6); Phase 02 (23 enumerating lines, claim K-2).
 
 ##### 4.1 Overlays and Mode behaviour lines
-- [ ] O-1 in the six `references/delegated.md` files and the six core `SKILL.md` Mode behaviour lines.
+- [x] O-1 in the six `references/delegated.md` files and the six core `SKILL.md` Mode behaviour lines.
 ##### 4.2 Interview, Retrospective, Reference, start command
-- [ ] IN-1, IN-2; RT-1 … RT-3; RF-1; S-1, S-2.
+- [x] IN-1, IN-2; RT-1 … RT-3; RF-1; S-1, S-2.
 ##### 4.3 Build and Validate
-- [ ] T-2, T-6, T-10 … T-13, T-15, T-16 green.
+- [x] T-2, T-6, T-10 … T-13, T-15, T-16 green.
 
-#### Phase 5: README and ARCHITECTURE
+#### Phase 5: README and ARCHITECTURE ✅
 
 **Why:** The README restates the modes and the config template, so it must change with them — source: lesson [readme_restates_config_template](../../../lessons/2026-11-05.readme_restates_config_template.md); Phase 02 (`README.md:335`).
 
 ##### 5.1 Text
-- [ ] RM-1 and the template comment (C-1) in `README.md`; AR-1 in `ARCHITECTURE.md`.
+- [x] RM-1 and the template comment (C-1) in `README.md`; AR-1 in `ARCHITECTURE.md`.
 ##### 5.2 Build and Validate
-- [ ] T-17 green except its guardrail clause; the README template copy tests green.
+- [x] T-17 green except its guardrail clause; the README template copy tests green.
 
-#### Phase 6: Guardrail lock and full validation
+#### Phase 6: Guardrail lock and full validation ✅
 
 **Why:** Nine locked sentences change on purpose (P02-9); the lock is updated only after each removed sentence is listed and matched to its planned replacement — source: `scripts/check_guardrails.py` header; claim K-5 of Phase 02.
 
 ##### 6.1 Lock
-- [ ] Run `python3 scripts/check_guardrails.py`, list every missing locked sentence, match each to G-3, G-5, G-7, G-8, G-9, G-14, C-1, D-1 or D-5; then `--update`.
+- [x] Run `python3 scripts/check_guardrails.py`, list every missing locked sentence, match each to G-3, G-5, G-7, G-8, G-9, G-14, C-1, D-1 or D-5; then `--update`.
 ##### 6.2 Build and Validate
-- [ ] All three suites and the guardrail check green; `test_register.py sync --final` exits 0.
+- [x] All three suites and the guardrail check green; `test_register.py sync --final` exits 0.
 
 ### Risk Mitigation
 
