@@ -8,6 +8,7 @@ type: Index
 
 | ADR | Date | Status | Description |
 |---|---|---|---|
+| [2026-12-19.decisions_file_type_renamed](./adrs/2026-12-19.decisions_file_type_renamed.md) | 2026-12-19 | PENDING | Does the renamed decisions file change its type to Decisions? |
 | [2026-12-19.delegated_reference_files_renamed](./adrs/2026-12-19.delegated_reference_files_renamed.md) | 2026-12-19 | PENDING | Are the autonomous reference files renamed for delegated modes? |
 | [2026-12-19.guided_exit_from_phase_01](./adrs/2026-12-19.guided_exit_from_phase_01.md) | 2026-12-19 | PENDING | In guided mode, how is Phase 01 left? |
 | [2026-12-19.guided_phase_01_gate_test](./adrs/2026-12-19.guided_phase_01_gate_test.md) | 2026-12-19 | PENDING | In guided mode, which check replaces the go signal at 01 → 02? |
@@ -49,6 +50,16 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Iteration 1 — standing ADRs compliant (repairs.gate keeps the fix-budget rules); open items O-2 … O-7 settled under delegation; 9 binding placeholder ADRs; Definition of Ready met |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Definition of Ready met in iteration 1 — standing ADRs compliant, open items settled under delegation, 9 binding placeholder ADRs for the review round |
+
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Six implementation phases — failing text tests first, then governing skill and references, phase skills, the decisions-file rename, docs and the start command, lock and validation; 13 planned tests at level light |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Plan approved under delegation — six phases, test-first; 12 requirements, 13 text tests at level light; one binding ADR raised |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | One word per run tells speccen how much the Architect is present |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | The Architect chooses one mode per run; speccen asks less or more from that choice |
+| [specification](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent specification — one word per run (interactive, guided, supervised, autonomous), --mode, config version 6 with repairs, a migration that maps old values |
 
 ## Files
 

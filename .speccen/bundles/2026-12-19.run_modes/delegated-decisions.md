@@ -195,3 +195,71 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Reach** | binding (B-1) — every skill and test links these paths |
 | **ADR** | [2026-12-19.delegated_reference_files_renamed](./adrs/2026-12-19.delegated_reference_files_renamed.md) |
 | **Status** | DELEGATED |
+
+<a id="dd-12"></a>
+## DD-12 — The decisions file's type becomes `Decisions`
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 10:20 UTC |
+| **Question** | Does the renamed decisions file also change its frontmatter `type` to `Decisions`? |
+| **Interview question** | `04/1` |
+| **Decision** | Decided under delegation (autonomous): yes — `type: Decisions`, description "Decisions taken under delegation — review, adopt or override"; the `index.md` row reads `Decisions`. An older bundle's `DelegatedDecisions` file is read as is. |
+| **Basis** | Brief §2.4 — the file "has to cover the Architect's decisions as well as the delegate's"; DD-11 (names follow the collective term). |
+| **Alternatives** | Keep `type: DelegatedDecisions` with the new file name. |
+| **Materiality** | not material — a record type, no behaviour |
+| **Reach** | binding (B-1) — the index generator and later skills read the type |
+| **ADR** | [2026-12-19.decisions_file_type_renamed](./adrs/2026-12-19.decisions_file_type_renamed.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-13"></a>
+## DD-13 — New text tests go in `tests/sdd-implementation/test_run_modes.py`
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 10:20 UTC |
+| **Question** | Do the new text tests go next to the existing skill-text tests? |
+| **Interview question** | `04/2` |
+| **Decision** | Decided under delegation (autonomous): yes — a new module `test_run_modes.py` in `tests/sdd-implementation/`, reusing the helpers' style of `test_skill_text.py`. |
+| **Basis** | Phase 02 → Test conventions (skill-text proof tests live in `tests/sdd-implementation/test_skill_text.py`). |
+| **Alternatives** | A new folder `tests/sdd-governing/`. |
+| **Materiality** | not material |
+| **Reach** | local — test placement |
+| **ADR** | none — local decision |
+| **Status** | DELEGATED |
+
+<a id="dd-14"></a>
+## DD-14 — Earlier Proof tests that pin the old wording follow the new wording
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 10:20 UTC |
+| **Question** | Are the earlier bundles' Proof tests that pin the old wording updated, keeping their strength? |
+| **Interview question** | `04/3` |
+| **Decision** | Decided under delegation (autonomous): yes — path constants and pinned sentences in `test_skill_text.py` change to the new names and words; each assertion keeps what it asserts (same sentence, same place, new words). No assertion is removed or loosened. |
+| **Basis** | Brief §2.1 – §2.4 change that text; Invariant 10 forbids weakening an assertion to make a test pass, not following a changed requirement; Phase 02 → Test conventions (the pinning tests). |
+| **Alternatives** | Leave them failing (blocks the accept); delete them (weakens coverage). |
+| **Materiality** | not material — the requirement change comes from the brief |
+| **Reach** | local — the tests' own text |
+| **ADR** | none — local decision |
+| **Status** | DELEGATED |
+
+<a id="dd-15"></a>
+## DD-15 — No CI workflow for `tests/sdd-implementation` in this bundle
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-19 10:20 UTC |
+| **Question** | Is a CI workflow for `tests/sdd-implementation` added in this bundle? |
+| **Interview question** | `04/4` |
+| **Decision** | Decided under delegation (autonomous): no — out of the brief's scope; recorded as not covered and in the open items. The suite runs locally in Phase 05. |
+| **Basis** | Brief §3 (scope); Phase 02 → Test conventions (CI runs only `tests/code-review`, `tests/arch-ontology` and the guardrail check). |
+| **Alternatives** | Add a workflow now. |
+| **Materiality** | not material |
+| **Reach** | local — reported, nothing built |
+| **ADR** | none — local decision |
+| **Status** | DELEGATED |
