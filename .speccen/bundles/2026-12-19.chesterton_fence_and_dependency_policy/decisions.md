@@ -382,3 +382,37 @@ description: Decisions taken under delegation — review, adopt or override
 | **Reach** | local — no rule for later code |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-23"></a>
+## DD-23 — Deviation 1: the Implementation Constraints name the policy too
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-19 12:26 UTC |
+| **Question** | `sdd-implementation/SKILL.md:64-66` restates the dependency rule and is not in the plan; add the policy sentence there? |
+| **Interview question** | — (Deviation 1) |
+| **Decision** | Decided under delegation (autonomous): approved — add "In a delegated mode, a new dependency the dependency policy allows is approved in advance (governing skill → Dependency policy)." |
+| **Basis** | R-12 (specification); [DD-3](#dd-3); `sdd-implementation/references/delegated.md` → Step 5 (a deviation that changes no scenario, contract or scope is the delegate's) |
+| **Alternatives** | leave the constraint as it is — it would contradict the policy in a delegated run |
+| **Materiality** | not material |
+| **Reach** | local — follows the binding rule of DD-3 |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-24"></a>
+## DD-24 — Deviation 2: T-12's scan reads paragraphs, not lines
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-19 12:26 UTC |
+| **Question** | T-12's line-level exhaustive scan fails on the planned Dependency policy text itself. Change the scan's unit to folded paragraphs and list items, and skip the text that defines the policy? |
+| **Interview question** | — (Deviation 2) |
+| **Decision** | Decided under delegation (autonomous): approved — the scan reads folded paragraphs and items; it skips the governing skill's `## Dependency policy` section, `dependency-policy.md` and `config-upgrade.md`. |
+| **Basis** | R-12 (unchanged); Phase 05 Step 4.2 (a test that contradicts the contract is a deviation); lesson run_error_checks_on_planned_text |
+| **Alternatives** | rewrap the skill text so every line holds "policy" — distorts the planned text for a line-based check; drop the exhaustive clause — loses R-12's coverage |
+| **Materiality** | not material — no scenario changes; flagged for the review round because a planned assertion changed form |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |

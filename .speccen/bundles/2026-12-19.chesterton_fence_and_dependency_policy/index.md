@@ -36,6 +36,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [decisions](./decisions.md) | Decisions | Decisions taken under delegation — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | 17 planned tests (17 proof-1); 0 open divergences |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -70,6 +71,13 @@ type: Index
 | [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | speccen protects recorded decisions and lets the team approve dependencies in advance |
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Every decision that touches a recorded decision gets a record; a committed policy says which dependencies the delegate may add |
 | [specification](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent specification — ADR precedence, a Chesterton fence record in every mode, and a committed fail-safe dependency policy for the delegate |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Fence check, ADR precedence and dependency policy implemented in six plan phases; 17 planned tests red first and green; two deviations decided under delegation |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Implemented and accepted under delegation — 17 planned tests red first and green, register clean, all suites and guardrails pass; two deviations decided |
 
 ## Files
 

@@ -151,114 +151,114 @@ One approach — the one the brief describes and Phases 02–03 placed. No proto
 
 ### Implementation Phases
 
-#### Phase 1: Failing text tests ⬜
+#### Phase 1: Failing text tests ✅
 
 **Why:** The Proof tests come first and must fail on an assertion before the text exists (Invariant 10); the text is the behaviour of a skill — source: Phase 02 Test conventions, lesson [text_checks_read_their_place](../../../lessons/2026-11-11.text_checks_read_their_place.md).
 
 ##### 1.1 New tests
-- [ ] Create `tests/sdd-implementation/test_fence_and_policy.py` with T-1 … T-17 (Test Plan), each with its marker comment `# 2026-12-19.chesterton_fence_and_dependency_policy/T-<n>`, reading only the place its row names through `section`, `table_row`, `fenced`, `fold` from `test_skill_text.py`.
-- [ ] Add path constants `FENCE_CHECK` and `DEPENDENCY_POLICY` (under `REFS`) and `BRIEF` (the bundle's `files/gh-62-chesterton-fence-and-dependency-policy.md`, for T-11's template comparison).
-- [ ] Run the planned error checks against the appendix text before Phase 1 ends (lesson [run_error_checks_on_planned_text](../../../lessons/2026-11-16.run_error_checks_on_planned_text.md)): each `assertNotIn` / exhaustive check passes on the appendix's own text.
+- [x] Create `tests/sdd-implementation/test_fence_and_policy.py` with T-1 … T-17 (Test Plan), each with its marker comment `# 2026-12-19.chesterton_fence_and_dependency_policy/T-<n>`, reading only the place its row names through `section`, `table_row`, `fenced`, `fold` from `test_skill_text.py`.
+- [x] Add path constants `FENCE_CHECK` and `DEPENDENCY_POLICY` (under `REFS`) and `BRIEF` (the bundle's `files/gh-62-chesterton-fence-and-dependency-policy.md`, for T-11's template comparison).
+- [x] Run the planned error checks against the appendix text before Phase 1 ends (lesson [run_error_checks_on_planned_text](../../../lessons/2026-11-16.run_error_checks_on_planned_text.md)): each `assertNotIn` / exhaustive check passes on the appendix's own text.
 
 ##### 1.2 Build and Validate
-- [ ] `python3 -I -m unittest discover -s tests/sdd-implementation` — T-1 … T-17 red on an assertion (never an import or setup error); the 53 existing tests green.
-- [ ] Commit the failing tests.
+- [x] `python3 -I -m unittest discover -s tests/sdd-implementation` — T-1 … T-17 red on an assertion (never an import or setup error); the 53 existing tests green.
+- [x] Commit the failing tests.
 
-#### Phase 2: Governing skill ⬜
+#### Phase 2: Governing skill ✅
 
 **Why:** The governing skill holds every rule resident and every phase skill defers to it, so the rules land here before the procedures and the phase skills that point to them — source: [DD-11](../decisions.md#dd-11); Phase 02 Architecture Overview.
 
 ##### 2.1 Reference files table and Step 0
-- [ ] Add the two rows of **G-1** to the Reference files table.
-- [ ] Add the Step 0 bullet **G-2** after the config bullets ([DD-2](../decisions.md#dd-2), [DD-9](../decisions.md#dd-9)).
+- [x] Add the two rows of **G-1** to the Reference files table.
+- [x] Add the Step 0 bullet **G-2** after the config bullets ([DD-2](../decisions.md#dd-2), [DD-9](../decisions.md#dd-9)).
 
 ##### 2.2 Gate Enforcement → Fences
-- [ ] Insert `### Fences` (**G-3**) after `### Binding decisions`, before `## Configuration` ([DD-1](../decisions.md#dd-1), [DD-5](../decisions.md#dd-5), [DD-16](../decisions.md#dd-16), brief §2.1–§2.2).
+- [x] Insert `### Fences` (**G-3**) after `### Binding decisions`, before `## Configuration` ([DD-1](../decisions.md#dd-1), [DD-5](../decisions.md#dd-5), [DD-16](../decisions.md#dd-16), brief §2.1–§2.2).
 
 ##### 2.3 Dependency policy
-- [ ] Insert `## Dependency policy` (**G-4**) after `## Configuration` (its last subsection, Reading and ownership), before `## Extensions` ([DD-3](../decisions.md#dd-3), [DD-4](../decisions.md#dd-4), [DD-13](../decisions.md#dd-13), [DD-18](../decisions.md#dd-18)).
+- [x] Insert `## Dependency policy` (**G-4**) after `## Configuration` (its last subsection, Reading and ownership), before `## Extensions` ([DD-3](../decisions.md#dd-3), [DD-4](../decisions.md#dd-4), [DD-13](../decisions.md#dd-13), [DD-18](../decisions.md#dd-18)).
 
 ##### 2.4 ADR Protocol, layout, index, store
-- [ ] ADR Protocol (**G-5**): the optional **Supersedes** row in the template, and the `## Superseded YYYY-MM-DD` block after the template ([DD-7](../decisions.md#dd-7)).
-- [ ] Folder layout, frontmatter types table and `index.md` template row (**G-6**) ([DD-8](../decisions.md#dd-8)).
-- [ ] Durable Store bullets for Phase 03 and Phase 06 (**G-8**) ([DD-19](../decisions.md#dd-19)).
+- [x] ADR Protocol (**G-5**): the optional **Supersedes** row in the template, and the `## Superseded YYYY-MM-DD` block after the template ([DD-7](../decisions.md#dd-7)).
+- [x] Folder layout, frontmatter types table and `index.md` template row (**G-6**) ([DD-8](../decisions.md#dd-8)).
+- [x] Durable Store bullets for Phase 03 and Phase 06 (**G-8**) ([DD-19](../decisions.md#dd-19)).
 
 ##### 2.5 Invariants
 **Why:** Invariant 1 forbids the writes the change needs, and `ArchitectOnlyTest` pins part of Invariant 12, so the insertion keeps that text whole — source: P02-9, `tests/sdd-implementation/test_skill_text.py:184`.
-- [ ] Invariants 1 and 12 as **G-7** ([DD-21](../decisions.md#dd-21)).
+- [x] Invariants 1 and 12 as **G-7** ([DD-21](../decisions.md#dd-21)).
 
 ##### 2.6 Build and Validate
-- [ ] T-1, T-2, T-5, T-6 (ADR Protocol part), T-10 (Step 0, Invariant 1), T-14 (Invariant 12), T-17 (layout, index) green.
-- [ ] `python3 scripts/check_guardrails.py` — expected to fail on removed or changed locked sentences only; list them for 6.1.
+- [x] T-1, T-2, T-5, T-6 (ADR Protocol part), T-10 (Step 0, Invariant 1), T-14 (Invariant 12), T-17 (layout, index) green.
+- [x] `python3 scripts/check_guardrails.py` — expected to fail on removed or changed locked sentences only; list them for 6.1.
 
-#### Phase 3: References ⬜
+#### Phase 3: References ✅
 
 **Why:** The procedures the rules point to — new references and the delegated-execution changes — come after the rules they serve and before the phase skills that link them — source: [DD-11](../decisions.md#dd-11), [DD-14](../decisions.md#dd-14).
 
 ##### 3.1 `references/fence-check.md`
-- [ ] Create it as **F-1** (Applies when line in the first lines; sections The touch test, The fence record, Outcomes, The fence question, Bypass and override, Where it runs, The gate re-check, Phase 07) ([DD-6](../decisions.md#dd-6), [DD-8](../decisions.md#dd-8), [DD-10](../decisions.md#dd-10), [DD-15](../decisions.md#dd-15), [DD-17](../decisions.md#dd-17), [DD-19](../decisions.md#dd-19)).
+- [x] Create it as **F-1** (Applies when line in the first lines; sections The touch test, The fence record, Outcomes, The fence question, Bypass and override, Where it runs, The gate re-check, Phase 07) ([DD-6](../decisions.md#dd-6), [DD-8](../decisions.md#dd-8), [DD-10](../decisions.md#dd-10), [DD-15](../decisions.md#dd-15), [DD-17](../decisions.md#dd-17), [DD-19](../decisions.md#dd-19)).
 
 ##### 3.2 `references/dependency-policy.md`
-- [ ] Create it as **P-1** (Applies when; Template — the brief's draft, byte for byte; Evaluation order; What is a new dependency; Recording; Generation) ([DD-2](../decisions.md#dd-2), [DD-4](../decisions.md#dd-4), [DD-9](../decisions.md#dd-9), [DD-12](../decisions.md#dd-12), [DD-13](../decisions.md#dd-13), [DD-18](../decisions.md#dd-18)).
+- [x] Create it as **P-1** (Applies when; Template — the brief's draft, byte for byte; Evaluation order; What is a new dependency; Recording; Generation) ([DD-2](../decisions.md#dd-2), [DD-4](../decisions.md#dd-4), [DD-9](../decisions.md#dd-9), [DD-12](../decisions.md#dd-12), [DD-13](../decisions.md#dd-13), [DD-18](../decisions.md#dd-18)).
 
 ##### 3.3 `references/delegated-execution.md`
-- [ ] **D-1** What stays with the Architect, item 8 ([DD-21](../decisions.md#dd-21)).
-- [ ] **D-2** Decision basis precedence sentence ([DD-16](../decisions.md#dd-16)).
-- [ ] **D-3** Self-check: "eight common failures", item 8 **Fences** ([DD-14](../decisions.md#dd-14)).
-- [ ] **D-4** Stop conditions 2 and 3.
-- [ ] **D-5** Decisions record: any mode for a fence record; the template description.
-- [ ] **D-6** Binding decisions: the allowed-dependency bullet.
+- [x] **D-1** What stays with the Architect, item 8 ([DD-21](../decisions.md#dd-21)).
+- [x] **D-2** Decision basis precedence sentence ([DD-16](../decisions.md#dd-16)).
+- [x] **D-3** Self-check: "eight common failures", item 8 **Fences** ([DD-14](../decisions.md#dd-14)).
+- [x] **D-4** Stop conditions 2 and 3.
+- [x] **D-5** Decisions record: any mode for a fence record; the template description.
+- [x] **D-6** Binding decisions: the allowed-dependency bullet.
 
 ##### 3.4 `references/configuration.md`
-- [ ] Replace the project template's hard-stop comment with **C-1**. Leave `config-upgrade.md:51` as it is: it shows the comment of a historical upgrade.
+- [x] Replace the project template's hard-stop comment with **C-1**. Leave `config-upgrade.md:51` as it is: it shows the comment of a historical upgrade.
 
 ##### 3.5 Build and Validate
-- [ ] T-3, T-4, T-7, T-9, T-11, T-13, T-15 (files and wiring) green; T-12's reference rows green.
+- [x] T-3, T-4, T-7, T-9, T-11, T-13, T-15 (files and wiring) green; T-12's reference rows green.
 
-#### Phase 4: Phase skills ⬜
+#### Phase 4: Phase skills ✅
 
 **Why:** Each phase that the brief names runs the check or meets the policy in its own steps, and each restated dependency stop must change with stop condition 3 — source: brief §2.2 "Where it is checked", §4; P02-8.
 
 ##### 4.1 Fence check in the phases
-- [ ] `sdd-code-analysis/SKILL.md` Step 2: **CA-1**.
-- [ ] `sdd-compliance-review/SKILL.md`: rename the Tier-2 heading and replace its precedence paragraph with **CR-1**; add the Quality Criteria line and the Definition of Ready line of **CR-1**. `references/delegated.md` Conflicts bullet: **CR-2**.
-- [ ] `sdd-specification/SKILL.md` Strategy Evaluation: the **S-1** paragraph and Quality Criteria line.
-- [ ] `sdd-implementation/SKILL.md` Step 5: **I-1**.
-- [ ] `sdd-close-out/SKILL.md` Step 6: **CO-1** before "Resolve graduation by two paths" ([DD-19](../decisions.md#dd-19)).
-- [ ] `sdd-retrospective/SKILL.md` Delegation block: **RE-1**.
+- [x] `sdd-code-analysis/SKILL.md` Step 2: **CA-1**.
+- [x] `sdd-compliance-review/SKILL.md`: rename the Tier-2 heading and replace its precedence paragraph with **CR-1**; add the Quality Criteria line and the Definition of Ready line of **CR-1**. `references/delegated.md` Conflicts bullet: **CR-2**.
+- [x] `sdd-specification/SKILL.md` Strategy Evaluation: the **S-1** paragraph and Quality Criteria line.
+- [x] `sdd-implementation/SKILL.md` Step 5: **I-1**.
+- [x] `sdd-close-out/SKILL.md` Step 6: **CO-1** before "Resolve graduation by two paths" ([DD-19](../decisions.md#dd-19)).
+- [x] `sdd-retrospective/SKILL.md` Delegation block: **RE-1**.
 
 ##### 4.2 Dependency stop restated
-- [ ] `sdd-interview/SKILL.md:164`: **IN-1**.
-- [ ] `sdd-specification/references/delegated.md` Material choices: **S-2**.
-- [ ] `sdd-implementation/references/delegated.md` Step 3: **I-2**.
+- [x] `sdd-interview/SKILL.md:164`: **IN-1**.
+- [x] `sdd-specification/references/delegated.md` Material choices: **S-2**.
+- [x] `sdd-implementation/references/delegated.md` Step 3: **I-2**.
 
 ##### 4.3 Build and Validate
-- [ ] T-8 and T-12 green.
+- [x] T-8 and T-12 green.
 
-#### Phase 5: README and ARCHITECTURE ⬜
+#### Phase 5: README and ARCHITECTURE ✅
 
 **Why:** The README restates the config template and the hard stops, so both copies change with the skills; the architecture map lists the governing references — source: lesson [readme_restates_config_template](../../../lessons/2026-11-05.readme_restates_config_template.md), [DD-20](../decisions.md#dd-20).
 
 ##### 5.1 README
-- [ ] Hard-stop bullet (`README.md:266`) as **RM-1**; template comment copy (`README.md:311`) equal to **C-1**; new section **RM-2** after the delegated-modes section.
+- [x] Hard-stop bullet (`README.md:266`) as **RM-1**; template comment copy (`README.md:311`) equal to **C-1**; new section **RM-2** after the delegated-modes section.
 
 ##### 5.2 ARCHITECTURE
-- [ ] In the governing-workflow block, add "fence check, dependency policy" to the list of references read at a trigger (**A-1**).
+- [x] In the governing-workflow block, add "fence check, dependency policy" to the list of references read at a trigger (**A-1**).
 
 ##### 5.3 Build and Validate
-- [ ] T-15 (ARCHITECTURE part) and T-16 green; `TemplateCopyTest` of `test_run_modes.py` still green.
+- [x] T-15 (ARCHITECTURE part) and T-16 green; `TemplateCopyTest` of `test_run_modes.py` still green.
 
-#### Phase 6: Guardrail lock and full validation ⬜
+#### Phase 6: Guardrail lock and full validation ✅
 
 **Why:** Rules moved or reworded in the governing skill must be re-locked deliberately, and the whole change is accepted only on every suite — source: `scripts/check_guardrails.py:4-14`; Phase 02 Test conventions.
 
 ##### 6.1 Lock
-- [ ] Run `python3 scripts/check_guardrails.py`; for every sentence it reports removed, confirm the plan changed or replaced it on purpose (list them in Phase 05); then `python3 scripts/check_guardrails.py --update` and re-run the check → `ok`.
+- [x] Run `python3 scripts/check_guardrails.py`; for every sentence it reports removed, confirm the plan changed or replaced it on purpose (list them in Phase 05); then `python3 scripts/check_guardrails.py --update` and re-run the check → `ok`.
 
 ##### 6.2 Full validation
-- [ ] `python3 -I -m unittest discover -s tests/sdd-implementation`, `tests/code-review`, `tests/arch-ontology` — all green.
-- [ ] `python3 skills/sdd/sdd-implementation/scripts/test_register.py sync <bundle> --write` → 0 divergences.
-- [ ] Every relative link in the two new references resolves.
+- [x] `python3 -I -m unittest discover -s tests/sdd-implementation`, `tests/code-review`, `tests/arch-ontology` — all green.
+- [x] `python3 skills/sdd/sdd-implementation/scripts/test_register.py sync <bundle> --write` → 0 divergences.
+- [x] Every relative link in the two new references resolves.
 
 ### Risk Mitigation
 
