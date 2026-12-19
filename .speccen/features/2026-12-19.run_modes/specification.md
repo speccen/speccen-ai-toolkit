@@ -7,7 +7,7 @@ description: Intent specification — one word per run (interactive, guided, sup
 
 # run modes — Specification
 
-[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · Full version: [specification.html](./specification.html)
+[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · Full version: [specification.html](./specification.html) · Outcome: [reference.html](./reference.html)
 
 ---
 

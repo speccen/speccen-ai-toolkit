@@ -79,6 +79,14 @@ type: Index
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | The Architect chooses one mode per run; speccen asks less or more from that choice |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | One top-level mode (interactive, guided, supervised, autonomous), config version 6 with repairs, a value-rewriting upgrade, delegated-mode references and decisions.md |
 
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Reference for the run-modes machinery — C4 descent, config and migration, decisions and why, testing and guardrails |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Reference for the run-modes machinery — C4 descent, config and migration, decisions and why, testing and guardrails |
+| [reference](./phase-08-reference/reference.md) | Reference | COMPLETE | Reference for the run-modes machinery — C4 descent, config and migration, decisions and why, testing and guardrails |
+
 ## Files
 
 | File | Description |

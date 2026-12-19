@@ -6,6 +6,11 @@ type: Log
 
 ## 2026-12-19
 
+- **11:23 — REFERENCE** — complete; reference copied to `.speccen/features/2026-12-19.run_modes/` (node `reference` edge set, specification ↔ reference cross-linked, bundle links pointed at the store or removed in the copy); timeline updated
+- **11:23 — REFERENCE** — accept
+- **10:55 — REFERENCE subagent** — Phase 08 gathering and authoring (Steps 3–7) · model: balanced → sonnet (project config)
+- **10:55 — REFERENCE** — scope answers: [1 | Scope] "Mode machinery (Recommended)"; [2 | Content] "C4 + runtime (Recommended), Config & migration (Recommended), Decisions & why (Recommended), Testing & guardrails"; [3 | Source] "Read the code (Recommended)"
+- **10:55 — REFERENCE** — proceed to reference phase
 - **10:54 — CLOSE-OUT** — review round 1: the Architect's "yes" takes every proposed answer (06/1 – 06/30) and asks to record the ADRs; 10 ADRs scribed DECIDED with compliance responses, 16 DDs ADOPTED, 11 decisions and 2 lessons graduated (G-13 kept local); `2026-11-11.fix_budget_ceiling_10` and `2026-11-12.fix_budget_default_5` superseded by `2026-12-19.repairs_gate_budget`
 - **10:53 — CLOSE-OUT** — yes
 - **10:52 — CLOSE-OUT** — review round

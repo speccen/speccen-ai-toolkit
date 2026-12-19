@@ -5,11 +5,12 @@ work-kind: feature
 status: active
 evidence: confirmed
 created: 2026-12-19T09:35:19Z
-updated: 2026-12-19T09:53:54Z
+updated: 2026-12-19T10:23:30Z
 date: 2026-12-19T09:35:19Z
 touches: [governing-workflow, configuration, gate-test, interview, retrospective, code-review, readme]
 produced: [2026-12-19.guided_exit_from_phase_01, 2026-12-19.guided_phase_01_gate_test, 2026-12-19.mode_parameter_at_bundle_creation, 2026-12-19.repairs_retrospective_key_added_now, 2026-12-19.v6_upgrade_rewrites_project_file_only, 2026-12-19.v5_bundle_files_mapped_with_kept_stops, 2026-12-19.per_phase_setup_dropped, 2026-12-19.invalid_repairs_values_count_lowest, 2026-12-19.delegated_reference_files_renamed, 2026-12-19.decisions_file_type_renamed, 2026-12-19.repairs_gate_budget, 2026-12-19.bulk_rename_rewrites_negative_assertions, 2026-12-19.verifier_claim_without_glob]
 specification: ./specification.html
+reference: ./reference.html
 tests: ./test-register.md
 ---
 
@@ -30,6 +31,7 @@ tests: ./test-register.md
 | Related | |
 | --- | --- |
 | **Specification** | [specification.html](./specification.html) — intent |
+| **Reference** | [reference.html](./reference.html) — outcome |
 | **Produced** | [2026-12-19.guided_exit_from_phase_01](../../decisions/2026-12-19.guided_exit_from_phase_01.md) — In guided mode, Phase 01 keeps its closing question; the "yes" and the gate test start Phase 02 |
 | **Produced** | [2026-12-19.guided_phase_01_gate_test](../../decisions/2026-12-19.guided_phase_01_gate_test.md) — In guided mode, the delegated gate test checks Phase 01 in place of the go signal |
 | **Produced** | [2026-12-19.mode_parameter_at_bundle_creation](../../decisions/2026-12-19.mode_parameter_at_bundle_creation.md) — speccen:start --mode applies only when a bundle is created |
