@@ -77,3 +77,25 @@ operations to tables work.
 
 Rerun `python -I examples/components-ontology/make_sample.py` after a change to either skill's
 page writers or viewers, or to `src/`.
+
+## `components-domain-ontology/`
+
+A worked example of what **`arch-ontology-components-domain`** writes: the state rules of the
+invented `harbour_events` codebase (the source of [`components-ontology/src/`](components-ontology/src/)).
+[`make_sample.py`](components-domain-ontology/make_sample.py) builds all three layers into
+[`ontology/`](components-domain-ontology/ontology/): the data store and the components layer with
+their samples' own builders, and the domain layer with the skill's own code.
+
+- [`ontology/domain/harbour_events/summary.md`](components-domain-ontology/ontology/domain/harbour_events/summary.md)
+  → `entities/<Entity>.md` — the path an agent follows; [`view.html`](components-domain-ontology/ontology/domain/harbour_events/view.html)
+  shows one state diagram per lifecycle.
+- What the sample shows on purpose:
+  - **A traced state value.** State is a string code, and its value is decided one component up:
+    `EventManager.Publish` passes `"published"` to `EventAccess.SetStatus`. The transition is traced
+    one call level and linked to the operation.
+  - **State sets held as data.** Both sets of states are rows of lookup tables
+    (`events.event_status`, `booking.booking_status`): named, never read, and listed under "needs
+    attention".
+  - **Database facts as rules.** Cross-field checks (`event_period_check`) become invariants. The
+    `created_at` defaults become side effects. A filtered index (`event_upcoming_idx`) becomes an
+    `inferred` visibility rule.

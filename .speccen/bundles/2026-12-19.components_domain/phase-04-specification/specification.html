@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Components domain — Specification</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:1000px;margin:2em auto;padding:0 1em;line-height:1.5;color:#222}
+nav a{margin-right:1em} code{background:#f3f3f3;padding:0 .2em;border-radius:3px}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em} th,td{border:1px solid #ccc;padding:.3em .5em;vertical-align:top;text-align:left} th{background:#f0f0f0}
+pre.flow{background:#fafafa;border:1px solid #ddd;padding:1em;overflow:auto;font-size:12px;line-height:1.2}
+details.req{border-left:4px solid #FFC000;padding:.3em 1em;margin:.8em 0;background:#fffdf3} .note{color:#555;font-style:italic}
+.delta{background:#fff3c4}
+</style></head><body>
+<nav><a href="../index.md">Index</a><a href="../STATE.md">State</a><a href="../log.md">Log</a><a href="./specification.md">Markdown projection</a></nav>
+<h1>Components domain — Specification</h1>
+<p class="note">Assembled from the phase files 01–04. The phase files are the source. Read from the top: each section goes one level deeper.</p>
+<h2>At a glance</h2>
+<p>The ontology gets a third layer. The new layer is <span class="delta">domain/</span>: the state rules of a codebase, anchored on the components layer, with database facts as extra enforcement points.</p>
+<svg viewBox="0 0 760 150" role="img" aria-label="Layers of the system ontology" xmlns="http://www.w3.org/2000/svg">
+<g font-family="sans-serif" font-size="13">
+<rect x="10" y="20" width="160" height="50" rx="6" fill="#4472C4"/><text x="90" y="50" fill="#fff" text-anchor="middle">data-stores/</text>
+<rect x="210" y="20" width="160" height="50" rx="6" fill="#ADB9CA"/><text x="290" y="50" text-anchor="middle">components/</text>
+<rect x="410" y="20" width="160" height="50" rx="6" fill="#FFC000" stroke="#000" stroke-width="2"/><text x="490" y="44" text-anchor="middle" font-weight="bold">domain/  (new)</text><text x="490" y="60" text-anchor="middle">state rules</text>
+<rect x="610" y="20" width="140" height="50" rx="6" fill="#eee" stroke="#999" stroke-dasharray="4"/><text x="680" y="44" text-anchor="middle" fill="#666">behaviour/</text><text x="680" y="60" text-anchor="middle" fill="#666">next bundle</text>
+<path d="M170 45 H205" stroke="#333" marker-end="url(#a)"/><path d="M370 45 H405" stroke="#333" marker-end="url(#a)"/><path d="M90 70 V110 H490 V75" fill="none" stroke="#333" stroke-dasharray="3" marker-end="url(#a)"/>
+<text x="290" y="128" text-anchor="middle" fill="#333">checks, defaults, filtered indexes → enforcement points</text>
+<path d="M570 45 H605" stroke="#999" stroke-dasharray="4" marker-end="url(#a)"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z"/></marker></defs></g></svg>
+<p class='note'>Reduced projection of <a href="./specification.html">specification.html</a>. The phase files are the</p>
+<p class='note'>source: <a href="../phase-01-feature-analysis/phase.md">01</a> · <a href="../phase-02-code-analysis/phase.md">02</a> ·</p>
+<p class='note'><a href="../phase-03-compliance-review/phase.md">03</a> · <a href="./phase.md">04</a>.</p>
+<h2>1. What is being built</h2>
+<p>The system ontology describes the structure of a system: data stores and components. It does</p>
+<p>not describe business rules. This feature adds the first rule layer.</p>
+<ul>
+<li><strong>A shared rule model</strong> for two families of business rules. Integration rules drive how</li>
+</ul>
+<p>  components call each other. State rules control how state changes inside the system and do</p>
+<p>  not show in the call chain.</p>
+<ul>
+<li><strong>The skill <code>arch-ontology-components-domain</code>.</strong> The skill makes an inventory of the state</li>
+</ul>
+<p>  rules of a .NET / EF Core codebase, in six kinds:</p>
+<ul>
+<li>lifecycle and transition;</li>
+<li>cross-field invariant;</li>
+<li>implicit side effect;</li>
+<li>hidden visibility;</li>
+<li>state-dependent behaviour;</li>
+<li>reaction.</li>
+</ul>
+<p>The inventory is for AI agents and skills first and for people second. It records facts with</p>
+<p>provenance, not verdicts.</p>
+<p>Out of scope:</p>
+<ul>
+<li>the integration family&#x27;s skill (<code>arch-ontology-components-behaviour</code>, the next bundle);</li>
+<li>the business capability layer;</li>
+<li>languages other than C#;</li>
+<li>any change to the data-store skill or to what the components skill reads.</li>
+</ul>
+<h2>2. What already exists</h2>
+<ul>
+<li><code>arch-ontology-data-store</code> writes <code>data-stores/&lt;db&gt;/schema.json</code>. It holds checks,</li>
+</ul>
+<p>  defaults, computed columns and filtered indexes, and never reads table data.</p>
+<ul>
+<li><code>arch-ontology-components</code> writes <code>components/&lt;codebase&gt;/components.json</code>, with</li>
+</ul>
+<p>  components, operations, calls, <code>method_chains</code>, and models with entities, tables and</p>
+<p>  columns. Its scanner reads method bodies only for calls. It records no assignment,</p>
+<p>  condition or EF rule except table mapping.</p>
+<ul>
+<li><code>ontology_index.py</code> builds <code>index.md</code> for two hard-coded layers.</li>
+<li>In a realistic codebase, state is often a string code. The set of states is often data in a</li>
+</ul>
+<p>  lookup table. The value is often decided one component up from the write.</p>
+<h2>3. Decisions and constraints</h2>
+<table><thead><tr><th>Decision</th><th>Source</th></tr></thead><tbody>
+<tr><td>State side to the domain skill, component side to the behaviour skill</td><td>DD-1, ADR <code>state_and_component_side_of_a_rule</code> (pending)</td></tr>
+<tr><td>Fixed rule kinds, changed only additively</td><td>DD-2, ADR <code>fixed_rule_kinds_additive</code> (pending)</td></tr>
+<tr><td>The skill requires the components layer and records its SHA-256</td><td>DD-3, DD-6</td></tr>
+<tr><td>A &quot;needs attention&quot; section with facts only</td><td>DD-4</td></tr>
+<tr><td>Each transition links to the operations that perform it</td><td>DD-5, ADR <code>transition_links_to_operations</code> (pending)</td></tr>
+<tr><td>The shared model is <code>skills/arch/rule_model.py</code> + <code>rule-model.md</code></td><td>DD-7, ADR <code>shared_rule_model_module</code> (pending)</td></tr>
+<tr><td>Built-in state detection; the agent proposes the rest</td><td>DD-8</td></tr>
+<tr><td>A state set held as data is marked, never read</td><td>DD-9, ADR <code>state_set_held_as_data</code> (pending)</td></tr>
+<tr><td>The domain scanner reuses <code>scan_csharp.py</code>&#x27;s helpers, which stay unchanged</td><td>DD-10, ADR <code>domain_scanner_reuses_text_helpers</code> (pending)</td></tr>
+<tr><td>One call level of value tracing; the weaker provenance</td><td>DD-11, ADR <code>transition_value_one_call_level</code> (pending)</td></tr>
+<tr><td>Triggers out of scope</td><td>DD-12, ADR <code>triggers_out_of_scope</code> (pending)</td></tr>
+<tr><td><code>certified.json</code> and <code>proposals.json</code>; the leak check</td><td>DD-13, DD-14</td></tr>
+<tr><td>Layout <code>ontology/domain/&lt;codebase&gt;/</code></td><td>DD-15, ADR <code>domain_layer_layout</code> (pending)</td></tr>
+<tr><td>Rule ids and record format <code>speccen.ontology.rules/1</code></td><td>DD-16, ADR <code>rule_id_and_record_format</code> (pending)</td></tr>
+<tr><td>A view rendered in Python</td><td>DD-17, ADR <code>domain_view_rendered_in_python</code> (pending)</td></tr>
+<tr><td>No single-column constraints as rules</td><td>DD-18</td></tr>
+<tr><td>Standing decisions complied with</td><td>FR-1 to FR-11</td></tr>
+</tbody></table>
+<h2>4. How it will be built</h2>
+<h3>Target-state flow</h3><pre class='flow'>        ┌───────────────────────────────────────────────┐
+        │ inspect_domain.py &lt;source&gt; --name &lt;codebase&gt; … │
+        └───────────────────────┬───────────────────────┘
+                                ▼
+                     ┌─────────────────────┐
+                     │ source is a folder? │──no──► Fail, exit 2
+                     └──────────┬──────────┘
+                             yes│
+                                ▼
+             ┌─────────────────────────────────────┐
+             │ components/&lt;codebase&gt;/components.json│──missing / bad format──►
+             │ exists, format …components/1?        │   Fail &quot;run arch-ontology-
+             └──────────────────┬──────────────────┘   components first&quot;, exit 2
+                             yes│
+                                ▼
+             ┌─────────────────────────────────────┐
+             │ data store: --data-store, else the   │──named but missing──► exit 2
+             │ one components.json names, else none │
+             └──────────────────┬──────────────────┘
+                                ▼
+             ┌─────────────────────────────────────┐
+             │ read certified.json, proposals.json  │──bad JSON──► exit 2
+             │ (domain/&lt;codebase&gt;/, optional)       │
+             └──────────────────┬──────────────────┘
+                                ▼
+             ┌─────────────────────────────────────┐
+             │ scan_domain.scan(source)             │
+             │ (scan_csharp helpers, by path)       │
+             └──────────────────┬──────────────────┘
+                                ▼
+             ┌─────────────────────────────────────┐
+             │ domain_model.build: state properties │
+             │ → writes → guards → traced values →  │
+             │ operations → states → rules (6 kinds)│
+             │ → certify → needs attention          │
+             └──────────────────┬──────────────────┘
+                                ▼
+             ┌─────────────────────────────────────┐
+             │ render domain.json, summary, entity  │
+             │ pages, view.html; any output holds a │──yes──► Fail, exit 4
+             │ config value fragment?               │         (nothing written)
+             └──────────────────┬──────────────────┘
+                              no│
+                                ▼
+             ┌─────────────────────────────────────┐
+             │ delete stale pages; write files;     │
+             │ ontology_index.build_index (3 layers)│
+             └──────────────────┬──────────────────┘
+                                ▼
+             ┌─────────────────────────────────────┐
+             │ print counts, files, store line;     │
+             │ exit 0                               │
+             └──────────────────────────────────────┘
+</pre>
+<p>The plan has seven phases:</p>
+<ol>
+<li>fixture, seams and failing tests;</li>
+<li>the shared rule model;</li>
+<li>the domain scanner;</li>
+<li>the domain model;</li>
+<li>outputs, view and index;</li>
+<li>the skill, the readers, the documents and the sample;</li>
+<li>validation.</li>
+</ol>
+<p>The full plan and each phase&#x27;s <strong>Why</strong> are in <a href="./phase.md#implementation-plan">phase.md</a>.</p>
+<p>The target-state flow is in <a href="./phase.md#target-flow">phase.md</a>.</p>
+<a id="requirements"></a>
+<h2>Requirements &amp; acceptance scenarios</h2>
+<details class='req' open><summary><strong>Requirement R-1: A shared rule model</strong></summary>
+<p>The system SHALL provide <code>skills/arch/rule_model.py</code>, which builds stable rule ids from what a rule governs, builds rule records in format <code>speccen.ontology.rules/1</code>, and validates them.</p>
+<h4>Scenario: stable ids and validation</h4>
+<ul>
+<li>WHEN <code>rule_id(&quot;transition&quot;, &quot;Order.Status-&gt;Submitted&quot;, where=&quot;OrderAccess.Submit&quot;)</code> is called twice, and <code>rule_id</code> is called with condition text that differs only in whitespace</li>
+<li>THEN both calls give <code>transition:Order.Status-&gt;Submitted@OrderAccess.Submit</code>, and the two hashed ids are equal</li>
+<li>AND <code>validate</code> reports an unknown kind, a kind outside its family, an unknown provenance and a <code>declared</code> code point without a line</li>
+<li>AND <code>validate</code> accepts a <code>gate</code> rule in family <code>integration</code> and rejects it in family <code>state</code></li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-2: The components layer is required and identified</strong></summary>
+<p>The system SHALL refuse to run without the codebase&#x27;s <code>components.json</code>, and SHALL record the SHA-256 of the <code>components.json</code> it read.</p>
+<h4>Scenario: missing components layer</h4>
+<ul>
+<li>WHEN <code>inspect_domain.py</code> runs for a codebase with no <code>components/&lt;codebase&gt;/components.json</code></li>
+<li>THEN it exits 2, names <code>/speccen:arch-ontology-components</code>, and writes nothing</li>
+</ul>
+<h4>Scenario: hash recorded</h4>
+<ul>
+<li>WHEN it runs on the fixture</li>
+<li>THEN <code>domain.json</code> <code>components_sha256</code> equals the SHA-256 of that <code>components.json</code></li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-3: State properties are detected</strong></summary>
+<p>The system SHALL detect state properties of entities by built-in rules (enum type; name ending in Status, State, Stage or StatusCode; named bool flags), each <code>declared</code>, and SHALL add properties the agent proposes in <code>proposals.json</code> as <code>inferred</code>.</p>
+<h4>Scenario: fixture state properties</h4>
+<ul>
+<li>WHEN the fixture is read</li>
+<li>THEN <code>Order.Status</code>, <code>Invoice.StatusCode</code> and <code>Order.IsDeleted</code> are state properties and <code>Order.Total</code> is not</li>
+<li>AND a proposal <code>Order.Paid</code> adds it as <code>inferred</code>, and a proposal <code>Order.Nope</code> is listed under needs attention</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-4: Transitions with guards and operations</strong></summary>
+<p>The system SHALL record each write to a state property as a transition with its value, its guards as written, its thrown exception type, and the operations that reach it, tracing a parameter value one call level with the weaker provenance.</p>
+<h4>Scenario: guarded transition</h4>
+<ul>
+<li>WHEN <code>OrderAccess.Submit</code> writes <code>OrderStatus.Submitted</code> after <code>if (order.Status != OrderStatus.Draft) throw new InvalidOperationException(...)</code></li>
+<li>THEN <code>transition:Order.Status-&gt;Submitted@OrderAccess.Submit</code> is <code>declared</code>, lists that guard and <code>InvalidOperationException</code> with their lines, and names the operation <code>OrderManager.Submit</code></li>
+</ul>
+<h4>Scenario: one-level trace</h4>
+<ul>
+<li>WHEN <code>InvoiceManager.Issue</code> calls <code>SetStatus(id, &quot;issued&quot;)</code> and <code>SetStatus</code> writes its parameter</li>
+<li>THEN the transition <code>Invoice.StatusCode-&gt;issued</code> is linked to <code>InvoiceManager.Issue</code></li>
+<li>AND <code>OrderManager.Reopen</code>, which passes its own parameter, gives the value <code>unknown</code> and a needs-attention line</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-5: States, including sets held as data</strong></summary>
+<p>The system SHALL list each state property&#x27;s states from enum members, written values and the values of checks and index filters on its column, and SHALL mark a state set held in a lookup table as held as data, without reading the table.</p>
+<h4>Scenario: states and lookup table</h4>
+<ul>
+<li>WHEN the fixture is read</li>
+<li>THEN <code>Order.Status</code> has the five enum members, with <code>Closed</code> also sourced from <code>ck_order_closed</code></li>
+<li>AND <code>Invoice.StatusCode</code> has <code>issued</code> and <code>void</code> and <code>held_as_data</code> <code>billing.invoice_status</code></li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-6: Cross-field invariants</strong></summary>
+<p>The system SHALL record a guard condition naming two or more members of one entity, and a check constraint naming two or more of its columns, as an invariant, and SHALL NOT record a check on one column.</p>
+<h4>Scenario: invariants</h4>
+<ul>
+<li>WHEN the fixture is read</li>
+<li>THEN invariants exist for the guard <code>order.Paid &lt; order.Total</code> and for <code>ck_order_closed</code>, and none exists for <code>ck_order_total</code></li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-7: Implicit side effects</strong></summary>
+<p>The system SHALL record properties set by <code>SaveChanges</code> overrides and save interceptors, soft deletes, database defaults and computed columns, EF default and computed values, and concurrency tokens as side effects.</p>
+<h4>Scenario: side effects</h4>
+<ul>
+<li>WHEN the fixture is read</li>
+<li>THEN <code>Order.ModifiedAt</code> has side effects from the <code>SaveChangesAsync</code> override, <code>AuditInterceptor</code> and the database default; <code>Order.IsDeleted</code> has a soft delete; <code>Order.RowVersion</code> is a concurrency token; <code>balance</code> is a computed column</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-8: Hidden visibility</strong></summary>
+<p>The system SHALL record EF Core query filters and filtered indexes on an entity&#x27;s table as visibility rules, with their text.</p>
+<h4>Scenario: visibility</h4>
+<ul>
+<li>WHEN the fixture is read</li>
+<li>THEN <code>visibility:Order@query-filter</code> holds <code>o =&gt; !o.IsDeleted</code> with its line, and <code>visibility:Order@order_open_idx</code> holds the filter text</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-9: State-dependent behaviour, state side only</strong></summary>
+<p>The system SHALL record each condition on a state property inside a component method with its compared values, and SHALL NOT record which components its branches call.</p>
+<h4>Scenario: switch on a state</h4>
+<ul>
+<li>WHEN <code>ShippingEngine.Quote</code> switches on <code>order.Status</code></li>
+<li>THEN <code>state-dependent:Order.Status@ShippingEngine.Quote</code> holds the value <code>Approved</code> and no called component</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-10: Reactions</strong></summary>
+<p>The system SHALL record an event raised in the same method as a transition as a reaction, with the names of its handler types, and SHALL NOT trace the handler chain.</p>
+<h4>Scenario: event after a transition</h4>
+<ul>
+<li>WHEN <code>OrderAccess.Submit</code> publishes <code>OrderSubmitted</code> after the transition to <code>Submitted</code></li>
+<li>THEN <code>reaction:Order.Status-&gt;Submitted=&gt;OrderSubmitted</code> names <code>OrderSubmittedHandler</code></li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-11: Deterministic, safe, certifiable outputs</strong></summary>
+<p>The system SHALL write <code>domain.json</code>, <code>summary.md</code>, one page per entity with state rules and <code>view.html</code> under <code>ontology/domain/&lt;codebase&gt;/</code>, byte-identical on a re-run, SHALL write nothing when an output holds a configuration value, and SHALL apply <code>certified.json</code> and list stale ids.</p>
+<h4>Scenario: files and determinism</h4>
+<ul>
+<li>WHEN the skill runs twice on the fixture</li>
+<li>THEN the files exist, are byte-identical, a stale entity page is deleted, and every rule passes <code>rule_model.validate</code></li>
+</ul>
+<h4>Scenario: configuration value</h4>
+<ul>
+<li>WHEN a configuration value appears as a literal state</li>
+<li>THEN the exit code is 4 and no file is written</li>
+</ul>
+<h4>Scenario: certification</h4>
+<ul>
+<li>WHEN <code>certified.json</code> lists one rule id and one unknown id</li>
+<li>THEN that rule is <code>certified</code> and the unknown id is listed as stale</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-12: The index shows the domain layer</strong></summary>
+<p>The system SHALL add a Domain section to <code>ontology/index.md</code> and a domain count to the store line, and SHALL leave the other sections unchanged.</p>
+<h4>Scenario: index</h4>
+<ul>
+<li>WHEN the domain layer is written next to one data store and one codebase</li>
+<li>THEN <code>index.md</code> links <code>domain/&lt;codebase&gt;/summary.md</code>, the other sections are byte-identical to a build without it, and the store line ends with &quot;1 data store, 1 codebase, 1 domain inventory&quot;</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-13: Readers know the domain layer</strong></summary>
+<p>The system SHALL describe the domain layer in <code>references/system-ontology.md</code>, SHALL make <code>code-review</code> recon and <code>arch-data-probe</code> read it, and SHALL name the skill in the durable store&#x27;s System ontology rule, with the guardrails check passing.</p>
+<h4>Scenario: readers</h4>
+<ul>
+<li>WHEN the reader files are read</li>
+<li>THEN each names the domain layer as planned, the skill&#x27;s &quot;What it cannot see&quot; names triggers and values traced further than one call, and <code>scripts/check_guardrails.py</code> exits 0</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-14: A view for people</strong></summary>
+<p>The system SHALL write a self-contained <code>view.html</code> with one state diagram per lifecycle.</p>
+<h4>Scenario: view</h4>
+<ul>
+<li>WHEN <code>view.html</code> is read</li>
+<li>THEN it has no external reference, and one SVG per lifecycle shows every state and every transition label</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-15: A worked example</strong></summary>
+<p>The system SHALL keep a committed worked example of all three layers for <code>harbour_events</code> that its script regenerates exactly.</p>
+<h4>Scenario: sample current</h4>
+<ul>
+<li>WHEN <code>examples/components-domain-ontology/make_sample.py</code> regenerates the example</li>
+<li>THEN the files equal the committed ones, and <code>Event.StatusCode</code> has <code>published</code> traced to <code>EventManager.Publish</code> and <code>held_as_data</code> <code>events.event_status</code></li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-16: The view renders code spans</strong></summary>
+<p>The system SHALL render text marked with backticks in the view&#x27;s &quot;Needs attention&quot; items and statements as code, and SHALL show no literal backtick.</p>
+<h4>Scenario: needs attention</h4>
+<ul>
+<li>WHEN a needs-attention item reads &quot;<code>Booking.StatusCode</code>: the full set of states is held as data …&quot;</li>
+<li>THEN the view shows <code>&lt;code&gt;Booking.StatusCode&lt;/code&gt;</code> and holds no backtick character</li>
+<li>(Repair 1, log.md 23:40)</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-17: The view groups repeated database defaults</strong></summary>
+<p>The system SHALL show database-default side effects that share a property or column name on two or more entities as one group row in the view, listing every rule id, and SHALL keep every other side effect as a row of its own; <code>domain.json</code> and the pages SHALL NOT change.</p>
+<h4>Scenario: created_at on the sample</h4>
+<ul>
+<li>WHEN the <code>harbour_events</code> view is rendered</li>
+<li>THEN one row reads &quot;database default of <code>created_at</code> on 14 entities&quot;, every grouped id is still in the page, and <code>side-effect:Booking.BookedAt@default</code> has its own row</li>
+<li>(Repair 1, log.md 23:40)</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-18: Every rule is explained in STE</strong></summary>
+<p>The system SHALL give every rule a generated <code>explanation</code> in Simplified Technical English, built from the rule&#x27;s facts only, with no sentence longer than 20 words outside code spans.</p>
+<h4>Scenario: transition, filter and lifecycle on the fixture</h4>
+<ul>
+<li>WHEN the fixture is read</li>
+<li>THEN <code>transition:Order.Status-&gt;Submitted@OrderAccess.Submit</code> is explained as &quot;<code>OrderAccess.Submit</code> sets <code>Order.Status</code> to <code>Submitted</code>. It throws <code>InvalidOperationException</code> when <code>order!.Status != OrderStatus.Draft</code> is true. The operation <code>OrderManager.Submit</code> starts it.&quot;</li>
+<li>AND the query filter as &quot;Every EF Core query on <code>Order</code> reads only rows where <code>o =&gt; !o.IsDeleted</code> is true.&quot;</li>
+<li>AND the <code>Invoice.StatusCode</code> lifecycle says &quot;The database holds the full list of states in <code>billing.invoice_status</code>. The ontology does not read it.&quot;</li>
+<li>(Repair 2, log.md 00:05)</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-19: Explanations are shown, and agent statements are STE</strong></summary>
+<p>The system SHALL show each rule&#x27;s explanation in <code>summary.md</code>, the entity pages and <code>view.html</code>, SHALL require agent statements in STE, and SHALL keep STE statements for the worked example in <code>proposals.json</code>.</p>
+<h4>Scenario: pages, view and sample</h4>
+<ul>
+<li>WHEN the fixture and the sample are written</li>
+<li>THEN the entity page and the summary show the explanation, the view renders it with code spans, and the sample&#x27;s <code>published</code> transition has an <code>inferred</code> STE statement from <code>proposals.json</code></li>
+<li>AND <code>SKILL.md</code> Step 3 requires STE by <code>ste-style.md</code></li>
+<li>(Repair 2, log.md 00:05)</li>
+</ul>
+</details>
+</body></html>

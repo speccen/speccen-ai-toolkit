@@ -1079,6 +1079,14 @@ data definitions, and a disagreement is recorded as a finding, never resolved si
 
 No ontology is not a gap: the phase works from the code.
 
+The **domain layer** (`arch-ontology-components-domain`) adds the state rules of a codebase on
+top of its components layer: lifecycles and transitions with their guards and operations,
+cross-field invariants, implicit side effects, hidden visibility, state-dependent behaviour and
+reactions. Each is a record in the shared rule format (`skills/arch/rule-model.md`) with its
+enforcement points and provenance. A phase reads it like the other layers, through
+[`references/system-ontology.md`](references/system-ontology.md), when the work touches how an
+entity's state is written, guarded, saved, filtered or raised as an event.
+
 **Data probes** (`arch-data-probe`) answer "which data is missing?" with approved,
 aggregate-only queries, and record hypotheses, counts and conclusions in
 `.speccen/diagnostics/<id>/probe.md`. Only the person starts one. A phase may cite a probe

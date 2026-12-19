@@ -1,0 +1,36 @@
+---
+type: "Component"
+id: "HarbourEvents.Access.MailAccess"
+kind: "component"
+role: "ResourceAccess"
+codebase: "harbour_events"
+description: "ResourceAccess MailAccess: operations, calls and links"
+---
+
+# `MailAccess` — ResourceAccess
+
+[Summary](../summary.md) · [view](../view.html#c=MailAccess)
+
+- Type: `HarbourEvents.Access.MailAccess` (class) at `Access/MailAccess.cs:11`
+- Role: ResourceAccess — inferred: name ends in Access (id `role:MailAccess`)
+- Dependencies: `HttpClient`
+
+## Service contract
+
+- `Task SendInvoice(InvoiceDto invoice)` — `IMailAccess` · `Access/MailAccess.cs:7` · declared · models [`InvoiceDto`](../models/InvoiceDto.md)
+
+## Calls out
+
+None.
+
+## Calls in
+
+| From | To | Provenance | Allowed | At | Id |
+|---|---|---|---|---|---|
+| `BillingManager.Invoice` | `MailAccess.SendInvoice` | declared: registered at Program.cs:25 | yes | `Managers/BillingManager.cs:32` | `call:BillingManager.Invoice->MailAccess.SendInvoice` |
+
+## External APIs
+
+| API | Host | Methods | Provenance | At | Id |
+|---|---|---|---|---|---|
+| `MailAccess` | — | SendInvoice | declared: typed client registered at Program.cs:25; base address not a literal in code | `Access/MailAccess.cs:22` | `api:MailAccess->MailAccess` |

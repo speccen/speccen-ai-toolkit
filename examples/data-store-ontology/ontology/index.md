@@ -24,16 +24,23 @@ reason) or `certified` (confirmed by a person).
   operations, calls in and out, and data and API links, each with its provenance and location;
   `models/<Name>.md` holds one model exchanged between components (or an EF Core entity): its
   properties with types and attributes, where it is exchanged, and its entity, table and columns.
-- **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`) or `components.json`
-  (format `speccen.ontology.components/1`).
+- **Domain:** a codebase's domain `summary.md` lists its state rules — lifecycles, transitions,
+  cross-field invariants, implicit side effects, hidden visibility, state-dependent behaviour and
+  reactions — and what needs attention; `entities/<Entity>.md` holds one entity's state properties and
+  every state rule on it, each with where it is enforced and its provenance. A rule's statement is
+  an agent's sentence (`inferred`) until the person certifies the rule. The rule format is
+  `speccen.ontology.rules/1` (`skills/arch/rule-model.md`).
+- **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`), `components.json`
+  (format `speccen.ontology.components/1`) or `domain.json` (format `speccen.ontology.domain/1`).
 - **For semantic-layer tools**, read a data store's `ossie.json`: the same structure as an Apache
   Ossie 0.3.0.dev0 semantic model, derived from `schema.json` (datasets, fields, keys, relationships).
 - **For people**, open a layer's `view.html`: a browsable diagram in one file.
 - **Facts, not meaning.** A column named like another table's key is not a relationship unless a
   foreign key says so; a class named like a role is only `inferred` to play it. Row counts are
-  engine estimates. Regenerate with `/speccen:arch-ontology-data-store` or
-  `/speccen:arch-ontology-components`; never edit generated files by hand (`certified.json` and
-  `classification.json` are the person's).
+  engine estimates. Regenerate with `/speccen:arch-ontology-data-store`,
+  `/speccen:arch-ontology-components` or `/speccen:arch-ontology-components-domain`; never edit
+  generated files by hand (`certified.json`, `classification.json` and `proposals.json` are the
+  person's and the agent's).
 
 ## Data stores
 

@@ -1,0 +1,9 @@
+# This bundle's overrides of .speccen/speccen-config.yaml — committed. Set only what differs.
+version: 6                   # the template version this file was written under
+mode: autonomous             # chosen at session start (or --mode) — kept for the whole run
+tests: light                 # chosen at session start — none · light · standard · full
+
+# For example:
+# phases:
+#   compliance-review:
+#     prototypes: 2

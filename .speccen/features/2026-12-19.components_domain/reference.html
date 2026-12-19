@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="type" content="Reference">
+<meta name="phase" content="08 — Reference">
+<meta name="status" content="COMPLETE">
+<meta name="description" content="Technical reference of the shared rule model and arch-ontology-components-domain — the domain layer of the system ontology">
+<title>Components domain — Reference</title>
+<style>
+:root{--bg:#f4f6f8;--panel:#fff;--sunk:#eaeef2;--ink:#17202b;--muted:#5a6574;--line:#c3ccd6;--accent:#0a6c88;--accent-soft:#dcedf2;--new:#b86b00;--new-soft:#fbeed8;--ok:#2c7a4b;--ok-soft:#e1f1e7;--bad:#b1281f;--bad-soft:#f8e1df;
+--sans:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1319;--panel:#151c25;--sunk:#111820;--ink:#e3e8ee;--muted:#93a0b0;--line:#2f3b49;--accent:#52b6d2;--accent-soft:#11313b;--new:#e2a64a;--new-soft:#2d2213;--ok:#5cc28a;--ok-soft:#12291c;--bad:#f07c72;--bad-soft:#321816;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 80px}.prose{max-width:72ch}
+header.top{display:grid;gap:12px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(28px,5vw,42px);margin:0;line-height:1.15}h2{font-size:26px;margin:0;line-height:1.2}h3{font-size:18px;margin:12px 0 0}
+p{margin:0}.lead{font-size:18px;color:var(--muted);max-width:70ch}
+nav.bundle a,nav.toc a{margin-right:14px;color:var(--accent);text-decoration:none}nav.toc{font-size:14px;line-height:2}
+section{display:grid;gap:16px;padding-top:40px}.secnum{font-family:var(--mono);font-size:12px;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:1px 5px;border-radius:4px}
+.facts{display:flex;flex-wrap:wrap;gap:10px}.fact{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}.fact b{font-family:var(--mono);color:var(--accent)}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto}figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:80ch}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--panel)}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--sunk)}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:4px}.t-new{background:var(--new-soft);color:var(--new)}.t-chg{background:var(--accent-soft);color:var(--accent)}.t-ok{background:var(--ok-soft);color:var(--ok)}.t-bad{background:var(--bad-soft);color:var(--bad)}
+ul.tight{margin:0;padding-left:20px;display:grid;gap:4px}
+svg{font-family:var(--sans);font-size:13px}svg .box{fill:var(--panel);stroke:var(--line);stroke-width:1.2}svg .muted{fill:var(--sunk);stroke:var(--line)}svg .new{fill:var(--new-soft);stroke:var(--new);stroke-width:2.2}svg .chg{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+svg text{fill:var(--ink)}svg .small{font-size:11px;fill:var(--muted)}svg .mono{font-family:var(--mono);font-size:11px}svg .edge{stroke:var(--muted);fill:none;stroke-width:1.3}svg .hot{stroke:var(--new);fill:none;stroke-width:2.2}svg .ret{stroke:var(--muted);fill:none;stroke-dasharray:5 4}svg .bad{stroke:var(--bad);fill:none;stroke-width:2}svg .okline{stroke:var(--ok);fill:none;stroke-width:2}
+svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}svg .ahh{fill:var(--new)}svg .ahb{fill:var(--bad)}svg .aho{fill:var(--ok)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="bundle"><a href="./node.md">Feature node</a><a href="./reference.md">Markdown view</a><a href="./specification.html">Specification (intent)</a></nav>
+
+<header class="top">
+  <div class="eyebrow">speccen · system ontology · domain layer · bundle 2026-12-19.components_domain</div>
+  <h1>Components domain — the state rules of a codebase</h1>
+  <p class="lead">A shared rule model and the skill <code>arch-ontology-components-domain</code>. The skill reads a .NET / EF Core codebase and its components layer, and writes the internal state rules as the third layer of the system ontology. The rules are facts with provenance, each explained in Simplified Technical English, for agents first.</p>
+  <div class="facts">
+    <span class="fact"><b>117</b> tests pass (98 → 117)</span>
+    <span class="fact"><b>19</b> proof-1 tests: 15 at <code>79ca749</code>, 2 in Repair 1, 2 in Repair 2 (<code>01a1999</code>)</span>
+    <span class="fact"><b>0</b> lines changed in <code>arch-ontology-components</code></span>
+    <span class="fact"><b>1</b> guardrail lock line changed</span>
+    <span class="fact"><b>12</b> ADRs decided · <b>23</b> delegated decisions adopted</span>
+    <span class="fact">test level <b>light</b></span>
+  </div>
+  <nav class="toc">
+    <a href="#l1">1 Context</a><a href="#l2">2 Containers</a><a href="#l3">3 Components</a><a href="#contracts">4 Contracts</a><a href="#l4">5 One run</a><a href="#model">6 Data model</a><a href="#why">7 What changed, and why</a><a href="#decisions">8 Decisions</a><a href="#deviations">9 Deviations</a><a href="#tests">10 Tests</a><a href="#limits">11 Limits</a><a href="#refs">12 References</a>
+  </nav>
+</header>
+
+<section id="l1">
+  <div class="secnum">1 · L1 CONTEXT</div>
+  <h2>Where the domain layer lives</h2>
+  <p class="prose">The system ontology is a set of files about one system. Agents, speccen phases, code review and the data probe read it. Before this feature it had two layers: the data stores and the components. The domain layer adds the state rules. It reads the C# source and the two existing layers. It never reads a database.</p>
+  <figure>
+    <svg viewBox="0 0 980 250" width="980" height="250" role="img" aria-label="L1 context of the domain layer">
+      <defs>
+        <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="m1h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahh" d="M0 0L10 5L0 10z"/></marker>
+      </defs>
+      <rect class="muted" x="20" y="30" width="170" height="56" rx="8"/><text x="105" y="54" text-anchor="middle">C# source</text><text class="small" x="105" y="72" text-anchor="middle">read as text, never built</text>
+      <rect class="muted" x="20" y="150" width="170" height="56" rx="8"/><text x="105" y="174" text-anchor="middle">Database catalog</text><text class="small" x="105" y="192" text-anchor="middle">metadata only</text>
+      <rect class="box" x="260" y="10" width="420" height="225" rx="12"/><text x="470" y="228" text-anchor="middle" font-weight="bold">System ontology  (.speccen/architecture/ontology/)</text>
+      <rect class="muted" x="280" y="50" width="120" height="70" rx="8"/><text x="340" y="80" text-anchor="middle">data-stores/</text><text class="small" x="340" y="98" text-anchor="middle">structure</text>
+      <rect class="muted" x="410" y="50" width="120" height="70" rx="8"/><text x="470" y="80" text-anchor="middle">components/</text><text class="small" x="470" y="98" text-anchor="middle">structure</text>
+      <rect class="new" x="540" y="50" width="120" height="70" rx="8"/><text x="600" y="80" text-anchor="middle" font-weight="bold">domain/</text><text class="small" x="600" y="98" text-anchor="middle">state rules · new</text>
+      <rect class="muted" x="280" y="146" width="380" height="58" rx="8" stroke-dasharray="5 4"/><text x="470" y="170" text-anchor="middle" fill="var(--muted)">planned: behaviour/ (integration rules), business capabilities</text>
+      <text class="small" x="470" y="190" text-anchor="middle">both write the same rule format</text>
+      <path class="edge" d="M190 72 H245 V134 H470 V124" marker-end="url(#m1)"/>
+      <path class="hot" d="M190 42 H600 V46" marker-end="url(#m1h)"/>
+      <path class="edge" d="M190 178 H252 V138 H340 V124" marker-end="url(#m1)"/>
+      <rect class="box" x="760" y="30" width="200" height="176" rx="10"/><text x="860" y="54" text-anchor="middle" font-weight="bold">Readers</text>
+      <text x="860" y="82" text-anchor="middle">AI agents</text><text x="860" y="106" text-anchor="middle">speccen phases 02–08</text><text x="860" y="130" text-anchor="middle">code-review recon</text><text x="860" y="154" text-anchor="middle">arch-data-probe</text><text x="860" y="178" text-anchor="middle">people (view.html)</text>
+      <path class="hot" d="M680 85 H755" marker-end="url(#m1h)"/>
+    </svg>
+    <figcaption>New in this feature: the <code>domain/</code> layer and its readers (orange). The structure layers stay as they are (grey).</figcaption>
+  </figure>
+</section>
+
+<section id="l2">
+  <div class="secnum">2 · L2 CONTAINERS</div>
+  <h2>The parts that changed</h2>
+  <p class="prose">One new skill folder and one new shared module carry the feature. The shared index learns a third layer. The readers get one paragraph each. The components skill does not change: the domain scanner loads its text helpers by path (ADR <code>domain_scanner_reuses_text_helpers</code>).</p>
+  <figure>
+    <svg viewBox="0 0 980 300" width="980" height="300" role="img" aria-label="L2 containers">
+      <defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+      <marker id="m2h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahh" d="M0 0L10 5L0 10z"/></marker></defs>
+      <text x="20" y="22" font-weight="bold">skills/arch/</text>
+      <rect class="muted" x="20" y="36" width="210" height="60" rx="8"/><text x="125" y="62" text-anchor="middle">arch-ontology-data-store</text><text class="small" x="125" y="80" text-anchor="middle">unchanged</text>
+      <rect class="muted" x="20" y="116" width="210" height="60" rx="8"/><text x="125" y="142" text-anchor="middle">arch-ontology-components</text><text class="small" x="125" y="160" text-anchor="middle">unchanged · scan_csharp.py helpers</text>
+      <rect class="new" x="300" y="76" width="260" height="100" rx="8"/><text x="430" y="104" text-anchor="middle" font-weight="bold">arch-ontology-components-domain</text><text class="small" x="430" y="124" text-anchor="middle">SKILL.md · scan_domain · domain_model</text><text class="small" x="430" y="140" text-anchor="middle">render_domain_view · inspect_domain</text><text class="small" x="430" y="160" text-anchor="middle">new</text>
+      <rect class="new" x="300" y="200" width="125" height="56" rx="8"/><text x="362" y="224" text-anchor="middle" font-weight="bold">rule_model.py</text><text class="small" x="362" y="242" text-anchor="middle">+ rule-model.md · new</text>
+      <rect class="chg" x="435" y="200" width="125" height="56" rx="8"/><text x="497" y="224" text-anchor="middle">ontology_index.py</text><text class="small" x="497" y="242" text-anchor="middle">Domain section</text>
+      <rect class="chg" x="20" y="200" width="210" height="56" rx="8"/><text x="125" y="224" text-anchor="middle">arch-data-probe</text><text class="small" x="125" y="242" text-anchor="middle">Step 2 reads domain pages</text>
+      <path class="hot" d="M300 140 H235" marker-end="url(#m2h)"/><text class="small" x="265" y="130" text-anchor="middle">reuses</text><text class="small" x="265" y="158" text-anchor="middle">helpers</text>
+      <path class="hot" d="M380 176 V196" marker-end="url(#m2h)"/><path class="hot" d="M480 176 V196" marker-end="url(#m2h)"/>
+      <text x="640" y="22" font-weight="bold">Readers outside skills/arch/</text>
+      <rect class="chg" x="640" y="36" width="320" height="50" rx="8"/><text x="800" y="58" text-anchor="middle">references/system-ontology.md</text><text class="small" x="800" y="75" text-anchor="middle">tree · reading order · can/cannot · citing · stale</text>
+      <rect class="chg" x="640" y="96" width="320" height="44" rx="8"/><text x="800" y="123" text-anchor="middle">governing SKILL.md · System Ontology paragraph</text>
+      <rect class="chg" x="640" y="150" width="320" height="44" rx="8"/><text x="800" y="177" text-anchor="middle">durable-store.md + guardrails.lock (1 line)</text>
+      <rect class="chg" x="640" y="204" width="320" height="44" rx="8"/><text x="800" y="231" text-anchor="middle">code-review RECON.md step 3</text>
+      <text class="small" x="640" y="276">orange = new · blue = changed · grey = unchanged context</text>
+    </svg>
+    <figcaption>The whole change sits in <code>skills/arch/</code> and in five reader files. No code outside the toolkit changes, and no data store changes.</figcaption>
+  </figure>
+</section>
+
+<section id="l3">
+  <div class="secnum">3 · L3 COMPONENTS</div>
+  <h2>The pipeline inside the skill</h2>
+  <p class="prose">One entry script runs a second pipeline after the components one. It reads three inputs, builds the rules through the shared model, checks every output for configuration values, and writes the layer and the index.</p>
+  <figure>
+    <svg viewBox="0 0 980 330" width="980" height="330" role="img" aria-label="L3 components">
+      <defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+      <marker id="m3h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahh" d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="muted" x="20" y="20" width="190" height="48" rx="8"/><text x="115" y="40" text-anchor="middle">C# source folder</text><text class="small" x="115" y="57" text-anchor="middle">argument</text>
+      <rect class="muted" x="20" y="88" width="190" height="48" rx="8"/><text x="115" y="108" text-anchor="middle">components.json</text><text class="small" x="115" y="125" text-anchor="middle">required · SHA-256 recorded</text>
+      <rect class="muted" x="20" y="156" width="190" height="48" rx="8"/><text x="115" y="176" text-anchor="middle">schema.json</text><text class="small" x="115" y="193" text-anchor="middle">checks · defaults · filters · FKs</text>
+      <rect class="muted" x="20" y="224" width="190" height="48" rx="8"/><text x="115" y="244" text-anchor="middle">certified.json · proposals.json</text><text class="small" x="115" y="261" text-anchor="middle">person · agent</text>
+      <rect class="new" x="260" y="20" width="200" height="56" rx="8"/><text x="360" y="44" text-anchor="middle" font-weight="bold">inspect_domain.main</text><text class="small mono" x="360" y="62" text-anchor="middle">inspect_domain.py:94</text>
+      <rect class="new" x="260" y="110" width="200" height="56" rx="8"/><text x="360" y="134" text-anchor="middle" font-weight="bold">scan_domain.scan</text><text class="small mono" x="360" y="152" text-anchor="middle">scan_domain.py:320</text>
+      <rect class="muted" x="260" y="200" width="200" height="56" rx="8"/><text x="360" y="224" text-anchor="middle">scan_csharp helpers</text><text class="small" x="360" y="242" text-anchor="middle">mask · _members · Source · scan()</text>
+      <rect class="new" x="510" y="110" width="200" height="56" rx="8"/><text x="610" y="134" text-anchor="middle" font-weight="bold">domain_model.build</text><text class="small mono" x="610" y="152" text-anchor="middle">:210 · explain() → STE</text>
+      <rect class="new" x="510" y="200" width="200" height="56" rx="8"/><text x="610" y="224" text-anchor="middle" font-weight="bold">rule_model.make_rule</text><text class="small mono" x="610" y="242" text-anchor="middle">rule_model.py:56</text>
+      <rect class="new" x="760" y="20" width="200" height="56" rx="8"/><text x="860" y="44" text-anchor="middle" font-weight="bold">write_layer</text><text class="small" x="860" y="62" text-anchor="middle">leak check → exit 4</text>
+      <rect class="new" x="760" y="110" width="200" height="70" rx="8"/><text x="860" y="132" text-anchor="middle">render · pages</text><text class="small" x="860" y="150" text-anchor="middle">domain.json · summary.md</text><text class="small" x="860" y="166" text-anchor="middle">entities/*.md · view.html</text>
+      <rect class="chg" x="760" y="210" width="200" height="56" rx="8"/><text x="860" y="234" text-anchor="middle">ontology_index.build_index</text><text class="small" x="860" y="252" text-anchor="middle">3 layers</text>
+      <path class="edge" d="M210 44 H255" marker-end="url(#m3)"/>
+      <path class="hot" d="M360 76 V106" marker-end="url(#m3h)"/><path class="hot" d="M360 166 V196" marker-end="url(#m3h)"/>
+      <path class="hot" d="M460 138 H505" marker-end="url(#m3h)"/><path class="hot" d="M610 166 V196" marker-end="url(#m3h)"/>
+      <path class="edge" d="M210 112 H235 V186 H490 V158 H506" marker-end="url(#m3)"/>
+      <path class="edge" d="M210 180 H235"/>
+      <path class="edge" d="M210 248 H235 V290 H690 V262" marker-end="url(#m3)"/>
+      <path class="hot" d="M710 130 H756" marker-end="url(#m3h)"/><path class="hot" d="M860 106 V80" marker-end="url(#m3h)"/><path class="hot" d="M860 180 V206" marker-end="url(#m3h)"/>
+      <text class="small" x="20" y="310">The accent path is one run. scan_csharp is reused, not changed (0 lines in git diff main).</text>
+    </svg>
+    <figcaption>Every box with a line reference is a function in the committed code. <code>build</code> works in eight steps: transitions, states and lifecycles, invariants, side effects, visibility, state-dependent behaviour, reactions, STE explanations (<code>explain</code>, Repair 2), and statements with certification.</figcaption>
+  </figure>
+</section>
+
+<section id="contracts">
+  <div class="secnum">4 · CONTRACTS</div>
+  <h2>Service contract and component API</h2>
+  <p class="prose">The skill has no business service contract: it registers no service and no controller consumes it. Its contract with its readers is the <strong>file format</strong>, and its contract with people is the <strong>command line</strong>.</p>
+  <table>
+    <tr><th>Contract</th><th>Kind</th><th>Operations / content</th><th>Guarantees</th></tr>
+    <tr><td><code>domain/&lt;codebase&gt;/</code> files</td><td>reader contract (service-like)</td><td><code>domain.json</code> (<code>speccen.ontology.domain/1</code>), <code>summary.md</code>, <code>entities/&lt;Entity&gt;.md</code>, <code>view.html</code></td><td>deterministic bytes; no timestamp; every rule passes <code>rule_model.validate</code> and has an STE <code>explanation</code>; stale ids listed; no configuration value</td></tr>
+    <tr><td><code>inspect_domain.py</code></td><td>command line</td><td><code>&lt;source&gt; --name --data-store --root</code></td><td>exit 0 written · 2 input error (names <code>/speccen:arch-ontology-components</code> when the layer is missing) · 4 configuration value, nothing written</td></tr>
+    <tr><td><code>rule_model</code></td><td>component API, shared</td><td><code>rule_id</code>, <code>make_rule</code>, <code>validate</code>, <code>strongest</code>, <code>weakest</code></td><td>ids are a pure function of kind, subject, where and normalised text</td></tr>
+    <tr><td><code>scan_domain.scan(root)</code></td><td>component API</td><td>writes, guards, conditions, EF rules, save hooks, events, invocations, DbSets, config</td><td>a fact only where a pattern states it; <code>file:line</code> on each</td></tr>
+    <tr><td><code>domain_model.build / render / pages</code></td><td>component API</td><td>facts + components + schema → model → text</td><td>rule records only through <code>make_rule</code></td></tr>
+    <tr><td><code>ontology_index.build_index / store_line</code></td><td>component API, shared, changed</td><td>a <code>## Domain</code> section; "N domain inventories"</td><td>the data-store and components sections stay byte-identical (T-12)</td></tr>
+  </table>
+</section>
+
+<section id="l4">
+  <div class="secnum">5 · L4 ONE RUN</div>
+  <h2>How <code>Order.Status → Approved</code> is found</h2>
+  <p class="prose">On the fixture, <code>OrderAccess.SetStatus</code> writes its parameter. The value is decided one component up, in <code>OrderManager.Approve</code>. This sequence shows how the skill turns that into one transition with an operation.</p>
+  <figure>
+    <svg viewBox="0 0 980 410" width="980" height="410" role="img" aria-label="L4 runtime sequence">
+      <defs><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+      <marker id="m4h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahh" d="M0 0L10 5L0 10z"/></marker></defs>
+      <g text-anchor="middle">
+        <rect class="box" x="30" y="10" width="150" height="34" rx="6"/><text x="105" y="32">scan_domain</text>
+        <rect class="box" x="230" y="10" width="150" height="34" rx="6"/><text x="305" y="32">domain_model</text>
+        <rect class="muted" x="430" y="10" width="150" height="34" rx="6"/><text x="505" y="32">components.json</text>
+        <rect class="box" x="630" y="10" width="150" height="34" rx="6"/><text x="705" y="32">rule_model</text>
+        <rect class="box" x="810" y="10" width="150" height="34" rx="6"/><text x="885" y="32">domain.json</text>
+      </g>
+      <path class="edge" d="M105 44 V400"/><path class="edge" d="M305 44 V400"/><path class="edge" d="M505 44 V400"/><path class="edge" d="M705 44 V400"/><path class="edge" d="M885 44 V400"/>
+      <path class="edge" d="M105 72 H300" marker-end="url(#m4)"/><text class="small lbl" x="112" y="66">write: order!.Status = status  (OrderAccess.cs:37) · value_kind parameter</text>
+      <path class="edge" d="M105 104 H300" marker-end="url(#m4)"/><text class="small lbl" x="112" y="98">invocation: _access.SetStatus(id, OrderStatus.Approved)  (OrderManager.cs:17)</text>
+      <path class="edge" d="M305 136 H500" marker-end="url(#m4)"/><text class="small lbl" x="312" y="130">calls where to == OrderAccess.SetStatus</text>
+      <path class="ret" d="M500 160 H310" marker-end="url(#m4)"/><text class="small lbl" x="312" y="154">Approve (declared), Reopen (declared)</text>
+      <path class="hot" d="M305 192 H310 V206 H305"/><text class="small lbl" x="316" y="200" fill="var(--new)">bind arg 2 → param status → OrderStatus.Approved is an enum member → value Approved</text>
+      <path class="edge" d="M305 232 H500" marker-end="url(#m4)"/><text class="small lbl" x="312" y="226">method_chains: which operations reach OrderManager.Approve?</text>
+      <path class="ret" d="M500 256 H310" marker-end="url(#m4)"/><text class="small lbl" x="312" y="250">OrderManager.Approve</text>
+      <path class="hot" d="M305 288 H700" marker-end="url(#m4h)"/><text class="small lbl" x="312" y="282">make_rule("transition", "Order.Status->Approved", where="OrderAccess.SetStatus", …)</text>
+      <path class="hot" d="M705 322 H880" marker-end="url(#m4h)"/><text class="small mono lbl" x="712" y="316">provenance = weakest(call, declared)</text>
+      <text class="small mono lbl" x="890" y="344" text-anchor="end">transition:Order.Status-&gt;Approved@OrderAccess.SetStatus</text>
+      <path class="hot" d="M305 376 H880" marker-end="url(#m4h)"/><text class="small lbl" x="312" y="370" fill="var(--new)">explain(rule) → "`OrderAccess.SetStatus` sets `Order.Status` to `Approved`. …"</text>
+    </svg>
+    <figcaption>Solid = a call, dashed = a return. The orange steps are new behaviour: the one-level trace (ADR <code>transition_value_one_call_level</code>) and the record through the shared model (ADR <code>rule_id_and_record_format</code>), and the STE explanation of the record (ADR <code>generated_ste_explanation</code>).</figcaption>
+  </figure>
+</section>
+
+<section id="model">
+  <div class="secnum">6 · DATA MODEL</div>
+  <h2>The rule record and the six state kinds</h2>
+  <p class="prose">Every rule is one record in <code>speccen.ontology.rules/1</code> (<code>skills/arch/rule-model.md</code>). The domain layer adds a few keys per kind. <code>domain.json</code> also holds <code>components_sha256</code>, <code>counts</code>, <code>state_properties</code>, <code>needs_attention</code> and <code>stale</code>.</p>
+  <table>
+    <tr><th>Key</th><th>Meaning</th></tr>
+    <tr><td><code>id</code></td><td><code>&lt;kind&gt;:&lt;subject&gt;[@&lt;where&gt;][#&lt;8 hex&gt;]</code>; the hash only where a rule has no name</td></tr>
+    <tr><td><code>family</code>, <code>kind</code></td><td><code>state</code>: lifecycle, transition, invariant, side-effect, visibility, state-dependent, reaction · <code>integration</code>: gate, route, reject, sequence, derive</td></tr>
+    <tr><td><code>explanation</code></td><td>the rule in STE, generated from its facts by one template per kind; at most 20 words per sentence outside code spans; adds no meaning (Repair 2)</td></tr>
+    <tr><td><code>statement</code></td><td>the agent's STE sentence about what the rule means, from <code>proposals.json</code>, <code>inferred</code> until the rule is certified; else <code>null</code></td></tr>
+    <tr><td><code>governs</code></td><td><code>entity</code>, <code>property</code>, <code>table</code>, <code>column</code>, <code>operation</code>, <code>component</code>, <code>method</code></td></tr>
+    <tr><td><code>enforced_at</code></td><td>each point: <code>source</code> code or database, <code>file</code>+<code>line</code> or <code>table</code>+<code>constraint</code>, <code>text</code> as written, <code>provenance</code>, <code>reason</code></td></tr>
+    <tr><td><code>provenance</code></td><td><code>certified</code> if listed in <code>certified.json</code>; else the strongest enforcement provenance</td></tr>
+  </table>
+  <p class="prose">Example of a generated explanation: "<code>OrderAccess.Submit</code> sets <code>Order.Status</code> to <code>Submitted</code>. It throws <code>InvalidOperationException</code> when <code>order!.Status != OrderStatus.Draft</code> is true. The operation <code>OrderManager.Submit</code> starts it."</p>
+  <h3>The six kinds, with the fixture's rules</h3>
+  <table>
+    <tr><th>Kind</th><th>Fixture example</th><th>Read from</th><th>Extra keys</th><th>Generated explanation (STE)</th></tr>
+    <tr><td>lifecycle</td><td><code>lifecycle:Order.Status</code>: Draft, Submitted, Approved, Closed, Cancelled</td><td>enum members, written values, check and filter values, FK to a lookup table</td><td><code>states</code> (with sources), <code>transitions</code>, <code>held_as_data</code></td><td><code>Order.Status</code> has 5 known states: <code>Draft</code>, <code>Submitted</code>, <code>Approved</code>, <code>Closed</code>, <code>Cancelled</code>. 4 recorded writes change it.</td></tr>
+    <tr><td>transition</td><td><code>transition:Order.Status-&gt;Submitted@OrderAccess.Submit</code>, guard <code>order!.Status != OrderStatus.Draft</code>, throws <code>InvalidOperationException</code></td><td>writes, guards, invocations, <code>method_chains</code></td><td><code>value</code>, <code>guards</code>, <code>from</code></td><td><code>OrderAccess.Submit</code> sets <code>Order.Status</code> to <code>Submitted</code>. It throws <code>InvalidOperationException</code> when <code>order!.Status != OrderStatus.Draft</code> is true. The operation <code>OrderManager.Submit</code> starts it.</td></tr>
+    <tr><td>invariant</td><td><code>invariant:Order@ck_order_closed</code>; <code>invariant:Order#764907a4</code> (<code>order!.Paid &lt; order.Total</code>)</td><td>guards over ≥ 2 members; checks over ≥ 2 columns</td><td><code>condition</code>, <code>throws</code></td><td><code>OrderAccess.Close</code> throws <code>InvalidOperationException</code> when <code>order!.Paid &lt; order.Total</code> is true.</td></tr>
+    <tr><td>side-effect</td><td><code>side-effect:Order.ModifiedAt@AppDbContext.SaveChangesAsync</code>; soft delete on <code>Order.IsDeleted</code></td><td>save hooks, defaults, computed columns, concurrency tokens</td><td><code>effect</code>, <code>when</code>, <code>hook</code></td><td>A delete of <code>Order</code> does not remove the row. <code>AppDbContext.SaveChangesAsync</code> sets <code>Order.IsDeleted</code> to <code>true</code>.</td></tr>
+    <tr><td>visibility</td><td><code>visibility:Order@query-filter</code> (<code>o =&gt; !o.IsDeleted</code>)</td><td><code>HasQueryFilter</code>; filtered indexes (<code>inferred</code>)</td><td><code>effect</code></td><td>Every EF Core query on <code>Order</code> reads only rows where <code>o =&gt; !o.IsDeleted</code> is true.</td></tr>
+    <tr><td>state-dependent</td><td><code>state-dependent:Order.Status@ShippingEngine.Quote</code>, value Approved</td><td><code>switch</code> / <code>if</code> on a state property in a component</td><td><code>values</code>, <code>form</code></td><td><code>ShippingEngine.Quote</code> acts differently for these values of <code>Order.Status</code>: <code>Approved</code>.</td></tr>
+    <tr><td>reaction</td><td><code>reaction:Order.Status-&gt;Submitted=&gt;OrderSubmitted</code>, handler <code>OrderSubmittedHandler</code></td><td>an event raised in the transition's method</td><td><code>event</code>, <code>transition</code>, <code>handlers</code></td><td>When <code>Order.Status</code> becomes <code>Submitted</code>, <code>OrderAccess.Submit</code> publishes <code>OrderSubmitted</code>. <code>OrderSubmittedHandler</code> handles it.</td></tr>
+  </table>
+</section>
+
+<section id="why">
+  <div class="secnum">7 · WHAT CHANGED, AND WHY</div>
+  <h2>Two points a reader can miss</h2>
+  <h3>Argument 1 — one call level, and no further</h3>
+  <p class="prose">Two managers call the same writer. One passes an enum member; the other passes its own parameter. The skill records the first as a fact and the second as <code>unknown</code>, and says so under "needs attention". A guess is never shown as a fact.</p>
+  <figure>
+    <svg viewBox="0 0 980 210" width="980" height="210" role="img" aria-label="argument: one-level trace">
+      <defs><marker id="m5o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="aho" d="M0 0L10 5L0 10z"/></marker>
+      <marker id="m5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="box" x="20" y="20" width="270" height="56" rx="8"/><text x="155" y="44" text-anchor="middle">OrderManager.Approve(id)</text><text class="small mono" x="155" y="62" text-anchor="middle">SetStatus(id, OrderStatus.Approved)</text>
+      <rect class="box" x="20" y="120" width="270" height="56" rx="8"/><text x="155" y="144" text-anchor="middle">OrderManager.Reopen(id, s)</text><text class="small mono" x="155" y="162" text-anchor="middle">SetStatus(id, s)</text>
+      <rect class="box" x="370" y="70" width="240" height="56" rx="8"/><text x="490" y="94" text-anchor="middle">OrderAccess.SetStatus(id, status)</text><text class="small mono" x="490" y="112" text-anchor="middle">order!.Status = status;</text>
+      <rect class="box" x="690" y="20" width="270" height="56" rx="8" style="stroke:var(--ok);stroke-width:2"/><text x="825" y="44" text-anchor="middle">→ Approved · declared</text><text class="small" x="825" y="62" text-anchor="middle">operation OrderManager.Approve</text>
+      <rect class="box" x="690" y="120" width="270" height="56" rx="8" style="stroke:var(--bad);stroke-width:2"/><text x="825" y="144" text-anchor="middle">→ unknown</text><text class="small" x="825" y="162" text-anchor="middle">"not traced further" in needs attention</text>
+      <path class="okline" d="M290 48 C 330 48, 340 90, 366 92" marker-end="url(#m5o)"/><path class="bad" d="M290 148 C 330 148, 340 108, 366 106" marker-end="url(#m5b)"/>
+      <path class="okline" d="M610 92 C 650 92, 650 48, 686 48" marker-end="url(#m5o)"/><path class="bad" d="M610 104 C 650 104, 650 148, 686 148" marker-end="url(#m5b)"/>
+    </svg>
+    <figcaption>The same write gives two records. The difference is only what the caller passes. In the realistic sample, the same path traces <code>EventManager.Publish</code> → <code>published</code>.</figcaption>
+  </figure>
+  <h3>Argument 2 — a query filter hides rows; a filtered index does not</h3>
+  <table>
+    <tr><th></th><th><code>HasQueryFilter(o =&gt; !o.IsDeleted)</code></th><th><code>order_open_idx WHERE status &lt;&gt; 'Closed'</code></th></tr>
+    <tr><td>What a read sees</td><td>only rows that match, on every EF Core query</td><td>every row; the index covers only some of them</td></tr>
+    <tr><td>Recorded as</td><td>visibility, <code>declared</code></td><td>visibility, <code>inferred</code>, with the reason</td></tr>
+    <tr><td>Why it is a rule at all</td><td>it changes what every read returns</td><td>it shows that queries read the rows that match the filter</td></tr>
+  </table>
+  <p class="prose">The plan put both under visibility (R-8). The implementation kept that, but marked the index <code>inferred</code>. This is graduated as the lesson <code>2026-12-19.filtered_index_is_no_visibility_rule</code>.</p>
+  <h3>Rejected alternatives</h3>
+  <table>
+    <tr><th>Decision</th><th>Chosen</th><th>Rejected, and why</th></tr>
+    <tr><td>How the scanner reads statements</td><td>a new <code>scan_domain.py</code> on <code>scan_csharp.py</code>'s helpers, loaded by path</td><td>extend <code>scan_csharp.py</code>: changes a stable skill and its tests · copy the helpers: two copies drift · agent-only reading: not deterministic, not testable</td></tr>
+    <tr><td>Rule ids</td><td>built from what a rule governs</td><td>sequential ids: change on a re-run · file:line ids: change on any edit</td></tr>
+    <tr><td>A state set in a lookup table</td><td>named (<code>held_as_data</code>), never read</td><td>read the rows: breaks the metadata-only rule · leave it unmarked: hides the gap</td></tr>
+    <tr><td>Value tracing</td><td>one call level, the weaker provenance</td><td>no tracing: <code>published</code> is lost · full data flow: beyond a text scanner</td></tr>
+    <tr><td>The people view</td><td>a static page rendered in Python</td><td>a JavaScript viewer: more code and a Node test, for a page agents do not read</td></tr>
+    <tr><td>Where the rule model lives</td><td><code>skills/arch/rule_model.py</code> + <code>rule-model.md</code></td><td>inside the domain skill: the behaviour skill would copy it</td></tr>
+  </table>
+  <h3>Verdicts</h3>
+  <table>
+    <tr><th>Addition</th><th>Verdict</th></tr>
+    <tr><td><code>rule_model.py</code></td><td><span class="tag t-ok">required</span> — the behaviour skill must write the same records</td></tr>
+    <tr><td><code>scan_domain.py</code> invocation facts</td><td><span class="tag t-ok">required for correctness</span> — the one-level trace reads the caller's argument at the call's line</td></tr>
+    <tr><td><code>components_sha256</code></td><td><span class="tag t-ok">required</span> — the components layer has no timestamp by design</td></tr>
+    <tr><td>Domain section in <code>ontology_index.py</code></td><td><span class="tag t-ok">required</span> — the index is the only entry point</td></tr>
+    <tr><td>Readers (RECON, data probe, references)</td><td><span class="tag t-ok">required</span> — an inventory nobody reads has no value</td></tr>
+    <tr><td><code>explanation</code> on every rule</td><td><span class="tag t-ok">required</span> — without it a rule is only an id; the agent step that writes statements does not always run (Repair 2)</td></tr>
+    <tr><td><code>view.html</code></td><td><span class="tag t-chg">placement choice</span> — for people only; could have waited. Repair 1 renders code spans and groups repeated defaults</td></tr>
+    <tr><td>Side effects from every database default</td><td><span class="tag t-chg">placement choice</span> — honest but noisy: 16 of the sample's 23 rules are database defaults, 14 of them <code>created_at</code>. <code>domain.json</code> keeps all 16 for agents; since Repair 1 the view shows the 14 as one expandable row</td></tr>
+  </table>
+</section>
+
+<section id="decisions">
+  <div class="secnum">8 · DECISIONS</div>
+  <h2>ADRs and delegated decisions</h2>
+  <p class="prose">The run was autonomous. The delegate proposed every decision. The Architect decided all 12 binding ADRs (11 in the review round, 1 after Repair 2) and adopted all 21 delegated decisions in the review round (log.md 22:55). After close-out, the repairs added DD-22 (view grouping) and DD-23 (STE explanations): the Architect adopted both, and decided DD-23's binding ADR (log.md 00:45).</p>
+  <table>
+    <tr><th>ADR</th><th>Reach</th><th>Status</th><th>Decision</th></tr>
+    <tr><td><code>state_and_component_side_of_a_rule</code></td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td>state side to the domain skill, component side to the behaviour skill</td></tr>
+    <tr><td><code>fixed_rule_kinds_additive</code></td><td>B-1, B-6</td><td><span class="tag t-ok">DECIDED</span></td><td>fixed rule kinds, changed only additively</td></tr>
+    <tr><td><code>transition_links_to_operations</code></td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td>each transition links to the operations that perform it</td></tr>
+    <tr><td><code>shared_rule_model_module</code></td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td><code>skills/arch/rule_model.py</code> + <code>rule-model.md</code></td></tr>
+    <tr><td><code>state_set_held_as_data</code></td><td>B-5</td><td><span class="tag t-ok">DECIDED</span></td><td>a state set held as data is named, never read</td></tr>
+    <tr><td><code>domain_scanner_reuses_text_helpers</code></td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td>the domain scanner reuses <code>scan_csharp.py</code>'s helpers by path</td></tr>
+    <tr><td><code>transition_value_one_call_level</code></td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td>values traced one call level; the weaker provenance</td></tr>
+    <tr><td><code>triggers_out_of_scope</code></td><td>B-5</td><td><span class="tag t-ok">DECIDED</span></td><td>database triggers are a named gap</td></tr>
+    <tr><td><code>domain_layer_layout</code></td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td><code>ontology/domain/&lt;codebase&gt;/</code></td></tr>
+    <tr><td><code>rule_id_and_record_format</code></td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td>ids from what a rule governs; <code>speccen.ontology.rules/1</code></td></tr>
+    <tr><td><code>domain_view_rendered_in_python</code></td><td>B-4</td><td><span class="tag t-ok">DECIDED</span></td><td>a static view rendered in Python</td></tr>
+    <tr><td><code>generated_ste_explanation</code> (Repair 2)</td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td>every rule gets a generated STE explanation; agent statements are STE too</td></tr>
+  </table>
+  <p class="prose">Other delegated decisions that shaped the outcome, all <span class="tag t-ok">ADOPTED</span>: DD-3 (the components layer is required), DD-4 (needs attention lists facts only), DD-6 (SHA-256 instead of a timestamp), DD-8 (built-in state detection), DD-13 (certified.json and proposals.json), DD-14 (leak check), DD-18 (no single-column constraints as rules). Standing decisions complied with: FR-1 to FR-11, all <code>complies</code>.</p>
+</section>
+
+<section id="deviations">
+  <div class="secnum">9 · DEVIATIONS</div>
+  <h2>Three local deviations, and two repairs</h2>
+  <table>
+    <tr><th>#</th><th>Planned</th><th>Actual</th><th>Decision</th></tr>
+    <tr><td>1</td><td>no seam for the sample script</td><td>a seam, so T-15 failed on <code>NotImplementedError</code>, not on a missing file</td><td>APPROVED (delegated), DD-19, adopted</td></tr>
+    <tr><td>2</td><td>T-12 compares two index sections</td><td>the test helper strips the trailing separator; the byte comparison stays</td><td>APPROVED (delegated), DD-20, adopted</td></tr>
+    <tr><td>3</td><td>the two older samples not listed</td><td>both regenerated: only their <code>index.md</code> intro changed</td><td>APPROVED (delegated), DD-21, adopted</td></tr>
+  </table>
+  <p class="prose"><strong>Repair 1</strong> (after close-out, requested by the Architect): the view showed literal backticks under "Needs attention", and 14 <code>created_at</code> defaults filled the side-effect table. The view now renders code spans and groups repeated defaults (R-16, R-17, DD-22 <span class="tag t-ok">ADOPTED</span>). The data and the agent pages do not change.</p>
+  <p class="prose"><strong>Repair 2</strong> (requested by the Architect): the rules had no explanation in plain language. Every rule now has a generated STE <code>explanation</code> of its facts, shown in the summary, the entity pages and the view. Agent statements must be STE too, and the sample keeps STE statements in <code>proposals.json</code> (R-18, R-19, DD-23 <span class="tag t-ok">ADOPTED</span>, ADR decided).</p>
+</section>
+
+<section id="tests">
+  <div class="secnum">10 · TESTS</div>
+  <h2>Proof per requirement</h2>
+  <p class="prose">Test level <code>light</code>: every test seen red first, no mutant check. The fixture <code>tests/arch-ontology/fixtures/domain/</code> holds every kind. T-15 regenerates the worked example and compares it byte for byte.</p>
+  <table>
+    <tr><th>Tests</th><th>Requirement</th><th>Proves</th></tr>
+    <tr><td>T-1</td><td>R-1</td><td>stable ids, validation, both families, provenance order</td></tr>
+    <tr><td>T-2</td><td>R-2</td><td>exit 2 without the components layer; the SHA-256 recorded</td></tr>
+    <tr><td>T-3 – T-10</td><td>R-3 – R-10</td><td>state properties, transitions and tracing, states and <code>held_as_data</code>, invariants, side effects, visibility, state-dependent behaviour, reactions</td></tr>
+    <tr><td>T-11</td><td>R-11</td><td>files, determinism, stale page removal, leak check exit 4, certification and stale ids</td></tr>
+    <tr><td>T-12</td><td>R-12</td><td>the Domain section; other sections unchanged; the store line</td></tr>
+    <tr><td>T-13</td><td>R-13</td><td>the readers name the layer; the guardrails check passes</td></tr>
+    <tr><td>T-14</td><td>R-14</td><td>a self-contained view, one SVG per lifecycle</td></tr>
+    <tr><td>T-15</td><td>R-15</td><td>the worked example is current; <code>published</code> traced to <code>EventManager.Publish</code></td></tr>
+    <tr><td>T-16</td><td>—</td><td>none: the existing durable tests pin the unchanged skills</td></tr>
+    <tr><td>T-17, T-18</td><td>R-16, R-17</td><td>Repair 1: the view renders code spans, and groups database defaults that share a name</td></tr>
+    <tr><td>T-19, T-20</td><td>R-18, R-19</td><td>Repair 2: every rule has an STE explanation of at most 20 words per sentence; pages and view show it; agent statements are STE</td></tr>
+  </table>
+</section>
+
+<section id="limits">
+  <div class="secnum">11 · LIMITS</div>
+  <h2>What it cannot see, and what comes next</h2>
+  <ul class="tight prose">
+    <li>Database triggers: <code>schema.json</code> does not record them.</li>
+    <li>Values traced further than one call: recorded as <code>unknown</code>.</li>
+    <li>Writes in entity methods: not linked to operations.</li>
+    <li>Guards as ternaries, <code>is</code> patterns, LINQ predicates, validation frameworks.</li>
+    <li>Events raised through other method names, delegates or C# events.</li>
+    <li>Reflection, source generators, raw SQL, stored procedures, configuration-held rules, table data.</li>
+    <li>Several <code>DbContext</code> classes that map one entity differently.</li>
+  </ul>
+  <p class="prose">Next: <code>arch-ontology-components-behaviour</code>, the integration family (gate, route, reject, sequence, derive), in the same rule format. It reads this layer's transitions and the state side of each state-dependent rule.</p>
+</section>
+
+<section id="refs">
+  <div class="secnum">12 · REFERENCES</div>
+  <h2>Source map and basis</h2>
+  <table>
+    <tr><th>Area</th><th>Where</th></tr>
+    <tr><td>Rule model</td><td><code>skills/arch/rule_model.py</code> (99 lines), <code>skills/arch/rule-model.md</code></td></tr>
+    <tr><td>Skill</td><td><code>skills/arch/arch-ontology-components-domain/SKILL.md</code>; scripts: <code>scan_domain.py</code> (398), <code>domain_model.py</code> (678), <code>render_domain_view.py</code> (89), <code>inspect_domain.py</code> (159)</td></tr>
+    <tr><td>Index</td><td><code>skills/arch/ontology_index.py:113</code> (<code>_domain_section</code>)</td></tr>
+    <tr><td>Readers</td><td><code>references/system-ontology.md</code>, governing <code>SKILL.md</code>, <code>references/durable-store.md</code>, <code>skills/code/code-review/references/RECON.md</code>, <code>skills/arch/arch-data-probe/SKILL.md</code></td></tr>
+    <tr><td>Tests and example</td><td><code>tests/arch-ontology/test_domain_ontology.py</code>, <code>tests/arch-ontology/fixtures/domain/</code>, <code>examples/components-domain-ontology/</code></td></tr>
+    <tr><td>Bundle</td><td>phases 01–06, <a href="../decisions.md">decisions.md</a>, <a href="../adrs/">adrs/</a>, <a href="../test-register.md">test-register.md</a>, <a href="../phase-04-specification/specification.html">specification</a></td></tr>
+    <tr><td>Durable store</td><td>feature node <code>features/2026-12-19.components_domain/</code>; 11 decisions and 2 lessons it produced</td></tr>
+  </table>
+</section>
+</div>
+</body>
+</html>

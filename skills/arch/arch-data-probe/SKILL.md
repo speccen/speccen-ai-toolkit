@@ -83,6 +83,16 @@ table pages of the tables the question names and of the tables they depend on. I
 named a screen or endpoint, search the code read-only for its data access and note each filter
 with its file and line (rule 7).
 
+When the codebase has a domain layer (`.speccen/architecture/ontology/domain/<codebase>/`), read the
+entity page (`entities/<Entity>.md`) of each entity whose table the question names. Its rules give
+ready hypothesis bases, each with its file and line:
+- a `visibility` rule: a query filter such as `o => !o.IsDeleted`, which every read applies;
+- a soft-delete `side-effect`: a delete that only sets a flag;
+- a lifecycle's states and transitions: which status values the code writes, and which operation
+  writes them.
+
+A rule stays a basis, not a conclusion, until a query confirms it.
+
 ## Step 3 — Plan the round
 
 Write `round-<NN>.plan.json` in the probe folder ([references/PLAN.md](references/PLAN.md)):

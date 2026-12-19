@@ -1,0 +1,109 @@
+---
+type: Reference
+kind: rule-model
+description: The shared rule model of the system ontology — one record format (speccen.ontology.rules/1) for business rules of the state and integration families
+---
+
+# The shared rule model
+
+Every business rule in the system ontology is one record in format `speccen.ontology.rules/1`.
+`rule_model.py`, next to this file, builds and validates the records. Every rule skill loads it by
+path, so all rule layers write the same shape:
+
+- `arch-ontology-components-domain`: the state family, written to `domain/<codebase>/domain.json`;
+- `arch-ontology-components-behaviour` (planned): the integration family.
+
+## Families and kinds
+
+The set is fixed. A new kind comes only with an additive version of the model.
+
+| Family | Kind | A rule of this kind says |
+|---|---|---|
+| state | `lifecycle` | which states one state property of an entity can have, and how it moves between them |
+| state | `transition` | one write that moves a state property to a value, with its guards and the operations that perform it |
+| state | `invariant` | a condition over two or more properties (or columns) of one entity that must hold |
+| state | `side-effect` | a value the system sets without the caller asking: on every save, by a database default or computed column, a soft delete, a concurrency token |
+| state | `visibility` | a filter that hides rows from reads, for example an EF Core query filter; a filtered index is recorded too, `inferred`, because it shows which rows queries read without hiding any |
+| state | `state-dependent` | a condition on a state property inside one component: the component behaves differently per state |
+| state | `reaction` | an event raised together with a transition, and the types that handle it |
+| integration | `gate` | the next component call happens only if the rule holds |
+| integration | `route` | the rule chooses which component is called |
+| integration | `reject` | the rule ends the operation |
+| integration | `sequence` | the rule sets the order of calls, or undoes earlier calls |
+| integration | `derive` | the rule computes what the next call receives |
+
+A state rule controls how state changes. An integration rule controls how components call each
+other. Where the two meet, the state side belongs to the domain layer and the component side to
+the behaviour layer. For example, the domain layer records that a switch on `Order.Status`
+exists, and the behaviour layer records that its branches call different components.
+
+## The record
+
+```json
+{
+  "id": "transition:Order.Status->Submitted@OrderAccess.Submit",
+  "family": "state",
+  "kind": "transition",
+  "statement": {"text": "A draft order can be submitted; any other order cannot.", "provenance": "inferred"},
+  "governs": [{"type": "property", "ref": "Order.Status"}, {"type": "column", "ref": "sales.order.status"},
+              {"type": "operation", "ref": "OrderManager.Submit"}],
+  "enforced_at": [{"source": "code", "file": "Access/OrderAccess.cs", "line": 30,
+                   "text": "order.Status = OrderStatus.Submitted", "provenance": "declared"}],
+  "provenance": "declared"
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `id` | stable, built from what the rule governs (see below) |
+| `family`, `kind` | one of the pairs above |
+| `statement` | the rule in one plain sentence, or `null`. An agent writes it, so it is `inferred` until the person certifies the rule |
+| `governs` | the elements the rule applies to: `entity`, `property`, `table`, `column`, `operation`, `component`, `method` |
+| `enforced_at` | every place that enforces the rule: `source` (`code` or `database`), `file` and `line` (code), `table` and `constraint` (database), `text` as written, `provenance`, and `reason` when `inferred` |
+| `provenance` | `certified` when the person lists the id in `certified.json`; otherwise the strongest provenance of its enforcement points |
+
+A layer may add keys to its own rules, for example `guards` and `value` on a transition, or
+`states` on a lifecycle. Readers ignore keys they do not know.
+
+**`explanation`** (optional, every rule layer): the rule in Simplified Technical English,
+generated from the rule's facts only by one fixed template per kind. It uses short active
+sentences, at most 20 words per sentence outside code spans, and puts code in backticks. It adds
+no meaning, so it has no provenance of its own: it is as sure as the rule. Example:
+"`OrderAccess.Submit` sets `Order.Status` to `Submitted`. It throws `InvalidOperationException`
+when `order!.Status != OrderStatus.Draft` is true. The operation `OrderManager.Submit` starts it."
+The `statement` is different: it is the agent's sentence about what the rule means, also in STE,
+and stays `inferred` until the person certifies the rule.
+
+## Ids
+
+`<kind>:<subject>[@<where>][#<hash>]`
+
+- `subject` is what the rule governs: `Order.Status`, `Order.Status->Submitted` or `Order`.
+- `where` is where the rule is enforced or found: a method (`OrderAccess.Submit`), a hook, a
+  constraint or an index name, or `query-filter`.
+- `hash` is the first 8 hex characters of the SHA-1 of the whitespace-normalised condition text.
+  It is used only where a rule has no name, such as a guard condition.
+
+Examples:
+
+- `lifecycle:Order.Status`;
+- `transition:Order.Status->Submitted@OrderAccess.Submit`;
+- `invariant:Order@ck_order_closed`;
+- `invariant:Order#3f1c9a20`;
+- `side-effect:Order.ModifiedAt@AppDbContext.SaveChangesAsync`;
+- `visibility:Order@query-filter`;
+- `state-dependent:Order.Status@ShippingEngine.Quote`;
+- `reaction:Order.Status->Submitted=>OrderSubmitted`.
+
+The same code gives the same ids on every run, so certifications and references stay valid. When
+the code changes, an id may disappear. A certified id that no longer exists is listed as stale,
+never dropped silently.
+
+## Provenance
+
+- `declared`: read from the source at its location.
+- `inferred`: derived by a rule or a convention, with its reason.
+- `certified`: confirmed by the person.
+
+When a fact rests on two links, for example a value passed through a call, it has the weaker of
+the two provenances. A guess is never shown as a fact.

@@ -1,0 +1,73 @@
+{
+  "format": "speccen.ontology.data-store/1",
+  "engine": "postgresql",
+  "engine_version": "PostgreSQL 17.2",
+  "database": "domainfixture",
+  "source": "catalog metadata only",
+  "counts": {"schemas": 2, "tables": 4, "views": 0, "foreign_keys": 2},
+  "notes": [],
+  "tables": [
+    {
+      "schema": "sales", "name": "order", "kind": "table",
+      "columns": [
+        {"name": "id", "position": 1, "type": "bigint", "nullable": false, "identity": {"generated": "ALWAYS"}},
+        {"name": "status", "position": 2, "type": "varchar(20)", "nullable": false},
+        {"name": "closed_at", "position": 3, "type": "timestamp with time zone", "nullable": true},
+        {"name": "total", "position": 4, "type": "numeric(12,2)", "nullable": false},
+        {"name": "paid", "position": 5, "type": "numeric(12,2)", "nullable": false},
+        {"name": "is_deleted", "position": 6, "type": "boolean", "nullable": false, "default": "false"},
+        {"name": "modified_at", "position": 7, "type": "timestamp with time zone", "nullable": false, "default": "now()"},
+        {"name": "row_version", "position": 8, "type": "bytea", "nullable": false},
+        {"name": "balance", "position": 9, "type": "numeric(12,2)", "nullable": false, "computed": {"expression": "(total - paid)", "stored": true}}
+      ],
+      "primary_key": {"name": "order_pkey", "columns": ["id"]},
+      "check_constraints": [
+        {"name": "ck_order_closed", "expression": "((closed_at IS NULL) OR ((status)::text = 'Closed'::text))", "enforced": true},
+        {"name": "ck_order_total", "expression": "(total >= (0)::numeric)", "enforced": true},
+        {"name": "ck_order_status", "expression": "((status)::text = ANY (ARRAY['Draft'::text, 'Submitted'::text, 'Approved'::text, 'Closed'::text, 'Cancelled'::text]))", "enforced": true}
+      ],
+      "indexes": [
+        {"name": "order_open_idx", "unique": false, "method": "btree", "columns": ["status"], "filter": "((status)::text <> 'Closed'::text)"}
+      ],
+      "row_estimate": 1200
+    },
+    {
+      "schema": "sales", "name": "order_line", "kind": "table",
+      "columns": [
+        {"name": "id", "position": 1, "type": "bigint", "nullable": false},
+        {"name": "order_id", "position": 2, "type": "bigint", "nullable": false},
+        {"name": "quantity", "position": 3, "type": "integer", "nullable": false}
+      ],
+      "primary_key": {"name": "order_line_pkey", "columns": ["id"]},
+      "foreign_keys": [
+        {"name": "order_line_order_id_fkey", "columns": ["order_id"], "references": {"schema": "sales", "table": "order", "columns": ["id"]},
+         "on_delete": "CASCADE", "on_update": "NO ACTION", "enforced": true, "trusted": true}
+      ],
+      "row_estimate": 4000
+    },
+    {
+      "schema": "billing", "name": "invoice", "kind": "table",
+      "columns": [
+        {"name": "id", "position": 1, "type": "bigint", "nullable": false},
+        {"name": "status_code", "position": 2, "type": "varchar(20)", "nullable": false},
+        {"name": "amount", "position": 3, "type": "numeric(12,2)", "nullable": false}
+      ],
+      "primary_key": {"name": "invoice_pkey", "columns": ["id"]},
+      "foreign_keys": [
+        {"name": "invoice_status_code_fkey", "columns": ["status_code"], "references": {"schema": "billing", "table": "invoice_status", "columns": ["code"]},
+         "on_delete": "NO ACTION", "on_update": "NO ACTION", "enforced": true, "trusted": true}
+      ],
+      "row_estimate": 900
+    },
+    {
+      "schema": "billing", "name": "invoice_status", "kind": "table",
+      "columns": [
+        {"name": "code", "position": 1, "type": "varchar(20)", "nullable": false},
+        {"name": "label", "position": 2, "type": "varchar(80)", "nullable": false}
+      ],
+      "primary_key": {"name": "invoice_status_pkey", "columns": ["code"]},
+      "row_estimate": 4
+    }
+  ],
+  "views": []
+}

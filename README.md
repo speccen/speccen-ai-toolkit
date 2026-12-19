@@ -77,8 +77,11 @@ one), with the same id format as everywhere else in `.speccen/`.
 
 The start of a system ontology that gives AI agents richer context about a system, built from
 the back: first the data, then the components layer of the code that uses it — which components
-carry which business operations, and which tables and external APIs each operation reaches. A
-business capability layer is planned on top. Its output is plain, self-describing files with
+carry which business operations, and which tables and external APIs each operation reaches — then
+the business rules: first the domain layer, the internal state rules of a codebase (lifecycles,
+invariants, side effects, hidden filters). A behaviour layer (the rules that drive how components
+call each other) and a business capability layer are planned on top. Every rule is one record in a
+shared format ([`skills/arch/rule-model.md`](skills/arch/rule-model.md)). Its output is plain, self-describing files with
 frontmatter that an agent in a research, analysis or implementation flow loads selectively —
 index, summary, then only the tables or components it needs — plus a single-page view per data
 store and per codebase to browse. Every link states its provenance: `declared`, `inferred` or
@@ -88,12 +91,14 @@ store and per codebase to browse. Every link states its provenance: `declared`, 
 |---|---|---|---|
 | `arch-ontology-data-store/` | Data Store Ontology | Reads a SQL Server or PostgreSQL database's catalog — tables, views, columns, keys, foreign keys with their actions, checks, indexes, estimated row counts — read-only and metadata only; the connection string comes from an environment variable, the chat (sent to standard input) or a hidden prompt and is never stored | `.speccen/architecture/ontology/` — `index.md` (entry point) and per data store `data-stores/<database_snake_case>/`: `summary.md` (split into `summary-<schema>.md` for a large multi-schema store), `tables/<schema>.<table>.md` (one page per table, for agents), `schema.json` (for scripts), `ossie.json` (the same structure as an Apache Ossie semantic model, for other tools) and `view.html` (a browsable single-page diagram); all deterministic, no timestamps |
 | `arch-ontology-components/` | Components Ontology | Maps a .NET / EF Core codebase by a pluggable component taxonomy (Löwy's IDesign by default: Managers own the business operations, Engines execute the work, ResourceAccess reaches stored data and external APIs): each component's service contract (interface methods with full signatures), operations, call chains through DI, the models exchanged between components (requests, DTOs, entities, enums — properties, attributes, defaults), links to EF Core entities and the data store's tables and columns, and to external APIs — reads the source as text, never builds it, never records a configuration value; the agent proposes roles for what no rule matches, the person certifies links | `.speccen/architecture/ontology/components/<codebase>/` — `summary.md`, `components/<Name>.md` (one page per component, for agents), `models/<Name>.md` (one page per model), `components.json` (for scripts) and `view.html` (components by role, in the role colours, at three detail levels — names, contract, signatures — with a minimap; click an operation to trace it to its tables and APIs); the person's `certified.json` survives every run |
+| `arch-ontology-components-domain/` | Components Domain Ontology | Inventories the internal state rules of a .NET / EF Core codebase, anchored on its components layer: lifecycles and transitions (guards as written, the operations that perform them, values traced one call level), cross-field invariants, implicit side effects (save hooks, soft deletes, database defaults, concurrency tokens), hidden visibility (query filters), state-dependent behaviour and reactions (events raised with a transition) — facts with provenance, never verdicts; a state set held in a lookup table is named, never read; the agent proposes statements, the person certifies rules | `.speccen/architecture/ontology/domain/<codebase>/` — `summary.md`, `entities/<Entity>.md` (one page per entity, for agents), `domain.json` (rules in `speccen.ontology.rules/1`, for scripts) and `view.html` (one state diagram per lifecycle); the person's `certified.json` survives every run |
 | `arch-data-probe/` | Data Probe | Answers "which data is missing?": turns the ontology and the code behind a named screen into hypotheses, and settles them with read-only, aggregate-only queries that a script builds from declared tables and foreign keys (no free SQL) and that run only after you approve each one | `.speccen/diagnostics/<YYYY-MM-DD>.<name_snake_case>/` — `round-NN.plan.json`, `round-NN.results.json` (counts only) and `probe.md` (the record) |
 
 Worked examples — an invented database, its agent-facing pages and its browsable diagram — are
 in [`examples/data-store-ontology/`](examples/data-store-ontology/), and the same database with an
 invented .NET codebase over it, both layers together, in
-[`examples/components-ontology/`](examples/components-ontology/).
+[`examples/components-ontology/`](examples/components-ontology/), and all three layers with the
+state rules in [`examples/components-domain-ontology/`](examples/components-domain-ontology/).
 
 It needs Python 3 and one driver: `pyodbc` (with Microsoft's ODBC Driver for SQL Server) or
 `pymssql` for SQL Server, `psycopg` or `psycopg2` for PostgreSQL.
