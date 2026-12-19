@@ -80,3 +80,11 @@ type: Index
 | [doc-executive.md](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | speccen records the state rules of a .NET system, so agents and people can answer questions about how its data changes |
 | [doc-business.md](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | speccen now lists how a system's data may change state — including rules that never show from outside — for agents, reviews and data questions |
 | [doc-technical.md](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | A shared rule model and arch-ontology-components-domain — the state rules of a .NET / EF Core codebase as the domain layer of the system ontology |
+
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase.md](./phase-08-reference/phase.md) | Phase | IN PROGRESS | Working notes for the technical reference of the shared rule model and arch-ontology-components-domain |
+| [reference.html](./phase-08-reference/reference.html) | Reference (HTML) | COMPLETE | Technical reference of the shared rule model and arch-ontology-components-domain — the domain layer of the system ontology |
+| [reference.md](./phase-08-reference/reference.md) | Reference | COMPLETE | Technical reference of the shared rule model and arch-ontology-components-domain — the domain layer of the system ontology |

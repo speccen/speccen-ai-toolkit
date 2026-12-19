@@ -216,3 +216,20 @@ The system SHALL keep a committed worked example of all three layers for `harbou
 #### Scenario: sample current
 - WHEN `examples/components-domain-ontology/make_sample.py` regenerates the example
 - THEN the files equal the committed ones, and `Event.StatusCode` has `published` traced to `EventManager.Publish` and `held_as_data` `events.event_status`
+
+### Requirement R-16: The view renders code spans
+The system SHALL render text marked with backticks in the view's "Needs attention" items and statements as code, and SHALL show no literal backtick.
+
+#### Scenario: needs attention
+- WHEN a needs-attention item reads "`Booking.StatusCode`: the full set of states is held as data …"
+- THEN the view shows `<code>Booking.StatusCode</code>` and holds no backtick character
+- (Repair 1, log.md 23:40)
+
+### Requirement R-17: The view groups repeated database defaults
+The system SHALL show database-default side effects that share a property or column name on two or more entities as one group row in the view, listing every rule id, and SHALL keep every other side effect as a row of its own; `domain.json` and the pages SHALL NOT change.
+
+#### Scenario: created_at on the sample
+- WHEN the `harbour_events` view is rendered
+- THEN one row reads "database default of `created_at` on 14 entities", every grouped id is still in the page, and `side-effect:Booking.BookedAt@default` has its own row
+- (Repair 1, log.md 23:40)
+

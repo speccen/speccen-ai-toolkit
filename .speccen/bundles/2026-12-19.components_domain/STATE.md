@@ -6,8 +6,8 @@ type: State
 
 | Field | Value |
 |---|---|
-| Current Phase | CLOSE-OUT PHASE |
-| Current Phase Folder | phase-06-close-out |
-| Phase Status | COMPLETE |
+| Current Phase | REFERENCE PHASE |
+| Current Phase Folder | phase-08-reference |
+| Phase Status | IN PROGRESS |
 | Last Updated | 2026-12-19 |
-| Pending Architect Action | none |
+| Pending Architect Action | Review the reference (phase-08-reference/reference.html) and [DD-22 \| Repair 1 groups defaults in the view only]: approve or request revisions |

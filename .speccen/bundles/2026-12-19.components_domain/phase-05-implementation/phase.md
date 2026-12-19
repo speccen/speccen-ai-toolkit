@@ -152,8 +152,22 @@ seam, the test helper or the sample index files). No fence record.
 | T-13 | green | pass | 79ca749 | same run |
 | T-14 | green | pass | 79ca749 | same run |
 | T-15 | green | pass | 79ca749 | same run |
+| T-17 | red-first | red | fa6d416 | assertion: `<code>Booking.StatusCode</code>` not found in the sample view |
+| T-18 | red-first | red | fa6d416 | assertion: 0 != 1 group rows for `created_at` |
+| T-17 | green | pass | 6bb2f92 | `python3 -I -m unittest discover -s tests/arch-ontology`: Ran 115 tests, OK |
+| T-18 | green | pass | 6bb2f92 | same run |
+| T-15 | green | pass | 6bb2f92 | same run (sample regenerated) |
 
 Mutant checks: none required at level `light` (Phase 04 Test Plan).
+
+<a id="repair-1"></a>
+## Repair 1 — 2026-12-19
+
+Requested by the Architect after close-out (log.md 23:40: "fix the flaws, update the specs and repair").
+Plan: [Phase 04 → Repair 1](../phase-04-specification/phase.md#repair-1); decision [DD-22](../decisions.md#dd-22).
+T-17 and T-18 written first and seen red at `fa6d416`; the fix in `render_domain_view.py` and the
+regenerated sample view at `6bb2f92`. `domain.json`, `summary.md` and the entity pages are unchanged.
+115 tests pass.
 
 <a id="outcome"></a>
 ## Outcome

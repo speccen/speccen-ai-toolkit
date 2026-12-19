@@ -38,6 +38,14 @@ description: A shared rule model and arch-ontology-components-domain — the sta
 | `.github/workflows/arch-ontology.yml` | The new example path. |
 | `examples/data-store-ontology/ontology/index.md`, `examples/components-ontology/ontology/index.md` | Regenerated: the index intro changed (Deviation 3). |
 
+## Repair 1 (after close-out)
+
+| File | Changes |
+|---|---|
+| `skills/arch/arch-ontology-components-domain/scripts/render_domain_view.py` | `` `code` `` spans become `<code>`; database defaults that share a name on 2+ entities become one expandable group row (`6bb2f92`) |
+| `examples/components-domain-ontology/ontology/domain/harbour_events/view.html` | regenerated: 14 `created_at` defaults in one row |
+| `tests/arch-ontology/test_domain_ontology.py` | T-17, T-18 (`fa6d416`) |
+
 ## Files Deleted
 
 | File | Reason |
@@ -67,7 +75,7 @@ description: A shared rule model and arch-ontology-components-domain — the sta
 | Metric | Before | After | Improvement |
 |---|---|---|---|
 | Ontology layers | 2 | 3 | the domain layer |
-| Tests in `tests/arch-ontology` | 98 | 113 | +15 (T-1–T-15) |
+| Tests in `tests/arch-ontology` | 98 | 115 | +17 (T-1–T-15; T-17, T-18 in Repair 1) |
 | Fixture rules | — | 22 rules on 3 state properties | all six kinds present |
 | `harbour_events` sample rules | — | 2 lifecycles, 2 transitions, 2 invariants, 16 side effects, 1 visibility | `published` traced one call level |
 | Guardrail lock | 300 sentences | 300 sentences | one line changed |

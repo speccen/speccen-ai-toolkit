@@ -590,10 +590,45 @@ In this autonomous run, the delegate decides and records a deviation that stays 
 implementation detail. A deviation that changes an acceptance scenario, a contract, the scope
 or the **Why** of a plan phase is a stop (delegated-execution → Stop conditions 4).
 
+
+<a id="repair-1"></a>
+## Repair 1 — two flaws in the domain view
+
+**Why:** The Architect asked to "fix the flaws, update the specs and repair" (log.md 23:40). The
+flaws are the two found in the `harbour_events` view after close-out: "Needs attention" shows
+Markdown backticks as literal characters, and 16 database-default side effects drown the other
+rules. — source: log.md 23:40; [DD-22](../decisions.md#dd-22)
+
+Scope: `render_domain_view.py` only. `domain.json`, the pages and the rule records do not change:
+agents still get one rule per default. Grouping is for people only.
+
+##### R1.1 Failing tests
+- [x] T-17 and T-18 in `tests/arch-ontology/test_domain_ontology.py`, seen red before the fix.
+
+##### R1.2 The view
+- [x] `render_domain_view.py`: a helper renders a `` `text` `` span as `<code>text</code>` after
+  escaping, used for "Needs attention" items and statements.
+- [x] Side effects: database-default rules (`@default`) whose subjects share a property or column
+  name, two or more, become one group row: "database default of `<name>` on N entities", with a
+  `<details>` list of every rule id. Other side effects keep one row each.
+- [x] Regenerate `examples/components-domain-ontology/` with its `make_sample.py`.
+
+##### R1.3 Build and Validate
+- [x] The full suite passes; `test_register.py sync --write --final` exits 0.
+
+Repair test plan (level light, as the bundle):
+
+| ID | Target | Type | Class | Traces to | When | Retire when | What must be true |
+|---|---|---|---|---|---|---|---|
+| T-17 | `view.html` needs attention | integration | proof-1 | R-16 | first | — | for a needs-attention text with `` `Booking.StatusCode` ``, the view holds `<code>Booking.StatusCode</code>` and no backtick character anywhere |
+| T-18 | `view.html` side effects | integration | proof-1 | R-17 | first | — | on the sample, the side-effect table has one group row for `created_at` that names 14 entities, every grouped rule id still appears in the page, and `side-effect:Booking.BookedAt@default` keeps a row of its own |
+
+Mutant checks: not required at level light.
+
 <a id="requirements"></a>
 ## Requirements & acceptance scenarios
 
-The authoritative text is in [specification.md](./specification.md#requirements). R-1 to R-15
+The authoritative text is in [specification.md](./specification.md#requirements). R-1 to R-17
 trace to Phase 01 intent and the Phase 03/04 decisions listed there.
 
 <a id="outcome"></a>

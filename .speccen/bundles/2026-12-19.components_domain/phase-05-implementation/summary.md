@@ -37,6 +37,8 @@ is required at `light`. No waiver. 0 divergences. The full suite: 113 tests OK.
 | Deviation 2 | [Deviation 2 \| The T-12 section extractor strips the trailing separator] | APPROVED (delegated), [DD-20](../decisions.md#dd-20) |
 | Deviation 3 | [Deviation 3 \| The two existing samples regenerated after the index intro changed] | APPROVED (delegated), [DD-21](../decisions.md#dd-21) |
 
+**Repair 1** (after close-out, Architect request): view code spans and grouped defaults; T-17, T-18 red at `fa6d416`, green at `6bb2f92`; 115 tests pass → [detail](./phase.md#repair-1)
+
 **ADRs raised in this phase:** none → [table](./phase.md#adrs-raised)
 
 **Open items carried forward:** none.

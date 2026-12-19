@@ -6,6 +6,12 @@ type: Log
 
 ## 2026-12-19
 
+- **23:58 — REFERENCE** — Repair 1 recorded: phase-04 Repair 1 (R-16, R-17; T-17, T-18), DD-22; T-17/T-18 red at fa6d416, green at 6bb2f92; 115 tests OK; register --final: 0 divergences; specification, register and feature node updated in the store; reference.html and reference.md updated
+- **23:40 — REFERENCE** — fix the flaws, update the specs and repair
+- **23:36 — REFERENCE** — can you explain what i see in /Users/peter/Projects/speccen/speccen-ai-toolkit/examples/components-domain-ontology/ontology/domain/harbour_events/view.html
+- **23:30 — REFERENCE** — reference.html and reference.md written; diagrams rendered and corrected; presented to the Architect for approval (Step 8)
+- **23:07 — REFERENCE** — Scope answers: Scope "Feature scope (Recommended)"; Content "C4 + runtime (Recommended), Data model, Why + decisions, Limits + tests"; Source "Read the code (Recommended)"
+- **23:05 — REFERENCE** — reference
 - **22:58 — CLOSE-OUT** — review round recorded: 11 binding ADRs scribed as DECIDED with compliance responses; DD-1–DD-21 ADOPTED; G-1–G-13 graduated (11 decisions, 2 lessons), G-14 kept local; feature node `produced` and store index and timeline updated
 - **22:55 — CLOSE-OUT (review round)** — yes
 - **22:48 — CLOSE-OUT** — core workflow complete; audience seeds written; feature node, specification and test register graduated; graduation proposal pending · mode: autonomous (bundle config)

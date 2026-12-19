@@ -362,6 +362,22 @@ description: Delegated decisions and fence records — review, adopt or override
 | **ADR** | none — local |
 | **Status** | ADOPTED — review round 2026-12-19 (log.md 22:55) |
 
+<a id="dd-22"></a>
+## DD-22 — Repair 1 groups defaults in the view only, and renders code spans
+
+|     | Info |
+| --- | --- |
+| **Phase** | REFERENCE PHASE (repair requested by the Architect) |
+| **When** | 2026-12-19 23:42 UTC |
+| **Question** | How are the two view flaws fixed? |
+| **Decision** | Decided under delegation (autonomous). Code spans become `<code>` after escaping. Database-default side effects that share a property or column name on two or more entities become one group row with a `<details>` list; `domain.json`, `summary.md` and the entity pages keep one rule per default, because agents read those. |
+| **Basis** | log.md 23:40 "fix the flaws, update the specs and repair"; the flaws as explained at 23:36; DD-17 (the view is for people) |
+| **Alternatives** | Drop default side effects from the model (loses facts agents read); group in `summary.md` too (changes the agent page). |
+| **Materiality** | not material |
+| **Reach** | local — presentation of one view |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
 ## Fence records
 
 <a id="fr-1"></a>

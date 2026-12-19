@@ -305,4 +305,22 @@ details.req{border-left:4px solid #FFC000;padding:.3em 1em;margin:.8em 0;backgro
 <li>THEN the files equal the committed ones, and <code>Event.StatusCode</code> has <code>published</code> traced to <code>EventManager.Publish</code> and <code>held_as_data</code> <code>events.event_status</code></li>
 </ul>
 </details>
+<details class='req' open><summary><strong>Requirement R-16: The view renders code spans</strong></summary>
+<p>The system SHALL render text marked with backticks in the view&#x27;s &quot;Needs attention&quot; items and statements as code, and SHALL show no literal backtick.</p>
+<h4>Scenario: needs attention</h4>
+<ul>
+<li>WHEN a needs-attention item reads &quot;<code>Booking.StatusCode</code>: the full set of states is held as data …&quot;</li>
+<li>THEN the view shows <code>&lt;code&gt;Booking.StatusCode&lt;/code&gt;</code> and holds no backtick character</li>
+<li>(Repair 1, log.md 23:40)</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-17: The view groups repeated database defaults</strong></summary>
+<p>The system SHALL show database-default side effects that share a property or column name on two or more entities as one group row in the view, listing every rule id, and SHALL keep every other side effect as a row of its own; <code>domain.json</code> and the pages SHALL NOT change.</p>
+<h4>Scenario: created_at on the sample</h4>
+<ul>
+<li>WHEN the <code>harbour_events</code> view is rendered</li>
+<li>THEN one row reads &quot;database default of <code>created_at</code> on 14 entities&quot;, every grouped id is still in the page, and <code>side-effect:Booking.BookedAt@default</code> has its own row</li>
+<li>(Repair 1, log.md 23:40)</li>
+</ul>
+</details>
 </body></html>
