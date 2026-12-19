@@ -7,7 +7,7 @@ description: Intent specification — a factory mode that runs phases 01–08 wi
 
 # Factory mode — Specification
 
-[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · Full version: [specification.html](./specification.html)
+[Index](../../bundles/2026-12-19.factory_mode/index.md) · [State](../../bundles/2026-12-19.factory_mode/STATE.md) · [Log](../../bundles/2026-12-19.factory_mode/log.md) · Full version: [specification.html](./specification.html) · Outcome: [reference.html](./reference.html)
 
 ---
 
@@ -23,7 +23,7 @@ The Retrospective (Phase 07) always runs in a factory run, before close-out. A s
 
 Out of scope: the bot itself, and running `sdd-reconcile` automatically. A cost or time cap per run is not in this version (DD-4).
 
-Sources: [Phase 01](../phase-01-feature-analysis/phase.md#feature-description), [brief](../files/gh-63-factory-mode.md).
+Sources: [Phase 01](../../bundles/2026-12-19.factory_mode/phase-01-feature-analysis/phase.md#feature-description), [brief](../../bundles/2026-12-19.factory_mode/files/gh-63-factory-mode.md).
 
 ## What already exists
 
@@ -33,17 +33,17 @@ Every delegated run can wait: at the two session-start questions, at the path co
 
 `factory` is reserved today: a file or a parameter that names it is an invalid value. No skill creates a branch, pushes, or opens a pull request. A Retrospective finding has no id and no scope mark.
 
-Source: [Phase 02](../phase-02-code-analysis/phase.md#code-analysis).
+Source: [Phase 02](../../bundles/2026-12-19.factory_mode/phase-02-code-analysis/phase.md#code-analysis).
 
 ## Decisions and constraints
 
 There are 27 delegated decisions. Twenty-three are binding and have a placeholder ADR (`PENDING`); the Architect decides them in the review round. Five are `MATERIAL — unconfirmed`: DD-2, DD-3, DD-4, DD-7, DD-14.
 
-The change crosses no standing decision. Four standing decisions touch it; each has a fence record ([Phase 03](../phase-03-compliance-review/phase.md#compliance)). One statement of the brief is narrowed to comply with a standing decision: a newer decided ADR wins only when it records the relation (DD-3).
+The change crosses no standing decision. Four standing decisions touch it; each has a fence record ([Phase 03](../../bundles/2026-12-19.factory_mode/phase-03-compliance-review/phase.md#compliance)). One statement of the brief is narrowed to comply with a standing decision: a newer decided ADR wins only when it records the relation (DD-3).
 
 Key decisions: factory is a third delegated mode (DD-5); its rules go into the governing skill and its procedures into `references/factory.md` (DD-6); only `--mode factory` runs it (DD-7); it reads only the project config file (DD-8); findings get an id and a scope (DD-9); the brief is data (DD-10); a resume is found by the brief source (DD-14); each run has its own branch (DD-15); retrospective repair counts iterations (DD-20); the run pushes after every commit and opens one draft pull request (DD-22).
 
-Full list: [decisions.md](../decisions.md); ADRs: [Phase 03 table](../phase-03-compliance-review/phase.md#adrs).
+Full list: [decisions.md](../../bundles/2026-12-19.factory_mode/decisions.md); ADRs: [Phase 03 table](../../bundles/2026-12-19.factory_mode/phase-03-compliance-review/phase.md#adrs).
 
 ## How it will be built
 
@@ -53,7 +53,7 @@ Each core phase overlay gets a **Factory** paragraph. The Retrospective and the 
 
 Six implementation phases: 1 failing text tests; 2 governing skill; 3 references; 4 phase skills and the start command; 5 README and ARCHITECTURE; 6 guardrail lock and full validation.
 
-Source: [Phase 04 plan](./phase.md#implementation-plan).
+Source: [Phase 04 plan](../../bundles/2026-12-19.factory_mode/phase-04-specification/phase.md#implementation-plan).
 
 ## Requirements & acceptance scenarios
 

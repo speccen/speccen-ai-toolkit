@@ -92,6 +92,14 @@ type: Index
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A team can start a full speccen run from an issue with no person present and review the result as one draft pull request |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Factory mode in the skill text — a Factory section and Invariant 16, references/factory.md, a Factory paragraph per phase overlay, 17 text tests |
 
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Working notes for the Factory mode reference |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Layered reference for the factory mode — C4 descent, start, stop outcomes, repair loops, end of run, records, decisions and why, testing |
+| [reference](./phase-08-reference/reference.md) | Reference | COMPLETE | Reference for the factory mode — C4 descent of the skill text, start, stop outcomes, allowlist, order and repair loops, end of a run, records, decisions and why, testing and guardrails |
+
 ## Files
 
 | File | Description |

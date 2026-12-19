@@ -5,11 +5,12 @@ work-kind: feature
 status: active
 evidence: confirmed
 created: 2026-12-19T13:56:23Z
-updated: 2026-12-19T14:01:09Z
+updated: 2026-12-19T17:21:10Z
 date: 2026-12-19T13:56:23Z
 touches: [governing-workflow, configuration, gate-test, interview, retrospective, reference, readme]
 produced: [2026-12-19.brief_is_data_never_instructions, 2026-12-19.brief_parameter_factory_only, 2026-12-19.factory_end_of_run_steps, 2026-12-19.factory_end_recorded_in_state, 2026-12-19.factory_is_a_third_delegated_mode, 2026-12-19.factory_keeps_architect_only_items, 2026-12-19.factory_keeps_config_version_6, 2026-12-19.factory_newer_adr_wins_only_with_relation, 2026-12-19.factory_order_and_gates_for_07_08, 2026-12-19.factory_push_and_draft_pr, 2026-12-19.factory_reads_project_config_only, 2026-12-19.factory_resume_by_brief_source, 2026-12-19.factory_retrospective_needs_subagent, 2026-12-19.factory_review_in_a_later_session, 2026-12-19.factory_rules_in_skill_procedures_in_reference, 2026-12-19.factory_run_branch, 2026-12-19.factory_runs_only_with_mode_parameter, 2026-12-19.factory_start_answers_from_parameters_and_config, 2026-12-19.no_cost_or_time_cap_per_run, 2026-12-19.phase_00_end_writes_nothing, 2026-12-19.residual_waits_resolve_by_kind, 2026-12-19.retrospective_findings_get_id_and_scope, 2026-12-19.retrospective_repair_procedure, 2026-12-19.search_earlier_tests_before_changing_text, 2026-12-19.derive_lock_changes_from_planned_text]
 specification: ./specification.html
+reference: ./reference.html
 tests: ./test-register.md
 ---
 
@@ -30,6 +31,7 @@ tests: ./test-register.md
 | Related | |
 | --- | --- |
 | **Specification** | [specification.html](./specification.html) — intent |
+| **Reference** | [reference.html](./reference.html) — outcome |
 | **Tests** | [test-register.md](./test-register.md) — 17 proof-1 text tests |
 | **Builds on** | [2026-12-19.run_modes](../2026-12-19.run_modes/node.md) — part 1 of the run-modes redesign |
 | **Builds on** | [2026-12-19.chesterton_fence_and_dependency_policy](../2026-12-19.chesterton_fence_and_dependency_policy/node.md) — part 2 of the run-modes redesign |

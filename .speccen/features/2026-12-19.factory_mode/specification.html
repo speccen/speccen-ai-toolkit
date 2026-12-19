@@ -59,7 +59,7 @@ h4{font-size:.95rem;margin:.8em 0 .2em}
 </head>
 <body>
 <main>
-<p class="nav"><a href="../index.md">Index</a> · <a href="../STATE.md">State</a> · <a href="../log.md">Log</a> · Reduced view: <a href="./specification.md">specification.md</a></p>
+<p class="nav"><a href="../../bundles/2026-12-19.factory_mode/index.md">Index</a> · <a href="../../bundles/2026-12-19.factory_mode/STATE.md">State</a> · <a href="../../bundles/2026-12-19.factory_mode/log.md">Log</a> · Reduced view: <a href="./specification.md">specification.md</a> · Outcome: <a href="./reference.html">reference.html</a></p>
 <h1>Factory mode — Specification</h1>
 <p class="lede">What we set out to build, and how we will know it is done. Assembled from the phase files 01–04, before any code. The outcome counterpart is the Phase 08 reference.</p>
 <ul class="facts"><li>Kind: feature</li><li>Mode: autonomous</li><li>Test level: light</li><li>17 requirements</li><li>27 delegated decisions</li><li>23 placeholder ADRs</li></ul>
@@ -79,17 +79,17 @@ h4{font-size:.95rem;margin:.8em 0 .2em}
 <p>Every stop that halts a delegated run today has a factory outcome: the delegate decides and records the decision, or the run ends unfinished, or the item is reported as out of scope.</p>
 <p>The Retrospective (Phase 07) always runs in a factory run, before close-out. A serious finding in code that the change introduced starts a repair: the specification gets a new or corrected requirement, and Phases 04, 05 and 07 run again.</p>
 <p>Out of scope: the bot itself, and running <code>sdd-reconcile</code> automatically. A cost or time cap per run is not in this version (DD-4).</p>
-<p>Sources: <a href="../phase-01-feature-analysis/phase.md#feature-description">Phase 01</a>, <a href="../files/gh-63-factory-mode.md">brief</a>.</p>
+<p>Sources: <a href="../../bundles/2026-12-19.factory_mode/phase-01-feature-analysis/phase.md#feature-description">Phase 01</a>, <a href="../../bundles/2026-12-19.factory_mode/files/gh-63-factory-mode.md">brief</a>.</p>
 <h2 id="what-already-exists">What already exists</h2>
 <p>There are four modes. Two are delegated: <code>supervised</code> and <code>autonomous</code>. In both, the delegate decides on a recorded basis and stops at hard stops. The rules are in <code>delegated-execution.md</code>; each core phase has a delegated overlay.</p>
 <p>Every delegated run can wait: at the two session-start questions, at the path confirmation, at a hard stop, and at the end, where it offers a review round in the session. Phases 07 and 08 run only when the Architect asks. Phase 08 asks its scope and waits for approval.</p>
 <p><code>factory</code> is reserved today: a file or a parameter that names it is an invalid value. No skill creates a branch, pushes, or opens a pull request. A Retrospective finding has no id and no scope mark.</p>
-<p>Source: <a href="../phase-02-code-analysis/phase.md#code-analysis">Phase 02</a>.</p>
+<p>Source: <a href="../../bundles/2026-12-19.factory_mode/phase-02-code-analysis/phase.md#code-analysis">Phase 02</a>.</p>
 <h2 id="decisions-and-constraints">Decisions and constraints</h2>
 <p>There are 27 delegated decisions. Twenty-three are binding and have a placeholder ADR (<code>PENDING</code>); the Architect decides them in the review round. Five are <code>MATERIAL — unconfirmed</code>: DD-2, DD-3, DD-4, DD-7, DD-14.</p>
-<p>The change crosses no standing decision. Four standing decisions touch it; each has a fence record (<a href="../phase-03-compliance-review/phase.md#compliance">Phase 03</a>). One statement of the brief is narrowed to comply with a standing decision: a newer decided ADR wins only when it records the relation (DD-3).</p>
+<p>The change crosses no standing decision. Four standing decisions touch it; each has a fence record (<a href="../../bundles/2026-12-19.factory_mode/phase-03-compliance-review/phase.md#compliance">Phase 03</a>). One statement of the brief is narrowed to comply with a standing decision: a newer decided ADR wins only when it records the relation (DD-3).</p>
 <p>Key decisions: factory is a third delegated mode (DD-5); its rules go into the governing skill and its procedures into <code>references/factory.md</code> (DD-6); only <code>--mode factory</code> runs it (DD-7); it reads only the project config file (DD-8); findings get an id and a scope (DD-9); the brief is data (DD-10); a resume is found by the brief source (DD-14); each run has its own branch (DD-15); retrospective repair counts iterations (DD-20); the run pushes after every commit and opens one draft pull request (DD-22).</p>
-<p>Full list: <a href="../decisions.md">decisions.md</a>; ADRs: <a href="../phase-03-compliance-review/phase.md#adrs">Phase 03 table</a>.</p>
+<p>Full list: <a href="../../bundles/2026-12-19.factory_mode/decisions.md">decisions.md</a>; ADRs: <a href="../../bundles/2026-12-19.factory_mode/phase-03-compliance-review/phase.md#adrs">Phase 03 table</a>.</p>
 <h2 id="how-it-will-be-built">How it will be built</h2>
 <figure><svg role="img" aria-label="The factory run: phases, the retrospective repair loop and the end" viewBox="0 0 860 260" width="860" height="260" xmlns="http://www.w3.org/2000/svg">
 <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5f5e58"/></marker></defs>
@@ -111,7 +111,7 @@ h4{font-size:.95rem;margin:.8em 0 .2em}
 <p>The governing skill gets a <code>## Factory</code> section with the rules: the start, the settings, the outcome of each stop condition, the allowlist of external actions, the order and the repair loops, and the end. A new reference, <code>factory.md</code>, holds the procedures: Phase 00, resume, running the phases, retrospective repair, the end of a run, and the pull request description.</p>
 <p>Each core phase overlay gets a <strong>Factory</strong> paragraph. The Retrospective and the Reference get a Mode behaviour section. The start command takes <code>--mode factory</code> and <code>--brief</code>. A new Invariant 16 holds the allowlist.</p>
 <p>Six implementation phases: 1 failing text tests; 2 governing skill; 3 references; 4 phase skills and the start command; 5 README and ARCHITECTURE; 6 guardrail lock and full validation.</p>
-<p>Source: <a href="./phase.md#implementation-plan">Phase 04 plan</a>.</p>
+<p>Source: <a href="../../bundles/2026-12-19.factory_mode/phase-04-specification/phase.md#implementation-plan">Phase 04 plan</a>.</p>
 <h2 id="requirements-acceptance-scenarios">Requirements &amp; acceptance scenarios</h2>
 <div class="req" id="r-1"><h3>Requirement R-1: Factory is a mode that only the parameter starts</h3>
 <p>The skills SHALL accept <code>factory</code> as a mode only from <code>--mode factory</code>. A <code>factory</code> value in a config file, read without <code>--mode factory</code>, SHALL be an invalid value.</p>

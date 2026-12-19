@@ -6,6 +6,13 @@ type: Log
 
 ## 2026-12-19
 
+- **18:21 — REFERENCE** — create branch, generate commit message, commit, push, pr, approve+merge, wait for the version to bump and pull
+- **18:21 — REFERENCE** — complete; reference copied to `.speccen/features/2026-12-19.factory_mode/` (node `reference` edge set, specification ↔ reference cross-linked, bundle links pointed at the bundle folder in the copy); timeline updated
+- **16:16 — REFERENCE** — accepts
+- **15:13 — REFERENCE** — subagent output checked: reference.html and reference.md written; 6 SVGs render (rsvg-convert, and the page in headless Chrome); no broken link; all decisions shown ADOPTED / DECIDED; the L3 label "factory column" corrected to "factory sentence" (Deviation 1); presented to the Architect for approval
+- **15:03 — REFERENCE subagent** — Phase 08 gathering and authoring (Steps 3–7) · model: balanced → sonnet (project config)
+- **15:03 — REFERENCE** — scope answers: [1 | Scope] "Factory rules (Recommended)"; [2 | Content] "C4 + runtime (Recommended), Decisions & why (Recommended), Records & PR, Testing & guardrails"; [3 | Source] "Read the code (Recommended)"; no `.speccen/extensions/`
+- **15:02 — REFERENCE** — proceed to reference phase
 - **15:02 — CLOSE-OUT** — review round 1: the Architect's "accept" takes every proposed answer (06/1 – 06/55) and the closing question; 23 ADRs scribed DECIDED with compliance responses, DD-1 … DD-29 ADOPTED, 23 decisions and 2 lessons graduated; feature node `produced` and the store index and timeline updated
 - **15:00 — CLOSE-OUT** — accept
 - **14:59 — CLOSE-OUT** — review
