@@ -65,7 +65,7 @@ No Architect ADR exists in this bundle: every bundle ADR is a binding placeholde
 
 ### Iteration 1 — 2026-12-19
 
-- **Binding decisions of Phases 01–02.** DD-2, DD-3 and DD-4 got their binding placeholder ADRs at the start of the phase (log.md 15:04).
+- **Binding decisions of Phases 01–02.** DD-2, DD-3 and DD-4 got their binding placeholder ADRs at the start of the phase (log.md 14:37).
 - **Fence check.** Every decision of this phase was put through the touch test (`references/fence-check.md`) against the 54 durable decisions' titles and the bundle ADRs. Four touch a fence; none crosses: [FR-1](../decisions.md#fr-1) (`complies`), [FR-2](../decisions.md#fr-2), [FR-3](../decisions.md#fr-3), [FR-4](../decisions.md#fr-4) (`does not cross`).
 - **Brief vs ADR.** One brief statement is narrowed to comply with a standing decision: the stop table's "the newer decided ADR wins" ([DD-3](../decisions.md#dd-3), FR-1). A compliant reading of the brief exists, so this is a compliance, not a conflict stop; it is first in the review round.
 - **Analysis updates.** None to Phases 01–02: the decisions settle their open items (below) without changing a finding.
@@ -113,7 +113,7 @@ speccen:start --mode factory --brief <issue-url|file> ['<name>']           (DD-1
 <a id="interview"></a>
 ## Interview
 
-**Round 1** — answered under delegation (autonomous), log.md 15:05. Every question is on the frontier.
+**Round 1** — answered under delegation (autonomous), log.md 14:38. Every question is on the frontier.
 
 | # | Question | Depends on | Proposed | Answer |
 |---|---|---|---|---|
@@ -126,7 +126,7 @@ speccen:start --mode factory --brief <issue-url|file> ['<name>']           (DD-1
 | 03/7 | Is `--brief` accepted outside factory? | — | binding (B-1) — record as ADR: no; reported and ignored | delegate: as proposed — [DD-11](../decisions.md#dd-11) |
 | 03/8 | Does factory raise the config version? | — | binding (B-1) — record as ADR: no; only comments change | delegate: as proposed — [DD-12](../decisions.md#dd-12), [FR-3](../decisions.md#fr-3) |
 
-**Round 2** — answered under delegation (autonomous), log.md 15:05. Each question depends on round 1.
+**Round 2** — answered under delegation (autonomous), log.md 14:38. Each question depends on round 1.
 
 | # | Question | Depends on | Proposed | Answer |
 |---|---|---|---|---|
@@ -141,7 +141,7 @@ speccen:start --mode factory --brief <issue-url|file> ['<name>']           (DD-1
 | 03/17 | How do Phases 07, 06 and 08 run in factory? | 03/2 | binding (B-1) — record as ADR: 05 → 07 → 06 → 08; gate tests for 07 and 08 | delegate: as proposed — [DD-21](../decisions.md#dd-21) |
 | 03/18 | When does a factory run push, and how is the draft PR opened? | 03/11 | binding (B-1, B-4) — record as ADR: push after every commit; one draft PR at the end | delegate: as proposed — [DD-22](../decisions.md#dd-22) |
 
-**Round 3** — answered under delegation (autonomous), log.md 15:05.
+**Round 3** — answered under delegation (autonomous), log.md 14:38.
 
 | # | Question | Depends on | Proposed | Answer |
 |---|---|---|---|---|

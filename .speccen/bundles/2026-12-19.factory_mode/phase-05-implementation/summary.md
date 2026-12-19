@@ -38,7 +38,7 @@ Self-check: done — 0 corrections.
 | Every acceptance scenario has a passing planned test | pass | R-1 … R-17 → T-1 … T-17, all `green \| pass` at f689d07 ([test-runs](./phase.md#test-runs)); K-1 | confirmed (run 1) |
 | Red first for the right reason | pass | 17 `red-first \| red` rows at a649302, each an assertion | n/a — bundle-internal |
 | Build clean / existing suites | pass | 87, 62, 98 OK; K-2, K-3 (part-1 and part-2 tests that the change touches) | confirmed (run 1) |
-| `test_register.py sync --final` exits 0 at level `light` | pass | log.md 16:02: `ok`, exit 0; [test-register.md](../test-register.md): 0 open divergences | n/a — bundle-internal |
+| `test_register.py sync --final` exits 0 at level `light` | pass | log.md 14:54: `ok`, exit 0; [test-register.md](../test-register.md): 0 open divergences | n/a — bundle-internal |
 | No waiver | pass | no `waiver` row | n/a — bundle-internal |
 | Every deviation has a decision | pass | Deviations 1 and 2 → DD-28, DD-29 | n/a — bundle-internal |
 | Delivered behaviour matches the scenarios | pass | K-4 … K-9 | confirmed (run 1) |

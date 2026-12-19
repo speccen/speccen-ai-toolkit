@@ -143,7 +143,7 @@ change to skill text, the start command and the tests that check that text. Line
 | Delegated decision | `decisions.md` → `DD-<n>` | Phase, When, Question, Interview question, Decision, Basis, Alternatives, Materiality, Reach, ADR, Status | 4 – 30 per delegated bundle |
 | Fence record | `decisions.md` → `FR-<n>` | Phase, When, Decision, Fence, Why it stands, Crosses, Outcome, Chosen by | 0 – 10 |
 | Retrospective finding | `phase-07-retrospective/retrospective.md` | severity heading, title, File, Description, Evidence, Recommendation, Reference | 0 – 30 per report; one report per bundle |
-| Dependency policy | `.speccen/dependency-policy.yaml` | `version: 1`; every rule commented as generated | 1 (generated at this session's start, log.md 14:38) |
+| Dependency policy | `.speccen/dependency-policy.yaml` | `version: 1`; every rule commented as generated | 1 (generated at this session's start, log.md 14:32) |
 
 `STATE.md` has no field for "finished / unfinished" or for the end reason; `BLOCKED` exists as a
 Phase Status value but no skill sets it.

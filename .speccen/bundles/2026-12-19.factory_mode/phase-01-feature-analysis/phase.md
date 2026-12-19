@@ -137,7 +137,7 @@ No open question blocks Phase 02: the area is named (brief §5: `commands/start.
 <a id="interview"></a>
 ## Interview
 
-**Round 1** — answered under delegation (autonomous), log.md 14:31. Every question is on the frontier: none depends on another.
+**Round 1** — answered under delegation (autonomous), log.md 14:29. Every question is on the frontier: none depends on another.
 
 | # | Question | Depends on | Proposed | Answer |
 |---|---|---|---|---|

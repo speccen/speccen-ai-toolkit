@@ -75,12 +75,12 @@ Every requirement has one `proof-1` row; no `proof-2`, `proof-3` or `safety-net`
 | Test Plan table, behaviours, Not covered, coverage | pass | [phase.md#test-plan](./phase.md#test-plan), [#not-covered](./phase.md#not-covered) | n/a — bundle-internal |
 | Classes, Proof per requirement, witnesses, safety-net, proof-3 | pass | 17 `proof-1` rows for R-1 … R-17; none other | n/a — bundle-internal |
 | Seams | n/a | text tests need no seam: they read files that exist (T-17 reads `factory.md`, absent until Phase 3, and fails on an assertion) | n/a — bundle-internal |
-| `test_register.py plan` exits 0 | pass | log.md 15:31: `ok`, exit 0 | n/a — bundle-internal |
+| `test_register.py plan` exits 0 | pass | log.md 14:48: `ok`, exit 0 | n/a — bundle-internal |
 | Seeds written, STE, no TCO | pass | doc-executive.md, doc-business.md | n/a — bundle-internal |
 | Deviations protocol | pass | Deviations Protocol | n/a — bundle-internal |
 | Specification assembled + md projection | pass | specification.html, specification.md | n/a — bundle-internal |
 | Requirements & scenarios, error/edge | pass | R-1 … R-17; refusal, budget-zero, returning finding, no PR tool | n/a — bundle-internal |
-| Diagrams render | pass | both SVGs rendered with `rsvg-convert` (log.md 15:29) | n/a — bundle-internal |
+| Diagrams render | pass | both SVGs rendered with `rsvg-convert` (log.md 14:47) | n/a — bundle-internal |
 | Binding ADRs of this phase | pass | none raised; DD-25 … DD-27 local | n/a — bundle-internal |
 | Fence records for plan decisions and scenarios | pass | touch test run; no new touch beyond FR-1 … FR-4 | n/a — bundle-internal |
 | Summary links plan, spec, seeds | pass | this file | n/a — bundle-internal |

@@ -22,7 +22,7 @@ description: Six-phase plan — failing text tests, governing skill, references 
 <a id="interview"></a>
 ## Interview
 
-**Round 1** — answered under delegation (autonomous), log.md 15:20. Every question is on the frontier.
+**Round 1** — answered under delegation (autonomous), log.md 14:43. Every question is on the frontier.
 
 | # | Question | Depends on | Proposed | Answer |
 |---|---|---|---|---|

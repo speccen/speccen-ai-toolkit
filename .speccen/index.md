@@ -23,6 +23,7 @@ type: Index
 - [code-review conventions and resolution domains](./features/2026-12-17.code_review_conventions_and_resolution_domains/node.md) — active
 - [run modes](./features/2026-12-19.run_modes/node.md) — active
 - [Chesterton fence and dependency policy](./features/2026-12-19.chesterton_fence_and_dependency_policy/node.md) — active
+- [Factory mode](./features/2026-12-19.factory_mode/node.md) — active
 
 ## Decisions
 - [Searches share the phase's `model` tier — no separate search key](./decisions/2026-11-05.code_search_tier.md) — active

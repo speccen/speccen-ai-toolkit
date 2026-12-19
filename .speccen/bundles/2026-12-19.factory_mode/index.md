@@ -86,6 +86,8 @@ type: Index
 
 | File | Type | Status | Description |
 |---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Close-out notes — audience documents written, feature node, specification and register graduated, graduation proposal pending the Architect |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Factory mode delivered as skill text — 17 text tests green; review round and graduation proposal pending the Architect |
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | speccen can now run a full feature flow unattended and hand the Architect one draft pull request |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A team can start a full speccen run from an issue with no person present and review the result as one draft pull request |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Factory mode in the skill text — a Factory section and Invariant 16, references/factory.md, a Factory paragraph per phase overlay, 17 text tests |
