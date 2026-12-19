@@ -69,6 +69,16 @@ type: Index
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Run modes implemented in six plan phases; 13 of 13 planned tests green; all suites and the guardrail check pass; one local deviation |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Accepted under delegation — run modes implemented; 13/13 planned tests green, register clean, all suites and the guardrail check pass |
 
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Close-out under delegation — three outcome documents, feature node with specification and test register; 10 binding ADRs pending; graduation proposal pending |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Run modes closed out under delegation — one word per run, --mode, config version 6 with repairs; review round pending |
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | One word per run now tells speccen how much the Architect is present |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | The Architect chooses one mode per run; speccen asks less or more from that choice |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | One top-level mode (interactive, guided, supervised, autonomous), config version 6 with repairs, a value-rewriting upgrade, delegated-mode references and decisions.md |
+
 ## Files
 
 | File | Description |

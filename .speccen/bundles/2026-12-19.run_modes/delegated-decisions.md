@@ -15,7 +15,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | FEATURE ANALYSIS PHASE |
-| **When** | 2026-12-19 09:10 UTC |
+| **When** | 2026-12-19 09:08 UTC |
 | **Question** | In `guided`, does Phase 01 still end with "Is this where we stand?", and do its "yes" and the passed gate test start Phase 02 without a separate go? |
 | **Interview question** | `01/2` |
 | **Decision** | Decided under delegation (autonomous): yes. `guided` keeps the whole Phase 01 interview, its closing question included — the Architect is present for it. The "yes" confirms the understanding; once the gate test passes, Phase 02 starts with no separate go signal. "not yet" keeps the interview going, as in `interactive`. |
@@ -32,7 +32,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | FEATURE ANALYSIS PHASE |
-| **When** | 2026-12-19 09:10 UTC |
+| **When** | 2026-12-19 09:08 UTC |
 | **Question** | In `guided`, does the AI run the Phase 01 gate test and write it under `## Delegate gate check`, stopping for the Architect if a repair within `repairs.gate` does not pass it? |
 | **Interview question** | `01/3` |
 | **Decision** | Decided under delegation (autonomous): yes. The Phase 01 gate test runs as in a delegated mode — the Quality Criteria item by item with evidence, the self-check, no verifier (Phase 01 has no code evidence) — and is written under the same heading. A failure is repaired within `repairs.gate`; if it still fails, the run stops and asks the Architect, who is present in `guided`. |
@@ -49,7 +49,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | FEATURE ANALYSIS PHASE |
-| **When** | 2026-12-19 09:10 UTC |
+| **When** | 2026-12-19 09:08 UTC |
 | **Question** | Does `--mode` apply only when a bundle is created, so a different `--mode` on resume is reported in one line and ignored? |
 | **Interview question** | `01/4` |
 | **Decision** | Decided under delegation (autonomous): yes. `--mode` answers the Mode question at bundle creation and is written to the bundle's `speccen-config.yaml`, like a Mode answer. On resume, a `--mode` equal to the bundle's mode is accepted silently; a different one is reported in one line and ignored — changing a running bundle's mode stays the Architect's edit of the config file. |
@@ -66,7 +66,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | FEATURE ANALYSIS PHASE |
-| **When** | 2026-12-19 09:10 UTC |
+| **When** | 2026-12-19 09:08 UTC |
 | **Question** | Is `repairs.retrospective` added in this bundle, although only `factory` (#63) reads it? |
 | **Interview question** | `01/8` |
 | **Decision** | Decided under delegation (autonomous): yes. The key is part of the v6 `repairs:` block, documented as `factory`-only; no mode reads it until #63. |
@@ -83,7 +83,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | COMPLIANCE & REVIEW PHASE |
-| **When** | 2026-12-19 09:52 UTC |
+| **When** | 2026-12-19 09:15 UTC |
 | **Question** | Does the migration rewrite bundle and local config files, or map them when read? |
 | **Interview question** | `03/1` |
 | **Decision** | Decided under delegation (autonomous): Session Start Step 0 rewrites the **project** file to v6 (its existing write, now allowed to change values for this upgrade only). Bundle and local files are **never rewritten**: their v5 values are mapped when read, and each mapping is reported once per session in one line. |
@@ -100,7 +100,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | COMPLIANCE & REVIEW PHASE |
-| **When** | 2026-12-19 09:52 UTC |
+| **When** | 2026-12-19 09:15 UTC |
 | **Question** | How does a reader tell a v5 bundle config file from a v6 one, and map it correctly? |
 | **Interview question** | `03/2` |
 | **Decision** | Decided under delegation (autonomous): from v6 on, a bundle `speccen-config.yaml` is written with `version: 6`. A bundle file without `version` is a v5 file and is mapped with the brief's table. Because a v5 bundle's effective `stops` usually came from the project file, the v6 upgrade keeps the project's old top-level `stops` as `v5-stops:` (with a comment: read only for bundle files written before version 6) instead of dropping it; per-phase `stops` that differed are reported and dropped (one mode per run). |
@@ -117,7 +117,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | COMPLIANCE & REVIEW PHASE |
-| **When** | 2026-12-19 09:52 UTC |
+| **When** | 2026-12-19 09:15 UTC |
 | **Question** | Does renaming `gated` reach the audit and code skills and the plugin metadata? |
 | **Interview question** | `03/3` |
 | **Decision** | Decided under delegation (autonomous): every place `gated` names the **mode value** becomes `interactive` — including the interview skill's "Outside a bundle … `gated` only" (becomes `interactive` only). Text that describes a skill's own fixed gates ("a gated workflow" in `audit-maturity` and `code-documentation`, "phase-gated", "evidence-gated") and other meanings (gate test, Gate Enforcement) keep their words. Plugin keywords replace `gated` with `interactive` and add `guided`, `supervised`. |
@@ -134,7 +134,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | COMPLIANCE & REVIEW PHASE |
-| **When** | 2026-12-19 09:52 UTC |
+| **When** | 2026-12-19 09:15 UTC |
 | **Question** | Is losing the README setup "the delegate analyses; you own the specification and the accept" accepted, with no replacement mechanism? |
 | **Interview question** | `03/4` |
 | **Decision** | Decided under delegation (autonomous): yes. Per-phase `mode` is removed, so that setup has no equivalent; the README drops it and the "Fully autonomous" example becomes `mode: autonomous` with `prototypes: 2`. No narrower mechanism is added. |
@@ -151,7 +151,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | COMPLIANCE & REVIEW PHASE |
-| **When** | 2026-12-19 09:52 UTC |
+| **When** | 2026-12-19 09:15 UTC |
 | **Question** | Does `repairs.tests` also cover the Phase 03 iteration cap that shares its sentence? |
 | **Interview question** | `03/5` |
 | **Decision** | Decided under delegation (autonomous): no. `repairs.tests` replaces "retried at most twice" only; the Phase 03 loop stays capped at two iterations, written as its own sentence. |
@@ -168,7 +168,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | COMPLIANCE & REVIEW PHASE |
-| **When** | 2026-12-19 09:52 UTC |
+| **When** | 2026-12-19 09:15 UTC |
 | **Question** | What does an invalid `repairs.gate`, `repairs.tests` or `repairs.retrospective` count as? |
 | **Interview question** | `03/6` |
 | **Decision** | Decided under delegation (autonomous): the lowest value of its range — `gate` 1 (as `fixes` today), `tests` 1, `retrospective` 0 — so a doubt means fewer automatic repairs, never more. Defaults: 5, 2, 2. A missing key means its default. |
@@ -185,7 +185,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | COMPLIANCE & REVIEW PHASE |
-| **When** | 2026-12-19 09:52 UTC |
+| **When** | 2026-12-19 09:15 UTC |
 | **Question** | Are `references/autonomous-execution.md` and each phase's `references/autonomous.md` renamed, now that `autonomous` names one of three delegated modes? |
 | **Interview question** | `03/7` |
 | **Decision** | Decided under delegation (autonomous): yes — `delegated-execution.md` and `references/delegated.md`, since they apply to `supervised`, `autonomous` and later `factory`. Links, the guardrail lock and the tests' path constants move with them. |
@@ -202,7 +202,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | SPECIFICATION PHASE |
-| **When** | 2026-12-19 10:20 UTC |
+| **When** | 2026-12-19 09:20 UTC |
 | **Question** | Does the renamed decisions file also change its frontmatter `type` to `Decisions`? |
 | **Interview question** | `04/1` |
 | **Decision** | Decided under delegation (autonomous): yes — `type: Decisions`, description "Decisions taken under delegation — review, adopt or override"; the `index.md` row reads `Decisions`. An older bundle's `DelegatedDecisions` file is read as is. |
@@ -219,7 +219,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | SPECIFICATION PHASE |
-| **When** | 2026-12-19 10:20 UTC |
+| **When** | 2026-12-19 09:20 UTC |
 | **Question** | Do the new text tests go next to the existing skill-text tests? |
 | **Interview question** | `04/2` |
 | **Decision** | Decided under delegation (autonomous): yes — a new module `test_run_modes.py` in `tests/sdd-implementation/`, reusing the helpers' style of `test_skill_text.py`. |
@@ -236,7 +236,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | SPECIFICATION PHASE |
-| **When** | 2026-12-19 10:20 UTC |
+| **When** | 2026-12-19 09:20 UTC |
 | **Question** | Are the earlier bundles' Proof tests that pin the old wording updated, keeping their strength? |
 | **Interview question** | `04/3` |
 | **Decision** | Decided under delegation (autonomous): yes — path constants and pinned sentences in `test_skill_text.py` change to the new names and words; each assertion keeps what it asserts (same sentence, same place, new words). No assertion is removed or loosened. |
@@ -253,7 +253,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | SPECIFICATION PHASE |
-| **When** | 2026-12-19 10:20 UTC |
+| **When** | 2026-12-19 09:20 UTC |
 | **Question** | Is a CI workflow for `tests/sdd-implementation` added in this bundle? |
 | **Interview question** | `04/4` |
 | **Decision** | Decided under delegation (autonomous): no — out of the brief's scope; recorded as not covered and in the open items. The suite runs locally in Phase 05. |
@@ -270,7 +270,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 |     | Info |
 | --- | --- |
 | **Phase** | IMPLEMENTATION PHASE |
-| **When** | 2026-12-19 11:40 UTC |
+| **When** | 2026-12-19 09:32 UTC |
 | **Question** | The 6.2 leftover scan expected old keys only in `config-upgrade.md`; Step 0's example of the upgrade line also names them. Keep it? |
 | **Interview question** | — (Deviation 1) |
 | **Decision** | Decided under delegation (autonomous): APPROVED — keep the example; it is migration text that shows what the one-line upgrade report says. |

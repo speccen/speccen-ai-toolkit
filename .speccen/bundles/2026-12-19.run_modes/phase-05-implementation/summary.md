@@ -56,7 +56,7 @@ Self-check: done — 0 corrections.
 | 6 Planned tests written and passing; none waived | pass | test runs: T-1 … T-13 green at fa4af5e | confirmed (run 1) |
 | 7 Every `first` test seen red for the right reason | pass | test runs: red-first at 8e6a7ca, each on an assertion (red-first note in phase.md) | n/a — bundle-internal |
 | 8 Assertions from the plan, none weakened | pass | tests written before the text (8e6a7ca); DD-14 changes only pinned words | n/a — bundle-internal |
-| 9 `test_register.py sync --final` exits 0 at level `light` | pass | run 11:42 — output `ok`; register: "13 planned tests (13 proof-1); 0 open divergences" | n/a — bundle-internal |
+| 9 `test_register.py sync --final` exits 0 at level `light` | pass | run 10:33 — output `ok`; register: "13 planned tests (13 proof-1); 0 open divergences" | n/a — bundle-internal |
 | 10 Delivered behaviour matches the scenarios | pass | table above; renames and wording | confirmed (run 1) |
 | 11 Full suites | pass | main session at fa4af5e: sdd-implementation OK (53), code-review OK, arch-ontology OK; guardrails `ok` | confirmed (run 1) |
 | 12 index.md lists every file | pass | regenerated after this summary | n/a — bundle-internal |

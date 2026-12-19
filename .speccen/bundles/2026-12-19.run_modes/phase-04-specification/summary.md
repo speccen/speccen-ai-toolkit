@@ -69,7 +69,7 @@ an ADR.
 | 10 Test Plan table, behaviours, Not covered, coverage intent | pass | [phase.md#test-plan](./phase.md#test-plan), [#not-covered](./phase.md#not-covered) | n/a — bundle-internal |
 | 11 One class per row; R-1 … R-12 each have `proof-*` | pass | Traceability above | n/a — bundle-internal |
 | 12 Seams for `first` tests | n/a | text tests need no seam: a missing sentence or file fails the assertion | n/a — bundle-internal |
-| 13 `test_register.py plan` exits 0 | pass | run 10:24, output `ok` | n/a — bundle-internal |
+| 13 `test_register.py plan` exits 0 | pass | run 10:21, output `ok` | n/a — bundle-internal |
 | 14 Intent seeds written, `expandable: true`, STE, no TCO figures | pass | [doc-executive.md](./doc-executive.md), [doc-business.md](./doc-business.md) | n/a — bundle-internal |
 | 15 Deviations protocol stated | pass | Deviations Protocol | n/a — bundle-internal |
 | 16 Specification assembled with requirements; diagrams render | pass | [specification.html](./specification.html): HTML tags balanced, SVG parsed; [specification.md](./specification.md) | n/a — bundle-internal |
