@@ -23,7 +23,7 @@ tests: ./test-register.md
 |     | Info |
 | --- | --- |
 | **What** | A shared rule model for the system ontology (`skills/arch/rule_model.py`, `speccen.ontology.rules/1`) and the skill `arch-ontology-components-domain`: an inventory of the internal state rules of a .NET / EF Core codebase — lifecycles and transitions with guards and operations (values traced one call level), cross-field invariants, implicit side effects, hidden visibility, state-dependent behaviour and reactions — anchored on the components layer, written to `ontology/domain/<codebase>/`, wired into the index, the readers (system-ontology reference, code-review recon, data probe) and a worked example |
-| **Outcome** | 17 planned tests green at level light (15 + 2 from Repair 1: view code spans and grouped defaults); 115 tests and the guardrail check pass; 3 local deviations decided under delegation |
+| **Outcome** | 19 planned tests green at level light (15; 2 from Repair 1: view code spans and grouped defaults; 2 from Repair 2: every rule explained in STE); 117 tests and the guardrail check pass; 3 local deviations decided under delegation |
 | **Decided** | review round 2026-12-19 ("yes"): 11 ADRs decided as proposed, 21 delegated decisions adopted; 11 decisions and 2 lessons graduated |
 | **Touches** | system-ontology, arch-ontology-components-domain, arch-ontology-components, code-review, governing-workflow, readme |
 | **Origin bundle** | bundles/2026-12-19.components_domain (disposable; this node is the durable residue) |
@@ -31,7 +31,7 @@ tests: ./test-register.md
 | Related | |
 | --- | --- |
 | **Specification** | [specification.html](./specification.html) — intent |
-| **Tests** | [test-register.md](./test-register.md) — 17 proof-1 tests, 1 none |
+| **Tests** | [test-register.md](./test-register.md) — 19 proof-1 tests, 1 none |
 | **Builds on** | [2026-12-13.code_layer_of_the_system_ontology](../2026-12-13.code_layer_of_the_system_ontology/node.md) — the components layer this layer is anchored on |
 | **Builds on** | [2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view](../2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view/node.md) — `method_chains`, which links transitions to operations |
 | **Produced** | [2026-12-19.state_and_component_side_of_a_rule](../../decisions/2026-12-19.state_and_component_side_of_a_rule.md) — State side to the domain skill, component side to the behaviour skill |

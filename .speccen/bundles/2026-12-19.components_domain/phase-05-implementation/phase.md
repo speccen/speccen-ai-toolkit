@@ -91,12 +91,6 @@ fixture and seams, failing tests, then plan phases 2–7.
 Fence check on each deviation: none touches a decided ADR (touch test: no ADR names the sample
 seam, the test helper or the sample index files). No fence record.
 
-<a id="adrs-raised"></a>
-## ADRs raised in this phase
-
-| ADR | Status | Reach | Decision |
-|---|---|---|---|
-| — | — | — | none |
 
 <a id="implementation-summary"></a>
 ## Implementation Summary
@@ -157,6 +151,13 @@ seam, the test helper or the sample index files). No fence record.
 | T-17 | green | pass | 6bb2f92 | `python3 -I -m unittest discover -s tests/arch-ontology`: Ran 115 tests, OK |
 | T-18 | green | pass | 6bb2f92 | same run |
 | T-15 | green | pass | 6bb2f92 | same run (sample regenerated) |
+| T-19 | red-first | red | a86b75d | assertion: `invariant:Order#764907a4` has no explanation |
+| T-20 | red-first | red | a86b75d | `KeyError: 'explanation'` — the key does not exist yet |
+| T-19 | green | pass | 01a1999 | `python3 -I -m unittest discover -s tests/arch-ontology`: Ran 117 tests, OK |
+| T-20 | green | pass | 01a1999 | same run |
+| T-15 | green | pass | 01a1999 | same run (sample regenerated) |
+| T-17 | green | pass | 01a1999 | same run |
+| T-18 | green | pass | 01a1999 | same run |
 
 Mutant checks: none required at level `light` (Phase 04 Test Plan).
 
@@ -168,6 +169,25 @@ Plan: [Phase 04 → Repair 1](../phase-04-specification/phase.md#repair-1); deci
 T-17 and T-18 written first and seen red at `fa6d416`; the fix in `render_domain_view.py` and the
 regenerated sample view at `6bb2f92`. `domain.json`, `summary.md` and the entity pages are unchanged.
 115 tests pass.
+
+<a id="repair-2"></a>
+## Repair 2 — 2026-12-20
+
+Requested by the Architect (log.md 00:02 "the domain rules are not explained in STE english?", 00:05 "yes").
+Plan: [Phase 04 → Repair 2](../phase-04-specification/phase.md#repair-2); decision [DD-23](../decisions.md#dd-23)
+(binding placeholder ADR `2026-12-20.generated_ste_explanation`), fence record FR-12.
+T-19 and T-20 written first and seen red at `a86b75d`. At `01a1999`: `domain_model.explain` gives every rule an
+STE `explanation` from its facts; the summary, entity pages and view show it; `SKILL.md` Step 3 requires STE
+statements; the sample keeps STE statements in `proposals.json`. Found while reading every generated text
+and fixed before the commit: "1 known states" (grammar), a lifecycle that said no write changes it when a save
+hook does, a vague and a passive sample statement. 117 tests pass.
+
+<a id="adrs-raised"></a>
+## ADRs raised in this phase
+
+| ADR | Status | Reach | Decision |
+|---|---|---|---|
+| [2026-12-20.generated_ste_explanation](../adrs/2026-12-20.generated_ste_explanation.md#decision) | PENDING | B-1 | Every rule gets a generated STE explanation from its facts; agent statements are STE too |
 
 <a id="outcome"></a>
 ## Outcome

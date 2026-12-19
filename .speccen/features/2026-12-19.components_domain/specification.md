@@ -233,3 +233,22 @@ The system SHALL show database-default side effects that share a property or col
 - THEN one row reads "database default of `created_at` on 14 entities", every grouped id is still in the page, and `side-effect:Booking.BookedAt@default` has its own row
 - (Repair 1, log.md 23:40)
 
+### Requirement R-18: Every rule is explained in STE
+The system SHALL give every rule a generated `explanation` in Simplified Technical English, built from the rule's facts only, with no sentence longer than 20 words outside code spans.
+
+#### Scenario: transition, filter and lifecycle on the fixture
+- WHEN the fixture is read
+- THEN `transition:Order.Status->Submitted@OrderAccess.Submit` is explained as "`OrderAccess.Submit` sets `Order.Status` to `Submitted`. It throws `InvalidOperationException` when `order!.Status != OrderStatus.Draft` is true. The operation `OrderManager.Submit` starts it."
+- AND the query filter as "Every EF Core query on `Order` reads only rows where `o => !o.IsDeleted` is true."
+- AND the `Invoice.StatusCode` lifecycle says "The database holds the full list of states in `billing.invoice_status`. The ontology does not read it."
+- (Repair 2, log.md 00:05)
+
+### Requirement R-19: Explanations are shown, and agent statements are STE
+The system SHALL show each rule's explanation in `summary.md`, the entity pages and `view.html`, SHALL require agent statements in STE, and SHALL keep STE statements for the worked example in `proposals.json`.
+
+#### Scenario: pages, view and sample
+- WHEN the fixture and the sample are written
+- THEN the entity page and the summary show the explanation, the view renders it with code spans, and the sample's `published` transition has an `inferred` STE statement from `proposals.json`
+- AND `SKILL.md` Step 3 requires STE by `ste-style.md`
+- (Repair 2, log.md 00:05)
+

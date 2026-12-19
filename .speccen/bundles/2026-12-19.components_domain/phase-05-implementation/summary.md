@@ -39,7 +39,9 @@ is required at `light`. No waiver. 0 divergences. The full suite: 113 tests OK.
 
 **Repair 1** (after close-out, Architect request): view code spans and grouped defaults; T-17, T-18 red at `fa6d416`, green at `6bb2f92`; 115 tests pass → [detail](./phase.md#repair-1)
 
-**ADRs raised in this phase:** none → [table](./phase.md#adrs-raised)
+**Repair 2** (Architect request): every rule explained in STE; T-19, T-20 red at `a86b75d`, green at `01a1999`; 117 tests pass → [detail](./phase.md#repair-2)
+
+**ADRs raised in this phase:** 1, binding placeholder `2026-12-20.generated_ste_explanation` (B-1), pending → [table](./phase.md#adrs-raised) → [table](./phase.md#adrs-raised)
 
 **Open items carried forward:** none.
 

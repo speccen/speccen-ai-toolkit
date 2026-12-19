@@ -6,6 +6,9 @@ type: Log
 
 ## 2026-12-19
 
+- **00:30 — REFERENCE** — Repair 2 recorded: R-18, R-19; T-19/T-20 red at a86b75d, green at 01a1999; 117 tests OK; register --final: 0 divergences; DD-23 with binding placeholder ADR 2026-12-20.generated_ste_explanation, FR-12; store copies, feature node and reference updated
+- **00:05 — REFERENCE** — yes
+- **00:02 — REFERENCE** — the domain rules are not explained in STE english?
 - **23:58 — REFERENCE** — Repair 1 recorded: phase-04 Repair 1 (R-16, R-17; T-17, T-18), DD-22; T-17/T-18 red at fa6d416, green at 6bb2f92; 115 tests OK; register --final: 0 divergences; specification, register and feature node updated in the store; reference.html and reference.md updated
 - **23:40 — REFERENCE** — fix the flaws, update the specs and repair
 - **23:36 — REFERENCE** — can you explain what i see in /Users/peter/Projects/speccen/speccen-ai-toolkit/examples/components-domain-ontology/ontology/domain/harbour_events/view.html

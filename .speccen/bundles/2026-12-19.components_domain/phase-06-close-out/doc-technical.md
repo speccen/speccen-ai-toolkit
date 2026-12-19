@@ -46,6 +46,17 @@ description: A shared rule model and arch-ontology-components-domain — the sta
 | `examples/components-domain-ontology/ontology/domain/harbour_events/view.html` | regenerated: 14 `created_at` defaults in one row |
 | `tests/arch-ontology/test_domain_ontology.py` | T-17, T-18 (`fa6d416`) |
 
+## Repair 2 (after close-out)
+
+| File | Changes |
+|---|---|
+| `skills/arch/arch-ontology-components-domain/scripts/domain_model.py` | `explain()`: an STE `explanation` on every rule, from its facts (`01a1999`) |
+| `skills/arch/arch-ontology-components-domain/scripts/render_domain_view.py` | an Explanation column; lifecycle explanations and statements under each diagram |
+| `skills/arch/arch-ontology-components-domain/SKILL.md` | Step 3 requires STE statements by `ste-style.md`; `explanation` described |
+| `skills/arch/rule-model.md` | the optional `explanation` key |
+| `examples/components-domain-ontology/proposals.json`, `make_sample.py`, `ontology/` | STE statements for the sample; regenerated |
+| `tests/arch-ontology/test_domain_ontology.py` | T-19, T-20 (`a86b75d`) |
+
 ## Files Deleted
 
 | File | Reason |
@@ -70,12 +81,14 @@ description: A shared rule model and arch-ontology-components-domain — the sta
 - **A change to the shared index intro makes every sample stale.** This confirms lesson `2026-12-14.viewer_or_taxonomy_change_makes_the_sample_stale`.
 - **`re.match(pattern, s, pos)` with `^` does not match at `pos`.** A guard-clause pattern failed silently until the anchor went.
 
+- **Read every generated sentence before committing.** The STE templates passed their tests and still said "1 known states" and missed a save-hook write; only reading the output found it.
+
 ## Results (if measured)
 
 | Metric | Before | After | Improvement |
 |---|---|---|---|
 | Ontology layers | 2 | 3 | the domain layer |
-| Tests in `tests/arch-ontology` | 98 | 115 | +17 (T-1–T-15; T-17, T-18 in Repair 1) |
+| Tests in `tests/arch-ontology` | 98 | 117 | +19 (T-1–T-15; T-17, T-18 in Repair 1; T-19, T-20 in Repair 2) |
 | Fixture rules | — | 22 rules on 3 state properties | all six kinds present |
 | `harbour_events` sample rules | — | 2 lifecycles, 2 transitions, 2 invariants, 16 side effects, 1 visibility | `published` traced one call level |
 | Guardrail lock | 300 sentences | 300 sentences | one line changed |

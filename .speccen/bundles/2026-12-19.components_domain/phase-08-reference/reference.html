@@ -40,11 +40,11 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
   <h1>Components domain — the state rules of a codebase</h1>
   <p class="lead">A shared rule model and the skill <code>arch-ontology-components-domain</code>. The skill reads a .NET / EF Core codebase and its components layer, and writes the internal state rules as the third layer of the system ontology. The rules are facts with provenance, for agents first.</p>
   <div class="facts">
-    <span class="fact"><b>115</b> tests pass (98 → 115)</span>
-    <span class="fact"><b>17</b> proof-1 tests: 15 green at <code>79ca749</code>, 2 from Repair 1 at <code>6bb2f92</code></span>
+    <span class="fact"><b>117</b> tests pass (98 → 117)</span>
+    <span class="fact"><b>19</b> proof-1 tests: 15 at <code>79ca749</code>, 2 in Repair 1, 2 in Repair 2 (<code>01a1999</code>)</span>
     <span class="fact"><b>0</b> lines changed in <code>arch-ontology-components</code></span>
     <span class="fact"><b>1</b> guardrail lock line changed</span>
-    <span class="fact"><b>11</b> ADRs decided · <b>21</b> delegated decisions adopted</span>
+    <span class="fact"><b>11</b> ADRs decided, <b>1</b> pending · <b>21</b> delegated decisions adopted, <b>2</b> to review</span>
     <span class="fact">test level <b>light</b></span>
   </div>
   <nav class="toc">
@@ -196,11 +196,13 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
     <tr><th>Key</th><th>Meaning</th></tr>
     <tr><td><code>id</code></td><td><code>&lt;kind&gt;:&lt;subject&gt;[@&lt;where&gt;][#&lt;8 hex&gt;]</code>; the hash only where a rule has no name</td></tr>
     <tr><td><code>family</code>, <code>kind</code></td><td><code>state</code>: lifecycle, transition, invariant, side-effect, visibility, state-dependent, reaction · <code>integration</code>: gate, route, reject, sequence, derive</td></tr>
-    <tr><td><code>statement</code></td><td>the agent's sentence from <code>proposals.json</code>, <code>inferred</code> until the rule is certified; else <code>null</code></td></tr>
+    <tr><td><code>explanation</code></td><td>the rule in STE, generated from its facts by one template per kind; at most 20 words per sentence outside code spans; adds no meaning (Repair 2)</td></tr>
+    <tr><td><code>statement</code></td><td>the agent's STE sentence about what the rule means, from <code>proposals.json</code>, <code>inferred</code> until the rule is certified; else <code>null</code></td></tr>
     <tr><td><code>governs</code></td><td><code>entity</code>, <code>property</code>, <code>table</code>, <code>column</code>, <code>operation</code>, <code>component</code>, <code>method</code></td></tr>
     <tr><td><code>enforced_at</code></td><td>each point: <code>source</code> code or database, <code>file</code>+<code>line</code> or <code>table</code>+<code>constraint</code>, <code>text</code> as written, <code>provenance</code>, <code>reason</code></td></tr>
     <tr><td><code>provenance</code></td><td><code>certified</code> if listed in <code>certified.json</code>; else the strongest enforcement provenance</td></tr>
   </table>
+  <p class="prose">Example of a generated explanation: "<code>OrderAccess.Submit</code> sets <code>Order.Status</code> to <code>Submitted</code>. It throws <code>InvalidOperationException</code> when <code>order!.Status != OrderStatus.Draft</code> is true. The operation <code>OrderManager.Submit</code> starts it."</p>
   <h3>The six kinds, with the fixture's rules</h3>
   <table>
     <tr><th>Kind</th><th>Fixture example</th><th>Read from</th><th>Extra keys</th></tr>
@@ -267,7 +269,7 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
 <section id="decisions">
   <div class="secnum">8 · DECISIONS</div>
   <h2>ADRs and delegated decisions</h2>
-  <p class="prose">The run was autonomous. The delegate proposed every decision. The Architect decided all 11 binding ADRs and adopted all 21 delegated decisions in the review round (log.md 22:55). None is still <code>DELEGATED</code>.</p>
+  <p class="prose">The run was autonomous. The delegate proposed every decision. The Architect decided all 11 binding ADRs and adopted all 21 delegated decisions in the review round (log.md 22:55). After close-out, the repairs added DD-22 (view grouping) and DD-23 (STE explanations): both are <span class="tag t-chg">DELEGATED</span>, not yet reviewed, and DD-23 has a pending binding ADR.</p>
   <table>
     <tr><th>ADR</th><th>Reach</th><th>Status</th><th>Decision</th></tr>
     <tr><td><code>state_and_component_side_of_a_rule</code></td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td>state side to the domain skill, component side to the behaviour skill</td></tr>
@@ -281,13 +283,14 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
     <tr><td><code>domain_layer_layout</code></td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td><code>ontology/domain/&lt;codebase&gt;/</code></td></tr>
     <tr><td><code>rule_id_and_record_format</code></td><td>B-1</td><td><span class="tag t-ok">DECIDED</span></td><td>ids from what a rule governs; <code>speccen.ontology.rules/1</code></td></tr>
     <tr><td><code>domain_view_rendered_in_python</code></td><td>B-4</td><td><span class="tag t-ok">DECIDED</span></td><td>a static view rendered in Python</td></tr>
+    <tr><td><code>generated_ste_explanation</code> (Repair 2)</td><td>B-1</td><td><span class="tag t-chg">PENDING</span></td><td>proposed: every rule gets a generated STE explanation; agent statements are STE too — not decided yet</td></tr>
   </table>
   <p class="prose">Other delegated decisions that shaped the outcome, all <span class="tag t-ok">ADOPTED</span>: DD-3 (the components layer is required), DD-4 (needs attention lists facts only), DD-6 (SHA-256 instead of a timestamp), DD-8 (built-in state detection), DD-13 (certified.json and proposals.json), DD-14 (leak check), DD-18 (no single-column constraints as rules). Standing decisions complied with: FR-1 to FR-11, all <code>complies</code>.</p>
 </section>
 
 <section id="deviations">
   <div class="secnum">9 · DEVIATIONS</div>
-  <h2>Three local deviations, and one repair</h2>
+  <h2>Three local deviations, and two repairs</h2>
   <table>
     <tr><th>#</th><th>Planned</th><th>Actual</th><th>Decision</th></tr>
     <tr><td>1</td><td>no seam for the sample script</td><td>a seam, so T-15 failed on <code>NotImplementedError</code>, not on a missing file</td><td>APPROVED (delegated), DD-19, adopted</td></tr>
@@ -295,6 +298,7 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
     <tr><td>3</td><td>the two older samples not listed</td><td>both regenerated: only their <code>index.md</code> intro changed</td><td>APPROVED (delegated), DD-21, adopted</td></tr>
   </table>
   <p class="prose"><strong>Repair 1</strong> (after close-out, requested by the Architect): the view showed literal backticks under "Needs attention", and 14 <code>created_at</code> defaults filled the side-effect table. The view now renders code spans and groups repeated defaults (R-16, R-17, DD-22 <span class="tag t-chg">DELEGATED</span>). The data and the agent pages do not change.</p>
+  <p class="prose"><strong>Repair 2</strong> (requested by the Architect): the rules had no explanation in plain language. Every rule now has a generated STE <code>explanation</code> of its facts, shown in the summary, the entity pages and the view. Agent statements must be STE too, and the sample keeps STE statements in <code>proposals.json</code> (R-18, R-19, DD-23 <span class="tag t-chg">DELEGATED</span>, ADR pending).</p>
 </section>
 
 <section id="tests">
@@ -313,6 +317,7 @@ svg .ah{fill:var(--muted)}svg .lbl{paint-order:stroke;stroke:var(--panel);stroke
     <tr><td>T-15</td><td>R-15</td><td>the worked example is current; <code>published</code> traced to <code>EventManager.Publish</code></td></tr>
     <tr><td>T-16</td><td>—</td><td>none: the existing durable tests pin the unchanged skills</td></tr>
     <tr><td>T-17, T-18</td><td>R-16, R-17</td><td>Repair 1: the view renders code spans, and groups database defaults that share a name</td></tr>
+    <tr><td>T-19, T-20</td><td>R-18, R-19</td><td>Repair 2: every rule has an STE explanation of at most 20 words per sentence; pages and view show it; agent statements are STE</td></tr>
   </table>
 </section>
 

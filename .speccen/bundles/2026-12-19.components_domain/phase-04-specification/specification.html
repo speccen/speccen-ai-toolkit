@@ -323,4 +323,25 @@ details.req{border-left:4px solid #FFC000;padding:.3em 1em;margin:.8em 0;backgro
 <li>(Repair 1, log.md 23:40)</li>
 </ul>
 </details>
+<details class='req' open><summary><strong>Requirement R-18: Every rule is explained in STE</strong></summary>
+<p>The system SHALL give every rule a generated <code>explanation</code> in Simplified Technical English, built from the rule&#x27;s facts only, with no sentence longer than 20 words outside code spans.</p>
+<h4>Scenario: transition, filter and lifecycle on the fixture</h4>
+<ul>
+<li>WHEN the fixture is read</li>
+<li>THEN <code>transition:Order.Status-&gt;Submitted@OrderAccess.Submit</code> is explained as &quot;<code>OrderAccess.Submit</code> sets <code>Order.Status</code> to <code>Submitted</code>. It throws <code>InvalidOperationException</code> when <code>order!.Status != OrderStatus.Draft</code> is true. The operation <code>OrderManager.Submit</code> starts it.&quot;</li>
+<li>AND the query filter as &quot;Every EF Core query on <code>Order</code> reads only rows where <code>o =&gt; !o.IsDeleted</code> is true.&quot;</li>
+<li>AND the <code>Invoice.StatusCode</code> lifecycle says &quot;The database holds the full list of states in <code>billing.invoice_status</code>. The ontology does not read it.&quot;</li>
+<li>(Repair 2, log.md 00:05)</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-19: Explanations are shown, and agent statements are STE</strong></summary>
+<p>The system SHALL show each rule&#x27;s explanation in <code>summary.md</code>, the entity pages and <code>view.html</code>, SHALL require agent statements in STE, and SHALL keep STE statements for the worked example in <code>proposals.json</code>.</p>
+<h4>Scenario: pages, view and sample</h4>
+<ul>
+<li>WHEN the fixture and the sample are written</li>
+<li>THEN the entity page and the summary show the explanation, the view renders it with code spans, and the sample&#x27;s <code>published</code> transition has an <code>inferred</code> STE statement from <code>proposals.json</code></li>
+<li>AND <code>SKILL.md</code> Step 3 requires STE by <code>ste-style.md</code></li>
+<li>(Repair 2, log.md 00:05)</li>
+</ul>
+</details>
 </body></html>

@@ -1,6 +1,6 @@
 ---
 type: TestRegister
-description: 18 planned tests (17 proof-1, 1 none); 0 open divergences
+description: 20 planned tests (19 proof-1, 1 none); 0 open divergences
 ---
 
 # 2026-12-19.components_domain — Test register
@@ -31,6 +31,8 @@ description: 18 planned tests (17 proof-1, 1 none); 0 open divergences
 | T-16 | none | — | — | — | — | — | — | — | — | — |
 | T-17 | proof-1 | integration | R-16 | first | — | `tests/arch-ontology/test_domain_ontology.py:408` | — | red | pass | mutant not required at level light |
 | T-18 | proof-1 | integration | R-17 | first | — | `tests/arch-ontology/test_domain_ontology.py:414` | — | red | pass | mutant not required at level light |
+| T-19 | proof-1 | integration | R-18 | first | — | `tests/arch-ontology/test_domain_ontology.py:433` | — | red | pass | mutant not required at level light |
+| T-20 | proof-1 | integration | R-19 | first | — | `tests/arch-ontology/test_domain_ontology.py:448` | — | red | pass | mutant not required at level light |
 
 ## Mutant not required
 
@@ -51,6 +53,8 @@ description: 18 planned tests (17 proof-1, 1 none); 0 open divergences
 - T-15 (integration, proof-1) — mutant not required at level light
 - T-17 (integration, proof-1) — mutant not required at level light
 - T-18 (integration, proof-1) — mutant not required at level light
+- T-19 (integration, proof-1) — mutant not required at level light
+- T-20 (integration, proof-1) — mutant not required at level light
 
 ## Divergences
 

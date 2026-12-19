@@ -19,6 +19,7 @@ type: Index
 | [2026-12-19.transition_links_to_operations](./adrs/2026-12-19.transition_links_to_operations.md) | 2026-12-19 | DECIDED | Each transition links to the operations that perform it |
 | [2026-12-19.transition_value_one_call_level](./adrs/2026-12-19.transition_value_one_call_level.md) | 2026-12-19 | DECIDED | A transition value is traced one call level; its provenance is the weaker link |
 | [2026-12-19.triggers_out_of_scope](./adrs/2026-12-19.triggers_out_of_scope.md) | 2026-12-19 | DECIDED | Database triggers are out of scope and named as a gap |
+| [2026-12-20.generated_ste_explanation](./adrs/2026-12-20.generated_ste_explanation.md) | 2026-12-20 | PENDING | Every rule gets a generated STE explanation from its facts; agent statements are STE too |
 
 ## Bundle Control
 

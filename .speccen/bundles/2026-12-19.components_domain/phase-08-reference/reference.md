@@ -15,11 +15,11 @@ description: Technical reference of the shared rule model and arch-ontology-comp
 
 A shared rule model and the skill `arch-ontology-components-domain`. The skill reads a .NET / EF Core codebase and its components layer, and writes the internal state rules as the third layer of the system ontology. The rules are facts with provenance, for agents first.
 
-- **115** tests pass (98 → 115)
-- **17** proof-1 tests: 15 green at `79ca749`, 2 from Repair 1 at `6bb2f92`
+- **117** tests pass (98 → 117)
+- **19** proof-1 tests: 15 at `79ca749`, 2 in Repair 1, 2 in Repair 2 (`01a1999`)
 - **0** lines changed in `arch-ontology-components`
 - **1** guardrail lock line changed
-- **11** ADRs decided · **21** delegated decisions adopted
+- **11** ADRs decided, **1** pending · **21** delegated decisions adopted, **2** to review
 - test level **light**
 
 ## Where the domain layer lives
@@ -67,10 +67,13 @@ Every rule is one record in `speccen.ontology.rules/1` (`skills/arch/rule-model.
 |---|---|
 | `id` | `<kind>:<subject>[@<where>][#<8 hex>]`; the hash only where a rule has no name |
 | `family`, `kind` | `state`: lifecycle, transition, invariant, side-effect, visibility, state-dependent, reaction · `integration`: gate, route, reject, sequence, derive |
-| `statement` | the agent's sentence from `proposals.json`, `inferred` until the rule is certified; else `null` |
+| `explanation` | the rule in STE, generated from its facts by one template per kind; at most 20 words per sentence outside code spans; adds no meaning (Repair 2) |
+| `statement` | the agent's STE sentence about what the rule means, from `proposals.json`, `inferred` until the rule is certified; else `null` |
 | `governs` | `entity`, `property`, `table`, `column`, `operation`, `component`, `method` |
 | `enforced_at` | each point: `source` code or database, `file`+`line` or `table`+`constraint`, `text` as written, `provenance`, `reason` |
 | `provenance` | `certified` if listed in `certified.json`; else the strongest enforcement provenance |
+
+Example of a generated explanation: "`OrderAccess.Submit` sets `Order.Status` to `Submitted`. It throws `InvalidOperationException` when `order!.Status != OrderStatus.Draft` is true. The operation `OrderManager.Submit` starts it."
 
 ### The six kinds, with the fixture's rules
 
@@ -127,7 +130,7 @@ The plan put both under visibility (R-8). The implementation kept that, but mark
 
 ## ADRs and delegated decisions
 
-The run was autonomous. The delegate proposed every decision. The Architect decided all 11 binding ADRs and adopted all 21 delegated decisions in the review round (log.md 22:55). None is still `DELEGATED`.
+The run was autonomous. The delegate proposed every decision. The Architect decided all 11 binding ADRs and adopted all 21 delegated decisions in the review round (log.md 22:55). After close-out, the repairs added DD-22 (view grouping) and DD-23 (STE explanations): both are DELEGATED, not yet reviewed, and DD-23 has a pending binding ADR.
 
 | ADR | Reach | Status | Decision |
 |---|---|---|---|
@@ -142,10 +145,11 @@ The run was autonomous. The delegate proposed every decision. The Architect deci
 | `domain_layer_layout` | B-1 | DECIDED | `ontology/domain/<codebase>/` |
 | `rule_id_and_record_format` | B-1 | DECIDED | ids from what a rule governs; `speccen.ontology.rules/1` |
 | `domain_view_rendered_in_python` | B-4 | DECIDED | a static view rendered in Python |
+| `generated_ste_explanation` (Repair 2) | B-1 | PENDING | proposed: every rule gets a generated STE explanation; agent statements are STE too — not decided yet |
 
 Other delegated decisions that shaped the outcome, all ADOPTED: DD-3 (the components layer is required), DD-4 (needs attention lists facts only), DD-6 (SHA-256 instead of a timestamp), DD-8 (built-in state detection), DD-13 (certified.json and proposals.json), DD-14 (leak check), DD-18 (no single-column constraints as rules). Standing decisions complied with: FR-1 to FR-11, all `complies`.
 
-## Three local deviations, and one repair
+## Three local deviations, and two repairs
 
 | # | Planned | Actual | Decision |
 |---|---|---|---|
@@ -154,6 +158,8 @@ Other delegated decisions that shaped the outcome, all ADOPTED: DD-3 (the compon
 | 3 | the two older samples not listed | both regenerated: only their `index.md` intro changed | APPROVED (delegated), DD-21, adopted |
 
 **Repair 1** (after close-out, requested by the Architect): the view showed literal backticks under "Needs attention", and 14 `created_at` defaults filled the side-effect table. The view now renders code spans and groups repeated defaults (R-16, R-17, DD-22 DELEGATED). The data and the agent pages do not change.
+
+**Repair 2** (requested by the Architect): the rules had no explanation in plain language. Every rule now has a generated STE `explanation` of its facts, shown in the summary, the entity pages and the view. Agent statements must be STE too, and the sample keeps STE statements in `proposals.json` (R-18, R-19, DD-23 DELEGATED, ADR pending).
 
 ## Proof per requirement
 
@@ -171,6 +177,7 @@ Test level `light`: every test seen red first, no mutant check. The fixture `tes
 | T-15 | R-15 | the worked example is current; `published` traced to `EventManager.Publish` |
 | T-16 | — | none: the existing durable tests pin the unchanged skills |
 | T-17, T-18 | R-16, R-17 | Repair 1: the view renders code spans, and groups database defaults that share a name |
+| T-19, T-20 | R-18, R-19 | Repair 2: every rule has an STE explanation of at most 20 words per sentence; pages and view show it; agent statements are STE |
 
 ## What it cannot see, and what comes next
 

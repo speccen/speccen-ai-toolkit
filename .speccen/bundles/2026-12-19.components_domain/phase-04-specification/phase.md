@@ -625,10 +625,49 @@ Repair test plan (level light, as the bundle):
 
 Mutant checks: not required at level light.
 
+<a id="repair-2"></a>
+## Repair 2 — every rule explained in STE
+
+**Why:** The Architect noted that "the domain rules are not explained in STE english" (log.md
+00:02) and said "yes" to the proposed fix (log.md 00:05). Rules showed only their ids. Statements
+came only from the agent, the sample had none, and STE was not required. — source: log.md
+00:02, 00:05; [DD-23](../decisions.md#dd-23)
+
+##### R2.1 Failing tests
+- [x] T-19 and T-20 in `tests/arch-ontology/test_domain_ontology.py`, seen red before the change.
+
+##### R2.2 Generated explanation
+- [x] `domain_model.py`: an `explanation` key on every rule, built from the rule's facts only by
+  one fixed STE template per kind: short active sentences, at most 20 words outside code spans,
+  code in backticks. No meaning is added, so the key has no provenance of its own.
+- [x] `summary.md` (an Explanation column), `entities/<Entity>.md` (an Explanation line per rule)
+  and `view.html` (an Explanation column, code spans rendered) show it.
+- [x] `skills/arch/rule-model.md`: `explanation` is an optional generated key of every rule layer,
+  STE, from facts only.
+
+##### R2.3 Agent statements in STE
+- [x] `SKILL.md` Step 3: statements are written in STE, by the rules of
+  `skills/sdd/sdd-governing-workflow/references/ste-style.md`.
+- [x] `examples/components-domain-ontology/proposals.json`: STE statements for the sample's
+  transitions, lifecycles and visibility rule. `make_sample.py` passes it to the build and writes
+  it to `domain/harbour_events/proposals.json`, where a real run keeps it.
+
+##### R2.4 Build and Validate
+- [x] Regenerate the sample; the full suite passes; `test_register.py sync --write --final` exits 0.
+
+Repair test plan (level light):
+
+| ID | Target | Type | Class | Traces to | When | Retire when | What must be true |
+|---|---|---|---|---|---|---|---|
+| T-19 | generated explanations on the fixture | integration | proof-1 | R-18 | first | — | every rule has a non-empty `explanation`; the transition to `Submitted` reads "`OrderAccess.Submit` sets `Order.Status` to `Submitted`. It throws `InvalidOperationException` when `order!.Status != OrderStatus.Draft` is true. The operation `OrderManager.Submit` starts it."; the query filter reads "Every EF Core query on `Order` reads only rows where `o => !o.IsDeleted` is true."; the `Invoice.StatusCode` lifecycle says "The database holds the full list of states in `billing.invoice_status`. The ontology does not read it."; no sentence has more than 20 words outside code spans |
+| T-20 | explanations shown; STE statements | integration | proof-1 | R-19 | first | — | `entities/Order.md` holds the `Submitted` explanation; `summary.md` has an Explanation column; `view.html` renders the query-filter explanation with `<code>`; in the sample, `transition:Event.StatusCode->published@EventAccess.SetStatus` has an `inferred` statement from `proposals.json`, shown in its view; `SKILL.md` Step 3 names STE and `ste-style.md`; `rule-model.md` documents `explanation` |
+
+Mutant checks: not required at level light.
+
 <a id="requirements"></a>
 ## Requirements & acceptance scenarios
 
-The authoritative text is in [specification.md](./specification.md#requirements). R-1 to R-17
+The authoritative text is in [specification.md](./specification.md#requirements). R-1 to R-19
 trace to Phase 01 intent and the Phase 03/04 decisions listed there.
 
 <a id="outcome"></a>

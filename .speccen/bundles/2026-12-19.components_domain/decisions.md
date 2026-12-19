@@ -378,6 +378,22 @@ description: Delegated decisions and fence records — review, adopt or override
 | **ADR** | none — local |
 | **Status** | DELEGATED |
 
+<a id="dd-23"></a>
+## DD-23 — Every rule gets a generated STE explanation from its facts
+
+|     | Info |
+| --- | --- |
+| **Phase** | REFERENCE PHASE (Repair 2, requested by the Architect) |
+| **When** | 2026-12-20 00:06 UTC |
+| **Question** | How are the domain rules explained in STE? |
+| **Decision** | Decided under delegation (autonomous). A new optional rule key `explanation`: generated from the rule's facts by one fixed STE template per kind, at most 20 words per sentence outside code spans, no added meaning. Shown in `summary.md`, the entity pages and `view.html`. The agent's `statement` stays, now required in STE (`SKILL.md` Step 3). The sample keeps STE statements in `proposals.json`. |
+| **Basis** | log.md 00:02 "the domain rules are not explained in STE english?"; log.md 00:05 "yes" (to the proposed fix); `skills/sdd/sdd-governing-workflow/references/ste-style.md`; ADR `rule_id_and_record_format` ("A layer may add keys" in `rule-model.md`) |
+| **Alternatives** | Agent statements only, required in STE (an unrun agent step leaves rules unexplained, as in the sample). |
+| **Materiality** | MATERIAL — unconfirmed (adds a key to the rule format) |
+| **Reach** | binding (B-1) — the behaviour skill must explain its rules the same way |
+| **ADR** | [2026-12-20.generated_ste_explanation](./adrs/2026-12-20.generated_ste_explanation.md) — binding placeholder |
+| **Status** | DELEGATED |
+
 ## Fence records
 
 <a id="fr-1"></a>
@@ -533,3 +549,18 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Crosses** | no — the fence is about the components viewer's JavaScript; the domain view has no JavaScript and its content is tested in Python (T-14) |
 | **Outcome** | `complies` |
 | **Chosen by** | delegate: complies |
+
+<a id="fr-12"></a>
+## FR-12 — DD-23 adds a key; the formats stay additive
+
+|     | Info |
+| --- | --- |
+| **Phase** | REFERENCE PHASE (Repair 2) |
+| **When** | 2026-12-20 00:07 UTC |
+| **Decision** | [DD-23](#dd-23) |
+| **Fence** | `.speccen/decisions/2026-12-14.format_changes_stay_additive.md` — Every change to `components.json` and to the taxonomy file stays additive: no key is removed or changes meaning. |
+| **Why it stands** | "Extends `2026-12-13.additive_components_format` to the taxonomy file: an additive change keeps every reader and every existing taxonomy working." |
+| **Crosses** | no — `explanation` is a new key; no key of `domain.json` or `speccen.ontology.rules/1` is removed or changes meaning; `components.json` is not touched |
+| **Outcome** | `complies` |
+| **Chosen by** | delegate: complies |
+
