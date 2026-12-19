@@ -401,5 +401,28 @@ class SampleTests(unittest.TestCase):
         self.assertEqual(rule(model, "lifecycle:Event.StatusCode")["held_as_data"], "events.event_status")
 
 
+SAMPLE_VIEW = ROOT / "examples" / "components-domain-ontology" / "ontology" / "domain" / "harbour_events" / "view.html"
+
+
+class ViewRepairTests(unittest.TestCase):
+    # 2026-12-19.components_domain/T-17
+    def test_needs_attention_renders_code_spans(self):
+        page = SAMPLE_VIEW.read_text(encoding="utf-8")
+        self.assertIn("<code>Booking.StatusCode</code>", page)
+        self.assertNotIn("`", page)
+
+    # 2026-12-19.components_domain/T-18
+    def test_repeated_defaults_are_grouped(self):
+        page = SAMPLE_VIEW.read_text(encoding="utf-8")
+        model = json.loads((SAMPLE_VIEW.parent / "domain.json").read_text(encoding="utf-8"))
+        grouped = [r["id"] for r in model["rules"] if r["id"].endswith(".created_at@default")]
+        self.assertEqual(len(grouped), 14)
+        self.assertEqual(len(re.findall(r"database default of <code>created_at</code> on 14 entities", page)), 1)
+        for rid in grouped:
+            self.assertIn(rid, page)
+            self.assertNotIn(f"<tr><td><code>{rid}</code>", page)
+        self.assertIn("<tr><td><code>side-effect:Booking.BookedAt@default</code>", page)
+
+
 if __name__ == "__main__":
     unittest.main()
