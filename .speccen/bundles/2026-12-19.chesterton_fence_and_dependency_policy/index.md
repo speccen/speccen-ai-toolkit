@@ -79,6 +79,16 @@ type: Index
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Fence check, ADR precedence and dependency policy implemented in six plan phases; 17 planned tests red first and green; two deviations decided under delegation |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Implemented and accepted under delegation — 17 planned tests red first and green, register clean, all suites and guardrails pass; two deviations decided |
 
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Close-out under delegation — three outcome seeds, feature node with specification and test register, graduation proposal pending |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Fence check, ADR precedence and a fail-safe dependency policy delivered; review round pending |
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | speccen now protects recorded decisions and lets the team approve dependencies in advance |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | Each decision that touches a recorded decision now gets a record; a committed policy says which dependencies the delegate may add |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Fence check, ADR precedence and dependency policy added to the governing skill, two new references and nine phase or interview skills |
+
 ## Files
 
 | File | Description |
