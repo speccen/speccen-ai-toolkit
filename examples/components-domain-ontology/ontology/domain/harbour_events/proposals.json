@@ -1,0 +1,11 @@
+{
+  "statements": {
+    "transition:Event.StatusCode->published@EventAccess.SetStatus": "An organiser publishes an event. Publish sets its status to published.",
+    "transition:Booking.StatusCode->cancelled@BookingAccess.Cancel": "Cancel sets any booking to cancelled. The code does not check the current status.",
+    "lifecycle:Event.StatusCode": "An event has a status. The code writes only published. The other statuses are rows of the event_status table.",
+    "lifecycle:Booking.StatusCode": "A booking has a status. The code writes only cancelled. The other statuses are rows of the booking_status table.",
+    "visibility:Event@event_upcoming_idx": "Queries for upcoming events read published events. The index does not hide other events.",
+    "invariant:Event@event_period_check": "An event must end after it starts.",
+    "invariant:Invoice@invoice_party_check": "Each invoice names an organisation, a booking, or both."
+  }
+}

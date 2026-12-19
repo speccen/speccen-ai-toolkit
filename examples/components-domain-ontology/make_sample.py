@@ -9,7 +9,8 @@ write into .speccen/architecture/ontology/:
 
   data-stores/harbour_events/   with the data-store sample's own builder
   components/harbour_events/    with the components sample's builder (arch-ontology-components' code)
-  domain/harbour_events/        with arch-ontology-components-domain's own code: the state rules
+  domain/harbour_events/        with arch-ontology-components-domain's own code: the state rules, with the
+                                agent's STE statements from ./proposals.json (copied there, as a real run keeps it)
   index.md                      all three layers
 
 Rerun it after a change to any of the three skills' page writers or views, to the rule model, or to
@@ -48,9 +49,11 @@ def build(out):
     comp = json.loads(raw.decode("utf-8"))
     schema = json.loads((out / "data-stores" / comp["data_store"] / "schema.json").read_text(encoding="utf-8"))
     facts = scan.scan(SOURCE)
-    model = model_mod.build(facts, comp, schema=schema, components_sha256=hashlib.sha256(raw).hexdigest())
+    proposals = json.loads((HERE / "proposals.json").read_text(encoding="utf-8"))
+    model = model_mod.build(facts, comp, schema=schema, proposals=proposals, components_sha256=hashlib.sha256(raw).hexdigest())
     model["codebase"] = CODEBASE
     inspect.write_layer(out, model, set(facts["config"]["values"]))
+    shutil.copy(HERE / "proposals.json", out / "domain" / CODEBASE / "proposals.json")
     return out / "domain" / CODEBASE
 
 

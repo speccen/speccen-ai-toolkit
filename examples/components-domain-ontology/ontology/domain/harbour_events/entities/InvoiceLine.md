@@ -14,6 +14,7 @@ Model: [`InvoiceLine`](../../../components/harbour_events/models/InvoiceLine.md)
 
 ### `side-effect:InvoiceLine.created_at@default`
 
+- Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
 - Effect: database default now()
 - Governs: column `billing.invoice_line.created_at`

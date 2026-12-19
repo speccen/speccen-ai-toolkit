@@ -14,6 +14,7 @@ Model: [`Person`](../../../components/harbour_events/models/Person.md) in the co
 
 ### `side-effect:Person.created_at@default`
 
+- Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
 - Effect: database default now()
 - Governs: column `core.person.created_at`

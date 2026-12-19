@@ -14,6 +14,7 @@ Model: [`Payment`](../../../components/harbour_events/models/Payment.md) in the 
 
 ### `side-effect:Payment.created_at@default`
 
+- Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
 - Effect: database default now()
 - Governs: column `billing.payment.created_at`

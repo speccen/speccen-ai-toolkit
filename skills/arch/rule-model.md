@@ -65,6 +65,15 @@ exists, and the behaviour layer records that its branches call different compone
 A layer may add keys to its own rules, for example `guards` and `value` on a transition, or
 `states` on a lifecycle. Readers ignore keys they do not know.
 
+**`explanation`** (optional, every rule layer): the rule in Simplified Technical English,
+generated from the rule's facts only by one fixed template per kind. It uses short active
+sentences, at most 20 words per sentence outside code spans, and puts code in backticks. It adds
+no meaning, so it has no provenance of its own: it is as sure as the rule. Example:
+"`OrderAccess.Submit` sets `Order.Status` to `Submitted`. It throws `InvalidOperationException`
+when `order!.Status != OrderStatus.Draft` is true. The operation `OrderManager.Submit` starts it."
+The `statement` is different: it is the agent's sentence about what the rule means, also in STE,
+and stays `inferred` until the person certifies the rule.
+
 ## Ids
 
 `<kind>:<subject>[@<where>][#<hash>]`

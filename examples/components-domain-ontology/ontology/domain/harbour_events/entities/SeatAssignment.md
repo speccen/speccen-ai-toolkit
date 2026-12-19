@@ -14,6 +14,7 @@ Model: [`SeatAssignment`](../../../components/harbour_events/models/SeatAssignme
 
 ### `side-effect:SeatAssignment.created_at@default`
 
+- Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
 - Effect: database default now()
 - Governs: column `booking.seat_assignment.created_at`

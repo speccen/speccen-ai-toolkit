@@ -14,6 +14,7 @@ Model: [`BookingLine`](../../../components/harbour_events/models/BookingLine.md)
 
 ### `side-effect:BookingLine.created_at@default`
 
+- Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
 - Effect: database default now()
 - Governs: column `booking.booking_line.created_at`

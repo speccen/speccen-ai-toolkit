@@ -98,8 +98,12 @@ Read `summary.md`, then the entity pages. In `domain/<codebase>/proposals.json`:
 - **`state_properties`:** a property the built-in rules missed, but which the code clearly uses as
   a state (it is written with a few distinct values and guarded or switched on), with a one-line
   reason. Never propose one the code does not show.
-- **`statements`:** one plain sentence per rule id, from the rule's facts only: its guards, values,
-  constraint text and effect. No business meaning the code does not state.
+- **`statements`:** one sentence per rule id, in Simplified Technical English (STE): read
+  `skills/sdd/sdd-governing-workflow/references/ste-style.md` first. Use short active sentences
+  of at most 20 words, one meaning per word, no noun clusters, and the codebase's own terms. Work
+  from the rule's facts only: its guards, values, constraint text and effect. Add no business
+  meaning that the code does not state. Every rule already has a generated `explanation` of its
+  facts. The statement says what the rule means for the business, in the same register.
 
 ```json
 {
@@ -126,6 +130,10 @@ To **certify** a rule, the person adds its id to `certified.json`:
 ```json
 {"certified": ["transition:Order.Status->Submitted@OrderAccess.Submit"]}
 ```
+
+Every rule also carries a generated **`explanation`**: the rule in STE, built from its facts by one
+fixed template per kind (`skills/arch/rule-model.md`). The summary, the entity pages and the view
+show it next to the id.
 
 A rerun marks that rule `certified`. An id the code no longer has is listed as stale.
 

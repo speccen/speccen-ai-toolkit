@@ -14,6 +14,7 @@ Model: [`Seat`](../../../components/harbour_events/models/Seat.md) in the compon
 
 ### `side-effect:Seat.Accessible@default`
 
+- Explanation: The database sets `accessible` to `false` when an insert gives no value.
 - Provenance: **declared**
 - Effect: database default false
 - Governs: column `events.seat.accessible`
@@ -22,6 +23,7 @@ Model: [`Seat`](../../../components/harbour_events/models/Seat.md) in the compon
 
 ### `side-effect:Seat.created_at@default`
 
+- Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
 - Effect: database default now()
 - Governs: column `events.seat.created_at`

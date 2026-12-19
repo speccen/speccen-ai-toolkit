@@ -20,7 +20,9 @@ Model: [`Booking`](../../../components/harbour_events/models/Booking.md) in the 
 
 ### `lifecycle:Booking.StatusCode`
 
+- Explanation: `Booking.StatusCode` has 1 known state: `cancelled`. The database holds the full list of states in `booking.booking_status`. The ontology does not read it. 1 recorded write changes it.
 - Provenance: **declared**
+- Statement (inferred): A booking has a status. The code writes only cancelled. The other statuses are rows of the booking_status table.
 - States: `cancelled` (written at Access/BookingAccess.cs:38)
 - The full set of states is held as data in `booking.booking_status`; the ontology does not read it.
 - Transitions: `transition:Booking.StatusCode->cancelled@BookingAccess.Cancel`
@@ -32,7 +34,9 @@ Model: [`Booking`](../../../components/harbour_events/models/Booking.md) in the 
 
 ### `transition:Booking.StatusCode->cancelled@BookingAccess.Cancel`
 
+- Explanation: `BookingAccess.Cancel` sets `Booking.StatusCode` to `cancelled`. No guard checks the current state. The operation `BookingManager.Cancel` starts it.
 - Provenance: **declared**
+- Statement (inferred): Cancel sets any booking to cancelled. The code does not check the current status.
 - To: `cancelled`
 - Operations: [`BookingManager.Cancel`](../../../components/harbour_events/components/BookingManager.md)
 - Governs: column `booking.booking.status_code`, method `BookingAccess.Cancel`, property `Booking.StatusCode`
@@ -43,6 +47,7 @@ Model: [`Booking`](../../../components/harbour_events/models/Booking.md) in the 
 
 ### `side-effect:Booking.BookedAt@default`
 
+- Explanation: The database sets `booked_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
 - Effect: database default now()
 - Governs: column `booking.booking.booked_at`
@@ -51,6 +56,7 @@ Model: [`Booking`](../../../components/harbour_events/models/Booking.md) in the 
 
 ### `side-effect:Booking.created_at@default`
 
+- Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
 - Effect: database default now()
 - Governs: column `booking.booking.created_at`

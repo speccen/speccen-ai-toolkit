@@ -515,6 +515,12 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
                               enforced_at=[_code(raise_["file"], raise_["line"], f"{raise_['verb']}(new {raise_['event']}(…))")],
                               event=raise_["event"], transition=rid, handlers=sorted(handlers.get(raise_["event"], [])))
 
+    # --- STE explanations, from the facts only
+    hooked = {r["id"].split(":", 1)[1].rsplit("@", 1)[0] for r in rules.by_id.values()
+              if r["kind"] == "side-effect" and r.get("hook")}
+    for r in rules.by_id.values():
+        r["explanation"] = explain(r, hooked)
+
     # --- statements, certification
     statements = ((proposals or {}).get("statements") or {})
     for rid, text in sorted(statements.items()):
@@ -544,6 +550,115 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
             "counts": counts,
             "state_properties": [dict(v, key=k) for k, v in sorted(sprops.items())],
             "rules": all_rules, "needs_attention": list(dict.fromkeys(attention)), "stale": sorted(set(stale))}
+
+
+def _c(x):
+    return f"`{x}`"
+
+
+def _names(items):
+    items = [_c(x) for x in items]
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def explain(r, hooked=()):
+    """One STE explanation of a rule, from its facts only: short active sentences, code in backticks."""
+    kind, subject = r["kind"], r["id"].split(":", 1)[1]
+    where = subject.rsplit("@", 1)[1] if "@" in subject else None
+    ops = [g["ref"] for g in r["governs"] if g["type"] == "operation"]
+    methods = [g["ref"] for g in r["governs"] if g["type"] == "method"]
+    first = r["enforced_at"][0] if r["enforced_at"] else {}
+    out = []
+    if kind == "lifecycle":
+        prop = subject
+        states = [s["value"] for s in r.get("states", [])]
+        noun = "state" if len(states) == 1 else "states"
+        out.append(f"{_c(prop)} has {len(states)} known {noun}: {', '.join(_c(x) for x in states)}." if states
+                   else f"{_c(prop)} has no known states.")
+        if r.get("held_as_data"):
+            out.append(f"The database holds the full list of states in {_c(r['held_as_data'])}. The ontology does not read it.")
+        n = len(r.get("transitions", []))
+        out.append(("Only a save hook changes it. See its side effects." if prop in hooked else "No recorded write changes it.") if n == 0 else f"{n} recorded writes change it." if n > 1 else "1 recorded write changes it.")
+    elif kind == "transition":
+        prop, value = subject.split("@")[0].split("->")
+        writer = where
+        out.append(f"{_c(writer)} sets {_c(prop)} to {_c(value)}." if value != "unknown"
+                   else f"{_c(writer)} sets {_c(prop)} to a value that the code does not show.")
+        callers = [p["text"].split(" → ")[0] for p in r["enforced_at"][1:] if " → " in p.get("text", "")]
+        for c in callers:
+            out.append(f"The value comes from {_c(c)}.")
+        guards = r.get("guards", [])
+        for g in guards:
+            if g.get("throws"):
+                out.append(f"It throws {_c(g['throws'])} when {_c(g['text'])} is true.")
+            elif g["kind"] == "if":
+                out.append(f"It does this only when {_c(g['text'])} is true.")
+            elif g["kind"] == "case":
+                out.append(f"It does this in {_c(g['text'])}.")
+            elif g["kind"] == "else":
+                out.append("It does this in an else branch.")
+        if not guards:
+            out.append("No guard checks the current state.")
+        if not ops:
+            out.append("No recorded operation starts it.")
+        elif len(ops) == 1:
+            out.append(f"The operation {_c(ops[0])} starts it.")
+        else:
+            out.append(f"The operations {_names(ops)} start it.")
+    elif kind == "invariant":
+        cond = r.get("condition", "")
+        if r.get("throws"):
+            out.append(f"{_c(methods[0] if methods else 'The code')} throws {_c(r['throws'])} when {_c(cond)} is true.")
+        elif first.get("source") == "database" or where:
+            table = next((g["ref"] for g in r["governs"] if g["type"] == "table"), None)
+            out.append(f"The database refuses a row{' of ' + _c(table) if table else ''} unless {_c(cond)} is true.")
+        else:
+            out.append(f"{_c(methods[0] if methods else 'The code')} acts only when {_c(cond)} is true.")
+    elif kind == "side-effect":
+        prop = subject.rsplit("@", 1)[0]
+        effect = r.get("effect", "")
+        if where == "default":
+            if first.get("source") == "database":
+                col = first["constraint"].replace("default of ", "")
+                out.append(f"The database sets {_c(col)} to {_c(first['text'])} when an insert gives no value.")
+            else:
+                out.append(f"EF Core gives {_c(prop)} a default value: {_c(first.get('text', ''))}.")
+        elif where == "computed":
+            if first.get("source") == "database":
+                col = first["constraint"].replace("computed ", "")
+                out.append(f"The database calculates {_c(col)} from {_c(first['text'])}.")
+            else:
+                out.append(f"The database generates the value of {_c(prop)}.")
+        elif where == "concurrency-token":
+            out.append(f"The database changes {_c(prop)} on each update. An update with an old value fails.")
+        elif effect.startswith("soft delete"):
+            entity = prop.split(".")[0]
+            out.append(f"A delete of {_c(entity)} does not remove the row. {_c(where)} sets {_c(prop)} to `true`.")
+        else:
+            out.append(f"Each save sets {_c(prop)}. {_c(where)} does this.")
+            when = [w for w in r.get("when", []) if w]
+            if when:
+                out.append(f"It does this when {_c(when[0])} is true.")
+    elif kind == "visibility":
+        entity = subject.split("@")[0]
+        if where == "query-filter":
+            out.append(f"Every EF Core query on {_c(entity)} reads only rows where {_c(first.get('text', ''))} is true.")
+        else:
+            out.append(f"The index {_c(where)} covers only rows where {_c(first.get('text', ''))} is true. It does not hide rows.")
+    elif kind == "state-dependent":
+        prop = subject.split("@")[0]
+        values = r.get("values") or []
+        out.append(f"{_c(where)} acts differently for these values of {_c(prop)}: {', '.join(_c(v) for v in values)}." if values
+                   else f"{_c(where)} checks {_c(prop)} and acts on its value.")
+    elif kind == "reaction":
+        head, event = subject.split("=>")
+        prop, value = head.split("->")
+        writer = methods[0] if methods else "The code"
+        out.append(f"When {_c(prop)} becomes {_c(value)}, {_c(writer)} publishes {_c(event)}.")
+        handlers = r.get("handlers") or []
+        out.append("No handler is known." if not handlers else
+                   f"{_c(handlers[0])} handles it." if len(handlers) == 1 else f"{_names(handlers)} handle it.")
+    return " ".join(out)
 
 
 def _method_locals(facts, cond):
@@ -610,11 +725,12 @@ def summary_page(model):
         if not rs:
             lines += ["None found.", ""]
             continue
-        lines += ["| Rule | Statement | Provenance | Where |", "|---|---|---|---|"]
+        lines += ["| Rule | Explanation | Statement | Provenance | Where |", "|---|---|---|---|---|"]
         for r in rs:
             ent = _entity_of(r)
             st = r["statement"]["text"] if r["statement"] else "no statement"
-            lines.append(f"| [`{_cell(r['id'])}`](entities/{ent}.md) | {_cell(st)} | {r['provenance']} | {_cell(_where(r['enforced_at']))} |")
+            lines.append(f"| [`{_cell(r['id'])}`](entities/{ent}.md) | {_cell(r.get('explanation', ''))} | {_cell(st)} | {r['provenance']} "
+                         f"| {_cell(_where(r['enforced_at']))} |")
         lines.append("")
     lines += ["## Needs attention", ""]
     lines += [f"- {n}" for n in model["needs_attention"]] or ["Nothing."]
@@ -639,7 +755,7 @@ def entity_page(model, entity):
             continue
         lines += [f"## {KIND_TITLES[kind]}", ""]
         for r in kr:
-            lines += [f"### `{r['id']}`", "", f"- Provenance: **{r['provenance']}**"]
+            lines += [f"### `{r['id']}`", "", f"- Explanation: {r.get('explanation', '')}", f"- Provenance: **{r['provenance']}**"]
             if r["statement"]:
                 lines.append(f"- Statement ({r['statement']['provenance']}): {r['statement']['text']}")
             if kind == "lifecycle":

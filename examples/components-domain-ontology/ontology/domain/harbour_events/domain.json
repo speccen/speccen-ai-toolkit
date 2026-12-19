@@ -33,6 +33,7 @@
           "text": "(ends_at > starts_at)"
         }
       ],
+      "explanation": "The database refuses a row of `events.event` unless `(ends_at > starts_at)` is true.",
       "family": "state",
       "governs": [
         {
@@ -55,7 +56,10 @@
       "id": "invariant:Event@event_period_check",
       "kind": "invariant",
       "provenance": "declared",
-      "statement": null
+      "statement": {
+        "provenance": "inferred",
+        "text": "An event must end after it starts."
+      }
     },
     {
       "condition": "((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))",
@@ -68,6 +72,7 @@
           "text": "((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))"
         }
       ],
+      "explanation": "The database refuses a row of `billing.invoice` unless `((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))` is true.",
       "family": "state",
       "governs": [
         {
@@ -90,7 +95,10 @@
       "id": "invariant:Invoice@invoice_party_check",
       "kind": "invariant",
       "provenance": "declared",
-      "statement": null
+      "statement": {
+        "provenance": "inferred",
+        "text": "Each invoice names an organisation, a booking, or both."
+      }
     },
     {
       "enforced_at": [
@@ -102,6 +110,7 @@
           "text": "Booking.StatusCode"
         }
       ],
+      "explanation": "`Booking.StatusCode` has 1 known state: `cancelled`. The database holds the full list of states in `booking.booking_status`. The ontology does not read it. 1 recorded write changes it.",
       "family": "state",
       "governs": [
         {
@@ -121,7 +130,10 @@
       "id": "lifecycle:Booking.StatusCode",
       "kind": "lifecycle",
       "provenance": "declared",
-      "statement": null,
+      "statement": {
+        "provenance": "inferred",
+        "text": "A booking has a status. The code writes only cancelled. The other statuses are rows of the booking_status table."
+      },
       "states": [
         {
           "sources": [
@@ -144,6 +156,7 @@
           "text": "Event.StatusCode"
         }
       ],
+      "explanation": "`Event.StatusCode` has 1 known state: `published`. The database holds the full list of states in `events.event_status`. The ontology does not read it. 1 recorded write changes it.",
       "family": "state",
       "governs": [
         {
@@ -163,7 +176,10 @@
       "id": "lifecycle:Event.StatusCode",
       "kind": "lifecycle",
       "provenance": "declared",
-      "statement": null,
+      "statement": {
+        "provenance": "inferred",
+        "text": "An event has a status. The code writes only published. The other statuses are rows of the event_status table."
+      },
       "states": [
         {
           "sources": [
@@ -188,6 +204,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `booked_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -211,6 +228,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -234,6 +252,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -257,6 +276,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -280,6 +300,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -303,6 +324,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -326,6 +348,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -349,6 +372,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -372,6 +396,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -395,6 +420,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -418,6 +444,7 @@
           "text": "false"
         }
       ],
+      "explanation": "The database sets `accessible` to `false` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -441,6 +468,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -464,6 +492,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -487,6 +516,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -510,6 +540,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -533,6 +564,7 @@
           "text": "now()"
         }
       ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
       "family": "state",
       "governs": [
         {
@@ -555,6 +587,7 @@
           "text": "booking!.StatusCode = \"cancelled\""
         }
       ],
+      "explanation": "`BookingAccess.Cancel` sets `Booking.StatusCode` to `cancelled`. No guard checks the current state. The operation `BookingManager.Cancel` starts it.",
       "family": "state",
       "governs": [
         {
@@ -578,7 +611,10 @@
       "id": "transition:Booking.StatusCode->cancelled@BookingAccess.Cancel",
       "kind": "transition",
       "provenance": "declared",
-      "statement": null,
+      "statement": {
+        "provenance": "inferred",
+        "text": "Cancel sets any booking to cancelled. The code does not check the current status."
+      },
       "value": "cancelled"
     },
     {
@@ -598,6 +634,7 @@
           "text": "EventManager.Publish → EventAccess.SetStatus(eventId, \"published\")"
         }
       ],
+      "explanation": "`EventAccess.SetStatus` sets `Event.StatusCode` to `published`. The value comes from `EventManager.Publish`. No guard checks the current state. The operation `EventManager.Publish` starts it.",
       "family": "state",
       "governs": [
         {
@@ -621,7 +658,10 @@
       "id": "transition:Event.StatusCode->published@EventAccess.SetStatus",
       "kind": "transition",
       "provenance": "declared",
-      "statement": null,
+      "statement": {
+        "provenance": "inferred",
+        "text": "An organiser publishes an event. Publish sets its status to published."
+      },
       "value": "published"
     },
     {
@@ -636,6 +676,7 @@
           "text": "((status_code)::text = 'published'::text)"
         }
       ],
+      "explanation": "The index `event_upcoming_idx` covers only rows where `((status_code)::text = 'published'::text)` is true. It does not hide rows.",
       "family": "state",
       "governs": [
         {
@@ -650,7 +691,10 @@
       "id": "visibility:Event@event_upcoming_idx",
       "kind": "visibility",
       "provenance": "inferred",
-      "statement": null
+      "statement": {
+        "provenance": "inferred",
+        "text": "Queries for upcoming events read published events. The index does not hide other events."
+      }
     }
   ],
   "stale": [],

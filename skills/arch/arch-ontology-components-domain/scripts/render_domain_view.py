@@ -35,7 +35,7 @@ def _default_groups(rules):
 
 def _row(r):
     st = r["statement"]["text"] if r["statement"] else ""
-    return (f"<tr><td><code>{_e(r['id'])}</code></td><td>{_text(st)}</td><td>{_e(r['provenance'])}</td>"
+    return (f"<tr><td><code>{_e(r['id'])}</code></td><td>{_text(r.get('explanation', ''))}</td><td>{_text(st)}</td><td>{_e(r['provenance'])}</td>"
             f"<td>{_e(_where(r['enforced_at']))}</td></tr>")
 
 
@@ -85,15 +85,15 @@ def render(model):
     for lc in (r for r in rules if r["kind"] == "lifecycle"):
         ts = [by_id[t] for t in lc["transitions"] if t in by_id]
         parts.append(f"<section><h2>{_e(lc['id'].split(':', 1)[1])}</h2>")
-        if lc.get("held_as_data"):
-            parts.append(f"<p class='held'>The full set of states is held as data in <code>{_e(lc['held_as_data'])}</code>; "
-                         "the ontology does not read it.</p>")
+        parts.append(f"<p>{_text(lc.get('explanation', ''))}</p>")
+        if lc.get("statement"):
+            parts.append(f"<p><em>{_text(lc['statement']['text'])}</em> ({_e(lc['statement']['provenance'])})</p>")
         parts.append(_diagram(lc, ts) + "</section>")
     for kind, title in KIND_TITLES.items():
         rs = [r for r in rules if r["kind"] == kind]
         if not rs:
             continue
-        parts.append(f"<h2>{title}</h2><table><thead><tr><th>Rule</th><th>Statement</th><th>Provenance</th><th>Where</th></tr></thead><tbody>")
+        parts.append(f"<h2>{title}</h2><table><thead><tr><th>Rule</th><th>Explanation</th><th>Statement</th><th>Provenance</th><th>Where</th></tr></thead><tbody>")
         groups = _default_groups(rs) if kind == "side-effect" else {}
         grouped = {r["id"] for g in groups.values() for r in g}
         for r in rs:
@@ -101,8 +101,8 @@ def render(model):
                 parts.append(_row(r))
         for name, g in sorted(groups.items()):
             provenance = ", ".join(sorted({r["provenance"] for r in g}))
-            items = "".join(f"<li><code>{_e(r['id'])}</code> — {_e(_where(r['enforced_at']))}</li>" for r in g)
-            parts.append(f"<tr class='group'><td colspan='2'><details><summary>database default of <code>{_e(name)}</code> on "
+            items = "".join(f"<li><code>{_e(r['id'])}</code> — {_text(r.get('explanation', ''))}</li>" for r in g)
+            parts.append(f"<tr class='group'><td colspan='3'><details><summary>database default of <code>{_e(name)}</code> on "
                          f"{len(g)} entities</summary><ul>{items}</ul></details></td><td>{_e(provenance)}</td>"
                          f"<td>{len(g)} tables</td></tr>")
         parts.append("</tbody></table>")

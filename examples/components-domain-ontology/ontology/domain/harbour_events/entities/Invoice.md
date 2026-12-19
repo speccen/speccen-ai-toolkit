@@ -14,7 +14,9 @@ Model: [`Invoice`](../../../components/harbour_events/models/Invoice.md) in the 
 
 ### `invariant:Invoice@invoice_party_check`
 
+- Explanation: The database refuses a row of `billing.invoice` unless `((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))` is true.
 - Provenance: **declared**
+- Statement (inferred): Each invoice names an organisation, a booking, or both.
 - Condition: `((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))`
 - Governs: column `billing.invoice.booking_id`, column `billing.invoice.organisation_id`, entity `Invoice`, table `billing.invoice`
 - Enforced at:
@@ -24,6 +26,7 @@ Model: [`Invoice`](../../../components/harbour_events/models/Invoice.md) in the 
 
 ### `side-effect:Invoice.created_at@default`
 
+- Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
 - Effect: database default now()
 - Governs: column `billing.invoice.created_at`

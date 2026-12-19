@@ -14,6 +14,7 @@ Model: [`WaitlistEntry`](../../../components/harbour_events/models/WaitlistEntry
 
 ### `side-effect:WaitlistEntry.created_at@default`
 
+- Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
 - Effect: database default now()
 - Governs: column `booking.waitlist_entry.created_at`
