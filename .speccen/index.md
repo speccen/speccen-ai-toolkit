@@ -29,8 +29,8 @@ type: Index
 - [One search unit for code, bundle and store](./decisions/2026-11-05.bundle_store_lookup_unit.md) — active
 - [The gate-test self-check has a fifth check: interview structure](./decisions/2026-11-05.self_check_interview_structure.md) — active
 - [A gate test makes no progress when a breach comes back or more rows fail — not when fewer rows fail](./decisions/2026-11-11.fix_progress_by_breaches.md) — active
-- [The fix budget is at most 10 fix attempts; an invalid value counts as 1](./decisions/2026-11-11.fix_budget_ceiling_10.md) — active
-- [The fix budget defaults to 5 fix attempts; absence and the upgrade both mean 5](./decisions/2026-11-12.fix_budget_default_5.md) — active
+- [The fix budget is at most 10 fix attempts; an invalid value counts as 1](./decisions/2026-11-11.fix_budget_ceiling_10.md) — superseded
+- [The fix budget defaults to 5 fix attempts; absence and the upgrade both mean 5](./decisions/2026-11-12.fix_budget_default_5.md) — superseded
 - [Labels stay and travel inside a `[number | text]` subject — never a bare label](./decisions/2026-11-15.labels_travel_inside_subjects.md) — active
 - [A fix that only repairs how a decision is recorded is not a stop](./decisions/2026-11-15.record_repair_is_not_a_stop.md) — active
 - [schema.json stays the source of truth](./decisions/2026-12-13.schema_json_stays_source.md) — active
@@ -67,6 +67,17 @@ type: Index
 - [An inferred convention rule cites two sibling files and is capped at low](./decisions/2026-12-17.inferred_rule_record.md) — active
 - [code-review records one status per intent item in resolution.json](./decisions/2026-12-17.resolution_json_record.md) — active
 - [Review units of one code-review step run at the same time](./decisions/2026-12-17.review_units_run_concurrently.md) — active
+- [In guided mode, Phase 01 keeps its closing question; the "yes" and the gate test start Phase 02](./decisions/2026-12-19.guided_exit_from_phase_01.md) — active
+- [In guided mode, the delegated gate test checks Phase 01 in place of the go signal](./decisions/2026-12-19.guided_phase_01_gate_test.md) — active
+- [speccen:start --mode applies only when a bundle is created](./decisions/2026-12-19.mode_parameter_at_bundle_creation.md) — active
+- [repairs.retrospective exists from version 6, for factory only](./decisions/2026-12-19.repairs_retrospective_key_added_now.md) — active
+- [The version-6 upgrade rewrites only the project file; other config files are mapped when read](./decisions/2026-12-19.v6_upgrade_rewrites_project_file_only.md) — active
+- [Bundle files carry version: 6; older bundle files are mapped with the project's kept v5-stops](./decisions/2026-12-19.v5_bundle_files_mapped_with_kept_stops.md) — active
+- [No per-phase mode: the setup "you own the specification and the accept" is dropped](./decisions/2026-12-19.per_phase_setup_dropped.md) — active
+- [An invalid repairs value counts as its lowest: gate 1, tests 1, retrospective 0](./decisions/2026-12-19.invalid_repairs_values_count_lowest.md) — active
+- [The delegated-mode references are delegated-execution.md and references/delegated.md](./decisions/2026-12-19.delegated_reference_files_renamed.md) — active
+- [The bundle decision record is decisions.md, type Decisions](./decisions/2026-12-19.decisions_file_type_renamed.md) — active
+- [The gate repair budget is repairs.gate: 1–10, default 5, an invalid value counts as 1](./decisions/2026-12-19.repairs_gate_budget.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -91,5 +102,7 @@ type: Index
 - [A viewer or taxonomy change makes the committed components sample stale](./lessons/2026-12-14.viewer_or_taxonomy_change_makes_the_sample_stale.md) — active
 - [Validate a value with fullmatch, not with ^…$](./lessons/2026-12-14.validate_a_value_with_fullmatch.md) — active
 - [One cause can come from two intent items — merge before verification](./lessons/2026-12-17.one_cause_from_two_intent_items.md) — active
+- [A bulk path rename with sed also rewrites a test's negative assertion](./lessons/2026-12-19.bulk_rename_rewrites_negative_assertions.md) — active
+- [A gate-check claim must not depend on a shell glob that can match nothing](./lessons/2026-12-19.verifier_claim_without_glob.md) — active
 
 ## Notes

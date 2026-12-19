@@ -3,7 +3,7 @@ type: Summary
 phase: "06 — Close-out"
 status: COMPLETE
 phase_file: ./phase.md
-description: Run modes closed out under delegation — one word per run, --mode, config version 6 with repairs; review round pending
+description: Run modes closed out — one word per run, --mode, config version 6 with repairs; review round done, 13 entries graduated
 ---
 
 # Phase 06 Summary — Close-out
@@ -23,10 +23,10 @@ description: Run modes closed out under delegation — one word per run, --mode,
 
 **Deviations:** 1 → [detail](../phase-05-implementation/phase.md#deviations)
 
-**Binding decisions:** 10 · ADRs: 10 (decided 0, pending 10) → [ADRs](../index.md) — pending: `guided_exit_from_phase_01`, `guided_phase_01_gate_test`, `mode_parameter_at_bundle_creation`, `repairs_retrospective_key_added_now`, `v6_upgrade_rewrites_project_file_only`, `v5_bundle_files_mapped_with_kept_stops`, `per_phase_setup_dropped`, `invalid_repairs_values_count_lowest`, `delegated_reference_files_renamed`, `decisions_file_type_renamed`
+**Binding decisions:** 10 · ADRs: 10 (decided 10, pending 0) → [ADRs](../index.md)
 
 **Delegated decisions:** 16 → [delegated-decisions.md](../delegated-decisions.md) (this bundle predates `decisions.md`; it keeps the old name)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided — G-1 … G-12, G-14 promoted; G-13 kept local → [detail](./phase.md#graduation-proposal)
 
-**Graduated to durable store:** none yet (feature node, specification and test register written) → [.speccen/](../../../index.md)
+**Graduated to durable store:** 11 decisions (one supersedes `2026-11-11.fix_budget_ceiling_10` and `2026-11-12.fix_budget_default_5`), 2 lessons, 0 notes; feature node, specification and test register → [.speccen/](../../../index.md)

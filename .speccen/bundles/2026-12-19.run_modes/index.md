@@ -8,16 +8,16 @@ type: Index
 
 | ADR | Date | Status | Description |
 |---|---|---|---|
-| [2026-12-19.decisions_file_type_renamed](./adrs/2026-12-19.decisions_file_type_renamed.md) | 2026-12-19 | PENDING | Does the renamed decisions file change its type to Decisions? |
-| [2026-12-19.delegated_reference_files_renamed](./adrs/2026-12-19.delegated_reference_files_renamed.md) | 2026-12-19 | PENDING | Are the autonomous reference files renamed for delegated modes? |
-| [2026-12-19.guided_exit_from_phase_01](./adrs/2026-12-19.guided_exit_from_phase_01.md) | 2026-12-19 | PENDING | In guided mode, how is Phase 01 left? |
-| [2026-12-19.guided_phase_01_gate_test](./adrs/2026-12-19.guided_phase_01_gate_test.md) | 2026-12-19 | PENDING | In guided mode, which check replaces the go signal at 01 → 02? |
-| [2026-12-19.invalid_repairs_values_count_lowest](./adrs/2026-12-19.invalid_repairs_values_count_lowest.md) | 2026-12-19 | PENDING | What does an invalid repairs value count as? |
-| [2026-12-19.mode_parameter_at_bundle_creation](./adrs/2026-12-19.mode_parameter_at_bundle_creation.md) | 2026-12-19 | PENDING | When does speccen:start --mode apply? |
-| [2026-12-19.per_phase_setup_dropped](./adrs/2026-12-19.per_phase_setup_dropped.md) | 2026-12-19 | PENDING | Is the per-phase setup "you own the specification and the accept" dropped? |
-| [2026-12-19.repairs_retrospective_key_added_now](./adrs/2026-12-19.repairs_retrospective_key_added_now.md) | 2026-12-19 | PENDING | Is repairs.retrospective added in version 6? |
-| [2026-12-19.v5_bundle_files_mapped_with_kept_stops](./adrs/2026-12-19.v5_bundle_files_mapped_with_kept_stops.md) | 2026-12-19 | PENDING | How is a v5 bundle config file told apart and mapped? |
-| [2026-12-19.v6_upgrade_rewrites_project_file_only](./adrs/2026-12-19.v6_upgrade_rewrites_project_file_only.md) | 2026-12-19 | PENDING | Which config files does the version-6 migration rewrite? |
+| [2026-12-19.decisions_file_type_renamed](./adrs/2026-12-19.decisions_file_type_renamed.md) | 2026-12-19 | DECIDED | Does the renamed decisions file change its type to Decisions? |
+| [2026-12-19.delegated_reference_files_renamed](./adrs/2026-12-19.delegated_reference_files_renamed.md) | 2026-12-19 | DECIDED | Are the autonomous reference files renamed for delegated modes? |
+| [2026-12-19.guided_exit_from_phase_01](./adrs/2026-12-19.guided_exit_from_phase_01.md) | 2026-12-19 | DECIDED | In guided mode, how is Phase 01 left? |
+| [2026-12-19.guided_phase_01_gate_test](./adrs/2026-12-19.guided_phase_01_gate_test.md) | 2026-12-19 | DECIDED | In guided mode, which check replaces the go signal at 01 → 02? |
+| [2026-12-19.invalid_repairs_values_count_lowest](./adrs/2026-12-19.invalid_repairs_values_count_lowest.md) | 2026-12-19 | DECIDED | What does an invalid repairs value count as? |
+| [2026-12-19.mode_parameter_at_bundle_creation](./adrs/2026-12-19.mode_parameter_at_bundle_creation.md) | 2026-12-19 | DECIDED | When does speccen:start --mode apply? |
+| [2026-12-19.per_phase_setup_dropped](./adrs/2026-12-19.per_phase_setup_dropped.md) | 2026-12-19 | DECIDED | Is the per-phase setup "you own the specification and the accept" dropped? |
+| [2026-12-19.repairs_retrospective_key_added_now](./adrs/2026-12-19.repairs_retrospective_key_added_now.md) | 2026-12-19 | DECIDED | Is repairs.retrospective added in version 6? |
+| [2026-12-19.v5_bundle_files_mapped_with_kept_stops](./adrs/2026-12-19.v5_bundle_files_mapped_with_kept_stops.md) | 2026-12-19 | DECIDED | How is a v5 bundle config file told apart and mapped? |
+| [2026-12-19.v6_upgrade_rewrites_project_file_only](./adrs/2026-12-19.v6_upgrade_rewrites_project_file_only.md) | 2026-12-19 | DECIDED | Which config files does the version-6 migration rewrite? |
 
 ## Bundle Control
 
@@ -73,8 +73,8 @@ type: Index
 
 | File | Type | Status | Description |
 |---|---|---|---|
-| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Close-out under delegation — three outcome documents, feature node with specification and test register; 10 binding ADRs pending; graduation proposal pending |
-| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Run modes closed out under delegation — one word per run, --mode, config version 6 with repairs; review round pending |
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Close-out under delegation — three outcome documents, feature node with specification and test register; review round done, 13 entries graduated |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Run modes closed out — one word per run, --mode, config version 6 with repairs; review round done, 13 entries graduated |
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | One word per run now tells speccen how much the Architect is present |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | The Architect chooses one mode per run; speccen asks less or more from that choice |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | One top-level mode (interactive, guided, supervised, autonomous), config version 6 with repairs, a value-rewriting upgrade, delegated-mode references and decisions.md |

@@ -2,7 +2,7 @@
 type: Phase
 phase: "06 — Close-out"
 status: COMPLETE
-description: Close-out under delegation — three outcome documents, feature node with specification and test register; 10 binding ADRs pending; graduation proposal pending
+description: Close-out under delegation — three outcome documents, feature node with specification and test register; review round done, 13 entries graduated
 ---
 
 <a id="phase-top"></a>
@@ -24,15 +24,15 @@ description: Close-out under delegation — three outcome documents, feature nod
 
 - Checklist: 54 items in the Implementation Plan, all ticked; none skipped.
 - Outcome documents: [doc-executive.md](./doc-executive.md), [doc-business.md](./doc-business.md), [doc-technical.md](./doc-technical.md) — the first two reconcile against the [Phase 04 intent seeds](../phase-04-specification/doc-executive.md) (delivered as intended).
-- Binding decisions: 10 · ADRs: 10 (decided 0, pending 10) — DD-1 … DD-6, DD-8, DD-10, DD-11, DD-12, each with its binding placeholder ADR; no binding decision without an ADR.
+- Binding decisions: 10 · ADRs: 10 (decided 10, pending 0) — DD-1 … DD-6, DD-8, DD-10, DD-11, DD-12, each with its binding placeholder ADR; no binding decision without an ADR.
 - Path 1 (overrides): none — no bundle ADR overrides a standing ADR (Phase 03 → Compliance Iterations).
-- Feature node: `.speccen/features/2026-12-19.run_modes/node.md` (spine; `produced: []` until the review decides the proposal); specification and test register copied; store `index.md` and `timeline.md` regenerated.
+- Feature node: `.speccen/features/2026-12-19.run_modes/node.md` (spine; `produced` lists the 13 graduated entries); specification and test register copied; store `index.md` and `timeline.md` regenerated.
 - Test register: regenerated with `--final` at close-out — `ok`, 0 divergences.
 
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
 
-Pending — the Architect decides each in the review round (delegated mode: path 2 is not taken by the delegate).
+Decided by the Architect in the review round (log.md 10:53, "yes" to 06/1 … 06/30): G-1 … G-12 and G-14 promoted, G-13 kept local.
 
 | # | Candidate | Kind | Evidence | Proposed |
 |---|---|---|---|---|
@@ -54,10 +54,10 @@ Pending — the Architect decides each in the review round (delegated mode: path
 <a id="open-items"></a>
 ## Open Items
 
-- The review round: 10 binding ADRs, 16 delegated decisions (2 `MATERIAL — unconfirmed`: DD-1, DD-6), graduation candidates G-1 … G-14.
+- Review round done: 10 ADRs decided as proposed (compliance responses appended), 16 delegated decisions ADOPTED, 13 entries graduated; the two fix-budget entries superseded by `2026-12-19.repairs_gate_budget`.
 - `tests/sdd-implementation` is not in CI (DD-15).
 
 <a id="outcome"></a>
 ## Outcome
 
-The run modes feature is closed out: three outcome seeds, the feature node with its specification and test register, and a pending review of 10 binding ADRs, 16 delegated decisions and 14 graduation candidates.
+The run modes feature is closed out: three outcome seeds, the feature node with its specification and test register, and a completed review: 10 ADRs decided, 16 delegated decisions adopted, 13 entries graduated.

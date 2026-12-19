@@ -24,7 +24,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | `MATERIAL — unconfirmed` (taken under `stops: proceed`) — it sets the 01 → 02 gate of a mode (the phase structure); the basis supports both readings |
 | **Reach** | binding (B-1) — every later `guided` run follows this rule for leaving Phase 01 |
 | **ADR** | listed for Phase 03; [2026-12-19.guided_exit_from_phase_01](./adrs/2026-12-19.guided_exit_from_phase_01.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/1: [ADR guided_exit_from_phase_01](./adrs/2026-12-19.guided_exit_from_phase_01.md) decided as proposed |
 
 <a id="dd-2"></a>
 ## DD-2 — In `guided`, the AI runs the Phase 01 gate test
@@ -41,7 +41,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — the brief decides that the gate test replaces the go signal; the heading and the repair budget follow existing rules |
 | **Reach** | binding (B-1) — every later `guided` run leaves Phase 01 this way |
 | **ADR** | listed for Phase 03; [2026-12-19.guided_phase_01_gate_test](./adrs/2026-12-19.guided_phase_01_gate_test.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/2: [ADR guided_phase_01_gate_test](./adrs/2026-12-19.guided_phase_01_gate_test.md) decided as proposed |
 
 <a id="dd-3"></a>
 ## DD-3 — `--mode` applies only at bundle creation
@@ -58,7 +58,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | material — determined by the basis (one mode per run), not open |
 | **Reach** | binding (B-1) — a public parameter of `speccen:start` that later runs and bots rely on |
 | **ADR** | listed for Phase 03; [2026-12-19.mode_parameter_at_bundle_creation](./adrs/2026-12-19.mode_parameter_at_bundle_creation.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/3: [ADR mode_parameter_at_bundle_creation](./adrs/2026-12-19.mode_parameter_at_bundle_creation.md) decided as proposed |
 
 <a id="dd-4"></a>
 ## DD-4 — `repairs.retrospective` is added now, `factory`-only
@@ -75,7 +75,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — determined by the brief |
 | **Reach** | binding (B-1) — a config key later projects and #63 rely on |
 | **ADR** | listed for Phase 03; [2026-12-19.repairs_retrospective_key_added_now](./adrs/2026-12-19.repairs_retrospective_key_added_now.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/4: [ADR repairs_retrospective_key_added_now](./adrs/2026-12-19.repairs_retrospective_key_added_now.md) decided as proposed |
 
 <a id="dd-5"></a>
 ## DD-5 — The v6 upgrade rewrites the project file; bundle and local files are mapped when read
@@ -92,7 +92,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | material — determined by the basis (ownership convention + brief), not open |
 | **Reach** | binding (B-1) — every later upgrade and resume follows this rule for config files |
 | **ADR** | [2026-12-19.v6_upgrade_rewrites_project_file_only](./adrs/2026-12-19.v6_upgrade_rewrites_project_file_only.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/5: [ADR v6_upgrade_rewrites_project_file_only](./adrs/2026-12-19.v6_upgrade_rewrites_project_file_only.md) decided as proposed |
 
 <a id="dd-6"></a>
 ## DD-6 — Bundle files carry `version: 6`; v5 bundle files are mapped with the project's kept v5 `stops`
@@ -109,7 +109,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | `MATERIAL — unconfirmed` (taken under `stops: proceed`) — a new key in the project file and a resolution rule; the basis requires the effective mapping but not the mechanism |
 | **Reach** | binding (B-1) — every resumed pre-v6 bundle and every later upgrade relies on it |
 | **ADR** | [2026-12-19.v5_bundle_files_mapped_with_kept_stops](./adrs/2026-12-19.v5_bundle_files_mapped_with_kept_stops.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/6: [ADR v5_bundle_files_mapped_with_kept_stops](./adrs/2026-12-19.v5_bundle_files_mapped_with_kept_stops.md) decided as proposed |
 
 <a id="dd-7"></a>
 ## DD-7 — The rename covers mode values only; descriptive "gated workflow" text stays
@@ -126,7 +126,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — wording; no contract, scenario or behaviour changes |
 | **Reach** | local — a wording scope inside this change |
 | **ADR** | none — local decision |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/11 |
 
 <a id="dd-8"></a>
 ## DD-8 — The per-phase setup "you own the specification and the accept" is dropped
@@ -143,7 +143,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | material — determined by the basis, not open |
 | **Reach** | binding (B-5) — users can no longer own only the specification and the accept in a delegated run |
 | **ADR** | [2026-12-19.per_phase_setup_dropped](./adrs/2026-12-19.per_phase_setup_dropped.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/7: [ADR per_phase_setup_dropped](./adrs/2026-12-19.per_phase_setup_dropped.md) decided as proposed |
 
 <a id="dd-9"></a>
 ## DD-9 — `repairs.tests` replaces the retry count only; the Phase 03 cap stays two
@@ -160,7 +160,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — determined by the brief |
 | **Reach** | local — the cap keeps today's value |
 | **ADR** | none — local decision |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/12 |
 
 <a id="dd-10"></a>
 ## DD-10 — Invalid `repairs` values count as the lowest: gate 1, tests 1, retrospective 0
@@ -177,7 +177,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — follows the standing ADR's pattern and the fail-safe |
 | **Reach** | binding (B-1) — config readers and later bundles follow it |
 | **ADR** | [2026-12-19.invalid_repairs_values_count_lowest](./adrs/2026-12-19.invalid_repairs_values_count_lowest.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/8: [ADR invalid_repairs_values_count_lowest](./adrs/2026-12-19.invalid_repairs_values_count_lowest.md) decided as proposed |
 
 <a id="dd-11"></a>
 ## DD-11 — Delegated-mode references are renamed: `delegated-execution.md`, `references/delegated.md`
@@ -194,7 +194,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — file names, no behaviour |
 | **Reach** | binding (B-1) — every skill and test links these paths |
 | **ADR** | [2026-12-19.delegated_reference_files_renamed](./adrs/2026-12-19.delegated_reference_files_renamed.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/9: [ADR delegated_reference_files_renamed](./adrs/2026-12-19.delegated_reference_files_renamed.md) decided as proposed |
 
 <a id="dd-12"></a>
 ## DD-12 — The decisions file's type becomes `Decisions`
@@ -211,7 +211,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — a record type, no behaviour |
 | **Reach** | binding (B-1) — the index generator and later skills read the type |
 | **ADR** | [2026-12-19.decisions_file_type_renamed](./adrs/2026-12-19.decisions_file_type_renamed.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/10: [ADR decisions_file_type_renamed](./adrs/2026-12-19.decisions_file_type_renamed.md) decided as proposed |
 
 <a id="dd-13"></a>
 ## DD-13 — New text tests go in `tests/sdd-implementation/test_run_modes.py`
@@ -228,7 +228,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — test placement |
 | **ADR** | none — local decision |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/13 |
 
 <a id="dd-14"></a>
 ## DD-14 — Earlier Proof tests that pin the old wording follow the new wording
@@ -245,7 +245,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — the requirement change comes from the brief |
 | **Reach** | local — the tests' own text |
 | **ADR** | none — local decision |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/14 |
 
 <a id="dd-15"></a>
 ## DD-15 — No CI workflow for `tests/sdd-implementation` in this bundle
@@ -262,7 +262,7 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material |
 | **Reach** | local — reported, nothing built |
 | **ADR** | none — local decision |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/15 |
 
 <a id="dd-16"></a>
 ## DD-16 — Deviation 1: Step 0's upgrade example keeps the old keys
@@ -279,4 +279,4 @@ description: Decisions taken under delegation in autonomous mode — review, ado
 | **Materiality** | not material — changes no scenario, contract or scope |
 | **Reach** | local — wording of an example |
 | **ADR** | none — local decision |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — Architect, review round 06/16 |

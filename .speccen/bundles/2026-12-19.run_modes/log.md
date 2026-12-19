@@ -6,6 +6,9 @@ type: Log
 
 ## 2026-12-19
 
+- **10:54 — CLOSE-OUT** — review round 1: the Architect's "yes" takes every proposed answer (06/1 – 06/30) and asks to record the ADRs; 10 ADRs scribed DECIDED with compliance responses, 16 DDs ADOPTED, 11 decisions and 2 lessons graduated (G-13 kept local); `2026-11-11.fix_budget_ceiling_10` and `2026-11-12.fix_budget_default_5` superseded by `2026-12-19.repairs_gate_budget`
+- **10:53 — CLOSE-OUT** — yes
+- **10:52 — CLOSE-OUT** — review round
 - **10:38 — CLOSE-OUT** — complete; review round pending (10 binding ADRs, 16 delegated decisions, graduation proposal G-1 … G-14); feature node, specification and test register written to `.speccen/features/2026-12-19.run_modes/` · mode: autonomous (bundle config)
 - **10:36 — CLOSE-OUT** — timestamps corrected: entries from 10:08 on had been written with estimated clock times (some later than the actual time); re-timed from the commit times (bf8f73b 10:09 … 0d45b1a 10:34); the DD **When** rows and two gate-check evidence times corrected the same way
 - **10:34 — IMPLEMENTATION → CLOSE-OUT** — delegate gate check passed; implementation accepted under delegation ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
