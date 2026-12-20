@@ -48,3 +48,14 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Eight binding placeholders (anchors, domain links, reject boundary, operation page, call type, layout, ids, rules in play); every standing ADR complied with; open items answered under delegation; Definition of Ready met |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Definition of Ready met; 8 binding placeholders for the review round; 17 standing ADRs complied with; fixture and acceptance carried to Phase 04 |
+
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Seven plan phases build the arch-ontology-components-behaviour skill (scanner, model, operation pages, view, index, readers, sample); Test Plan of 16 proof-1 rows and 1 none row at level light |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Seven plan phases; 16 requirements, each with a proof-1 test at level light; specification and intent seeds assembled; go for Phase 05 by the delegate's gate test |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | AI agents and people can see how each operation behaves and which business rules control it, without reading the code |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | One page per operation explains its steps, the business rules that trigger or stop each step, and the invariants in play |
+| [specification.html](./phase-04-specification/specification.html) | Specification (HTML) | COMPLETE | The arch-ontology-components-behaviour skill — integration rules on call chains and one explanatory page per operation, assembled from Phases 01–04 |
+| [specification.md](./phase-04-specification/specification.md) | Specification | COMPLETE | The arch-ontology-components-behaviour skill — integration rules on call chains and one explanatory page per operation, assembled from Phases 01–04 |

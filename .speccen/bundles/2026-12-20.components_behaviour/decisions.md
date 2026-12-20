@@ -246,3 +246,71 @@ description: Decisions taken under delegation — review, adopt or override
 | **Reach** | local — complies with a standing binding decision |
 | **ADR** | none — local |
 | **Status** | PROPOSED |
+
+<a id="dd-15"></a>
+## DD-15 — The realistic sample gets one booking flow with integration rules; all three samples are regenerated
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-20 08:29 |
+| **Question** | Is the realistic sample's source extended with a few integration rules, and are the components, domain and new behaviour samples regenerated? |
+| **Interview question** | `04/1` |
+| **Decision** | Decided under delegation (autonomous). Yes. `examples/components-ontology/src` `BookingManager.Book` gets a capacity gate, a throw reject, a payment `try`/`catch` that releases the seat and a derived price argument. The components, domain and behaviour samples are regenerated with their own `make_sample.py`. |
+| **Basis** | lesson `2026-12-13.realistic_sample_finds_what_fixtures_miss`; lesson `2026-12-14.viewer_or_taxonomy_change_makes_the_sample_stale`; Phase 02 O-2 |
+| **Alternatives** | (a) A separate sample source for the behaviour layer only. (b) No sample. |
+| **Materiality** | not material |
+| **Reach** | local — within this skill, its sample and its readers |
+| **ADR** | none — local |
+| **Status** | PROPOSED |
+
+<a id="dd-16"></a>
+## DD-16 — Each reader gets one short paragraph or line, as for the domain layer
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-20 08:29 |
+| **Question** | How deep is each reader change? |
+| **Interview question** | `04/2` |
+| **Decision** | Decided under delegation (autonomous). `references/system-ontology.md`: layout, reading order, what it can establish, citation form, staleness. `ontology_index.py`: Behaviour section and store line. `RECON.md`: operation pages of the changed operations. `arch-data-probe/SKILL.md`: gate and reject rules as hypothesis bases. `durable-store.md` and the domain `SKILL.md`: name the skill. `guardrails.lock` regenerated and its diff checked. |
+| **Basis** | DD-5; the domain bundle's reader set (domain T-13) |
+| **Alternatives** | Index and system-ontology reference only. |
+| **Materiality** | not material |
+| **Reach** | local — within this skill, its sample and its readers |
+| **ADR** | none — local |
+| **Status** | PROPOSED |
+
+<a id="dd-17"></a>
+## DD-17 — Needs attention lists facts only
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-20 08:29 |
+| **Question** | Which facts does the behaviour summary list under needs attention? |
+| **Interview question** | `04/3` |
+| **Decision** | Decided under delegation (autonomous). A call site not matched to a call record; a validator or attributed request model that no operation takes; a `catch` block that calls no component and does not rethrow; a stale certified id; an unknown proposal; no domain layer. |
+| **Basis** | domain DD-4 (facts, no verdict); DD-10 |
+| **Alternatives** | Add severities or verdicts (not facts). |
+| **Materiality** | not material |
+| **Reach** | local — within this skill, its sample and its readers |
+| **ADR** | none — local |
+| **Status** | PROPOSED |
+
+<a id="dd-18"></a>
+## DD-18 — The view shows each operation as an indented call tree with rule badges
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-20 08:29 |
+| **Question** | Does `view.html` show each operation as an indented call tree with rule badges, plus the rule tables by kind? |
+| **Interview question** | `04/4` |
+| **Decision** | Decided under delegation (autonomous). Yes. One card per operation in a responsive grid at the full window width, with the explanation and the call tree; then the rule tables by kind; the design tokens of the domain view; no SVG, no script. |
+| **Basis** | standing decision `2026-12-19.domain_view_rendered_in_python`; memory: generated pages use the full width (the Architect, 2026-12-20) |
+| **Alternatives** | An SVG sequence diagram per operation. |
+| **Materiality** | not material |
+| **Reach** | local — within this skill, its sample and its readers |
+| **ADR** | none — local |
+| **Status** | PROPOSED |
