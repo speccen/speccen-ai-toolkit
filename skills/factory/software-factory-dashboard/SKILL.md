@@ -57,9 +57,13 @@ with the summary line and the path of `index.html`.
    `publishArtifact` with `contentType: text/html` and `id` = `publish.artifactId` when set (a new
    version of the same artifact). On the first publish, store the returned id in the config. Never share
    it with anyone: the owner shares it once.
-2. **Confluence page.** `python3 <skill-folder>/../engine/publish/confluence_summary.py <artifact link>
-   [--config <path>]` prints the HTML body. Update page `publish.confluencePageId` with it; on the first
-   publish create it in space `publish.confluenceSpaceKey` and store its id in the config.
+2. **Confluence page** (only when `publish.confluenceSpaceKey` is set).
+   `python3 <skill-folder>/../engine/publish/confluence_summary.py [<artifact link>] [--config <path>]`
+   prints the HTML body. Update page `publish.confluencePageId` with it; on the first publish create it in
+   space `publish.confluenceSpaceKey` and store its id in the config. When step 1 failed or is not
+   possible (for example "Artifacts is not enabled for this site"), run it **without** the artifact link
+   and still publish the page: it then links to `publish.dashboardUrl`, or to the dashboard copy in the
+   repository. Report the Artifact failure; do not retry it in the same run.
 
 An Atlassian failure is reported and does not stop the git publish.
 
@@ -79,6 +83,11 @@ pushes are the new run branch and, once, the audit branch; never `--force` or a 
 
 A policy that blocks a vote or a merge (requestors may not approve their own changes, a failed PR build,
 a required reviewer) → stop this step, report it, and retry at the next run.
+
+Before the first `vote` on a PR, add the signed-in account as a reviewer of that PR
+(`repo_pull_request_write` with the reviewer action; its id from the tool's current-user or identity
+lookup). Azure DevOps refuses a vote from an account that is not a reviewer ("a valid reviewer must be
+supplied"); that is not a policy, so add the reviewer and vote again once.
 
 1. **Audit-trail PR:** `repo_pull_request_write` `create`, source `refs/heads/<run branch>`, target
    `refs/heads/<publish.auditBranch>`. Then `vote` `Approved`. Then `update` with `autoComplete: true`,
