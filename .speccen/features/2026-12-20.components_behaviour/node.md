@@ -5,13 +5,14 @@ work-kind: feature
 status: active
 evidence: confirmed
 created: 2026-12-20T07:51:30Z
-updated: 2026-12-20T07:53:55Z
+updated: 2026-12-20T19:29:49Z
 date: 2026-12-20T07:51:30Z
 touches: [system-ontology, arch-ontology-components-behaviour, arch-ontology-components-domain, arch-ontology-components, code-review, governing-workflow, readme]
 produced: [2026-12-20.rules_anchored_on_operations_and_call_edges, 2026-12-20.integration_rules_link_domain_rules_by_id, 2026-12-20.request_validation_is_reject, 2026-12-20.operation_page_explains_behaviour, 2026-12-20.call_element_type, 2026-12-20.behaviour_layer_layout, 2026-12-20.integration_rule_ids, 2026-12-20.rules_in_play, 2026-12-20.attribute_reject_only_on_operation_request, 2026-12-20.compare_guardrail_lock_with_main]
 builds-on: [2026-12-19.components_domain, 2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view]
 specification: ./specification.html
 tests: ./test-register.md
+reference: ./reference.html
 ---
 
 # arch-ontology-components-behaviour
@@ -31,6 +32,7 @@ tests: ./test-register.md
 | Related | |
 | --- | --- |
 | **Specification** | [specification.html](./specification.html) — intent |
+| **Reference** | [reference.html](./reference.html) — outcome |
 | **Tests** | [test-register.md](./test-register.md) — 16 proof-1 tests, 1 none |
 | **Builds on** | [2026-12-19.components_domain](../2026-12-19.components_domain/node.md) — the shared rule model and the domain layer this layer links to |
 | **Builds on** | [2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view](../2026-12-16.service_contract_sidebar_and_consumer_highlighting_for_the_component_ontology_view/node.md) — `method_chains`, which give each operation's reach |
