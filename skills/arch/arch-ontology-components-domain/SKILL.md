@@ -16,8 +16,8 @@ inside the system:
 - which events a transition raises.
 
 These are the **state rules**: the internal rules that do not show in the call chain. The rules that
-drive how components call each other (gates, routes, rejects) are the integration family, for the
-planned `arch-ontology-components-behaviour`. Both write the same rule format: `skills/arch/rule-model.md`.
+drive how components call each other (gates, routes, rejects) are the integration family, which
+`arch-ontology-components-behaviour` records. Both write the same rule format: `skills/arch/rule-model.md`.
 
 The output is an **inventory** for AI agents and skills first, and for people second: facts with
 provenance, never verdicts.

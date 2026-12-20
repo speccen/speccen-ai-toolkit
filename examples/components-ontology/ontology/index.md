@@ -30,15 +30,22 @@ reason) or `certified` (confirmed by a person).
   every state rule on it, each with where it is enforced and its provenance. A rule's statement is
   an agent's sentence (`inferred`) until the person certifies the rule. The rule format is
   `speccen.ontology.rules/1` (`skills/arch/rule-model.md`).
+- **Behaviour:** a codebase's behaviour `summary.md` lists its integration rules — gates, routes,
+  rejects, sequences and derived arguments: the rules that control how one component calls the
+  next — and what needs attention; `operations/<Component>.<Operation>.md` explains one operation:
+  its steps, the rules that trigger them, the conditions and constraints, and the domain rules and
+  data-store constraints in play, each with its provenance.
 - **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`), `components.json`
-  (format `speccen.ontology.components/1`) or `domain.json` (format `speccen.ontology.domain/1`).
+  (format `speccen.ontology.components/1`), `domain.json` (format `speccen.ontology.domain/1`) or
+  `behaviour.json` (format `speccen.ontology.behaviour/1`).
 - **For semantic-layer tools**, read a data store's `ossie.json`: the same structure as an Apache
   Ossie 0.3.0.dev0 semantic model, derived from `schema.json` (datasets, fields, keys, relationships).
 - **For people**, open a layer's `view.html`: a browsable diagram in one file.
 - **Facts, not meaning.** A column named like another table's key is not a relationship unless a
   foreign key says so; a class named like a role is only `inferred` to play it. Row counts are
   engine estimates. Regenerate with `/speccen:arch-ontology-data-store`,
-  `/speccen:arch-ontology-components` or `/speccen:arch-ontology-components-domain`; never edit
+  `/speccen:arch-ontology-components`, `/speccen:arch-ontology-components-domain` or
+  `/speccen:arch-ontology-components-behaviour`; never edit
   generated files by hand (`certified.json`, `classification.json` and `proposals.json` are the
   person's and the agent's).
 

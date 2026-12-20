@@ -99,3 +99,25 @@ their samples' own builders, and the domain layer with the skill's own code.
   - **Database facts as rules.** Cross-field checks (`event_period_check`) become invariants. The
     `created_at` defaults become side effects. A filtered index (`event_upcoming_idx`) becomes an
     `inferred` visibility rule.
+
+## `components-behaviour-ontology/`
+
+A worked example of what **`arch-ontology-components-behaviour`** writes: the integration rules of the
+invented `harbour_events` codebase (the source of [`components-ontology/src/`](components-ontology/src/)).
+[`make_sample.py`](components-behaviour-ontology/make_sample.py) builds all four layers into
+[`ontology/`](components-behaviour-ontology/ontology/): the data store, the components and the domain layer
+with their samples' own builders, and the behaviour layer with the skill's own code.
+
+- [`ontology/behaviour/harbour_events/summary.md`](components-behaviour-ontology/ontology/behaviour/harbour_events/summary.md)
+  → `operations/<Component>.<Operation>.md` — the path an agent follows; [`view.html`](components-behaviour-ontology/ontology/behaviour/harbour_events/view.html)
+  shows one card per operation with its call tree.
+- What the sample shows on purpose, on `BookingManager.Book`:
+  - **A reject.** The operation throws `ArgumentException` when a booking asks for more than 10 seats; the
+    `[Range(1, 10)]` attribute on `BookRequest.Quantity` is a second, `inferred` reject.
+  - **A compensation.** When `SeatingEngine.Assign` throws `NoSeatsLeftException`, the operation cancels
+    the booking and throws the error again.
+  - **A gate.** Only a booking with a price above zero reaches `BillingManager.Invoice`.
+  - **Derived arguments.** The price that `PricingEngine.Price` calculates is passed to
+    `BookingAccess.Create`, traced one call level.
+  - **Invariants in play.** The operation page lists the domain rules of the booking tables the chain
+    reaches, with their link provenance.

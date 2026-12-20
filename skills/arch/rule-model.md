@@ -11,7 +11,8 @@ Every business rule in the system ontology is one record in format `speccen.onto
 path, so all rule layers write the same shape:
 
 - `arch-ontology-components-domain`: the state family, written to `domain/<codebase>/domain.json`;
-- `arch-ontology-components-behaviour` (planned): the integration family.
+- `arch-ontology-components-behaviour`: the integration family, written to
+  `behaviour/<codebase>/behaviour.json`.
 
 ## Families and kinds
 
@@ -58,12 +59,19 @@ exists, and the behaviour layer records that its branches call different compone
 | `id` | stable, built from what the rule governs (see below) |
 | `family`, `kind` | one of the pairs above |
 | `statement` | the rule in one plain sentence, or `null`. An agent writes it, so it is `inferred` until the person certifies the rule |
-| `governs` | the elements the rule applies to: `entity`, `property`, `table`, `column`, `operation`, `component`, `method` |
+| `governs` | the elements the rule applies to: `entity`, `property`, `table`, `column`, `operation`, `component`, `method`, `call` (a call between components, ref `<Component>.<Method>-><Component>.<Method>`, the components layer's call id without `call:`), `model` (a request or DTO model of the components layer). An element may carry its own `provenance` and `reason` when its link is weaker than the rule |
 | `enforced_at` | every place that enforces the rule: `source` (`code` or `database`), `file` and `line` (code), `table` and `constraint` (database), `text` as written, `provenance`, and `reason` when `inferred` |
 | `provenance` | `certified` when the person lists the id in `certified.json`; otherwise the strongest provenance of its enforcement points |
 
 A layer may add keys to its own rules, for example `guards` and `value` on a transition, or
-`states` on a lifecycle. Readers ignore keys they do not know.
+`states` on a lifecycle. Readers ignore keys they do not know. The integration rules add:
+`condition` (gate, route, reject: the condition as written), `branches` (route: per branch its
+`when` and the `calls`), `throws` or `returns` (reject by a guard clause), `validator` and `checks`
+(reject by a validator), `attribute`, `model` and `property` (reject by a validation attribute),
+`protects`, `undoes` or `always` and `catches` (sequence by `catch` or `finally`), `event`,
+`handler`, `raised_by` and `reaches` (sequence by an event), `argument`, `parameter` and `source`
+(derive), and `links` (the domain rules the rule depends on, each with `id`, `provenance` and
+`reason`).
 
 **`explanation`** (optional, every rule layer): the rule in Simplified Technical English,
 generated from the rule's facts only by one fixed template per kind. It uses short active
@@ -93,7 +101,14 @@ Examples:
 - `side-effect:Order.ModifiedAt@AppDbContext.SaveChangesAsync`;
 - `visibility:Order@query-filter`;
 - `state-dependent:Order.Status@ShippingEngine.Quote`;
-- `reaction:Order.Status->Submitted=>OrderSubmitted`.
+- `reaction:Order.Status->Submitted=>OrderSubmitted`;
+- `gate:OrderManager.Place->ReviewAccess.Flag#7271d49c` (the hash of the condition);
+- `route:OrderManager.Fulfil#6eb5a9ff` (the hash of the switch expression or first condition);
+- `reject:OrderManager.Place#7eceeff3`, `reject:PlaceOrderRequest@PlaceOrderValidator`,
+  `reject:PlaceOrderRequest.Quantity@Range`;
+- `sequence:OrderManager.Place@catch#b6342118` (the hash of the catch header),
+  `sequence:OrderShipped=>OrderShippedHandler.Handle`;
+- `derive:OrderManager.Place->OrderAccess.Create.total` (the callee's parameter).
 
 The same code gives the same ids on every run, so certifications and references stay valid. When
 the code changes, an id may disappear. A certified id that no longer exists is listed as stale,

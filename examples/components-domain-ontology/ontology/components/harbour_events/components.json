@@ -75,7 +75,7 @@
   "counts": {
     "components": 17,
     "operations": 9,
-    "calls": 29,
+    "calls": 30,
     "data_links": 15,
     "api_links": 2,
     "unclassified": 0,
@@ -828,7 +828,7 @@
         {
           "name": "Cancel",
           "file": "Managers/BookingManager.cs",
-          "line": 43,
+          "line": 55,
           "takes": [],
           "returns": [],
           "signature": {
@@ -856,7 +856,7 @@
         {
           "name": "JoinWaitlist",
           "file": "Managers/BookingManager.cs",
-          "line": 45,
+          "line": 57,
           "takes": [],
           "returns": [],
           "signature": {
@@ -4323,7 +4323,41 @@
         }
       },
       "file": "Managers/BookingManager.cs",
-      "line": 39
+      "line": 50
+    },
+    {
+      "id": "call:BookingManager.Book->BookingAccess.Cancel",
+      "from": "BookingManager.Book",
+      "to": "BookingAccess.Cancel",
+      "from_component": "BookingManager",
+      "to_component": "BookingAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:16",
+      "allowed": true,
+      "takes": [],
+      "returns": [],
+      "signature": {
+        "text": "Task Cancel(long bookingId)",
+        "generics": [],
+        "parameters": [
+          {
+            "name": "bookingId",
+            "type": "long",
+            "modifier": null,
+            "nullable": false,
+            "default": null,
+            "models": []
+          }
+        ],
+        "returns": {
+          "type": "Task",
+          "unwrapped": null,
+          "async": true,
+          "models": []
+        }
+      },
+      "file": "Managers/BookingManager.cs",
+      "line": 44
     },
     {
       "id": "call:BookingManager.Book->BookingAccess.Create",
@@ -4381,7 +4415,7 @@
         }
       },
       "file": "Managers/BookingManager.cs",
-      "line": 36
+      "line": 37
     },
     {
       "id": "call:BookingManager.Book->EventAccess.CheapestTicketType",
@@ -4415,7 +4449,7 @@
         }
       },
       "file": "Managers/BookingManager.cs",
-      "line": 34
+      "line": 35
     },
     {
       "id": "call:BookingManager.Book->PricingEngine.Price",
@@ -4457,7 +4491,7 @@
         }
       },
       "file": "Managers/BookingManager.cs",
-      "line": 35
+      "line": 36
     },
     {
       "id": "call:BookingManager.Book->SeatingEngine.Assign",
@@ -4491,7 +4525,7 @@
         }
       },
       "file": "Managers/BookingManager.cs",
-      "line": 37
+      "line": 40
     },
     {
       "id": "call:BookingManager.Cancel->BookingAccess.Cancel",
@@ -4525,7 +4559,7 @@
         }
       },
       "file": "Managers/BookingManager.cs",
-      "line": 43
+      "line": 55
     },
     {
       "id": "call:BookingManager.JoinWaitlist->BookingAccess.AddToWaitlist",
@@ -4567,7 +4601,7 @@
         }
       },
       "file": "Managers/BookingManager.cs",
-      "line": 45
+      "line": 57
     },
     {
       "id": "call:BookingsController.CheckIn->CheckInManager.CheckIn",
@@ -5213,6 +5247,7 @@
         "BillingAccess.CreateInvoice",
         "BillingManager.Invoice",
         "BookingAccess.AssignSeats",
+        "BookingAccess.Cancel",
         "BookingAccess.Create",
         "BookingAccess.Lines",
         "ClockUtility.Today",
@@ -5426,6 +5461,7 @@
         "BillingAccess.CreateInvoice",
         "BillingManager.Invoice",
         "BookingAccess.AssignSeats",
+        "BookingAccess.Cancel",
         "BookingAccess.Create",
         "BookingAccess.Lines",
         "ClockUtility.Today",
@@ -5502,6 +5538,7 @@
         "BillingAccess.CreateInvoice",
         "BillingManager.Invoice",
         "BookingAccess.AssignSeats",
+        "BookingAccess.Cancel",
         "BookingAccess.Create",
         "BookingAccess.Lines",
         "BookingManager.Book",

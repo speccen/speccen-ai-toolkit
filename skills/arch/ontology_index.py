@@ -9,6 +9,7 @@ layer, so a write by one skill keeps the other layers' rows. Layers, in order:
     data-stores/<name>/schema.json   (arch-ontology-data-store, format speccen.ontology.data-store/1)
     components/<name>/components.json            (arch-ontology-components,       format speccen.ontology.components/1)
     domain/<name>/domain.json                    (arch-ontology-components-domain, format speccen.ontology.domain/1)
+    behaviour/<name>/behaviour.json              (arch-ontology-components-behaviour, format speccen.ontology.behaviour/1)
 """
 
 import json
@@ -18,6 +19,7 @@ import sys
 DATA_STORE_FORMAT = "speccen.ontology.data-store/1"
 COMPONENTS_FORMAT = "speccen.ontology.components/1"
 DOMAIN_FORMAT = "speccen.ontology.domain/1"
+BEHAVIOUR_FORMAT = "speccen.ontology.behaviour/1"
 
 INDEX_INTRO = """\
 The system ontology: facts about this system, written for agents and people, in layers. Each layer
@@ -44,15 +46,22 @@ reason) or `certified` (confirmed by a person).
   every state rule on it, each with where it is enforced and its provenance. A rule's statement is
   an agent's sentence (`inferred`) until the person certifies the rule. The rule format is
   `speccen.ontology.rules/1` (`skills/arch/rule-model.md`).
+- **Behaviour:** a codebase's behaviour `summary.md` lists its integration rules — gates, routes,
+  rejects, sequences and derived arguments: the rules that control how one component calls the
+  next — and what needs attention; `operations/<Component>.<Operation>.md` explains one operation:
+  its steps, the rules that trigger them, the conditions and constraints, and the domain rules and
+  data-store constraints in play, each with its provenance.
 - **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`), `components.json`
-  (format `speccen.ontology.components/1`) or `domain.json` (format `speccen.ontology.domain/1`).
+  (format `speccen.ontology.components/1`), `domain.json` (format `speccen.ontology.domain/1`) or
+  `behaviour.json` (format `speccen.ontology.behaviour/1`).
 - **For semantic-layer tools**, read a data store's `ossie.json`: the same structure as an Apache
   Ossie 0.3.0.dev0 semantic model, derived from `schema.json` (datasets, fields, keys, relationships).
 - **For people**, open a layer's `view.html`: a browsable diagram in one file.
 - **Facts, not meaning.** A column named like another table's key is not a relationship unless a
   foreign key says so; a class named like a role is only `inferred` to play it. Row counts are
   engine estimates. Regenerate with `/speccen:arch-ontology-data-store`,
-  `/speccen:arch-ontology-components` or `/speccen:arch-ontology-components-domain`; never edit
+  `/speccen:arch-ontology-components`, `/speccen:arch-ontology-components-domain` or
+  `/speccen:arch-ontology-components-behaviour`; never edit
   generated files by hand (`certified.json`, `classification.json` and `proposals.json` are the
   person's and the agent's).
 """
@@ -124,6 +133,21 @@ def _domain_section(units):
     return lines + [""]
 
 
+def _behaviour_section(units):
+    lines = ["## Behaviour", ""]
+    if not units:
+        return lines + ["None yet.", ""]
+    lines += ["| Codebase | Operations | Rules | Gates | Routes | Rejects | Sequences | Derived | Needs attention | Files |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+    for folder, doc in units:
+        c = doc.get("counts", {})
+        lines.append(f"| [`{_cell(doc.get('codebase', folder))}`](behaviour/{folder}/summary.md) | {c.get('operations', 0)} | {c.get('rules', 0)} "
+                     f"| {c.get('gate', 0)} | {c.get('route', 0)} | {c.get('reject', 0)} | {c.get('sequence', 0)} | {c.get('derive', 0)} "
+                     f"| {c.get('needs_attention', 0)} | [summary](behaviour/{folder}/summary.md) · [operations](behaviour/{folder}/operations/) · "
+                     f"[behaviour.json](behaviour/{folder}/behaviour.json) · [view](behaviour/{folder}/view.html) |")
+    return lines + [""]
+
+
 def build_index(ontology_root):
     """The text of <ontology-root>/index.md: every layer it finds, in a fixed order."""
     root = pathlib.Path(ontology_root)
@@ -135,6 +159,9 @@ def build_index(ontology_root):
     domains = _units(root, "domain", "domain.json", DOMAIN_FORMAT)
     if domains:
         lines += _domain_section(domains)
+    behaviours = _units(root, "behaviour", "behaviour.json", BEHAVIOUR_FORMAT)
+    if behaviours:
+        lines += _behaviour_section(behaviours)
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
@@ -148,8 +175,10 @@ def store_line(ontology_root):
     stores = len(list((root / "data-stores").glob("*/schema.json")))
     codebases = len(list((root / "components").glob("*/components.json")))
     domains = len(list((root / "domain").glob("*/domain.json")))
+    behaviours = len(list((root / "behaviour").glob("*/behaviour.json")))
     parts = [p for n, p in ((stores, _plural(stores, "data store")), (codebases, _plural(codebases, "codebase")),
-                            (domains, _plural(domains, "domain inventory").replace("inventorys", "inventories"))) if n]
+                            (domains, _plural(domains, "domain inventory").replace("inventorys", "inventories")),
+                            (behaviours, _plural(behaviours, "behaviour inventory").replace("inventorys", "inventories"))) if n]
     return "- [System ontology](./architecture/ontology/index.md) — " + (", ".join(parts) or "empty")
 
 

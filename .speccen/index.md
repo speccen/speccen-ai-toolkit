@@ -25,6 +25,7 @@ type: Index
 - [Chesterton fence and dependency policy](./features/2026-12-19.chesterton_fence_and_dependency_policy/node.md) — active
 - [Factory mode](./features/2026-12-19.factory_mode/node.md) — active
 - [Components domain](./features/2026-12-19.components_domain/node.md) — active
+- [arch-ontology-components-behaviour](./features/2026-12-20.components_behaviour/node.md) — active
 
 ## Decisions
 - [Searches share the phase's `model` tier — no separate search key](./decisions/2026-11-05.code_search_tier.md) — active
@@ -136,6 +137,14 @@ type: Index
 - [Rule ids come from what a rule governs; every rule is one record in `speccen.ontology.rules/1`](./decisions/2026-12-19.rule_id_and_record_format.md) — active
 - [The domain view is a static page rendered in Python, with no JavaScript viewer](./decisions/2026-12-19.domain_view_rendered_in_python.md) — active
 - [Every rule gets a generated STE explanation from its facts; agent statements are STE too](./decisions/2026-12-20.generated_ste_explanation.md) — active
+- [Every integration rule is anchored on its operations and the call edges it governs](./decisions/2026-12-20.rules_anchored_on_operations_and_call_edges.md) — active
+- [An integration rule that reads a state links to the domain rule by its id](./decisions/2026-12-20.integration_rules_link_domain_rules_by_id.md) — active
+- [Request validation at an operation's entry is `reject`; conditions on an entity stay domain `invariant`](./decisions/2026-12-20.request_validation_is_reject.md) — active
+- [Each operation page explains its behaviour: paths, triggering rules, conditions and constraints, invariants in play](./decisions/2026-12-20.operation_page_explains_behaviour.md) — active
+- [The rule model gets a `call` element type, additively](./decisions/2026-12-20.call_element_type.md) — active
+- [The behaviour layer is written to `ontology/behaviour/<codebase>/`, one page per operation](./decisions/2026-12-20.behaviour_layer_layout.md) — active
+- [Integration rule ids per kind](./decisions/2026-12-20.integration_rule_ids.md) — active
+- [Which rules are in play for an operation, and with which provenance](./decisions/2026-12-20.rules_in_play.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -170,5 +179,7 @@ type: Index
 - [A filtered index is no visibility rule: record it inferred](./lessons/2026-12-19.filtered_index_is_no_visibility_rule.md) — active
 - [Realistic state is a string code whose value set is data, decided one component up](./lessons/2026-12-19.realistic_state_is_data_decided_upstream.md) — active
 - [Read every generated sentence before committing](./lessons/2026-12-20.read_every_generated_sentence.md) — active
+- [A validation attribute is a request rule only on a model an operation takes](./lessons/2026-12-20.attribute_reject_only_on_operation_request.md) — active
+- [Compare the guardrail lock diff with main, not only with the planned text](./lessons/2026-12-20.compare_guardrail_lock_with_main.md) — active
 
 ## Notes

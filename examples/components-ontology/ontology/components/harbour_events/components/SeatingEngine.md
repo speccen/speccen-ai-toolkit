@@ -30,4 +30,4 @@ description: "Engine SeatingEngine: operations, calls and links"
 
 | From | To | Provenance | Allowed | At | Id |
 |---|---|---|---|---|---|
-| `BookingManager.Book` | `SeatingEngine.Assign` | inferred: only implementer of ISeatingEngine (not registered) | yes | `Managers/BookingManager.cs:37` | `call:BookingManager.Book->SeatingEngine.Assign` |
+| `BookingManager.Book` | `SeatingEngine.Assign` | inferred: only implementer of ISeatingEngine (not registered) | yes | `Managers/BookingManager.cs:40` | `call:BookingManager.Book->SeatingEngine.Assign` |

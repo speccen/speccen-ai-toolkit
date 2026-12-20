@@ -1,0 +1,141 @@
+{
+  "format": "speccen.ontology.data-store/1",
+  "engine": "postgresql",
+  "engine_version": "PostgreSQL 17.2",
+  "database": "behaviourfixture",
+  "source": "catalog metadata only",
+  "counts": {
+    "schemas": 1,
+    "tables": 2,
+    "views": 0,
+    "foreign_keys": 1
+  },
+  "notes": [],
+  "tables": [
+    {
+      "schema": "sales",
+      "name": "customer",
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "email",
+          "position": 2,
+          "type": "varchar(200)",
+          "nullable": false
+        },
+        {
+          "name": "is_blocked",
+          "position": 3,
+          "type": "boolean",
+          "nullable": false,
+          "default": "false"
+        },
+        {
+          "name": "is_vip",
+          "position": 4,
+          "type": "boolean",
+          "nullable": false,
+          "default": "false"
+        },
+        {
+          "name": "tier",
+          "position": 5,
+          "type": "varchar(20)",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "name": "customer_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "unique_constraints": [
+        {
+          "name": "uq_customer_email",
+          "columns": [
+            "email"
+          ]
+        }
+      ],
+      "row_estimate": 300
+    },
+    {
+      "schema": "sales",
+      "name": "order",
+      "kind": "table",
+      "columns": [
+        {
+          "name": "id",
+          "position": 1,
+          "type": "bigint",
+          "nullable": false,
+          "identity": {
+            "generated": "ALWAYS"
+          }
+        },
+        {
+          "name": "customer_id",
+          "position": 2,
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "position": 3,
+          "type": "varchar(20)",
+          "nullable": false
+        },
+        {
+          "name": "total",
+          "position": 4,
+          "type": "numeric(12,2)",
+          "nullable": false
+        }
+      ],
+      "primary_key": {
+        "name": "order_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "name": "order_customer_id_fkey",
+          "columns": [
+            "customer_id"
+          ],
+          "references": {
+            "schema": "sales",
+            "table": "customer",
+            "columns": [
+              "id"
+            ]
+          },
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "enforced": true,
+          "trusted": true
+        }
+      ],
+      "check_constraints": [
+        {
+          "name": "ck_order_total",
+          "expression": "(total >= (0)::numeric)",
+          "enforced": true
+        }
+      ],
+      "row_estimate": 1200
+    }
+  ],
+  "views": []
+}

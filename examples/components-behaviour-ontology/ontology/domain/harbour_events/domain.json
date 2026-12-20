@@ -1,0 +1,729 @@
+{
+  "codebase": "harbour_events",
+  "components_sha256": "a189be4b2ef67f5fdb3e5227348750217ffb8efe3be5b1394216342f38651cf3",
+  "counts": {
+    "entities": 2,
+    "invariant": 2,
+    "lifecycle": 2,
+    "needs_attention": 2,
+    "reaction": 0,
+    "rules": 23,
+    "side-effect": 16,
+    "state-dependent": 0,
+    "state_properties": 2,
+    "transition": 2,
+    "visibility": 1
+  },
+  "data_store": "harbour_events",
+  "format": "speccen.ontology.domain/1",
+  "needs_attention": [
+    "`Booking.StatusCode`: the full set of states is held as data in `booking.booking_status`; the ontology does not read it.",
+    "`Event.StatusCode`: the full set of states is held as data in `events.event_status`; the ontology does not read it."
+  ],
+  "rule_format": "speccen.ontology.rules/1",
+  "rules": [
+    {
+      "condition": "(ends_at > starts_at)",
+      "enforced_at": [
+        {
+          "constraint": "event_period_check",
+          "provenance": "declared",
+          "source": "database",
+          "table": "events.event",
+          "text": "(ends_at > starts_at)"
+        }
+      ],
+      "explanation": "The database refuses a row of `events.event` unless `(ends_at > starts_at)` is true.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "events.event.ends_at",
+          "type": "column"
+        },
+        {
+          "ref": "events.event.starts_at",
+          "type": "column"
+        },
+        {
+          "ref": "Event",
+          "type": "entity"
+        },
+        {
+          "ref": "events.event",
+          "type": "table"
+        }
+      ],
+      "id": "invariant:Event@event_period_check",
+      "kind": "invariant",
+      "provenance": "declared",
+      "statement": {
+        "provenance": "inferred",
+        "text": "An event must end after it starts."
+      }
+    },
+    {
+      "condition": "((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))",
+      "enforced_at": [
+        {
+          "constraint": "invoice_party_check",
+          "provenance": "declared",
+          "source": "database",
+          "table": "billing.invoice",
+          "text": "((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))"
+        }
+      ],
+      "explanation": "The database refuses a row of `billing.invoice` unless `((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))` is true.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "billing.invoice.booking_id",
+          "type": "column"
+        },
+        {
+          "ref": "billing.invoice.organisation_id",
+          "type": "column"
+        },
+        {
+          "ref": "Invoice",
+          "type": "entity"
+        },
+        {
+          "ref": "billing.invoice",
+          "type": "table"
+        }
+      ],
+      "id": "invariant:Invoice@invoice_party_check",
+      "kind": "invariant",
+      "provenance": "declared",
+      "statement": {
+        "provenance": "inferred",
+        "text": "Each invoice names an organisation, a booking, or both."
+      }
+    },
+    {
+      "enforced_at": [
+        {
+          "file": "Data/Entities.cs",
+          "line": 12,
+          "provenance": "declared",
+          "source": "code",
+          "text": "Booking.StatusCode"
+        }
+      ],
+      "explanation": "`Booking.StatusCode` has 1 known state: `cancelled`. The database holds the full list of states in `booking.booking_status`. The ontology does not read it. 1 recorded write changes it.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "booking.booking.status_code",
+          "type": "column"
+        },
+        {
+          "ref": "Booking",
+          "type": "entity"
+        },
+        {
+          "ref": "Booking.StatusCode",
+          "type": "property"
+        }
+      ],
+      "held_as_data": "booking.booking_status",
+      "id": "lifecycle:Booking.StatusCode",
+      "kind": "lifecycle",
+      "provenance": "declared",
+      "statement": {
+        "provenance": "inferred",
+        "text": "A booking has a status. The code writes only cancelled. The other statuses are rows of the booking_status table."
+      },
+      "states": [
+        {
+          "sources": [
+            "written at Access/BookingAccess.cs:38"
+          ],
+          "value": "cancelled"
+        }
+      ],
+      "transitions": [
+        "transition:Booking.StatusCode->cancelled@BookingAccess.Cancel"
+      ]
+    },
+    {
+      "enforced_at": [
+        {
+          "file": "Data/Entities.cs",
+          "line": 25,
+          "provenance": "declared",
+          "source": "code",
+          "text": "Event.StatusCode"
+        }
+      ],
+      "explanation": "`Event.StatusCode` has 1 known state: `published`. The database holds the full list of states in `events.event_status`. The ontology does not read it. 1 recorded write changes it.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "events.event.status_code",
+          "type": "column"
+        },
+        {
+          "ref": "Event",
+          "type": "entity"
+        },
+        {
+          "ref": "Event.StatusCode",
+          "type": "property"
+        }
+      ],
+      "held_as_data": "events.event_status",
+      "id": "lifecycle:Event.StatusCode",
+      "kind": "lifecycle",
+      "provenance": "declared",
+      "statement": {
+        "provenance": "inferred",
+        "text": "An event has a status. The code writes only published. The other statuses are rows of the event_status table."
+      },
+      "states": [
+        {
+          "sources": [
+            "written at Access/EventAccess.cs:33",
+            "index filter event_upcoming_idx"
+          ],
+          "value": "published"
+        }
+      ],
+      "transitions": [
+        "transition:Event.StatusCode->published@EventAccess.SetStatus"
+      ]
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of booked_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "booking.booking",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `booked_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "booking.booking.booked_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:Booking.BookedAt@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of created_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "booking.booking",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "booking.booking.created_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:Booking.created_at@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of created_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "booking.booking_line",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "booking.booking_line.created_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:BookingLine.created_at@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of created_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "booking.check_in",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "booking.check_in.created_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:CheckIn.created_at@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of created_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "events.event",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "events.event.created_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:Event.created_at@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of created_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "billing.invoice",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "billing.invoice.created_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:Invoice.created_at@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of created_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "billing.invoice_line",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "billing.invoice_line.created_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:InvoiceLine.created_at@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of created_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "billing.payment",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "billing.payment.created_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:Payment.created_at@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of created_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "core.person",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "core.person.created_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:Person.created_at@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of created_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "billing.refund",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "billing.refund.created_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:Refund.created_at@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default false",
+      "enforced_at": [
+        {
+          "constraint": "default of accessible",
+          "provenance": "declared",
+          "source": "database",
+          "table": "events.seat",
+          "text": "false"
+        }
+      ],
+      "explanation": "The database sets `accessible` to `false` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "events.seat.accessible",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:Seat.Accessible@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of created_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "events.seat",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "events.seat.created_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:Seat.created_at@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of created_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "booking.seat_assignment",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "booking.seat_assignment.created_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:SeatAssignment.created_at@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of created_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "events.session",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "events.session.created_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:Session.created_at@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of created_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "events.ticket_type",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "events.ticket_type.created_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:TicketType.created_at@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "effect": "database default now()",
+      "enforced_at": [
+        {
+          "constraint": "default of created_at",
+          "provenance": "declared",
+          "source": "database",
+          "table": "booking.waitlist_entry",
+          "text": "now()"
+        }
+      ],
+      "explanation": "The database sets `created_at` to `now()` when an insert gives no value.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "booking.waitlist_entry.created_at",
+          "type": "column"
+        }
+      ],
+      "id": "side-effect:WaitlistEntry.created_at@default",
+      "kind": "side-effect",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "enforced_at": [
+        {
+          "file": "Access/BookingAccess.cs",
+          "line": 38,
+          "provenance": "declared",
+          "source": "code",
+          "text": "booking!.StatusCode = \"cancelled\""
+        }
+      ],
+      "explanation": "`BookingAccess.Cancel` sets `Booking.StatusCode` to `cancelled`. No guard checks the current state. The operations `BookingManager.Book` and `BookingManager.Cancel` start it.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "booking.booking.status_code",
+          "type": "column"
+        },
+        {
+          "ref": "BookingAccess.Cancel",
+          "type": "method"
+        },
+        {
+          "ref": "BookingManager.Book",
+          "type": "operation"
+        },
+        {
+          "ref": "BookingManager.Cancel",
+          "type": "operation"
+        },
+        {
+          "ref": "Booking.StatusCode",
+          "type": "property"
+        }
+      ],
+      "guards": [],
+      "id": "transition:Booking.StatusCode->cancelled@BookingAccess.Cancel",
+      "kind": "transition",
+      "provenance": "declared",
+      "statement": {
+        "provenance": "inferred",
+        "text": "Cancel sets any booking to cancelled. The code does not check the current status."
+      },
+      "value": "cancelled"
+    },
+    {
+      "enforced_at": [
+        {
+          "file": "Access/EventAccess.cs",
+          "line": 33,
+          "provenance": "declared",
+          "source": "code",
+          "text": "ev!.StatusCode = status"
+        },
+        {
+          "file": "Managers/EventManager.cs",
+          "line": 26,
+          "provenance": "declared",
+          "source": "code",
+          "text": "EventManager.Publish → EventAccess.SetStatus(eventId, \"published\")"
+        }
+      ],
+      "explanation": "`EventAccess.SetStatus` sets `Event.StatusCode` to `published`. The value comes from `EventManager.Publish`. No guard checks the current state. The operation `EventManager.Publish` starts it.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "events.event.status_code",
+          "type": "column"
+        },
+        {
+          "ref": "EventAccess.SetStatus",
+          "type": "method"
+        },
+        {
+          "ref": "EventManager.Publish",
+          "type": "operation"
+        },
+        {
+          "ref": "Event.StatusCode",
+          "type": "property"
+        }
+      ],
+      "guards": [],
+      "id": "transition:Event.StatusCode->published@EventAccess.SetStatus",
+      "kind": "transition",
+      "provenance": "declared",
+      "statement": {
+        "provenance": "inferred",
+        "text": "An organiser publishes an event. Publish sets its status to published."
+      },
+      "value": "published"
+    },
+    {
+      "effect": "indexes only the rows that match the filter",
+      "enforced_at": [
+        {
+          "constraint": "event_upcoming_idx",
+          "provenance": "inferred",
+          "reason": "a filtered index does not hide rows; it shows that queries read the rows that match its filter",
+          "source": "database",
+          "table": "events.event",
+          "text": "((status_code)::text = 'published'::text)"
+        }
+      ],
+      "explanation": "The index `event_upcoming_idx` covers only rows where `((status_code)::text = 'published'::text)` is true. It does not hide rows.",
+      "family": "state",
+      "governs": [
+        {
+          "ref": "Event",
+          "type": "entity"
+        },
+        {
+          "ref": "events.event",
+          "type": "table"
+        }
+      ],
+      "id": "visibility:Event@event_upcoming_idx",
+      "kind": "visibility",
+      "provenance": "inferred",
+      "statement": {
+        "provenance": "inferred",
+        "text": "Queries for upcoming events read published events. The index does not hide other events."
+      }
+    }
+  ],
+  "stale": [],
+  "state_properties": [
+    {
+      "column": "status_code",
+      "entity": "Booking",
+      "file": "Data/Entities.cs",
+      "key": "Booking.StatusCode",
+      "line": 12,
+      "property": "StatusCode",
+      "provenance": "declared",
+      "reason": "a string named like a state (Status, State, Stage, StatusCode)",
+      "type": "string"
+    },
+    {
+      "column": "status_code",
+      "entity": "Event",
+      "file": "Data/Entities.cs",
+      "key": "Event.StatusCode",
+      "line": 25,
+      "property": "StatusCode",
+      "provenance": "declared",
+      "reason": "a string named like a state (Status, State, Stage, StatusCode)",
+      "type": "string"
+    }
+  ]
+}

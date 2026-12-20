@@ -10,11 +10,11 @@
 ## What it is
 
 The system ontology is a set of plain files with facts about the system, derived from a source of
-truth by the `arch-ontology-*` skills. It has three layers today — the data stores, from
+truth by the `arch-ontology-*` skills. It has four layers today — the data stores, from
 `arch-ontology-data-store`; the components layer of the codebases, from `arch-ontology-components`;
-and the domain layer, the state rules of a codebase, from `arch-ontology-components-domain` — and a
-behaviour layer (the rules that drive how components call each other) and a business capability
-layer are planned on top:
+the domain layer, the state rules of a codebase, from `arch-ontology-components-domain`; and the
+behaviour layer, the integration rules that drive how components call each other, from
+`arch-ontology-components-behaviour` — and a business capability layer is planned on top:
 
 ```
 .speccen/architecture/ontology/
@@ -45,6 +45,14 @@ layer are planned on top:
     │                                     rule on it, each with where it is enforced and its provenance
     ├── domain.json                       the full model, for scripts (rules in speccen.ontology.rules/1)
     ├── view.html                         state diagrams for people — never read by a phase
+    └── certified.json, proposals.json    the person's confirmations and the agent's proposals
+└── behaviour/<codebase>/
+    ├── summary.md                        the operations, the integration rules by kind, what needs attention
+    ├── operations/<Component>.<Operation>.md   one page per operation: its explanation, steps, the rules
+    │                                     that trigger them, the conditions and constraints, the
+    │                                     domain rules and data-store constraints in play
+    ├── behaviour.json                    the full model, for scripts (rules in speccen.ontology.rules/1)
+    ├── view.html                         operation cards for people — never read by a phase
     └── certified.json, proposals.json    the person's confirmations and the agent's proposals
 ```
 
@@ -119,6 +127,18 @@ For the domain layer:
    between states.
 3. `domain.json` only for a question across many entities. Query it rather than reading it whole.
 
+For the behaviour layer:
+
+1. The codebase's behaviour `summary.md`: every operation with its rule count, the rule catalogue by
+   kind (gates, routes, rejects, sequences, derived arguments), and "Needs attention".
+2. Only the operation pages the work touches: `operations/<Component>.<Operation>.md`. A page explains
+   the operation in STE, then lists its steps as a call tree, the rules on each step with their
+   conditions and enforcement points, the conditions and constraints (validators, attributes,
+   data-store constraints), and the domain rules in play, each with its link provenance. Read the
+   operation pages before a change to a call between components, a condition around a call, a
+   validator or an event handler.
+3. `behaviour.json` only for a question across many operations.
+
 Searches over the ontology may run as search units ([subagent-execution.md](subagent-execution.md)
 → Search), like searches over the code.
 
@@ -150,6 +170,13 @@ Searches over the ontology may run as search units ([subagent-execution.md](suba
 
   A lifecycle may therefore be incomplete. "Needs attention" says where. A statement is a
   hypothesis until it is `certified`.
+- **The behaviour layer can establish** the integration rules the source text states: calls under
+  conditions, branches that call different components, guard clauses before a call, FluentValidation
+  validators and validation attributes, compensating `catch` and `finally` blocks, event handler
+  chains, and arguments computed one call level back. **It cannot establish** conditions in other
+  forms, values traced further than one call, resilience libraries, middleware and pipelines, or
+  whether model binding enforces an attribute (that link is `inferred`). "In play" for an entity or
+  a table means the chain reaches it, not that it writes it, so such a link is `inferred`.
 - **It is a snapshot.** It may lag behind the code. Before a finding rests on it, check it
   against the code's own data definitions (migrations, models, DDL scripts, ORM mappings):
   - Agreement: cite both.
@@ -166,7 +193,9 @@ Cite an ontology fact like code evidence, with its path and the fact:
 or, for a component link, with its id and provenance:
 `ontology: components/<codebase>/components/BookingManager.md — call:BookingManager.Book->PricingEngine.Price (declared, Managers/BookingManager.cs:34)`,
 or, for a state rule, with its rule id and provenance:
-`ontology: domain/<codebase>/entities/Order.md — transition:Order.Status->Submitted@OrderAccess.Submit (declared, Access/OrderAccess.cs:29)`.
+`ontology: domain/<codebase>/entities/Order.md — transition:Order.Status->Submitted@OrderAccess.Submit (declared, Access/OrderAccess.cs:29)`,
+or, for an integration rule, with its rule id and provenance:
+`ontology: behaviour/<codebase>/operations/OrderManager.Place.md — gate:OrderManager.Place->ReviewAccess.Flag#7271d49c (declared, Managers/OrderManager.cs:50)`.
 Quote only the rows the finding needs; never copy whole pages or `schema.json` into the bundle.
 
 ## When the work changes a data store
@@ -179,7 +208,10 @@ Likewise, when the change adds, removes or rewires components, operations or dat
 codebase the components layer describes, Phase 06 reports that layer as stale
 (`/speccen:arch-ontology-components`). When the change alters how an entity's state is written,
 guarded, saved, filtered or raised as an event, Phase 06 reports the domain layer as stale
-(`/speccen:arch-ontology-components-domain`). No phase regenerates any of them.
+(`/speccen:arch-ontology-components-domain`). When the change alters a call between components, a
+condition or guard clause around a call, a validator, a `catch` or `finally` block around a call, or
+an event handler, Phase 06 reports the behaviour layer as stale
+(`/speccen:arch-ontology-components-behaviour`). No phase regenerates any of them.
 
 ## When it is missing or incomplete
 

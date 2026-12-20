@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The shared rule model of the system ontology: one record format for every business rule.
 
-Standard library only. Every rule skill (arch-ontology-components-domain, and later
+Standard library only. Every rule skill (arch-ontology-components-domain and
 arch-ontology-components-behaviour) loads this file by path and builds its rules with make_rule, so
 both write one format. The format is described in rule-model.md, next to this file.
 

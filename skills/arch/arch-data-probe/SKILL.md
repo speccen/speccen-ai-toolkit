@@ -91,6 +91,13 @@ ready hypothesis bases, each with its file and line:
 - a lifecycle's states and transitions: which status values the code writes, and which operation
   writes them.
 
+When the codebase has a behaviour layer (`.speccen/architecture/ontology/behaviour/<codebase>/`), read the
+operation pages (`operations/<Component>.<Operation>.md`) of the operations whose chains reach the question's
+table. Their rules give hypothesis bases for data that is never written:
+- a `gate` rule: the write happens only when its condition holds;
+- a `reject` rule: a guard clause, validator or attribute ends the operation before the write;
+- a `route` rule: another branch calls another component, which does not write the table.
+
 A rule stays a basis, not a conclusion, until a query confirms it.
 
 ## Step 3 — Plan the round

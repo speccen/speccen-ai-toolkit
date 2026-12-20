@@ -42,6 +42,12 @@ change the state of. Their state rules are references for every domain: transiti
 invariants, side effects, query filters and reactions, each with its enforcement points. A change that
 bypasses or weakens one of them breaks a reference. An `inferred` rule or statement is a hypothesis to
 check in the code, never a reference on its own.
+When `.speccen/architecture/ontology/behaviour/` exists, also read the operation pages
+(`behaviour/<codebase>/operations/<Component>.<Operation>.md`) of the operations whose steps the changed
+units are in. Their integration rules are references for every domain: gates, routes, rejects,
+compensating `catch` blocks, event handler chains and derived arguments, each with its condition and
+enforcement point. A change that drops, reorders or bypasses one of them breaks a reference, with the same
+`inferred` caution.
 
 ## 3a. The kind of each intent item
 

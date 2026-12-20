@@ -1,0 +1,9 @@
+{
+  "statements": {
+    "gate:BookingManager.Book->BillingManager.Invoice#2425a422": "A free booking gets no invoice.",
+    "reject:BookingManager.Book#7f171a30": "One booking can have at most 10 seats.",
+    "sequence:BookingManager.Book@catch#93feee0a": "When no seats are left, the booking is cancelled.",
+    "derive:BookingManager.Book->BookingAccess.Create.price": "The booking stores the price that the pricing engine calculates.",
+    "reject:BookRequest.Quantity@Range": "A booking request asks for 1 to 10 seats."
+  }
+}

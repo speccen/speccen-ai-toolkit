@@ -34,11 +34,11 @@ Model: [`Booking`](../../../components/harbour_events/models/Booking.md) in the 
 
 ### `transition:Booking.StatusCode->cancelled@BookingAccess.Cancel`
 
-- Explanation: `BookingAccess.Cancel` sets `Booking.StatusCode` to `cancelled`. No guard checks the current state. The operation `BookingManager.Cancel` starts it.
+- Explanation: `BookingAccess.Cancel` sets `Booking.StatusCode` to `cancelled`. No guard checks the current state. The operations `BookingManager.Book` and `BookingManager.Cancel` start it.
 - Provenance: **declared**
 - Statement (inferred): Cancel sets any booking to cancelled. The code does not check the current status.
 - To: `cancelled`
-- Operations: [`BookingManager.Cancel`](../../../components/harbour_events/components/BookingManager.md)
+- Operations: [`BookingManager.Book`](../../../components/harbour_events/components/BookingManager.md), [`BookingManager.Cancel`](../../../components/harbour_events/components/BookingManager.md)
 - Governs: column `booking.booking.status_code`, method `BookingAccess.Cancel`, property `Booking.StatusCode`
 - Enforced at:
   - `Access/BookingAccess.cs:38` — `booking!.StatusCode = "cancelled"` (declared)

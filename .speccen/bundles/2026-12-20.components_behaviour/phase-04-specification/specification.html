@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>arch-ontology-components-behaviour — Specification</title>
+<style>
+:root{color-scheme:light dark;--fg:#222;--bg:#fff;--muted:#555;--line:#ccc;--head:#f0f0f0;--code:#f3f3f3;--req:#fffdf3}
+@media (prefers-color-scheme:dark){:root{--fg:#ddd;--bg:#1b1b1b;--muted:#aaa;--line:#444;--head:#2a2a2a;--code:#2c2c2c;--req:#2a2618} svg text{fill:#ddd} svg path{fill:none} svg marker path{fill:#888}}
+body{font-family:system-ui,sans-serif;margin:1.5em 2em;line-height:1.5;color:var(--fg);background:var(--bg)}
+nav a{margin-right:1em} code{background:var(--code);padding:0 .2em;border-radius:3px}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em} th,td{border:1px solid var(--line);padding:.3em .5em;vertical-align:top;text-align:left} th{background:var(--head)}
+pre.flow{background:var(--code);border:1px solid var(--line);padding:1em;overflow:auto;font-size:12px;line-height:1.2}
+details.req{border-left:4px solid #FFC000;padding:.3em 1em;margin:.8em 0;background:var(--req)} .note{color:var(--muted);font-style:italic}
+.delta{background:#fff3c4;color:#222} svg text.dark{fill:#222} svg marker path{fill:#888} svg{width:100%;max-height:220px}
+</style></head><body>
+<a id="top"></a>
+<h1>arch-ontology-components-behaviour — Specification</h1>
+<nav><a href="../index.md">Index</a><a href="../STATE.md">State</a><a href="../log.md">Log</a><a href="./specification.md">Markdown projection</a></nav>
+<a id="built"></a>
+<h2>At a glance</h2><p>The ontology gets a fourth layer, <span class='delta'>behaviour/</span>. It records the integration rules on the call chains of a codebase. Each operation gets one page that explains its behaviour.</p><svg viewBox="0 0 980 170" role="img" aria-label="Layers of the system ontology" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#888"/></marker></defs>
+<g font-family="sans-serif" font-size="13">
+<rect x="10" y="20" width="170" height="50" rx="6" fill="#4472C4"/><text x="95" y="50" fill="#fff" text-anchor="middle">data-stores/</text>
+<rect x="250" y="20" width="170" height="50" rx="6" fill="#ADB9CA"/><text class="dark" x="335" y="50" text-anchor="middle">components/</text>
+<rect x="490" y="20" width="170" height="50" rx="6" fill="#ADB9CA"/><text class="dark" x="575" y="50" text-anchor="middle">domain/</text>
+<rect x="720" y="14" width="250" height="62" rx="6" fill="#FFC000" stroke="#000" stroke-width="2"/><text class="dark" x="845" y="40" text-anchor="middle" font-weight="bold">behaviour/  (new)</text><text class="dark" x="845" y="60" text-anchor="middle" font-size="11">integration rules · a page per operation</text>
+<path d="M180 45 H245" stroke="#888" marker-end="url(#a)"/><path d="M420 45 H485" stroke="#888" marker-end="url(#a)"/><path d="M660 45 H725" stroke="#888" marker-end="url(#a)"/>
+<path d="M335 70 V110 H845 V75" fill="none" stroke="#888" marker-end="url(#a)"/><text x="590" y="128" text-anchor="middle">operations, calls, method_chains (required)</text>
+<path d="M95 70 V150 H900 V75" fill="none" stroke="#888" stroke-dasharray="3" marker-end="url(#a)"/><text x="500" y="164" text-anchor="middle" fill="#333">checks, unique keys, foreign keys of reached tables (in play)</text>
+</g></svg>
+<h2>1. What is being built</h2>
+<p>The system ontology has three layers: data stores, components and domain (state rules). This feature adds the fourth layer, <strong>behaviour</strong>. The behaviour layer records the <strong>integration rules</strong> of a .NET / EF Core codebase. An integration rule controls how one component calls the next along the call chain of an operation. There are five kinds:</p>
+<table><thead><tr><th>Kind</th><th>The rule says</th></tr></thead><tbody>
+<tr><td><code>gate</code></td><td>the next component call happens only if the rule holds</td></tr>
+<tr><td><code>route</code></td><td>the rule chooses which component is called</td></tr>
+<tr><td><code>reject</code></td><td>the rule ends the operation</td></tr>
+<tr><td><code>sequence</code></td><td>the rule sets the order of calls, or undoes earlier calls</td></tr>
+<tr><td><code>derive</code></td><td>the rule computes what the next call receives</td></tr>
+</tbody></table>
+<p>The Architect asked that the layer explains behaviour: "the ontology detailts needs to explain the behaviour, the business rules triggering the behaviour, the conditions and contraints, invariants in play, ...". So each operation gets one page. The page shows:</p>
+<ol>
+<li>the steps of the operation, as a call tree;</li>
+<li>the rules that trigger, block, route, end or feed each step;</li>
+<li>the conditions and constraints on the way;</li>
+<li>the invariants in play, linked to the domain and data-store layers.</li>
+</ol>
+<p>The layer is an inventory for AI agents and skills first and for people second. It records facts with provenance, not verdicts.</p>
+<p>Out of scope: the business capability layer; languages other than C#; any change to what the data-store, components or domain skills read; configuration values.</p>
+<a id="exists"></a>
+<h2>2. What already exists</h2>
+<ul>
+<li><code>arch-ontology-components</code> writes <code>components.json</code>: components, operations, calls, <code>method_chains</code> and data links. It keeps <strong>one call record per caller and callee</strong>, at the first call site. A second call site of the same pair has no record of its own.</li>
+<li><code>arch-ontology-components-domain</code> writes <code>domain.json</code>: state rules in the shared rule format. Its scanner has text helpers that find the conditions around any statement (<code>_guards</code>) and every method call with its arguments (<code>_invocations</code>).</li>
+<li>No code reads <code>try</code> / <code>catch</code> / <code>finally</code>, early <code>return</code> statements or validator classes.</li>
+<li><code>skills/arch/rule_model.py</code> already knows the five integration kinds. Its documented element types have no <code>call</code>.</li>
+<li>No fixture or sample has an integration rule between components.</li>
+</ul>
+<a id="decisions"></a>
+<h2>3. Decisions and constraints</h2>
+<table><thead><tr><th>Decision</th><th>Source</th></tr></thead><tbody>
+<tr><td>Every integration rule is anchored on its operations and the call edges it governs</td><td>DD-1, ADR <code>rules_anchored_on_operations_and_call_edges</code> (pending)</td></tr>
+<tr><td>An integration rule that reads a state links to the domain rule by its id</td><td>DD-2, ADR <code>integration_rules_link_domain_rules_by_id</code> (pending)</td></tr>
+<tr><td>Request validation at an operation's entry is <code>reject</code>; conditions on an entity stay domain <code>invariant</code></td><td>DD-3, ADR <code>request_validation_is_reject</code> (pending)</td></tr>
+<tr><td>The skill requires the components layer and reads the domain layer when it exists</td><td>DD-4</td></tr>
+<tr><td>The same readers as the domain layer are wired in</td><td>DD-5, DD-16</td></tr>
+<tr><td>Each operation page explains its behaviour</td><td>DD-6, ADR <code>operation_page_explains_behaviour</code> (pending)</td></tr>
+<tr><td>The scanner finds every call site itself and matches it to the call record</td><td>DD-7</td></tr>
+<tr><td>The rule model gets a <code>call</code> element type, additively</td><td>DD-8, ADR <code>call_element_type</code> (pending)</td></tr>
+<tr><td>The layer is written to <code>ontology/behaviour/&lt;codebase&gt;/</code>, one page per operation</td><td>DD-9, ADR <code>behaviour_layer_layout</code> (pending)</td></tr>
+<tr><td>Three new readers: early return, <code>try</code>/<code>catch</code>/<code>finally</code>, FluentValidation</td><td>DD-10</td></tr>
+<tr><td>A <code>derive</code> rule is traced one call level</td><td>DD-11; standing <code>transition_value_one_call_level</code></td></tr>
+<tr><td>Integration rule ids per kind</td><td>DD-12, ADR <code>integration_rule_ids</code> (pending)</td></tr>
+<tr><td>The rules in play for an operation, with their link provenance</td><td>DD-13, ADR <code>rules_in_play</code> (pending)</td></tr>
+<tr><td>Handler chains of raised events are steps of the operation</td><td>DD-14; standing <code>state_and_component_side_of_a_rule</code></td></tr>
+<tr><td>Sample, needs attention, view</td><td>DD-15, DD-17, DD-18</td></tr>
+</tbody></table>
+<p>The design complies with seventeen standing decisions (Phase 03 ADR table): among them the shared rule model, stable rule ids, provenance on every link, the certification file, the layer-aware index, configuration values never recorded and the generated STE explanation.</p>
+<a id="how"></a>
+<h2>4. How it will be built</h2>
+<h3>Target-state flow</h3><pre class='flow'>        ┌───────────────────────────────────────────────┐
+        │ inspect_behaviour.py &lt;source&gt; --name --root   │
+        └───────────────────────┬───────────────────────┘
+                                ▼
+                     ┌─────────────────────┐
+                     │ source is a folder? │──no──► exit 2
+                     └──────────┬──────────┘
+                                │yes
+                                ▼
+                  ┌──────────────────────────────┐
+                  │ components.json present,     │──no──► exit 2: run /speccen:arch-ontology-components
+                  │ valid, format components/1?  │
+                  └──────────────┬───────────────┘
+                                 │yes
+                                 ▼
+                  ┌──────────────────────────────┐
+                  │ domain.json present?         │──yes─► read it; must be format domain/1, else exit 2
+                  └──────────────┬───────────────┘        record its SHA-256
+                                 │no: record &quot;no domain layer&quot; (needs attention)
+                                 ▼
+                  ┌──────────────────────────────┐
+                  │ data store named and         │──named, missing──► exit 2
+                  │ schema.json present?         │
+                  └──────────────┬───────────────┘
+                                 ▼
+                  ┌──────────────────────────────┐
+                  │ read certified.json,         │
+                  │ proposals.json (optional)    │
+                  │ scan_behaviour.scan(source)  │
+                  └──────────────┬───────────────┘
+                                 ▼
+                  ┌──────────────────────────────┐
+                  │ build: match call sites to   │
+                  │ call records; rules per kind │
+                  │ (gate, route, reject,        │
+                  │ sequence, derive); links to  │
+                  │ domain rules; rules in play  │
+                  │ per operation; explanations  │
+                  └──────────────┬───────────────┘
+                                 ▼
+                  ┌──────────────────────────────┐
+                  │ any output holds a config    │──yes─► exit 4, nothing written
+                  │ value?                       │
+                  └──────────────┬───────────────┘
+                                 │no
+                                 ▼
+                  ┌──────────────────────────────┐
+                  │ write behaviour.json,        │
+                  │ summary.md, operations/*.md, │
+                  │ view.html; delete stale      │
+                  │ pages; rebuild index.md;     │
+                  │ print counts + store line    │──► exit 0
+                  └──────────────────────────────┘
+</pre>
+<p>The skill has the four scripts of every layer skill. <code>scan_behaviour.py</code> finds every call site, its conditions, early returns and <code>try</code> context, its arguments, the validators and the events. <code>behaviour_model.py</code> matches the sites to the call records, builds the rules, links them to the domain layer and puts each operation together. <code>render_behaviour_view.py</code> writes <code>view.html</code>. <code>inspect_behaviour.py</code> checks the inputs, writes the files and rebuilds the index.</p>
+<p>Plan phases, each with its reason:</p>
+<table><thead><tr><th>Phase</th><th>What</th><th>Why</th></tr></thead><tbody>
+<tr><td>1</td><td>fixture, seams, failing tests</td><td>each Proof test must fail on an assertion first</td></tr>
+<tr><td>2</td><td>rule model and index</td><td>the format and the index accept the layer before the first writer</td></tr>
+<tr><td>3</td><td>behaviour scanner</td><td>the rules sit on call sites that the components layer records once only</td></tr>
+<tr><td>4</td><td>behaviour model</td><td>sites become rules, links and operations</td></tr>
+<tr><td>5</td><td>pages, view, entry script</td><td>agents read pages, people read the view</td></tr>
+<tr><td>6</td><td>skill, readers, sample</td><td>the layer must be found and used</td></tr>
+<tr><td>7</td><td>validation</td><td>the whole suite passes and every generated sentence is read</td></tr>
+</tbody></table>
+<a id="requirements"></a>
+<h2>Requirements &amp; acceptance scenarios</h2>
+<details class='req' open><summary><strong>Requirement R-1: The rule model has a <code>call</code> element type</strong></summary>
+<p>The system SHALL accept and document <code>call</code> as an element type of <code>governs</code>, without a format change.</p>
+<h4>Scenario: a gate on a call</h4>
+<ul>
+<li>WHEN a <code>gate</code> rule has <code>governs</code> <code>{"type": "call", "ref": "OrderManager.Place-&gt;ReviewAccess.Flag"}</code></li>
+<li>THEN <code>rule_model.validate</code> reports no problem, and <code>rule-model.md</code> lists <code>call</code> and one id example per integration kind</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-2: The components layer is required; the domain layer is read when present</strong></summary>
+<p>The system SHALL stop without the components layer, read the domain layer when it exists, and record the SHA-256 of each layer it read.</p>
+<h4>Scenario: missing components layer</h4>
+<ul>
+<li>WHEN <code>components/&lt;codebase&gt;/components.json</code> does not exist</li>
+<li>THEN the exit code is 2, the message names <code>/speccen:arch-ontology-components</code>, and nothing is written</li>
+</ul>
+<h4>Scenario: foreign domain layer</h4>
+<ul>
+<li>WHEN <code>domain.json</code> has another format</li>
+<li>THEN the exit code is 2</li>
+</ul>
+<h4>Scenario: no domain layer</h4>
+<ul>
+<li>WHEN no <code>domain.json</code> exists</li>
+<li>THEN the run succeeds, <code>domain_sha256</code> is <code>null</code>, and needs attention names the missing domain layer</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-3: Every call site is found</strong></summary>
+<p>The system SHALL find every call site of a component call, with its own location, and match it to the call record of its caller and callee.</p>
+<h4>Scenario: two sites of one pair</h4>
+<ul>
+<li>WHEN <code>OrderManager.Place</code> calls <code>OrderAccess.Cancel</code> in a <code>catch</code> block and, through <code>Fulfil</code>, in a <code>switch</code></li>
+<li>THEN both sites are found with their own file and line, and both match <code>call:OrderManager.Place-&gt;OrderAccess.Cancel</code></li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-4: Gates</strong></summary>
+<p>The system SHALL record a call under a condition with no other calling branch as a <code>gate</code> rule, with the condition as written.</p>
+<h4>Scenario: review gate</h4>
+<ul>
+<li>WHEN <code>Place</code> calls <code>ReviewAccess.Flag</code> inside <code>if (order.Total &gt; 1000)</code></li>
+<li>THEN <code>gate:OrderManager.Place-&gt;ReviewAccess.Flag#&lt;hash&gt;</code> exists, <code>declared</code>, with the condition at its line</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-5: Routes</strong></summary>
+<p>The system SHALL record an <code>if</code>/<code>else</code> chain or a <code>switch</code> whose branches call different components as one <code>route</code> rule with its branches.</p>
+<h4>Scenario: route by if and else</h4>
+<ul>
+<li>WHEN <code>Place</code> calls <code>VipDeskAccess.Notify</code> if <code>customer.IsVip</code> and <code>MailAccess.Send</code> otherwise</li>
+<li>THEN one route has the two branches, and neither call has a gate</li>
+</ul>
+<h4>Scenario: route by switch on a state</h4>
+<ul>
+<li>WHEN <code>Fulfil</code> switches on <code>order.Status</code>, <code>Paid</code> calls <code>ShippingAccess.Ship</code> and <code>Draft</code> calls <code>OrderAccess.Cancel</code></li>
+<li>THEN <code>route:OrderManager.Fulfil#&lt;hash&gt;</code> has the two branches and governs <code>OrderManager.Fulfil</code> and <code>OrderManager.Place</code></li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-6: Rejects</strong></summary>
+<p>The system SHALL record throw guards and early returns before a later call, validators, and validation attributes on request models as <code>reject</code> rules.</p>
+<h4>Scenario: throw and early return</h4>
+<ul>
+<li>WHEN <code>Place</code> throws <code>ArgumentException</code> if <code>req.Quantity &gt; 50</code>, and returns if <code>customer.IsBlocked</code></li>
+<li>THEN one reject has <code>throws</code> <code>ArgumentException</code>, and one reject has <code>returns</code></li>
+</ul>
+<h4>Scenario: validator and attribute</h4>
+<ul>
+<li>WHEN <code>PlaceOrderValidator</code> checks <code>PlaceOrderRequest</code>, and <code>Quantity</code> has <code>[Range(1, 100)]</code></li>
+<li>THEN <code>reject:PlaceOrderRequest@PlaceOrderValidator</code> governs <code>OrderManager.Place</code>, and <code>reject:PlaceOrderRequest.Quantity@Range</code> has a <code>declared</code> point and an <code>inferred</code> operation link with its reason</li>
+</ul>
+<h4>Scenario: validator of an unused model</h4>
+<ul>
+<li>WHEN <code>OrphanValidator</code> checks a model that no operation takes</li>
+<li>THEN needs attention lists it, and no rule is recorded for it</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-7: Sequences</strong></summary>
+<p>The system SHALL record a <code>catch</code> or <code>finally</code> block that calls a component, and the handler chain of a raised event, as <code>sequence</code> rules.</p>
+<h4>Scenario: compensation</h4>
+<ul>
+<li>WHEN <code>PaymentAccess.Charge</code> sits in a <code>try</code> whose <code>catch</code> calls <code>OrderAccess.Cancel</code></li>
+<li>THEN <code>sequence:OrderManager.Place@catch#&lt;hash&gt;</code> has <code>protects</code> <code>PaymentAccess.Charge</code> and <code>undoes</code> <code>OrderAccess.Cancel</code></li>
+</ul>
+<h4>Scenario: event handler chain</h4>
+<ul>
+<li>WHEN <code>ShippingAccess.Ship</code> publishes <code>OrderShipped</code> and <code>OrderShippedHandler</code> handles it</li>
+<li>THEN <code>sequence:OrderShipped=&gt;OrderShippedHandler.Handle</code> holds the handler chain, which reaches <code>MailAccess.Send</code></li>
+</ul>
+<h4>Scenario: empty catch</h4>
+<ul>
+<li>WHEN a <code>catch</code> block calls nothing and does not rethrow</li>
+<li>THEN needs attention lists it, and no sequence rule is recorded for it</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-8: Derived arguments</strong></summary>
+<p>The system SHALL record an argument computed from an earlier call or an expression as a <code>derive</code> rule, traced one call level.</p>
+<h4>Scenario: price from the pricing engine</h4>
+<ul>
+<li>WHEN <code>Place</code> passes <code>price</code>, the result of <code>PricingEngine.Quote</code>, to <code>OrderAccess.Create</code></li>
+<li>THEN a <code>derive</code> rule has the argument <code>price</code>, the callee parameter and the source <code>PricingEngine.Quote</code></li>
+</ul>
+<h4>Scenario: plain parameter</h4>
+<ul>
+<li>WHEN an argument is a plain parameter such as <code>req.CustomerId</code></li>
+<li>THEN no derive rule is recorded for it</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-9: Links to the domain layer</strong></summary>
+<p>The system SHALL link an integration rule whose condition reads a state property to the domain rules by id, with the weaker provenance.</p>
+<h4>Scenario: switch on a state</h4>
+<ul>
+<li>WHEN the domain layer exists</li>
+<li>THEN the <code>Fulfil</code> route links to <code>lifecycle:Order.Status</code> and <code>state-dependent:Order.Status@OrderManager.Fulfil</code></li>
+</ul>
+<h4>Scenario: no domain layer</h4>
+<ul>
+<li>WHEN no domain layer exists</li>
+<li>THEN the same route has no links</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-10: Rules in play</strong></summary>
+<p>The system SHALL list, per operation, the domain rules and data-store constraints in play, each with its link provenance.</p>
+<h4>Scenario: in play for Place</h4>
+<ul>
+<li>WHEN the operation is <code>OrderManager.Place</code></li>
+<li>THEN it lists the transition to <code>Shipped</code> (rule provenance), the <code>Fulfil</code> state-dependent rule (<code>declared</code>), <code>lifecycle:Order.Status</code> (<code>inferred</code>, "the chain reaches its table"), and <code>ck_order_total</code> and the foreign key on <code>customer_id</code> (<code>inferred</code>)</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-11: Operation pages explain behaviour</strong></summary>
+<p>The system SHALL write one page per operation with an STE explanation and the sections Steps, Rules triggering the behaviour, Conditions and constraints, and Invariants in play.</p>
+<h4>Scenario: Place page</h4>
+<ul>
+<li>WHEN the run ends</li>
+<li>THEN <code>operations/OrderManager.Place.md</code> has the four sections, and its explanation names <code>ReviewAccess.Flag</code> and <code>order.Total &gt; 1000</code></li>
+</ul>
+<h4>Scenario: sentence length</h4>
+<ul>
+<li>WHEN any <code>explanation</code> in <code>behaviour.json</code> is read</li>
+<li>THEN each sentence has at most 20 words outside code spans, and every rule has an explanation</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-12: Deterministic, safe, certifiable outputs</strong></summary>
+<p>The system SHALL write the same bytes for the same code, refuse to write a configuration value, and apply certifications.</p>
+<h4>Scenario: files and determinism</h4>
+<ul>
+<li>WHEN the skill runs twice on the fixture</li>
+<li>THEN <code>behaviour.json</code>, <code>summary.md</code>, the operation pages and <code>view.html</code> are identical, and a stale operation page is deleted</li>
+</ul>
+<h4>Scenario: configuration value</h4>
+<ul>
+<li>WHEN an output would contain an <code>appsettings</code> value</li>
+<li>THEN the exit code is 4 and nothing is written</li>
+</ul>
+<h4>Scenario: certification</h4>
+<ul>
+<li>WHEN <code>certified.json</code> lists a rule id and an unknown id</li>
+<li>THEN the rule is <code>certified</code>, and the unknown id is listed as stale; every rule passes <code>rule_model.validate</code></li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-13: The index shows the behaviour layer</strong></summary>
+<p>The system SHALL add a Behaviour section to <code>index.md</code> and count behaviour inventories in the store line, and leave the other sections unchanged.</p>
+<h4>Scenario: index</h4>
+<ul>
+<li>WHEN the skill writes its layer</li>
+<li>THEN <code>index.md</code> links <code>behaviour/&lt;codebase&gt;/summary.md</code>, the other sections are unchanged, and the store line names "1 behaviour inventory"</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-14: A view for people</strong></summary>
+<p>The system SHALL write one self-contained <code>view.html</code> that uses the full window width.</p>
+<h4>Scenario: view</h4>
+<ul>
+<li>WHEN <code>view.html</code> is opened</li>
+<li>THEN it has no external link or script, no <code>max-width</code> on the body, and one card per operation with its explanation and rule ids</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-15: Readers know the behaviour layer</strong></summary>
+<p>The system SHALL name the behaviour layer in the readers: the system-ontology reference, <code>code-review</code>, <code>arch-data-probe</code>, the durable-store reference and the domain skill.</p>
+<h4>Scenario: readers</h4>
+<ul>
+<li>WHEN the reader files are read</li>
+<li>THEN each names the behaviour layer as DD-16 states, the skill names what it cannot see, and the guardrail check passes</li>
+</ul>
+</details>
+<details class='req' open><summary><strong>Requirement R-16: A worked example</strong></summary>
+<p>The system SHALL ship a behaviour sample that its <code>make_sample.py</code> regenerates exactly, on the extended realistic sample.</p>
+<h4>Scenario: sample</h4>
+<ul>
+<li>WHEN <code>make_sample.py</code> runs</li>
+<li>THEN the committed files are regenerated exactly, <code>BookingManager.Book</code> has a gate, a reject, a sequence and a derive rule, and the components and domain samples regenerate exactly too</li>
+</ul>
+</details>
+</body></html>

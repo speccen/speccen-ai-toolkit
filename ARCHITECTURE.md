@@ -363,6 +363,7 @@ Markdown version next to it.
 | The data-store layer of the system ontology (early) | `skills/arch/arch-ontology-data-store/SKILL.md` |
 | The components layer of the system ontology (early) — taxonomy, operations, call chains, data and API links | `skills/arch/arch-ontology-components/SKILL.md`; default taxonomy `skills/arch/arch-ontology-components/taxonomies/idesign.json` |
 | The domain layer of the system ontology (early) — state rules: lifecycles, invariants, side effects, visibility, reactions | `skills/arch/arch-ontology-components-domain/SKILL.md` |
+| The behaviour layer of the system ontology (early) — integration rules: gates, routes, rejects, sequences, derived arguments; one explained page per operation | `skills/arch/arch-ontology-components-behaviour/SKILL.md` |
 | The shared rule model of every rule layer | `skills/arch/rule-model.md`; `skills/arch/rule_model.py` |
 | The ontology's index, shared by every layer | `skills/arch/ontology_index.py` |
 | Probing a data store for missing data (approved, aggregate-only queries) | `skills/arch/arch-data-probe/SKILL.md`; plan format in `skills/arch/arch-data-probe/references/PLAN.md` |

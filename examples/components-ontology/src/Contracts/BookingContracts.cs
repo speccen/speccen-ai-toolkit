@@ -42,3 +42,7 @@ public enum BookingStatus
     Confirmed = 1,
     Cancelled = 9,
 }
+
+public class NoSeatsLeftException : Exception
+{
+}

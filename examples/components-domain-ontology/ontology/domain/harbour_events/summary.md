@@ -7,7 +7,7 @@ description: "State rules of harbour_events: lifecycles, transitions, invariants
 
 # Domain — `harbour_events`
 
-2 entities with state · 2 state properties · 23 rules · 2 need attention. Rule format `speccen.ontology.rules/1` (see `skills/arch/rule-model.md`). Read from `components.json` with SHA-256 `e9515337f1cf02e018170203e60a56314f4b53e24424979c8afa7d4743d0b311`.
+2 entities with state · 2 state properties · 23 rules · 2 need attention. Rule format `speccen.ontology.rules/1` (see `skills/arch/rule-model.md`). Read from `components.json` with SHA-256 `a189be4b2ef67f5fdb3e5227348750217ffb8efe3be5b1394216342f38651cf3`.
 
 Facts, not verdicts: every rule lists where it is enforced and how that is known (`declared`, `inferred`, `certified`). A statement is the agent's sentence and stays `inferred` until the person certifies the rule.
 
@@ -24,7 +24,7 @@ Facts, not verdicts: every rule lists where it is enforced and how that is known
 
 | Rule | Explanation | Statement | Provenance | Where |
 |---|---|---|---|---|
-| [`transition:Booking.StatusCode->cancelled@BookingAccess.Cancel`](entities/Booking.md) | `BookingAccess.Cancel` sets `Booking.StatusCode` to `cancelled`. No guard checks the current state. The operation `BookingManager.Cancel` starts it. | Cancel sets any booking to cancelled. The code does not check the current status. | declared | `Access/BookingAccess.cs:38` |
+| [`transition:Booking.StatusCode->cancelled@BookingAccess.Cancel`](entities/Booking.md) | `BookingAccess.Cancel` sets `Booking.StatusCode` to `cancelled`. No guard checks the current state. The operations `BookingManager.Book` and `BookingManager.Cancel` start it. | Cancel sets any booking to cancelled. The code does not check the current status. | declared | `Access/BookingAccess.cs:38` |
 | [`transition:Event.StatusCode->published@EventAccess.SetStatus`](entities/Event.md) | `EventAccess.SetStatus` sets `Event.StatusCode` to `published`. The value comes from `EventManager.Publish`. No guard checks the current state. The operation `EventManager.Publish` starts it. | An organiser publishes an event. Publish sets its status to published. | declared | `Access/EventAccess.cs:33`, `Managers/EventManager.cs:26` |
 
 ### Cross-field invariants
