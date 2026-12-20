@@ -1,0 +1,15 @@
+---
+type: Log
+---
+
+# Workflow History
+
+## 2026-12-20
+
+- **09:10 — FEATURE ANALYSIS → CODE ANALYSIS** — delegate gate check passed ([summary](./phase-01-feature-analysis/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
+- **09:06 — FEATURE ANALYSIS** — yes
+- **09:04 — FEATURE ANALYSIS** — session start answers: prefix 2026-12-20; kind refactoring; mode autonomous; tests none → refused (`none` is not allowed for a refactoring), asked again: light
+- **09:03 — FEATURE ANALYSIS** — continue the work
+- **09:03 — FEATURE ANALYSIS** — request, as given to `/speccen:start` from the analysis report ([files/analysis-report.md](./files/analysis-report.md)): behaviour-ontology-navigation — make the behaviour ontology readable and navigable for a human: (1) anchors in the domain view per entity, lifecycle and rule, with back-links to operations; (2) a link scheme from the behaviour view and operation pages to the components view (#o=, #c=, #m=), the data-store view (#t=) and the domain anchors, plus rule badge ↔ rule row links; (3) state changes on steps — join the domain transition and reaction rules to steps by method; (4) readability — business sentence first, human labels with ids in tooltips, colour and legend per kind, file:line folded, rejects at the operation's entry, grouped database defaults, in-play invariants and constraints shown in the view, a search box. Design choice: link to the components view's #o= trace rather than embed a chain diagram. Builds on bundle 2026-12-20.components_behaviour (PR #70).
+- **(earlier session) — before the bundle** — a human should be able to navigate around
+- **(earlier session) — before the bundle** — the generated HTML for the behaviour ontology is lacking human readability, links to the other ontology parts, eg. from the biz operations mentioned to components ontology, and even to the components domain, cause a behaviour is triggered by domain state changes anyway; analyze and report to me;
