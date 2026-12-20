@@ -330,7 +330,7 @@
         "MailAccess"
       ],
       "component": "BookingManager",
-      "explanation": "`BookingManager.Book` reaches 13 component methods. `BookingManager.Book` throws `ArgumentException` when `request.Quantity > 10` is true. Then the 6 later component calls do not happen. `BookingManager.Book` passes `ticketType` to `PricingEngine.Price` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. `BookingManager.Book` passes `price` to `BookingAccess.Create` as `price`. The value comes from `PricingEngine.Price`. `BookingManager.Book` passes `ticketType` to `BookingAccess.Create` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. `SeatingEngine.Assign` passes `seats` to `BookingAccess.AssignSeats` as `seats`. The value comes from `EventAccess.FreeSeats`. When `NoSeatsLeftException` occurs in `SeatingEngine.Assign`, `BookingManager.Book` calls `BookingAccess.Cancel`. Then it throws the error again. `BookingManager.Book` calls `BillingManager.Invoice` only when `price > 0` is true. `InvoicingEngine.Compose` passes `_clock.Today()` to `BillingAccess.CreateInvoice` as `issuedOn`. The caller calculates the value. `InvoicingEngine.Compose` passes `lines` to `BillingAccess.CreateInvoice` as `lines`. The value comes from `BookingAccess.Lines`. `BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`. `BookRequest.Quantity` has the attribute `[Range(1, 10)]`. Model binding can reject a request that breaks it. It reaches the tables `billing.invoice`, `billing.invoice_line`, `booking.booking`, `booking.booking_line`, `booking.seat_assignment`, `core.Speakers`, `events.seat` and `events.ticket_type`. 12 domain rules and 20 data-store constraints are in play.",
+      "explanation": "`BookingManager.Book` reaches 13 component methods. It sets `Booking.StatusCode` to `cancelled`. `BookingManager.Book` throws `ArgumentException` when `request.Quantity > 10` is true. Then the 6 later component calls do not happen. `BookingManager.Book` passes `ticketType` to `PricingEngine.Price` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. `BookingManager.Book` passes `price` to `BookingAccess.Create` as `price`. The value comes from `PricingEngine.Price`. `BookingManager.Book` passes `ticketType` to `BookingAccess.Create` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. `SeatingEngine.Assign` passes `seats` to `BookingAccess.AssignSeats` as `seats`. The value comes from `EventAccess.FreeSeats`. When `NoSeatsLeftException` occurs in `SeatingEngine.Assign`, `BookingManager.Book` calls `BookingAccess.Cancel`. Then it throws the error again. `BookingManager.Book` calls `BillingManager.Invoice` only when `price > 0` is true. `InvoicingEngine.Compose` passes `_clock.Today()` to `BillingAccess.CreateInvoice` as `issuedOn`. The caller calculates the value. `InvoicingEngine.Compose` passes `lines` to `BillingAccess.CreateInvoice` as `lines`. The value comes from `BookingAccess.Lines`. `BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`. `BookRequest.Quantity` has the attribute `[Range(1, 10)]`. Model binding can reject a request that breaks it. It reaches the tables `billing.invoice`, `billing.invoice_line`, `booking.booking`, `booking.booking_line`, `booking.seat_assignment`, `core.Speakers`, `events.seat` and `events.ticket_type`. 12 domain rules and 20 data-store constraints are in play.",
       "file": "Managers/BookingManager.cs",
       "id": "BookingManager.Book",
       "in_play": [
@@ -687,6 +687,15 @@
           "rules": [
             "sequence:BookingManager.Book@catch#93feee0a"
           ],
+          "state_changes": [
+            {
+              "kind": "transition",
+              "property": "Booking.StatusCode",
+              "provenance": "declared",
+              "rule": "transition:Booking.StatusCode->cancelled@BookingAccess.Cancel",
+              "value": "cancelled"
+            }
+          ],
           "steps": [],
           "to": "BookingAccess.Cancel"
         },
@@ -762,7 +771,7 @@
     {
       "apis": [],
       "component": "BookingManager",
-      "explanation": "`BookingManager.Cancel` reaches 1 component method. It reaches the table `booking.booking`. 4 domain rules and 4 data-store constraints are in play. No integration rule controls it.",
+      "explanation": "`BookingManager.Cancel` reaches 1 component method. It sets `Booking.StatusCode` to `cancelled`. It reaches the table `booking.booking`. 4 domain rules and 4 data-store constraints are in play. No integration rule controls it.",
       "file": "Managers/BookingManager.cs",
       "id": "BookingManager.Cancel",
       "in_play": [
@@ -840,6 +849,15 @@
           "file": "Managers/BookingManager.cs",
           "line": 55,
           "rules": [],
+          "state_changes": [
+            {
+              "kind": "transition",
+              "property": "Booking.StatusCode",
+              "provenance": "declared",
+              "rule": "transition:Booking.StatusCode->cancelled@BookingAccess.Cancel",
+              "value": "cancelled"
+            }
+          ],
           "steps": [],
           "to": "BookingAccess.Cancel"
         }
@@ -1126,7 +1144,7 @@
     {
       "apis": [],
       "component": "EventManager",
-      "explanation": "`EventManager.Publish` reaches 1 component method. It reaches the table `events.event`. 5 domain rules and 3 data-store constraints are in play. No integration rule controls it.",
+      "explanation": "`EventManager.Publish` reaches 1 component method. It sets `Event.StatusCode` to `published`. It reaches the table `events.event`. 5 domain rules and 3 data-store constraints are in play. No integration rule controls it.",
       "file": "Managers/EventManager.cs",
       "id": "EventManager.Publish",
       "in_play": [
@@ -1202,6 +1220,15 @@
           "file": "Managers/EventManager.cs",
           "line": 26,
           "rules": [],
+          "state_changes": [
+            {
+              "kind": "transition",
+              "property": "Event.StatusCode",
+              "provenance": "declared",
+              "rule": "transition:Event.StatusCode->published@EventAccess.SetStatus",
+              "value": "published"
+            }
+          ],
           "steps": [],
           "to": "EventAccess.SetStatus"
         }

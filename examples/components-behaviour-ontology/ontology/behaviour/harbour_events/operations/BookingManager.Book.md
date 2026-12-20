@@ -10,24 +10,25 @@ description: "How BookingManager.Book behaves: 11 integration rules, 32 rules an
 
 [Summary](../summary.md) · [Component](../../../components/harbour_events/components/BookingManager.md)
 
-`BookingManager.Book` reaches 13 component methods. `BookingManager.Book` throws `ArgumentException` when `request.Quantity > 10` is true. Then the 6 later component calls do not happen. `BookingManager.Book` passes `ticketType` to `PricingEngine.Price` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. `BookingManager.Book` passes `price` to `BookingAccess.Create` as `price`. The value comes from `PricingEngine.Price`. `BookingManager.Book` passes `ticketType` to `BookingAccess.Create` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. `SeatingEngine.Assign` passes `seats` to `BookingAccess.AssignSeats` as `seats`. The value comes from `EventAccess.FreeSeats`. When `NoSeatsLeftException` occurs in `SeatingEngine.Assign`, `BookingManager.Book` calls `BookingAccess.Cancel`. Then it throws the error again. `BookingManager.Book` calls `BillingManager.Invoice` only when `price > 0` is true. `InvoicingEngine.Compose` passes `_clock.Today()` to `BillingAccess.CreateInvoice` as `issuedOn`. The caller calculates the value. `InvoicingEngine.Compose` passes `lines` to `BillingAccess.CreateInvoice` as `lines`. The value comes from `BookingAccess.Lines`. `BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`. `BookRequest.Quantity` has the attribute `[Range(1, 10)]`. Model binding can reject a request that breaks it. It reaches the tables `billing.invoice`, `billing.invoice_line`, `booking.booking`, `booking.booking_line`, `booking.seat_assignment`, `core.Speakers`, `events.seat` and `events.ticket_type`. 12 domain rules and 20 data-store constraints are in play.
+`BookingManager.Book` reaches 13 component methods. It sets `Booking.StatusCode` to `cancelled`. `BookingManager.Book` throws `ArgumentException` when `request.Quantity > 10` is true. Then the 6 later component calls do not happen. `BookingManager.Book` passes `ticketType` to `PricingEngine.Price` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. `BookingManager.Book` passes `price` to `BookingAccess.Create` as `price`. The value comes from `PricingEngine.Price`. `BookingManager.Book` passes `ticketType` to `BookingAccess.Create` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. `SeatingEngine.Assign` passes `seats` to `BookingAccess.AssignSeats` as `seats`. The value comes from `EventAccess.FreeSeats`. When `NoSeatsLeftException` occurs in `SeatingEngine.Assign`, `BookingManager.Book` calls `BookingAccess.Cancel`. Then it throws the error again. `BookingManager.Book` calls `BillingManager.Invoice` only when `price > 0` is true. `InvoicingEngine.Compose` passes `_clock.Today()` to `BillingAccess.CreateInvoice` as `issuedOn`. The caller calculates the value. `InvoicingEngine.Compose` passes `lines` to `BillingAccess.CreateInvoice` as `lines`. The value comes from `BookingAccess.Lines`. `BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`. `BookRequest.Quantity` has the attribute `[Range(1, 10)]`. Model binding can reject a request that breaks it. It reaches the tables `billing.invoice`, `billing.invoice_line`, `booking.booking`, `booking.booking_line`, `booking.seat_assignment`, `core.Speakers`, `events.seat` and `events.ticket_type`. 12 domain rules and 20 data-store constraints are in play.
 
 ## Steps
 
 - throws when `request.Quantity > 10` is true, at `Managers/BookingManager.cs:34` · `reject:BookingManager.Book#7f171a30`
-- calls `EventAccess.CheapestTicketType` at `Managers/BookingManager.cs:35`
-- calls `PricingEngine.Price` at `Managers/BookingManager.cs:36` · `derive:BookingManager.Book->PricingEngine.Price.ticketType`
-- calls `BookingAccess.Create` at `Managers/BookingManager.cs:37` · `derive:BookingManager.Book->BookingAccess.Create.price` · `derive:BookingManager.Book->BookingAccess.Create.ticketType`
-- calls `SeatingEngine.Assign` at `Managers/BookingManager.cs:40`
-  - calls `EventAccess.FreeSeats` at `Engines/SeatingEngine.cs:24`
-  - calls `BookingAccess.AssignSeats` at `Engines/SeatingEngine.cs:25` · `derive:SeatingEngine.Assign->BookingAccess.AssignSeats.seats`
-- calls `BookingAccess.Cancel` at `Managers/BookingManager.cs:44` · `sequence:BookingManager.Book@catch#93feee0a`
-- calls `BillingManager.Invoice` at `Managers/BookingManager.cs:50` · `gate:BookingManager.Book->BillingManager.Invoice#2425a422`
-  - calls `InvoicingEngine.Compose` at `Managers/BillingManager.cs:31`
-    - calls `BookingAccess.Lines` at `Engines/InvoicingEngine.cs:27`
-    - calls `BillingAccess.CreateInvoice` at `Engines/InvoicingEngine.cs:28` · `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn` · `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines`
-    - calls `ClockUtility.Today` at `Engines/InvoicingEngine.cs:28`
-  - calls `MailAccess.SendInvoice` at `Managers/BillingManager.cs:32` · `derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice`
+- calls [`EventAccess.CheapestTicketType`](../../../components/harbour_events/components/EventAccess.md) at `Managers/BookingManager.cs:35`
+- calls [`PricingEngine.Price`](../../../components/harbour_events/components/PricingEngine.md) at `Managers/BookingManager.cs:36` · `derive:BookingManager.Book->PricingEngine.Price.ticketType`
+- calls [`BookingAccess.Create`](../../../components/harbour_events/components/BookingAccess.md) at `Managers/BookingManager.cs:37` · `derive:BookingManager.Book->BookingAccess.Create.price` · `derive:BookingManager.Book->BookingAccess.Create.ticketType`
+- calls [`SeatingEngine.Assign`](../../../components/harbour_events/components/SeatingEngine.md) at `Managers/BookingManager.cs:40`
+  - calls [`EventAccess.FreeSeats`](../../../components/harbour_events/components/EventAccess.md) at `Engines/SeatingEngine.cs:24`
+  - calls [`BookingAccess.AssignSeats`](../../../components/harbour_events/components/BookingAccess.md) at `Engines/SeatingEngine.cs:25` · `derive:SeatingEngine.Assign->BookingAccess.AssignSeats.seats`
+- calls [`BookingAccess.Cancel`](../../../components/harbour_events/components/BookingAccess.md) at `Managers/BookingManager.cs:44` · `sequence:BookingManager.Book@catch#93feee0a`
+  - sets `Booking.StatusCode` to `cancelled` — [`transition:Booking.StatusCode->cancelled@BookingAccess.Cancel`](../../../domain/harbour_events/entities/Booking.md#r=transition%3ABooking.StatusCode-%3Ecancelled%40BookingAccess.Cancel) (declared)
+- calls [`BillingManager.Invoice`](../../../components/harbour_events/components/BillingManager.md) at `Managers/BookingManager.cs:50` · `gate:BookingManager.Book->BillingManager.Invoice#2425a422`
+  - calls [`InvoicingEngine.Compose`](../../../components/harbour_events/components/InvoicingEngine.md) at `Managers/BillingManager.cs:31`
+    - calls [`BookingAccess.Lines`](../../../components/harbour_events/components/BookingAccess.md) at `Engines/InvoicingEngine.cs:27`
+    - calls [`BillingAccess.CreateInvoice`](../../../components/harbour_events/components/BillingAccess.md) at `Engines/InvoicingEngine.cs:28` · `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn` · `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines`
+    - calls [`ClockUtility.Today`](../../../components/harbour_events/components/ClockUtility.md) at `Engines/InvoicingEngine.cs:28`
+  - calls [`MailAccess.SendInvoice`](../../../components/harbour_events/components/MailAccess.md) at `Managers/BillingManager.cs:32` · `derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice`
 
 ## Rules triggering the behaviour
 
@@ -77,17 +78,17 @@ description: "How BookingManager.Book behaves: 11 integration rules, 32 rules an
 
 | Domain rule | Kind | Link provenance | Why it is in play |
 |---|---|---|---|
-| `invariant:Invoice@invoice_party_check` | invariant | inferred | the chain reaches its table |
-| `lifecycle:Booking.StatusCode` | lifecycle | inferred | the chain reaches its table |
-| `side-effect:Booking.BookedAt@default` | side-effect | inferred | the chain reaches its table |
-| `side-effect:Booking.created_at@default` | side-effect | inferred | the chain reaches its table |
-| `side-effect:BookingLine.created_at@default` | side-effect | inferred | the chain reaches its table |
-| `side-effect:Invoice.created_at@default` | side-effect | inferred | the chain reaches its table |
-| `side-effect:InvoiceLine.created_at@default` | side-effect | inferred | the chain reaches its table |
-| `side-effect:Seat.Accessible@default` | side-effect | inferred | the chain reaches its table |
-| `side-effect:Seat.created_at@default` | side-effect | inferred | the chain reaches its table |
-| `side-effect:SeatAssignment.created_at@default` | side-effect | inferred | the chain reaches its table |
-| `side-effect:TicketType.created_at@default` | side-effect | inferred | the chain reaches its table |
-| `transition:Booking.StatusCode->cancelled@BookingAccess.Cancel` | transition | declared | the rule names the operation |
+| [`invariant:Invoice@invoice_party_check`](../../../domain/harbour_events/entities/Invoice.md#r=invariant%3AInvoice%40invoice_party_check) | invariant | inferred | the chain reaches its table |
+| [`lifecycle:Booking.StatusCode`](../../../domain/harbour_events/entities/Booking.md#r=lifecycle%3ABooking.StatusCode) | lifecycle | inferred | the chain reaches its table |
+| [`side-effect:Booking.BookedAt@default`](../../../domain/harbour_events/entities/Booking.md#r=side-effect%3ABooking.BookedAt%40default) | side-effect | inferred | the chain reaches its table |
+| [`side-effect:Booking.created_at@default`](../../../domain/harbour_events/entities/Booking.md#r=side-effect%3ABooking.created_at%40default) | side-effect | inferred | the chain reaches its table |
+| [`side-effect:BookingLine.created_at@default`](../../../domain/harbour_events/entities/BookingLine.md#r=side-effect%3ABookingLine.created_at%40default) | side-effect | inferred | the chain reaches its table |
+| [`side-effect:Invoice.created_at@default`](../../../domain/harbour_events/entities/Invoice.md#r=side-effect%3AInvoice.created_at%40default) | side-effect | inferred | the chain reaches its table |
+| [`side-effect:InvoiceLine.created_at@default`](../../../domain/harbour_events/entities/InvoiceLine.md#r=side-effect%3AInvoiceLine.created_at%40default) | side-effect | inferred | the chain reaches its table |
+| [`side-effect:Seat.Accessible@default`](../../../domain/harbour_events/entities/Seat.md#r=side-effect%3ASeat.Accessible%40default) | side-effect | inferred | the chain reaches its table |
+| [`side-effect:Seat.created_at@default`](../../../domain/harbour_events/entities/Seat.md#r=side-effect%3ASeat.created_at%40default) | side-effect | inferred | the chain reaches its table |
+| [`side-effect:SeatAssignment.created_at@default`](../../../domain/harbour_events/entities/SeatAssignment.md#r=side-effect%3ASeatAssignment.created_at%40default) | side-effect | inferred | the chain reaches its table |
+| [`side-effect:TicketType.created_at@default`](../../../domain/harbour_events/entities/TicketType.md#r=side-effect%3ATicketType.created_at%40default) | side-effect | inferred | the chain reaches its table |
+| [`transition:Booking.StatusCode->cancelled@BookingAccess.Cancel`](../../../domain/harbour_events/entities/Booking.md#r=transition%3ABooking.StatusCode-%3Ecancelled%40BookingAccess.Cancel) | transition | declared | the rule names the operation |
 
 The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).

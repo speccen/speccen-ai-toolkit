@@ -14,8 +14,8 @@ description: "How BillingManager.RecordPayment behaves: 3 integration rules, 4 r
 
 ## Steps
 
-- calls `PaymentGatewayAccess.Capture` at `Managers/BillingManager.cs:37`
-- calls `BillingAccess.AddPayment` at `Managers/BillingManager.cs:38` · `derive:BillingManager.RecordPayment->BillingAccess.AddPayment.receipt`
+- calls [`PaymentGatewayAccess.Capture`](../../../components/harbour_events/components/PaymentGatewayAccess.md) at `Managers/BillingManager.cs:37`
+- calls [`BillingAccess.AddPayment`](../../../components/harbour_events/components/BillingAccess.md) at `Managers/BillingManager.cs:38` · `derive:BillingManager.RecordPayment->BillingAccess.AddPayment.receipt`
 
 ## Rules triggering the behaviour
 
@@ -39,6 +39,6 @@ description: "How BillingManager.RecordPayment behaves: 3 integration rules, 4 r
 
 | Domain rule | Kind | Link provenance | Why it is in play |
 |---|---|---|---|
-| `side-effect:Payment.created_at@default` | side-effect | inferred | the chain reaches its table |
+| [`side-effect:Payment.created_at@default`](../../../domain/harbour_events/entities/Payment.md#r=side-effect%3APayment.created_at%40default) | side-effect | inferred | the chain reaches its table |
 
 The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).

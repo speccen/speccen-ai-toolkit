@@ -12,6 +12,7 @@ Model: [`TicketType`](../../../components/harbour_events/models/TicketType.md) i
 
 ## Implicit side effects
 
+<a id="r=side-effect:TicketType.created_at@default"></a>
 ### `side-effect:TicketType.created_at@default`
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.

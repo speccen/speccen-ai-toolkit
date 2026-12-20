@@ -12,6 +12,7 @@ Model: [`Payment`](../../../components/harbour_events/models/Payment.md) in the 
 
 ## Implicit side effects
 
+<a id="r=side-effect:Payment.created_at@default"></a>
 ### `side-effect:Payment.created_at@default`
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.

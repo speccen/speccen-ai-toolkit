@@ -18,6 +18,7 @@ Model: [`Booking`](../../../components/harbour_events/models/Booking.md) in the 
 
 ## Lifecycles
 
+<a id="r=lifecycle:Booking.StatusCode"></a>
 ### `lifecycle:Booking.StatusCode`
 
 - Explanation: `Booking.StatusCode` has 1 known state: `cancelled`. The database holds the full list of states in `booking.booking_status`. The ontology does not read it. 1 recorded write changes it.
@@ -32,6 +33,7 @@ Model: [`Booking`](../../../components/harbour_events/models/Booking.md) in the 
 
 ## Transitions
 
+<a id="r=transition:Booking.StatusCode-&gt;cancelled@BookingAccess.Cancel"></a>
 ### `transition:Booking.StatusCode->cancelled@BookingAccess.Cancel`
 
 - Explanation: `BookingAccess.Cancel` sets `Booking.StatusCode` to `cancelled`. No guard checks the current state. The operations `BookingManager.Book` and `BookingManager.Cancel` start it.
@@ -45,6 +47,7 @@ Model: [`Booking`](../../../components/harbour_events/models/Booking.md) in the 
 
 ## Implicit side effects
 
+<a id="r=side-effect:Booking.BookedAt@default"></a>
 ### `side-effect:Booking.BookedAt@default`
 
 - Explanation: The database sets `booked_at` to `now()` when an insert gives no value.
@@ -54,6 +57,7 @@ Model: [`Booking`](../../../components/harbour_events/models/Booking.md) in the 
 - Enforced at:
   - `booking.booking` default of booked_at — `now()` (declared)
 
+<a id="r=side-effect:Booking.created_at@default"></a>
 ### `side-effect:Booking.created_at@default`
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.

@@ -14,7 +14,7 @@ description: "How BookingManager.JoinWaitlist behaves: 0 integration rules, 4 ru
 
 ## Steps
 
-- calls `BookingAccess.AddToWaitlist` at `Managers/BookingManager.cs:57`
+- calls [`BookingAccess.AddToWaitlist`](../../../components/harbour_events/components/BookingAccess.md) at `Managers/BookingManager.cs:57`
 
 ## Rules triggering the behaviour
 
@@ -32,6 +32,6 @@ No integration rule controls this operation.
 
 | Domain rule | Kind | Link provenance | Why it is in play |
 |---|---|---|---|
-| `side-effect:WaitlistEntry.created_at@default` | side-effect | inferred | the chain reaches its table |
+| [`side-effect:WaitlistEntry.created_at@default`](../../../domain/harbour_events/entities/WaitlistEntry.md#r=side-effect%3AWaitlistEntry.created_at%40default) | side-effect | inferred | the chain reaches its table |
 
 The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).

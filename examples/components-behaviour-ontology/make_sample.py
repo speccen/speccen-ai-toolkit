@@ -11,6 +11,7 @@ write into .speccen/architecture/ontology/:
   behaviour/harbour_events/            with arch-ontology-components-behaviour's own code: the integration rules
                                        and one page per operation, with the agent's STE statements from
                                        ./proposals.json (copied there, as a real run keeps it)
+  domain/harbour_events/               written again after the behaviour layer, so its operations link to the behaviour view
   index.md                             all four layers
 
 Rerun it after a change to any of the four skills' page writers or views, to the rule model, or to
@@ -55,6 +56,9 @@ def build(out):
                             components_sha256=hashlib.sha256(comp_raw).hexdigest(), domain_sha256=hashlib.sha256(dom_raw).hexdigest())
     model["codebase"] = CODEBASE
     inspect.write_layer(out, model, set(facts["config"]["values"]))
+    # the domain layer again, now that the behaviour view exists: its operations link to the behaviour view
+    inspect_domain = load(ROOT / "skills" / "arch" / "arch-ontology-components-domain" / "scripts" / "inspect_domain.py", "inspect_domain_sample")
+    inspect_domain.write_layer(out, json.loads(dom_raw.decode("utf-8")), set(facts["config"]["values"]))
     shutil.copy(HERE / "proposals.json", out / "behaviour" / CODEBASE / "proposals.json")
     return out / "behaviour" / CODEBASE
 

@@ -14,8 +14,8 @@ description: "How BillingManager.Refund behaves: 1 integration rules, 3 rules an
 
 ## Steps
 
-- calls `PaymentGatewayAccess.Refund` at `Managers/BillingManager.cs:44`
-- calls `BillingAccess.AddRefund` at `Managers/BillingManager.cs:45`
+- calls [`PaymentGatewayAccess.Refund`](../../../components/harbour_events/components/PaymentGatewayAccess.md) at `Managers/BillingManager.cs:44`
+- calls [`BillingAccess.AddRefund`](../../../components/harbour_events/components/BillingAccess.md) at `Managers/BillingManager.cs:45`
 
 ## Rules triggering the behaviour
 
@@ -35,6 +35,6 @@ description: "How BillingManager.Refund behaves: 1 integration rules, 3 rules an
 
 | Domain rule | Kind | Link provenance | Why it is in play |
 |---|---|---|---|
-| `side-effect:Refund.created_at@default` | side-effect | inferred | the chain reaches its table |
+| [`side-effect:Refund.created_at@default`](../../../domain/harbour_events/entities/Refund.md#r=side-effect%3ARefund.created_at%40default) | side-effect | inferred | the chain reaches its table |
 
 The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).

@@ -14,8 +14,8 @@ description: "How EventManager.ListUpcoming behaves: 1 integration rules, 3 rule
 
 ## Steps
 
-- calls `EventAccess.SessionsAfter` at `Managers/EventManager.cs:24` · `derive:EventManager.ListUpcoming->EventAccess.SessionsAfter.moment`
-- calls `ClockUtility.Now` at `Managers/EventManager.cs:24`
+- calls [`EventAccess.SessionsAfter`](../../../components/harbour_events/components/EventAccess.md) at `Managers/EventManager.cs:24` · `derive:EventManager.ListUpcoming->EventAccess.SessionsAfter.moment`
+- calls [`ClockUtility.Now`](../../../components/harbour_events/components/ClockUtility.md) at `Managers/EventManager.cs:24`
 
 ## Rules triggering the behaviour
 
@@ -34,6 +34,6 @@ description: "How EventManager.ListUpcoming behaves: 1 integration rules, 3 rule
 
 | Domain rule | Kind | Link provenance | Why it is in play |
 |---|---|---|---|
-| `side-effect:Session.created_at@default` | side-effect | inferred | the chain reaches its table |
+| [`side-effect:Session.created_at@default`](../../../domain/harbour_events/entities/Session.md#r=side-effect%3ASession.created_at%40default) | side-effect | inferred | the chain reaches its table |
 
 The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).

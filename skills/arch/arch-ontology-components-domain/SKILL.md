@@ -125,6 +125,11 @@ Report in a few lines:
 Name `view.html` as the page to open in a browser. Do not restate the whole summary. Do not commit
 the files; the person decides.
 
+The view has one anchor per entity (`e=<Entity>`) and per rule (`r=<rule id>`); the entity pages have
+the same rule anchors. A rule's operations link to the behaviour view when that layer exists, else to
+the components view. Run this skill again after `/speccen:arch-ontology-components-behaviour` to get
+the links to the behaviour view.
+
 To **certify** a rule, the person adds its id to `certified.json`:
 
 ```json
@@ -154,9 +159,10 @@ Navigation fixes, and change nothing else in that file. If it does not exist, do
     ├── summary.md                         lifecycles, the rules by kind, what needs attention
     ├── entities/<Entity>.md               one entity: its state properties and every state rule on it
     ├── domain.json                        the full model, for scripts
-    ├── view.html                          a page for people: one state diagram per lifecycle, rule tables,
-    │                                      in the design of speccen's specification and reference pages,
-    │                                      using the full width of the window
+    ├── view.html                          a page for people: the entities, one state diagram per lifecycle,
+    │                                      rule tables with their operations, in the design of speccen's
+    │                                      specification and reference pages, using the full width of the
+    │                                      window; anchors `e=<Entity>` and `r=<rule id>`
     ├── certified.json                     the person's: certified rule ids (optional)
     └── proposals.json                     the agent's: proposed state properties and statements (optional)
 ```

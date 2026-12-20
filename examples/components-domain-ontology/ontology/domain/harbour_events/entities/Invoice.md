@@ -12,6 +12,7 @@ Model: [`Invoice`](../../../components/harbour_events/models/Invoice.md) in the 
 
 ## Cross-field invariants
 
+<a id="r=invariant:Invoice@invoice_party_check"></a>
 ### `invariant:Invoice@invoice_party_check`
 
 - Explanation: The database refuses a row of `billing.invoice` unless `((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))` is true.
@@ -24,6 +25,7 @@ Model: [`Invoice`](../../../components/harbour_events/models/Invoice.md) in the 
 
 ## Implicit side effects
 
+<a id="r=side-effect:Invoice.created_at@default"></a>
 ### `side-effect:Invoice.created_at@default`
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.
