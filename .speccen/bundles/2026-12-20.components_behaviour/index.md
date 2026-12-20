@@ -24,6 +24,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [decisions](./decisions.md) | Decisions | Decisions taken under delegation — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -59,3 +60,10 @@ type: Index
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | One page per operation explains its steps, the business rules that trigger or stop each step, and the invariants in play |
 | [specification.html](./phase-04-specification/specification.html) | Specification (HTML) | COMPLETE | The arch-ontology-components-behaviour skill — integration rules on call chains and one explanatory page per operation, assembled from Phases 01–04 |
 | [specification.md](./phase-04-specification/specification.md) | Specification | COMPLETE | The arch-ontology-components-behaviour skill — integration rules on call chains and one explanatory page per operation, assembled from Phases 01–04 |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | The arch-ontology-components-behaviour skill built in seven plan phases; T-1 to T-16 seen red, then green; 138 arch tests, code-review and sdd-implementation suites and the guardrail check pass |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | The behaviour skill is built; 16 proof-1 tests red first, then green; register clean at level light; five local deviations decided under delegation |

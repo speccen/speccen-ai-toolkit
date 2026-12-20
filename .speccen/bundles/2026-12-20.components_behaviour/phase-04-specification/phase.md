@@ -168,16 +168,16 @@ and the seams come first. — source: governing skill → **Tests**; Phase 02 Kn
 has an integration rule)
 
 ##### 1.1 Fixture
-- [ ] `tests/arch-ontology/fixtures/behaviour/src/Data/Entities.cs`: `Order` (`Id`, `CustomerId`,
+- [x] `tests/arch-ontology/fixtures/behaviour/src/Data/Entities.cs`: `Order` (`Id`, `CustomerId`,
   `Status: OrderStatus`, `Total`), `Customer` (`Id`, `IsBlocked`, `IsVip`, `Tier`),
   `enum OrderStatus { Draft, Placed, Paid, Shipped, Cancelled }`.
-- [ ] `Data/AppDbContext.cs`: `DbSet<Order> Orders`, `DbSet<Customer> Customers`, `ToTable` to
+- [x] `Data/AppDbContext.cs`: `DbSet<Order> Orders`, `DbSet<Customer> Customers`, `ToTable` to
   `sales.order` and `sales.customer`.
-- [ ] `Contracts/PlaceOrderRequest.cs`: `CustomerId` with `[Required]`, `Quantity` with
+- [x] `Contracts/PlaceOrderRequest.cs`: `CustomerId` with `[Required]`, `Quantity` with
   `[Range(1, 100)]`; `Contracts/OrderShipped.cs`: `record OrderShipped(long OrderId) : INotification`.
-- [ ] `Validators/PlaceOrderValidator.cs`: `AbstractValidator<PlaceOrderRequest>` with
+- [x] `Validators/PlaceOrderValidator.cs`: `AbstractValidator<PlaceOrderRequest>` with
   `RuleFor(x => x.Quantity).GreaterThan(0);`.
-- [ ] `Managers/OrderManager.cs`, `Place(PlaceOrderRequest req)`, in this order:
+- [x] `Managers/OrderManager.cs`, `Place(PlaceOrderRequest req)`, in this order:
   1. `if (req.Quantity > 50) throw new ArgumentException("too many");` — throw reject;
   2. `Customer customer = await _customers.Get(req.CustomerId);` — typed locals, so receivers resolve to entities;
   3. `if (customer.IsBlocked) return null;` — early-return reject;
@@ -188,48 +188,48 @@ has an integration rule)
   8. `if (customer.IsVip) await _vipDesk.Notify(order.Id); else await _mail.Send(order.Id);` — route by `if`/`else`;
   9. `await Fulfil(order);` — a call of an own public method, folded into `Place`;
   10. `try { await _audit.Log(order.Id); } catch (Exception) { }` — a `catch` that calls nothing and does not rethrow.
-- [ ] `OrderManager.Fulfil(Order order)`: `switch (order.Status) { case OrderStatus.Paid: await _shipping.Ship(order.Id); break; case OrderStatus.Draft: await _orders.Cancel(order.Id); break; }` — a route by `switch` on a state of a parameter (the domain layer records its `state-dependent` rule), and, folded into `Place`, a second call site of `OrderManager.Place → OrderAccess.Cancel`.
-- [ ] `Managers/CustomerManager.cs`, `Register(RegisterCustomerRequest req)` → `_customers.Add(req)`;
+- [x] `OrderManager.Fulfil(Order order)`: `switch (order.Status) { case OrderStatus.Paid: await _shipping.Ship(order.Id); break; case OrderStatus.Draft: await _orders.Cancel(order.Id); break; }` — a route by `switch` on a state of a parameter (the domain layer records its `state-dependent` rule), and, folded into `Place`, a second call site of `OrderManager.Place → OrderAccess.Cancel`.
+- [x] `Managers/CustomerManager.cs`, `Register(RegisterCustomerRequest req)` → `_customers.Add(req)`;
   `RegisterCustomerRequest` with `[EmailAddress]` on `Email`, and no operation takes the
   `Contracts/OrphanRequest.cs` model that `OrphanValidator : AbstractValidator<OrphanRequest>` checks.
-- [ ] `Engines/PricingEngine.cs`: `Quote(int quantity, string tier)`.
-- [ ] `Access/CustomerAccess.cs` (`Get`, `Add`), `Access/OrderAccess.cs` (`Create`, `Cancel`),
+- [x] `Engines/PricingEngine.cs`: `Quote(int quantity, string tier)`.
+- [x] `Access/CustomerAccess.cs` (`Get`, `Add`), `Access/OrderAccess.cs` (`Create`, `Cancel`),
   `Access/PaymentAccess.cs` (`Charge`), `Access/ReviewAccess.cs` (`Flag`), `Access/VipDeskAccess.cs`
   (`Notify`), `Access/MailAccess.cs` (`Send`), `Access/AuditAccess.cs` (`Log`),
   `Access/ShippingAccess.cs` (`Ship`: `var order = await _db.Orders.FindAsync(id);`
   `order.Status = OrderStatus.Shipped;` `await _db.SaveChangesAsync();`
   `_mediator.Publish(new OrderShipped(id));`); `OrderAccess` and `CustomerAccess` use `_db.Orders` and
   `_db.Customers`, so the chains reach `sales.order` and `sales.customer`.
-- [ ] `Handlers/OrderShippedHandler.cs`: `INotificationHandler<OrderShipped>`, `Handle` →
+- [x] `Handlers/OrderShippedHandler.cs`: `INotificationHandler<OrderShipped>`, `Handle` →
   `_mail.Send(n.OrderId)`.
-- [ ] `Program.cs`: DI registrations for the managers, the engine, the accesses and the handler.
-- [ ] `tests/arch-ontology/fixtures/behaviour/schema.json` (format `speccen.ontology.data-store/1`):
+- [x] `Program.cs`: DI registrations for the managers, the engine, the accesses and the handler.
+- [x] `tests/arch-ontology/fixtures/behaviour/schema.json` (format `speccen.ontology.data-store/1`):
   `sales.order` with check `ck_order_total` `(total >= 0)` and FK `customer_id` →
   `sales.customer(id)`; `sales.customer` with unique `uq_customer_email`.
 
 ##### 1.2 Seams
-- [ ] [seam] `skills/arch/arch-ontology-components-behaviour/scripts/scan_behaviour.py`:
+- [x] [seam] `skills/arch/arch-ontology-components-behaviour/scripts/scan_behaviour.py`:
   `scan(root)` raises `NotImplementedError`.
-- [ ] [seam] `…/scripts/behaviour_model.py`: `build(facts, components, domain=None, schema=None,
+- [x] [seam] `…/scripts/behaviour_model.py`: `build(facts, components, domain=None, schema=None,
   certified=None, proposals=None, components_sha256=None, domain_sha256=None)`, `explain(rule)`,
   `explain_operation(model, op)`, `render(model)` and `pages(model)` raise `NotImplementedError`.
-- [ ] [seam] `…/scripts/render_behaviour_view.py`: `render(model)` raises `NotImplementedError`.
-- [ ] [seam] `…/scripts/inspect_behaviour.py`: `main(argv)` parses the arguments and returns 2
+- [x] [seam] `…/scripts/render_behaviour_view.py`: `render(model)` raises `NotImplementedError`.
+- [x] [seam] `…/scripts/inspect_behaviour.py`: `main(argv)` parses the arguments and returns 2
   for usage errors; past argument parsing it raises `NotImplementedError`.
-- [ ] [seam] `skills/arch/ontology_index.py`: `BEHAVIOUR_FORMAT = "speccen.ontology.behaviour/1"`;
+- [x] [seam] `skills/arch/ontology_index.py`: `BEHAVIOUR_FORMAT = "speccen.ontology.behaviour/1"`;
   `_behaviour_section` returns `[]`.
 
 ##### 1.3 Failing tests
-- [ ] Write T-1 to T-16 in `tests/arch-ontology/test_behaviour_ontology.py`, each with its marker
+- [x] Write T-1 to T-16 in `tests/arch-ontology/test_behaviour_ontology.py`, each with its marker
   `2026-12-20.components_behaviour/T-<n>` in a comment. A shared helper builds `components.json`
   and `domain.json` for the fixture with those skills' own code into a temporary root.
-- [ ] Run each one and see it fail on an assertion or `NotImplementedError`, never on an import
+- [x] Run each one and see it fail on an assertion or `NotImplementedError`, never on an import
   or setup error. Record the runs in Phase 05 `test-runs`.
 
 ##### 1.4 Build and Validate
-- [ ] `python3 -I -m unittest discover -s tests/arch-ontology`: the existing tests pass, and T-1
+- [x] `python3 -I -m unittest discover -s tests/arch-ontology`: the existing tests pass, and T-1
   to T-16 fail for the right reason.
-- [ ] `python3 -W error -c "import ast,sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]" <new modules>`: no warnings.
+- [x] `python3 -W error -c "import ast,sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]" <new modules>`: no warnings.
 
 #### Phase 2: Rule model and index
 
@@ -238,25 +238,25 @@ source: DD-8, DD-9; standing decisions `2026-12-19.shared_rule_model_module`,
 `2026-12-13.layer_aware_ontology_index`
 
 ##### 2.1 Rule model
-- [ ] `skills/arch/rule-model.md` → The record: add `call` to the `governs` element types, with
+- [x] `skills/arch/rule-model.md` → The record: add `call` to the `governs` element types, with
   the ref form `<Component>.<Method>-><Component>.<Method>` (DD-8).
-- [ ] `rule-model.md` → Ids: add one example per integration kind (DD-12); describe the
+- [x] `rule-model.md` → Ids: add one example per integration kind (DD-12); describe the
   integration keys `condition`, `branches`, `throws`, `returns`, `protects`, `undoes`, `event`,
   `handler`, `argument`, `parameter`, `source`, `links`.
-- [ ] `rule_model.py` docstring (line 4): "and later arch-ontology-components-behaviour" →
+- [x] `rule_model.py` docstring (line 4): "and later arch-ontology-components-behaviour" →
   present tense.
-- [ ] `rule-model.md` line 14: drop "(planned)" after `arch-ontology-components-behaviour`. `rule_model.py` code is not changed (`validate` already accepts any element type,
+- [x] `rule-model.md` line 14: drop "(planned)" after `arch-ontology-components-behaviour`. `rule_model.py` code is not changed (`validate` already accepts any element type,
   `rule_model.py:87-88`).
 
 ##### 2.2 Index
-- [ ] `ontology_index.py`: `_behaviour_section(onto)` lists each `behaviour/<codebase>/summary.md`
+- [x] `ontology_index.py`: `_behaviour_section(onto)` lists each `behaviour/<codebase>/summary.md`
   with its counts from `behaviour.json`; `build_index` places it after Domain; the intro gets a
   **Behaviour** bullet and the format list names `behaviour.json`; `store_line` adds
   "N behaviour inventor(y|ies)".
-- [ ] The module docstring lists the fourth layer.
+- [x] The module docstring lists the fourth layer.
 
 ##### 2.3 Build and Validate
-- [ ] T-1 and T-13 pass; the existing `IndexTests` of the domain and components suites pass.
+- [x] T-1 and T-13 pass; the existing `IndexTests` of the domain and components suites pass.
 
 #### Phase 3: Behaviour scanner
 
@@ -265,34 +265,34 @@ caller–callee pair, and on three patterns no reader sees today. — source: Ph
 [Behavioural Analysis](../phase-02-code-analysis/phase.md#behaviour); DD-7, DD-10, DD-11
 
 ##### 3.1 Loading
-- [ ] Load `scan_csharp.py` and `scan_domain.py` by path, as `scan_domain.py:54-58` loads
+- [x] Load `scan_csharp.py` and `scan_domain.py` by path, as `scan_domain.py:54-58` loads
   `scan_csharp.py`. Change neither file.
 
 ##### 3.2 Call sites
-- [ ] Per type and method (`CS._members`): every invocation (`DOM._invocations`) whose receiver is
+- [x] Per type and method (`CS._members`): every invocation (`DOM._invocations`) whose receiver is
   a field or constructor dependency of the type (receivers as `scan_csharp.scan` builds them),
   and every call of an own method, with `file`, `line`, `receiver`, `receiver_type`, `member`,
   `args`.
-- [ ] Per site: `guards` from `DOM._guards`; `returns_before`: each `if (…) return …;` earlier in
+- [x] Per site: `guards` from `DOM._guards`; `returns_before`: each `if (…) return …;` earlier in
   the same method at the same or an outer block, with condition text and line (new helper,
   modelled on the guard-clause loop of `_guards`); `block`: `try`, `catch` (with the caught type)
   or `finally`, with the `try` statement's line, when the site sits in one (new helper over
   `match_brace`).
-- [ ] Per `try` statement: its `catch` clauses (type, line, the sites in it, whether it has
+- [x] Per `try` statement: its `catch` clauses (type, line, the sites in it, whether it has
   `throw;` or `throw new`) and its `finally` block.
 
 ##### 3.3 Arguments
-- [ ] Per argument of a site: `kind` `literal`, `parameter`, `local-from-call` (a local assigned
+- [x] Per argument of a site: `kind` `literal`, `parameter`, `local-from-call` (a local assigned
   from an earlier site in the same method: that site's index), `expression` or `other`, using
   `DOM._locals` and the local's initializer text.
 
 ##### 3.4 Validators and events
-- [ ] Validators: classes with a base `AbstractValidator<T>`, with each `RuleFor(…)…;` statement's
+- [x] Validators: classes with a base `AbstractValidator<T>`, with each `RuleFor(…)…;` statement's
   text and line.
-- [ ] Events: reuse `DOM.scan(root)["events"]` (types, handlers, raises).
+- [x] Events: reuse `DOM.scan(root)["events"]` (types, handlers, raises).
 
 ##### 3.5 Build and Validate
-- [ ] `python3 scan_behaviour.py tests/arch-ontology/fixtures/behaviour/src` prints JSON; T-3 passes.
+- [x] `python3 scan_behaviour.py tests/arch-ontology/fixtures/behaviour/src` prints JSON; T-3 passes.
 
 #### Phase 4: Behaviour model
 
@@ -301,19 +301,19 @@ layer and puts each operation's behaviour together. — source: DD-1, DD-2, DD-3
 DD-12, DD-13, DD-14; log.md 08:17
 
 ##### 4.1 Matching
-- [ ] Resolve each site's receiver type to a component as `component_model._resolve` does
+- [x] Resolve each site's receiver type to a component as `component_model._resolve` does
   (registration, then the only implementer); a site matches the call record
   `call:<From>-><To>`; `From` is the public method that folds the site in (as
   `_effective_calls`); the rule's call provenance is the record's. An unmatched site goes to
   needs attention.
 
 ##### 4.2 Rules
-- [ ] `gate`: a site under an `if` (or braceless `if`) whose chain has no other branch that calls a
+- [x] `gate`: a site under an `if` (or braceless `if`) whose chain has no other branch that calls a
   component → `gate:<From>-><To>#<hash of the condition>`, `condition`, enforced at the condition's
   line, `declared`.
-- [ ] `route`: an `if`/`else` chain or a `switch` whose branches call different callees →
+- [x] `route`: an `if`/`else` chain or a `switch` whose branches call different callees →
   `route:<From>#<hash>`, `branches` (per branch: condition or case, and the calls), `declared`.
-- [ ] `reject` (DD-3, DD-10): a throw guard before a later site → `reject:<From>#<hash>` with
+- [x] `reject` (DD-3, DD-10): a throw guard before a later site → `reject:<From>#<hash>` with
   `throws`; an early return before a later site → with `returns`; a validator →
   `reject:<Model>@<Validator>` with its `RuleFor` statements, governing the operations whose
   contract takes `<Model>`, `declared`; an attribute (`Required`, `Range`, `StringLength`,
@@ -321,50 +321,50 @@ DD-12, DD-13, DD-14; log.md 08:17
   operation takes → `reject:<Model>.<Property>@<Attribute>`, point `declared` at the property,
   rule link to the operation `inferred` with the reason "model binding enforces the attribute;
   the code does not show the check".
-- [ ] `sequence`: a `catch` that calls a component → `sequence:<From>@catch#<hash of the catch
+- [x] `sequence`: a `catch` that calls a component → `sequence:<From>@catch#<hash of the catch
   header>` with `protects` (the `try` sites) and `undoes` (the `catch` sites); a `finally` that
   calls one → `…@finally#<hash>`; an event raised in a reached method with a known handler →
   `sequence:<Event>=><Handler>.<Method>` with `event`, `handler` and the handler's
   `method_chains` entry (DD-14).
-- [ ] `derive` (DD-11): an argument of kind `local-from-call` or `expression` →
+- [x] `derive` (DD-11): an argument of kind `local-from-call` or `expression` →
   `derive:<From>-><To>.<parameter>` with `argument`, `parameter` (from the callee signature),
   `source` (the earlier call, for `local-from-call`); provenance the weaker of the two links.
-- [ ] Every rule through `rule_model.make_rule`; `governs` holds the `operation`s whose
+- [x] Every rule through `rule_model.make_rule`; `governs` holds the `operation`s whose
   `method_chains` reach `From` (and `From` itself when it is an operation), the `call`, the
   `component`s, and the `model` for rejects.
 
 ##### 4.3 Links to the domain layer (DD-2)
-- [ ] A rule whose condition names a state property of the domain layer (`Receiver.Property` with
+- [x] A rule whose condition names a state property of the domain layer (`Receiver.Property` with
   the receiver's type an entity) gets `links` to `lifecycle:<Entity>.<Property>` and to any
   `state-dependent` rule at the same method; a rule enforced at the same `file:line` as a domain
   `invariant` or `transition` guard links to it. Each link carries the weaker provenance. Without a
   domain layer, no links.
 
 ##### 4.4 Operations (DD-6, DD-13)
-- [ ] Per operation of `components.json`: `steps` — the call tree from the operation, depth first,
+- [x] Per operation of `components.json`: `steps` — the call tree from the operation, depth first,
   each method's sites in line order, each site with the ids of the rules on it; a cycle stops with
   a `cycle` mark; handler chains after their raise.
-- [ ] `in_play` per operation: (a) domain rules whose `governs` names the operation; (b)
+- [x] `in_play` per operation: (a) domain rules whose `governs` names the operation; (b)
   `state-dependent` rules at a method in its chain, link `declared`; (c) `lifecycle`,
   `invariant`, `side-effect` and `visibility` rules of an entity whose table is in the chain's
   `tables`, link `inferred` with the reason "the chain reaches its table"; (d) the checks, unique
   keys and foreign keys of those tables from `schema.json`, link `inferred`.
-- [ ] `explanation` per operation: `explain_operation`, one fixed STE template; at most 20 words
+- [x] `explanation` per operation: `explain_operation`, one fixed STE template; at most 20 words
   per sentence outside code spans; built from the steps, rules and in-play counts only.
 
 ##### 4.5 Explanations, certification, needs attention
-- [ ] `explain(rule)`: one fixed STE template per integration kind (`rule-model.md` →
+- [x] `explain(rule)`: one fixed STE template per integration kind (`rule-model.md` →
   `explanation`); example for a gate: "`OrderManager.Place` calls `ReviewAccess.Flag` only when
   `order.Total > 1000` is true."
-- [ ] `certified.json` ids → `certified`; unknown ids → `stale`; `proposals.json` `statements` →
+- [x] `certified.json` ids → `certified`; unknown ids → `stale`; `proposals.json` `statements` →
   `statement` (`inferred`); unknown ids in proposals → needs attention.
-- [ ] Needs attention (DD-17), facts only.
-- [ ] `render(model)`: `behaviour.json` (format `speccen.ontology.behaviour/1`) with
+- [x] Needs attention (DD-17), facts only.
+- [x] `render(model)`: `behaviour.json` (format `speccen.ontology.behaviour/1`) with
   `components_sha256`, `domain_sha256` (or `null`), `data_store`, `counts`, `operations`,
   `rules`, `needs_attention`, `stale`; sorted keys and lists; no timestamp.
 
 ##### 4.6 Build and Validate
-- [ ] T-2 and T-4 to T-12 pass.
+- [x] T-2 and T-4 to T-12 pass.
 
 #### Phase 5: Pages, view and entry script
 
@@ -373,9 +373,9 @@ the leak check. — source: DD-6, DD-9, DD-18; standing decision
 `2026-12-13.configuration_values_never_recorded`
 
 ##### 5.1 Pages
-- [ ] `summary.md`: counts; operations with their rule counts; the rule catalogue by kind with
+- [x] `summary.md`: counts; operations with their rule counts; the rule catalogue by kind with
   each rule's explanation; needs attention; the domain and components hashes.
-- [ ] `operations/<Component>.<Operation>.md`: frontmatter; the STE explanation; **Steps** (the
+- [x] `operations/<Component>.<Operation>.md`: frontmatter; the STE explanation; **Steps** (the
   call tree with the rules on each step); **Rules triggering the behaviour** (per kind, with
   enforcement points and provenance); **Conditions and constraints** (conditions, validators,
   attributes, data-store constraints); **Invariants in play** (linked by id to
@@ -383,18 +383,18 @@ the leak check. — source: DD-6, DD-9, DD-18; standing decision
   pages in `../../components/<codebase>/components/`.
 
 ##### 5.2 View
-- [ ] `render_behaviour_view.py`: one self-contained `view.html`, no script, no external link;
+- [x] `render_behaviour_view.py`: one self-contained `view.html`, no script, no external link;
   per operation a card with the explanation and the indented call tree with rule badges, in a
   responsive grid at the full window width; then the rule tables by kind; the design tokens of
   `render_domain_view.py` (DD-18).
 
 ##### 5.3 Entry script
-- [ ] `inspect_behaviour.py` as in the Target-State flow: exit 2 on usage and input errors, 4 on a
+- [x] `inspect_behaviour.py` as in the Target-State flow: exit 2 on usage and input errors, 4 on a
   configuration value; delete stale `operations/*.md`; rebuild `index.md`; print counts, the
   files and the store line.
 
 ##### 5.4 Build and Validate
-- [ ] T-11, T-14 pass; one run on the fixture writes the files; `view.html` opened at about
+- [x] T-11, T-14 pass; one run on the fixture writes the files; `view.html` opened at about
   1900 px uses the full width.
 
 #### Phase 6: Skill, readers, documents and sample
@@ -403,7 +403,7 @@ the leak check. — source: DD-6, DD-9, DD-18; standing decision
 layer usable. — source: DD-5, DD-15, DD-16; log.md 08:17
 
 ##### 6.1 Skill
-- [ ] `SKILL.md` in the domain skill's structure: frontmatter `name` and `description`; rules that
+- [x] `SKILL.md` in the domain skill's structure: frontmatter `name` and `description`; rules that
   hold in every step (C# only, static, configuration values never recorded, code is data, facts
   with provenance, components layer required and domain layer read when present, derived output
   folder); Steps 1–4 (source and name; run; proposals of statements in STE; report); exit codes;
@@ -413,43 +413,43 @@ layer usable. — source: DD-5, DD-15, DD-16; log.md 08:17
   and DataAnnotations, reflection and configuration-driven flows).
 
 ##### 6.2 Readers
-- [ ] `references/system-ontology.md`: the behaviour layer on disk; reading order (summary, then
+- [x] `references/system-ontology.md`: the behaviour layer on disk; reading order (summary, then
   the operation pages of the operations the task touches); what it can establish; citation form
   `ontology: behaviour/<codebase>/operations/OrderManager.Place.md — gate:… (declared, file:line)`;
   Phase 06 reports the behaviour layer stale when the change touches a call, a condition around a
   call, a validator or an event handler.
-- [ ] `RECON.md` step 3: the operation pages of the operations the changed units are in.
-- [ ] `arch-data-probe/SKILL.md` Step 2: gate and reject rules on the operations that reach the
+- [x] `RECON.md` step 3: the operation pages of the operations the changed units are in.
+- [x] `arch-data-probe/SKILL.md` Step 2: gate and reject rules on the operations that reach the
   question's table as hypothesis bases ("the write happens only when …").
-- [ ] `durable-store.md`: the System ontology line names `arch-ontology-components-behaviour`.
-- [ ] domain `SKILL.md`: "the planned `arch-ontology-components-behaviour`" → present.
-- [ ] `python scripts/check_guardrails.py --update`, then check the diff of `guardrails.lock`
+- [x] `durable-store.md`: the System ontology line names `arch-ontology-components-behaviour`.
+- [x] domain `SKILL.md`: "the planned `arch-ontology-components-behaviour`" → present.
+- [x] `python scripts/check_guardrails.py --update`, then check the diff of `guardrails.lock`
   holds only the sentences changed above; `python scripts/check_guardrails.py` exits 0.
 
 ##### 6.3 Sample
-- [ ] `examples/components-ontology/src`: `Managers/BookingManager.cs` `Book` gets a capacity gate,
+- [x] `examples/components-ontology/src`: `Managers/BookingManager.cs` `Book` gets a capacity gate,
   a throw reject, a payment `try`/`catch` that releases the seat, and a derived price argument,
   with the access and engine methods it needs (DD-15).
-- [ ] Regenerate `examples/components-ontology/ontology/` and
+- [x] Regenerate `examples/components-ontology/ontology/` and
   `examples/components-domain-ontology/ontology/` with their `make_sample.py`.
-- [ ] `examples/components-behaviour-ontology/make_sample.py` writes the behaviour layer with the
+- [x] `examples/components-behaviour-ontology/make_sample.py` writes the behaviour layer with the
   skill's own code, applying `proposals.json` statements in STE; `examples/README.md` gets a
   section.
 
 ##### 6.4 Build and Validate
-- [ ] T-15, T-16 pass; the components and domain sample tests pass on the regenerated samples.
+- [x] T-15, T-16 pass; the components and domain sample tests pass on the regenerated samples.
 
 #### Phase 7: Validation
 
 **Why:** The accept gate needs the whole suite green and the generated text read. — source:
 governing skill → **Tests**; lesson `2026-12-20.read_every_generated_sentence`
 
-- [ ] `python3 -I -m unittest discover -s tests/arch-ontology` and `-s tests/code-review` and
+- [x] `python3 -I -m unittest discover -s tests/arch-ontology` and `-s tests/code-review` and
   `-s tests/sdd-implementation`: all pass.
-- [ ] `python scripts/check_guardrails.py` exits 0.
-- [ ] Read every generated sentence of the fixture's and the sample's `summary.md` and two
+- [x] `python scripts/check_guardrails.py` exits 0.
+- [x] Read every generated sentence of the fixture's and the sample's `summary.md` and two
   operation pages; each explanation sentence has at most 20 words outside code spans.
-- [ ] `python skills/sdd/sdd-implementation/scripts/test_register.py sync <bundle> --write` exits 0.
+- [x] `python skills/sdd/sdd-implementation/scripts/test_register.py sync <bundle> --write` exits 0.
 
 ### Risk Mitigation
 

@@ -314,3 +314,88 @@ description: Decisions taken under delegation — review, adopt or override
 | **Reach** | local — within this skill, its sample and its readers |
 | **ADR** | none — local |
 | **Status** | PROPOSED |
+
+<a id="dd-19"></a>
+## DD-19 — `rule-model.md` documents the `model` element type and per-element provenance
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-20 08:48 |
+| **Question** | [Deviation 1](./phase-05-implementation/phase.md#deviations) — approve or reject? |
+| **Interview question** | — (deviation) |
+| **Decision** | Decided under delegation (autonomous). APPROVED. Document the `model` element type and an element's own `provenance` and `reason`, which the plan already uses. |
+| **Basis** | Phase 04 plan 4.2 (rejects govern the model); DD-8; standing `2026-12-14.format_changes_stay_additive` |
+| **Alternatives** | Leave the key undocumented. |
+| **Materiality** | not material — no acceptance scenario, contract or scope changes; the phase's Why holds |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | PROPOSED |
+
+<a id="dd-20"></a>
+## DD-20 — `README.md`, `ARCHITECTURE.md` and the governing `SKILL.md` name the new skill
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-20 08:48 |
+| **Question** | [Deviation 2](./phase-05-implementation/phase.md#deviations) — approve or reject? |
+| **Interview question** | — (deviation) |
+| **Decision** | Decided under delegation (autonomous). APPROVED. Add one paragraph or row each, as for the domain skill. |
+| **Basis** | DD-5, DD-16 (the layer must be found) |
+| **Alternatives** | Leave the three documents unchanged. |
+| **Materiality** | not material — no acceptance scenario, contract or scope changes; the phase's Why holds |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | PROPOSED |
+
+<a id="dd-21"></a>
+## DD-21 — The guardrail lock takes four sentences that `main` already missed
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-20 08:48 |
+| **Question** | [Deviation 3](./phase-05-implementation/phase.md#deviations) — approve or reject? |
+| **Interview question** | — (deviation) |
+| **Decision** | Decided under delegation (autonomous). APPROVED. Keep the four added lines: the lock only gets stricter. |
+| **Basis** | `scripts/check_guardrails.py` (fails on removed sentences only); `--update` on `main` adds the same lines |
+| **Alternatives** | Remove the four lines by hand (the next `--update` adds them again). |
+| **Materiality** | not material — no acceptance scenario, contract or scope changes; the phase's Why holds |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | PROPOSED |
+
+<a id="dd-22"></a>
+## DD-22 — Attribute rejects only on models an operation takes; needs attention only for models nothing exchanges or contains
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-20 08:48 |
+| **Question** | [Deviation 4](./phase-05-implementation/phase.md#deviations) — approve or reject? |
+| **Interview question** | — (deviation) |
+| **Decision** | Decided under delegation (autonomous). APPROVED. Restrict as stated; SKILL.md follows. |
+| **Basis** | DD-3 (request validation at an operation's entry); plan 4.2 |
+| **Alternatives** | Keep rejects for internal DTOs (model binding never runs there). |
+| **Materiality** | not material — no acceptance scenario, contract or scope changes; the phase's Why holds |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | PROPOSED |
+
+<a id="dd-23"></a>
+## DD-23 — T-16 asserts the sample exists first; T-13 copies the ontology and removes only `behaviour/`
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-20 08:48 |
+| **Question** | [Deviation 5](./phase-05-implementation/phase.md#deviations) — approve or reject? |
+| **Interview question** | — (deviation) |
+| **Decision** | Decided under delegation (autonomous). APPROVED. Correct the two test setups; assertions unchanged. |
+| **Basis** | governing skill → Tests (red for the right reason; never weaken an assertion) |
+| **Alternatives** | Keep the setup errors. |
+| **Materiality** | not material — no acceptance scenario, contract or scope changes; the phase's Why holds |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | PROPOSED |
