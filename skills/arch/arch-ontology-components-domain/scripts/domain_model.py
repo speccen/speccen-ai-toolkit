@@ -700,7 +700,7 @@ def _where(points):
 
 def _entity_of(rule):
     subject = rule["id"].split(":", 1)[1]
-    return re.split(r"[.@#]", subject, 1)[0]
+    return re.split(r"[.@#]", subject, maxsplit=1)[0]
 
 
 def summary_page(model):
