@@ -195,3 +195,88 @@ description: Decisions taken under delegation — review, adopt or override
 | **Reach** | binding (B-1) — readers of `behaviour.json` rely on the key and its shape |
 | **ADR** | [2026-12-20.state_changes_stored_on_steps](./adrs/2026-12-20.state_changes_stored_on_steps.md) — binding placeholder |
 | **Status** | DELEGATED |
+
+<a id="dd-12"></a>
+## DD-12 — The operation index groups operations by component, with kind marks
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-20 09:40 |
+| **Question** | What does the operation index list and how is it grouped? |
+| **Interview question** | `04/1` |
+| **Decision** | Decided under delegation (autonomous). Every operation grouped by its component, as links to its card (`#o=`), each with one coloured mark per rule kind it holds and the count of state changes. |
+| **Basis** | [DD-10](#dd-10); the Architect: "a human should be able to navigate around" |
+| **Alternatives** | (a) A flat alphabetical list. (b) Grouped by rule kind. |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-13"></a>
+## DD-13 — Done means the acceptance scenarios R-1 … R-8
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-20 09:40 |
+| **Question** | What exactly does done mean? |
+| **Interview question** | `04/2` |
+| **Decision** | Decided under delegation (autonomous). The acceptance scenarios R-1 … R-8 of the specification; every link of the sample's four views resolves (R-7). |
+| **Basis** | Phase 01 Done when (proposed); [DD-1](#dd-1) |
+| **Alternatives** | (a) A visual review only. |
+| **Materiality** | not material — follows the Phase 01 proposal |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-14"></a>
+## DD-14 — Link helpers in one shared module `skills/arch/ontology_links.py`
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-20 09:40 |
+| **Question** | Where do the link helpers live? |
+| **Interview question** | `04/3` |
+| **Decision** | Decided under delegation (autonomous). One shared module `skills/arch/ontology_links.py` (`anchor`, `href`, `view_targets`), loaded by path by the layer renderers, like `rule_model.py`. |
+| **Basis** | standing decision `2026-12-19.shared_rule_model_module`; [DD-3](#dd-3), [DD-7](#dd-7) |
+| **Alternatives** | (a) A copy of the helpers in each renderer. (b) The helpers inside `ontology_index.py`. |
+| **Materiality** | not material — no contract beyond DD-3 and DD-7 |
+| **Reach** | binding (B-1) — every later layer renderer uses the module for its links |
+| **ADR** | [2026-12-20.shared_ontology_links_module](./adrs/2026-12-20.shared_ontology_links_module.md) — binding placeholder |
+| **Status** | DELEGATED |
+
+<a id="dd-15"></a>
+## DD-15 — The behaviour sample writes the domain layer again after the behaviour layer
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-20 09:40 |
+| **Question** | How does the sample show the domain view's back-links, given that the domain layer is written first? |
+| **Interview question** | `04/4` |
+| **Decision** | Decided under delegation (autonomous). The behaviour sample's `make_sample.py` writes the domain layer again after the behaviour layer; both `SKILL.md` files tell a person to run the domain skill again after the behaviour skill to get the back-links. |
+| **Basis** | [DD-6](#dd-6) (link only to what exists) |
+| **Alternatives** | (a) The behaviour skill rewrites the domain view (a skill would write another layer). (b) Always link to the behaviour view. |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-16"></a>
+## DD-16 — A rule's human label is its kind title and the subject of its id
+
+|     | Info |
+| --- | --- |
+| **Phase** | SPECIFICATION PHASE |
+| **When** | 2026-12-20 09:40 |
+| **Question** | What is the human label of a rule? |
+| **Interview question** | `04/5` |
+| **Decision** | Decided under delegation (autonomous). The kind's singular title and the subject of the id, with `->` as `→`, `=>` as `⇒`, `@` as "at"; the full id in the `title` attribute and in the rule row. |
+| **Basis** | [files/analysis-report.md](./files/analysis-report.md) § 3 item 2; `skills/arch/rule-model.md` id form |
+| **Alternatives** | (a) The rule's statement as the label (not every rule has one). |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
