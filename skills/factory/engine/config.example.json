@@ -50,6 +50,7 @@
     "artifactId": null,
     "confluenceSpaceKey": null,
     "confluencePageId": null,
+    "dashboardUrl": null,
     "gitFolder": ".factory/dashboard",
     "auditBranch": "factory/dashboard",
     "runBranchPrefix": "factory/dashboard-run/"
