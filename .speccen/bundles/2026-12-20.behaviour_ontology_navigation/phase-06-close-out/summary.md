@@ -23,10 +23,10 @@ description: The behaviour ontology is navigable and readable; core workflow com
 
 **Deviations:** 2 → [detail](../phase-05-implementation/phase.md#deviations)
 
-**Binding decisions:** 6 · ADRs: 6 (decided 0, pending 6) — `view_links_to_the_owning_layer`, `views_link_by_relative_path_and_hash`, `state_changes_joined_from_the_domain_layer`, `anchor_keys_for_ontology_elements`, `state_changes_stored_on_steps`, `shared_ontology_links_module` → [ADRs](../index.md)
+**Binding decisions:** 6 · ADRs: 6 (decided 6, pending 0) — `view_links_to_the_owning_layer`, `views_link_by_relative_path_and_hash`, `state_changes_joined_from_the_domain_layer`, `anchor_keys_for_ontology_elements`, `state_changes_stored_on_steps`, `shared_ontology_links_module` → [ADRs](../index.md)
 
 **Delegated decisions:** 18 → [decisions.md](../decisions.md)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided — G-1…G-8 promoted, G-9 kept local → [detail](./phase.md#graduation-proposal)
 
-**Graduated to durable store:** none yet (feature node, specification and test register only) → [.speccen/](../../../index.md)
+**Graduated to durable store:** 6 decisions, 2 lessons → [.speccen/](../../../index.md)

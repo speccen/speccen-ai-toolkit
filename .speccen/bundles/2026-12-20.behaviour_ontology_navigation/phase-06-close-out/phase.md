@@ -24,7 +24,7 @@ description: Outcome seeds written; feature node, specification and test registe
 
 - Checklist: all 44 plan items ticked; the render item notes "dark only" ([plan](../phase-04-specification/phase.md#implementation-plan)).
 - Outcome seeds: [doc-executive.md](./doc-executive.md), [doc-business.md](./doc-business.md), [doc-technical.md](./doc-technical.md).
-- Binding decisions: 6 · ADRs: 6 (decided 0, pending 6) — DD-2, DD-3, DD-4, DD-7, DD-11, DD-14, each with its binding placeholder.
+- Binding decisions: 6 · ADRs: 6 (decided 6, pending 0) — DD-2, DD-3, DD-4, DD-7, DD-11, DD-14, each with its binding placeholder.
 - Overrides of Tier-2 ADRs: none, so nothing graduates by necessity.
 - Feature node: `.speccen/features/2026-12-20.behaviour_ontology_navigation/node.md`, with the specification and the test register (regenerated with `--final`, exit 0).
 - Store `index.md` and `timeline.md` regenerated with the new feature.
@@ -32,7 +32,7 @@ description: Outcome seeds written; feature node, specification and test registe
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
 
-Pending — the Architect decides each candidate in the review round.
+Decided in the review round (log.md, "approve"): G-1…G-8 promoted, G-9 kept local.
 
 | # | Candidate | Kind | Proposed | Evidence |
 |---|---|---|---|---|
@@ -49,12 +49,12 @@ Pending — the Architect decides each candidate in the review round.
 <a id="outcome"></a>
 ## Outcome
 
-The core workflow is complete. The graduation proposal and the six binding placeholders wait for the
-review round.
+The core workflow is complete. The review round decided the six binding ADRs, adopted 18 delegated
+decisions, and graduated 6 decisions and 2 lessons.
 
 <a id="open-items"></a>
 ## Open Items
 
 | # | Item | Phase |
 |---|---|---|
-| — | Review round: 6 binding ADRs, 18 delegated decisions, G-1…G-9 | review |
+| — | none | — |

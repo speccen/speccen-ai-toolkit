@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-20
 
+- **20:01 — CLOSE-OUT (review round)** — approve
+- **20:01 — CLOSE-OUT (review round)** — round put to the Architect: R/1–R/6 the six binding ADRs as proposed; R/7 DD-10 adopt; R/8 DD-8 adopt; R/9 DD-1…DD-7, DD-9, DD-11…DD-18 adopt; R/10 G-1…G-6 promote; R/11 G-7 promote; R/12 G-8 promote; R/13 G-9 keep local
 - **13:07 — CLOSE-OUT** — core workflow complete; outcome seeds written; feature node, specification and test register graduated; graduation proposal G-1 … G-9 pending · mode: autonomous (bundle config)
 - **13:06 — IMPLEMENTATION → CLOSE-OUT** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
 - **13:05 — IMPLEMENTATION subagent** — gate-check verifier (Phase 05, run 1) · model: session model (verifier rule)

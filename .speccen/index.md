@@ -146,6 +146,12 @@ type: Index
 - [The behaviour layer is written to `ontology/behaviour/<codebase>/`, one page per operation](./decisions/2026-12-20.behaviour_layer_layout.md) — active
 - [Integration rule ids per kind](./decisions/2026-12-20.integration_rule_ids.md) — active
 - [Which rules are in play for an operation, and with which provenance](./decisions/2026-12-20.rules_in_play.md) — active
+- [A layer's view links to the view of the layer that owns a fact and does not draw it again](./decisions/2026-12-20.view_links_to_the_owning_layer.md) — active
+- [The ontology views link to each other by relative path plus a deep-link hash; every view opens the element named in its hash](./decisions/2026-12-20.views_link_by_relative_path_and_hash.md) — active
+- [State changes on a behaviour step come from the domain layer's transition and reaction rules, joined by method](./decisions/2026-12-20.state_changes_joined_from_the_domain_layer.md) — active
+- [Every ontology element is addressed as `<key>=<element id>`, with the keys of the JavaScript viewers plus `e=` and `r=`](./decisions/2026-12-20.anchor_keys_for_ontology_elements.md) — active
+- [A step's state changes are stored additively in `behaviour.json` as `state_changes`](./decisions/2026-12-20.state_changes_stored_on_steps.md) — active
+- [Link helpers for every ontology layer live in one shared module, `skills/arch/ontology_links.py`](./decisions/2026-12-20.shared_ontology_links_module.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -182,5 +188,7 @@ type: Index
 - [Read every generated sentence before committing](./lessons/2026-12-20.read_every_generated_sentence.md) — active
 - [A validation attribute is a request rule only on a model an operation takes](./lessons/2026-12-20.attribute_reject_only_on_operation_request.md) — active
 - [Compare the guardrail lock diff with main, not only with the planned text](./lessons/2026-12-20.compare_guardrail_lock_with_main.md) — active
+- [A view links a name only when its target holds it; a link checker over the sample finds the rest](./lessons/2026-12-20.link_only_to_what_exists.md) — active
+- [A test that checks only an absence passes before the behaviour exists: pair it with the presence case](./lessons/2026-12-20.pair_absence_test_with_presence.md) — active
 
 ## Notes

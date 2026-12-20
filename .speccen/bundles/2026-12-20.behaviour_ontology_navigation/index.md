@@ -8,12 +8,12 @@ type: Index
 
 | ADR | Date | Status | Description |
 |---|---|---|---|
-| [2026-12-20.anchor_keys_for_ontology_elements](./adrs/2026-12-20.anchor_keys_for_ontology_elements.md) | 2026-12-20 | PENDING | Every ontology element is addressed as `<key>=<element id>`, with the keys of the JavaScript viewers plus `e=` and `r=` |
-| [2026-12-20.shared_ontology_links_module](./adrs/2026-12-20.shared_ontology_links_module.md) | 2026-12-20 | PENDING | Link helpers for every ontology layer live in one shared module, `skills/arch/ontology_links.py` |
-| [2026-12-20.state_changes_joined_from_the_domain_layer](./adrs/2026-12-20.state_changes_joined_from_the_domain_layer.md) | 2026-12-20 | PENDING | State changes on a behaviour step come from the domain layer's transition and reaction rules, joined by method |
-| [2026-12-20.state_changes_stored_on_steps](./adrs/2026-12-20.state_changes_stored_on_steps.md) | 2026-12-20 | PENDING | A step's state changes are stored additively in `behaviour.json` as `state_changes` |
-| [2026-12-20.view_links_to_the_owning_layer](./adrs/2026-12-20.view_links_to_the_owning_layer.md) | 2026-12-20 | PENDING | A layer's view links to the view of the layer that owns a fact and does not draw it again |
-| [2026-12-20.views_link_by_relative_path_and_hash](./adrs/2026-12-20.views_link_by_relative_path_and_hash.md) | 2026-12-20 | PENDING | The ontology views link to each other by relative path plus a deep-link hash; every view opens the element named in its hash |
+| [2026-12-20.anchor_keys_for_ontology_elements](./adrs/2026-12-20.anchor_keys_for_ontology_elements.md) | 2026-12-20 | DECIDED | Every ontology element is addressed as `<key>=<element id>`, with the keys of the JavaScript viewers plus `e=` and `r=` |
+| [2026-12-20.shared_ontology_links_module](./adrs/2026-12-20.shared_ontology_links_module.md) | 2026-12-20 | DECIDED | Link helpers for every ontology layer live in one shared module, `skills/arch/ontology_links.py` |
+| [2026-12-20.state_changes_joined_from_the_domain_layer](./adrs/2026-12-20.state_changes_joined_from_the_domain_layer.md) | 2026-12-20 | DECIDED | State changes on a behaviour step come from the domain layer's transition and reaction rules, joined by method |
+| [2026-12-20.state_changes_stored_on_steps](./adrs/2026-12-20.state_changes_stored_on_steps.md) | 2026-12-20 | DECIDED | A step's state changes are stored additively in `behaviour.json` as `state_changes` |
+| [2026-12-20.view_links_to_the_owning_layer](./adrs/2026-12-20.view_links_to_the_owning_layer.md) | 2026-12-20 | DECIDED | A layer's view links to the view of the layer that owns a fact and does not draw it again |
+| [2026-12-20.views_link_by_relative_path_and_hash](./adrs/2026-12-20.views_link_by_relative_path_and_hash.md) | 2026-12-20 | DECIDED | The ontology views link to each other by relative path plus a deep-link hash; every view opens the element named in its hash |
 
 ## Bundle Control
 
