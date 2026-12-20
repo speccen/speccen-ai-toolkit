@@ -27,18 +27,18 @@ description: Three outcome seeds written; feature node, specification and test r
 
 ## Binding decisions
 
-Binding decisions: 8 · ADRs: 8 (decided 0, pending 8)
+Binding decisions: 8 · ADRs: 8 (decided 8, pending 0)
 
 | DD | ADR |
 |---|---|
-| [DD-1](../decisions.md#dd-1) | `2026-12-20.rules_anchored_on_operations_and_call_edges` — PENDING |
-| [DD-2](../decisions.md#dd-2) | `2026-12-20.integration_rules_link_domain_rules_by_id` — PENDING |
-| [DD-3](../decisions.md#dd-3) | `2026-12-20.request_validation_is_reject` — PENDING |
-| [DD-6](../decisions.md#dd-6) | `2026-12-20.operation_page_explains_behaviour` — PENDING |
-| [DD-8](../decisions.md#dd-8) | `2026-12-20.call_element_type` — PENDING |
-| [DD-9](../decisions.md#dd-9) | `2026-12-20.behaviour_layer_layout` — PENDING |
-| [DD-12](../decisions.md#dd-12) | `2026-12-20.integration_rule_ids` — PENDING |
-| [DD-13](../decisions.md#dd-13) | `2026-12-20.rules_in_play` — PENDING |
+| [DD-1](../decisions.md#dd-1) | `2026-12-20.rules_anchored_on_operations_and_call_edges` — DECIDED |
+| [DD-2](../decisions.md#dd-2) | `2026-12-20.integration_rules_link_domain_rules_by_id` — DECIDED |
+| [DD-3](../decisions.md#dd-3) | `2026-12-20.request_validation_is_reject` — DECIDED |
+| [DD-6](../decisions.md#dd-6) | `2026-12-20.operation_page_explains_behaviour` — DECIDED |
+| [DD-8](../decisions.md#dd-8) | `2026-12-20.call_element_type` — DECIDED |
+| [DD-9](../decisions.md#dd-9) | `2026-12-20.behaviour_layer_layout` — DECIDED |
+| [DD-12](../decisions.md#dd-12) | `2026-12-20.integration_rule_ids` — DECIDED |
+| [DD-13](../decisions.md#dd-13) | `2026-12-20.rules_in_play` — DECIDED |
 
 No deviation is binding.
 
@@ -53,7 +53,7 @@ No deviation is binding.
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
 
-Pending — the Architect decides each in the review round. Nothing discretionary is written to `.speccen/`.
+Decided in the review round (log.md 08:53): G-1 … G-10 promoted (8 decisions, 2 lessons), G-11 kept local.
 
 | # | Candidate | Kind | Proposed | Evidence |
 |---|---|---|---|---|
@@ -80,4 +80,4 @@ commit; the review round is pending.
 
 | # | Item | Phase |
 |---|---|---|
-| — | The review round: 8 binding ADRs, 23 delegated decisions, 11 graduation candidates | review |
+| — | none | — |

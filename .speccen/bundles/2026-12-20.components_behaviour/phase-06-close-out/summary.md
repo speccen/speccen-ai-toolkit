@@ -3,7 +3,7 @@ type: Summary
 phase: "06 — Close-out"
 status: COMPLETE
 phase_file: ./phase.md
-description: arch-ontology-components-behaviour delivered — integration rules and an explained page per operation; review round and graduation proposal pending
+description: arch-ontology-components-behaviour delivered — integration rules and an explained page per operation; review round done, 10 entries graduated
 ---
 
 # Phase 06 Summary — Close-out
@@ -23,10 +23,10 @@ description: arch-ontology-components-behaviour delivered — integration rules 
 
 **Deviations:** 5, all local → [detail](../phase-05-implementation/phase.md#deviations)
 
-**Binding decisions:** 8 · ADRs: 8 (decided 0, pending 8) — `rules_anchored_on_operations_and_call_edges`, `integration_rules_link_domain_rules_by_id`, `request_validation_is_reject`, `operation_page_explains_behaviour`, `call_element_type`, `behaviour_layer_layout`, `integration_rule_ids`, `rules_in_play` → [ADRs](../index.md)
+**Binding decisions:** 8 · ADRs: 8 (decided 8, pending 0) — `rules_anchored_on_operations_and_call_edges`, `integration_rules_link_domain_rules_by_id`, `request_validation_is_reject`, `operation_page_explains_behaviour`, `call_element_type`, `behaviour_layer_layout`, `integration_rule_ids`, `rules_in_play` → [ADRs](../index.md)
 
 **Delegated decisions:** 23 → [decisions.md](../decisions.md)
 
-**Graduated to durable store:** none discretionary yet; feature node, specification and test register (mechanical) → [.speccen/](../../../index.md)
+**Graduated to durable store:** 8 decisions, 2 lessons; feature node, specification and test register → [.speccen/](../../../index.md)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided — G-1 … G-10 promoted, G-11 kept local → [detail](./phase.md#graduation-proposal)

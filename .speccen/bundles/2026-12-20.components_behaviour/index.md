@@ -8,14 +8,14 @@ type: Index
 
 | ADR | Date | Status | Description |
 |---|---|---|---|
-| [2026-12-20.behaviour_layer_layout](./adrs/2026-12-20.behaviour_layer_layout.md) | 2026-12-20 | PENDING | The behaviour layer is written to `ontology/behaviour/<codebase>/`, one page per operation |
-| [2026-12-20.call_element_type](./adrs/2026-12-20.call_element_type.md) | 2026-12-20 | PENDING | The rule model gets a `call` element type, additively |
-| [2026-12-20.integration_rule_ids](./adrs/2026-12-20.integration_rule_ids.md) | 2026-12-20 | PENDING | Integration rule ids per kind |
-| [2026-12-20.integration_rules_link_domain_rules_by_id](./adrs/2026-12-20.integration_rules_link_domain_rules_by_id.md) | 2026-12-20 | PENDING | An integration rule that reads a state links to the domain rule by its id |
-| [2026-12-20.operation_page_explains_behaviour](./adrs/2026-12-20.operation_page_explains_behaviour.md) | 2026-12-20 | PENDING | Each operation page explains its behaviour: paths, triggering rules, conditions and constraints, invariants in play |
-| [2026-12-20.request_validation_is_reject](./adrs/2026-12-20.request_validation_is_reject.md) | 2026-12-20 | PENDING | Request validation at an operation's entry is `reject`; conditions on an entity stay domain `invariant` |
-| [2026-12-20.rules_anchored_on_operations_and_call_edges](./adrs/2026-12-20.rules_anchored_on_operations_and_call_edges.md) | 2026-12-20 | PENDING | Every integration rule is anchored on its operations and the call edges it governs |
-| [2026-12-20.rules_in_play](./adrs/2026-12-20.rules_in_play.md) | 2026-12-20 | PENDING | Which rules are in play for an operation, and with which provenance |
+| [2026-12-20.behaviour_layer_layout](./adrs/2026-12-20.behaviour_layer_layout.md) | 2026-12-20 | DECIDED | The behaviour layer is written to `ontology/behaviour/<codebase>/`, one page per operation |
+| [2026-12-20.call_element_type](./adrs/2026-12-20.call_element_type.md) | 2026-12-20 | DECIDED | The rule model gets a `call` element type, additively |
+| [2026-12-20.integration_rule_ids](./adrs/2026-12-20.integration_rule_ids.md) | 2026-12-20 | DECIDED | Integration rule ids per kind |
+| [2026-12-20.integration_rules_link_domain_rules_by_id](./adrs/2026-12-20.integration_rules_link_domain_rules_by_id.md) | 2026-12-20 | DECIDED | An integration rule that reads a state links to the domain rule by its id |
+| [2026-12-20.operation_page_explains_behaviour](./adrs/2026-12-20.operation_page_explains_behaviour.md) | 2026-12-20 | DECIDED | Each operation page explains its behaviour: paths, triggering rules, conditions and constraints, invariants in play |
+| [2026-12-20.request_validation_is_reject](./adrs/2026-12-20.request_validation_is_reject.md) | 2026-12-20 | DECIDED | Request validation at an operation's entry is `reject`; conditions on an entity stay domain `invariant` |
+| [2026-12-20.rules_anchored_on_operations_and_call_edges](./adrs/2026-12-20.rules_anchored_on_operations_and_call_edges.md) | 2026-12-20 | DECIDED | Every integration rule is anchored on its operations and the call edges it governs |
+| [2026-12-20.rules_in_play](./adrs/2026-12-20.rules_in_play.md) | 2026-12-20 | DECIDED | Which rules are in play for an operation, and with which provenance |
 
 ## Bundle Control
 
@@ -73,7 +73,7 @@ type: Index
 | File | Type | Status | Description |
 |---|---|---|---|
 | [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Three outcome seeds written; feature node, specification and test register graduated; eight binding ADRs and the graduation proposal wait for the review round |
-| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | arch-ontology-components-behaviour delivered — integration rules and an explained page per operation; review round and graduation proposal pending |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | arch-ontology-components-behaviour delivered — integration rules and an explained page per operation; review round done, 10 entries graduated |
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | The system inventory now explains how each operation behaves and which business rules control it |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | One page per operation now explains how it behaves, which business rules control each step, and which rules and constraints are in play |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | New skill arch-ontology-components-behaviour (scanner, model, view, entry script) on the existing scanners; rule model, index and readers extended; fixture, tests and a four-layer sample |

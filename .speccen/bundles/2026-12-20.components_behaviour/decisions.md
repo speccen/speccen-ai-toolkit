@@ -23,8 +23,8 @@ description: Decisions taken under delegation — review, adopt or override
 | **Alternatives** | (a) Anchor on the component method only, without the call edge. (b) Anchor on operations only. |
 | **Materiality** | MATERIAL — unconfirmed (sets the data model of the behaviour inventory) |
 | **Reach** | binding (B-1) — the business capability layer and every reader find integration rules through these anchors |
-| **ADR** | [2026-12-20.rules_anchored_on_operations_and_call_edges](./adrs/2026-12-20.rules_anchored_on_operations_and_call_edges.md) — binding placeholder, written at the start of Phase 03 |
-| **Status** | PROPOSED |
+| **ADR** | [2026-12-20.rules_anchored_on_operations_and_call_edges](./adrs/2026-12-20.rules_anchored_on_operations_and_call_edges.md) — binding placeholder, written at the start of Phase 03 — DECIDED in the review round |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-2"></a>
 ## DD-2 — An integration rule that reads a state links to the domain rule by id
@@ -40,8 +40,8 @@ description: Decisions taken under delegation — review, adopt or override
 | **Alternatives** | (a) Copy the state facts into the behaviour rule. (b) No cross-layer link; readers join by element names. |
 | **Materiality** | MATERIAL — unconfirmed (data model; cross-layer contract) |
 | **Reach** | binding (B-1) — sets how the behaviour and domain layers refer to each other; later layers follow it |
-| **ADR** | [2026-12-20.integration_rules_link_domain_rules_by_id](./adrs/2026-12-20.integration_rules_link_domain_rules_by_id.md) — binding placeholder, written at the start of Phase 03 |
-| **Status** | PROPOSED |
+| **ADR** | [2026-12-20.integration_rules_link_domain_rules_by_id](./adrs/2026-12-20.integration_rules_link_domain_rules_by_id.md) — binding placeholder, written at the start of Phase 03 — DECIDED in the review round |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-3"></a>
 ## DD-3 — Request validation at an operation's entry is `reject`; entity conditions stay `invariant`
@@ -57,8 +57,8 @@ description: Decisions taken under delegation — review, adopt or override
 | **Alternatives** | (a) All validation is `reject`, entity checks included. (b) All validation is domain `invariant`. |
 | **Materiality** | MATERIAL — unconfirmed (sets which skill records a rule) |
 | **Reach** | binding (B-1, B-6) — sets the boundary between the two rule skills (B-1); extends the standing decision `2026-12-19.state_and_component_side_of_a_rule` (B-6) |
-| **ADR** | [2026-12-20.request_validation_is_reject](./adrs/2026-12-20.request_validation_is_reject.md) — binding placeholder, written at the start of Phase 03 |
-| **Status** | PROPOSED |
+| **ADR** | [2026-12-20.request_validation_is_reject](./adrs/2026-12-20.request_validation_is_reject.md) — binding placeholder, written at the start of Phase 03 — DECIDED in the review round |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-4"></a>
 ## DD-4 — The behaviour skill requires the components layer and reads the domain layer when present
@@ -75,7 +75,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — a precondition of this skill only |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-5"></a>
 ## DD-5 — The same readers as the domain layer are wired in
@@ -92,7 +92,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — follows the pattern the domain bundle set |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-6"></a>
 ## DD-6 — Each operation page explains its behaviour: paths, triggering rules, conditions and constraints, invariants in play
@@ -108,8 +108,8 @@ description: Decisions taken under delegation — review, adopt or override
 | **Alternatives** | (a) A flat rule catalogue with no per-operation explanation. (b) Copy the domain and data-store facts into each operation page. |
 | **Materiality** | MATERIAL — unconfirmed (the Architect set what the page must explain; the composition into four parts and "in play = reached by the chain" is the delegate's reading — see O-9) |
 | **Reach** | binding (B-1) — readers and the business capability layer read the operation page and its links |
-| **ADR** | [2026-12-20.operation_page_explains_behaviour](./adrs/2026-12-20.operation_page_explains_behaviour.md) — binding placeholder, written at the start of Phase 03 |
-| **Status** | PROPOSED |
+| **ADR** | [2026-12-20.operation_page_explains_behaviour](./adrs/2026-12-20.operation_page_explains_behaviour.md) — binding placeholder, written at the start of Phase 03 — DECIDED in the review round |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-7"></a>
 ## DD-7 — The behaviour scanner finds every call site itself and matches it to the call record by id
@@ -126,7 +126,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — follows the domain skill's precedent of reusing scanner helpers by path |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-8"></a>
 ## DD-8 — The rule model gets a `call` element type, additively
@@ -142,8 +142,8 @@ description: Decisions taken under delegation — review, adopt or override
 | **Alternatives** | (a) Put the call edge into `enforced_at` text only. (b) A new format version `rules/2`. |
 | **Materiality** | material — decided by the basis (additive change to a shared format, as the standing decisions allow) |
 | **Reach** | binding (B-1) — every rule reader and later rule skill must accept the `call` element type |
-| **ADR** | [2026-12-20.call_element_type](./adrs/2026-12-20.call_element_type.md) — binding placeholder |
-| **Status** | PROPOSED |
+| **ADR** | [2026-12-20.call_element_type](./adrs/2026-12-20.call_element_type.md) — binding placeholder — DECIDED in the review round |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-9"></a>
 ## DD-9 — The behaviour layer is written to `ontology/behaviour/<codebase>/`, one page per operation
@@ -159,8 +159,8 @@ description: Decisions taken under delegation — review, adopt or override
 | **Alternatives** | (a) One page per component. (b) One page per rule. |
 | **Materiality** | material — decided by the basis (the layout pattern every layer follows) |
 | **Reach** | binding (B-1) — readers and later layers read these paths |
-| **ADR** | [2026-12-20.behaviour_layer_layout](./adrs/2026-12-20.behaviour_layer_layout.md) — binding placeholder |
-| **Status** | PROPOSED |
+| **ADR** | [2026-12-20.behaviour_layer_layout](./adrs/2026-12-20.behaviour_layer_layout.md) — binding placeholder — DECIDED in the review round |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-10"></a>
 ## DD-10 — Three new readers: early return, try/catch/finally, FluentValidation validators; request attributes from components.json
@@ -177,7 +177,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed (FluentValidation is a library the basis does not name; it widens the acceptance scope) |
 | **Reach** | local — the scope of this skill's detection; no rule outside it |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-11"></a>
 ## DD-11 — A `derive` rule is traced one call level, like a transition value
@@ -194,7 +194,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | material — decided by the basis (the standing decision names the behaviour skill) |
 | **Reach** | local — complies with a standing binding decision; it sets no new rule |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-12"></a>
 ## DD-12 — Integration rule ids per kind
@@ -210,8 +210,8 @@ description: Decisions taken under delegation — review, adopt or override
 | **Alternatives** | (a) Sequential ids (break on re-run). (b) Ids from `file:line` (break on any edit). |
 | **Materiality** | MATERIAL — unconfirmed (the concrete forms are the delegate's) |
 | **Reach** | binding (B-1) — certifications, readers and later layers refer to rules by these ids |
-| **ADR** | [2026-12-20.integration_rule_ids](./adrs/2026-12-20.integration_rule_ids.md) — binding placeholder |
-| **Status** | PROPOSED |
+| **ADR** | [2026-12-20.integration_rule_ids](./adrs/2026-12-20.integration_rule_ids.md) — binding placeholder — DECIDED in the review round |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-13"></a>
 ## DD-13 — Which rules are in play for an operation, and with which provenance
@@ -227,8 +227,8 @@ description: Decisions taken under delegation — review, adopt or override
 | **Alternatives** | (a) Only rules that name the operation. (b) Every rule of every reached entity as `declared`. |
 | **Materiality** | MATERIAL — unconfirmed (the delegate's reading of "in play") |
 | **Reach** | binding (B-1) — readers and the business capability layer rely on this set and its provenance |
-| **ADR** | [2026-12-20.rules_in_play](./adrs/2026-12-20.rules_in_play.md) — binding placeholder |
-| **Status** | PROPOSED |
+| **ADR** | [2026-12-20.rules_in_play](./adrs/2026-12-20.rules_in_play.md) — binding placeholder — DECIDED in the review round |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-14"></a>
 ## DD-14 — An operation's behaviour includes the handler chains of the events it raises
@@ -245,7 +245,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | material — decided by the basis (the standing decision assigns it) |
 | **Reach** | local — complies with a standing binding decision |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-15"></a>
 ## DD-15 — The realistic sample gets one booking flow with integration rules; all three samples are regenerated
@@ -262,7 +262,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — within this skill, its sample and its readers |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-16"></a>
 ## DD-16 — Each reader gets one short paragraph or line, as for the domain layer
@@ -279,7 +279,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — within this skill, its sample and its readers |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-17"></a>
 ## DD-17 — Needs attention lists facts only
@@ -296,7 +296,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — within this skill, its sample and its readers |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-18"></a>
 ## DD-18 — The view shows each operation as an indented call tree with rule badges
@@ -313,7 +313,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local — within this skill, its sample and its readers |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-19"></a>
 ## DD-19 — `rule-model.md` documents the `model` element type and per-element provenance
@@ -330,7 +330,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — no acceptance scenario, contract or scope changes; the phase's Why holds |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-20"></a>
 ## DD-20 — `README.md`, `ARCHITECTURE.md` and the governing `SKILL.md` name the new skill
@@ -347,7 +347,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — no acceptance scenario, contract or scope changes; the phase's Why holds |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-21"></a>
 ## DD-21 — The guardrail lock takes four sentences that `main` already missed
@@ -364,7 +364,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — no acceptance scenario, contract or scope changes; the phase's Why holds |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-22"></a>
 ## DD-22 — Attribute rejects only on models an operation takes; needs attention only for models nothing exchanges or contains
@@ -381,7 +381,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — no acceptance scenario, contract or scope changes; the phase's Why holds |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
 
 <a id="dd-23"></a>
 ## DD-23 — T-16 asserts the sample exists first; T-13 copies the ontology and removes only `behaviour/`
@@ -398,4 +398,4 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material — no acceptance scenario, contract or scope changes; the phase's Why holds |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | PROPOSED |
+| **Status** | ADOPTED — review round 2026-12-20 (log.md 08:53) |
