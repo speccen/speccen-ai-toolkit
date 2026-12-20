@@ -1,0 +1,95 @@
+{
+  "type": "object",
+  "required": [
+    "items"
+  ],
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "bundle",
+          "title",
+          "branches",
+          "phase",
+          "phaseName",
+          "phaseStatus",
+          "mode",
+          "phaseHistory",
+          "retrospective",
+          "lastUpdated"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*-[0-9]+$"
+          },
+          "bundle": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "phase": {
+            "type": "integer"
+          },
+          "phaseName": {
+            "type": "string"
+          },
+          "phaseStatus": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "gated",
+              "autonomous"
+            ]
+          },
+          "pendingArchitectAction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phaseHistory": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "phase",
+                "at"
+              ],
+              "properties": {
+                "phase": {
+                  "type": "integer"
+                },
+                "at": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "retrospective": {
+            "type": "boolean"
+          },
+          "lastUpdated": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "software-factory speccen"
+}

@@ -1,0 +1,57 @@
+{
+  "projectName": "ACME Shop",
+  "repoPath": "../acme-shop",
+  "remoteUrl": "https://dev.azure.com/acme/Shop/_git/Shop",
+  "periodDays": 14,
+  "lookbackDays": 90,
+  "velocitySprints": 6,
+  "sprintAnchor": "2026-12-01",
+  "sprintAnchorNumber": 47,
+  "jira": {
+    "siteUrl": "https://acme.atlassian.net",
+    "projectKeys": ["ACME"],
+    "backlogJql": "project = ACME AND issuetype not in subTaskIssueTypes() AND statusCategory != Done AND (labels in (ReadyForTriage, TriageDone, ReadyForAnalysis, AnalysisDone, ReadyForDevelopment) OR sprint in openSprints() OR sprint in futureSprints())",
+    "releaseTaskPattern": "^\\s*Release Sprint\\s+(\\d+)"
+  },
+  "integrationBranches": ["main"],
+  "intermediateBranchPatterns": ["feature/sprint-*", "release/*"],
+  "environments": [
+    {"code": "FEATURE", "label": "Feature", "note": "feature test", "tip": "Feature test environment, deployed from feature branches."},
+    {"code": "DEV", "label": "DEV", "note": "development", "tip": "Development environment, first stage of the release pipeline."},
+    {"code": "ACC", "label": "ACC", "note": "acceptance", "tip": "Acceptance: the product owner validates the release here."},
+    {"code": "PRD", "label": "PRD", "note": "production", "tip": "Production."},
+    {"code": "DATA", "label": "DATA", "note": "data acceptance · last stage", "tip": "Last stage: the production app version, where the next master data version is accepted."}
+  ],
+  "productionEnvironment": "PRD",
+  "staircase": ["DEV", "ACC", "PRD", "DATA"],
+  "azdo": {
+    "org": "https://dev.azure.com/acme",
+    "project": "Shop",
+    "repository": "Shop",
+    "softwareDefinitions": {"10": "Release", "11": "Integration"},
+    "dataDefinitions": {"12": "Master data"},
+    "softwareStagePattern": "^DEPLOY_TO_(?P<env>[A-Z0-9_]+)$",
+    "dataStagePattern": "^DATA_SYNC_(?P<env>[A-Z0-9_]+)$",
+    "timelineWorkers": 6
+  },
+  "dataEnvironmentOrderPipeline": ["DATA", "PRD", "ACC", "DEV"],
+  "dataEnvironmentOrderPolicy": ["DATA", "PRD", "ACC", "DEV"],
+  "stageLabels": ["ReadyForTriage", "TriageDone", "ReadyForAnalysis", "AnalysisDone", "ReadyForDevelopment",
+                  "DevelopmentDone", "ReadyForReview", "ReviewDone", "ReadyForRelease"],
+  "backlogLabelGroups": ["ReadyForDevelopment", "AnalysisDone", "ReadyForAnalysis", "TriageDone", "ReadyForTriage"],
+  "environmentDeployLabels": {"FEATURE": "DeployedToFeature", "DEV": "DeployedToDev", "ACC": "DeployedToAcc",
+                              "PRD": "DeployedToPrd", "DATA": "DeployedToData"},
+  "markerLabels": ["OnHold"],
+  "ignoredLabels": [],
+  "acceptanceStatuses": ["User Acceptance Testing", "Ready for Production", "Done"],
+  "sameWindowHours": 12,
+  "publish": {
+    "atlassianCloudId": null,
+    "artifactId": null,
+    "confluenceSpaceKey": null,
+    "confluencePageId": null,
+    "gitFolder": ".factory/dashboard",
+    "auditBranch": "factory/dashboard",
+    "runBranchPrefix": "factory/dashboard-run/"
+  }
+}

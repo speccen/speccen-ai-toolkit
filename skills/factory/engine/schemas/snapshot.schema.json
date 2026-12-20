@@ -1,0 +1,87 @@
+{
+  "type": "object",
+  "required": [
+    "generatedAt",
+    "period",
+    "kpis",
+    "columns",
+    "needsTeam",
+    "releaseCycle",
+    "velocity",
+    "staleSources",
+    "observations",
+    "labelsInUse"
+  ],
+  "properties": {
+    "generatedAt": {
+      "type": "string"
+    },
+    "period": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "days"
+      ],
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "days": {
+          "type": "integer"
+        }
+      }
+    },
+    "kpis": {
+      "type": "object"
+    },
+    "columns": {
+      "type": "object",
+      "required": [
+        "backlog",
+        "iteration",
+        "release"
+      ],
+      "properties": {
+        "backlog": {
+          "type": "object"
+        },
+        "iteration": {
+          "type": "array"
+        },
+        "release": {
+          "type": "object"
+        }
+      }
+    },
+    "needsTeam": {
+      "type": "array"
+    },
+    "releaseCycle": {
+      "type": "object"
+    },
+    "velocity": {
+      "type": "object"
+    },
+    "staleSources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "labelsInUse": {
+      "type": "boolean"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "software-factory snapshot"
+}
