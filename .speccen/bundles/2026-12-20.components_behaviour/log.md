@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-20
 
+- **08:27 — COMPLIANCE & REVIEW → SPECIFICATION** — delegate gate check passed ([summary](./phase-03-compliance-review/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
+- **08:25 — COMPLIANCE & REVIEW subagent** — gate-check verifier (Phase 03, run 1) · model: session model (verifier rule)
 - **08:24 — CODE ANALYSIS → COMPLIANCE & REVIEW** — delegate gate check passed ([summary](./phase-02-code-analysis/summary.md#delegate-gate-check)) · mode: autonomous (bundle config)
 - **08:23 — CODE ANALYSIS** — fix attempt 1 of 5: run 1 failed rows Known issues verbatim (K-7: count 3, not 5); citation corrected; K-15 slip corrected; K-7 re-checked in run 2: confirmed
 - **08:31 — CODE ANALYSIS subagent** — gate-check verifier (Phase 02, run 1) · model: session model (verifier rule)
