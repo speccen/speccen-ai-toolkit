@@ -1,0 +1,1103 @@
+{
+ "operations": [
+  {
+   "apis": [],
+   "id": "CustomerManager.Register",
+   "in_play": [
+    {
+     "id": "side-effect:Customer.IsBlocked@default",
+     "kind": "side-effect",
+     "layer": "domain",
+     "provenance": "inferred",
+     "reason": "the chain reaches its table"
+    },
+    {
+     "id": "side-effect:Customer.IsVip@default",
+     "kind": "side-effect",
+     "layer": "domain",
+     "provenance": "inferred",
+     "reason": "the chain reaches its table"
+    },
+    {
+     "constraint": "uq_customer_email",
+     "kind": "unique",
+     "layer": "data-store",
+     "provenance": "inferred",
+     "reason": "the chain reaches its table",
+     "table": "sales.customer",
+     "text": "email"
+    }
+   ],
+   "rules": [
+    "reject:RegisterCustomerRequest.Email@EmailAddress"
+   ],
+   "steps": [
+    {
+     "call": "CustomerManager.Register->CustomerAccess.Add",
+     "file": "Managers/CustomerManager.cs",
+     "line": 15,
+     "rules": [],
+     "steps": [],
+     "to": "CustomerAccess.Add"
+    }
+   ],
+   "tables": [
+    "sales.customer"
+   ]
+  },
+  {
+   "apis": [
+    "AuditAccess",
+    "MailAccess",
+    "PaymentAccess",
+    "ReviewAccess",
+    "VipDeskAccess"
+   ],
+   "id": "OrderManager.Place",
+   "in_play": [
+    {
+     "id": "lifecycle:Order.Status",
+     "kind": "lifecycle",
+     "layer": "domain",
+     "provenance": "inferred",
+     "reason": "the chain reaches its table"
+    },
+    {
+     "id": "side-effect:Customer.IsBlocked@default",
+     "kind": "side-effect",
+     "layer": "domain",
+     "provenance": "inferred",
+     "reason": "the chain reaches its table"
+    },
+    {
+     "id": "side-effect:Customer.IsVip@default",
+     "kind": "side-effect",
+     "layer": "domain",
+     "provenance": "inferred",
+     "reason": "the chain reaches its table"
+    },
+    {
+     "id": "state-dependent:Order.Status@OrderManager.Fulfil",
+     "kind": "state-dependent",
+     "layer": "domain",
+     "provenance": "declared",
+     "reason": "the chain reaches its method"
+    },
+    {
+     "id": "transition:Order.Status->Cancelled@OrderAccess.Cancel",
+     "kind": "transition",
+     "layer": "domain",
+     "provenance": "declared",
+     "reason": "the rule names the operation"
+    },
+    {
+     "id": "transition:Order.Status->Placed@OrderAccess.Create",
+     "kind": "transition",
+     "layer": "domain",
+     "provenance": "declared",
+     "reason": "the rule names the operation"
+    },
+    {
+     "id": "transition:Order.Status->Shipped@ShippingAccess.Ship",
+     "kind": "transition",
+     "layer": "domain",
+     "provenance": "declared",
+     "reason": "the rule names the operation"
+    },
+    {
+     "constraint": "uq_customer_email",
+     "kind": "unique",
+     "layer": "data-store",
+     "provenance": "inferred",
+     "reason": "the chain reaches its table",
+     "table": "sales.customer",
+     "text": "email"
+    },
+    {
+     "constraint": "ck_order_total",
+     "kind": "check",
+     "layer": "data-store",
+     "provenance": "inferred",
+     "reason": "the chain reaches its table",
+     "table": "sales.order",
+     "text": "(total >= (0)::numeric)"
+    },
+    {
+     "constraint": "order_customer_id_fkey",
+     "kind": "foreign key",
+     "layer": "data-store",
+     "provenance": "inferred",
+     "reason": "the chain reaches its table",
+     "table": "sales.order",
+     "text": "(customer_id) → sales.customer (id)"
+    }
+   ],
+   "rules": [
+    "reject:OrderManager.Place#7eceeff3",
+    "reject:OrderManager.Place#2ba20712",
+    "derive:OrderManager.Place->OrderAccess.Create.total",
+    "derive:OrderManager.Place->PaymentAccess.Charge.amount",
+    "sequence:OrderManager.Place@catch#b6342118",
+    "gate:OrderManager.Place->ReviewAccess.Flag#7271d49c",
+    "route:OrderManager.Place#e06892f1",
+    "route:OrderManager.Fulfil#6eb5a9ff",
+    "sequence:OrderShipped=>OrderShippedHandler.Handle",
+    "reject:PlaceOrderRequest.CustomerId@Required",
+    "reject:PlaceOrderRequest.Quantity@Range",
+    "reject:PlaceOrderRequest@PlaceOrderValidator"
+   ],
+   "steps": [
+    {
+     "condition": "req.Quantity > 50",
+     "exit": "throw",
+     "file": "Managers/OrderManager.cs",
+     "line": 36,
+     "rules": [
+      "reject:OrderManager.Place#7eceeff3"
+     ],
+     "steps": []
+    },
+    {
+     "call": "OrderManager.Place->CustomerAccess.Get",
+     "file": "Managers/OrderManager.cs",
+     "line": 37,
+     "rules": [],
+     "steps": [],
+     "to": "CustomerAccess.Get"
+    },
+    {
+     "condition": "customer.IsBlocked",
+     "exit": "return",
+     "file": "Managers/OrderManager.cs",
+     "line": 38,
+     "rules": [
+      "reject:OrderManager.Place#2ba20712"
+     ],
+     "steps": []
+    },
+    {
+     "call": "OrderManager.Place->PricingEngine.Quote",
+     "file": "Managers/OrderManager.cs",
+     "line": 39,
+     "rules": [],
+     "steps": [],
+     "to": "PricingEngine.Quote"
+    },
+    {
+     "call": "OrderManager.Place->OrderAccess.Create",
+     "file": "Managers/OrderManager.cs",
+     "line": 40,
+     "rules": [
+      "derive:OrderManager.Place->OrderAccess.Create.total"
+     ],
+     "steps": [],
+     "to": "OrderAccess.Create"
+    },
+    {
+     "call": "OrderManager.Place->PaymentAccess.Charge",
+     "file": "Managers/OrderManager.cs",
+     "line": 43,
+     "rules": [
+      "derive:OrderManager.Place->PaymentAccess.Charge.amount"
+     ],
+     "steps": [],
+     "to": "PaymentAccess.Charge"
+    },
+    {
+     "call": "OrderManager.Place->OrderAccess.Cancel",
+     "file": "Managers/OrderManager.cs",
+     "line": 47,
+     "rules": [
+      "sequence:OrderManager.Place@catch#b6342118"
+     ],
+     "steps": [],
+     "to": "OrderAccess.Cancel"
+    },
+    {
+     "call": "OrderManager.Place->ReviewAccess.Flag",
+     "file": "Managers/OrderManager.cs",
+     "line": 52,
+     "rules": [
+      "gate:OrderManager.Place->ReviewAccess.Flag#7271d49c"
+     ],
+     "steps": [],
+     "to": "ReviewAccess.Flag"
+    },
+    {
+     "call": "OrderManager.Place->VipDeskAccess.Notify",
+     "file": "Managers/OrderManager.cs",
+     "line": 55,
+     "rules": [
+      "route:OrderManager.Place#e06892f1"
+     ],
+     "steps": [],
+     "to": "VipDeskAccess.Notify"
+    },
+    {
+     "call": "OrderManager.Place->MailAccess.Send",
+     "file": "Managers/OrderManager.cs",
+     "line": 57,
+     "rules": [
+      "route:OrderManager.Place#e06892f1"
+     ],
+     "steps": [],
+     "to": "MailAccess.Send"
+    },
+    {
+     "file": "Managers/OrderManager.cs",
+     "line": 58,
+     "method": "OrderManager.Fulfil",
+     "steps": [
+      {
+       "call": "OrderManager.Fulfil->ShippingAccess.Ship",
+       "file": "Managers/OrderManager.cs",
+       "line": 74,
+       "rules": [
+        "route:OrderManager.Fulfil#6eb5a9ff"
+       ],
+       "steps": [
+        {
+         "event": "OrderShipped",
+         "file": "Access/ShippingAccess.cs",
+         "handler": "OrderShippedHandler.Handle",
+         "line": 28,
+         "rules": [
+          "sequence:OrderShipped=>OrderShippedHandler.Handle"
+         ],
+         "steps": [
+          {
+           "call": "OrderShippedHandler.Handle->MailAccess.Send",
+           "file": "Handlers/OrderShippedHandler.cs",
+           "line": 16,
+           "rules": [],
+           "steps": [],
+           "to": "MailAccess.Send"
+          }
+         ]
+        }
+       ],
+       "to": "ShippingAccess.Ship"
+      },
+      {
+       "call": "OrderManager.Fulfil->OrderAccess.Cancel",
+       "file": "Managers/OrderManager.cs",
+       "line": 77,
+       "rules": [
+        "route:OrderManager.Fulfil#6eb5a9ff"
+       ],
+       "steps": [],
+       "to": "OrderAccess.Cancel"
+      }
+     ]
+    },
+    {
+     "call": "OrderManager.Place->AuditAccess.Log",
+     "file": "Managers/OrderManager.cs",
+     "line": 61,
+     "rules": [],
+     "steps": [],
+     "to": "AuditAccess.Log"
+    }
+   ],
+   "tables": [
+    "sales.customer",
+    "sales.order"
+   ]
+  },
+  {
+   "apis": [],
+   "id": "OrderManager.Fulfil",
+   "in_play": [
+    {
+     "id": "lifecycle:Order.Status",
+     "kind": "lifecycle",
+     "layer": "domain",
+     "provenance": "inferred",
+     "reason": "the chain reaches its table"
+    },
+    {
+     "id": "state-dependent:Order.Status@OrderManager.Fulfil",
+     "kind": "state-dependent",
+     "layer": "domain",
+     "provenance": "declared",
+     "reason": "the chain reaches its method"
+    },
+    {
+     "id": "transition:Order.Status->Cancelled@OrderAccess.Cancel",
+     "kind": "transition",
+     "layer": "domain",
+     "provenance": "declared",
+     "reason": "the rule names the operation"
+    },
+    {
+     "id": "transition:Order.Status->Shipped@ShippingAccess.Ship",
+     "kind": "transition",
+     "layer": "domain",
+     "provenance": "declared",
+     "reason": "the rule names the operation"
+    },
+    {
+     "constraint": "ck_order_total",
+     "kind": "check",
+     "layer": "data-store",
+     "provenance": "inferred",
+     "reason": "the chain reaches its table",
+     "table": "sales.order",
+     "text": "(total >= (0)::numeric)"
+    },
+    {
+     "constraint": "order_customer_id_fkey",
+     "kind": "foreign key",
+     "layer": "data-store",
+     "provenance": "inferred",
+     "reason": "the chain reaches its table",
+     "table": "sales.order",
+     "text": "(customer_id) → sales.customer (id)"
+    }
+   ],
+   "rules": [
+    "route:OrderManager.Fulfil#6eb5a9ff",
+    "sequence:OrderShipped=>OrderShippedHandler.Handle"
+   ],
+   "steps": [
+    {
+     "call": "OrderManager.Fulfil->ShippingAccess.Ship",
+     "file": "Managers/OrderManager.cs",
+     "line": 74,
+     "rules": [
+      "route:OrderManager.Fulfil#6eb5a9ff"
+     ],
+     "steps": [
+      {
+       "event": "OrderShipped",
+       "file": "Access/ShippingAccess.cs",
+       "handler": "OrderShippedHandler.Handle",
+       "line": 28,
+       "rules": [
+        "sequence:OrderShipped=>OrderShippedHandler.Handle"
+       ],
+       "steps": [
+        {
+         "call": "OrderShippedHandler.Handle->MailAccess.Send",
+         "file": "Handlers/OrderShippedHandler.cs",
+         "line": 16,
+         "rules": [],
+         "steps": [],
+         "to": "MailAccess.Send"
+        }
+       ]
+      }
+     ],
+     "to": "ShippingAccess.Ship"
+    },
+    {
+     "call": "OrderManager.Fulfil->OrderAccess.Cancel",
+     "file": "Managers/OrderManager.cs",
+     "line": 77,
+     "rules": [
+      "route:OrderManager.Fulfil#6eb5a9ff"
+     ],
+     "steps": [],
+     "to": "OrderAccess.Cancel"
+    }
+   ],
+   "tables": [
+    "sales.order"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "argument": "price",
+   "enforced_at": [
+    {
+     "file": "Managers/OrderManager.cs",
+     "line": 40,
+     "provenance": "declared",
+     "source": "code",
+     "text": "price"
+    }
+   ],
+   "explanation": "`OrderManager.Place` passes `price` to `OrderAccess.Create` as `total`. The value comes from `PricingEngine.Quote`.",
+   "family": "integration",
+   "governs": [
+    {
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->OrderAccess.Create",
+     "type": "call"
+    },
+    {
+     "ref": "OrderAccess",
+     "type": "component"
+    },
+    {
+     "ref": "OrderManager",
+     "type": "component"
+    }
+   ],
+   "id": "derive:OrderManager.Place->OrderAccess.Create.total",
+   "kind": "derive",
+   "parameter": "total",
+   "provenance": "declared",
+   "source": "PricingEngine.Quote",
+   "statement": null
+  },
+  {
+   "argument": "price",
+   "enforced_at": [
+    {
+     "file": "Managers/OrderManager.cs",
+     "line": 43,
+     "provenance": "declared",
+     "source": "code",
+     "text": "price"
+    }
+   ],
+   "explanation": "`OrderManager.Place` passes `price` to `PaymentAccess.Charge` as `amount`. The value comes from `PricingEngine.Quote`.",
+   "family": "integration",
+   "governs": [
+    {
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->PaymentAccess.Charge",
+     "type": "call"
+    },
+    {
+     "ref": "OrderManager",
+     "type": "component"
+    },
+    {
+     "ref": "PaymentAccess",
+     "type": "component"
+    }
+   ],
+   "id": "derive:OrderManager.Place->PaymentAccess.Charge.amount",
+   "kind": "derive",
+   "parameter": "amount",
+   "provenance": "declared",
+   "source": "PricingEngine.Quote",
+   "statement": null
+  },
+  {
+   "calls": [
+    "ReviewAccess.Flag"
+   ],
+   "condition": "order.Total > 1000",
+   "enforced_at": [
+    {
+     "file": "Managers/OrderManager.cs",
+     "line": 50,
+     "provenance": "declared",
+     "source": "code",
+     "text": "order.Total > 1000"
+    }
+   ],
+   "explanation": "`OrderManager.Place` calls `ReviewAccess.Flag` only when `order.Total > 1000` is true.",
+   "family": "integration",
+   "governs": [
+    {
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->ReviewAccess.Flag",
+     "type": "call"
+    },
+    {
+     "ref": "OrderManager",
+     "type": "component"
+    },
+    {
+     "ref": "ReviewAccess",
+     "type": "component"
+    }
+   ],
+   "id": "gate:OrderManager.Place->ReviewAccess.Flag#7271d49c",
+   "kind": "gate",
+   "links": [],
+   "provenance": "declared",
+   "statement": null
+  },
+  {
+   "condition": "customer.IsBlocked",
+   "enforced_at": [
+    {
+     "file": "Managers/OrderManager.cs",
+     "line": 38,
+     "provenance": "declared",
+     "source": "code",
+     "text": "customer.IsBlocked"
+    }
+   ],
+   "explanation": "`OrderManager.Place` returns early when `customer.IsBlocked` is true. Then the 8 later component calls do not happen.",
+   "family": "integration",
+   "governs": [
+    {
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->AuditAccess.Log",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->MailAccess.Send",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->OrderAccess.Cancel",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->OrderAccess.Create",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->PaymentAccess.Charge",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->PricingEngine.Quote",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->ReviewAccess.Flag",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->VipDeskAccess.Notify",
+     "type": "call"
+    },
+    {
+     "ref": "OrderManager",
+     "type": "component"
+    }
+   ],
+   "id": "reject:OrderManager.Place#2ba20712",
+   "kind": "reject",
+   "links": [],
+   "provenance": "declared",
+   "returns": "null",
+   "statement": null,
+   "stops": [
+    "AuditAccess.Log",
+    "MailAccess.Send",
+    "OrderAccess.Cancel",
+    "OrderAccess.Create",
+    "PaymentAccess.Charge",
+    "PricingEngine.Quote",
+    "ReviewAccess.Flag",
+    "VipDeskAccess.Notify"
+   ],
+   "throws": null
+  },
+  {
+   "condition": "req.Quantity > 50",
+   "enforced_at": [
+    {
+     "file": "Managers/OrderManager.cs",
+     "line": 36,
+     "provenance": "declared",
+     "source": "code",
+     "text": "req.Quantity > 50"
+    }
+   ],
+   "explanation": "`OrderManager.Place` throws `ArgumentException` when `req.Quantity > 50` is true. Then the 9 later component calls do not happen.",
+   "family": "integration",
+   "governs": [
+    {
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->AuditAccess.Log",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->CustomerAccess.Get",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->MailAccess.Send",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->OrderAccess.Cancel",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->OrderAccess.Create",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->PaymentAccess.Charge",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->PricingEngine.Quote",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->ReviewAccess.Flag",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->VipDeskAccess.Notify",
+     "type": "call"
+    },
+    {
+     "ref": "OrderManager",
+     "type": "component"
+    }
+   ],
+   "id": "reject:OrderManager.Place#7eceeff3",
+   "kind": "reject",
+   "links": [],
+   "provenance": "declared",
+   "returns": null,
+   "statement": null,
+   "stops": [
+    "AuditAccess.Log",
+    "CustomerAccess.Get",
+    "MailAccess.Send",
+    "OrderAccess.Cancel",
+    "OrderAccess.Create",
+    "PaymentAccess.Charge",
+    "PricingEngine.Quote",
+    "ReviewAccess.Flag",
+    "VipDeskAccess.Notify"
+   ],
+   "throws": "ArgumentException"
+  },
+  {
+   "attribute": "[Required]",
+   "enforced_at": [
+    {
+     "file": "Contracts/PlaceOrderRequest.cs",
+     "line": 8,
+     "provenance": "declared",
+     "source": "code",
+     "text": "[Required]"
+    }
+   ],
+   "explanation": "`PlaceOrderRequest.CustomerId` has the attribute `[Required]`. Model binding can reject a request that breaks it.",
+   "family": "integration",
+   "governs": [
+    {
+     "provenance": "inferred",
+     "reason": "model binding enforces the attribute; the code does not show the check",
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "ref": "PlaceOrderRequest",
+     "type": "model"
+    },
+    {
+     "ref": "PlaceOrderRequest.CustomerId",
+     "type": "property"
+    }
+   ],
+   "id": "reject:PlaceOrderRequest.CustomerId@Required",
+   "kind": "reject",
+   "model": "PlaceOrderRequest",
+   "property": "CustomerId",
+   "provenance": "declared",
+   "statement": null
+  },
+  {
+   "attribute": "[Range(1, 100)]",
+   "enforced_at": [
+    {
+     "file": "Contracts/PlaceOrderRequest.cs",
+     "line": 11,
+     "provenance": "declared",
+     "source": "code",
+     "text": "[Range(1, 100)]"
+    }
+   ],
+   "explanation": "`PlaceOrderRequest.Quantity` has the attribute `[Range(1, 100)]`. Model binding can reject a request that breaks it.",
+   "family": "integration",
+   "governs": [
+    {
+     "provenance": "inferred",
+     "reason": "model binding enforces the attribute; the code does not show the check",
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "ref": "PlaceOrderRequest",
+     "type": "model"
+    },
+    {
+     "ref": "PlaceOrderRequest.Quantity",
+     "type": "property"
+    }
+   ],
+   "id": "reject:PlaceOrderRequest.Quantity@Range",
+   "kind": "reject",
+   "model": "PlaceOrderRequest",
+   "property": "Quantity",
+   "provenance": "declared",
+   "statement": null
+  },
+  {
+   "checks": [
+    "RuleFor(x => x.Quantity).GreaterThan(0)"
+   ],
+   "enforced_at": [
+    {
+     "file": "Validators/PlaceOrderValidator.cs",
+     "line": 10,
+     "provenance": "declared",
+     "source": "code",
+     "text": "RuleFor(x => x.Quantity).GreaterThan(0)"
+    }
+   ],
+   "explanation": "`PlaceOrderValidator` validates `PlaceOrderRequest` with 1 rule. The operation `OrderManager.Place` takes this model.",
+   "family": "integration",
+   "governs": [
+    {
+     "provenance": "inferred",
+     "reason": "the operation takes the model; the code does not show where the validator runs",
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "ref": "PlaceOrderRequest",
+     "type": "model"
+    }
+   ],
+   "id": "reject:PlaceOrderRequest@PlaceOrderValidator",
+   "kind": "reject",
+   "provenance": "declared",
+   "statement": null,
+   "validator": "PlaceOrderValidator"
+  },
+  {
+   "attribute": "[EmailAddress]",
+   "enforced_at": [
+    {
+     "file": "Contracts/RegisterCustomerRequest.cs",
+     "line": 8,
+     "provenance": "declared",
+     "source": "code",
+     "text": "[EmailAddress]"
+    }
+   ],
+   "explanation": "`RegisterCustomerRequest.Email` has the attribute `[EmailAddress]`. Model binding can reject a request that breaks it.",
+   "family": "integration",
+   "governs": [
+    {
+     "provenance": "inferred",
+     "reason": "model binding enforces the attribute; the code does not show the check",
+     "ref": "CustomerManager.Register",
+     "type": "operation"
+    },
+    {
+     "ref": "RegisterCustomerRequest",
+     "type": "model"
+    },
+    {
+     "ref": "RegisterCustomerRequest.Email",
+     "type": "property"
+    }
+   ],
+   "id": "reject:RegisterCustomerRequest.Email@EmailAddress",
+   "kind": "reject",
+   "model": "RegisterCustomerRequest",
+   "property": "Email",
+   "provenance": "declared",
+   "statement": null
+  },
+  {
+   "branches": [
+    {
+     "calls": [
+      "ShippingAccess.Ship"
+     ],
+     "line": 73,
+     "when": "case OrderStatus.Paid"
+    },
+    {
+     "calls": [
+      "OrderAccess.Cancel"
+     ],
+     "line": 76,
+     "when": "case OrderStatus.Draft"
+    }
+   ],
+   "condition": "order.Status",
+   "enforced_at": [
+    {
+     "file": "Managers/OrderManager.cs",
+     "line": 71,
+     "provenance": "declared",
+     "source": "code",
+     "text": "order.Status"
+    }
+   ],
+   "explanation": "`OrderManager.Fulfil` chooses the next call by `order.Status`. For `case OrderStatus.Paid`, it calls `ShippingAccess.Ship`. For `case OrderStatus.Draft`, it calls `OrderAccess.Cancel`.",
+   "family": "integration",
+   "governs": [
+    {
+     "ref": "OrderManager.Fulfil",
+     "type": "operation"
+    },
+    {
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Fulfil->OrderAccess.Cancel",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Fulfil->ShippingAccess.Ship",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->OrderAccess.Cancel",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->ShippingAccess.Ship",
+     "type": "call"
+    },
+    {
+     "ref": "OrderAccess",
+     "type": "component"
+    },
+    {
+     "ref": "OrderManager",
+     "type": "component"
+    },
+    {
+     "ref": "ShippingAccess",
+     "type": "component"
+    }
+   ],
+   "id": "route:OrderManager.Fulfil#6eb5a9ff",
+   "kind": "route",
+   "links": [
+    {
+     "id": "lifecycle:Order.Status",
+     "provenance": "declared",
+     "reason": "the condition reads `Order.Status`"
+    },
+    {
+     "id": "state-dependent:Order.Status@OrderManager.Fulfil",
+     "provenance": "declared",
+     "reason": "the condition reads `Order.Status`"
+    }
+   ],
+   "provenance": "declared",
+   "statement": null
+  },
+  {
+   "branches": [
+    {
+     "calls": [
+      "VipDeskAccess.Notify"
+     ],
+     "line": 54,
+     "when": "customer.IsVip"
+    },
+    {
+     "calls": [
+      "MailAccess.Send"
+     ],
+     "line": 57,
+     "when": "else"
+    }
+   ],
+   "condition": "customer.IsVip",
+   "enforced_at": [
+    {
+     "file": "Managers/OrderManager.cs",
+     "line": 54,
+     "provenance": "declared",
+     "source": "code",
+     "text": "customer.IsVip"
+    }
+   ],
+   "explanation": "`OrderManager.Place` chooses the next call by `customer.IsVip`. When `customer.IsVip` is true, it calls `VipDeskAccess.Notify`. Otherwise, it calls `MailAccess.Send`.",
+   "family": "integration",
+   "governs": [
+    {
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->MailAccess.Send",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->VipDeskAccess.Notify",
+     "type": "call"
+    },
+    {
+     "ref": "MailAccess",
+     "type": "component"
+    },
+    {
+     "ref": "OrderManager",
+     "type": "component"
+    },
+    {
+     "ref": "VipDeskAccess",
+     "type": "component"
+    }
+   ],
+   "id": "route:OrderManager.Place#e06892f1",
+   "kind": "route",
+   "links": [],
+   "provenance": "declared",
+   "statement": null
+  },
+  {
+   "catches": "PaymentFailedException",
+   "enforced_at": [
+    {
+     "file": "Managers/OrderManager.cs",
+     "line": 45,
+     "provenance": "declared",
+     "source": "code",
+     "text": "catch (PaymentFailedException)"
+    }
+   ],
+   "explanation": "When `PaymentFailedException` occurs in `PaymentAccess.Charge`, `OrderManager.Place` calls `OrderAccess.Cancel`. Then it throws the error again.",
+   "family": "integration",
+   "governs": [
+    {
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->OrderAccess.Cancel",
+     "type": "call"
+    },
+    {
+     "provenance": "declared",
+     "ref": "OrderManager.Place->PaymentAccess.Charge",
+     "type": "call"
+    },
+    {
+     "ref": "OrderAccess",
+     "type": "component"
+    },
+    {
+     "ref": "OrderManager",
+     "type": "component"
+    },
+    {
+     "ref": "PaymentAccess",
+     "type": "component"
+    }
+   ],
+   "id": "sequence:OrderManager.Place@catch#b6342118",
+   "kind": "sequence",
+   "protects": [
+    "PaymentAccess.Charge"
+   ],
+   "provenance": "declared",
+   "rethrows": true,
+   "statement": null,
+   "undoes": [
+    "OrderAccess.Cancel"
+   ]
+  },
+  {
+   "enforced_at": [
+    {
+     "file": "Access/ShippingAccess.cs",
+     "line": 28,
+     "provenance": "declared",
+     "source": "code",
+     "text": "Publish(new OrderShipped(…))"
+    },
+    {
+     "file": "Handlers/OrderShippedHandler.cs",
+     "line": 7,
+     "provenance": "declared",
+     "source": "code",
+     "text": "INotificationHandler<OrderShipped>"
+    }
+   ],
+   "event": "OrderShipped",
+   "explanation": "`ShippingAccess.Ship` publishes `OrderShipped`. `OrderShippedHandler.Handle` handles it. The handler reaches `MailAccess.Send`.",
+   "family": "integration",
+   "governs": [
+    {
+     "ref": "OrderManager.Fulfil",
+     "type": "operation"
+    },
+    {
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "ref": "OrderShippedHandler",
+     "type": "component"
+    },
+    {
+     "ref": "OrderShippedHandler.Handle",
+     "type": "method"
+    },
+    {
+     "ref": "ShippingAccess.Ship",
+     "type": "method"
+    }
+   ],
+   "handler": "OrderShippedHandler.Handle",
+   "id": "sequence:OrderShipped=>OrderShippedHandler.Handle",
+   "kind": "sequence",
+   "links": [
+    {
+     "id": "reaction:Order.Status->Shipped=>OrderShipped",
+     "provenance": "declared",
+     "reason": "the domain reaction raises the event"
+    }
+   ],
+   "provenance": "declared",
+   "raised_by": "ShippingAccess.Ship",
+   "reaches": [
+    "MailAccess.Send"
+   ],
+   "statement": null,
+   "tables": []
+  }
+ ]
+}

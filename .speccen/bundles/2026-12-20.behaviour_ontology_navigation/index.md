@@ -65,6 +65,16 @@ type: Index
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | All six plan phases done; 13 planned tests green (2 safety-net, 10 proof-1, 1 logic); 2 deviations decided under delegation; samples regenerated |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Implementation accepted under delegation — 13 planned tests green, register shows 0 divergences, 2 deviations decided |
 
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Outcome seeds written; feature node, specification and test register graduated; graduation proposal G-1…G-9 pending |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | The behaviour ontology is navigable and readable; core workflow complete; review round pending |
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | People can read the behaviour ontology and move between its four layers |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A person reads an operation's behaviour in plain terms and follows it to the parts of the system it uses |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Shared link helpers, state changes on behaviour steps, rewritten behaviour view and pages, domain anchors and back-links |
+
 ## Files
 
 | File |

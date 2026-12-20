@@ -115,6 +115,12 @@ Report in a few lines:
 Name `view.html` as the page to open in a browser. Do not restate the whole summary. Do not commit the files;
 the person decides.
 
+The view and the pages link to the views and pages of the other layers: operations, components and models to
+the components layer, tables to the data-store layer, domain rules to the domain layer. A link is written only
+when its target exists. A step that changes a state shows the domain transition or reaction (`state_changes`).
+The domain view links its operations to this view only when it is written after this layer: run
+`/speccen:arch-ontology-components-domain` again after this skill to get those back-links.
+
 To **certify** a rule, the person adds its id to `certified.json`:
 
 ```json
@@ -139,11 +145,14 @@ nothing else in that file. If it does not exist, do not create it.
 ├── domain/<codebase>/…                      arch-ontology-components-domain (read when present)
 └── behaviour/<codebase>/
     ├── summary.md                           the operations, the rules by kind, what needs attention
-    ├── operations/<Component>.<Operation>.md   one operation: its explanation, its steps, the rules that
-    │                                        trigger them, the conditions and constraints, the invariants in play
+    ├── operations/<Component>.<Operation>.md   one operation: its explanation, its steps with their state
+    │                                        changes, the rules that trigger them, the conditions and
+    │                                        constraints, the invariants in play — linked to the other layers
     ├── behaviour.json                       the full model, for scripts
-    ├── view.html                            a page for people: one card per operation with its call tree,
-    │                                        the rule tables, at the full width of the window
+    ├── view.html                            a page for people: an operation index, one card per operation
+    │                                        (business sentences, state changes, rules, entry checks, call
+    │                                        tree, rules in play), the rule tables, a colour per kind; every
+    │                                        name links to its own layer's view (anchors `o=`, `r=`)
     ├── certified.json                       the person's: certified rule ids (optional)
     └── proposals.json                       the agent's: proposed statements (optional)
 ```

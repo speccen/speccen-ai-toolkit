@@ -33,38 +33,38 @@ Read from `components.json` (SHA-256 `a189be4b2ef67f5fdb3e5227348750217ffb8efe3b
 
 | Rule | Explanation | Where | Provenance |
 |---|---|---|---|
-| `gate:BookingManager.Book->BillingManager.Invoice#2425a422` | `BookingManager.Book` calls `BillingManager.Invoice` only when `price > 0` is true. | `Managers/BookingManager.cs:47` (declared) | declared |
+| <a id="r=gate:BookingManager.Book-&gt;BillingManager.Invoice#2425a422"></a>`gate:BookingManager.Book->BillingManager.Invoice#2425a422` | `BookingManager.Book` calls `BillingManager.Invoice` only when `price > 0` is true. | `Managers/BookingManager.cs:47` (declared) | declared |
 
 ## Rejects
 
 | Rule | Explanation | Where | Provenance |
 |---|---|---|---|
-| `reject:BookRequest.Quantity@Range` | `BookRequest.Quantity` has the attribute `[Range(1, 10)]`. Model binding can reject a request that breaks it. | `Contracts/BookingContracts.cs:7` (declared) | declared |
-| `reject:BookingManager.Book#7f171a30` | `BookingManager.Book` throws `ArgumentException` when `request.Quantity > 10` is true. Then the 6 later component calls do not happen. | `Managers/BookingManager.cs:34` (declared) | declared |
-| `reject:PaymentRequest.Amount@Range` | `PaymentRequest.Amount` has the attribute `[Range(0.01, 100000)]`. Model binding can reject a request that breaks it. | `Contracts/BillingContracts.cs:31` (declared) | declared |
-| `reject:PaymentRequest.MethodCode@MaxLength` | `PaymentRequest.MethodCode` has the attribute `[MaxLength(20)]`. Model binding can reject a request that breaks it. | `Contracts/BillingContracts.cs:31` (declared) | declared |
-| `reject:RefundRequest.Reason@Required` | `RefundRequest.Reason` has the attribute `[Required]`. Model binding can reject a request that breaks it. | `Contracts/BillingContracts.cs:33` (declared) | declared |
+| <a id="r=reject:BookRequest.Quantity@Range"></a>`reject:BookRequest.Quantity@Range` | `BookRequest.Quantity` has the attribute `[Range(1, 10)]`. Model binding can reject a request that breaks it. | `Contracts/BookingContracts.cs:7` (declared) | declared |
+| <a id="r=reject:BookingManager.Book#7f171a30"></a>`reject:BookingManager.Book#7f171a30` | `BookingManager.Book` throws `ArgumentException` when `request.Quantity > 10` is true. Then the 6 later component calls do not happen. | `Managers/BookingManager.cs:34` (declared) | declared |
+| <a id="r=reject:PaymentRequest.Amount@Range"></a>`reject:PaymentRequest.Amount@Range` | `PaymentRequest.Amount` has the attribute `[Range(0.01, 100000)]`. Model binding can reject a request that breaks it. | `Contracts/BillingContracts.cs:31` (declared) | declared |
+| <a id="r=reject:PaymentRequest.MethodCode@MaxLength"></a>`reject:PaymentRequest.MethodCode@MaxLength` | `PaymentRequest.MethodCode` has the attribute `[MaxLength(20)]`. Model binding can reject a request that breaks it. | `Contracts/BillingContracts.cs:31` (declared) | declared |
+| <a id="r=reject:RefundRequest.Reason@Required"></a>`reject:RefundRequest.Reason@Required` | `RefundRequest.Reason` has the attribute `[Required]`. Model binding can reject a request that breaks it. | `Contracts/BillingContracts.cs:33` (declared) | declared |
 
 ## Sequences
 
 | Rule | Explanation | Where | Provenance |
 |---|---|---|---|
-| `sequence:BookingManager.Book@catch#93feee0a` | When `NoSeatsLeftException` occurs in `SeatingEngine.Assign`, `BookingManager.Book` calls `BookingAccess.Cancel`. Then it throws the error again. | `Managers/BookingManager.cs:42` (declared) | declared |
+| <a id="r=sequence:BookingManager.Book@catch#93feee0a"></a>`sequence:BookingManager.Book@catch#93feee0a` | When `NoSeatsLeftException` occurs in `SeatingEngine.Assign`, `BookingManager.Book` calls `BookingAccess.Cancel`. Then it throws the error again. | `Managers/BookingManager.cs:42` (declared) | declared |
 
 ## Derived arguments
 
 | Rule | Explanation | Where | Provenance |
 |---|---|---|---|
-| `derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice` | `BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`. | `Managers/BillingManager.cs:32` (declared) | declared |
-| `derive:BillingManager.RecordPayment->BillingAccess.AddPayment.receipt` | `BillingManager.RecordPayment` passes `receipt` to `BillingAccess.AddPayment` as `receipt`. The value comes from `PaymentGatewayAccess.Capture`. | `Managers/BillingManager.cs:38` (declared) | declared |
-| `derive:BookingManager.Book->BookingAccess.Create.price` | `BookingManager.Book` passes `price` to `BookingAccess.Create` as `price`. The value comes from `PricingEngine.Price`. | `Managers/BookingManager.cs:37` (declared) | declared |
-| `derive:BookingManager.Book->BookingAccess.Create.ticketType` | `BookingManager.Book` passes `ticketType` to `BookingAccess.Create` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. | `Managers/BookingManager.cs:37` (declared) | declared |
-| `derive:BookingManager.Book->PricingEngine.Price.ticketType` | `BookingManager.Book` passes `ticketType` to `PricingEngine.Price` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. | `Managers/BookingManager.cs:36` (declared) | declared |
-| `derive:CheckInManager.CheckIn->PersonAccess.Find.personId` | `CheckInManager.CheckIn` passes `holder` to `PersonAccess.Find` as `personId`. The value comes from `BookingAccess.Holder`. | `Managers/CheckInManager.cs:24` (declared) | declared |
-| `derive:EventManager.ListUpcoming->EventAccess.SessionsAfter.moment` | `EventManager.ListUpcoming` passes `_clock.Now()` to `EventAccess.SessionsAfter` as `moment`. The caller calculates the value. | `Managers/EventManager.cs:24` (declared) | declared |
-| `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn` | `InvoicingEngine.Compose` passes `_clock.Today()` to `BillingAccess.CreateInvoice` as `issuedOn`. The caller calculates the value. | `Engines/InvoicingEngine.cs:28` (declared) | declared |
-| `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines` | `InvoicingEngine.Compose` passes `lines` to `BillingAccess.CreateInvoice` as `lines`. The value comes from `BookingAccess.Lines`. | `Engines/InvoicingEngine.cs:28` (declared) | declared |
-| `derive:SeatingEngine.Assign->BookingAccess.AssignSeats.seats` | `SeatingEngine.Assign` passes `seats` to `BookingAccess.AssignSeats` as `seats`. The value comes from `EventAccess.FreeSeats`. | `Engines/SeatingEngine.cs:25` (declared) | declared |
+| <a id="r=derive:BillingManager.Invoice-&gt;MailAccess.SendInvoice.invoice"></a>`derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice` | `BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`. | `Managers/BillingManager.cs:32` (declared) | declared |
+| <a id="r=derive:BillingManager.RecordPayment-&gt;BillingAccess.AddPayment.receipt"></a>`derive:BillingManager.RecordPayment->BillingAccess.AddPayment.receipt` | `BillingManager.RecordPayment` passes `receipt` to `BillingAccess.AddPayment` as `receipt`. The value comes from `PaymentGatewayAccess.Capture`. | `Managers/BillingManager.cs:38` (declared) | declared |
+| <a id="r=derive:BookingManager.Book-&gt;BookingAccess.Create.price"></a>`derive:BookingManager.Book->BookingAccess.Create.price` | `BookingManager.Book` passes `price` to `BookingAccess.Create` as `price`. The value comes from `PricingEngine.Price`. | `Managers/BookingManager.cs:37` (declared) | declared |
+| <a id="r=derive:BookingManager.Book-&gt;BookingAccess.Create.ticketType"></a>`derive:BookingManager.Book->BookingAccess.Create.ticketType` | `BookingManager.Book` passes `ticketType` to `BookingAccess.Create` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. | `Managers/BookingManager.cs:37` (declared) | declared |
+| <a id="r=derive:BookingManager.Book-&gt;PricingEngine.Price.ticketType"></a>`derive:BookingManager.Book->PricingEngine.Price.ticketType` | `BookingManager.Book` passes `ticketType` to `PricingEngine.Price` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. | `Managers/BookingManager.cs:36` (declared) | declared |
+| <a id="r=derive:CheckInManager.CheckIn-&gt;PersonAccess.Find.personId"></a>`derive:CheckInManager.CheckIn->PersonAccess.Find.personId` | `CheckInManager.CheckIn` passes `holder` to `PersonAccess.Find` as `personId`. The value comes from `BookingAccess.Holder`. | `Managers/CheckInManager.cs:24` (declared) | declared |
+| <a id="r=derive:EventManager.ListUpcoming-&gt;EventAccess.SessionsAfter.moment"></a>`derive:EventManager.ListUpcoming->EventAccess.SessionsAfter.moment` | `EventManager.ListUpcoming` passes `_clock.Now()` to `EventAccess.SessionsAfter` as `moment`. The caller calculates the value. | `Managers/EventManager.cs:24` (declared) | declared |
+| <a id="r=derive:InvoicingEngine.Compose-&gt;BillingAccess.CreateInvoice.issuedOn"></a>`derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn` | `InvoicingEngine.Compose` passes `_clock.Today()` to `BillingAccess.CreateInvoice` as `issuedOn`. The caller calculates the value. | `Engines/InvoicingEngine.cs:28` (declared) | declared |
+| <a id="r=derive:InvoicingEngine.Compose-&gt;BillingAccess.CreateInvoice.lines"></a>`derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines` | `InvoicingEngine.Compose` passes `lines` to `BillingAccess.CreateInvoice` as `lines`. The value comes from `BookingAccess.Lines`. | `Engines/InvoicingEngine.cs:28` (declared) | declared |
+| <a id="r=derive:SeatingEngine.Assign-&gt;BookingAccess.AssignSeats.seats"></a>`derive:SeatingEngine.Assign->BookingAccess.AssignSeats.seats` | `SeatingEngine.Assign` passes `seats` to `BookingAccess.AssignSeats` as `seats`. The value comes from `EventAccess.FreeSeats`. | `Engines/SeatingEngine.cs:25` (declared) | declared |
 
 ## Needs attention
 

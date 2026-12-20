@@ -18,6 +18,7 @@ Model: [`Event`](../../../components/harbour_events/models/Event.md) in the comp
 
 ## Lifecycles
 
+<a id="r=lifecycle:Event.StatusCode"></a>
 ### `lifecycle:Event.StatusCode`
 
 - Explanation: `Event.StatusCode` has 1 known state: `published`. The database holds the full list of states in `events.event_status`. The ontology does not read it. 1 recorded write changes it.
@@ -32,13 +33,14 @@ Model: [`Event`](../../../components/harbour_events/models/Event.md) in the comp
 
 ## Transitions
 
+<a id="r=transition:Event.StatusCode-&gt;published@EventAccess.SetStatus"></a>
 ### `transition:Event.StatusCode->published@EventAccess.SetStatus`
 
 - Explanation: `EventAccess.SetStatus` sets `Event.StatusCode` to `published`. The value comes from `EventManager.Publish`. No guard checks the current state. The operation `EventManager.Publish` starts it.
 - Provenance: **declared**
 - Statement (inferred): An organiser publishes an event. Publish sets its status to published.
 - To: `published`
-- Operations: [`EventManager.Publish`](../../../components/harbour_events/components/EventManager.md)
+- Operations: [`EventManager.Publish`](../../../behaviour/harbour_events/operations/EventManager.Publish.md)
 - Governs: column `events.event.status_code`, method `EventAccess.SetStatus`, property `Event.StatusCode`
 - Enforced at:
   - `Access/EventAccess.cs:33` — `ev!.StatusCode = status` (declared)
@@ -46,6 +48,7 @@ Model: [`Event`](../../../components/harbour_events/models/Event.md) in the comp
 
 ## Cross-field invariants
 
+<a id="r=invariant:Event@event_period_check"></a>
 ### `invariant:Event@event_period_check`
 
 - Explanation: The database refuses a row of `events.event` unless `(ends_at > starts_at)` is true.
@@ -58,6 +61,7 @@ Model: [`Event`](../../../components/harbour_events/models/Event.md) in the comp
 
 ## Implicit side effects
 
+<a id="r=side-effect:Event.created_at@default"></a>
 ### `side-effect:Event.created_at@default`
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.
@@ -69,6 +73,7 @@ Model: [`Event`](../../../components/harbour_events/models/Event.md) in the comp
 
 ## Hidden visibility
 
+<a id="r=visibility:Event@event_upcoming_idx"></a>
 ### `visibility:Event@event_upcoming_idx`
 
 - Explanation: The index `event_upcoming_idx` covers only rows where `((status_code)::text = 'published'::text)` is true. It does not hide rows.

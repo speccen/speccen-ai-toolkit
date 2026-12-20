@@ -11,6 +11,7 @@ and stay `inferred` until the person certifies the rule.
 """
 
 import importlib.util
+import html
 import json
 import pathlib
 import re
@@ -737,7 +738,7 @@ def summary_page(model):
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
-def entity_page(model, entity):
+def entity_page(model, entity, targets=None):
     rs = [r for r in model["rules"] if _entity_of(r) == entity]
     props = [p for p in model["state_properties"] if p["entity"] == entity]
     cb = model["codebase"]
@@ -755,7 +756,7 @@ def entity_page(model, entity):
             continue
         lines += [f"## {KIND_TITLES[kind]}", ""]
         for r in kr:
-            lines += [f"### `{r['id']}`", "", f"- Explanation: {r.get('explanation', '')}", f"- Provenance: **{r['provenance']}**"]
+            lines += [f"<a id=\"r={html.escape(r['id'], quote=True)}\"></a>", f"### `{r['id']}`", "", f"- Explanation: {r.get('explanation', '')}", f"- Provenance: **{r['provenance']}**"]
             if r["statement"]:
                 lines.append(f"- Statement ({r['statement']['provenance']}): {r['statement']['text']}")
             if kind == "lifecycle":
@@ -774,7 +775,10 @@ def entity_page(model, entity):
                     lines.append(f"- {k.capitalize()}: " + (", ".join(f"`{x}`" for x in v) if isinstance(v, list) else f"`{v}`" if k == "condition" else str(v)))
             ops = [g["ref"] for g in r["governs"] if g["type"] == "operation"]
             if ops:
-                lines.append("- Operations: " + ", ".join(f"[`{o}`](../../../components/{cb}/components/{o.split('.')[0]}.md)" for o in ops))
+                if "behaviour" in (targets or {}):
+                    lines.append("- Operations: " + ", ".join(f"[`{o}`](../../../behaviour/{cb}/operations/{o}.md)" for o in ops))
+                else:
+                    lines.append("- Operations: " + ", ".join(f"[`{o}`](../../../components/{cb}/components/{o.split('.')[0]}.md)" for o in ops))
             other = [f"{g['type']} `{g['ref']}`" for g in r["governs"] if g["type"] != "operation"]
             if other:
                 lines.append("- Governs: " + ", ".join(other))
@@ -786,9 +790,9 @@ def entity_page(model, entity):
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
-def pages(model):
+def pages(model, targets=None):
     entities = sorted({p["entity"] for p in model["state_properties"]} | {_entity_of(r) for r in model["rules"]})
     out = {"summary.md": summary_page(model)}
     for e in entities:
-        out[f"entities/{e}.md"] = entity_page(model, e)
+        out[f"entities/{e}.md"] = entity_page(model, e, targets)
     return out

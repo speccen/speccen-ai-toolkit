@@ -12,6 +12,7 @@ Model: [`Refund`](../../../components/harbour_events/models/Refund.md) in the co
 
 ## Implicit side effects
 
+<a id="r=side-effect:Refund.created_at@default"></a>
 ### `side-effect:Refund.created_at@default`
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.

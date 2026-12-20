@@ -72,7 +72,9 @@ def write_layer(onto, model, secrets):
     _, model_mod, view_mod, index_mod, comp_mod = _modules()
     onto = pathlib.Path(onto)
     folder = onto / "domain" / _slug(model["codebase"])
-    files = {"domain.json": model_mod.render(model), **model_mod.pages(model), "view.html": view_mod.render(model)}
+    targets = _load(ARCH / "ontology_links.py", "ontology_links_for_domain").view_targets(onto, _slug(model["codebase"]), model.get("data_store"))
+    targets.pop("domain", None)
+    files = {"domain.json": model_mod.render(model), **model_mod.pages(model, targets), "view.html": view_mod.render(model, targets)}
     fragments = comp_mod.secret_fragments(secrets)
     for rel, text in files.items():
         for frag in fragments:

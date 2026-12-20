@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>behaviour-ontology-navigation — Specification</title>
+<style>
+:root{color-scheme:light dark;--fg:#222;--bg:#fff;--muted:#555;--line:#ccc;--head:#f0f0f0;--code:#f3f3f3;--req:#fffdf3}
+@media (prefers-color-scheme:dark){:root{--fg:#ddd;--bg:#1b1b1b;--muted:#aaa;--line:#444;--head:#2a2a2a;--code:#2c2c2c;--req:#2a2618}}
+body{font-family:system-ui,sans-serif;margin:1.5em 2em;line-height:1.5;color:var(--fg);background:var(--bg)}
+nav a{margin-right:1em} code{background:var(--code);padding:0 .2em;border-radius:3px}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em} th,td{border:1px solid var(--line);padding:.3em .5em;vertical-align:top;text-align:left} th{background:var(--head)}
+pre.flow{background:var(--code);border:1px solid var(--line);padding:1em;overflow:auto;font-size:12px;line-height:1.3}
+details.req{border-left:4px solid #FFC000;padding:.3em 1em;margin:.8em 0;background:var(--req)} .note{color:var(--muted);font-style:italic}
+</style>
+</head><body>
+<a id="top"></a>
+<h1>behaviour-ontology-navigation — Specification</h1>
+<nav><a href="../index.md">Index</a><a href="../STATE.md">State</a><a href="../log.md">Log</a><a href="./specification.md">Markdown projection</a></nav>
+<p class="note">Assembled from the phase files of this bundle (Phases 01–04). The phase files are the source; this page is their projection.</p>
+<a id="built"></a><h2>1. What is being built</h2>
+<p>The system ontology has four layers: data stores, components, domain and behaviour. Each layer has a view for people (<code>view.html</code>) and pages for agents. Today a person cannot move between the views. The behaviour view has no link to another layer. The domain view has no anchor that another view can link to.</p>
+<p>This change makes the behaviour ontology readable and navigable for a person. It has four parts:</p>
+<table><thead><tr><th>Part</th><th>What changes</th></tr></thead><tbody>
+<tr><td>Domain anchors</td><td>The domain view gets one anchor per entity and per rule. Each domain rule links to the operations that it names.</td></tr>
+<tr><td>Link scheme</td><td>The behaviour view and pages link to the layer that owns each fact: operations, components and models to the components view, tables to the data-store view, domain rules to the domain view. Rule marks link to rule rows. Rule rows link back to operations.</td></tr>
+<tr><td>State changes on steps</td><td>A step that changes a state shows it, for example "sets <code>Booking.StatusCode</code> → <code>cancelled</code>". The facts come from the domain layer.</td></tr>
+<tr><td>Readability</td><td>Business sentences first, one line per rule, labels instead of ids, a colour and a legend per kind, source locations folded, entry checks at the top, database defaults grouped, an operation index.</td></tr>
+</tbody></table>
+<p>The rule records do not change. <code>behaviour.json</code> gets one new key, <code>state_changes</code>. No scanner changes.</p>
+<p>Terms: a <strong>view</strong> is a layer's <code>view.html</code>, for people. A <strong>page</strong> is a Markdown page, for agents. A <strong>deep link</strong> is a URL with a hash that opens a view on one element. A <strong>state change</strong> is a domain transition or reaction.</p>
+<a id="exists"></a><h2>2. What already exists</h2>
+<table><thead><tr><th>View</th><th>How it is built</th><th>Opens a deep link</th><th>Links out</th></tr></thead><tbody>
+<tr><td><code>data-stores/&lt;db&gt;/view.html</code></td><td>JavaScript viewer</td><td><code>#t=&lt;schema.table&gt;</code></td><td>—</td></tr>
+<tr><td><code>components/&lt;cb&gt;/view.html</code></td><td>JavaScript viewer</td><td><code>#c=</code>, <code>#o=</code>, <code>#m=</code></td><td>tables, to the data-store view</td></tr>
+<tr><td><code>domain/&lt;cb&gt;/view.html</code></td><td>static, Python</td><td>section anchors only</td><td>none</td></tr>
+<tr><td><code>behaviour/&lt;cb&gt;/view.html</code></td><td>static, Python</td><td><code>#op-&lt;Op&gt;</code> cards</td><td>none</td></tr>
+</tbody></table>
+<p><code>behaviour.json</code> and <code>domain.json</code> already hold every name a link needs: <code>codebase</code>, <code>data_store</code>, operation, component, model and table names, and domain rule ids. A domain transition and a reaction name the method that writes the state. A behaviour step names the same method in <code>to</code> or <code>method</code>.</p>
+<p>The static views have no JavaScript (standing decision <code>2026-12-19.domain_view_rendered_in_python</code>). The test T-14 of the behaviour layer rejects <code>&lt;script</code>.</p>
+<a id="decisions"></a><h2>3. Decisions and constraints</h2>
+<table><thead><tr><th>Decision</th><th>Status</th><th>What it says</th></tr></thead><tbody>
+<tr><td><code>2026-12-20.view_links_to_the_owning_layer</code> (DD-2)</td><td>proposed, binding</td><td>The behaviour view links to the components view's <code>#o=</code> trace. It draws no chain diagram of its own.</td></tr>
+<tr><td><code>2026-12-20.views_link_by_relative_path_and_hash</code> (DD-3)</td><td>proposed, binding</td><td>Views link by relative path plus a hash. Every view opens the element in its hash.</td></tr>
+<tr><td><code>2026-12-20.state_changes_joined_from_the_domain_layer</code> (DD-4)</td><td>proposed, binding</td><td>State changes come from domain transitions and reactions, joined to steps by method.</td></tr>
+<tr><td><code>2026-12-20.anchor_keys_for_ontology_elements</code> (DD-7)</td><td>proposed, binding</td><td>An anchor is <code>&lt;key&gt;=&lt;element id&gt;</code>: <code>o=</code>, <code>c=</code>, <code>m=</code>, <code>t=</code>, <code>e=</code>, <code>r=</code>.</td></tr>
+<tr><td><code>2026-12-20.state_changes_stored_on_steps</code> (DD-11)</td><td>proposed, binding</td><td><code>state_changes</code> is stored on steps in <code>behaviour.json</code>, additively.</td></tr>
+<tr><td><code>2026-12-20.shared_ontology_links_module</code> (DD-14)</td><td>proposed, binding</td><td>The link helpers live in <code>skills/arch/ontology_links.py</code>.</td></tr>
+<tr><td>DD-6</td><td>delegated</td><td>A link is written only when its target view exists.</td></tr>
+<tr><td>DD-8</td><td>delegated</td><td>The components and data-store viewers do not change in this bundle.</td></tr>
+<tr><td>DD-10</td><td>delegated</td><td>No search box. An operation index and the browser's own find replace it.</td></tr>
+<tr><td><code>2026-12-19.domain_view_rendered_in_python</code></td><td>standing</td><td>The static views stay static: no <code>&lt;script&gt;</code>.</td></tr>
+<tr><td><code>2026-12-14.format_changes_stay_additive</code></td><td>standing</td><td>Formats change only by added keys.</td></tr>
+</tbody></table>
+<a id="design"></a><h2>4. How it will be built</h2>
+<p>A shared module, <code>skills/arch/ontology_links.py</code>, gives every renderer the same three helpers: <code>anchor</code>, <code>href</code> and <code>view_targets</code>. <code>view_targets</code> lists the sibling views that exist on disk. The writers of the behaviour and domain layers pass the targets to the views and pages.</p>
+<pre class="flow">behaviour/&lt;cb&gt;/view.html                      domain/&lt;cb&gt;/view.html
+  card  id=&quot;o=&lt;Op&gt;&quot;  ──── #r=&lt;rule id&gt; ─────────▶  row   id=&quot;r=&lt;rule id&gt;&quot;
+    │ call chain ── #o=&lt;Op&gt; ──▶ components/&lt;cb&gt;/view.html ◀── #o=&lt;Op&gt; ── row operations
+    │ component  ── #c=&lt;C&gt;  ──▶ components/&lt;cb&gt;/view.html
+    │ model      ── #m=&lt;M&gt;  ──▶ components/&lt;cb&gt;/view.html ◀── #m=&lt;Entity&gt; ── entity id=&quot;e=&lt;E&gt;&quot;
+    │ table      ── #t=&lt;s.t&gt; ─▶ data-stores/&lt;db&gt;/view.html
+    └ rule mark  ── #r=&lt;id&gt; ──▶ rule row (same page) ── #o=&lt;Op&gt; ──▶ card</pre>
+<table><thead><tr><th>Plan phase</th><th>Why</th></tr></thead><tbody>
+<tr><td>1. Safety net, seams, failing tests</td><td>The rule records must not change, so they are pinned first, on the unchanged code.</td></tr>
+<tr><td>2. Link helpers and state changes</td><td>Every renderer needs the anchors and targets. The views need <code>state_changes</code> in the model.</td></tr>
+<tr><td>3. Behaviour view</td><td>The view is what a person reads. It is the core of the request.</td></tr>
+<tr><td>4. Behaviour pages</td><td>Agents read the pages. The same links make the pages navigable.</td></tr>
+<tr><td>5. Domain view and pages</td><td>Nothing can link into the domain view until it has anchors.</td></tr>
+<tr><td>6. Wiring, documents, samples</td><td>The links appear only when the writers pass the targets. Samples must match the code.</td></tr>
+</tbody></table>
+<p>Full plan: <a href="./phase.md#implementation-plan">phase.md</a>.</p>
+<a id="requirements"></a><h2>5. Requirements and acceptance scenarios</h2>
+<details class="req" open><summary><strong>Requirement R-1: State changes on steps</strong></summary><p>The behaviour layer SHALL store, on each step whose called or own method writes a state, the domain transitions and reactions of that method as <code>state_changes</code>.</p>
+<p><em>Scenario: A step performs a transition and a reaction</em></p><ul><li>WHEN <code>OrderManager.Fulfil</code> calls <code>ShippingAccess.Ship</code>, and the domain layer has the transition to <code>Shipped</code> and the reaction <code>OrderShipped</code> on that method</li><li>THEN that step has <code>state_changes</code> with both rules, property <code>Order.Status</code>, value <code>Shipped</code>, and event <code>OrderShipped</code> on the reaction</li></ul>
+<p><em>Scenario: No domain layer</em></p><ul><li>WHEN the behaviour skill runs without a domain layer</li><li>THEN no step has <code>state_changes</code></li></ul>
+</details>
+<details class="req" open><summary><strong>Requirement R-2: The explanation names the state changes</strong></summary><p>The explanation of an operation SHALL name each state change of its steps, in STE sentences of at most 20 words.</p>
+<p><em>Scenario: An operation that changes a state</em></p><ul><li>WHEN the explanation of <code>OrderManager.Fulfil</code> is generated</li><li>THEN it holds "It sets <code>Order.Status</code> to <code>Shipped</code>." and "This raises <code>OrderShipped</code>."</li></ul>
+</details>
+<details class="req" open><summary><strong>Requirement R-3: The behaviour view links to the owning layer</strong></summary><p>The behaviour view SHALL link each operation, component, model, table and domain rule it names to the view of the layer that owns it, and only when that view exists.</p>
+<p><em>Scenario: All targets exist</em></p><ul><li>WHEN the components and domain views exist</li><li>THEN the card <code>o=OrderManager.Place</code> links its call chain, its components, its entry-check models and its in-play domain rules to those views</li></ul>
+<p><em>Scenario: A target view is missing</em></p><ul><li>WHEN the data-store view or the domain layer does not exist</li><li>THEN the behaviour view has no link to it</li></ul>
+</details>
+<details class="req" open><summary><strong>Requirement R-4: Rule marks and rule rows link both ways</strong></summary><p>Each rule mark in a card SHALL link to the rule's row, and each rule row SHALL link to every operation it governs.</p>
+<p><em>Scenario: A rule on a step</em></p><ul><li>WHEN a card shows a rule</li><li>THEN the mark links <code>#r=&lt;encoded id&gt;</code>, the row has <code>id="r=&lt;id&gt;"</code>, and the row links each operation <code>#o=</code></li></ul>
+</details>
+<details class="req" open><summary><strong>Requirement R-5: The domain view has anchors and back-links</strong></summary><p>The domain view SHALL have one anchor per rule and per entity, and SHALL link each operation a rule names. Entity pages SHALL have one anchor per rule.</p>
+<p><em>Scenario: A transition names operations</em></p><ul><li>WHEN the domain view is written and the behaviour view exists</li><li>THEN the transition's row has <code>id="r=&lt;id&gt;"</code> and links its operations to the behaviour view</li></ul>
+<p><em>Scenario: No behaviour view</em></p><ul><li>WHEN the behaviour view does not exist</li><li>THEN the operations link to the components view</li></ul>
+</details>
+<details class="req" open><summary><strong>Requirement R-6: The card reads for a person</strong></summary><p>A behaviour card SHALL show kind labels instead of ids, no source location as visible text in the steps, the entry checks, a legend, the operation index and folded database defaults, without a script.</p>
+<p><em>Scenario: The card of an operation with many rules</em></p><ul><li>WHEN a person opens the card of <code>OrderManager.Place</code></li><li>THEN rule marks show the kind label, entry checks list the attribute and validator rejects, and the page holds no <code>&lt;script</code></li></ul>
+</details>
+<details class="req" open><summary><strong>Requirement R-7: Every link resolves</strong></summary><p>Every relative link of the four views SHALL open an existing file and an existing element.</p>
+<p><em>Scenario: The sample ontology</em></p><ul><li>WHEN every <code>href</code> of the sample's four views is followed</li><li>THEN the file exists, and the element exists: by <code>id</code> in a static view, by name in the JSON of a JavaScript view</li></ul>
+</details>
+<details class="req" open><summary><strong>Requirement R-8: The behaviour pages link too</strong></summary><p>An operation page SHALL link each called component page, each in-play domain rule's entity page anchor, and SHALL show the state changes under their steps.</p>
+<p><em>Scenario: The page of an operation that changes a state</em></p><ul><li>WHEN the page of <code>OrderManager.Fulfil</code> is written</li><li>THEN it links the component pages, shows "sets <code>Order.Status</code> to <code>Shipped</code>" under the <code>ShippingAccess.Ship</code> step, and links the domain rules to <code>entities/&lt;Entity&gt;.md#r=&lt;encoded id&gt;</code></li></ul>
+</details>
+<a id="tests"></a><h2>6. How we will know it is done</h2><table><thead><tr><th>Test</th><th>Class</th><th>Proves</th></tr></thead><tbody>
+<tr><td>T-1</td><td>safety-net</td><td>the behaviour rule records and steps are unchanged</td></tr>
+<tr><td>T-2</td><td>safety-net</td><td>the domain rule records are unchanged</td></tr>
+<tr><td>T-3</td><td>proof-1</td><td>R-1</td></tr>
+<tr><td>T-4</td><td>proof-1</td><td>R-1</td></tr>
+<tr><td>T-5</td><td>proof-1</td><td>R-2</td></tr>
+<tr><td>T-6</td><td>proof-1</td><td>R-3</td></tr>
+<tr><td>T-7</td><td>proof-1</td><td>R-3</td></tr>
+<tr><td>T-8</td><td>proof-1</td><td>R-4</td></tr>
+<tr><td>T-9</td><td>proof-1</td><td>R-5</td></tr>
+<tr><td>T-10</td><td>proof-1</td><td>R-6</td></tr>
+<tr><td>T-11</td><td>proof-1</td><td>R-7</td></tr>
+<tr><td>T-12</td><td>proof-1</td><td>R-8</td></tr>
+<tr><td>T-13</td><td>logic</td><td>R-3</td></tr>
+</tbody></table><p>Test level: light. Full Test Plan: <a href="./phase.md#test-plan">phase.md</a>.</p></body></html>

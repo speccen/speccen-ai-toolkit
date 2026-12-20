@@ -14,9 +14,9 @@ description: "How CheckInManager.CheckIn behaves: 1 integration rules, 13 rules 
 
 ## Steps
 
-- calls `BookingAccess.Holder` at `Managers/CheckInManager.cs:23`
-- calls `PersonAccess.Find` at `Managers/CheckInManager.cs:24` · `derive:CheckInManager.CheckIn->PersonAccess.Find.personId`
-- calls `BookingAccess.RecordCheckIn` at `Managers/CheckInManager.cs:25`
+- calls [`BookingAccess.Holder`](../../../components/harbour_events/components/BookingAccess.md) at `Managers/CheckInManager.cs:23`
+- calls [`PersonAccess.Find`](../../../components/harbour_events/components/PersonAccess.md) at `Managers/CheckInManager.cs:24` · `derive:CheckInManager.CheckIn->PersonAccess.Find.personId`
+- calls [`BookingAccess.RecordCheckIn`](../../../components/harbour_events/components/BookingAccess.md) at `Managers/CheckInManager.cs:25`
 
 ## Rules triggering the behaviour
 
@@ -41,10 +41,10 @@ description: "How CheckInManager.CheckIn behaves: 1 integration rules, 13 rules 
 
 | Domain rule | Kind | Link provenance | Why it is in play |
 |---|---|---|---|
-| `lifecycle:Booking.StatusCode` | lifecycle | inferred | the chain reaches its table |
-| `side-effect:Booking.BookedAt@default` | side-effect | inferred | the chain reaches its table |
-| `side-effect:Booking.created_at@default` | side-effect | inferred | the chain reaches its table |
-| `side-effect:CheckIn.created_at@default` | side-effect | inferred | the chain reaches its table |
-| `side-effect:Person.created_at@default` | side-effect | inferred | the chain reaches its table |
+| [`lifecycle:Booking.StatusCode`](../../../domain/harbour_events/entities/Booking.md#r=lifecycle%3ABooking.StatusCode) | lifecycle | inferred | the chain reaches its table |
+| [`side-effect:Booking.BookedAt@default`](../../../domain/harbour_events/entities/Booking.md#r=side-effect%3ABooking.BookedAt%40default) | side-effect | inferred | the chain reaches its table |
+| [`side-effect:Booking.created_at@default`](../../../domain/harbour_events/entities/Booking.md#r=side-effect%3ABooking.created_at%40default) | side-effect | inferred | the chain reaches its table |
+| [`side-effect:CheckIn.created_at@default`](../../../domain/harbour_events/entities/CheckIn.md#r=side-effect%3ACheckIn.created_at%40default) | side-effect | inferred | the chain reaches its table |
+| [`side-effect:Person.created_at@default`](../../../domain/harbour_events/entities/Person.md#r=side-effect%3APerson.created_at%40default) | side-effect | inferred | the chain reaches its table |
 
 The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).

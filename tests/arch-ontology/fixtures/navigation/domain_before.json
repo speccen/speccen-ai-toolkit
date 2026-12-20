@@ -1,0 +1,324 @@
+{
+ "rules": [
+  {
+   "enforced_at": [
+    {
+     "file": "Data/Entities.cs",
+     "line": 9,
+     "provenance": "declared",
+     "source": "code",
+     "text": "Order.Status"
+    }
+   ],
+   "explanation": "`Order.Status` has 5 known states: `Draft`, `Placed`, `Paid`, `Shipped`, `Cancelled`. 3 recorded writes change it.",
+   "family": "state",
+   "governs": [
+    {
+     "ref": "sales.order.status",
+     "type": "column"
+    },
+    {
+     "ref": "Order",
+     "type": "entity"
+    },
+    {
+     "ref": "Order.Status",
+     "type": "property"
+    }
+   ],
+   "held_as_data": null,
+   "id": "lifecycle:Order.Status",
+   "kind": "lifecycle",
+   "provenance": "declared",
+   "statement": null,
+   "states": [
+    {
+     "sources": [
+      "enum OrderStatus"
+     ],
+     "value": "Draft"
+    },
+    {
+     "sources": [
+      "enum OrderStatus",
+      "written at Access/OrderAccess.cs:23"
+     ],
+     "value": "Placed"
+    },
+    {
+     "sources": [
+      "enum OrderStatus"
+     ],
+     "value": "Paid"
+    },
+    {
+     "sources": [
+      "enum OrderStatus",
+      "written at Access/ShippingAccess.cs:26"
+     ],
+     "value": "Shipped"
+    },
+    {
+     "sources": [
+      "enum OrderStatus",
+      "written at Access/OrderAccess.cs:32"
+     ],
+     "value": "Cancelled"
+    }
+   ],
+   "transitions": [
+    "transition:Order.Status->Cancelled@OrderAccess.Cancel",
+    "transition:Order.Status->Placed@OrderAccess.Create",
+    "transition:Order.Status->Shipped@ShippingAccess.Ship"
+   ]
+  },
+  {
+   "enforced_at": [
+    {
+     "file": "Access/ShippingAccess.cs",
+     "line": 28,
+     "provenance": "declared",
+     "source": "code",
+     "text": "Publish(new OrderShipped(…))"
+    }
+   ],
+   "event": "OrderShipped",
+   "explanation": "When `Order.Status` becomes `Shipped`, `ShippingAccess.Ship` publishes `OrderShipped`. `OrderShippedHandler` handles it.",
+   "family": "state",
+   "governs": [
+    {
+     "ref": "ShippingAccess.Ship",
+     "type": "method"
+    },
+    {
+     "ref": "Order.Status",
+     "type": "property"
+    }
+   ],
+   "handlers": [
+    "OrderShippedHandler"
+   ],
+   "id": "reaction:Order.Status->Shipped=>OrderShipped",
+   "kind": "reaction",
+   "provenance": "declared",
+   "statement": null,
+   "transition": "transition:Order.Status->Shipped@ShippingAccess.Ship"
+  },
+  {
+   "effect": "database default false",
+   "enforced_at": [
+    {
+     "constraint": "default of is_blocked",
+     "provenance": "declared",
+     "source": "database",
+     "table": "sales.customer",
+     "text": "false"
+    }
+   ],
+   "explanation": "The database sets `is_blocked` to `false` when an insert gives no value.",
+   "family": "state",
+   "governs": [
+    {
+     "ref": "sales.customer.is_blocked",
+     "type": "column"
+    }
+   ],
+   "id": "side-effect:Customer.IsBlocked@default",
+   "kind": "side-effect",
+   "provenance": "declared",
+   "statement": null
+  },
+  {
+   "effect": "database default false",
+   "enforced_at": [
+    {
+     "constraint": "default of is_vip",
+     "provenance": "declared",
+     "source": "database",
+     "table": "sales.customer",
+     "text": "false"
+    }
+   ],
+   "explanation": "The database sets `is_vip` to `false` when an insert gives no value.",
+   "family": "state",
+   "governs": [
+    {
+     "ref": "sales.customer.is_vip",
+     "type": "column"
+    }
+   ],
+   "id": "side-effect:Customer.IsVip@default",
+   "kind": "side-effect",
+   "provenance": "declared",
+   "statement": null
+  },
+  {
+   "enforced_at": [
+    {
+     "file": "Managers/OrderManager.cs",
+     "line": 71,
+     "provenance": "declared",
+     "source": "code",
+     "text": "switch (order.Status)"
+    }
+   ],
+   "explanation": "`OrderManager.Fulfil` acts differently for these values of `Order.Status`: `Paid`, `Draft`.",
+   "family": "state",
+   "form": "switch",
+   "governs": [
+    {
+     "ref": "OrderManager",
+     "type": "component"
+    },
+    {
+     "ref": "OrderManager.Fulfil",
+     "type": "method"
+    },
+    {
+     "ref": "Order.Status",
+     "type": "property"
+    }
+   ],
+   "id": "state-dependent:Order.Status@OrderManager.Fulfil",
+   "kind": "state-dependent",
+   "provenance": "declared",
+   "statement": null,
+   "values": [
+    "Paid",
+    "Draft"
+   ]
+  },
+  {
+   "enforced_at": [
+    {
+     "file": "Access/OrderAccess.cs",
+     "line": 32,
+     "provenance": "declared",
+     "source": "code",
+     "text": "order!.Status = OrderStatus.Cancelled"
+    }
+   ],
+   "explanation": "`OrderAccess.Cancel` sets `Order.Status` to `Cancelled`. No guard checks the current state. The operations `OrderManager.Fulfil` and `OrderManager.Place` start it.",
+   "family": "state",
+   "governs": [
+    {
+     "ref": "sales.order.status",
+     "type": "column"
+    },
+    {
+     "ref": "OrderAccess.Cancel",
+     "type": "method"
+    },
+    {
+     "ref": "OrderManager.Fulfil",
+     "type": "operation"
+    },
+    {
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "ref": "Order.Status",
+     "type": "property"
+    }
+   ],
+   "guards": [],
+   "id": "transition:Order.Status->Cancelled@OrderAccess.Cancel",
+   "kind": "transition",
+   "provenance": "declared",
+   "statement": null,
+   "value": "Cancelled"
+  },
+  {
+   "enforced_at": [
+    {
+     "file": "Access/OrderAccess.cs",
+     "line": 23,
+     "provenance": "declared",
+     "source": "code",
+     "text": "Status = OrderStatus.Placed"
+    }
+   ],
+   "explanation": "`OrderAccess.Create` sets `Order.Status` to `Placed`. No guard checks the current state. The operation `OrderManager.Place` starts it.",
+   "family": "state",
+   "governs": [
+    {
+     "ref": "sales.order.status",
+     "type": "column"
+    },
+    {
+     "ref": "OrderAccess.Create",
+     "type": "method"
+    },
+    {
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "ref": "Order.Status",
+     "type": "property"
+    }
+   ],
+   "guards": [],
+   "id": "transition:Order.Status->Placed@OrderAccess.Create",
+   "kind": "transition",
+   "provenance": "declared",
+   "statement": null,
+   "value": "Placed"
+  },
+  {
+   "enforced_at": [
+    {
+     "file": "Access/ShippingAccess.cs",
+     "line": 26,
+     "provenance": "declared",
+     "source": "code",
+     "text": "order!.Status = OrderStatus.Shipped"
+    }
+   ],
+   "explanation": "`ShippingAccess.Ship` sets `Order.Status` to `Shipped`. No guard checks the current state. The operations `OrderManager.Fulfil` and `OrderManager.Place` start it.",
+   "family": "state",
+   "governs": [
+    {
+     "ref": "sales.order.status",
+     "type": "column"
+    },
+    {
+     "ref": "ShippingAccess.Ship",
+     "type": "method"
+    },
+    {
+     "ref": "OrderManager.Fulfil",
+     "type": "operation"
+    },
+    {
+     "ref": "OrderManager.Place",
+     "type": "operation"
+    },
+    {
+     "ref": "Order.Status",
+     "type": "property"
+    }
+   ],
+   "guards": [],
+   "id": "transition:Order.Status->Shipped@ShippingAccess.Ship",
+   "kind": "transition",
+   "provenance": "declared",
+   "statement": null,
+   "value": "Shipped"
+  }
+ ],
+ "state_properties": [
+  {
+   "column": "status",
+   "entity": "Order",
+   "file": "Data/Entities.cs",
+   "key": "Order.Status",
+   "line": 9,
+   "property": "Status",
+   "provenance": "declared",
+   "reason": "its type OrderStatus is an enum",
+   "type": "OrderStatus"
+  }
+ ]
+}

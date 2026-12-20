@@ -420,8 +420,8 @@ class ViewRepairTests(unittest.TestCase):
         self.assertEqual(len(re.findall(r"database default of <code>created_at</code> on 14 entities", page)), 1)
         for rid in grouped:
             self.assertIn(rid, page)
-            self.assertNotIn(f"<tr><td><code>{rid}</code>", page)
-        self.assertIn("<tr><td><code>side-effect:Booking.BookedAt@default</code>", page)
+            self.assertNotIn(f'"><td><code>{rid}</code>', page)
+        self.assertIn('<tr id="r=side-effect:Booking.BookedAt@default"><td><code>side-effect:Booking.BookedAt@default</code>', page)
 
 
 def _sentences_without_code(text):

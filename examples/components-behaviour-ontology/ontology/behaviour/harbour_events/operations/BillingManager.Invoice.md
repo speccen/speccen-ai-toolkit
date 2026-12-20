@@ -14,11 +14,11 @@ description: "How BillingManager.Invoice behaves: 3 integration rules, 12 rules 
 
 ## Steps
 
-- calls `InvoicingEngine.Compose` at `Managers/BillingManager.cs:31`
-  - calls `BookingAccess.Lines` at `Engines/InvoicingEngine.cs:27`
-  - calls `BillingAccess.CreateInvoice` at `Engines/InvoicingEngine.cs:28` · `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn` · `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines`
-  - calls `ClockUtility.Today` at `Engines/InvoicingEngine.cs:28`
-- calls `MailAccess.SendInvoice` at `Managers/BillingManager.cs:32` · `derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice`
+- calls [`InvoicingEngine.Compose`](../../../components/harbour_events/components/InvoicingEngine.md) at `Managers/BillingManager.cs:31`
+  - calls [`BookingAccess.Lines`](../../../components/harbour_events/components/BookingAccess.md) at `Engines/InvoicingEngine.cs:27`
+  - calls [`BillingAccess.CreateInvoice`](../../../components/harbour_events/components/BillingAccess.md) at `Engines/InvoicingEngine.cs:28` · `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn` · `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines`
+  - calls [`ClockUtility.Today`](../../../components/harbour_events/components/ClockUtility.md) at `Engines/InvoicingEngine.cs:28`
+- calls [`MailAccess.SendInvoice`](../../../components/harbour_events/components/MailAccess.md) at `Managers/BillingManager.cs:32` · `derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice`
 
 ## Rules triggering the behaviour
 
@@ -45,9 +45,9 @@ description: "How BillingManager.Invoice behaves: 3 integration rules, 12 rules 
 
 | Domain rule | Kind | Link provenance | Why it is in play |
 |---|---|---|---|
-| `invariant:Invoice@invoice_party_check` | invariant | inferred | the chain reaches its table |
-| `side-effect:BookingLine.created_at@default` | side-effect | inferred | the chain reaches its table |
-| `side-effect:Invoice.created_at@default` | side-effect | inferred | the chain reaches its table |
-| `side-effect:InvoiceLine.created_at@default` | side-effect | inferred | the chain reaches its table |
+| [`invariant:Invoice@invoice_party_check`](../../../domain/harbour_events/entities/Invoice.md#r=invariant%3AInvoice%40invoice_party_check) | invariant | inferred | the chain reaches its table |
+| [`side-effect:BookingLine.created_at@default`](../../../domain/harbour_events/entities/BookingLine.md#r=side-effect%3ABookingLine.created_at%40default) | side-effect | inferred | the chain reaches its table |
+| [`side-effect:Invoice.created_at@default`](../../../domain/harbour_events/entities/Invoice.md#r=side-effect%3AInvoice.created_at%40default) | side-effect | inferred | the chain reaches its table |
+| [`side-effect:InvoiceLine.created_at@default`](../../../domain/harbour_events/entities/InvoiceLine.md#r=side-effect%3AInvoiceLine.created_at%40default) | side-effect | inferred | the chain reaches its table |
 
 The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).

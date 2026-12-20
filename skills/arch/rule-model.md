@@ -110,6 +110,10 @@ Examples:
   `sequence:OrderShipped=>OrderShippedHandler.Handle`;
 - `derive:OrderManager.Place->OrderAccess.Create.total` (the callee's parameter).
 
+Views and pages address a rule by the anchor `r=<rule id>`, with the id exact, and an entity by
+`e=<Entity>`, next to the components layer's `c=`, `o=`, `m=` and the data-store layer's `t=`. A link
+percent-encodes the part after `=` (`skills/arch/ontology_links.py`).
+
 The same code gives the same ids on every run, so certifications and references stay valid. When
 the code changes, an id may disappear. A certified id that no longer exists is listed as stale,
 never dropped silently.

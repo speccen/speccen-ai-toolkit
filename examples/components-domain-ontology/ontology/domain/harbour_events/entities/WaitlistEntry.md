@@ -12,6 +12,7 @@ Model: [`WaitlistEntry`](../../../components/harbour_events/models/WaitlistEntry
 
 ## Implicit side effects
 
+<a id="r=side-effect:WaitlistEntry.created_at@default"></a>
 ### `side-effect:WaitlistEntry.created_at@default`
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.

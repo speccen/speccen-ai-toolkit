@@ -12,6 +12,7 @@ Model: [`CheckIn`](../../../components/harbour_events/models/CheckIn.md) in the 
 
 ## Implicit side effects
 
+<a id="r=side-effect:CheckIn.created_at@default"></a>
 ### `side-effect:CheckIn.created_at@default`
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.

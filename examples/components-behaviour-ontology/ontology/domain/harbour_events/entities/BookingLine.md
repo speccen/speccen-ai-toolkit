@@ -12,6 +12,7 @@ Model: [`BookingLine`](../../../components/harbour_events/models/BookingLine.md)
 
 ## Implicit side effects
 
+<a id="r=side-effect:BookingLine.created_at@default"></a>
 ### `side-effect:BookingLine.created_at@default`
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.

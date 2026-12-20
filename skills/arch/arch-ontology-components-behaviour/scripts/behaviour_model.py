@@ -12,9 +12,11 @@ and stay `inferred` until the person certifies the rule.
 """
 
 import importlib.util
+import html
 import json
 import pathlib
 import re
+import urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
 FORMAT = "speccen.ontology.behaviour/1"
@@ -173,6 +175,26 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
     attention, rules, sites_out, site_rules = [], {}, [], {}
     if domain is None:
         attention.append("No domain layer: run `/speccen:arch-ontology-components-domain` to link the rules to state rules.")
+    writes = {}
+    for rid, r in sorted(domain_rules.items()):
+        if r["kind"] in ("transition", "reaction"):
+            for g in r["governs"]:
+                if g["type"] == "method":
+                    writes.setdefault(g["ref"], []).append(r)
+
+    def state_changes(method):
+        out = []
+        for r in sorted(writes.get(method, []), key=lambda r: (r["kind"] != "transition", r["id"])):
+            prop = next((g["ref"] for g in r["governs"] if g["type"] == "property"), None)
+            if r["kind"] == "transition":
+                value = r.get("value")
+            else:
+                value = domain_rules.get(r.get("transition"), {}).get("value")
+            change = {"rule": r["id"], "kind": r["kind"], "property": prop, "value": value, "provenance": r["provenance"]}
+            if r["kind"] == "reaction":
+                change["event"] = r.get("event")
+            out.append(change)
+        return out
 
     def add(kind, subject, where=None, text=None, governs=(), enforced_at=(), site_keys=(), **extra):
         r = RM.make_rule(kind, subject, where=where, text=text, governs=governs, enforced_at=enforced_at)
@@ -420,13 +442,18 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
             key = (t, name, s["index"])
             if s["receiver"] is None:
                 own_method = f"{t}.{s['member']}"
-                items.append((s["line"], {"method": own_method, "file": m["file"], "line": s["line"],
-                                          "steps": [] if own_method in path else steps(t, s["member"], path + [own_method])}))
+                own = {"method": own_method, "file": m["file"], "line": s["line"],
+                       "steps": [] if own_method in path else steps(t, s["member"], path + [own_method])}
+                if state_changes(own_method):
+                    own["state_changes"] = state_changes(own_method)
+                items.append((s["line"], own))
             elif key in resolved:
                 x = resolved[key]
                 to = x["to"]
                 ids = sorted(set(site_rules.get((m["file"], s["line"], to), [])))
                 step = {"call": f"{t}.{name}->{to}", "to": to, "file": m["file"], "line": s["line"], "rules": ids}
+                if state_changes(to):
+                    step["state_changes"] = state_changes(to)
                 if to in path:
                     step["cycle"] = True
                     step["steps"] = []
@@ -591,6 +618,12 @@ def explain(r):
     return " ".join(out)
 
 
+def _all_steps(tree):
+    for s in tree:
+        yield s
+        yield from _all_steps(s.get("steps", []))
+
+
 def explain_operation(model, op):
     """One STE explanation of an operation's behaviour, built from its steps, rules and in-play facts only."""
     by_id = {r["id"]: r for r in model["rules"]}
@@ -603,6 +636,15 @@ def explain_operation(model, op):
             walk(s.get("steps", []))
     walk(op["steps"])
     out = [f"{_c(op['id'])} reaches {len(calls)} component {'method' if len(calls) == 1 else 'methods'}."]
+    seen = set()
+    for s in _all_steps(op["steps"]):
+        for ch in s.get("state_changes", []):
+            if ch["kind"] == "transition" and (ch["property"], ch["value"]) not in seen:
+                seen.add((ch["property"], ch["value"]))
+                out.append(f"It sets {_c(ch['property'])} to {_c(ch['value'])}.")
+            elif ch["kind"] == "reaction" and ch.get("event") not in seen:
+                seen.add(ch.get("event"))
+                out.append(f"This raises {_c(ch['event'])}.")
     for rid in op["rules"]:
         if rid in by_id:
             out.append(by_id[rid]["explanation"])
@@ -640,14 +682,35 @@ def _where(points):
     return "; ".join(f"`{p['file']}:{p['line']}` ({p['provenance']})" if p.get("file") else f"{p.get('text', '')} ({p['provenance']})" for p in points)
 
 
-def _step_lines(tree, depth, by_id):
+def _enc(x):
+    return urllib.parse.quote(str(x), safe="")
+
+
+def _entity_of(rule_id):
+    return re.split(r"[.@#]", rule_id.split(":", 1)[1], maxsplit=1)[0]
+
+
+def _domain_link(model, rid):
+    """A domain rule id as a link to its entity page anchor, when a domain layer was read."""
+    if not model.get("domain_sha256"):
+        return f"`{rid}`"
+    return f"[`{rid}`](../../../domain/{model['codebase']}/entities/{_entity_of(rid)}.md#r={_enc(rid)})"
+
+
+def _call_link(model, qualified):
+    comp = qualified.split(".", 1)[0]
+    return f"[`{qualified}`](../../../components/{model['codebase']}/components/{comp}.md)"
+
+
+def _step_lines(tree, depth, by_id, model=None):
     lines = []
     for s in tree:
         pad = "  " * depth
         tags = "".join(f" · `{rid}`" for rid in s.get("rules", []))
         if s.get("to"):
             note = " (cycle)" if s.get("cycle") else ""
-            lines.append(f"{pad}- calls `{s['to']}` at `{s['file']}:{s['line']}`{note}{tags}")
+            target = _call_link(model, s["to"]) if model else f"`{s['to']}`"
+            lines.append(f"{pad}- calls {target} at `{s['file']}:{s['line']}`{note}{tags}")
         elif s.get("method"):
             lines.append(f"{pad}- runs its own method `{s['method']}` at `{s['file']}:{s['line']}`")
         elif s.get("exit"):
@@ -655,7 +718,13 @@ def _step_lines(tree, depth, by_id):
             lines.append(f"{pad}- {verb} when `{s['condition']}` is true, at `{s['file']}:{s['line']}`{tags}")
         elif s.get("event"):
             lines.append(f"{pad}- publishes `{s['event']}`; `{s['handler']}` handles it, at `{s['file']}:{s['line']}`{tags}")
-        lines += _step_lines(s.get("steps", []), depth + 1, by_id)
+        for ch in s.get("state_changes", []):
+            rule = _domain_link(model, ch["rule"]) if model else f"`{ch['rule']}`"
+            if ch["kind"] == "transition":
+                lines.append(f"{pad}  - sets `{ch['property']}` to `{ch['value']}` — {rule} ({ch['provenance']})")
+            else:
+                lines.append(f"{pad}  - raises `{ch['event']}` when `{ch['property']}` becomes `{ch['value']}` — {rule} ({ch['provenance']})")
+        lines += _step_lines(s.get("steps", []), depth + 1, by_id, model)
     return lines
 
 
@@ -684,7 +753,7 @@ def summary_page(model):
             continue
         lines += [f"## {KIND_TITLES[kind]}", "", "| Rule | Explanation | Where | Provenance |", "|---|---|---|---|"]
         for r in rs:
-            lines.append(f"| `{_cell(r['id'])}` | {_cell(r['explanation'])} | {_cell(_where(r['enforced_at']))} | {r['provenance']} |")
+            lines.append(f"| <a id=\"r={html.escape(r['id'], quote=True)}\"></a>`{_cell(r['id'])}` | {_cell(r['explanation'])} | {_cell(_where(r['enforced_at']))} | {r['provenance']} |")
         lines.append("")
     lines += ["## Needs attention", ""] + ([f"- {n}" for n in model["needs_attention"]] or ["Nothing."]) + [""]
     if model["stale"]:
@@ -699,14 +768,14 @@ def operation_page(model, o):
                     description=f"How {o['id']} behaves: {len(o['rules'])} integration rules, {len(o['in_play'])} rules and constraints in play"),
              f"# {o['id']}", "", f"[Summary](../summary.md) · [Component](../../../components/{cb}/components/{o['component']}.md)", "",
              o["explanation"], "", "## Steps", ""]
-    lines += _step_lines(o["steps"], 0, by_id) or ["No component call."]
+    lines += _step_lines(o["steps"], 0, by_id, model) or ["No component call."]
     lines += ["", "## Rules triggering the behaviour", ""]
     rs = [by_id[i] for i in o["rules"] if i in by_id]
     if rs:
         lines += ["| Rule | Kind | Explanation | Where | Provenance | Depends on | Statement |", "|---|---|---|---|---|---|---|"]
         for r in rs:
             st = r["statement"]["text"] if r.get("statement") else "—"
-            dep = "; ".join(f"`{l['id']}` ({l['provenance']})" for l in r.get("links") or []) or "—"
+            dep = "; ".join(f"{_domain_link(model, l['id'])} ({l['provenance']})" for l in r.get("links") or []) or "—"
             lines.append(f"| `{_cell(r['id'])}` | {r['kind']} | {_cell(r['explanation'])} | {_cell(_where(r['enforced_at']))} | {r['provenance']} "
                          f"| {_cell(dep)} | {_cell(st)} |")
     else:
@@ -733,7 +802,7 @@ def operation_page(model, o):
     if dom:
         lines += ["| Domain rule | Kind | Link provenance | Why it is in play |", "|---|---|---|---|"]
         for p in dom:
-            lines.append(f"| `{_cell(p['id'])}` | {p['kind']} | {p['provenance']} | {p['reason']} |")
+            lines.append(f"| {_cell(_domain_link(model, p['id']))} | {p['kind']} | {p['provenance']} | {p['reason']} |")
         lines += ["", f"The domain rules are on the entity pages in [`domain/{cb}/entities/`](../../../domain/{cb}/entities/)."]
     elif model["domain_sha256"] is None:
         lines.append("No domain layer was read. Run `/speccen:arch-ontology-components-domain`, then run this skill again.")
@@ -743,7 +812,7 @@ def operation_page(model, o):
     return "\n".join(lines)
 
 
-def pages(model):
+def pages(model, targets=None):
     out = {"summary.md": summary_page(model)}
     for o in model["operations"]:
         out[f"operations/{o['id']}.md"] = operation_page(model, o)
