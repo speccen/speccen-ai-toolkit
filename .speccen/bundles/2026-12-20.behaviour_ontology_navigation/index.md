@@ -22,6 +22,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [decisions](./decisions.md) | Decisions | Decisions taken under delegation — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -56,6 +57,13 @@ type: Index
 | [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — people can read the behaviour ontology and move between its four layers |
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — read an operation's behaviour in plain terms and follow it to the parts of the system it uses |
 | [specification](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent and acceptance scenarios for behaviour-ontology-navigation — reduced projection of specification.html |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | All six plan phases done; 13 planned tests green (2 safety-net, 10 proof-1, 1 logic); 2 deviations decided under delegation; samples regenerated |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Implementation accepted under delegation — 13 planned tests green, register shows 0 divergences, 2 deviations decided |
 
 ## Files
 

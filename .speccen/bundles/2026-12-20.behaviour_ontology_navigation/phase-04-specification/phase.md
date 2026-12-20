@@ -139,110 +139,110 @@ The delegate answered these questions under delegation (autonomous). One round.
 The Proof tests then fail against the seams before any behaviour exists. — source: DD-1, DD-9; governing skill → Tests
 
 ##### 1.1 Safety net
-- [ ] Write `tests/arch-ontology/test_ontology_navigation.py` with the fixture `Workspace` from `test_behaviour_ontology.py` (imported by path).
-- [ ] T-1: on the unchanged code, write `fixtures/navigation/behaviour_before.json` = the fixture model's `rules` and, per operation, `id`, `rules`, `tables`, `apis`, `in_play` and `steps`; the test compares a fresh model with it, ignoring only the key `state_changes` inside steps.
-- [ ] T-2: the same for `domain_before.json` = the fixture `domain.json` `rules` and `state_properties`.
-- [ ] Run T-1 and T-2 on the unchanged code: both pass.
+- [x] Write `tests/arch-ontology/test_ontology_navigation.py` with the fixture `Workspace` from `test_behaviour_ontology.py` (imported by path).
+- [x] T-1: on the unchanged code, write `fixtures/navigation/behaviour_before.json` = the fixture model's `rules` and, per operation, `id`, `rules`, `tables`, `apis`, `in_play` and `steps`; the test compares a fresh model with it, ignoring only the key `state_changes` inside steps.
+- [x] T-2: the same for `domain_before.json` = the fixture `domain.json` `rules` and `state_properties`.
+- [x] Run T-1 and T-2 on the unchanged code: both pass.
 
 ##### 1.2 Seams
-- [ ] [seam] `skills/arch/ontology_links.py` with `anchor`, `href`, `view_targets`, each raising `NotImplementedError`.
-- [ ] [seam] `render_behaviour_view.render(model, targets=None)` and `render_domain_view.render(model, targets=None)`; `behaviour_model.pages(model, targets=None)`, `domain_model.pages(model, targets=None)`; the new argument unused.
+- [x] [seam] `skills/arch/ontology_links.py` with `anchor`, `href`, `view_targets`, each raising `NotImplementedError`.
+- [x] [seam] `render_behaviour_view.render(model, targets=None)` and `render_domain_view.render(model, targets=None)`; `behaviour_model.pages(model, targets=None)`, `domain_model.pages(model, targets=None)`; the new argument unused.
 
 ##### 1.3 Failing Proof tests
-- [ ] Write T-3 … T-12 from the Test Plan and the scenarios only.
-- [ ] Run them: each red for the right reason (assertion or `NotImplementedError`).
+- [x] Write T-3 … T-12 from the Test Plan and the scenarios only.
+- [x] Run them: each red for the right reason (assertion or `NotImplementedError`).
 
 ##### 1.4 Build and Validate
-- [ ] `python3 -I -m unittest discover -s tests/arch-ontology`: the existing suite and T-1, T-2 pass; T-3 … T-12 fail as recorded.
+- [x] `python3 -I -m unittest discover -s tests/arch-ontology`: the existing suite and T-1, T-2 pass; T-3 … T-12 fail as recorded.
 
 #### Phase 2: Link helpers and state changes ⬜
 
 **Why:** Every renderer needs the anchors and the targets, and the views need `state_changes` in the model, so these come before any view. — source: DD-7, DD-11, DD-14
 
 ##### 2.1 `ontology_links.py`
-- [ ] `anchor(key, element_id)` → `f"{key}={element_id}"`.
-- [ ] `href(path, key, element_id)` → `f"{path}#{key}={quote(element_id, safe='')}"`; `path` empty → a same-page link.
-- [ ] `view_targets(onto, codebase, data_store)` → `{"components": "../../components/<cb>/view.html", "data-store": "../../data-stores/<db>/view.html", "domain": "../../domain/<cb>/view.html", "behaviour": "../../behaviour/<cb>/view.html"}`, each only when the file exists; `data_store` None → no data-store entry.
+- [x] `anchor(key, element_id)` → `f"{key}={element_id}"`.
+- [x] `href(path, key, element_id)` → `f"{path}#{key}={quote(element_id, safe='')}"`; `path` empty → a same-page link.
+- [x] `view_targets(onto, codebase, data_store)` → `{"components": "../../components/<cb>/view.html", "data-store": "../../data-stores/<db>/view.html", "domain": "../../domain/<cb>/view.html", "behaviour": "../../behaviour/<cb>/view.html"}`, each only when the file exists; `data_store` None → no data-store entry.
 
 ##### 2.2 `state_changes` on steps (`behaviour_model.build`)
-- [ ] Index domain `transition` and `reaction` rules by each `governs` entry of type `method`.
-- [ ] In `steps()`, for a call step use `to`, for an own-method step use `method`; when the index has entries, add `state_changes`: per rule `{"rule", "kind", "property", "value", "provenance"}`, plus `"event"` for a reaction; `value` of a reaction from its `transition` rule; sorted by rule id. No key when there is none.
-- [ ] `explain_operation`: after the reach sentence, one sentence per distinct state change: "It sets `<E.P>` to `<value>`." and for a reaction "This raises `<Event>`."; keep "No integration rule controls it." when there is no rule.
+- [x] Index domain `transition` and `reaction` rules by each `governs` entry of type `method`.
+- [x] In `steps()`, for a call step use `to`, for an own-method step use `method`; when the index has entries, add `state_changes`: per rule `{"rule", "kind", "property", "value", "provenance"}`, plus `"event"` for a reaction; `value` of a reaction from its `transition` rule; sorted by rule id. No key when there is none.
+- [x] `explain_operation`: after the reach sentence, one sentence per distinct state change: "It sets `<E.P>` to `<value>`." and for a reaction "This raises `<Event>`."; keep "No integration rule controls it." when there is no rule.
 
 ##### 2.3 Build and Validate
-- [ ] T-1, T-2 still pass; T-3, T-4, T-5, T-13 pass.
+- [x] T-1, T-2 still pass; T-3, T-4, T-5, T-13 pass.
 
 #### Phase 3: Behaviour view ⬜
 
 **Why:** The view is what a person reads; it is the core of the request. — source: log.md (earlier session) "lacking human readability, links to the other ontology parts"; DD-2, DD-3, DD-7, DD-10, DD-12, DD-16
 
 ##### 3.1 Structure and style
-- [ ] CSS: one colour pair per kind (light and dark) as `.k-gate`, `.k-route`, `.k-reject`, `.k-sequence`, `.k-derive`, `.k-state`; a legend in the header listing the kinds present, with the state-change mark.
-- [ ] Section 1 "Operation index": per component (sorted), a list of its operations as links `#o=<Op>`, each with one mark per rule kind it holds and the number of state changes (DD-12).
+- [x] CSS: one colour pair per kind (light and dark) as `.k-gate`, `.k-route`, `.k-reject`, `.k-sequence`, `.k-derive`, `.k-state`; a legend in the header listing the kinds present, with the state-change mark.
+- [x] Section 1 "Operation index": per component (sorted), a list of its operations as links `#o=<Op>`, each with one mark per rule kind it holds and the number of state changes (DD-12).
 
 ##### 3.2 Operation card (`id="o=<Op>"`)
-- [ ] Title: the operation name; links "call chain" → components `#o=<Op>` and the component → components `#c=<Component>`, only when the components view exists (DD-6).
-- [ ] Lead: the statements of the operation's rules (business sentences), when present; then the state changes as sentences.
-- [ ] "Rules": one list item per rule: the kind mark, the human label (DD-16) linked to `#r=<id>`, the rule's explanation.
-- [ ] "Entry checks": the attribute and validator rejects of the operation (rules on no step), each with its model linked to components `#m=<Model>`.
-- [ ] Steps tree: each called component's name links `#c=`; a state-change chip "sets `E.P` → `value`" (reaction: "→ raises `Event`"), its `r=` link to the domain view when it exists; rule marks as links to `#r=`, label = kind, `title` = id; `file:line` only in the `title` of a small "source" mark; an exit step lists the later calls it stops in a `<details>`.
-- [ ] "In play": domain rules grouped by kind, each linked to the domain view `#r=` when it exists; database defaults (`@default`) folded into one `<details>` line per column name; data-store constraints with their table linked to the data-store view `#t=` when it exists.
+- [x] Title: the operation name; links "call chain" → components `#o=<Op>` and the component → components `#c=<Component>`, only when the components view exists (DD-6).
+- [x] Lead: the statements of the operation's rules (business sentences), when present; then the state changes as sentences.
+- [x] "Rules": one list item per rule: the kind mark, the human label (DD-16) linked to `#r=<id>`, the rule's explanation.
+- [x] "Entry checks": the attribute and validator rejects of the operation (rules on no step), each with its model linked to components `#m=<Model>`.
+- [x] Steps tree: each called component's name links `#c=`; a state-change chip "sets `E.P` → `value`" (reaction: "→ raises `Event`"), its `r=` link to the domain view when it exists; rule marks as links to `#r=`, label = kind, `title` = id; `file:line` only in the `title` of a small "source" mark; an exit step lists the later calls it stops in a `<details>`.
+- [x] "In play": domain rules grouped by kind, each linked to the domain view `#r=` when it exists; database defaults (`@default`) folded into one `<details>` line per column name; data-store constraints with their table linked to the data-store view `#t=` when it exists.
 
 ##### 3.3 Rule tables
-- [ ] Each row `id="r=<id>"`: human label with the id in code below it, explanation, statement, provenance, "Operations" (links `#o=`), "Depends on" (domain links), source locations in a `<details>`.
+- [x] Each row `id="r=<id>"`: human label with the id in code below it, explanation, statement, provenance, "Operations" (links `#o=`), "Depends on" (domain links), source locations in a `<details>`.
 
 ##### 3.4 Build and Validate
-- [ ] No `<script`, no `http`, no `<link`; full width; T-6, T-7, T-8, T-10 pass; T-14 of `2026-12-20.components_behaviour` still passes.
+- [x] No `<script`, no `http`, no `<link`; full width; T-6, T-7, T-8, T-10 pass; T-14 of `2026-12-20.components_behaviour` still passes.
 
 #### Phase 4: Behaviour pages ⬜
 
 **Why:** Agents read the pages; the same links make the pages navigable too. — source: DD-5
 
 ##### 4.1 Operation page
-- [ ] Step lines: each called component as a link to `../../../components/<cb>/components/<Component>.md`; a state change line under its step ("sets `E.P` to `value`", linked to the entity page anchor).
-- [ ] Domain rules in play and "Depends on": links to `../../../domain/<cb>/entities/<Entity>.md#r=<percent-encoded id>` when a domain layer was read.
-- [ ] Models of entry checks: links to the components model pages.
+- [x] Step lines: each called component as a link to `../../../components/<cb>/components/<Component>.md`; a state change line under its step ("sets `E.P` to `value`", linked to the entity page anchor).
+- [x] Domain rules in play and "Depends on": links to `../../../domain/<cb>/entities/<Entity>.md#r=<percent-encoded id>` when a domain layer was read.
+- [x] Models of entry checks: links to the components model pages.
 
 ##### 4.2 Summary page
-- [ ] `<a id="r=<id>"></a>` before each rule row group and `<a id="o=<Op>"></a>` in the operations table.
+- [x] `<a id="r=<id>"></a>` before each rule row group and `<a id="o=<Op>"></a>` in the operations table.
 
 ##### 4.3 Build and Validate
-- [ ] T-12 passes; the existing page tests pass.
+- [x] T-12 passes; the existing page tests pass.
 
 #### Phase 5: Domain view and pages ⬜
 
 **Why:** Nothing can link into the domain view until it has anchors; back-links close the loop. — source: Phase 02 Executive Summary; DD-3, DD-7, DD-8
 
 ##### 5.1 Domain view
-- [ ] `id="r=<id>"` on every rule row, every grouped default item and every lifecycle figure.
-- [ ] Section "Entities": per entity `id="e=<Entity>"`, its rules as links `#r=`, its model linked to components `#m=<Entity>` when the components view exists.
-- [ ] Rule tables: an "Operations" column — each operation linked to the behaviour view `#o=` when it exists, else to the components view `#o=`.
+- [x] `id="r=<id>"` on every rule row, every grouped default item and every lifecycle figure.
+- [x] Section "Entities": per entity `id="e=<Entity>"`, its rules as links `#r=`, its model linked to components `#m=<Entity>` when the components view exists.
+- [x] Rule tables: an "Operations" column — each operation linked to the behaviour view `#o=` when it exists, else to the components view `#o=`.
 
 ##### 5.2 Entity pages
-- [ ] `<a id="r=<id>"></a>` before each rule heading; operations link to the behaviour operation page when the behaviour layer exists, else to the component page as today.
+- [x] `<a id="r=<id>"></a>` before each rule heading; operations link to the behaviour operation page when the behaviour layer exists, else to the component page as today.
 
 ##### 5.3 Build and Validate
-- [ ] T-9 passes; existing domain tests pass.
+- [x] T-9 passes; existing domain tests pass.
 
 #### Phase 6: Wiring, documents and samples ⬜
 
 **Why:** The links only appear when the writers pass the targets; samples and documents must match the code. — source: DD-6, DD-15; lesson `2026-12-14.viewer_or_taxonomy_change_makes_the_sample_stale`
 
 ##### 6.1 Wiring
-- [ ] `inspect_behaviour.write_layer` and `inspect_domain.write_layer`: compute `view_targets(onto, codebase, data_store)` and pass it to `render` and `pages`.
+- [x] `inspect_behaviour.write_layer` and `inspect_domain.write_layer`: compute `view_targets(onto, codebase, data_store)` and pass it to `render` and `pages`.
 
 ##### 6.2 Documents
-- [ ] Behaviour and domain `SKILL.md`: the view and page lines; the order note (domain again after behaviour for the back-links).
-- [ ] `rule-model.md`: the anchor paragraph.
+- [x] Behaviour and domain `SKILL.md`: the view and page lines; the order note (domain again after behaviour for the back-links).
+- [x] `rule-model.md`: the anchor paragraph.
 
 ##### 6.3 Samples
-- [ ] `examples/components-behaviour-ontology/make_sample.py`: write the domain layer again after the behaviour layer.
-- [ ] Regenerate `examples/components-domain-ontology/` and `examples/components-behaviour-ontology/`.
+- [x] `examples/components-behaviour-ontology/make_sample.py`: write the domain layer again after the behaviour layer.
+- [x] Regenerate `examples/components-domain-ontology/` and `examples/components-behaviour-ontology/`.
 
 ##### 6.4 Build and Validate
-- [ ] `python3 -I -m unittest discover -s tests/arch-ontology`, `tests/code-review`, `tests/sdd-implementation`: all pass; T-11 passes.
-- [ ] `python3 scripts/check_guardrails.py`: ok.
-- [ ] Open the sample behaviour view in a browser render (`qlmanage`) in light and dark; check that it reads.
+- [x] `python3 -I -m unittest discover -s tests/arch-ontology`, `tests/code-review`, `tests/sdd-implementation`: all pass; T-11 passes.
+- [x] `python3 scripts/check_guardrails.py`: ok.
+- [x] Open the sample behaviour view in a browser render (`qlmanage`) in light and dark; check that it reads. — [dark rendered and checked; light not rendered: `qlmanage` follows the system appearance. See Phase 05 record]
 
 ### Risk Mitigation
 

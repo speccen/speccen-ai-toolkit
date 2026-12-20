@@ -280,3 +280,37 @@ description: Decisions taken under delegation — review, adopt or override
 | **Reach** | local |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-17"></a>
+## DD-17 — A table links only when the data store holds it
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-20 13:05 |
+| **Question** | A chain names a table the data store does not hold (`core.Speakers`); link it or not? |
+| **Interview question** | — ([Deviation 1](./phase-05-implementation/phase.md#deviations)) |
+| **Decision** | Decided under delegation (autonomous). Link a table only when the data store's `schema.json` holds it (`ontology_links.store_tables`). |
+| **Basis** | [DD-6](#dd-6); T-11 (R-7); the components viewer's rule (`viewer/app.js:23-24`) |
+| **Alternatives** | (a) Always link when the data-store view exists (broken links). |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-18"></a>
+## DD-18 — T-4 and T-7 strengthened from their scenarios; two selectors follow the new markup
+
+|     | Info |
+| --- | --- |
+| **Phase** | IMPLEMENTATION PHASE |
+| **When** | 2026-12-20 13:05 |
+| **Question** | T-4 and T-7 passed before the behaviour existed; two selectors read replaced markup. What changes? |
+| **Interview question** | — ([Deviation 2](./phase-05-implementation/phase.md#deviations)) |
+| **Decision** | Decided under delegation (autonomous). Add the contrasting case of each scenario to T-4 and T-7; narrow T-12's selector to the step line; let the domain grouping test's row selector include the new `id`. No assertion weakened. |
+| **Basis** | governing skill → Tests (a test that passes before the behaviour exists proves nothing); plan § Files to be modified (existing tests: selectors only) |
+| **Alternatives** | (a) Keep T-4 and T-7 as they were and record a red-first pass. |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
