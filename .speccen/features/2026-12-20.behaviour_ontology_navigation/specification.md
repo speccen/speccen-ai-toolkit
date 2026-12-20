@@ -6,7 +6,7 @@ description: Intent and acceptance scenarios for behaviour-ontology-navigation �
 
 # behaviour-ontology-navigation — Specification
 
-[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · [HTML](./specification.html)
+[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · [HTML](./specification.html) · [Reference (outcome)](./reference.html)
 
 ---
 

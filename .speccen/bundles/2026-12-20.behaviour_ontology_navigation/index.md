@@ -75,6 +75,14 @@ type: Index
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A person reads an operation's behaviour in plain terms and follows it to the parts of the system it uses |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Shared link helpers, state changes on behaviour steps, rewritten behaviour view and pages, domain anchors and back-links |
 
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Working notes for the technical reference of behaviour-ontology-navigation |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Depth-layered technical reference of the navigable behaviour ontology, copied into the durable store |
+| [reference](./phase-08-reference/reference.md) | Reference | COMPLETE | Technical reference of the navigable behaviour ontology — reduced projection of reference.html |
+
 ## Files
 
 | File |
