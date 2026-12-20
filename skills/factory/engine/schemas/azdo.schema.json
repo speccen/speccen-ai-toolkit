@@ -1,0 +1,245 @@
+{
+  "type": "object",
+  "required": [
+    "prs",
+    "softwareRuns",
+    "dataRuns",
+    "pendingApprovals"
+  ],
+  "properties": {
+    "prs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "keys",
+          "source",
+          "target",
+          "status",
+          "isDraft",
+          "created",
+          "author",
+          "reviewers"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*-[0-9]+$"
+            }
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "completed",
+              "abandoned"
+            ]
+          },
+          "isDraft": {
+            "type": "boolean"
+          },
+          "created": {
+            "type": "string"
+          },
+          "closed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mergeSha": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "author": {
+            "type": "string"
+          },
+          "reviewers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "vote"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "vote": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "softwareRuns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pipeline",
+          "runName",
+          "sourceBranch",
+          "sourceSha",
+          "stages"
+        ],
+        "properties": {
+          "pipeline": {
+            "type": "string"
+          },
+          "runName": {
+            "type": "string"
+          },
+          "sourceBranch": {
+            "type": "string"
+          },
+          "sourceSha": {
+            "type": "string"
+          },
+          "queuedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "env",
+                "result"
+              ],
+              "properties": {
+                "env": {
+                  "type": "string"
+                },
+                "result": {
+                  "enum": [
+                    "succeeded",
+                    "failed",
+                    "canceled",
+                    "skipped",
+                    "pending",
+                    "inProgress",
+                    "waitingForApproval"
+                  ]
+                },
+                "finished": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "dataRuns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "runName",
+          "stages"
+        ],
+        "properties": {
+          "runName": {
+            "type": "string"
+          },
+          "queuedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "env",
+                "result"
+              ],
+              "properties": {
+                "env": {
+                  "type": "string"
+                },
+                "result": {
+                  "enum": [
+                    "succeeded",
+                    "failed",
+                    "canceled",
+                    "skipped",
+                    "pending",
+                    "inProgress",
+                    "waitingForApproval"
+                  ]
+                },
+                "finished": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pendingApprovals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pipeline",
+          "runName",
+          "stage",
+          "approvers"
+        ],
+        "properties": {
+          "pipeline": {
+            "type": "string"
+          },
+          "runName": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "approvers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "software-factory azdo"
+}

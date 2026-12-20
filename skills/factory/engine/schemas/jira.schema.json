@@ -1,0 +1,158 @@
+{
+  "type": "object",
+  "required": [
+    "items",
+    "releaseTasks",
+    "pipelineLabelsInUse"
+  ],
+  "properties": {
+    "pipelineLabelsInUse": {
+      "type": "boolean"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "type",
+          "title",
+          "status",
+          "statusCategory",
+          "labels",
+          "labelHistory",
+          "created",
+          "updated"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*-[0-9]+$"
+          },
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusCategory": {
+            "type": "string"
+          },
+          "sprint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "epic": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "string"
+          },
+          "resolved": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "labelHistory": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "change",
+                "at"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "change": {
+                  "enum": [
+                    "added",
+                    "removed"
+                  ]
+                },
+                "at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "releaseTasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "sprint",
+          "subtasks"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*-[0-9]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sprint": {
+            "type": "integer"
+          },
+          "subtasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "title",
+                "done"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]*-[0-9]+$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "done": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "software-factory jira"
+}

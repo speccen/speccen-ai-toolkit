@@ -1,0 +1,26 @@
+name: Software factory skills
+
+on:
+  pull_request:
+    paths:
+      - 'skills/factory/**'
+      - 'tests/software-factory/**'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Configure git for the publish tests
+        run: |
+          git config --global user.email "ci@example.com"
+          git config --global user.name "CI"
+      - name: Connectors, combine, render and publish guards (offline, local git only)
+        run: python -I -m unittest discover -s tests/software-factory

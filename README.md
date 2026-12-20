@@ -23,8 +23,9 @@ passes. A Software Architect decides; the AI assists (Claude Code CLI or Copilot
 
 The skills are grouped by workflow: the spec-driven development (SDD) skills in `skills/sdd/`,
 the maturity audit in `skills/audit/`, the code documentation and review skills in `skills/code/`,
-and the early system-ontology skills in `skills/arch/`.
-All their output lives under `.speccen/`.
+the early system-ontology skills in `skills/arch/`, and the software factory dashboard in
+`skills/factory/`. All their output lives under `.speccen/`, except the software factory's, which
+lives next to its own config file.
 
 ### Spec-driven development (`skills/sdd/`)
 
@@ -104,6 +105,32 @@ state rules in [`examples/components-domain-ontology/`](examples/components-doma
 
 It needs Python 3 and one driver: `pyodbc` (with Microsoft's ODBC Driver for SQL Server) or
 `pymssql` for SQL Server, `psycopg` or `psycopg2` for PostgreSQL.
+
+### Software factory dashboard (`skills/factory/`) — early
+
+One page that shows the work flowing through an agentic software factory: **Queue** (Jira, not
+started), **Iteration** (speccen bundles, branches, pull requests, merges into sprint or stream
+branches) and **Release** (merged, then each environment in release-pipeline order), with the release
+cycle of software and master data, who the team waits for, and factory velocity charts (throughput,
+git activity, releases per environment, merge-to-environment staircase, speccen phase durations gated
+vs autonomous, aging work in progress). Four connectors each build their own JSON data set and never
+read another's; the governing skill validates, combines and renders them, and can publish the page to
+an Atlassian Artifact, a Confluence page and a dedicated branch of the repository through a pull
+request chain. Whether an item has reached an environment is proven by walking the commit graph from
+the deployed commit, never guessed. Everything project-specific — Jira site and keys, branches,
+environments, pipelines, stage names, publish targets — lives in one config file
+(`skills/factory/engine/config.example.json`).
+
+| Folder | Skill | Purpose | Output |
+|---|---|---|---|
+| `software-factory-dashboard/` | Software Factory Dashboard | Governs the run: gather, validate, combine, render, publish; read-only connectors, guarded git publish, never a branch-policy override | `dashboard/snapshot.json` and `dashboard/index.html` next to the config; optionally an Atlassian Artifact, a Confluence page and `.factory/dashboard/` in the repository |
+| `software-factory-jira-connector/` | Jira connector | Issues of the configured projects (no sub-tasks), labels, statuses, release tasks, via `orca jira search` | `data/jira.json` |
+| `software-factory-git-connector/` | git connector | Commit graph of the tracked branches with Jira keys and the Claude co-author trailer, allow-listed read commands only | `data/git.json` |
+| `software-factory-speccen-connector/` | speccen connector | speccen bundles per Jira key — phase, mode, phase timestamps — read from the branches, never the working tree | `data/speccen.json` |
+| `software-factory-azdo-connector/` | Azure DevOps connector | Pull requests, release and data pipeline runs with per-environment stage results and pending approvals, via the Azure CLI (GET only) | `data/azdo.json` |
+
+It needs Python 3 (standard library only), git, the Orca CLI with a connected Jira site, and the Azure
+CLI with the `azure-devops` extension.
 
 The interview skill is inspired by [grilling](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)
 by Matt Pocock (MIT).
