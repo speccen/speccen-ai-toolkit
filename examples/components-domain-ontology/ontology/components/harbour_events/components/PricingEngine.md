@@ -27,4 +27,4 @@ None.
 
 | From | To | Provenance | Allowed | At | Id |
 |---|---|---|---|---|---|
-| `BookingManager.Book` | `PricingEngine.Price` | declared: registered at Program.cs:14 | yes | `Managers/BookingManager.cs:35` | `call:BookingManager.Book->PricingEngine.Price` |
+| `BookingManager.Book` | `PricingEngine.Price` | declared: registered at Program.cs:14 | yes | `Managers/BookingManager.cs:36` | `call:BookingManager.Book->PricingEngine.Price` |

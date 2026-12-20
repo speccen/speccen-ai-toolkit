@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="speccen arch-ontology-components">
+<title>harbour_events — code</title>
+<style>
+:root { color-scheme: light dark; --bg:#f7f7f5; --panel:#ffffff; --ink:#1d1d1b; --mute:#6b6a64; --line:#d9d8d2; --box:#ffffff;
+  --accent:#2f6fb3; --ok:#3f8a4a; --bad:#c0392b; --hi:#f0c94a; --font: system-ui, -apple-system, "Segoe UI", sans-serif; }
+:root[data-theme="dark"] { --bg:#161615; --panel:#1f1f1d; --ink:#ecebe6; --mute:#9d9b93; --line:#3a3936; --box:#262624;
+  --accent:#6aa5e6; --ok:#6cc27a; --bad:#ef6b5c; --hi:#b8932a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#161615; --panel:#1f1f1d; --ink:#ecebe6; --mute:#9d9b93;
+  --line:#3a3936; --box:#262624; --accent:#6aa5e6; --ok:#6cc27a; --bad:#ef6b5c; --hi:#b8932a; } }
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:14px/1.4 var(--font); }
+.top { display:flex; align-items:center; gap:12px; padding:8px 14px; border-bottom:1px solid var(--line); background:var(--panel); }
+.top h1 { font-size:16px; margin:0; }
+.meta { color:var(--mute); font-size:12px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.top > * { flex-shrink:0; }
+.top > .meta { flex-shrink:1; }
+.spacer { flex:1; }
+button { font:inherit; color:inherit; background:var(--box); border:1px solid var(--line); border-radius:6px; padding:4px 10px; cursor:pointer; }
+button:hover { border-color:var(--accent); }
+.toggle { font-size:13px; color:var(--mute); }
+.main { display:flex; height:calc(100% - 45px); }
+.side { width:300px; display:flex; flex-direction:column; border-right:1px solid var(--line); background:var(--panel); }
+.block { padding:10px 12px; border-bottom:1px solid var(--line); }
+.block h2 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); margin:0 0 6px; }
+.search { width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; }
+.list { flex:1; overflow:auto; padding:6px 0; }
+.list h3 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); margin:10px 12px 4px; }
+.list a { display:block; padding:3px 12px 3px 20px; color:var(--ink); text-decoration:none; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.list a:hover, .list a.on { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+.list a .sub { color:var(--mute); }
+.list details.comp > summary { display:flex; align-items:center; gap:4px; padding:3px 12px 3px 8px; cursor:pointer; list-style:none; font-size:13px; }
+.list details.comp > summary::-webkit-details-marker { display:none; }
+.list details.comp > summary::before { content:"\25B8"; color:var(--mute); width:10px; flex:none; }
+.list details.comp[open] > summary::before { content:"\25BE"; }
+.list details.comp > summary a { display:inline; flex:1; min-width:0; padding:0; }
+.list details.comp > summary .sub { font-size:12px; }
+.list a.meth { padding-left:30px; font-size:12px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.list a.meth.hit { font-weight:600; color:var(--accent); }
+.list .none { margin:0; padding:2px 12px 4px 30px; font-size:12px; color:var(--mute); }
+.legend { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--mute); }
+.ln { display:inline-block; width:26px; height:0; border-top:2px solid var(--mute); margin-right:6px; vertical-align:middle; }
+.ln.inferred { border-top-style:dashed; }
+.ln.certified { border-top:3px solid var(--ok); }
+.ln.bad { border-top-color:var(--bad); }
+.stage { flex:1; position:relative; overflow:hidden; }
+#map { width:100%; height:100%; cursor:grab; user-select:none; }
+#map.drag { cursor:grabbing; }
+.colhead { font-size:13px; font-weight:600; fill:var(--mute); text-anchor:middle; }
+.node rect { fill:var(--box); stroke:var(--line); stroke-width:1.2; rx:6; }
+.node text { fill:var(--ink); font-size:12.5px; }
+.node .sub { fill:var(--mute); font-size:11px; }
+.node { cursor:pointer; }
+.node.unclassified rect { stroke-dasharray:4 3; }
+.node.table rect { fill:var(--role-fill); }
+.node.api rect { fill:color-mix(in srgb, var(--ok) 8%, var(--box)); }
+.node.styled rect { fill:var(--role-fill); }
+.node.styled text, .node.table text { fill:var(--role-ink); }
+.node.styled .sub, .node.table .sub { fill:var(--role-ink); opacity:.8; }
+.node.styled .row.hi { fill:var(--role-ink); font-weight:700; text-decoration:underline; }
+.swatch { display:inline-block; width:22px; height:12px; border-radius:3px; margin-right:6px; vertical-align:middle; border:1px solid var(--line); }
+.node.sel rect { stroke:var(--accent); stroke-width:2.4; }
+.node.hi rect { stroke:var(--hi); stroke-width:2.4; }
+.edge { fill:none; stroke:var(--mute); stroke-width:1.4; opacity:.75; }
+.edge.inferred { stroke-dasharray:6 4; }
+.edge.certified { stroke:var(--ok); stroke-width:2.6; }
+.edge.bad { stroke:var(--bad); }
+.edge.hi { stroke-width:2.8; opacity:1; }
+svg.tracing .node:not(.hi):not(.sel) { opacity:.25; }
+svg.tracing .edge:not(.hi) { opacity:.08; }
+svg.onlybad .edge:not(.bad) { opacity:.06; }
+.zoom { position:absolute; top:12px; right:12px; display:flex; gap:4px; align-items:center; }
+.zoom .pct { min-width:46px; text-align:center; font-size:12px; color:var(--mute); font-variant-numeric:tabular-nums; }
+.seg { display:inline-flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+.seg button { border:0; border-radius:0; background:transparent; }
+.seg button + button { border-left:1px solid var(--line); }
+.seg button[aria-pressed="true"] { background:color-mix(in srgb, var(--accent) 16%, transparent); color:var(--accent); }
+.main.side-collapsed .side { display:none; }
+.minimap { position:absolute; right:12px; bottom:12px; width:220px; height:150px; background:color-mix(in srgb, var(--panel) 92%, transparent);
+  border:1px solid var(--line); border-radius:8px; overflow:hidden; box-shadow:0 2px 8px #00000022; cursor:pointer; }
+.minimap svg { width:100%; height:100%; display:block; }
+.minimap .mm-t { fill:var(--mute); opacity:.45; }
+.minimap .mm-t.sel { fill:var(--accent); opacity:1; }
+.minimap .mm-v { fill:color-mix(in srgb, var(--accent) 14%, transparent); stroke:var(--accent); stroke-width:1.5; vector-effect:non-scaling-stroke; }
+.node .row { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11.5px; fill:var(--ink); }
+.node .row.hi { fill:var(--accent); font-weight:600; }
+.node .biglabel { display:none; font-size:22px; font-weight:600; }
+svg.lod-low .node text { display:none; }
+svg.lod-low .node .biglabel { display:block; }
+@media (max-width:760px) { .minimap { display:none; } }
+.hint { position:absolute; left:12px; bottom:4px; color:var(--mute); font-size:11px; margin:0; }
+.detail { width:380px; overflow:auto; border-left:1px solid var(--line); background:var(--panel); padding:12px 14px; font-size:13px; }
+.detail h2 { font-size:15px; margin:0 0 4px; }
+.detail h3 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); margin:14px 0 4px; }
+.detail ul { margin:0; padding-left:18px; }
+.detail li { margin:2px 0; }
+.detail code, .list code { font-size:12px; }
+.detail .close { float:right; }
+.tag { display:inline-block; font-size:11px; padding:0 6px; border-radius:8px; border:1px solid var(--line); color:var(--mute); }
+.tag.declared { border-color:var(--mute); }
+.tag.inferred { border-style:dashed; }
+.tag.certified { border-color:var(--ok); color:var(--ok); }
+.tag.bad { border-color:var(--bad); color:var(--bad); }
+a { color:var(--accent); }
+
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="side-toggle" type="button" aria-label="Toggle the sidebar" aria-controls="side" aria-expanded="true">☰</button>
+  <h1 id="title"></h1>
+  <span class="meta" id="meta"></span>
+  <span class="spacer"></span>
+  <div class="seg" role="group" aria-label="Detail level">
+    <button type="button" data-level="names" title="Component names only">Names</button>
+    <button type="button" data-level="contract" title="Contract method names">Contract</button>
+    <button type="button" data-level="signatures" title="Full method signatures">Signatures</button>
+  </div>
+  <label class="toggle" title="Show only the calls the taxonomy does not allow"><input type="checkbox" id="only-bad"> Not allowed only</label>
+  <button id="clear" type="button" title="Clear the trace ( Esc )">Clear trace</button>
+  <button id="theme" type="button" title="Switch between system, light and dark">Theme: system</button>
+</header>
+<main class="main" id="main">
+  <aside class="side" id="side" aria-label="Service contracts, models and tables">
+    <div class="block"><input class="search" id="search" type="search" placeholder="Search  ( / )" aria-label="Search components, methods, models, properties and tables" autocomplete="off"></div>
+    <div class="list" id="list"></div>
+    <div class="block">
+      <h2>Roles</h2>
+      <div class="legend" id="role-legend"></div>
+    </div>
+    <div class="block">
+      <h2>Legend</h2>
+      <div class="legend">
+        <span><i class="ln declared"></i>declared — read from the code</span>
+        <span><i class="ln inferred"></i>inferred — by a rule or convention</span>
+        <span><i class="ln certified"></i>certified — confirmed by a person</span>
+        <span><i class="ln bad"></i>a call the taxonomy does not allow</span>
+        <span>Click a method to trace it, a box to see its consumers and details, a model for its properties.</span>
+      </div>
+    </div>
+  </aside>
+  <section class="stage" id="stage" aria-label="Diagram">
+    <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Components by role and the tables and APIs they reach"></svg>
+    <div class="zoom">
+      <button id="zout" type="button" aria-label="Zoom out">−</button>
+      <span class="pct" id="pct">100%</span>
+      <button id="zfit" type="button" title="Fit ( 0 )">Fit</button>
+      <button id="zin" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <div class="minimap" id="minimap" aria-label="Overview map"></div>
+    <p class="hint">Scroll to zoom · drag to pan</p>
+  </section>
+  <aside class="detail" id="detail" aria-live="polite" hidden></aside>
+</main>
+<script type="application/json" id="components-data">{"format":"speccen.ontology.components/1","codebase":"harbour_events","source":"src","taxonomy":"idesign","taxonomy_description":"Juval Löwy's IDesign Method layering: Clients call Managers; Managers own the business operations and call Engines and ResourceAccess; Engines execute the work and call ResourceAccess; ResourceAccess retrieves stored data and calls external APIs; Utilities are cross-cutting. Client APIs (controllers, endpoints) are the HTTP surface that Clients call; Generic holds shared, role-free code, assigned through classification.json.","data_store":"harbour_events","engine":"postgresql","roles":["ClientApi","Client","Manager","Engine","ResourceAccess","Utility","Generic"],"may_call":{"ClientApi":["Manager","Utility","Generic"],"Client":["ClientApi","Manager","Utility","Generic"],"Manager":["Engine","ResourceAccess","Utility","Generic"],"Engine":["ResourceAccess","Utility","Generic"],"ResourceAccess":["Utility","Generic"],"Utility":["Generic"],"Generic":["Utility"]},"role_styles":{"ClientApi":{"fill":"#ED7D31"},"Client":{"fill":"#70AD47"},"Manager":{"fill":"#FFC000"},"Engine":{"fill":"#FFC000"},"ResourceAccess":{"fill":"#ADB9CA"},"Utility":{"fill":"#7030A0"},"Generic":{"fill":"#7F6000"}},"counts":{"components":17,"operations":9,"calls":30,"data_links":15,"api_links":2,"unclassified":0,"disallowed_calls":1,"models":25,"model_links":6,"contract_methods":37},"model_roles":["Entity","Enumeration","Request","Response","Contract"],"components":[{"name":"BillingAccess","full_name":"HarbourEvents.Access.BillingAccess","kind":"class","role":"ResourceAccess","role_provenance":"inferred","role_reason":"name ends in Access","file":"Access/BillingAccess.cs","line":13,"dependencies":["HarbourDbContext"],"contract":[{"name":"CreateInvoice","interface":"IBillingAccess","file":"Access/BillingAccess.cs","line":8,"provenance":"declared","signature":{"text":"Task\u003cInvoiceDto\u003e CreateInvoice(long bookingId, IReadOnlyList\u003cBookingLineDto\u003e lines, DateOnly issuedOn)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"lines","type":"IReadOnlyList\u003cBookingLineDto\u003e","modifier":null,"nullable":false,"default":null,"models":["BookingLineDto"]},{"name":"issuedOn","type":"DateOnly","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cInvoiceDto\u003e","unwrapped":"InvoiceDto","async":true,"models":["InvoiceDto"]}}},{"name":"AddPayment","interface":"IBillingAccess","file":"Access/BillingAccess.cs","line":9,"provenance":"declared","signature":{"text":"Task AddPayment(PaymentRequest request, PaymentReceipt receipt)","generics":[],"parameters":[{"name":"request","type":"PaymentRequest","modifier":null,"nullable":false,"default":null,"models":["PaymentRequest"]},{"name":"receipt","type":"PaymentReceipt","modifier":null,"nullable":false,"default":null,"models":["PaymentReceipt"]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}},{"name":"AddRefund","interface":"IBillingAccess","file":"Access/BillingAccess.cs","line":10,"provenance":"declared","signature":{"text":"Task AddRefund(RefundRequest request)","generics":[],"parameters":[{"name":"request","type":"RefundRequest","modifier":null,"nullable":false,"default":null,"models":["RefundRequest"]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}}],"operations":[]},{"name":"BillingManager","full_name":"HarbourEvents.Managers.BillingManager","kind":"class","role":"Manager","role_provenance":"inferred","role_reason":"name ends in Manager","file":"Managers/BillingManager.cs","line":14,"dependencies":["IBillingAccess","IInvoicingEngine","IMailAccess","IPaymentGatewayAccess"],"contract":[{"name":"Invoice","interface":"IBillingManager","file":"Managers/BillingManager.cs","line":9,"provenance":"declared","signature":{"text":"Task Invoice(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}},{"name":"RecordPayment","interface":"IBillingManager","file":"Managers/BillingManager.cs","line":10,"provenance":"declared","signature":{"text":"Task\u003cPaymentReceipt\u003e RecordPayment(PaymentRequest request)","generics":[],"parameters":[{"name":"request","type":"PaymentRequest","modifier":null,"nullable":false,"default":null,"models":["PaymentRequest"]}],"returns":{"type":"Task\u003cPaymentReceipt\u003e","unwrapped":"PaymentReceipt","async":true,"models":["PaymentReceipt"]}}},{"name":"Refund","interface":"IBillingManager","file":"Managers/BillingManager.cs","line":11,"provenance":"declared","signature":{"text":"Task Refund(RefundRequest request)","generics":[],"parameters":[{"name":"request","type":"RefundRequest","modifier":null,"nullable":false,"default":null,"models":["RefundRequest"]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}}],"operations":[{"name":"Invoice","file":"Managers/BillingManager.cs","line":29,"takes":[],"returns":[],"signature":{"text":"Task Invoice(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"contract":"IBillingManager.Invoice"},{"name":"RecordPayment","file":"Managers/BillingManager.cs","line":35,"takes":["PaymentRequest"],"returns":["PaymentReceipt"],"signature":{"text":"Task\u003cPaymentReceipt\u003e RecordPayment(PaymentRequest request)","generics":[],"parameters":[{"name":"request","type":"PaymentRequest","modifier":null,"nullable":false,"default":null,"models":["PaymentRequest"]}],"returns":{"type":"Task\u003cPaymentReceipt\u003e","unwrapped":"PaymentReceipt","async":true,"models":["PaymentReceipt"]}},"contract":"IBillingManager.RecordPayment"},{"name":"Refund","file":"Managers/BillingManager.cs","line":42,"takes":["RefundRequest"],"returns":[],"signature":{"text":"Task Refund(RefundRequest request)","generics":[],"parameters":[{"name":"request","type":"RefundRequest","modifier":null,"nullable":false,"default":null,"models":["RefundRequest"]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"contract":"IBillingManager.Refund"}]},{"name":"BookingAccess","full_name":"HarbourEvents.Access.BookingAccess","kind":"class","role":"ResourceAccess","role_provenance":"inferred","role_reason":"name ends in Access","file":"Access/BookingAccess.cs","line":17,"dependencies":["HarbourDbContext"],"contract":[{"name":"Create","interface":"IBookingAccess","file":"Access/BookingAccess.cs","line":8,"provenance":"declared","signature":{"text":"Task\u003cBookingDto\u003e Create(BookRequest request, object ticketType, decimal price)","generics":[],"parameters":[{"name":"request","type":"BookRequest","modifier":null,"nullable":false,"default":null,"models":["BookRequest"]},{"name":"ticketType","type":"object","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"price","type":"decimal","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cBookingDto\u003e","unwrapped":"BookingDto","async":true,"models":["BookingDto"]}}},{"name":"Cancel","interface":"IBookingAccess","file":"Access/BookingAccess.cs","line":9,"provenance":"declared","signature":{"text":"Task Cancel(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}},{"name":"AddToWaitlist","interface":"IBookingAccess","file":"Access/BookingAccess.cs","line":10,"provenance":"declared","signature":{"text":"Task AddToWaitlist(long eventId, long personId)","generics":[],"parameters":[{"name":"eventId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"personId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}},{"name":"AssignSeats","interface":"IBookingAccess","file":"Access/BookingAccess.cs","line":11,"provenance":"declared","signature":{"text":"Task AssignSeats(long bookingId, IReadOnlyList\u003clong\u003e seats)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"seats","type":"IReadOnlyList\u003clong\u003e","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}},{"name":"Lines","interface":"IBookingAccess","file":"Access/BookingAccess.cs","line":12,"provenance":"declared","signature":{"text":"Task\u003cIReadOnlyList\u003cBookingLineDto\u003e\u003e Lines(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cIReadOnlyList\u003cBookingLineDto\u003e\u003e","unwrapped":"IReadOnlyList\u003cBookingLineDto\u003e","async":true,"models":["BookingLineDto"]}}},{"name":"Holder","interface":"IBookingAccess","file":"Access/BookingAccess.cs","line":13,"provenance":"declared","signature":{"text":"Task\u003clong\u003e Holder(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003clong\u003e","unwrapped":"long","async":true,"models":[]}}},{"name":"RecordCheckIn","interface":"IBookingAccess","file":"Access/BookingAccess.cs","line":14,"provenance":"declared","signature":{"text":"Task RecordCheckIn(long bookingId, long sessionId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"sessionId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}}],"operations":[]},{"name":"BookingManager","full_name":"HarbourEvents.Managers.BookingManager","kind":"class","role":"Manager","role_provenance":"inferred","role_reason":"name ends in Manager","file":"Managers/BookingManager.cs","line":15,"dependencies":["IBillingManager","IBookingAccess","IEventAccess","IPricingEngine","ISeatingEngine"],"contract":[{"name":"Book","interface":"IBookingManager","file":"Managers/BookingManager.cs","line":9,"provenance":"declared","signature":{"text":"Task\u003cBookingDto\u003e Book(BookRequest request)","generics":[],"parameters":[{"name":"request","type":"BookRequest","modifier":null,"nullable":false,"default":null,"models":["BookRequest"]}],"returns":{"type":"Task\u003cBookingDto\u003e","unwrapped":"BookingDto","async":true,"models":["BookingDto"]}}},{"name":"Cancel","interface":"IBookingManager","file":"Managers/BookingManager.cs","line":10,"provenance":"declared","signature":{"text":"Task Cancel(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}},{"name":"JoinWaitlist","interface":"IBookingManager","file":"Managers/BookingManager.cs","line":11,"provenance":"declared","signature":{"text":"Task JoinWaitlist(long eventId, long personId)","generics":[],"parameters":[{"name":"eventId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"personId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}}],"operations":[{"name":"Book","file":"Managers/BookingManager.cs","line":32,"takes":["BookRequest"],"returns":["BookingDto"],"signature":{"text":"Task\u003cBookingDto\u003e Book(BookRequest request)","generics":[],"parameters":[{"name":"request","type":"BookRequest","modifier":null,"nullable":false,"default":null,"models":["BookRequest"]}],"returns":{"type":"Task\u003cBookingDto\u003e","unwrapped":"BookingDto","async":true,"models":["BookingDto"]}},"contract":"IBookingManager.Book"},{"name":"Cancel","file":"Managers/BookingManager.cs","line":55,"takes":[],"returns":[],"signature":{"text":"Task Cancel(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"contract":"IBookingManager.Cancel"},{"name":"JoinWaitlist","file":"Managers/BookingManager.cs","line":57,"takes":[],"returns":[],"signature":{"text":"Task JoinWaitlist(long eventId, long personId)","generics":[],"parameters":[{"name":"eventId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"personId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"contract":"IBookingManager.JoinWaitlist"}]},{"name":"BookingsController","full_name":"HarbourEvents.Clients.BookingsController","kind":"class","role":"ClientApi","role_provenance":"inferred","role_reason":"name ends in Controller","file":"Clients/BookingsController.cs","line":9,"dependencies":["IBookingManager","ICheckInManager"],"contract":[{"name":"Post","interface":null,"file":"Clients/BookingsController.cs","line":21,"provenance":"inferred","reason":"no codebase interface: public methods","signature":{"text":"Task\u003cBookingDto\u003e Post(BookRequest request)","generics":[],"parameters":[{"name":"request","type":"BookRequest","modifier":null,"nullable":false,"default":null,"models":["BookRequest"]}],"returns":{"type":"Task\u003cBookingDto\u003e","unwrapped":"BookingDto","async":true,"models":["BookingDto"]}}},{"name":"Delete","interface":null,"file":"Clients/BookingsController.cs","line":24,"provenance":"inferred","reason":"no codebase interface: public methods","signature":{"text":"Task Delete(long id)","generics":[],"parameters":[{"name":"id","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}},{"name":"CheckIn","interface":null,"file":"Clients/BookingsController.cs","line":27,"provenance":"inferred","reason":"no codebase interface: public methods","signature":{"text":"Task CheckIn(long id, long sessionId)","generics":[],"parameters":[{"name":"id","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"sessionId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}}],"operations":[]},{"name":"CheckInManager","full_name":"HarbourEvents.Managers.CheckInManager","kind":"class","role":"Manager","role_provenance":"inferred","role_reason":"name ends in Manager","file":"Managers/CheckInManager.cs","line":10,"dependencies":["IBookingAccess","IPersonAccess"],"contract":[{"name":"CheckIn","interface":"ICheckInManager","file":"Managers/CheckInManager.cs","line":7,"provenance":"declared","signature":{"text":"Task CheckIn(long bookingId, long sessionId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"sessionId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}}],"operations":[{"name":"CheckIn","file":"Managers/CheckInManager.cs","line":21,"takes":[],"returns":[],"signature":{"text":"Task CheckIn(long bookingId, long sessionId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"sessionId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"contract":"ICheckInManager.CheckIn"}]},{"name":"ClockUtility","full_name":"HarbourEvents.Utilities.ClockUtility","kind":"class","role":"Utility","role_provenance":"inferred","role_reason":"name ends in Utility","file":"Utilities/ClockUtility.cs","line":9,"dependencies":[],"contract":[{"name":"Now","interface":"IClockUtility","file":"Utilities/ClockUtility.cs","line":5,"provenance":"declared","signature":{"text":"DateTimeOffset Now()","generics":[],"parameters":[],"returns":{"type":"DateTimeOffset","unwrapped":"DateTimeOffset","async":false,"models":[]}}},{"name":"Today","interface":"IClockUtility","file":"Utilities/ClockUtility.cs","line":6,"provenance":"declared","signature":{"text":"DateOnly Today()","generics":[],"parameters":[],"returns":{"type":"DateOnly","unwrapped":"DateOnly","async":false,"models":[]}}}],"operations":[]},{"name":"EventAccess","full_name":"HarbourEvents.Access.EventAccess","kind":"class","role":"ResourceAccess","role_provenance":"inferred","role_reason":"name ends in Access","file":"Access/EventAccess.cs","line":14,"dependencies":["HarbourDbContext"],"contract":[{"name":"CheapestTicketType","interface":"IEventAccess","file":"Access/EventAccess.cs","line":8,"provenance":"declared","signature":{"text":"Task\u003cobject\u003e CheapestTicketType(long eventId)","generics":[],"parameters":[{"name":"eventId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cobject\u003e","unwrapped":"object","async":true,"models":[]}}},{"name":"SessionsAfter","interface":"IEventAccess","file":"Access/EventAccess.cs","line":9,"provenance":"declared","signature":{"text":"Task\u003cIReadOnlyList\u003cSessionSummaryDto\u003e\u003e SessionsAfter(DateTimeOffset moment)","generics":[],"parameters":[{"name":"moment","type":"DateTimeOffset","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cIReadOnlyList\u003cSessionSummaryDto\u003e\u003e","unwrapped":"IReadOnlyList\u003cSessionSummaryDto\u003e","async":true,"models":["SessionSummaryDto"]}}},{"name":"SetStatus","interface":"IEventAccess","file":"Access/EventAccess.cs","line":10,"provenance":"declared","signature":{"text":"Task SetStatus(long eventId, string status)","generics":[],"parameters":[{"name":"eventId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"status","type":"string","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}},{"name":"FreeSeats","interface":"IEventAccess","file":"Access/EventAccess.cs","line":11,"provenance":"declared","signature":{"text":"Task\u003cIReadOnlyList\u003clong\u003e\u003e FreeSeats(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cIReadOnlyList\u003clong\u003e\u003e","unwrapped":"IReadOnlyList\u003clong\u003e","async":true,"models":[]}}}],"operations":[]},{"name":"EventManager","full_name":"HarbourEvents.Managers.EventManager","kind":"class","role":"Manager","role_provenance":"inferred","role_reason":"name ends in Manager","file":"Managers/EventManager.cs","line":13,"dependencies":["IClockUtility","IEventAccess"],"contract":[{"name":"ListUpcoming","interface":"IEventManager","file":"Managers/EventManager.cs","line":9,"provenance":"declared","signature":{"text":"Task\u003cIReadOnlyList\u003cSessionSummaryDto\u003e\u003e ListUpcoming()","generics":[],"parameters":[],"returns":{"type":"Task\u003cIReadOnlyList\u003cSessionSummaryDto\u003e\u003e","unwrapped":"IReadOnlyList\u003cSessionSummaryDto\u003e","async":true,"models":["SessionSummaryDto"]}}},{"name":"Publish","interface":"IEventManager","file":"Managers/EventManager.cs","line":10,"provenance":"declared","signature":{"text":"Task Publish(long eventId)","generics":[],"parameters":[{"name":"eventId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}}],"operations":[{"name":"ListUpcoming","file":"Managers/EventManager.cs","line":24,"takes":[],"returns":["SessionSummaryDto"],"signature":{"text":"Task\u003cIReadOnlyList\u003cSessionSummaryDto\u003e\u003e ListUpcoming()","generics":[],"parameters":[],"returns":{"type":"Task\u003cIReadOnlyList\u003cSessionSummaryDto\u003e\u003e","unwrapped":"IReadOnlyList\u003cSessionSummaryDto\u003e","async":true,"models":["SessionSummaryDto"]}},"contract":"IEventManager.ListUpcoming"},{"name":"Publish","file":"Managers/EventManager.cs","line":26,"takes":[],"returns":[],"signature":{"text":"Task Publish(long eventId)","generics":[],"parameters":[{"name":"eventId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"contract":"IEventManager.Publish"}]},{"name":"EventsController","full_name":"HarbourEvents.Clients.EventsController","kind":"class","role":"ClientApi","role_provenance":"inferred","role_reason":"name ends in Controller","file":"Clients/EventsController.cs","line":9,"dependencies":["IEventManager"],"contract":[{"name":"Upcoming","interface":null,"file":"Clients/EventsController.cs","line":19,"provenance":"inferred","reason":"no codebase interface: public methods","signature":{"text":"Task\u003cIReadOnlyList\u003cSessionSummaryDto\u003e\u003e Upcoming()","generics":[],"parameters":[],"returns":{"type":"Task\u003cIReadOnlyList\u003cSessionSummaryDto\u003e\u003e","unwrapped":"IReadOnlyList\u003cSessionSummaryDto\u003e","async":true,"models":["SessionSummaryDto"]}}},{"name":"Publish","interface":null,"file":"Clients/EventsController.cs","line":22,"provenance":"inferred","reason":"no codebase interface: public methods","signature":{"text":"Task Publish(long id)","generics":[],"parameters":[{"name":"id","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}}],"operations":[]},{"name":"HarbourDbContext","full_name":"HarbourEvents.Data.HarbourDbContext","kind":"class","role":"ResourceAccess","role_provenance":"declared","role_reason":"derives from DbContext","file":"Data/HarbourDbContext.cs","line":5,"dependencies":[],"contract":[],"operations":[]},{"name":"InvoicingEngine","full_name":"HarbourEvents.Engines.InvoicingEngine","kind":"class","role":"Engine","role_provenance":"inferred","role_reason":"name ends in Engine","file":"Engines/InvoicingEngine.cs","line":12,"dependencies":["IBillingAccess","IBookingAccess","IClockUtility"],"contract":[{"name":"Compose","interface":"IInvoicingEngine","file":"Engines/InvoicingEngine.cs","line":9,"provenance":"declared","signature":{"text":"Task\u003cInvoiceDto\u003e Compose(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cInvoiceDto\u003e","unwrapped":"InvoiceDto","async":true,"models":["InvoiceDto"]}}}],"operations":[]},{"name":"MailAccess","full_name":"HarbourEvents.Access.MailAccess","kind":"class","role":"ResourceAccess","role_provenance":"inferred","role_reason":"name ends in Access","file":"Access/MailAccess.cs","line":11,"dependencies":["HttpClient"],"contract":[{"name":"SendInvoice","interface":"IMailAccess","file":"Access/MailAccess.cs","line":7,"provenance":"declared","signature":{"text":"Task SendInvoice(InvoiceDto invoice)","generics":[],"parameters":[{"name":"invoice","type":"InvoiceDto","modifier":null,"nullable":false,"default":null,"models":["InvoiceDto"]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}}],"operations":[]},{"name":"PaymentGatewayAccess","full_name":"HarbourEvents.Access.PaymentGatewayAccess","kind":"class","role":"ResourceAccess","role_provenance":"inferred","role_reason":"name ends in Access","file":"Access/PaymentGatewayAccess.cs","line":12,"dependencies":["IHttpClientFactory"],"contract":[{"name":"Capture","interface":"IPaymentGatewayAccess","file":"Access/PaymentGatewayAccess.cs","line":7,"provenance":"declared","signature":{"text":"Task\u003cPaymentReceipt\u003e Capture(PaymentRequest request)","generics":[],"parameters":[{"name":"request","type":"PaymentRequest","modifier":null,"nullable":false,"default":null,"models":["PaymentRequest"]}],"returns":{"type":"Task\u003cPaymentReceipt\u003e","unwrapped":"PaymentReceipt","async":true,"models":["PaymentReceipt"]}}},{"name":"Refund","interface":"IPaymentGatewayAccess","file":"Access/PaymentGatewayAccess.cs","line":8,"provenance":"declared","signature":{"text":"Task Refund(RefundRequest request)","generics":[],"parameters":[{"name":"request","type":"RefundRequest","modifier":null,"nullable":false,"default":null,"models":["RefundRequest"]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}}],"operations":[]},{"name":"PersonAccess","full_name":"HarbourEvents.Access.PersonAccess","kind":"class","role":"ResourceAccess","role_provenance":"inferred","role_reason":"name ends in Access","file":"Access/PersonAccess.cs","line":10,"dependencies":["HarbourDbContext"],"contract":[{"name":"Find","interface":"IPersonAccess","file":"Access/PersonAccess.cs","line":7,"provenance":"declared","signature":{"text":"Task\u003cobject?\u003e Find(long personId)","generics":[],"parameters":[{"name":"personId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cobject?\u003e","unwrapped":"object?","async":true,"models":[]}}}],"operations":[]},{"name":"PricingEngine","full_name":"HarbourEvents.Engines.PricingEngine","kind":"class","role":"Engine","role_provenance":"inferred","role_reason":"name ends in Engine","file":"Engines/PricingEngine.cs","line":8,"dependencies":[],"contract":[{"name":"Price","interface":"IPricingEngine","file":"Engines/PricingEngine.cs","line":5,"provenance":"declared","signature":{"text":"decimal Price(object ticketType, int quantity)","generics":[],"parameters":[{"name":"ticketType","type":"object","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"quantity","type":"int","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"decimal","unwrapped":"decimal","async":false,"models":[]}}}],"operations":[]},{"name":"SeatingEngine","full_name":"HarbourEvents.Engines.SeatingEngine","kind":"class","role":"Engine","role_provenance":"inferred","role_reason":"name ends in Engine","file":"Engines/SeatingEngine.cs","line":11,"dependencies":["IBookingAccess","IEventAccess"],"contract":[{"name":"Assign","interface":"ISeatingEngine","file":"Engines/SeatingEngine.cs","line":7,"provenance":"declared","signature":{"text":"Task Assign(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}}}],"operations":[]}],"models":[{"name":"BookRequest","full_name":"HarbourEvents.Contracts.BookRequest","kind":"record","role":"Request","role_provenance":"inferred","role_reason":"name ends in Request","file":"Contracts/BookingContracts.cs","line":7,"summary":"A request to book tickets of one event for one person.","bases":[],"generics":[],"properties":[{"name":"EventId","type":"long","nullable":false,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BookingContracts.cs","line":7},{"name":"PersonId","type":"long","nullable":false,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BookingContracts.cs","line":7},{"name":"Quantity","type":"int","nullable":false,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[{"name":"Range","arguments":"1, 10"}],"summary":null,"file":"Contracts/BookingContracts.cs","line":7}],"members":[],"contains":[],"exchanged":[{"method":"BookingAccess.Create","direction":"takes"},{"method":"BookingManager.Book","direction":"takes"},{"method":"BookingsController.Post","direction":"takes"}],"entity":false},{"name":"Booking","full_name":"HarbourEvents.Data.Booking","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":7,"summary":null,"bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":9,"column":"id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"EventId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":10,"column":"event_id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"PersonId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":11,"column":"person_id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"StatusCode","type":"string","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":"\"\"","attributes":[],"summary":null,"file":"Data/Entities.cs","line":12,"column":"status_code","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"Reference","type":"string","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":"\"\"","attributes":[],"summary":null,"file":"Data/Entities.cs","line":13,"column":"reference","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"BookedAt","type":"DateTimeOffset","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[{"name":"Column","arguments":"\"booked_at\""}],"summary":null,"file":"Data/Entities.cs","line":15,"column":"booked_at","column_provenance":"declared","column_reason":"[Column] attribute"},{"name":"Lines","type":"List\u003cBookingLine\u003e","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":"new()","attributes":[],"summary":null,"file":"Data/Entities.cs","line":16}],"members":[],"contains":["BookingLine"],"exchanged":[],"entity":true,"schema":"booking","table":"booking","match":"exact","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:16"},{"name":"BookingDto","full_name":"HarbourEvents.Contracts.BookingDto","kind":"class","role":"Contract","role_provenance":"inferred","role_reason":"name ends in Dto","file":"Contracts/BookingContracts.cs","line":10,"summary":"A booking as the API returns it.","bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":false,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BookingContracts.cs","line":12},{"name":"Reference","type":"string","nullable":false,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[{"name":"Required","arguments":null},{"name":"MaxLength","arguments":"20"},{"name":"JsonPropertyName","arguments":"\"ref\""}],"summary":"The reference printed on the tickets.","file":"Contracts/BookingContracts.cs","line":18},{"name":"Status","type":"BookingStatus","nullable":false,"required":false,"accessors":["get","init"],"computed":false,"default":"BookingStatus.Pending","attributes":[],"summary":null,"file":"Contracts/BookingContracts.cs","line":20},{"name":"BookedAt","type":"DateTimeOffset","nullable":false,"required":false,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BookingContracts.cs","line":22},{"name":"Lines","type":"List\u003cBookingLineDto\u003e","nullable":false,"required":false,"accessors":["get","init"],"computed":false,"default":"new()","attributes":[],"summary":null,"file":"Contracts/BookingContracts.cs","line":24},{"name":"Total","type":"decimal","nullable":false,"required":false,"accessors":["get"],"computed":true,"default":null,"attributes":[],"summary":null,"file":"Contracts/BookingContracts.cs","line":26}],"members":[],"contains":["BookingLineDto","BookingStatus"],"exchanged":[{"method":"BookingAccess.Create","direction":"returns"},{"method":"BookingManager.Book","direction":"returns"},{"method":"BookingsController.Post","direction":"returns"}],"entity":false},{"name":"BookingLine","full_name":"HarbourEvents.Data.BookingLine","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":18,"summary":null,"bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":18,"column":"id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"BookingId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":18,"column":"booking_id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"Booking","type":"Booking","nullable":true,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":18},{"name":"Quantity","type":"int","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":18,"column":"quantity","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"UnitPrice","type":"decimal","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":18,"column":"unit_price","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"}],"members":[],"contains":["Booking"],"exchanged":[],"entity":true,"schema":"booking","table":"booking_line","match":"exact","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:21"},{"name":"BookingLineDto","full_name":"HarbourEvents.Contracts.BookingLineDto","kind":"class","role":"Contract","role_provenance":"inferred","role_reason":"name ends in Dto","file":"Contracts/BookingContracts.cs","line":29,"summary":null,"bases":[],"generics":[],"properties":[{"name":"TicketTypeId","type":"long","nullable":false,"required":false,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BookingContracts.cs","line":31},{"name":"Quantity","type":"int","nullable":false,"required":false,"accessors":["get","init"],"computed":false,"default":null,"attributes":[{"name":"Range","arguments":"1, 10"}],"summary":null,"file":"Contracts/BookingContracts.cs","line":34},{"name":"UnitPrice","type":"decimal","nullable":false,"required":false,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BookingContracts.cs","line":36}],"members":[],"contains":[],"exchanged":[{"method":"BillingAccess.CreateInvoice","direction":"takes"},{"method":"BookingAccess.Lines","direction":"returns"}],"entity":false},{"name":"BookingStatus","full_name":"HarbourEvents.Contracts.BookingStatus","kind":"enum","role":"Enumeration","role_provenance":"declared","role_reason":"a C# enum","file":"Contracts/BookingContracts.cs","line":39,"summary":null,"bases":[],"generics":[],"properties":[],"members":[{"name":"Pending","value":"0"},{"name":"Confirmed","value":"1"},{"name":"Cancelled","value":"9"}],"contains":[],"exchanged":[],"entity":false},{"name":"CheckIn","full_name":"HarbourEvents.Data.CheckIn","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":23,"summary":null,"bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":23,"column":"id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"BookingId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":23,"column":"booking_id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"SessionId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":23,"column":"session_id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"}],"members":[],"contains":[],"exchanged":[],"entity":true,"schema":"booking","table":"check_in","match":"exact","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:36"},{"name":"Event","full_name":"HarbourEvents.Data.Event","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":25,"summary":null,"bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":25,"column":"id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"StatusCode","type":"string","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":"\"\"","attributes":[],"summary":null,"file":"Data/Entities.cs","line":25,"column":"status_code","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"}],"members":[],"contains":[],"exchanged":[],"entity":true,"schema":"events","table":"event","match":"exact","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:41"},{"name":"Invoice","full_name":"HarbourEvents.Data.Invoice","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":33,"summary":null,"bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":33,"column":"id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"BookingId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":33,"column":"booking_id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"Number","type":"string","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":"\"\"","attributes":[],"summary":null,"file":"Data/Entities.cs","line":33,"column":"number","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"IssuedOn","type":"DateOnly","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":33,"column":"issued_on","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"Total","type":"decimal","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":33,"column":"total","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"Lines","type":"List\u003cInvoiceLine\u003e","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":"new()","attributes":[],"summary":null,"file":"Data/Entities.cs","line":33}],"members":[],"contains":["InvoiceLine"],"exchanged":[],"entity":true,"schema":"billing","table":"invoice","match":"exact","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:61"},{"name":"InvoiceDto","full_name":"HarbourEvents.Contracts.InvoiceDto","kind":"class","role":"Contract","role_provenance":"inferred","role_reason":"name ends in Dto","file":"Contracts/BillingContracts.cs","line":5,"summary":null,"bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BillingContracts.cs","line":7},{"name":"Number","type":"string","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":"\"\"","attributes":[{"name":"Required","arguments":null},{"name":"MaxLength","arguments":"30"}],"summary":null,"file":"Contracts/BillingContracts.cs","line":11},{"name":"IssuedOn","type":"DateOnly","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BillingContracts.cs","line":13},{"name":"Total","type":"decimal","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BillingContracts.cs","line":15},{"name":"Lines","type":"List\u003cInvoiceLineDto\u003e","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":"new()","attributes":[],"summary":null,"file":"Contracts/BillingContracts.cs","line":17}],"members":[],"contains":["InvoiceLineDto"],"exchanged":[{"method":"BillingAccess.CreateInvoice","direction":"returns"},{"method":"InvoicingEngine.Compose","direction":"returns"},{"method":"MailAccess.SendInvoice","direction":"takes"}],"entity":false},{"name":"InvoiceLine","full_name":"HarbourEvents.Data.InvoiceLine","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":34,"summary":null,"bases":[],"generics":[],"properties":[{"name":"InvoiceId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":34,"column":"invoice_id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"Invoice","type":"Invoice","nullable":true,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":34},{"name":"LineNo","type":"int","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":34,"column":"line_no","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"Description","type":"string","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":"\"\"","attributes":[],"summary":null,"file":"Data/Entities.cs","line":34,"column":"description","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"Amount","type":"decimal","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":34,"column":"amount","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"}],"members":[],"contains":["Invoice"],"exchanged":[],"entity":true,"schema":"billing","table":"invoice_line","match":"exact","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:66"},{"name":"InvoiceLineDto","full_name":"HarbourEvents.Contracts.InvoiceLineDto","kind":"class","role":"Contract","role_provenance":"inferred","role_reason":"name ends in Dto","file":"Contracts/BillingContracts.cs","line":20,"summary":null,"bases":[],"generics":[],"properties":[{"name":"LineNo","type":"int","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BillingContracts.cs","line":22},{"name":"Description","type":"string","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":"\"\"","attributes":[{"name":"MaxLength","arguments":"200"}],"summary":null,"file":"Contracts/BillingContracts.cs","line":25},{"name":"Amount","type":"decimal","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BillingContracts.cs","line":27}],"members":[],"contains":[],"exchanged":[],"entity":false},{"name":"Payment","full_name":"HarbourEvents.Data.Payment","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":35,"summary":null,"bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":35,"column":"id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"InvoiceId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":35,"column":"invoice_id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"Amount","type":"decimal","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":35,"column":"amount","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"ProviderRef","type":"string","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":"\"\"","attributes":[],"summary":null,"file":"Data/Entities.cs","line":35,"column":"provider_ref","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"}],"members":[],"contains":[],"exchanged":[],"entity":true,"schema":"billing","table":"payment","match":"exact","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:71"},{"name":"PaymentReceipt","full_name":"HarbourEvents.Contracts.PaymentReceipt","kind":"class","role":"Contract","role_provenance":"inferred","role_reason":"in folder Contracts/","file":"Contracts/BillingContracts.cs","line":35,"summary":null,"bases":[],"generics":[],"properties":[{"name":"ProviderRef","type":"string","nullable":false,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BillingContracts.cs","line":37},{"name":"PaidAt","type":"DateTimeOffset","nullable":false,"required":false,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BillingContracts.cs","line":39}],"members":[],"contains":[],"exchanged":[{"method":"BillingAccess.AddPayment","direction":"takes"},{"method":"BillingManager.RecordPayment","direction":"returns"},{"method":"PaymentGatewayAccess.Capture","direction":"returns"}],"entity":false},{"name":"PaymentRequest","full_name":"HarbourEvents.Contracts.PaymentRequest","kind":"record","role":"Request","role_provenance":"inferred","role_reason":"name ends in Request","file":"Contracts/BillingContracts.cs","line":31,"summary":"A payment to record against an invoice.","bases":[],"generics":[],"properties":[{"name":"InvoiceId","type":"long","nullable":false,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BillingContracts.cs","line":31},{"name":"Amount","type":"decimal","nullable":false,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[{"name":"Range","arguments":"0.01, 100000"}],"summary":null,"file":"Contracts/BillingContracts.cs","line":31},{"name":"MethodCode","type":"string","nullable":false,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[{"name":"MaxLength","arguments":"20"}],"summary":null,"file":"Contracts/BillingContracts.cs","line":31}],"members":[],"contains":[],"exchanged":[{"method":"BillingAccess.AddPayment","direction":"takes"},{"method":"BillingManager.RecordPayment","direction":"takes"},{"method":"PaymentGatewayAccess.Capture","direction":"takes"}],"entity":false},{"name":"Person","full_name":"HarbourEvents.Data.Person","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":37,"summary":null,"bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":37,"column":"id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"}],"members":[],"contains":[],"exchanged":[],"entity":true,"schema":"core","table":"person","match":"exact","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:76"},{"name":"Refund","full_name":"HarbourEvents.Data.Refund","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":36,"summary":null,"bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":36,"column":"id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"PaymentId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":36,"column":"payment_id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"Amount","type":"decimal","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":36,"column":"amount","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"Reason","type":"string","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":"\"\"","attributes":[],"summary":null,"file":"Data/Entities.cs","line":36,"column":"reason","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"}],"members":[],"contains":[],"exchanged":[],"entity":true,"schema":"billing","table":"refund","match":"case-only","mapping_provenance":"declared","mapping_reason":"fluent mapping at Data/HarbourDbContext.cs:28"},{"name":"RefundRequest","full_name":"HarbourEvents.Contracts.RefundRequest","kind":"record","role":"Request","role_provenance":"inferred","role_reason":"name ends in Request","file":"Contracts/BillingContracts.cs","line":33,"summary":null,"bases":[],"generics":[],"properties":[{"name":"PaymentId","type":"long","nullable":false,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BillingContracts.cs","line":33},{"name":"Amount","type":"decimal","nullable":false,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/BillingContracts.cs","line":33},{"name":"Reason","type":"string","nullable":false,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[{"name":"Required","arguments":null}],"summary":null,"file":"Contracts/BillingContracts.cs","line":33}],"members":[],"contains":[],"exchanged":[{"method":"BillingAccess.AddRefund","direction":"takes"},{"method":"BillingManager.Refund","direction":"takes"},{"method":"PaymentGatewayAccess.Refund","direction":"takes"}],"entity":false},{"name":"Seat","full_name":"HarbourEvents.Data.Seat","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":28,"summary":null,"bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":28,"column":"id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"Accessible","type":"bool","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":28,"column":"accessible","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"}],"members":[],"contains":[],"exchanged":[],"entity":true,"schema":"events","table":"seat","match":"exact","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:56"},{"name":"SeatAssignment","full_name":"HarbourEvents.Data.SeatAssignment","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":20,"summary":null,"bases":[],"generics":[],"properties":[{"name":"BookingLineId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":20,"column":"booking_line_id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"SeatId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":20,"column":"seat_id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"}],"members":[],"contains":[],"exchanged":[],"entity":true,"schema":"booking","table":"seat_assignment","match":"exact","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:31"},{"name":"Session","full_name":"HarbourEvents.Data.Session","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":26,"summary":null,"bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":26,"column":"id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"Title","type":"string","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":"\"\"","attributes":[],"summary":null,"file":"Data/Entities.cs","line":26,"column":"title","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"StartsAt","type":"DateTimeOffset","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":26,"column":"starts_at","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"}],"members":[],"contains":[],"exchanged":[],"entity":true,"schema":"events","table":"session","match":"exact","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:46"},{"name":"SessionSummaryDto","full_name":"HarbourEvents.Contracts.SessionSummaryDto","kind":"record","role":"Contract","role_provenance":"inferred","role_reason":"name ends in Dto","file":"Contracts/EventContracts.cs","line":4,"summary":"One upcoming session, as listed on the public schedule.","bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/EventContracts.cs","line":4},{"name":"Title","type":"string","nullable":false,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/EventContracts.cs","line":4},{"name":"StartsAt","type":"DateTimeOffset","nullable":false,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/EventContracts.cs","line":4},{"name":"Location","type":"string","nullable":true,"required":true,"accessors":["get","init"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Contracts/EventContracts.cs","line":4}],"members":[],"contains":[],"exchanged":[{"method":"EventAccess.SessionsAfter","direction":"returns"},{"method":"EventManager.ListUpcoming","direction":"returns"},{"method":"EventsController.Upcoming","direction":"returns"}],"entity":false},{"name":"Speaker","full_name":"HarbourEvents.Data.Speaker","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":31,"summary":null,"bases":[],"generics":[],"properties":[{"name":"SessionId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":31},{"name":"PersonId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":31}],"members":[],"contains":[],"exchanged":[],"entity":true,"schema":"core","table":"Speakers","match":"unmatched","mapping_provenance":"inferred","mapping_reason":"EF Core convention: the DbSet name Speakers"},{"name":"TicketType","full_name":"HarbourEvents.Data.TicketType","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":27,"summary":null,"bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":27,"column":"id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"EventId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":27,"column":"event_id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"Price","type":"decimal","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":27,"column":"price","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"}],"members":[],"contains":[],"exchanged":[],"entity":true,"schema":"events","table":"ticket_type","match":"exact","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:51"},{"name":"WaitlistEntry","full_name":"HarbourEvents.Data.WaitlistEntry","kind":"class","role":"Entity","role_provenance":"declared","role_reason":"an EF Core entity","file":"Data/Entities.cs","line":19,"summary":null,"bases":[],"generics":[],"properties":[{"name":"Id","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":19,"column":"id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"EventId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":19,"column":"event_id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"},{"name":"PersonId","type":"long","nullable":false,"required":false,"accessors":["get","set"],"computed":false,"default":null,"attributes":[],"summary":null,"file":"Data/Entities.cs","line":19,"column":"person_id","column_provenance":"inferred","column_reason":"same name ignoring case and underscores"}],"members":[],"contains":[],"exchanged":[],"entity":true,"schema":"booking","table":"waitlist_entry","match":"exact","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:26"}],"model_links":[{"id":"model:BookingDto-\u003eBooking","model":"BookingDto","entity":"Booking","provenance":"declared","reason":"AutoMapper CreateMap at Mapping/HarbourProfile.cs:11","file":"Mapping/HarbourProfile.cs","line":11},{"id":"model:BookingLineDto-\u003eBookingLine","model":"BookingLineDto","entity":"BookingLine","provenance":"inferred","reason":"name BookingLineDto without its suffix; 2 of 3 model properties shared","file":"Contracts/BookingContracts.cs","line":29},{"id":"model:InvoiceDto-\u003eInvoice","model":"InvoiceDto","entity":"Invoice","provenance":"declared","reason":"AutoMapper CreateMap at Mapping/HarbourProfile.cs:12 (with ReverseMap)","file":"Mapping/HarbourProfile.cs","line":12},{"id":"model:InvoiceLineDto-\u003eInvoiceLine","model":"InvoiceLineDto","entity":"InvoiceLine","provenance":"inferred","reason":"name InvoiceLineDto without its suffix; 3 of 3 model properties shared","file":"Contracts/BillingContracts.cs","line":20},{"id":"model:PaymentRequest-\u003ePayment","model":"PaymentRequest","entity":"Payment","provenance":"inferred","reason":"name PaymentRequest without its suffix; 2 of 3 model properties shared","file":"Contracts/BillingContracts.cs","line":31},{"id":"model:RefundRequest-\u003eRefund","model":"RefundRequest","entity":"Refund","provenance":"inferred","reason":"name RefundRequest without its suffix; 3 of 3 model properties shared","file":"Contracts/BillingContracts.cs","line":33}],"calls":[{"id":"call:BillingManager.Invoice-\u003eInvoicingEngine.Compose","from":"BillingManager.Invoice","to":"InvoicingEngine.Compose","from_component":"BillingManager","to_component":"InvoicingEngine","provenance":"declared","reason":"registered at Program.cs:15","allowed":true,"takes":[],"returns":["InvoiceDto"],"signature":{"text":"Task\u003cInvoiceDto\u003e Compose(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cInvoiceDto\u003e","unwrapped":"InvoiceDto","async":true,"models":["InvoiceDto"]}},"file":"Managers/BillingManager.cs","line":31},{"id":"call:BillingManager.Invoice-\u003eMailAccess.SendInvoice","from":"BillingManager.Invoice","to":"MailAccess.SendInvoice","from_component":"BillingManager","to_component":"MailAccess","provenance":"declared","reason":"registered at Program.cs:25","allowed":true,"takes":["InvoiceDto"],"returns":[],"signature":{"text":"Task SendInvoice(InvoiceDto invoice)","generics":[],"parameters":[{"name":"invoice","type":"InvoiceDto","modifier":null,"nullable":false,"default":null,"models":["InvoiceDto"]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Managers/BillingManager.cs","line":32},{"id":"call:BillingManager.RecordPayment-\u003eBillingAccess.AddPayment","from":"BillingManager.RecordPayment","to":"BillingAccess.AddPayment","from_component":"BillingManager","to_component":"BillingAccess","provenance":"declared","reason":"registered at Program.cs:18","allowed":true,"takes":["PaymentRequest","PaymentReceipt"],"returns":[],"signature":{"text":"Task AddPayment(PaymentRequest request, PaymentReceipt receipt)","generics":[],"parameters":[{"name":"request","type":"PaymentRequest","modifier":null,"nullable":false,"default":null,"models":["PaymentRequest"]},{"name":"receipt","type":"PaymentReceipt","modifier":null,"nullable":false,"default":null,"models":["PaymentReceipt"]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Managers/BillingManager.cs","line":38},{"id":"call:BillingManager.RecordPayment-\u003ePaymentGatewayAccess.Capture","from":"BillingManager.RecordPayment","to":"PaymentGatewayAccess.Capture","from_component":"BillingManager","to_component":"PaymentGatewayAccess","provenance":"inferred","reason":"only implementer of IPaymentGatewayAccess (not registered)","allowed":true,"takes":["PaymentRequest"],"returns":["PaymentReceipt"],"signature":{"text":"Task\u003cPaymentReceipt\u003e Capture(PaymentRequest request)","generics":[],"parameters":[{"name":"request","type":"PaymentRequest","modifier":null,"nullable":false,"default":null,"models":["PaymentRequest"]}],"returns":{"type":"Task\u003cPaymentReceipt\u003e","unwrapped":"PaymentReceipt","async":true,"models":["PaymentReceipt"]}},"file":"Managers/BillingManager.cs","line":37},{"id":"call:BillingManager.Refund-\u003eBillingAccess.AddRefund","from":"BillingManager.Refund","to":"BillingAccess.AddRefund","from_component":"BillingManager","to_component":"BillingAccess","provenance":"declared","reason":"registered at Program.cs:18","allowed":true,"takes":["RefundRequest"],"returns":[],"signature":{"text":"Task AddRefund(RefundRequest request)","generics":[],"parameters":[{"name":"request","type":"RefundRequest","modifier":null,"nullable":false,"default":null,"models":["RefundRequest"]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Managers/BillingManager.cs","line":45},{"id":"call:BillingManager.Refund-\u003ePaymentGatewayAccess.Refund","from":"BillingManager.Refund","to":"PaymentGatewayAccess.Refund","from_component":"BillingManager","to_component":"PaymentGatewayAccess","provenance":"inferred","reason":"only implementer of IPaymentGatewayAccess (not registered)","allowed":true,"takes":["RefundRequest"],"returns":[],"signature":{"text":"Task Refund(RefundRequest request)","generics":[],"parameters":[{"name":"request","type":"RefundRequest","modifier":null,"nullable":false,"default":null,"models":["RefundRequest"]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Managers/BillingManager.cs","line":44},{"id":"call:BookingManager.Book-\u003eBillingManager.Invoice","from":"BookingManager.Book","to":"BillingManager.Invoice","from_component":"BookingManager","to_component":"BillingManager","provenance":"declared","reason":"registered at Program.cs:12","allowed":false,"takes":[],"returns":[],"signature":{"text":"Task Invoice(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Managers/BookingManager.cs","line":50},{"id":"call:BookingManager.Book-\u003eBookingAccess.Cancel","from":"BookingManager.Book","to":"BookingAccess.Cancel","from_component":"BookingManager","to_component":"BookingAccess","provenance":"declared","reason":"registered at Program.cs:16","allowed":true,"takes":[],"returns":[],"signature":{"text":"Task Cancel(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Managers/BookingManager.cs","line":44},{"id":"call:BookingManager.Book-\u003eBookingAccess.Create","from":"BookingManager.Book","to":"BookingAccess.Create","from_component":"BookingManager","to_component":"BookingAccess","provenance":"declared","reason":"registered at Program.cs:16","allowed":true,"takes":["BookRequest"],"returns":["BookingDto"],"signature":{"text":"Task\u003cBookingDto\u003e Create(BookRequest request, object ticketType, decimal price)","generics":[],"parameters":[{"name":"request","type":"BookRequest","modifier":null,"nullable":false,"default":null,"models":["BookRequest"]},{"name":"ticketType","type":"object","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"price","type":"decimal","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cBookingDto\u003e","unwrapped":"BookingDto","async":true,"models":["BookingDto"]}},"file":"Managers/BookingManager.cs","line":37},{"id":"call:BookingManager.Book-\u003eEventAccess.CheapestTicketType","from":"BookingManager.Book","to":"EventAccess.CheapestTicketType","from_component":"BookingManager","to_component":"EventAccess","provenance":"declared","reason":"registered at Program.cs:17","allowed":true,"takes":[],"returns":[],"signature":{"text":"Task\u003cobject\u003e CheapestTicketType(long eventId)","generics":[],"parameters":[{"name":"eventId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cobject\u003e","unwrapped":"object","async":true,"models":[]}},"file":"Managers/BookingManager.cs","line":35},{"id":"call:BookingManager.Book-\u003ePricingEngine.Price","from":"BookingManager.Book","to":"PricingEngine.Price","from_component":"BookingManager","to_component":"PricingEngine","provenance":"declared","reason":"registered at Program.cs:14","allowed":true,"takes":[],"returns":[],"signature":{"text":"decimal Price(object ticketType, int quantity)","generics":[],"parameters":[{"name":"ticketType","type":"object","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"quantity","type":"int","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"decimal","unwrapped":"decimal","async":false,"models":[]}},"file":"Managers/BookingManager.cs","line":36},{"id":"call:BookingManager.Book-\u003eSeatingEngine.Assign","from":"BookingManager.Book","to":"SeatingEngine.Assign","from_component":"BookingManager","to_component":"SeatingEngine","provenance":"inferred","reason":"only implementer of ISeatingEngine (not registered)","allowed":true,"takes":[],"returns":[],"signature":{"text":"Task Assign(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Managers/BookingManager.cs","line":40},{"id":"call:BookingManager.Cancel-\u003eBookingAccess.Cancel","from":"BookingManager.Cancel","to":"BookingAccess.Cancel","from_component":"BookingManager","to_component":"BookingAccess","provenance":"declared","reason":"registered at Program.cs:16","allowed":true,"takes":[],"returns":[],"signature":{"text":"Task Cancel(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Managers/BookingManager.cs","line":55},{"id":"call:BookingManager.JoinWaitlist-\u003eBookingAccess.AddToWaitlist","from":"BookingManager.JoinWaitlist","to":"BookingAccess.AddToWaitlist","from_component":"BookingManager","to_component":"BookingAccess","provenance":"declared","reason":"registered at Program.cs:16","allowed":true,"takes":[],"returns":[],"signature":{"text":"Task AddToWaitlist(long eventId, long personId)","generics":[],"parameters":[{"name":"eventId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"personId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Managers/BookingManager.cs","line":57},{"id":"call:BookingsController.CheckIn-\u003eCheckInManager.CheckIn","from":"BookingsController.CheckIn","to":"CheckInManager.CheckIn","from_component":"BookingsController","to_component":"CheckInManager","provenance":"declared","reason":"registered at Program.cs:13","allowed":true,"takes":[],"returns":[],"signature":{"text":"Task CheckIn(long bookingId, long sessionId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"sessionId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Clients/BookingsController.cs","line":27},{"id":"call:BookingsController.Delete-\u003eBookingManager.Cancel","from":"BookingsController.Delete","to":"BookingManager.Cancel","from_component":"BookingsController","to_component":"BookingManager","provenance":"declared","reason":"registered at Program.cs:10","allowed":true,"takes":[],"returns":[],"signature":{"text":"Task Cancel(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Clients/BookingsController.cs","line":24},{"id":"call:BookingsController.Post-\u003eBookingManager.Book","from":"BookingsController.Post","to":"BookingManager.Book","from_component":"BookingsController","to_component":"BookingManager","provenance":"declared","reason":"registered at Program.cs:10","allowed":true,"takes":["BookRequest"],"returns":["BookingDto"],"signature":{"text":"Task\u003cBookingDto\u003e Book(BookRequest request)","generics":[],"parameters":[{"name":"request","type":"BookRequest","modifier":null,"nullable":false,"default":null,"models":["BookRequest"]}],"returns":{"type":"Task\u003cBookingDto\u003e","unwrapped":"BookingDto","async":true,"models":["BookingDto"]}},"file":"Clients/BookingsController.cs","line":21},{"id":"call:CheckInManager.CheckIn-\u003eBookingAccess.Holder","from":"CheckInManager.CheckIn","to":"BookingAccess.Holder","from_component":"CheckInManager","to_component":"BookingAccess","provenance":"declared","reason":"registered at Program.cs:16","allowed":true,"takes":[],"returns":[],"signature":{"text":"Task\u003clong\u003e Holder(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003clong\u003e","unwrapped":"long","async":true,"models":[]}},"file":"Managers/CheckInManager.cs","line":23},{"id":"call:CheckInManager.CheckIn-\u003eBookingAccess.RecordCheckIn","from":"CheckInManager.CheckIn","to":"BookingAccess.RecordCheckIn","from_component":"CheckInManager","to_component":"BookingAccess","provenance":"declared","reason":"registered at Program.cs:16","allowed":true,"takes":[],"returns":[],"signature":{"text":"Task RecordCheckIn(long bookingId, long sessionId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"sessionId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Managers/CheckInManager.cs","line":25},{"id":"call:CheckInManager.CheckIn-\u003ePersonAccess.Find","from":"CheckInManager.CheckIn","to":"PersonAccess.Find","from_component":"CheckInManager","to_component":"PersonAccess","provenance":"declared","reason":"registered at Program.cs:19","allowed":true,"takes":[],"returns":[],"signature":{"text":"Task\u003cobject?\u003e Find(long personId)","generics":[],"parameters":[{"name":"personId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cobject?\u003e","unwrapped":"object?","async":true,"models":[]}},"file":"Managers/CheckInManager.cs","line":24},{"id":"call:EventManager.ListUpcoming-\u003eClockUtility.Now","from":"EventManager.ListUpcoming","to":"ClockUtility.Now","from_component":"EventManager","to_component":"ClockUtility","provenance":"declared","reason":"registered at Program.cs:20","allowed":true,"takes":[],"returns":[],"signature":{"text":"DateTimeOffset Now()","generics":[],"parameters":[],"returns":{"type":"DateTimeOffset","unwrapped":"DateTimeOffset","async":false,"models":[]}},"file":"Managers/EventManager.cs","line":24},{"id":"call:EventManager.ListUpcoming-\u003eEventAccess.SessionsAfter","from":"EventManager.ListUpcoming","to":"EventAccess.SessionsAfter","from_component":"EventManager","to_component":"EventAccess","provenance":"declared","reason":"registered at Program.cs:17","allowed":true,"takes":[],"returns":["SessionSummaryDto"],"signature":{"text":"Task\u003cIReadOnlyList\u003cSessionSummaryDto\u003e\u003e SessionsAfter(DateTimeOffset moment)","generics":[],"parameters":[{"name":"moment","type":"DateTimeOffset","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cIReadOnlyList\u003cSessionSummaryDto\u003e\u003e","unwrapped":"IReadOnlyList\u003cSessionSummaryDto\u003e","async":true,"models":["SessionSummaryDto"]}},"file":"Managers/EventManager.cs","line":24},{"id":"call:EventManager.Publish-\u003eEventAccess.SetStatus","from":"EventManager.Publish","to":"EventAccess.SetStatus","from_component":"EventManager","to_component":"EventAccess","provenance":"declared","reason":"registered at Program.cs:17","allowed":true,"takes":[],"returns":[],"signature":{"text":"Task SetStatus(long eventId, string status)","generics":[],"parameters":[{"name":"eventId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"status","type":"string","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Managers/EventManager.cs","line":26},{"id":"call:EventsController.Publish-\u003eEventManager.Publish","from":"EventsController.Publish","to":"EventManager.Publish","from_component":"EventsController","to_component":"EventManager","provenance":"declared","reason":"registered at Program.cs:11","allowed":true,"takes":[],"returns":[],"signature":{"text":"Task Publish(long eventId)","generics":[],"parameters":[{"name":"eventId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Clients/EventsController.cs","line":22},{"id":"call:EventsController.Upcoming-\u003eEventManager.ListUpcoming","from":"EventsController.Upcoming","to":"EventManager.ListUpcoming","from_component":"EventsController","to_component":"EventManager","provenance":"declared","reason":"registered at Program.cs:11","allowed":true,"takes":[],"returns":["SessionSummaryDto"],"signature":{"text":"Task\u003cIReadOnlyList\u003cSessionSummaryDto\u003e\u003e ListUpcoming()","generics":[],"parameters":[],"returns":{"type":"Task\u003cIReadOnlyList\u003cSessionSummaryDto\u003e\u003e","unwrapped":"IReadOnlyList\u003cSessionSummaryDto\u003e","async":true,"models":["SessionSummaryDto"]}},"file":"Clients/EventsController.cs","line":19},{"id":"call:InvoicingEngine.Compose-\u003eBillingAccess.CreateInvoice","from":"InvoicingEngine.Compose","to":"BillingAccess.CreateInvoice","from_component":"InvoicingEngine","to_component":"BillingAccess","provenance":"declared","reason":"registered at Program.cs:18","allowed":true,"takes":["BookingLineDto"],"returns":["InvoiceDto"],"signature":{"text":"Task\u003cInvoiceDto\u003e CreateInvoice(long bookingId, IReadOnlyList\u003cBookingLineDto\u003e lines, DateOnly issuedOn)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"lines","type":"IReadOnlyList\u003cBookingLineDto\u003e","modifier":null,"nullable":false,"default":null,"models":["BookingLineDto"]},{"name":"issuedOn","type":"DateOnly","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cInvoiceDto\u003e","unwrapped":"InvoiceDto","async":true,"models":["InvoiceDto"]}},"file":"Engines/InvoicingEngine.cs","line":28},{"id":"call:InvoicingEngine.Compose-\u003eBookingAccess.Lines","from":"InvoicingEngine.Compose","to":"BookingAccess.Lines","from_component":"InvoicingEngine","to_component":"BookingAccess","provenance":"declared","reason":"registered at Program.cs:16","allowed":true,"takes":[],"returns":["BookingLineDto"],"signature":{"text":"Task\u003cIReadOnlyList\u003cBookingLineDto\u003e\u003e Lines(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cIReadOnlyList\u003cBookingLineDto\u003e\u003e","unwrapped":"IReadOnlyList\u003cBookingLineDto\u003e","async":true,"models":["BookingLineDto"]}},"file":"Engines/InvoicingEngine.cs","line":27},{"id":"call:InvoicingEngine.Compose-\u003eClockUtility.Today","from":"InvoicingEngine.Compose","to":"ClockUtility.Today","from_component":"InvoicingEngine","to_component":"ClockUtility","provenance":"declared","reason":"registered at Program.cs:20","allowed":true,"takes":[],"returns":[],"signature":{"text":"DateOnly Today()","generics":[],"parameters":[],"returns":{"type":"DateOnly","unwrapped":"DateOnly","async":false,"models":[]}},"file":"Engines/InvoicingEngine.cs","line":28},{"id":"call:SeatingEngine.Assign-\u003eBookingAccess.AssignSeats","from":"SeatingEngine.Assign","to":"BookingAccess.AssignSeats","from_component":"SeatingEngine","to_component":"BookingAccess","provenance":"declared","reason":"registered at Program.cs:16","allowed":true,"takes":[],"returns":[],"signature":{"text":"Task AssignSeats(long bookingId, IReadOnlyList\u003clong\u003e seats)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]},{"name":"seats","type":"IReadOnlyList\u003clong\u003e","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task","unwrapped":null,"async":true,"models":[]}},"file":"Engines/SeatingEngine.cs","line":25},{"id":"call:SeatingEngine.Assign-\u003eEventAccess.FreeSeats","from":"SeatingEngine.Assign","to":"EventAccess.FreeSeats","from_component":"SeatingEngine","to_component":"EventAccess","provenance":"declared","reason":"registered at Program.cs:17","allowed":true,"takes":[],"returns":[],"signature":{"text":"Task\u003cIReadOnlyList\u003clong\u003e\u003e FreeSeats(long bookingId)","generics":[],"parameters":[{"name":"bookingId","type":"long","modifier":null,"nullable":false,"default":null,"models":[]}],"returns":{"type":"Task\u003cIReadOnlyList\u003clong\u003e\u003e","unwrapped":"IReadOnlyList\u003clong\u003e","async":true,"models":[]}},"file":"Engines/SeatingEngine.cs","line":24}],"chains":{"BillingManager.Invoice":{"reaches":["BillingAccess.CreateInvoice","BookingAccess.Lines","ClockUtility.Today","InvoicingEngine.Compose","MailAccess.SendInvoice"],"cycle":false,"tables":["billing.invoice","billing.invoice_line","booking.booking_line"],"apis":["MailAccess"]},"BillingManager.RecordPayment":{"reaches":["BillingAccess.AddPayment","PaymentGatewayAccess.Capture"],"cycle":false,"tables":["billing.payment"],"apis":["PaymentGateway"]},"BillingManager.Refund":{"reaches":["BillingAccess.AddRefund","PaymentGatewayAccess.Refund"],"cycle":false,"tables":["billing.refund"],"apis":["PaymentGateway"]},"BookingManager.Book":{"reaches":["BillingAccess.CreateInvoice","BillingManager.Invoice","BookingAccess.AssignSeats","BookingAccess.Cancel","BookingAccess.Create","BookingAccess.Lines","ClockUtility.Today","EventAccess.CheapestTicketType","EventAccess.FreeSeats","InvoicingEngine.Compose","MailAccess.SendInvoice","PricingEngine.Price","SeatingEngine.Assign"],"cycle":false,"tables":["billing.invoice","billing.invoice_line","booking.booking","booking.booking_line","booking.seat_assignment","core.Speakers","events.seat","events.ticket_type"],"apis":["MailAccess"]},"BookingManager.Cancel":{"reaches":["BookingAccess.Cancel"],"cycle":false,"tables":["booking.booking"],"apis":[]},"BookingManager.JoinWaitlist":{"reaches":["BookingAccess.AddToWaitlist"],"cycle":false,"tables":["booking.waitlist_entry"],"apis":[]},"CheckInManager.CheckIn":{"reaches":["BookingAccess.Holder","BookingAccess.RecordCheckIn","PersonAccess.Find"],"cycle":false,"tables":["booking.booking","booking.check_in","core.person"],"apis":[]},"EventManager.ListUpcoming":{"reaches":["ClockUtility.Now","EventAccess.SessionsAfter"],"cycle":false,"tables":["events.session"],"apis":[]},"EventManager.Publish":{"reaches":["EventAccess.SetStatus"],"cycle":false,"tables":["events.event"],"apis":[]}},"method_chains":{"BillingAccess.AddPayment":{"reaches":[],"cycle":false,"tables":["billing.payment"],"apis":[]},"BillingAccess.AddRefund":{"reaches":[],"cycle":false,"tables":["billing.refund"],"apis":[]},"BillingAccess.CreateInvoice":{"reaches":[],"cycle":false,"tables":["billing.invoice","billing.invoice_line"],"apis":[]},"BillingManager.Invoice":{"reaches":["BillingAccess.CreateInvoice","BookingAccess.Lines","ClockUtility.Today","InvoicingEngine.Compose","MailAccess.SendInvoice"],"cycle":false,"tables":["billing.invoice","billing.invoice_line","booking.booking_line"],"apis":["MailAccess"]},"BillingManager.RecordPayment":{"reaches":["BillingAccess.AddPayment","PaymentGatewayAccess.Capture"],"cycle":false,"tables":["billing.payment"],"apis":["PaymentGateway"]},"BillingManager.Refund":{"reaches":["BillingAccess.AddRefund","PaymentGatewayAccess.Refund"],"cycle":false,"tables":["billing.refund"],"apis":["PaymentGateway"]},"BookingAccess.AddToWaitlist":{"reaches":[],"cycle":false,"tables":["booking.waitlist_entry"],"apis":[]},"BookingAccess.AssignSeats":{"reaches":[],"cycle":false,"tables":["booking.seat_assignment"],"apis":[]},"BookingAccess.Cancel":{"reaches":[],"cycle":false,"tables":["booking.booking"],"apis":[]},"BookingAccess.Create":{"reaches":[],"cycle":false,"tables":["booking.booking","booking.booking_line"],"apis":[]},"BookingAccess.Holder":{"reaches":[],"cycle":false,"tables":["booking.booking"],"apis":[]},"BookingAccess.Lines":{"reaches":[],"cycle":false,"tables":["booking.booking_line"],"apis":[]},"BookingAccess.RecordCheckIn":{"reaches":[],"cycle":false,"tables":["booking.check_in"],"apis":[]},"BookingManager.Book":{"reaches":["BillingAccess.CreateInvoice","BillingManager.Invoice","BookingAccess.AssignSeats","BookingAccess.Cancel","BookingAccess.Create","BookingAccess.Lines","ClockUtility.Today","EventAccess.CheapestTicketType","EventAccess.FreeSeats","InvoicingEngine.Compose","MailAccess.SendInvoice","PricingEngine.Price","SeatingEngine.Assign"],"cycle":false,"tables":["billing.invoice","billing.invoice_line","booking.booking","booking.booking_line","booking.seat_assignment","core.Speakers","events.seat","events.ticket_type"],"apis":["MailAccess"]},"BookingManager.Cancel":{"reaches":["BookingAccess.Cancel"],"cycle":false,"tables":["booking.booking"],"apis":[]},"BookingManager.JoinWaitlist":{"reaches":["BookingAccess.AddToWaitlist"],"cycle":false,"tables":["booking.waitlist_entry"],"apis":[]},"BookingsController.CheckIn":{"reaches":["BookingAccess.Holder","BookingAccess.RecordCheckIn","CheckInManager.CheckIn","PersonAccess.Find"],"cycle":false,"tables":["booking.booking","booking.check_in","core.person"],"apis":[]},"BookingsController.Delete":{"reaches":["BookingAccess.Cancel","BookingManager.Cancel"],"cycle":false,"tables":["booking.booking"],"apis":[]},"BookingsController.Post":{"reaches":["BillingAccess.CreateInvoice","BillingManager.Invoice","BookingAccess.AssignSeats","BookingAccess.Cancel","BookingAccess.Create","BookingAccess.Lines","BookingManager.Book","ClockUtility.Today","EventAccess.CheapestTicketType","EventAccess.FreeSeats","InvoicingEngine.Compose","MailAccess.SendInvoice","PricingEngine.Price","SeatingEngine.Assign"],"cycle":false,"tables":["billing.invoice","billing.invoice_line","booking.booking","booking.booking_line","booking.seat_assignment","core.Speakers","events.seat","events.ticket_type"],"apis":["MailAccess"]},"CheckInManager.CheckIn":{"reaches":["BookingAccess.Holder","BookingAccess.RecordCheckIn","PersonAccess.Find"],"cycle":false,"tables":["booking.booking","booking.check_in","core.person"],"apis":[]},"ClockUtility.Now":{"reaches":[],"cycle":false,"tables":[],"apis":[]},"ClockUtility.Today":{"reaches":[],"cycle":false,"tables":[],"apis":[]},"EventAccess.CheapestTicketType":{"reaches":[],"cycle":false,"tables":["events.ticket_type"],"apis":[]},"EventAccess.FreeSeats":{"reaches":[],"cycle":false,"tables":["core.Speakers","events.seat"],"apis":[]},"EventAccess.SessionsAfter":{"reaches":[],"cycle":false,"tables":["events.session"],"apis":[]},"EventAccess.SetStatus":{"reaches":[],"cycle":false,"tables":["events.event"],"apis":[]},"EventManager.ListUpcoming":{"reaches":["ClockUtility.Now","EventAccess.SessionsAfter"],"cycle":false,"tables":["events.session"],"apis":[]},"EventManager.Publish":{"reaches":["EventAccess.SetStatus"],"cycle":false,"tables":["events.event"],"apis":[]},"EventsController.Publish":{"reaches":["EventAccess.SetStatus","EventManager.Publish"],"cycle":false,"tables":["events.event"],"apis":[]},"EventsController.Upcoming":{"reaches":["ClockUtility.Now","EventAccess.SessionsAfter","EventManager.ListUpcoming"],"cycle":false,"tables":["events.session"],"apis":[]},"InvoicingEngine.Compose":{"reaches":["BillingAccess.CreateInvoice","BookingAccess.Lines","ClockUtility.Today"],"cycle":false,"tables":["billing.invoice","billing.invoice_line","booking.booking_line"],"apis":[]},"MailAccess.SendInvoice":{"reaches":[],"cycle":false,"tables":[],"apis":["MailAccess"]},"PaymentGatewayAccess.Capture":{"reaches":[],"cycle":false,"tables":[],"apis":["PaymentGateway"]},"PaymentGatewayAccess.Refund":{"reaches":[],"cycle":false,"tables":[],"apis":["PaymentGateway"]},"PersonAccess.Find":{"reaches":[],"cycle":false,"tables":["core.person"],"apis":[]},"PricingEngine.Price":{"reaches":[],"cycle":false,"tables":[],"apis":[]},"SeatingEngine.Assign":{"reaches":["BookingAccess.AssignSeats","EventAccess.FreeSeats"],"cycle":false,"tables":["booking.seat_assignment","core.Speakers","events.seat"],"apis":[]}},"data_links":[{"id":"data:BillingAccess-\u003eInvoice","component":"BillingAccess","entity":"Invoice","context":"HarbourDbContext","schema":"billing","table":"invoice","mapping_source":"snapshot","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:61","match":"exact","provenance":"declared","methods":["CreateInvoice"],"file":"Access/BillingAccess.cs","line":25},{"id":"data:BillingAccess-\u003eInvoiceLine","component":"BillingAccess","entity":"InvoiceLine","context":"HarbourDbContext","schema":"billing","table":"invoice_line","mapping_source":"snapshot","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:66","match":"exact","provenance":"declared","methods":["CreateInvoice"],"file":"Access/BillingAccess.cs","line":26},{"id":"data:BillingAccess-\u003ePayment","component":"BillingAccess","entity":"Payment","context":"HarbourDbContext","schema":"billing","table":"payment","mapping_source":"snapshot","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:71","match":"exact","provenance":"declared","methods":["AddPayment"],"file":"Access/BillingAccess.cs","line":33},{"id":"data:BillingAccess-\u003eRefund","component":"BillingAccess","entity":"Refund","context":"HarbourDbContext","schema":"billing","table":"refund","mapping_source":"fluent","mapping_provenance":"declared","mapping_reason":"fluent mapping at Data/HarbourDbContext.cs:28","match":"case-only","provenance":"inferred","methods":["AddRefund"],"file":"Access/BillingAccess.cs","line":39},{"id":"data:BookingAccess-\u003eBooking","component":"BookingAccess","entity":"Booking","context":"HarbourDbContext","schema":"booking","table":"booking","mapping_source":"snapshot","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:16","match":"exact","provenance":"declared","methods":["Create","Cancel","Holder"],"file":"Access/BookingAccess.cs","line":29},{"id":"data:BookingAccess-\u003eBookingLine","component":"BookingAccess","entity":"BookingLine","context":"HarbourDbContext","schema":"booking","table":"booking_line","mapping_source":"snapshot","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:21","match":"exact","provenance":"declared","methods":["Create","Lines"],"file":"Access/BookingAccess.cs","line":30},{"id":"data:BookingAccess-\u003eCheckIn","component":"BookingAccess","entity":"CheckIn","context":"HarbourDbContext","schema":"booking","table":"check_in","mapping_source":"snapshot","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:36","match":"exact","provenance":"declared","methods":["RecordCheckIn"],"file":"Access/BookingAccess.cs","line":65},{"id":"data:BookingAccess-\u003eSeatAssignment","component":"BookingAccess","entity":"SeatAssignment","context":"HarbourDbContext","schema":"booking","table":"seat_assignment","mapping_source":"snapshot","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:31","match":"exact","provenance":"declared","methods":["AssignSeats"],"file":"Access/BookingAccess.cs","line":52},{"id":"data:BookingAccess-\u003eWaitlistEntry","component":"BookingAccess","entity":"WaitlistEntry","context":"HarbourDbContext","schema":"booking","table":"waitlist_entry","mapping_source":"snapshot","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:26","match":"exact","provenance":"declared","methods":["AddToWaitlist"],"file":"Access/BookingAccess.cs","line":44},{"id":"data:EventAccess-\u003eEvent","component":"EventAccess","entity":"Event","context":"HarbourDbContext","schema":"events","table":"event","mapping_source":"snapshot","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:41","match":"exact","provenance":"declared","methods":["SetStatus"],"file":"Access/EventAccess.cs","line":32},{"id":"data:EventAccess-\u003eSeat","component":"EventAccess","entity":"Seat","context":"HarbourDbContext","schema":"events","table":"seat","mapping_source":"snapshot","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:56","match":"exact","provenance":"declared","methods":["FreeSeats"],"file":"Access/EventAccess.cs","line":40},{"id":"data:EventAccess-\u003eSession","component":"EventAccess","entity":"Session","context":"HarbourDbContext","schema":"events","table":"session","mapping_source":"snapshot","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:46","match":"exact","provenance":"declared","methods":["SessionsAfter"],"file":"Access/EventAccess.cs","line":27},{"id":"data:EventAccess-\u003eSpeaker","component":"EventAccess","entity":"Speaker","context":"HarbourDbContext","schema":"core","table":"Speakers","mapping_source":"convention","mapping_provenance":"inferred","mapping_reason":"EF Core convention: the DbSet name Speakers","match":"unmatched","provenance":"inferred","methods":["FreeSeats"],"file":"Access/EventAccess.cs","line":39},{"id":"data:EventAccess-\u003eTicketType","component":"EventAccess","entity":"TicketType","context":"HarbourDbContext","schema":"events","table":"ticket_type","mapping_source":"snapshot","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:51","match":"exact","provenance":"declared","methods":["CheapestTicketType"],"file":"Access/EventAccess.cs","line":24},{"id":"data:PersonAccess-\u003ePerson","component":"PersonAccess","entity":"Person","context":"HarbourDbContext","schema":"core","table":"person","mapping_source":"snapshot","mapping_provenance":"declared","mapping_reason":"snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:76","match":"exact","provenance":"declared","methods":["Find"],"file":"Access/PersonAccess.cs","line":19}],"api_links":[{"id":"api:MailAccess-\u003eMailAccess","component":"MailAccess","api":"MailAccess","host":null,"provenance":"declared","reason":"typed client registered at Program.cs:25; base address not a literal in code","methods":["SendInvoice"],"file":"Access/MailAccess.cs","line":22},{"id":"api:PaymentGatewayAccess-\u003ePaymentGateway","component":"PaymentGatewayAccess","api":"PaymentGateway","host":"api.payments.example","provenance":"declared","reason":"CreateClient(\"PaymentGateway\") at Access/PaymentGatewayAccess.cs:18","methods":["Capture","Refund"],"file":"Access/PaymentGatewayAccess.cs","line":23}],"unresolved":[],"config_keys":["ConnectionStrings:Harbour","Logging:LogLevel:Default","Mail:ApiKey","Mail:BaseUrl"],"stale_certifications":[]}</script>
+<script>
+"use strict";
+/* core.js: small helpers shared by the viewer modules. Data strings are set as text or escaped, never as HTML. */
+const Core = (() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const svg = (tag, attrs, parent, text) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs || {}) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  /* localStorage, scoped to one codebase; a no-op where storage is blocked. */
+  const store = (scope) => {
+    const key = (k) => "speccen-components:" + scope + ":" + k;
+    return {
+      get(k, fallback) { try { const v = localStorage.getItem(key(k)); return v == null ? fallback : JSON.parse(v); } catch (_) { return fallback; } },
+      set(k, v) { try { localStorage.setItem(key(k), JSON.stringify(v)); } catch (_) { /* storage blocked */ } },
+    };
+  };
+  return { NS, esc, svg, clamp, store };
+})();
+
+"use strict";
+/* model.js: components.json → columns of nodes and aggregated edges. */
+const Model = (() => {
+  const prov = (p) => (p === "certified" ? 3 : p === "declared" ? 2 : 1);
+  function build(data) {
+    const cols = [];
+    for (const role of data.roles) {
+      const comps = data.components.filter((c) => c.role === role);
+      if (comps.length) cols.push({ title: role, nodes: comps.map((c) => ({ id: "c:" + c.name, kind: "component", label: c.name,
+        sub: c.operations.length ? c.operations.length + " operations" : "", ref: c, unclassified: role === "unclassified" })) });
+    }
+    const tables = [...new Set(data.data_links.map((d) => d.schema ? d.schema + "." + d.table : d.table))].sort();
+    if (tables.length) cols.push({ title: "Tables", nodes: tables.map((t) => ({ id: "t:" + t, kind: "table", label: t,
+      sub: data.data_links.filter((d) => (d.schema ? d.schema + "." + d.table : d.table) === t).map((d) => d.match).filter(Boolean)[0] || "" })) });
+    const apis = [...new Set(data.api_links.map((a) => a.api))].sort();
+    if (apis.length) cols.push({ title: "External APIs", nodes: apis.map((a) => ({ id: "a:" + a, kind: "api", label: a,
+      sub: (data.api_links.find((x) => x.api === a) || {}).host || "" })) });
+    const edges = new Map();
+    const add = (from, to, p, bad, item) => {
+      const k = from + ">" + to;
+      const e = edges.get(k) || { from, to, prov: p, bad: false, items: [] };
+      if (prov(p) < prov(e.prov)) e.prov = p;
+      e.bad = e.bad || bad;
+      e.items.push(item);
+      edges.set(k, e);
+    };
+    for (const c of data.calls) add("c:" + c.from_component, "c:" + c.to_component, c.provenance, c.allowed === false, c);
+    for (const d of data.data_links) add("c:" + d.component, "t:" + (d.schema ? d.schema + "." + d.table : d.table), d.provenance, false, d);
+    for (const a of data.api_links) add("c:" + a.component, "a:" + a.api, a.provenance, false, a);
+    return { cols, edges: [...edges.values()] };
+  }
+  /* The node ids and edge keys of one method's chain. */
+  function trace(data, op) {
+    const chain = chainOf(data, op);
+    if (!chain) return null;
+    const methods = new Set([op, ...chain.reaches]);
+    const nodes = new Set([...methods].map((m) => "c:" + m.split(".")[0]));
+    const edges = new Set();
+    for (const c of data.calls) if (methods.has(c.from) && methods.has(c.to)) edges.add("c:" + c.from_component + ">c:" + c.to_component);
+    for (const d of data.data_links) for (const m of d.methods) if (methods.has(d.component + "." + m)) {
+      const t = "t:" + (d.schema ? d.schema + "." + d.table : d.table); nodes.add(t); edges.add("c:" + d.component + ">" + t); }
+    for (const a of data.api_links) for (const m of a.methods) if (methods.has(a.component + "." + m)) {
+      nodes.add("a:" + a.api); edges.add("c:" + a.component + ">a:" + a.api); }
+    return { nodes, edges };
+  }
+  /* The chain of one method: method_chains when the file has it, else chains (operations only); null when none. */
+  function chainOf(data, key) {
+    const all = data.method_chains || data.chains || {};
+    return Object.prototype.hasOwnProperty.call(all, key) ? all[key] : null;
+  }
+  return { build, trace, chainOf };
+})();
+
+"use strict";
+/* layout.js: box content and sizes per detail level, positions, cut text and trace marks — no DOM. */
+const Layout = (() => {
+  const W = 210, H = 46, ROW = 18, MAX = 460, PADX = 12, CH = 7, GAPX = 120, GAPY = 14, TOP = 50, LEFT = 30;
+  const LEVELS = ["names", "contract", "signatures"];
+  /* The text cut to fit a box of px pixels, ending in "…" when cut. */
+  function cut(text, px) {
+    const n = Math.max(2, Math.floor((px - 2 * PADX) / CH));
+    return text.length > n ? text.slice(0, n - 1) + "…" : text;
+  }
+  function rowsOf(node, level) {
+    if (node.kind !== "component" || level === "names") return [];
+    return ((node.ref && node.ref.contract) || []).map((e) => ({
+      full: level === "signatures" ? e.signature.text : e.name, method: node.ref.name + "." + e.name }));
+  }
+  /* Per node id: width, height and the method rows the box shows at this level. */
+  function sizes(graph, level) {
+    const out = {};
+    for (const col of graph.cols) for (const n of col.nodes) {
+      const rows = rowsOf(n, level);
+      const longest = Math.max(0, ...rows.map((r) => r.full.length));
+      const w = level === "signatures" && rows.length ? Math.min(MAX, Math.max(W, longest * CH + 2 * PADX)) : W;
+      out[n.id] = { w, h: H + rows.length * ROW, rows: rows.map((r) => ({ text: cut(r.full, w), full: r.full, method: r.method })) };
+    }
+    return out;
+  }
+  /* Columns left to right; each column as wide as its widest box; boxes stacked by their heights. */
+  function place(graph, boxes) {
+    const pos = {};
+    let x = LEFT, height = 0;
+    const cols = [];
+    for (const col of graph.cols) {
+      let y = TOP, width = W;
+      for (const n of col.nodes) {
+        const b = boxes[n.id] || { w: W, h: H };
+        pos[n.id] = { x, y };
+        y += b.h + GAPY;
+        width = Math.max(width, b.w);
+      }
+      cols.push({ title: col.title, count: col.nodes.length, x, w: width });
+      height = Math.max(height, y);
+      x += width + GAPX;
+    }
+    return { pos, cols, bounds: { x: 0, y: 0, w: Math.max(W, x - GAPX + LEFT), h: height + 20 } };
+  }
+  /* The nodes, edges and methods one method's chain reaches. */
+  function marks(data, op) {
+    const chain = Model.chainOf(data, op);
+    const t = chain && Model.trace(data, op);
+    if (!t) return { nodes: [], edges: [], methods: [] };
+    return { nodes: [...t.nodes].sort(), edges: [...t.edges].sort(), methods: [op, ...chain.reaches] };
+  }
+  /* The components that call component `name`: node ids and the edge keys from them to it. */
+  function consumers(data, name) {
+    const from = [...new Set(data.calls.filter((c) => c.to_component === name && c.from_component !== name).map((c) => c.from_component))].sort();
+    return { nodes: from.map((f) => "c:" + f), edges: from.map((f) => "c:" + f + ">c:" + name) };
+  }
+  /* The sidebar list: per role, the components that match q, each with its contract methods. */
+  function contractList(data, q) {
+    q = (q || "").toLowerCase();
+    const hit = (s) => !!q && String(s).toLowerCase().includes(q);
+    const out = [];
+    for (const role of data.roles) {
+      const comps = [];
+      for (const c of data.components) {
+        if (c.role !== role) continue;
+        const methods = (c.contract || []).map((e) => ({ name: e.name, key: c.name + "." + e.name, text: e.signature ? e.signature.text : "", hit: hit(e.name) }));
+        if (!q || hit(c.name) || methods.some((x) => x.hit)) comps.push({ name: c.name, inferred: (c.contract || []).some((e) => e.provenance === "inferred"), methods });
+      }
+      if (comps.length) out.push({ role, components: comps });
+    }
+    return out;
+  }
+  /* The sidebar list as escaped HTML. */
+  function paneHtml(data, q) {
+    const esc = Core.esc;
+    return contractList(data, q).map((s) => `<h3>${esc(s.role)}</h3>` + s.components.map((c) =>
+      `<details class="comp" open><summary><a href="#c=${esc(c.name)}" data-c="${esc(c.name)}">${esc(c.name)}</a> <span class="sub">${c.methods.length}</span></summary>`
+      + (c.methods.length
+        ? c.methods.map((m) => `<a class="meth${m.hit ? " hit" : ""}" href="#o=${esc(m.key)}" data-op="${esc(m.key)}" title="${esc(m.text || m.key)}">${esc(m.name)}</a>`).join("")
+        : `<p class="none">no contract methods</p>`)
+      + `</details>`).join("")).join("");
+  }
+  const DATA_FILL = "#4472C4", HEX = /^#[0-9A-Fa-f]{6}$/;
+  /* Black or white, whichever has the higher contrast with fill (WCAG relative luminance); null for no colour. */
+  function ink(fill) {
+    if (typeof fill !== "string" || !HEX.test(fill)) return null;
+    const lin = (i) => { const c = parseInt(fill.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const l = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
+    return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#FFFFFF";
+  }
+  /* Fill, text colour and shape of a node: tables are boxes in DATA_FILL; a component takes its role's style. */
+  function look(node, data) {
+    if (node.kind === "table") return { fill: DATA_FILL, ink: ink(DATA_FILL), shape: "box" };
+    const style = node.kind === "component" && node.ref && ((data && data.role_styles) || {})[node.ref.role];
+    const fill = style && ink(style.fill) ? style.fill : null;
+    return { fill, ink: fill && ink(fill), shape: "box" };
+  }
+  /* The legend: every styled role in taxonomy order, then the tables. */
+  function legend(data) {
+    const styles = (data && data.role_styles) || {};
+    const out = ((data && data.roles) || []).filter((r) => styles[r] && ink(styles[r].fill)).map((r) => ({ label: r, fill: styles[r].fill, shape: "box" }));
+    out.push({ label: "Tables", fill: DATA_FILL, shape: "box" });
+    return out;
+  }
+  return { W, H, ROW, MAX, LEVELS, DATA_FILL, sizes, cut, place, marks, ink, look, legend, consumers, contractList, paneHtml };
+})();
+
+"use strict";
+/* draw.js: columns of content-sized boxes and curved edges in one SVG; knows geometry, not interaction. */
+const Draw = (() => {
+  const el = Core.svg;
+  function path(a, wa, b, wb) {
+    const H = Layout.H;
+    const forward = b.x > a.x;
+    const x1 = forward ? a.x + wa : a.x, y1 = a.y + H / 2, x2 = forward ? b.x : b.x + wb, y2 = b.y + H / 2;
+    if (a.x === b.x) { const xo = a.x + wa, dx = 60; return `M${xo},${y1} C${xo + dx},${y1} ${xo + dx},${y2} ${xo},${y2}`; }
+    const dx = Math.max(40, Math.abs(x2 - x1) / 2) * (forward ? 1 : -1);
+    return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
+  }
+  function render(svg, graph, sizes, placed, onNode, data) {
+    svg.textContent = "";
+    const root = el("g", { id: "root" }, svg);
+    for (const c of placed.cols) el("text", { x: c.x + c.w / 2, y: 32, class: "colhead" }, root, c.title + " (" + c.count + ")");
+    const edgeEls = new Map();
+    for (const e of graph.edges) {
+      const a = placed.pos[e.from], b = placed.pos[e.to];
+      if (!a || !b) continue;
+      const p = el("path", { d: path(a, sizes[e.from].w, b, sizes[e.to].w), class: "edge " + e.prov + (e.bad ? " bad" : "") }, root);
+      el("title", {}, p, e.from.slice(2) + " → " + e.to.slice(2) + " (" + e.prov + (e.bad ? ", not allowed" : "") + ")");
+      edgeEls.set(e.from + ">" + e.to, p);
+    }
+    const nodeEls = new Map(), rowEls = new Map();
+    for (const col of graph.cols) for (const n of col.nodes) {
+      const p = placed.pos[n.id], b = sizes[n.id];
+      const look = Layout.look(n, data);
+      const styled = look.fill && n.kind === "component";
+      const g = el("g", { class: "node " + n.kind + (n.unclassified ? " unclassified" : "") + (styled ? " styled" : ""), transform: `translate(${p.x},${p.y})`, tabindex: "0" }, root);
+      if (look.fill) { g.style.setProperty("--role-fill", look.fill); g.style.setProperty("--role-ink", look.ink); }
+      el("rect", { width: b.w, height: b.h }, g);
+      el("text", { x: 10, y: 19, class: "name" }, g, Layout.cut(n.label, b.w));
+      el("text", { x: 10, y: 35, class: "sub" }, g, n.sub);
+      b.rows.forEach((r, i) => {
+        const t = el("text", { x: 14, y: Layout.H + i * Layout.ROW + 8, class: "row" }, g, r.text);
+        el("title", {}, t, r.full);
+        if (!rowEls.has(r.method)) rowEls.set(r.method, []);
+        rowEls.get(r.method).push(t);
+      });
+      el("text", { x: b.w / 2, y: b.h / 2 + 6, class: "biglabel", "text-anchor": "middle" }, g, Layout.cut(n.label, b.w));
+      el("title", {}, g, n.label);
+      g.addEventListener("click", (ev) => { ev.stopPropagation(); onNode(n.id); });
+      g.addEventListener("keydown", (ev) => { if (ev.key === "Enter") onNode(n.id); });
+      nodeEls.set(n.id, g);
+    }
+    return { root, nodeEls, edgeEls, rowEls };
+  }
+  return { render };
+})();
+
+"use strict";
+/* minimap.js: an overview of the whole diagram with the visible area; click or drag to move there. */
+const Minimap = (() => {
+  function create(host, onCenter) {
+    const svg = Core.svg("svg", { xmlns: Core.NS, "aria-hidden": "true" }, host);
+    const boxes = Core.svg("g", {}, svg);
+    const viewRect = Core.svg("rect", { class: "mm-v" }, svg);
+    function draw(pos, sizes, bounds, sel, looks) {
+      svg.setAttribute("viewBox", `${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`);
+      svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      boxes.textContent = "";
+      for (const id in pos) {
+        const b = sizes[id];
+        if (!b) continue;
+        const r = Core.svg("rect", { class: "mm-t" + (id === sel ? " sel" : ""), x: pos[id].x, y: pos[id].y, width: b.w, height: b.h, rx: 4 }, boxes);
+        const fill = looks && looks[id] && looks[id].fill;
+        if (fill && id !== sel) r.style.fill = fill;
+      }
+    }
+    function view(v, stageW, stageH) {
+      viewRect.setAttribute("x", -v.x / v.k);
+      viewRect.setAttribute("y", -v.y / v.k);
+      viewRect.setAttribute("width", stageW / v.k);
+      viewRect.setAttribute("height", stageH / v.k);
+    }
+    const toDiagram = (ev) => {
+      const pt = svg.createSVGPoint();
+      pt.x = ev.clientX; pt.y = ev.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    };
+    let dragging = false;
+    host.addEventListener("pointerdown", (ev) => {
+      dragging = true; host.setPointerCapture(ev.pointerId);
+      const p = toDiagram(ev); onCenter(p.x, p.y);
+      ev.stopPropagation();
+    });
+    host.addEventListener("pointermove", (ev) => { if (dragging) { const p = toDiagram(ev); onCenter(p.x, p.y); } });
+    host.addEventListener("pointerup", () => { dragging = false; });
+    host.addEventListener("wheel", (ev) => ev.stopPropagation(), { passive: true });
+    return { draw, view };
+  }
+  return { create };
+})();
+
+"use strict";
+/* app.js: state, wiring and interaction — levels, zoom and pan, minimap, sidebar, trace, details,
+   consumer highlight, deep link #c=<component>, #o=<Component.Method> or #m=<model>. */
+(() => {
+  const data = JSON.parse(document.getElementById("components-data").textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = Core.esc;
+  const tag = (p, extra) => `<span class="tag ${esc(p)}${extra ? " " + extra : ""}">${esc(p)}</span>`;
+  const svg = $("map"), stage = $("stage");
+  const graph = Model.build(data);
+  const store = Core.store(data.codebase);
+  const models = data.models || [];
+  const st = { level: Layout.LEVELS.includes(store.get("level")) ? store.get("level") : "contract",
+               view: { x: 0, y: 0, k: 1 }, placed: null, sizes: {}, sel: null, op: null };
+  let drawn = null;
+
+  $("title").textContent = data.codebase;
+  document.title = data.codebase + " — components";
+  const c = data.counts;
+  $("meta").textContent = `taxonomy ${data.taxonomy} · ${c.components} components · ${c.contract_methods || 0} contract methods · ${c.operations} operations · ${models.length} models · ${c.data_links} data links · ${c.api_links} API links`
+    + (data.data_store ? ` · data store ${data.data_store}` : "");
+
+  const known = new Set(data.data_links.filter((d) => d.match === "exact" || d.match === "case-only").map((d) => d.schema + "." + d.table));
+  const tableHref = (t) => data.data_store && known.has(t) ? `../../data-stores/${encodeURIComponent(data.data_store)}/view.html#t=${encodeURIComponent(t)}` : null;
+
+  // ---------- view: zoom and pan ----------
+  const stageSize = () => ({ w: stage.clientWidth, h: stage.clientHeight });
+  const mini = Minimap.create($("minimap"), (x, y) => centerOn(x, y, st.view.k));
+  function applyView() {
+    const v = st.view;
+    if (drawn) drawn.root.setAttribute("transform", `translate(${v.x},${v.y}) scale(${v.k})`);
+    svg.classList.toggle("lod-low", v.k < 0.45);
+    $("pct").textContent = Math.round(v.k * 100) + "%";
+    const s = stageSize();
+    mini.view(v, s.w, s.h);
+  }
+  function zoomAt(px, py, factor) {
+    const v = st.view, k = Core.clamp(v.k * factor, 0.08, 4);
+    v.x = px - (px - v.x) * (k / v.k); v.y = py - (py - v.y) * (k / v.k); v.k = k;
+    applyView();
+  }
+  function fit() {
+    const b = st.placed.bounds, s = stageSize();
+    const k = Core.clamp(Math.min(s.w / b.w, s.h / b.h), 0.08, 1.2);
+    st.view = { k, x: (s.w - b.w * k) / 2 - b.x * k, y: Math.max(10, (s.h - b.h * k) / 2) - b.y * k };
+    applyView();
+  }
+  function centerOn(x, y, k) {
+    const s = stageSize();
+    st.view = { k, x: s.w / 2 - x * k, y: s.h / 2 - y * k };
+    applyView();
+  }
+  function focusNode(id) {
+    const p = st.placed.pos[id], b = st.sizes[id];
+    if (!p) return;
+    const s = stageSize();
+    const k = Core.clamp(Math.min(s.w / (b.w + 240), s.h / (b.h + 160)), Math.max(st.view.k, 0.75), 1.6);
+    centerOn(p.x + b.w / 2, p.y + b.h / 2, k);
+  }
+  stage.addEventListener("wheel", (ev) => {
+    ev.preventDefault();
+    const r = stage.getBoundingClientRect();
+    zoomAt(ev.clientX - r.left, ev.clientY - r.top, ev.deltaY < 0 ? 1.12 : 1 / 1.12);
+  }, { passive: false });
+  let drag = null;
+  svg.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0 || ev.target.closest(".node")) return;
+    drag = { sx: ev.clientX, sy: ev.clientY, vx: st.view.x, vy: st.view.y };
+    svg.setPointerCapture(ev.pointerId); svg.classList.add("drag");
+  });
+  svg.addEventListener("pointermove", (ev) => {
+    if (!drag) return;
+    st.view.x = drag.vx + ev.clientX - drag.sx; st.view.y = drag.vy + ev.clientY - drag.sy;
+    applyView();
+  });
+  const endDrag = () => { drag = null; svg.classList.remove("drag"); };
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
+  svg.addEventListener("dblclick", (ev) => {
+    const g = ev.target.closest(".node");
+    if (g) focusNode(g.dataset.id);
+    else { const r = stage.getBoundingClientRect(); zoomAt(ev.clientX - r.left, ev.clientY - r.top, 1.6); }
+  });
+
+  // ---------- drawing and marks ----------
+  function rebuild(refit) {
+    st.sizes = Layout.sizes(graph, st.level);
+    st.placed = Layout.place(graph, st.sizes);
+    drawn = Draw.render(svg, graph, st.sizes, st.placed, (id) => select(id), data);
+    st.looks = {};
+    for (const col of graph.cols) for (const n of col.nodes) st.looks[n.id] = Layout.look(n, data);
+    for (const [id, g] of drawn.nodeEls) g.dataset.id = id;
+    for (const b of document.querySelectorAll("[data-level]")) b.setAttribute("aria-pressed", String(b.dataset.level === st.level));
+    if (refit) fit(); else applyView();
+    remark();
+  }
+  function clearMarks() {
+    svg.classList.remove("tracing");
+    for (const n of drawn.nodeEls.values()) n.classList.remove("hi", "sel");
+    for (const e of drawn.edgeEls.values()) e.classList.remove("hi");
+    for (const rows of drawn.rowEls.values()) for (const r of rows) r.classList.remove("hi");
+    for (const a of document.querySelectorAll(".list a.on")) a.classList.remove("on");
+  }
+  function remark() {
+    clearMarks();
+    if (st.op) {
+      const m = Layout.marks(data, st.op);
+      svg.classList.add("tracing");
+      for (const id of m.nodes) { const n = drawn.nodeEls.get(id); if (n) n.classList.add("hi"); }
+      for (const k of m.edges) { const e = drawn.edgeEls.get(k); if (e) e.classList.add("hi"); }
+      for (const meth of m.methods) for (const r of drawn.rowEls.get(meth) || []) r.classList.add("hi");
+      for (const a of document.querySelectorAll(`.list a[data-op="${CSS.escape(st.op)}"]`)) a.classList.add("on");
+    } else if (st.hiNodes) {
+      if (st.hiNodes.size) svg.classList.add("tracing");
+      for (const id of st.hiNodes) { const n = drawn.nodeEls.get(id); if (n) n.classList.add("hi"); }
+      for (const k of st.hiEdges || []) { const e = drawn.edgeEls.get(k); if (e) e.classList.add("hi"); }
+    }
+    if (st.sel) { const n = drawn.nodeEls.get(st.sel); if (n) n.classList.add("sel"); }
+    mini.draw(st.placed.pos, st.sizes, st.placed.bounds, st.sel, st.looks);
+  }
+  function reset() { st.op = null; st.sel = null; st.hiNodes = null; st.hiEdges = null; }
+
+  // ---------- details ----------
+  const modelLink = (n) => `<a href="#m=${esc(n)}" data-m="${esc(n)}">${esc(n)}</a>`;
+  const modelList = (names) => (names && names.length ? names.map(modelLink).join(", ") : "none");
+  const sigLine = (sg) => {
+    if (!sg) return "";
+    const used = [...new Set([...sg.parameters.flatMap((p) => p.models), ...sg.returns.models])].sort();
+    return `<code>${esc(sg.text)}</code>${used.length ? `<br><small>models ${modelList(used)}</small>` : ""}`;
+  };
+  function trace(op) {
+    const ch = Model.chainOf(data, op);
+    if (!ch) return;
+    reset(); st.op = op;
+    remark();
+    history.replaceState(null, "", "#o=" + encodeURIComponent(op));
+    const dot = op.indexOf("."), comp = op.slice(0, dot), opName = op.slice(dot + 1);
+    const owner = data.components.find((x) => x.name === comp) || { operations: [], contract: [] };
+    const o = owner.operations.find((x) => x.name === opName);
+    const sigs = o ? [] : (owner.contract || []).filter((e) => e.name === opName && e.signature).map((e) => e.signature);
+    const calls = data.calls.filter((k) => k.from === op || ch.reaches.includes(k.from));
+    detail(`<h2>${esc(op)}</h2><p>${o ? "Operation" : "Method"} of <a href="#c=${esc(comp)}" data-c="${esc(comp)}">${esc(comp)}</a>${ch.cycle ? " · the chain has a cycle" : ""}</p>
+      ${o && o.signature ? `<p>${sigLine(o.signature)}${o.contract ? `<br><small>contract <code>${esc(o.contract)}</code></small>` : ""}</p>` : ""}
+      ${o ? `<p>Takes ${modelList(o.takes)} · returns ${modelList(o.returns)}</p>` : sigs.map((sg) => `<p>${sigLine(sg)}</p>`).join("")}
+      <h3>Calls in the chain</h3><ul>${calls.map((k) => `<li><code>${esc(k.from)}</code> → <code>${esc(k.to)}</code> ${tag(k.provenance)}${k.allowed === false ? " " + tag("not allowed", "bad") : ""}${k.signature ? `<br><small><code>${esc(k.signature.text)}</code></small>` : ""}</li>`).join("") || "<li>none</li>"}</ul>
+      <h3>Tables</h3><ul>${ch.tables.map((t) => `<li>${tableHref(t) ? `<a href="${esc(tableHref(t))}">${esc(t)}</a>` : `<code>${esc(t)}</code>`}</li>`).join("") || "<li>none</li>"}</ul>
+      <h3>External APIs</h3><ul>${ch.apis.map((a) => `<li><code>${esc(a)}</code></li>`).join("") || "<li>none</li>"}</ul>`);
+  }
+  function select(id) {
+    if (id.startsWith("c:")) return showComponent(id.slice(2));
+    reset(); st.sel = id;
+    remark();
+    if (id.startsWith("t:")) {
+      const t = id.slice(2), links = data.data_links.filter((d) => (d.schema ? d.schema + "." + d.table : d.table) === t);
+      detail(`<h2>${esc(t)}</h2><p>Table${tableHref(t) ? ` · <a href="${esc(tableHref(t))}">open in the data-store view</a>` : ""}</p>
+        <h3>Used by</h3><ul>${links.map((d) => `<li><a href="#c=${esc(d.component)}" data-c="${esc(d.component)}">${esc(d.component)}</a> via <code>${esc(d.entity)}</code> (${esc(d.methods.join(", "))}) ${tag(d.provenance)}<br><small>${esc(d.mapping_reason)}; match ${esc(d.match || "n/a")}</small></li>`).join("")}</ul>`);
+    } else {
+      const a = id.slice(2), links = data.api_links.filter((x) => x.api === a);
+      detail(`<h2>${esc(a)}</h2><p>External API${links[0] && links[0].host ? " · " + esc(links[0].host) : ""}</p>
+        <h3>Used by</h3><ul>${links.map((x) => `<li><a href="#c=${esc(x.component)}" data-c="${esc(x.component)}">${esc(x.component)}</a> (${esc(x.methods.join(", "))}) ${tag(x.provenance)}<br><small>${esc(x.reason)}</small></li>`).join("")}</ul>`);
+    }
+  }
+  function contractSection(comp) {
+    const entries = comp.contract || [];
+    if (!entries.length) return `<h3>Service contract</h3><ul><li>none</li></ul>`;
+    const inferred = entries.every((e) => e.provenance === "inferred");
+    return `<h3>Service contract</h3>${inferred ? `<p><small>${tag("inferred")} ${esc(entries[0].reason)}</small></p>` : ""}<ul>${entries.map((e) =>
+      `<li>${sigLine(e.signature)}<br><small>${e.interface ? `<code>${esc(e.interface)}</code> · ` : ""}${esc(e.file)}:${e.line} ${tag(e.provenance)}</small></li>`).join("")}</ul>`;
+  }
+  function showComponent(name) {
+    const comp = data.components.find((x) => x.name === name);
+    if (!comp) return;
+    reset(); st.sel = "c:" + name;
+    const users = Layout.consumers(data, name);
+    st.hiNodes = new Set(users.nodes); st.hiEdges = new Set(users.edges);
+    remark();
+    history.replaceState(null, "", "#c=" + encodeURIComponent(name));
+    const out = data.calls.filter((k) => k.from_component === name), inc = data.calls.filter((k) => k.to_component === name);
+    const carried = (k) => (k.takes && k.takes.length) || (k.returns && k.returns.length)
+      ? `<br><small>takes ${modelList(k.takes)} · returns ${modelList(k.returns)}</small>` : "";
+    const callLi = (k) => `<li><code>${esc(k.from)}</code> → <code>${esc(k.to)}</code> ${tag(k.provenance)}${k.allowed === false ? " " + tag("not allowed", "bad") : ""}<br><small>${esc(k.reason)} · ${esc(k.file)}:${k.line}</small>${carried(k)}</li>`;
+    detail(`<h2>${esc(name)}</h2><p>${esc(comp.role)} ${tag(comp.role_provenance || "unclassified")} — ${esc(comp.role_reason)}<br><small><code>${esc(comp.full_name)}</code> · ${esc(comp.file)}:${comp.line}</small></p>
+      ${contractSection(comp)}
+      ${comp.operations.length ? `<h3>Operations</h3><ul>${comp.operations.map((o) => `<li><a href="#o=${esc(name + "." + o.name)}" data-op="${esc(name + "." + o.name)}">${esc(o.name)}</a> <small>line ${o.line}</small>${o.signature ? `<br><small><code>${esc(o.signature.text)}</code></small>` : ""}</li>`).join("")}</ul>` : ""}
+      <h3>Models exchanged</h3><ul>${models.filter((m) => m.exchanged.some((e) => e.method.split(".")[0] === name)).map((m) => `<li>${modelLink(m.name)} <small>${esc(m.exchanged.filter((e) => e.method.split(".")[0] === name).map((e) => e.method.split(".")[1] + " " + e.direction).join(", "))}</small></li>`).join("") || "<li>none</li>"}</ul>
+      <h3>Calls out</h3><ul>${out.map(callLi).join("") || "<li>none</li>"}</ul>
+      <h3>Calls in</h3><ul>${inc.map(callLi).join("") || "<li>none</li>"}</ul>
+      <h3>Data</h3><ul>${data.data_links.filter((d) => d.component === name).map((d) => { const t = d.schema ? d.schema + "." + d.table : d.table;
+        return `<li><code>${esc(d.entity)}</code> → ${tableHref(t) ? `<a href="${esc(tableHref(t))}">${esc(t)}</a>` : esc(t)} ${tag(d.provenance)}<br><small>${esc(d.mapping_reason)}; match ${esc(d.match || "n/a")}</small></li>`; }).join("") || "<li>none</li>"}</ul>
+      <h3>External APIs</h3><ul>${data.api_links.filter((a) => a.component === name).map((a) => `<li><code>${esc(a.api)}</code> ${esc(a.host || "")} ${tag(a.provenance)}</li>`).join("") || "<li>none</li>"}</ul>`);
+  }
+  const attr = (a) => "[" + a.name + (a.arguments == null ? "" : "(" + a.arguments + ")") + "]";
+  function showModel(name) {
+    const m = models.find((x) => x.name === name);
+    if (!m) return;
+    reset();
+    history.replaceState(null, "", "#m=" + encodeURIComponent(name));
+    const users = new Set(m.exchanged.map((e) => "c:" + e.method.split(".")[0]));
+    const tableOf = (x) => (x && x.entity && x.table ? "t:" + (x.schema ? x.schema + "." + x.table : x.table) : null);
+    for (const x of [m, ...data.model_links.filter((l) => l.model === name).map((l) => models.find((e) => e.name === l.entity))]) {
+      const t = tableOf(x); if (t) users.add(t);
+    }
+    st.hiNodes = users;
+    remark();
+    const links = data.model_links.filter((l) => l.model === name || l.entity === name);
+    const t = m.entity && m.table ? (m.schema ? m.schema + "." + m.table : m.table) : null;
+    const rows = m.kind === "enum"
+      ? `<h3>Members</h3><ul>${m.members.map((x) => `<li><code>${esc(x.name)}</code>${x.value != null ? " = " + esc(x.value) : ""}</li>`).join("") || "<li>none</li>"}</ul>`
+      : `<h3>Properties</h3><ul>${m.properties.map((p) => `<li><code>${esc(p.name)}</code>: <code>${esc(p.type)}${p.nullable ? "?" : ""}</code>`
+          + `${p.required ? " " + tag("required") : ""}${p.computed ? " " + tag("computed") : ""}`
+          + `${p.attributes.length ? "<br><small><code>" + esc(p.attributes.map(attr).join(" ")) + "</code></small>" : ""}`
+          + `${p.default ? "<br><small>default <code>" + esc(p.default) + "</code></small>" : ""}`
+          + `${p.column ? "<br><small>column <code>" + esc(p.column) + "</code> " + tag(p.column_provenance) + "</small>" : ""}`
+          + `${p.summary ? "<br><small>" + esc(p.summary) + "</small>" : ""}</li>`).join("") || "<li>none</li>"}</ul>`;
+    detail(`<h2>${esc(name)}</h2><p>${esc(m.role)} ${tag(m.role_provenance || "unclassified")} — ${esc(m.role_reason)}<br><small><code>${esc(m.full_name)}</code> (${esc(m.kind)}) · ${esc(m.file)}:${m.line}</small></p>
+      ${m.summary ? `<p>${esc(m.summary)}</p>` : ""}
+      ${t ? `<p>Stored in ${tableHref(t) ? `<a href="${esc(tableHref(t))}">${esc(t)}</a>` : `<code>${esc(t)}</code>`} ${tag(m.mapping_provenance)} <small>match ${esc(m.match || "n/a")}</small></p>` : ""}
+      ${links.length ? `<h3>Mapping</h3><ul>${links.map((l) => `<li>${modelLink(l.model)} → ${modelLink(l.entity)} ${tag(l.provenance)}<br><small>${esc(l.reason)}</small></li>`).join("")}</ul>` : ""}
+      ${m.contains.length ? `<h3>Contains</h3><p>${modelList(m.contains)}</p>` : ""}
+      ${rows}
+      <h3>Exchanged</h3><ul>${m.exchanged.map((e) => `<li><code>${esc(e.method)}</code> ${esc(e.direction)}</li>`).join("") || "<li>only inside other models, or an entity</li>"}</ul>`);
+  }
+  function detail(html) {
+    const d = $("detail");
+    d.hidden = false;
+    d.innerHTML = `<button class="close" type="button" aria-label="Close">×</button>` + html;
+    d.querySelector(".close").onclick = () => clearAll();
+    for (const a of d.querySelectorAll("a[data-c]")) a.onclick = (ev) => { ev.preventDefault(); showComponent(a.dataset.c); };
+    for (const a of d.querySelectorAll("a[data-op]")) a.onclick = (ev) => { ev.preventDefault(); trace(a.dataset.op); };
+    for (const a of d.querySelectorAll("a[data-m]")) a.onclick = (ev) => { ev.preventDefault(); showModel(a.dataset.m); };
+  }
+  function clearAll() { reset(); remark(); $("detail").hidden = true; history.replaceState(null, "", "#"); }
+
+  // ---------- sidebar ----------
+  function list(q) {
+    q = (q || "").toLowerCase();
+    const hit = (s) => !q || s.toLowerCase().includes(q);
+    let html = Layout.paneHtml(data, q);
+    for (const role of data.model_roles || []) {
+      const ms = models.filter((m) => m.role === role && (hit(m.name) || m.properties.some((p) => hit(p.name))));
+      if (ms.length) html += `<h3>Models · ${esc(role)}</h3>` + ms.map((m) => `<a href="#m=${esc(m.name)}" data-m="${esc(m.name)}">${esc(m.name)} <span class="sub">${m.kind === "enum" ? m.members.length + " members" : m.properties.length + " properties"}</span></a>`).join("");
+    }
+    const tables = [...new Set(data.data_links.map((d) => d.schema ? d.schema + "." + d.table : d.table))].filter(hit).sort();
+    if (tables.length) html += `<h3>Tables</h3>` + tables.map((t) => `<a href="#" data-t="${esc(t)}">${esc(t)}</a>`).join("");
+    $("list").innerHTML = html || `<p class="hint" style="position:static;padding:8px 12px">No match.</p>`;
+    for (const a of $("list").querySelectorAll("a[data-op]")) a.onclick = (ev) => { ev.preventDefault(); trace(a.dataset.op); };
+    for (const a of $("list").querySelectorAll("a[data-c]")) a.onclick = (ev) => { ev.preventDefault(); showComponent(a.dataset.c); focusNode("c:" + a.dataset.c); };
+    for (const a of $("list").querySelectorAll("a[data-m]")) a.onclick = (ev) => { ev.preventDefault(); showModel(a.dataset.m); };
+    for (const a of $("list").querySelectorAll("a[data-t]")) a.onclick = (ev) => { ev.preventDefault(); select("t:" + a.dataset.t); };
+  }
+
+  // ---------- header controls ----------
+  $("search").addEventListener("input", (ev) => list(ev.target.value));
+  $("clear").onclick = () => clearAll();
+  $("only-bad").onchange = (ev) => svg.classList.toggle("onlybad", ev.target.checked);
+  for (const b of document.querySelectorAll("[data-level]")) b.addEventListener("click", () => {
+    st.level = b.dataset.level; store.set("level", st.level); rebuild(true);
+  });
+  $("side-toggle").addEventListener("click", () => {
+    const collapsed = $("main").classList.toggle("side-collapsed");
+    $("side-toggle").setAttribute("aria-expanded", String(!collapsed));
+  });
+  const themes = ["system", "light", "dark"];
+  let theme = store.get("theme", "system");
+  const applyTheme = () => {
+    if (theme === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme;
+    $("theme").textContent = "Theme: " + theme;
+  };
+  $("theme").onclick = () => { theme = themes[(themes.indexOf(theme) + 1) % 3]; store.set("theme", theme); applyTheme(); };
+  applyTheme();
+  $("zin").onclick = () => { const s = stageSize(); zoomAt(s.w / 2, s.h / 2, 1.25); };
+  $("zout").onclick = () => { const s = stageSize(); zoomAt(s.w / 2, s.h / 2, 0.8); };
+  $("zfit").onclick = () => fit();
+  document.addEventListener("keydown", (ev) => {
+    if (ev.target.tagName === "INPUT") { if (ev.key === "Escape") ev.target.blur(); return; }
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const s = stageSize();
+    if (ev.key === "/") { ev.preventDefault(); $("search").focus(); }
+    else if (ev.key === "Escape") clearAll();
+    else if (ev.key === "+" || ev.key === "=") zoomAt(s.w / 2, s.h / 2, 1.25);
+    else if (ev.key === "-") zoomAt(s.w / 2, s.h / 2, 0.8);
+    else if (ev.key === "0") fit();
+  });
+  let resizeTimer = 0;
+  new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(applyView, 60); }).observe(stage);
+
+  for (const e of Layout.legend(data)) {
+    const row = document.createElement("span"), sw = document.createElement("i");
+    sw.className = "swatch";
+    sw.style.background = e.fill;
+    row.append(sw, document.createTextNode(e.label));
+    $("role-legend").append(row);
+  }
+  list("");
+  rebuild(true);
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("c=")) showComponent(h.slice(2));
+  else if (h.startsWith("o=")) trace(h.slice(2));
+  else if (h.startsWith("m=")) showModel(h.slice(2));
+})();
+
+</script>
+</body>
+</html>

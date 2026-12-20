@@ -1,0 +1,2006 @@
+{
+  "version": "0.3.0.dev0",
+  "name": "harbour_events",
+  "description": "Catalog facts of the harbour_events database (PostgreSQL 17.2), derived from schema.json: declared keys and foreign keys only, no metrics.",
+  "datasets": [
+    {
+      "name": "billing_invoice",
+      "source": "harbour_events.billing.invoice",
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": [
+        [
+          "number"
+        ]
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "organisation_id",
+          "expression": {
+            "sql": "organisation_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "booking_id",
+          "expression": {
+            "sql": "booking_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "number",
+          "expression": {
+            "sql": "number"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "issued_on",
+          "expression": {
+            "sql": "issued_on"
+          },
+          "datatype": "Date"
+        },
+        {
+          "name": "total",
+          "expression": {
+            "sql": "total"
+          },
+          "datatype": "Decimal"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "billing_invoice_line",
+      "source": "harbour_events.billing.invoice_line",
+      "primary_key": [
+        "invoice_id",
+        "line_no"
+      ],
+      "fields": [
+        {
+          "name": "invoice_id",
+          "expression": {
+            "sql": "invoice_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "line_no",
+          "expression": {
+            "sql": "line_no"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "description",
+          "expression": {
+            "sql": "description"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "amount",
+          "expression": {
+            "sql": "amount"
+          },
+          "datatype": "Decimal"
+        },
+        {
+          "name": "vat_rate",
+          "expression": {
+            "sql": "vat_rate"
+          },
+          "datatype": "Decimal"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "billing_payment",
+      "source": "harbour_events.billing.payment",
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": [
+        [
+          "provider_ref"
+        ]
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "invoice_id",
+          "expression": {
+            "sql": "invoice_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "method_code",
+          "expression": {
+            "sql": "method_code"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "amount",
+          "expression": {
+            "sql": "amount"
+          },
+          "datatype": "Decimal"
+        },
+        {
+          "name": "paid_at",
+          "expression": {
+            "sql": "paid_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "provider_ref",
+          "expression": {
+            "sql": "provider_ref"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "billing_payment_method",
+      "source": "harbour_events.billing.payment_method",
+      "primary_key": [
+        "code"
+      ],
+      "fields": [
+        {
+          "name": "code",
+          "expression": {
+            "sql": "code"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "label",
+          "expression": {
+            "sql": "label"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "billing_refund",
+      "source": "harbour_events.billing.refund",
+      "primary_key": [
+        "id"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "payment_id",
+          "expression": {
+            "sql": "payment_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "amount",
+          "expression": {
+            "sql": "amount"
+          },
+          "datatype": "Decimal"
+        },
+        {
+          "name": "reason",
+          "expression": {
+            "sql": "reason"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "booking_booking",
+      "source": "harbour_events.booking.booking",
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": [
+        [
+          "reference"
+        ]
+      ],
+      "description": "One person's booking for one event",
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "event_id",
+          "expression": {
+            "sql": "event_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "person_id",
+          "expression": {
+            "sql": "person_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "status_code",
+          "expression": {
+            "sql": "status_code"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "reference",
+          "expression": {
+            "sql": "reference"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "booked_at",
+          "expression": {
+            "sql": "booked_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "booking_booking_line",
+      "source": "harbour_events.booking.booking_line",
+      "primary_key": [
+        "id"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "booking_id",
+          "expression": {
+            "sql": "booking_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "ticket_type_id",
+          "expression": {
+            "sql": "ticket_type_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "quantity",
+          "expression": {
+            "sql": "quantity"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "unit_price",
+          "expression": {
+            "sql": "unit_price"
+          },
+          "datatype": "Decimal"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "booking_booking_status",
+      "source": "harbour_events.booking.booking_status",
+      "primary_key": [
+        "code"
+      ],
+      "fields": [
+        {
+          "name": "code",
+          "expression": {
+            "sql": "code"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "label",
+          "expression": {
+            "sql": "label"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "booking_check_in",
+      "source": "harbour_events.booking.check_in",
+      "primary_key": [
+        "id"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "booking_id",
+          "expression": {
+            "sql": "booking_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "session_id",
+          "expression": {
+            "sql": "session_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "scanned_at",
+          "expression": {
+            "sql": "scanned_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "scanned_by",
+          "expression": {
+            "sql": "scanned_by"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "booking_daily_bookings",
+      "source": "harbour_events.booking.daily_bookings",
+      "fields": [
+        {
+          "name": "day",
+          "expression": {
+            "sql": "day"
+          },
+          "datatype": "Date"
+        },
+        {
+          "name": "event_id",
+          "expression": {
+            "sql": "event_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "bookings",
+          "expression": {
+            "sql": "bookings"
+          },
+          "datatype": "Integer"
+        }
+      ]
+    },
+    {
+      "name": "booking_seat_assignment",
+      "source": "harbour_events.booking.seat_assignment",
+      "primary_key": [
+        "booking_line_id",
+        "seat_id"
+      ],
+      "unique_keys": [
+        [
+          "seat_id",
+          "session_id"
+        ]
+      ],
+      "fields": [
+        {
+          "name": "booking_line_id",
+          "expression": {
+            "sql": "booking_line_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "seat_id",
+          "expression": {
+            "sql": "seat_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "session_id",
+          "expression": {
+            "sql": "session_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "booking_waitlist_entry",
+      "source": "harbour_events.booking.waitlist_entry",
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": [
+        [
+          "event_id",
+          "person_id"
+        ]
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "event_id",
+          "expression": {
+            "sql": "event_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "person_id",
+          "expression": {
+            "sql": "person_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "position",
+          "expression": {
+            "sql": "position"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "core_address",
+      "source": "harbour_events.core.address",
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": [
+        [
+          "location_id"
+        ]
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "location_id",
+          "expression": {
+            "sql": "location_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "street",
+          "expression": {
+            "sql": "street"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "postal_code",
+          "expression": {
+            "sql": "postal_code"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "city",
+          "expression": {
+            "sql": "city"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "country_code",
+          "expression": {
+            "sql": "country_code"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "core_country",
+      "source": "harbour_events.core.country",
+      "primary_key": [
+        "code"
+      ],
+      "fields": [
+        {
+          "name": "code",
+          "expression": {
+            "sql": "code"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "name",
+          "expression": {
+            "sql": "name"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "core_location",
+      "source": "harbour_events.core.location",
+      "primary_key": [
+        "id"
+      ],
+      "description": "A site, building, room or zone; nested through parent_id",
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "organisation_id",
+          "expression": {
+            "sql": "organisation_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "parent_id",
+          "expression": {
+            "sql": "parent_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "name",
+          "expression": {
+            "sql": "name"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "kind",
+          "expression": {
+            "sql": "kind"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "capacity",
+          "expression": {
+            "sql": "capacity"
+          },
+          "datatype": "Integer",
+          "description": "Seats or standing places"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "core_membership",
+      "source": "harbour_events.core.membership",
+      "primary_key": [
+        "organisation_id",
+        "person_id"
+      ],
+      "fields": [
+        {
+          "name": "organisation_id",
+          "expression": {
+            "sql": "organisation_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "person_id",
+          "expression": {
+            "sql": "person_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "role_code",
+          "expression": {
+            "sql": "role_code"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "core_organisation",
+      "source": "harbour_events.core.organisation",
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": [
+        [
+          "vat_number"
+        ]
+      ],
+      "description": "A customer organisation that runs events",
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "name",
+          "expression": {
+            "sql": "name"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "vat_number",
+          "expression": {
+            "sql": "vat_number"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "core_person",
+      "source": "harbour_events.core.person",
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": [
+        [
+          "email"
+        ]
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "given_name",
+          "expression": {
+            "sql": "given_name"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "family_name",
+          "expression": {
+            "sql": "family_name"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "email",
+          "expression": {
+            "sql": "email"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "phone",
+          "expression": {
+            "sql": "phone"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "core_role",
+      "source": "harbour_events.core.role",
+      "primary_key": [
+        "code"
+      ],
+      "description": "Lookup: owner, planner, host, steward, finance, viewer",
+      "fields": [
+        {
+          "name": "code",
+          "expression": {
+            "sql": "code"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "label",
+          "expression": {
+            "sql": "label"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "events_event",
+      "source": "harbour_events.events.event",
+      "primary_key": [
+        "id"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "organisation_id",
+          "expression": {
+            "sql": "organisation_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "title",
+          "expression": {
+            "sql": "title"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "status_code",
+          "expression": {
+            "sql": "status_code"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "starts_at",
+          "expression": {
+            "sql": "starts_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "ends_at",
+          "expression": {
+            "sql": "ends_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "events_event_status",
+      "source": "harbour_events.events.event_status",
+      "primary_key": [
+        "code"
+      ],
+      "description": "Lookup: draft, published, sold_out, cancelled, archived",
+      "fields": [
+        {
+          "name": "code",
+          "expression": {
+            "sql": "code"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "label",
+          "expression": {
+            "sql": "label"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "rank",
+          "expression": {
+            "sql": "rank"
+          },
+          "datatype": "Integer"
+        }
+      ]
+    },
+    {
+      "name": "events_seat",
+      "source": "harbour_events.events.seat",
+      "primary_key": [
+        "id"
+      ],
+      "unique_keys": [
+        [
+          "location_id",
+          "row_label",
+          "number"
+        ]
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "location_id",
+          "expression": {
+            "sql": "location_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "row_label",
+          "expression": {
+            "sql": "row_label"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "number",
+          "expression": {
+            "sql": "number"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "accessible",
+          "expression": {
+            "sql": "accessible"
+          },
+          "datatype": "Boolean"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "events_session",
+      "source": "harbour_events.events.session",
+      "primary_key": [
+        "id"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "event_id",
+          "expression": {
+            "sql": "event_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "location_id",
+          "expression": {
+            "sql": "location_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "title",
+          "expression": {
+            "sql": "title"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "starts_at",
+          "expression": {
+            "sql": "starts_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "ends_at",
+          "expression": {
+            "sql": "ends_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "events_speaker",
+      "source": "harbour_events.events.speaker",
+      "primary_key": [
+        "session_id",
+        "person_id"
+      ],
+      "fields": [
+        {
+          "name": "session_id",
+          "expression": {
+            "sql": "session_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "person_id",
+          "expression": {
+            "sql": "person_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "is_lead",
+          "expression": {
+            "sql": "is_lead"
+          },
+          "datatype": "Boolean"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "events_ticket_type",
+      "source": "harbour_events.events.ticket_type",
+      "primary_key": [
+        "id"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "expression": {
+            "sql": "id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "event_id",
+          "expression": {
+            "sql": "event_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "name",
+          "expression": {
+            "sql": "name"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "price",
+          "expression": {
+            "sql": "price"
+          },
+          "datatype": "Decimal"
+        },
+        {
+          "name": "quota",
+          "expression": {
+            "sql": "quota"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "created_at",
+          "expression": {
+            "sql": "created_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "created_by",
+          "expression": {
+            "sql": "created_by"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "updated_at",
+          "expression": {
+            "sql": "updated_at"
+          },
+          "datatype": "DateTimeTz"
+        },
+        {
+          "name": "updated_by",
+          "expression": {
+            "sql": "updated_by"
+          },
+          "datatype": "String"
+        }
+      ]
+    },
+    {
+      "name": "events_upcoming_sessions",
+      "source": "harbour_events.events.upcoming_sessions",
+      "fields": [
+        {
+          "name": "session_id",
+          "expression": {
+            "sql": "session_id"
+          },
+          "datatype": "Integer"
+        },
+        {
+          "name": "event_title",
+          "expression": {
+            "sql": "event_title"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "location_name",
+          "expression": {
+            "sql": "location_name"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "starts_at",
+          "expression": {
+            "sql": "starts_at"
+          },
+          "datatype": "DateTimeTz"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "name": "billing_invoice_invoice_booking_id_fkey",
+      "from": "billing_invoice",
+      "to": "booking_booking",
+      "from_columns": [
+        "booking_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "billing_invoice_invoice_organisation_id_fkey",
+      "from": "billing_invoice",
+      "to": "core_organisation",
+      "from_columns": [
+        "organisation_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "billing_invoice_line_invoice_line_invoice_id_fkey",
+      "from": "billing_invoice_line",
+      "to": "billing_invoice",
+      "from_columns": [
+        "invoice_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "billing_payment_payment_invoice_id_fkey",
+      "from": "billing_payment",
+      "to": "billing_invoice",
+      "from_columns": [
+        "invoice_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "billing_payment_payment_method_code_fkey",
+      "from": "billing_payment",
+      "to": "billing_payment_method",
+      "from_columns": [
+        "method_code"
+      ],
+      "to_columns": [
+        "code"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "billing_refund_refund_payment_id_fkey",
+      "from": "billing_refund",
+      "to": "billing_payment",
+      "from_columns": [
+        "payment_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "booking_booking_booking_event_id_fkey",
+      "from": "booking_booking",
+      "to": "events_event",
+      "from_columns": [
+        "event_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "booking_booking_booking_person_id_fkey",
+      "from": "booking_booking",
+      "to": "core_person",
+      "from_columns": [
+        "person_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "booking_booking_booking_status_code_fkey",
+      "from": "booking_booking",
+      "to": "booking_booking_status",
+      "from_columns": [
+        "status_code"
+      ],
+      "to_columns": [
+        "code"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "booking_booking_line_booking_line_booking_id_fkey",
+      "from": "booking_booking_line",
+      "to": "booking_booking",
+      "from_columns": [
+        "booking_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "booking_booking_line_booking_line_ticket_type_id_fkey",
+      "from": "booking_booking_line",
+      "to": "events_ticket_type",
+      "from_columns": [
+        "ticket_type_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "booking_check_in_check_in_booking_id_fkey",
+      "from": "booking_check_in",
+      "to": "booking_booking",
+      "from_columns": [
+        "booking_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "booking_check_in_check_in_scanned_by_fkey",
+      "from": "booking_check_in",
+      "to": "core_person",
+      "from_columns": [
+        "scanned_by"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "booking_check_in_check_in_session_id_fkey",
+      "from": "booking_check_in",
+      "to": "events_session",
+      "from_columns": [
+        "session_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "booking_seat_assignment_seat_assignment_booking_line_id_fkey",
+      "from": "booking_seat_assignment",
+      "to": "booking_booking_line",
+      "from_columns": [
+        "booking_line_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "booking_seat_assignment_seat_assignment_seat_id_fkey",
+      "from": "booking_seat_assignment",
+      "to": "events_seat",
+      "from_columns": [
+        "seat_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "booking_seat_assignment_seat_assignment_session_id_fkey",
+      "from": "booking_seat_assignment",
+      "to": "events_session",
+      "from_columns": [
+        "session_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "booking_waitlist_entry_waitlist_entry_event_id_fkey",
+      "from": "booking_waitlist_entry",
+      "to": "events_event",
+      "from_columns": [
+        "event_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "booking_waitlist_entry_waitlist_entry_person_id_fkey",
+      "from": "booking_waitlist_entry",
+      "to": "core_person",
+      "from_columns": [
+        "person_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "core_address_address_country_code_fkey",
+      "from": "core_address",
+      "to": "core_country",
+      "from_columns": [
+        "country_code"
+      ],
+      "to_columns": [
+        "code"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "core_address_address_location_id_fkey",
+      "from": "core_address",
+      "to": "core_location",
+      "from_columns": [
+        "location_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "OneToOne"
+    },
+    {
+      "name": "core_location_location_organisation_id_fkey",
+      "from": "core_location",
+      "to": "core_organisation",
+      "from_columns": [
+        "organisation_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "core_location_location_parent_id_fkey",
+      "from": "core_location",
+      "to": "core_location",
+      "from_columns": [
+        "parent_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "core_membership_membership_organisation_id_fkey",
+      "from": "core_membership",
+      "to": "core_organisation",
+      "from_columns": [
+        "organisation_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "core_membership_membership_person_id_fkey",
+      "from": "core_membership",
+      "to": "core_person",
+      "from_columns": [
+        "person_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "core_membership_membership_role_code_fkey",
+      "from": "core_membership",
+      "to": "core_role",
+      "from_columns": [
+        "role_code"
+      ],
+      "to_columns": [
+        "code"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "events_event_event_organisation_id_fkey",
+      "from": "events_event",
+      "to": "core_organisation",
+      "from_columns": [
+        "organisation_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "events_event_event_status_code_fkey",
+      "from": "events_event",
+      "to": "events_event_status",
+      "from_columns": [
+        "status_code"
+      ],
+      "to_columns": [
+        "code"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "events_seat_seat_location_id_fkey",
+      "from": "events_seat",
+      "to": "core_location",
+      "from_columns": [
+        "location_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "events_session_session_event_id_fkey",
+      "from": "events_session",
+      "to": "events_event",
+      "from_columns": [
+        "event_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "events_session_session_location_id_fkey",
+      "from": "events_session",
+      "to": "core_location",
+      "from_columns": [
+        "location_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "events_speaker_speaker_person_id_fkey",
+      "from": "events_speaker",
+      "to": "core_person",
+      "from_columns": [
+        "person_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "events_speaker_speaker_session_id_fkey",
+      "from": "events_speaker",
+      "to": "events_session",
+      "from_columns": [
+        "session_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    },
+    {
+      "name": "events_ticket_type_ticket_type_event_id_fkey",
+      "from": "events_ticket_type",
+      "to": "events_event",
+      "from_columns": [
+        "event_id"
+      ],
+      "to_columns": [
+        "id"
+      ],
+      "cardinality": "ManyToOne"
+    }
+  ]
+}

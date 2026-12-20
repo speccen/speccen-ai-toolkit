@@ -74,4 +74,4 @@ description: "Manager BillingManager: operations, calls and links"
 
 | From | To | Provenance | Allowed | At | Id |
 |---|---|---|---|---|---|
-| `BookingManager.Book` | `BillingManager.Invoice` | declared: registered at Program.cs:12 | **no** | `Managers/BookingManager.cs:39` | `call:BookingManager.Book->BillingManager.Invoice` |
+| `BookingManager.Book` | `BillingManager.Invoice` | declared: registered at Program.cs:12 | **no** | `Managers/BookingManager.cs:50` | `call:BookingManager.Book->BillingManager.Invoice` |

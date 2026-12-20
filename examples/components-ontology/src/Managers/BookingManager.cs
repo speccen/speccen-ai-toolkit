@@ -31,12 +31,24 @@ public class BookingManager : IBookingManager
 
     public async Task<BookingDto> Book(BookRequest request)
     {
+        if (request.Quantity > 10) throw new ArgumentException("at most 10 seats per booking");
         var ticketType = await _events.CheapestTicketType(request.EventId);
         var price = _pricing.Price(ticketType, request.Quantity);
         var booking = await _bookings.Create(request, ticketType, price);
-        await _seating.Assign(booking.Id);
-        // A Manager calling another Manager: IDesign does not allow it; the ontology flags it.
-        await _billing.Invoice(booking.Id);
+        try
+        {
+            await _seating.Assign(booking.Id);
+        }
+        catch (NoSeatsLeftException)
+        {
+            await _bookings.Cancel(booking.Id);
+            throw;
+        }
+        if (price > 0)
+        {
+            // A Manager calling another Manager: IDesign does not allow it; the ontology flags it.
+            await _billing.Invoice(booking.Id);
+        }
         return booking;
     }
 

@@ -1,0 +1,22 @@
+using Shop.Access;
+using Shop.Data;
+using Shop.Engines;
+using Shop.Handlers;
+using Shop.Managers;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDbContext<AppDbContext>();
+builder.Services.AddScoped<ICustomerAccess, CustomerAccess>();
+builder.Services.AddScoped<IOrderAccess, OrderAccess>();
+builder.Services.AddScoped<IShippingAccess, ShippingAccess>();
+builder.Services.AddHttpClient<IPaymentAccess, PaymentAccess>();
+builder.Services.AddHttpClient<IReviewAccess, ReviewAccess>();
+builder.Services.AddHttpClient<IVipDeskAccess, VipDeskAccess>();
+builder.Services.AddHttpClient<IMailAccess, MailAccess>();
+builder.Services.AddHttpClient<IAuditAccess, AuditAccess>();
+builder.Services.AddScoped<OrderManager>();
+builder.Services.AddScoped<CustomerManager>();
+builder.Services.AddScoped<PricingEngine>();
+builder.Services.AddScoped<OrderShippedHandler>();
+var app = builder.Build();
+app.Run();

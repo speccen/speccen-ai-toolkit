@@ -1,6 +1,6 @@
 {
   "codebase": "harbour_events",
-  "components_sha256": "e9515337f1cf02e018170203e60a56314f4b53e24424979c8afa7d4743d0b311",
+  "components_sha256": "a189be4b2ef67f5fdb3e5227348750217ffb8efe3be5b1394216342f38651cf3",
   "counts": {
     "entities": 2,
     "invariant": 2,
@@ -587,7 +587,7 @@
           "text": "booking!.StatusCode = \"cancelled\""
         }
       ],
-      "explanation": "`BookingAccess.Cancel` sets `Booking.StatusCode` to `cancelled`. No guard checks the current state. The operation `BookingManager.Cancel` starts it.",
+      "explanation": "`BookingAccess.Cancel` sets `Booking.StatusCode` to `cancelled`. No guard checks the current state. The operations `BookingManager.Book` and `BookingManager.Cancel` start it.",
       "family": "state",
       "governs": [
         {
@@ -597,6 +597,10 @@
         {
           "ref": "BookingAccess.Cancel",
           "type": "method"
+        },
+        {
+          "ref": "BookingManager.Book",
+          "type": "operation"
         },
         {
           "ref": "BookingManager.Cancel",

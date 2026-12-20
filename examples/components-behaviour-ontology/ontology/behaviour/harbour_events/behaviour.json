@@ -1,0 +1,2214 @@
+{
+  "codebase": "harbour_events",
+  "components_sha256": "a189be4b2ef67f5fdb3e5227348750217ffb8efe3be5b1394216342f38651cf3",
+  "counts": {
+    "derive": 10,
+    "gate": 1,
+    "needs_attention": 0,
+    "operations": 9,
+    "reject": 5,
+    "route": 0,
+    "rules": 17,
+    "sequence": 1,
+    "stale": 0
+  },
+  "data_store": "harbour_events",
+  "domain_sha256": "7a9cd2c809af3650eeb3448858909b983135d28415ba3ee02e66ff8a8380d706",
+  "format": "speccen.ontology.behaviour/1",
+  "needs_attention": [],
+  "operations": [
+    {
+      "apis": [
+        "MailAccess"
+      ],
+      "component": "BillingManager",
+      "explanation": "`BillingManager.Invoice` reaches 5 component methods. `InvoicingEngine.Compose` passes `_clock.Today()` to `BillingAccess.CreateInvoice` as `issuedOn`. The caller calculates the value. `InvoicingEngine.Compose` passes `lines` to `BillingAccess.CreateInvoice` as `lines`. The value comes from `BookingAccess.Lines`. `BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`. It reaches the tables `billing.invoice`, `billing.invoice_line` and `booking.booking_line`. 4 domain rules and 8 data-store constraints are in play.",
+      "file": "Managers/BillingManager.cs",
+      "id": "BillingManager.Invoice",
+      "in_play": [
+        {
+          "id": "invariant:Invoice@invoice_party_check",
+          "kind": "invariant",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:BookingLine.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:Invoice.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:InvoiceLine.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "constraint": "invoice_party_check",
+          "kind": "check",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.invoice",
+          "text": "((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))"
+        },
+        {
+          "constraint": "invoice_number_key",
+          "kind": "unique",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.invoice",
+          "text": "number"
+        },
+        {
+          "constraint": "invoice_booking_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.invoice",
+          "text": "(booking_id) → booking.booking (id)"
+        },
+        {
+          "constraint": "invoice_organisation_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.invoice",
+          "text": "(organisation_id) → core.organisation (id)"
+        },
+        {
+          "constraint": "invoice_line_invoice_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.invoice_line",
+          "text": "(invoice_id) → billing.invoice (id)"
+        },
+        {
+          "constraint": "booking_line_quantity_check",
+          "kind": "check",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking_line",
+          "text": "(quantity > 0)"
+        },
+        {
+          "constraint": "booking_line_booking_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking_line",
+          "text": "(booking_id) → booking.booking (id)"
+        },
+        {
+          "constraint": "booking_line_ticket_type_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking_line",
+          "text": "(ticket_type_id) → events.ticket_type (id)"
+        }
+      ],
+      "line": 29,
+      "method": "Invoice",
+      "rules": [
+        "derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn",
+        "derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines",
+        "derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice"
+      ],
+      "steps": [
+        {
+          "call": "BillingManager.Invoice->InvoicingEngine.Compose",
+          "file": "Managers/BillingManager.cs",
+          "line": 31,
+          "rules": [],
+          "steps": [
+            {
+              "call": "InvoicingEngine.Compose->BookingAccess.Lines",
+              "file": "Engines/InvoicingEngine.cs",
+              "line": 27,
+              "rules": [],
+              "steps": [],
+              "to": "BookingAccess.Lines"
+            },
+            {
+              "call": "InvoicingEngine.Compose->BillingAccess.CreateInvoice",
+              "file": "Engines/InvoicingEngine.cs",
+              "line": 28,
+              "rules": [
+                "derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn",
+                "derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines"
+              ],
+              "steps": [],
+              "to": "BillingAccess.CreateInvoice"
+            },
+            {
+              "call": "InvoicingEngine.Compose->ClockUtility.Today",
+              "file": "Engines/InvoicingEngine.cs",
+              "line": 28,
+              "rules": [],
+              "steps": [],
+              "to": "ClockUtility.Today"
+            }
+          ],
+          "to": "InvoicingEngine.Compose"
+        },
+        {
+          "call": "BillingManager.Invoice->MailAccess.SendInvoice",
+          "file": "Managers/BillingManager.cs",
+          "line": 32,
+          "rules": [
+            "derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice"
+          ],
+          "steps": [],
+          "to": "MailAccess.SendInvoice"
+        }
+      ],
+      "tables": [
+        "billing.invoice",
+        "billing.invoice_line",
+        "booking.booking_line"
+      ]
+    },
+    {
+      "apis": [
+        "PaymentGateway"
+      ],
+      "component": "BillingManager",
+      "explanation": "`BillingManager.RecordPayment` reaches 2 component methods. `BillingManager.RecordPayment` passes `receipt` to `BillingAccess.AddPayment` as `receipt`. The value comes from `PaymentGatewayAccess.Capture`. `PaymentRequest.Amount` has the attribute `[Range(0.01, 100000)]`. Model binding can reject a request that breaks it. `PaymentRequest.MethodCode` has the attribute `[MaxLength(20)]`. Model binding can reject a request that breaks it. It reaches the table `billing.payment`. 1 domain rule and 3 data-store constraints are in play.",
+      "file": "Managers/BillingManager.cs",
+      "id": "BillingManager.RecordPayment",
+      "in_play": [
+        {
+          "id": "side-effect:Payment.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "constraint": "payment_provider_ref_key",
+          "kind": "unique",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.payment",
+          "text": "provider_ref"
+        },
+        {
+          "constraint": "payment_invoice_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.payment",
+          "text": "(invoice_id) → billing.invoice (id)"
+        },
+        {
+          "constraint": "payment_method_code_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.payment",
+          "text": "(method_code) → billing.payment_method (code)"
+        }
+      ],
+      "line": 35,
+      "method": "RecordPayment",
+      "rules": [
+        "derive:BillingManager.RecordPayment->BillingAccess.AddPayment.receipt",
+        "reject:PaymentRequest.Amount@Range",
+        "reject:PaymentRequest.MethodCode@MaxLength"
+      ],
+      "steps": [
+        {
+          "call": "BillingManager.RecordPayment->PaymentGatewayAccess.Capture",
+          "file": "Managers/BillingManager.cs",
+          "line": 37,
+          "rules": [],
+          "steps": [],
+          "to": "PaymentGatewayAccess.Capture"
+        },
+        {
+          "call": "BillingManager.RecordPayment->BillingAccess.AddPayment",
+          "file": "Managers/BillingManager.cs",
+          "line": 38,
+          "rules": [
+            "derive:BillingManager.RecordPayment->BillingAccess.AddPayment.receipt"
+          ],
+          "steps": [],
+          "to": "BillingAccess.AddPayment"
+        }
+      ],
+      "tables": [
+        "billing.payment"
+      ]
+    },
+    {
+      "apis": [
+        "PaymentGateway"
+      ],
+      "component": "BillingManager",
+      "explanation": "`BillingManager.Refund` reaches 2 component methods. `RefundRequest.Reason` has the attribute `[Required]`. Model binding can reject a request that breaks it. It reaches the table `billing.refund`. 1 domain rule and 2 data-store constraints are in play.",
+      "file": "Managers/BillingManager.cs",
+      "id": "BillingManager.Refund",
+      "in_play": [
+        {
+          "id": "side-effect:Refund.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "constraint": "refund_amount_check",
+          "kind": "check",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.refund",
+          "text": "(amount > (0)::numeric)"
+        },
+        {
+          "constraint": "refund_payment_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.refund",
+          "text": "(payment_id) → billing.payment (id)"
+        }
+      ],
+      "line": 42,
+      "method": "Refund",
+      "rules": [
+        "reject:RefundRequest.Reason@Required"
+      ],
+      "steps": [
+        {
+          "call": "BillingManager.Refund->PaymentGatewayAccess.Refund",
+          "file": "Managers/BillingManager.cs",
+          "line": 44,
+          "rules": [],
+          "steps": [],
+          "to": "PaymentGatewayAccess.Refund"
+        },
+        {
+          "call": "BillingManager.Refund->BillingAccess.AddRefund",
+          "file": "Managers/BillingManager.cs",
+          "line": 45,
+          "rules": [],
+          "steps": [],
+          "to": "BillingAccess.AddRefund"
+        }
+      ],
+      "tables": [
+        "billing.refund"
+      ]
+    },
+    {
+      "apis": [
+        "MailAccess"
+      ],
+      "component": "BookingManager",
+      "explanation": "`BookingManager.Book` reaches 13 component methods. `BookingManager.Book` throws `ArgumentException` when `request.Quantity > 10` is true. Then the 6 later component calls do not happen. `BookingManager.Book` passes `ticketType` to `PricingEngine.Price` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. `BookingManager.Book` passes `price` to `BookingAccess.Create` as `price`. The value comes from `PricingEngine.Price`. `BookingManager.Book` passes `ticketType` to `BookingAccess.Create` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. `SeatingEngine.Assign` passes `seats` to `BookingAccess.AssignSeats` as `seats`. The value comes from `EventAccess.FreeSeats`. When `NoSeatsLeftException` occurs in `SeatingEngine.Assign`, `BookingManager.Book` calls `BookingAccess.Cancel`. Then it throws the error again. `BookingManager.Book` calls `BillingManager.Invoice` only when `price > 0` is true. `InvoicingEngine.Compose` passes `_clock.Today()` to `BillingAccess.CreateInvoice` as `issuedOn`. The caller calculates the value. `InvoicingEngine.Compose` passes `lines` to `BillingAccess.CreateInvoice` as `lines`. The value comes from `BookingAccess.Lines`. `BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`. `BookRequest.Quantity` has the attribute `[Range(1, 10)]`. Model binding can reject a request that breaks it. It reaches the tables `billing.invoice`, `billing.invoice_line`, `booking.booking`, `booking.booking_line`, `booking.seat_assignment`, `core.Speakers`, `events.seat` and `events.ticket_type`. 12 domain rules and 20 data-store constraints are in play.",
+      "file": "Managers/BookingManager.cs",
+      "id": "BookingManager.Book",
+      "in_play": [
+        {
+          "id": "invariant:Invoice@invoice_party_check",
+          "kind": "invariant",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "lifecycle:Booking.StatusCode",
+          "kind": "lifecycle",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:Booking.BookedAt@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:Booking.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:BookingLine.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:Invoice.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:InvoiceLine.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:Seat.Accessible@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:Seat.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:SeatAssignment.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:TicketType.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "transition:Booking.StatusCode->cancelled@BookingAccess.Cancel",
+          "kind": "transition",
+          "layer": "domain",
+          "provenance": "declared",
+          "reason": "the rule names the operation"
+        },
+        {
+          "constraint": "invoice_party_check",
+          "kind": "check",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.invoice",
+          "text": "((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))"
+        },
+        {
+          "constraint": "invoice_number_key",
+          "kind": "unique",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.invoice",
+          "text": "number"
+        },
+        {
+          "constraint": "invoice_booking_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.invoice",
+          "text": "(booking_id) → booking.booking (id)"
+        },
+        {
+          "constraint": "invoice_organisation_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.invoice",
+          "text": "(organisation_id) → core.organisation (id)"
+        },
+        {
+          "constraint": "invoice_line_invoice_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "billing.invoice_line",
+          "text": "(invoice_id) → billing.invoice (id)"
+        },
+        {
+          "constraint": "booking_reference_key",
+          "kind": "unique",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking",
+          "text": "reference"
+        },
+        {
+          "constraint": "booking_event_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking",
+          "text": "(event_id) → events.event (id)"
+        },
+        {
+          "constraint": "booking_person_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking",
+          "text": "(person_id) → core.person (id)"
+        },
+        {
+          "constraint": "booking_status_code_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking",
+          "text": "(status_code) → booking.booking_status (code)"
+        },
+        {
+          "constraint": "booking_line_quantity_check",
+          "kind": "check",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking_line",
+          "text": "(quantity > 0)"
+        },
+        {
+          "constraint": "booking_line_booking_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking_line",
+          "text": "(booking_id) → booking.booking (id)"
+        },
+        {
+          "constraint": "booking_line_ticket_type_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking_line",
+          "text": "(ticket_type_id) → events.ticket_type (id)"
+        },
+        {
+          "constraint": "seat_assignment_seat_id_session_id_key",
+          "kind": "unique",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.seat_assignment",
+          "text": "seat_id, session_id"
+        },
+        {
+          "constraint": "seat_assignment_booking_line_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.seat_assignment",
+          "text": "(booking_line_id) → booking.booking_line (id)"
+        },
+        {
+          "constraint": "seat_assignment_seat_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.seat_assignment",
+          "text": "(seat_id) → events.seat (id)"
+        },
+        {
+          "constraint": "seat_assignment_session_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.seat_assignment",
+          "text": "(session_id) → events.session (id)"
+        },
+        {
+          "constraint": "seat_location_id_row_label_number_key",
+          "kind": "unique",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "events.seat",
+          "text": "location_id, row_label, number"
+        },
+        {
+          "constraint": "seat_location_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "events.seat",
+          "text": "(location_id) → core.location (id)"
+        },
+        {
+          "constraint": "ticket_type_price_check",
+          "kind": "check",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "events.ticket_type",
+          "text": "(price >= (0)::numeric)"
+        },
+        {
+          "constraint": "ticket_type_event_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "events.ticket_type",
+          "text": "(event_id) → events.event (id)"
+        }
+      ],
+      "line": 32,
+      "method": "Book",
+      "rules": [
+        "reject:BookingManager.Book#7f171a30",
+        "derive:BookingManager.Book->PricingEngine.Price.ticketType",
+        "derive:BookingManager.Book->BookingAccess.Create.price",
+        "derive:BookingManager.Book->BookingAccess.Create.ticketType",
+        "derive:SeatingEngine.Assign->BookingAccess.AssignSeats.seats",
+        "sequence:BookingManager.Book@catch#93feee0a",
+        "gate:BookingManager.Book->BillingManager.Invoice#2425a422",
+        "derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn",
+        "derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines",
+        "derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice",
+        "reject:BookRequest.Quantity@Range"
+      ],
+      "steps": [
+        {
+          "condition": "request.Quantity > 10",
+          "exit": "throw",
+          "file": "Managers/BookingManager.cs",
+          "line": 34,
+          "rules": [
+            "reject:BookingManager.Book#7f171a30"
+          ]
+        },
+        {
+          "call": "BookingManager.Book->EventAccess.CheapestTicketType",
+          "file": "Managers/BookingManager.cs",
+          "line": 35,
+          "rules": [],
+          "steps": [],
+          "to": "EventAccess.CheapestTicketType"
+        },
+        {
+          "call": "BookingManager.Book->PricingEngine.Price",
+          "file": "Managers/BookingManager.cs",
+          "line": 36,
+          "rules": [
+            "derive:BookingManager.Book->PricingEngine.Price.ticketType"
+          ],
+          "steps": [],
+          "to": "PricingEngine.Price"
+        },
+        {
+          "call": "BookingManager.Book->BookingAccess.Create",
+          "file": "Managers/BookingManager.cs",
+          "line": 37,
+          "rules": [
+            "derive:BookingManager.Book->BookingAccess.Create.price",
+            "derive:BookingManager.Book->BookingAccess.Create.ticketType"
+          ],
+          "steps": [],
+          "to": "BookingAccess.Create"
+        },
+        {
+          "call": "BookingManager.Book->SeatingEngine.Assign",
+          "file": "Managers/BookingManager.cs",
+          "line": 40,
+          "rules": [],
+          "steps": [
+            {
+              "call": "SeatingEngine.Assign->EventAccess.FreeSeats",
+              "file": "Engines/SeatingEngine.cs",
+              "line": 24,
+              "rules": [],
+              "steps": [],
+              "to": "EventAccess.FreeSeats"
+            },
+            {
+              "call": "SeatingEngine.Assign->BookingAccess.AssignSeats",
+              "file": "Engines/SeatingEngine.cs",
+              "line": 25,
+              "rules": [
+                "derive:SeatingEngine.Assign->BookingAccess.AssignSeats.seats"
+              ],
+              "steps": [],
+              "to": "BookingAccess.AssignSeats"
+            }
+          ],
+          "to": "SeatingEngine.Assign"
+        },
+        {
+          "call": "BookingManager.Book->BookingAccess.Cancel",
+          "file": "Managers/BookingManager.cs",
+          "line": 44,
+          "rules": [
+            "sequence:BookingManager.Book@catch#93feee0a"
+          ],
+          "steps": [],
+          "to": "BookingAccess.Cancel"
+        },
+        {
+          "call": "BookingManager.Book->BillingManager.Invoice",
+          "file": "Managers/BookingManager.cs",
+          "line": 50,
+          "rules": [
+            "gate:BookingManager.Book->BillingManager.Invoice#2425a422"
+          ],
+          "steps": [
+            {
+              "call": "BillingManager.Invoice->InvoicingEngine.Compose",
+              "file": "Managers/BillingManager.cs",
+              "line": 31,
+              "rules": [],
+              "steps": [
+                {
+                  "call": "InvoicingEngine.Compose->BookingAccess.Lines",
+                  "file": "Engines/InvoicingEngine.cs",
+                  "line": 27,
+                  "rules": [],
+                  "steps": [],
+                  "to": "BookingAccess.Lines"
+                },
+                {
+                  "call": "InvoicingEngine.Compose->BillingAccess.CreateInvoice",
+                  "file": "Engines/InvoicingEngine.cs",
+                  "line": 28,
+                  "rules": [
+                    "derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn",
+                    "derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines"
+                  ],
+                  "steps": [],
+                  "to": "BillingAccess.CreateInvoice"
+                },
+                {
+                  "call": "InvoicingEngine.Compose->ClockUtility.Today",
+                  "file": "Engines/InvoicingEngine.cs",
+                  "line": 28,
+                  "rules": [],
+                  "steps": [],
+                  "to": "ClockUtility.Today"
+                }
+              ],
+              "to": "InvoicingEngine.Compose"
+            },
+            {
+              "call": "BillingManager.Invoice->MailAccess.SendInvoice",
+              "file": "Managers/BillingManager.cs",
+              "line": 32,
+              "rules": [
+                "derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice"
+              ],
+              "steps": [],
+              "to": "MailAccess.SendInvoice"
+            }
+          ],
+          "to": "BillingManager.Invoice"
+        }
+      ],
+      "tables": [
+        "billing.invoice",
+        "billing.invoice_line",
+        "booking.booking",
+        "booking.booking_line",
+        "booking.seat_assignment",
+        "core.Speakers",
+        "events.seat",
+        "events.ticket_type"
+      ]
+    },
+    {
+      "apis": [],
+      "component": "BookingManager",
+      "explanation": "`BookingManager.Cancel` reaches 1 component method. It reaches the table `booking.booking`. 4 domain rules and 4 data-store constraints are in play. No integration rule controls it.",
+      "file": "Managers/BookingManager.cs",
+      "id": "BookingManager.Cancel",
+      "in_play": [
+        {
+          "id": "lifecycle:Booking.StatusCode",
+          "kind": "lifecycle",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:Booking.BookedAt@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:Booking.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "transition:Booking.StatusCode->cancelled@BookingAccess.Cancel",
+          "kind": "transition",
+          "layer": "domain",
+          "provenance": "declared",
+          "reason": "the rule names the operation"
+        },
+        {
+          "constraint": "booking_reference_key",
+          "kind": "unique",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking",
+          "text": "reference"
+        },
+        {
+          "constraint": "booking_event_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking",
+          "text": "(event_id) → events.event (id)"
+        },
+        {
+          "constraint": "booking_person_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking",
+          "text": "(person_id) → core.person (id)"
+        },
+        {
+          "constraint": "booking_status_code_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking",
+          "text": "(status_code) → booking.booking_status (code)"
+        }
+      ],
+      "line": 55,
+      "method": "Cancel",
+      "rules": [],
+      "steps": [
+        {
+          "call": "BookingManager.Cancel->BookingAccess.Cancel",
+          "file": "Managers/BookingManager.cs",
+          "line": 55,
+          "rules": [],
+          "steps": [],
+          "to": "BookingAccess.Cancel"
+        }
+      ],
+      "tables": [
+        "booking.booking"
+      ]
+    },
+    {
+      "apis": [],
+      "component": "BookingManager",
+      "explanation": "`BookingManager.JoinWaitlist` reaches 1 component method. It reaches the table `booking.waitlist_entry`. 1 domain rule and 3 data-store constraints are in play. No integration rule controls it.",
+      "file": "Managers/BookingManager.cs",
+      "id": "BookingManager.JoinWaitlist",
+      "in_play": [
+        {
+          "id": "side-effect:WaitlistEntry.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "constraint": "waitlist_entry_event_id_person_id_key",
+          "kind": "unique",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.waitlist_entry",
+          "text": "event_id, person_id"
+        },
+        {
+          "constraint": "waitlist_entry_event_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.waitlist_entry",
+          "text": "(event_id) → events.event (id)"
+        },
+        {
+          "constraint": "waitlist_entry_person_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.waitlist_entry",
+          "text": "(person_id) → core.person (id)"
+        }
+      ],
+      "line": 57,
+      "method": "JoinWaitlist",
+      "rules": [],
+      "steps": [
+        {
+          "call": "BookingManager.JoinWaitlist->BookingAccess.AddToWaitlist",
+          "file": "Managers/BookingManager.cs",
+          "line": 57,
+          "rules": [],
+          "steps": [],
+          "to": "BookingAccess.AddToWaitlist"
+        }
+      ],
+      "tables": [
+        "booking.waitlist_entry"
+      ]
+    },
+    {
+      "apis": [],
+      "component": "CheckInManager",
+      "explanation": "`CheckInManager.CheckIn` reaches 3 component methods. `CheckInManager.CheckIn` passes `holder` to `PersonAccess.Find` as `personId`. The value comes from `BookingAccess.Holder`. It reaches the tables `booking.booking`, `booking.check_in` and `core.person`. 5 domain rules and 8 data-store constraints are in play.",
+      "file": "Managers/CheckInManager.cs",
+      "id": "CheckInManager.CheckIn",
+      "in_play": [
+        {
+          "id": "lifecycle:Booking.StatusCode",
+          "kind": "lifecycle",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:Booking.BookedAt@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:Booking.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:CheckIn.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:Person.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "constraint": "booking_reference_key",
+          "kind": "unique",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking",
+          "text": "reference"
+        },
+        {
+          "constraint": "booking_event_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking",
+          "text": "(event_id) → events.event (id)"
+        },
+        {
+          "constraint": "booking_person_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking",
+          "text": "(person_id) → core.person (id)"
+        },
+        {
+          "constraint": "booking_status_code_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.booking",
+          "text": "(status_code) → booking.booking_status (code)"
+        },
+        {
+          "constraint": "check_in_booking_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.check_in",
+          "text": "(booking_id) → booking.booking (id)"
+        },
+        {
+          "constraint": "check_in_scanned_by_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.check_in",
+          "text": "(scanned_by) → core.person (id)"
+        },
+        {
+          "constraint": "check_in_session_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "booking.check_in",
+          "text": "(session_id) → events.session (id)"
+        },
+        {
+          "constraint": "person_email_key",
+          "kind": "unique",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "core.person",
+          "text": "email"
+        }
+      ],
+      "line": 21,
+      "method": "CheckIn",
+      "rules": [
+        "derive:CheckInManager.CheckIn->PersonAccess.Find.personId"
+      ],
+      "steps": [
+        {
+          "call": "CheckInManager.CheckIn->BookingAccess.Holder",
+          "file": "Managers/CheckInManager.cs",
+          "line": 23,
+          "rules": [],
+          "steps": [],
+          "to": "BookingAccess.Holder"
+        },
+        {
+          "call": "CheckInManager.CheckIn->PersonAccess.Find",
+          "file": "Managers/CheckInManager.cs",
+          "line": 24,
+          "rules": [
+            "derive:CheckInManager.CheckIn->PersonAccess.Find.personId"
+          ],
+          "steps": [],
+          "to": "PersonAccess.Find"
+        },
+        {
+          "call": "CheckInManager.CheckIn->BookingAccess.RecordCheckIn",
+          "file": "Managers/CheckInManager.cs",
+          "line": 25,
+          "rules": [],
+          "steps": [],
+          "to": "BookingAccess.RecordCheckIn"
+        }
+      ],
+      "tables": [
+        "booking.booking",
+        "booking.check_in",
+        "core.person"
+      ]
+    },
+    {
+      "apis": [],
+      "component": "EventManager",
+      "explanation": "`EventManager.ListUpcoming` reaches 2 component methods. `EventManager.ListUpcoming` passes `_clock.Now()` to `EventAccess.SessionsAfter` as `moment`. The caller calculates the value. It reaches the table `events.session`. 1 domain rule and 2 data-store constraints are in play.",
+      "file": "Managers/EventManager.cs",
+      "id": "EventManager.ListUpcoming",
+      "in_play": [
+        {
+          "id": "side-effect:Session.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "constraint": "session_event_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "events.session",
+          "text": "(event_id) → events.event (id)"
+        },
+        {
+          "constraint": "session_location_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "events.session",
+          "text": "(location_id) → core.location (id)"
+        }
+      ],
+      "line": 24,
+      "method": "ListUpcoming",
+      "rules": [
+        "derive:EventManager.ListUpcoming->EventAccess.SessionsAfter.moment"
+      ],
+      "steps": [
+        {
+          "call": "EventManager.ListUpcoming->EventAccess.SessionsAfter",
+          "file": "Managers/EventManager.cs",
+          "line": 24,
+          "rules": [
+            "derive:EventManager.ListUpcoming->EventAccess.SessionsAfter.moment"
+          ],
+          "steps": [],
+          "to": "EventAccess.SessionsAfter"
+        },
+        {
+          "call": "EventManager.ListUpcoming->ClockUtility.Now",
+          "file": "Managers/EventManager.cs",
+          "line": 24,
+          "rules": [],
+          "steps": [],
+          "to": "ClockUtility.Now"
+        }
+      ],
+      "tables": [
+        "events.session"
+      ]
+    },
+    {
+      "apis": [],
+      "component": "EventManager",
+      "explanation": "`EventManager.Publish` reaches 1 component method. It reaches the table `events.event`. 5 domain rules and 3 data-store constraints are in play. No integration rule controls it.",
+      "file": "Managers/EventManager.cs",
+      "id": "EventManager.Publish",
+      "in_play": [
+        {
+          "id": "invariant:Event@event_period_check",
+          "kind": "invariant",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "lifecycle:Event.StatusCode",
+          "kind": "lifecycle",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:Event.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "transition:Event.StatusCode->published@EventAccess.SetStatus",
+          "kind": "transition",
+          "layer": "domain",
+          "provenance": "declared",
+          "reason": "the rule names the operation"
+        },
+        {
+          "id": "visibility:Event@event_upcoming_idx",
+          "kind": "visibility",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "constraint": "event_period_check",
+          "kind": "check",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "events.event",
+          "text": "(ends_at > starts_at)"
+        },
+        {
+          "constraint": "event_organisation_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "events.event",
+          "text": "(organisation_id) → core.organisation (id)"
+        },
+        {
+          "constraint": "event_status_code_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "events.event",
+          "text": "(status_code) → events.event_status (code)"
+        }
+      ],
+      "line": 26,
+      "method": "Publish",
+      "rules": [],
+      "steps": [
+        {
+          "call": "EventManager.Publish->EventAccess.SetStatus",
+          "file": "Managers/EventManager.cs",
+          "line": 26,
+          "rules": [],
+          "steps": [],
+          "to": "EventAccess.SetStatus"
+        }
+      ],
+      "tables": [
+        "events.event"
+      ]
+    }
+  ],
+  "rule_format": "speccen.ontology.rules/1",
+  "rules": [
+    {
+      "argument": "invoice",
+      "enforced_at": [
+        {
+          "file": "Managers/BillingManager.cs",
+          "line": 32,
+          "provenance": "declared",
+          "source": "code",
+          "text": "invoice"
+        }
+      ],
+      "explanation": "`BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "BillingManager.Invoice",
+          "type": "operation"
+        },
+        {
+          "ref": "BookingManager.Book",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "BillingManager.Invoice->MailAccess.SendInvoice",
+          "type": "call"
+        },
+        {
+          "ref": "BillingManager",
+          "type": "component"
+        },
+        {
+          "ref": "MailAccess",
+          "type": "component"
+        }
+      ],
+      "id": "derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice",
+      "kind": "derive",
+      "parameter": "invoice",
+      "provenance": "declared",
+      "source": "InvoicingEngine.Compose",
+      "statement": null
+    },
+    {
+      "argument": "receipt",
+      "enforced_at": [
+        {
+          "file": "Managers/BillingManager.cs",
+          "line": 38,
+          "provenance": "declared",
+          "source": "code",
+          "text": "receipt"
+        }
+      ],
+      "explanation": "`BillingManager.RecordPayment` passes `receipt` to `BillingAccess.AddPayment` as `receipt`. The value comes from `PaymentGatewayAccess.Capture`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "BillingManager.RecordPayment",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "BillingManager.RecordPayment->BillingAccess.AddPayment",
+          "type": "call"
+        },
+        {
+          "ref": "BillingAccess",
+          "type": "component"
+        },
+        {
+          "ref": "BillingManager",
+          "type": "component"
+        }
+      ],
+      "id": "derive:BillingManager.RecordPayment->BillingAccess.AddPayment.receipt",
+      "kind": "derive",
+      "parameter": "receipt",
+      "provenance": "declared",
+      "source": "PaymentGatewayAccess.Capture",
+      "statement": null
+    },
+    {
+      "argument": "price",
+      "enforced_at": [
+        {
+          "file": "Managers/BookingManager.cs",
+          "line": 37,
+          "provenance": "declared",
+          "source": "code",
+          "text": "price"
+        }
+      ],
+      "explanation": "`BookingManager.Book` passes `price` to `BookingAccess.Create` as `price`. The value comes from `PricingEngine.Price`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "BookingManager.Book",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "BookingManager.Book->BookingAccess.Create",
+          "type": "call"
+        },
+        {
+          "ref": "BookingAccess",
+          "type": "component"
+        },
+        {
+          "ref": "BookingManager",
+          "type": "component"
+        }
+      ],
+      "id": "derive:BookingManager.Book->BookingAccess.Create.price",
+      "kind": "derive",
+      "parameter": "price",
+      "provenance": "declared",
+      "source": "PricingEngine.Price",
+      "statement": {
+        "provenance": "inferred",
+        "text": "The booking stores the price that the pricing engine calculates."
+      }
+    },
+    {
+      "argument": "ticketType",
+      "enforced_at": [
+        {
+          "file": "Managers/BookingManager.cs",
+          "line": 37,
+          "provenance": "declared",
+          "source": "code",
+          "text": "ticketType"
+        }
+      ],
+      "explanation": "`BookingManager.Book` passes `ticketType` to `BookingAccess.Create` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "BookingManager.Book",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "BookingManager.Book->BookingAccess.Create",
+          "type": "call"
+        },
+        {
+          "ref": "BookingAccess",
+          "type": "component"
+        },
+        {
+          "ref": "BookingManager",
+          "type": "component"
+        }
+      ],
+      "id": "derive:BookingManager.Book->BookingAccess.Create.ticketType",
+      "kind": "derive",
+      "parameter": "ticketType",
+      "provenance": "declared",
+      "source": "EventAccess.CheapestTicketType",
+      "statement": null
+    },
+    {
+      "argument": "ticketType",
+      "enforced_at": [
+        {
+          "file": "Managers/BookingManager.cs",
+          "line": 36,
+          "provenance": "declared",
+          "source": "code",
+          "text": "ticketType"
+        }
+      ],
+      "explanation": "`BookingManager.Book` passes `ticketType` to `PricingEngine.Price` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "BookingManager.Book",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "BookingManager.Book->PricingEngine.Price",
+          "type": "call"
+        },
+        {
+          "ref": "BookingManager",
+          "type": "component"
+        },
+        {
+          "ref": "PricingEngine",
+          "type": "component"
+        }
+      ],
+      "id": "derive:BookingManager.Book->PricingEngine.Price.ticketType",
+      "kind": "derive",
+      "parameter": "ticketType",
+      "provenance": "declared",
+      "source": "EventAccess.CheapestTicketType",
+      "statement": null
+    },
+    {
+      "argument": "holder",
+      "enforced_at": [
+        {
+          "file": "Managers/CheckInManager.cs",
+          "line": 24,
+          "provenance": "declared",
+          "source": "code",
+          "text": "holder"
+        }
+      ],
+      "explanation": "`CheckInManager.CheckIn` passes `holder` to `PersonAccess.Find` as `personId`. The value comes from `BookingAccess.Holder`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CheckInManager.CheckIn",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CheckInManager.CheckIn->PersonAccess.Find",
+          "type": "call"
+        },
+        {
+          "ref": "CheckInManager",
+          "type": "component"
+        },
+        {
+          "ref": "PersonAccess",
+          "type": "component"
+        }
+      ],
+      "id": "derive:CheckInManager.CheckIn->PersonAccess.Find.personId",
+      "kind": "derive",
+      "parameter": "personId",
+      "provenance": "declared",
+      "source": "BookingAccess.Holder",
+      "statement": null
+    },
+    {
+      "argument": "_clock.Now()",
+      "enforced_at": [
+        {
+          "file": "Managers/EventManager.cs",
+          "line": 24,
+          "provenance": "declared",
+          "source": "code",
+          "text": "_clock.Now()"
+        }
+      ],
+      "explanation": "`EventManager.ListUpcoming` passes `_clock.Now()` to `EventAccess.SessionsAfter` as `moment`. The caller calculates the value.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "EventManager.ListUpcoming",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "EventManager.ListUpcoming->EventAccess.SessionsAfter",
+          "type": "call"
+        },
+        {
+          "ref": "EventAccess",
+          "type": "component"
+        },
+        {
+          "ref": "EventManager",
+          "type": "component"
+        }
+      ],
+      "id": "derive:EventManager.ListUpcoming->EventAccess.SessionsAfter.moment",
+      "kind": "derive",
+      "parameter": "moment",
+      "provenance": "declared",
+      "source": null,
+      "statement": null
+    },
+    {
+      "argument": "_clock.Today()",
+      "enforced_at": [
+        {
+          "file": "Engines/InvoicingEngine.cs",
+          "line": 28,
+          "provenance": "declared",
+          "source": "code",
+          "text": "_clock.Today()"
+        }
+      ],
+      "explanation": "`InvoicingEngine.Compose` passes `_clock.Today()` to `BillingAccess.CreateInvoice` as `issuedOn`. The caller calculates the value.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "BillingManager.Invoice",
+          "type": "operation"
+        },
+        {
+          "ref": "BookingManager.Book",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "InvoicingEngine.Compose->BillingAccess.CreateInvoice",
+          "type": "call"
+        },
+        {
+          "ref": "BillingAccess",
+          "type": "component"
+        },
+        {
+          "ref": "InvoicingEngine",
+          "type": "component"
+        }
+      ],
+      "id": "derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn",
+      "kind": "derive",
+      "parameter": "issuedOn",
+      "provenance": "declared",
+      "source": null,
+      "statement": null
+    },
+    {
+      "argument": "lines",
+      "enforced_at": [
+        {
+          "file": "Engines/InvoicingEngine.cs",
+          "line": 28,
+          "provenance": "declared",
+          "source": "code",
+          "text": "lines"
+        }
+      ],
+      "explanation": "`InvoicingEngine.Compose` passes `lines` to `BillingAccess.CreateInvoice` as `lines`. The value comes from `BookingAccess.Lines`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "BillingManager.Invoice",
+          "type": "operation"
+        },
+        {
+          "ref": "BookingManager.Book",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "InvoicingEngine.Compose->BillingAccess.CreateInvoice",
+          "type": "call"
+        },
+        {
+          "ref": "BillingAccess",
+          "type": "component"
+        },
+        {
+          "ref": "InvoicingEngine",
+          "type": "component"
+        }
+      ],
+      "id": "derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines",
+      "kind": "derive",
+      "parameter": "lines",
+      "provenance": "declared",
+      "source": "BookingAccess.Lines",
+      "statement": null
+    },
+    {
+      "argument": "seats",
+      "enforced_at": [
+        {
+          "file": "Engines/SeatingEngine.cs",
+          "line": 25,
+          "provenance": "declared",
+          "source": "code",
+          "text": "seats"
+        }
+      ],
+      "explanation": "`SeatingEngine.Assign` passes `seats` to `BookingAccess.AssignSeats` as `seats`. The value comes from `EventAccess.FreeSeats`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "BookingManager.Book",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "SeatingEngine.Assign->BookingAccess.AssignSeats",
+          "type": "call"
+        },
+        {
+          "ref": "BookingAccess",
+          "type": "component"
+        },
+        {
+          "ref": "SeatingEngine",
+          "type": "component"
+        }
+      ],
+      "id": "derive:SeatingEngine.Assign->BookingAccess.AssignSeats.seats",
+      "kind": "derive",
+      "parameter": "seats",
+      "provenance": "declared",
+      "source": "EventAccess.FreeSeats",
+      "statement": null
+    },
+    {
+      "calls": [
+        "BillingManager.Invoice"
+      ],
+      "condition": "price > 0",
+      "enforced_at": [
+        {
+          "file": "Managers/BookingManager.cs",
+          "line": 47,
+          "provenance": "declared",
+          "source": "code",
+          "text": "price > 0"
+        }
+      ],
+      "explanation": "`BookingManager.Book` calls `BillingManager.Invoice` only when `price > 0` is true.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "BookingManager.Book",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "BookingManager.Book->BillingManager.Invoice",
+          "type": "call"
+        },
+        {
+          "ref": "BillingManager",
+          "type": "component"
+        },
+        {
+          "ref": "BookingManager",
+          "type": "component"
+        }
+      ],
+      "id": "gate:BookingManager.Book->BillingManager.Invoice#2425a422",
+      "kind": "gate",
+      "links": [],
+      "provenance": "declared",
+      "statement": {
+        "provenance": "inferred",
+        "text": "A free booking gets no invoice."
+      }
+    },
+    {
+      "attribute": "[Range(1, 10)]",
+      "enforced_at": [
+        {
+          "file": "Contracts/BookingContracts.cs",
+          "line": 7,
+          "provenance": "declared",
+          "source": "code",
+          "text": "[Range(1, 10)]"
+        }
+      ],
+      "explanation": "`BookRequest.Quantity` has the attribute `[Range(1, 10)]`. Model binding can reject a request that breaks it.",
+      "family": "integration",
+      "governs": [
+        {
+          "provenance": "inferred",
+          "reason": "model binding enforces the attribute; the code does not show the check",
+          "ref": "BookingManager.Book",
+          "type": "operation"
+        },
+        {
+          "ref": "BookRequest",
+          "type": "model"
+        },
+        {
+          "ref": "BookRequest.Quantity",
+          "type": "property"
+        }
+      ],
+      "id": "reject:BookRequest.Quantity@Range",
+      "kind": "reject",
+      "model": "BookRequest",
+      "property": "Quantity",
+      "provenance": "declared",
+      "statement": {
+        "provenance": "inferred",
+        "text": "A booking request asks for 1 to 10 seats."
+      }
+    },
+    {
+      "condition": "request.Quantity > 10",
+      "enforced_at": [
+        {
+          "file": "Managers/BookingManager.cs",
+          "line": 34,
+          "provenance": "declared",
+          "source": "code",
+          "text": "request.Quantity > 10"
+        }
+      ],
+      "explanation": "`BookingManager.Book` throws `ArgumentException` when `request.Quantity > 10` is true. Then the 6 later component calls do not happen.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "BookingManager.Book",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "BookingManager.Book->BillingManager.Invoice",
+          "type": "call"
+        },
+        {
+          "provenance": "declared",
+          "ref": "BookingManager.Book->BookingAccess.Cancel",
+          "type": "call"
+        },
+        {
+          "provenance": "declared",
+          "ref": "BookingManager.Book->BookingAccess.Create",
+          "type": "call"
+        },
+        {
+          "provenance": "declared",
+          "ref": "BookingManager.Book->EventAccess.CheapestTicketType",
+          "type": "call"
+        },
+        {
+          "provenance": "declared",
+          "ref": "BookingManager.Book->PricingEngine.Price",
+          "type": "call"
+        },
+        {
+          "provenance": "inferred",
+          "ref": "BookingManager.Book->SeatingEngine.Assign",
+          "type": "call"
+        },
+        {
+          "ref": "BookingManager",
+          "type": "component"
+        }
+      ],
+      "id": "reject:BookingManager.Book#7f171a30",
+      "kind": "reject",
+      "links": [],
+      "provenance": "declared",
+      "returns": null,
+      "statement": {
+        "provenance": "inferred",
+        "text": "One booking can have at most 10 seats."
+      },
+      "stops": [
+        "BillingManager.Invoice",
+        "BookingAccess.Cancel",
+        "BookingAccess.Create",
+        "EventAccess.CheapestTicketType",
+        "PricingEngine.Price",
+        "SeatingEngine.Assign"
+      ],
+      "throws": "ArgumentException"
+    },
+    {
+      "attribute": "[Range(0.01, 100000)]",
+      "enforced_at": [
+        {
+          "file": "Contracts/BillingContracts.cs",
+          "line": 31,
+          "provenance": "declared",
+          "source": "code",
+          "text": "[Range(0.01, 100000)]"
+        }
+      ],
+      "explanation": "`PaymentRequest.Amount` has the attribute `[Range(0.01, 100000)]`. Model binding can reject a request that breaks it.",
+      "family": "integration",
+      "governs": [
+        {
+          "provenance": "inferred",
+          "reason": "model binding enforces the attribute; the code does not show the check",
+          "ref": "BillingManager.RecordPayment",
+          "type": "operation"
+        },
+        {
+          "ref": "PaymentRequest",
+          "type": "model"
+        },
+        {
+          "ref": "PaymentRequest.Amount",
+          "type": "property"
+        }
+      ],
+      "id": "reject:PaymentRequest.Amount@Range",
+      "kind": "reject",
+      "model": "PaymentRequest",
+      "property": "Amount",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "attribute": "[MaxLength(20)]",
+      "enforced_at": [
+        {
+          "file": "Contracts/BillingContracts.cs",
+          "line": 31,
+          "provenance": "declared",
+          "source": "code",
+          "text": "[MaxLength(20)]"
+        }
+      ],
+      "explanation": "`PaymentRequest.MethodCode` has the attribute `[MaxLength(20)]`. Model binding can reject a request that breaks it.",
+      "family": "integration",
+      "governs": [
+        {
+          "provenance": "inferred",
+          "reason": "model binding enforces the attribute; the code does not show the check",
+          "ref": "BillingManager.RecordPayment",
+          "type": "operation"
+        },
+        {
+          "ref": "PaymentRequest",
+          "type": "model"
+        },
+        {
+          "ref": "PaymentRequest.MethodCode",
+          "type": "property"
+        }
+      ],
+      "id": "reject:PaymentRequest.MethodCode@MaxLength",
+      "kind": "reject",
+      "model": "PaymentRequest",
+      "property": "MethodCode",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "attribute": "[Required]",
+      "enforced_at": [
+        {
+          "file": "Contracts/BillingContracts.cs",
+          "line": 33,
+          "provenance": "declared",
+          "source": "code",
+          "text": "[Required]"
+        }
+      ],
+      "explanation": "`RefundRequest.Reason` has the attribute `[Required]`. Model binding can reject a request that breaks it.",
+      "family": "integration",
+      "governs": [
+        {
+          "provenance": "inferred",
+          "reason": "model binding enforces the attribute; the code does not show the check",
+          "ref": "BillingManager.Refund",
+          "type": "operation"
+        },
+        {
+          "ref": "RefundRequest",
+          "type": "model"
+        },
+        {
+          "ref": "RefundRequest.Reason",
+          "type": "property"
+        }
+      ],
+      "id": "reject:RefundRequest.Reason@Required",
+      "kind": "reject",
+      "model": "RefundRequest",
+      "property": "Reason",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "catches": "NoSeatsLeftException",
+      "enforced_at": [
+        {
+          "file": "Managers/BookingManager.cs",
+          "line": 42,
+          "provenance": "declared",
+          "source": "code",
+          "text": "catch (NoSeatsLeftException)"
+        }
+      ],
+      "explanation": "When `NoSeatsLeftException` occurs in `SeatingEngine.Assign`, `BookingManager.Book` calls `BookingAccess.Cancel`. Then it throws the error again.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "BookingManager.Book",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "BookingManager.Book->BookingAccess.Cancel",
+          "type": "call"
+        },
+        {
+          "provenance": "inferred",
+          "ref": "BookingManager.Book->SeatingEngine.Assign",
+          "type": "call"
+        },
+        {
+          "ref": "BookingAccess",
+          "type": "component"
+        },
+        {
+          "ref": "BookingManager",
+          "type": "component"
+        },
+        {
+          "ref": "SeatingEngine",
+          "type": "component"
+        }
+      ],
+      "id": "sequence:BookingManager.Book@catch#93feee0a",
+      "kind": "sequence",
+      "protects": [
+        "SeatingEngine.Assign"
+      ],
+      "provenance": "declared",
+      "rethrows": true,
+      "statement": {
+        "provenance": "inferred",
+        "text": "When no seats are left, the booking is cancelled."
+      },
+      "undoes": [
+        "BookingAccess.Cancel"
+      ]
+    }
+  ],
+  "sites": [
+    {
+      "calls": [
+        "call:BillingManager.Invoice->InvoicingEngine.Compose"
+      ],
+      "file": "Managers/BillingManager.cs",
+      "from": "BillingManager.Invoice",
+      "line": 31,
+      "to": "InvoicingEngine.Compose"
+    },
+    {
+      "calls": [
+        "call:BillingManager.Invoice->MailAccess.SendInvoice"
+      ],
+      "file": "Managers/BillingManager.cs",
+      "from": "BillingManager.Invoice",
+      "line": 32,
+      "to": "MailAccess.SendInvoice"
+    },
+    {
+      "calls": [
+        "call:BillingManager.RecordPayment->PaymentGatewayAccess.Capture"
+      ],
+      "file": "Managers/BillingManager.cs",
+      "from": "BillingManager.RecordPayment",
+      "line": 37,
+      "to": "PaymentGatewayAccess.Capture"
+    },
+    {
+      "calls": [
+        "call:BillingManager.RecordPayment->BillingAccess.AddPayment"
+      ],
+      "file": "Managers/BillingManager.cs",
+      "from": "BillingManager.RecordPayment",
+      "line": 38,
+      "to": "BillingAccess.AddPayment"
+    },
+    {
+      "calls": [
+        "call:BillingManager.Refund->PaymentGatewayAccess.Refund"
+      ],
+      "file": "Managers/BillingManager.cs",
+      "from": "BillingManager.Refund",
+      "line": 44,
+      "to": "PaymentGatewayAccess.Refund"
+    },
+    {
+      "calls": [
+        "call:BillingManager.Refund->BillingAccess.AddRefund"
+      ],
+      "file": "Managers/BillingManager.cs",
+      "from": "BillingManager.Refund",
+      "line": 45,
+      "to": "BillingAccess.AddRefund"
+    },
+    {
+      "calls": [
+        "call:BookingManager.Book->EventAccess.CheapestTicketType"
+      ],
+      "file": "Managers/BookingManager.cs",
+      "from": "BookingManager.Book",
+      "line": 35,
+      "to": "EventAccess.CheapestTicketType"
+    },
+    {
+      "calls": [
+        "call:BookingManager.Book->PricingEngine.Price"
+      ],
+      "file": "Managers/BookingManager.cs",
+      "from": "BookingManager.Book",
+      "line": 36,
+      "to": "PricingEngine.Price"
+    },
+    {
+      "calls": [
+        "call:BookingManager.Book->BookingAccess.Create"
+      ],
+      "file": "Managers/BookingManager.cs",
+      "from": "BookingManager.Book",
+      "line": 37,
+      "to": "BookingAccess.Create"
+    },
+    {
+      "calls": [
+        "call:BookingManager.Book->SeatingEngine.Assign"
+      ],
+      "file": "Managers/BookingManager.cs",
+      "from": "BookingManager.Book",
+      "line": 40,
+      "to": "SeatingEngine.Assign"
+    },
+    {
+      "calls": [
+        "call:BookingManager.Book->BookingAccess.Cancel"
+      ],
+      "file": "Managers/BookingManager.cs",
+      "from": "BookingManager.Book",
+      "line": 44,
+      "to": "BookingAccess.Cancel"
+    },
+    {
+      "calls": [
+        "call:BookingManager.Book->BillingManager.Invoice"
+      ],
+      "file": "Managers/BookingManager.cs",
+      "from": "BookingManager.Book",
+      "line": 50,
+      "to": "BillingManager.Invoice"
+    },
+    {
+      "calls": [
+        "call:BookingManager.Cancel->BookingAccess.Cancel"
+      ],
+      "file": "Managers/BookingManager.cs",
+      "from": "BookingManager.Cancel",
+      "line": 55,
+      "to": "BookingAccess.Cancel"
+    },
+    {
+      "calls": [
+        "call:BookingManager.JoinWaitlist->BookingAccess.AddToWaitlist"
+      ],
+      "file": "Managers/BookingManager.cs",
+      "from": "BookingManager.JoinWaitlist",
+      "line": 57,
+      "to": "BookingAccess.AddToWaitlist"
+    },
+    {
+      "calls": [
+        "call:BookingsController.CheckIn->CheckInManager.CheckIn"
+      ],
+      "file": "Clients/BookingsController.cs",
+      "from": "BookingsController.CheckIn",
+      "line": 27,
+      "to": "CheckInManager.CheckIn"
+    },
+    {
+      "calls": [
+        "call:BookingsController.Delete->BookingManager.Cancel"
+      ],
+      "file": "Clients/BookingsController.cs",
+      "from": "BookingsController.Delete",
+      "line": 24,
+      "to": "BookingManager.Cancel"
+    },
+    {
+      "calls": [
+        "call:BookingsController.Post->BookingManager.Book"
+      ],
+      "file": "Clients/BookingsController.cs",
+      "from": "BookingsController.Post",
+      "line": 21,
+      "to": "BookingManager.Book"
+    },
+    {
+      "calls": [
+        "call:CheckInManager.CheckIn->BookingAccess.Holder"
+      ],
+      "file": "Managers/CheckInManager.cs",
+      "from": "CheckInManager.CheckIn",
+      "line": 23,
+      "to": "BookingAccess.Holder"
+    },
+    {
+      "calls": [
+        "call:CheckInManager.CheckIn->PersonAccess.Find"
+      ],
+      "file": "Managers/CheckInManager.cs",
+      "from": "CheckInManager.CheckIn",
+      "line": 24,
+      "to": "PersonAccess.Find"
+    },
+    {
+      "calls": [
+        "call:CheckInManager.CheckIn->BookingAccess.RecordCheckIn"
+      ],
+      "file": "Managers/CheckInManager.cs",
+      "from": "CheckInManager.CheckIn",
+      "line": 25,
+      "to": "BookingAccess.RecordCheckIn"
+    },
+    {
+      "calls": [
+        "call:EventManager.ListUpcoming->ClockUtility.Now"
+      ],
+      "file": "Managers/EventManager.cs",
+      "from": "EventManager.ListUpcoming",
+      "line": 24,
+      "to": "ClockUtility.Now"
+    },
+    {
+      "calls": [
+        "call:EventManager.ListUpcoming->EventAccess.SessionsAfter"
+      ],
+      "file": "Managers/EventManager.cs",
+      "from": "EventManager.ListUpcoming",
+      "line": 24,
+      "to": "EventAccess.SessionsAfter"
+    },
+    {
+      "calls": [
+        "call:EventManager.Publish->EventAccess.SetStatus"
+      ],
+      "file": "Managers/EventManager.cs",
+      "from": "EventManager.Publish",
+      "line": 26,
+      "to": "EventAccess.SetStatus"
+    },
+    {
+      "calls": [
+        "call:EventsController.Publish->EventManager.Publish"
+      ],
+      "file": "Clients/EventsController.cs",
+      "from": "EventsController.Publish",
+      "line": 22,
+      "to": "EventManager.Publish"
+    },
+    {
+      "calls": [
+        "call:EventsController.Upcoming->EventManager.ListUpcoming"
+      ],
+      "file": "Clients/EventsController.cs",
+      "from": "EventsController.Upcoming",
+      "line": 19,
+      "to": "EventManager.ListUpcoming"
+    },
+    {
+      "calls": [
+        "call:InvoicingEngine.Compose->BookingAccess.Lines"
+      ],
+      "file": "Engines/InvoicingEngine.cs",
+      "from": "InvoicingEngine.Compose",
+      "line": 27,
+      "to": "BookingAccess.Lines"
+    },
+    {
+      "calls": [
+        "call:InvoicingEngine.Compose->BillingAccess.CreateInvoice"
+      ],
+      "file": "Engines/InvoicingEngine.cs",
+      "from": "InvoicingEngine.Compose",
+      "line": 28,
+      "to": "BillingAccess.CreateInvoice"
+    },
+    {
+      "calls": [
+        "call:InvoicingEngine.Compose->ClockUtility.Today"
+      ],
+      "file": "Engines/InvoicingEngine.cs",
+      "from": "InvoicingEngine.Compose",
+      "line": 28,
+      "to": "ClockUtility.Today"
+    },
+    {
+      "calls": [
+        "call:SeatingEngine.Assign->EventAccess.FreeSeats"
+      ],
+      "file": "Engines/SeatingEngine.cs",
+      "from": "SeatingEngine.Assign",
+      "line": 24,
+      "to": "EventAccess.FreeSeats"
+    },
+    {
+      "calls": [
+        "call:SeatingEngine.Assign->BookingAccess.AssignSeats"
+      ],
+      "file": "Engines/SeatingEngine.cs",
+      "from": "SeatingEngine.Assign",
+      "line": 25,
+      "to": "BookingAccess.AssignSeats"
+    }
+  ],
+  "stale": []
+}

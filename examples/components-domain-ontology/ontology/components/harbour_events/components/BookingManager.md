@@ -31,13 +31,13 @@ description: "Manager BookingManager: operations, calls and links"
 - Contract: `IBookingManager.Book`
 - Takes: [`BookRequest`](../models/BookRequest.md)
 - Returns: [`BookingDto`](../models/BookingDto.md)
-- Reaches: `BillingAccess.CreateInvoice`, `BillingManager.Invoice`, `BookingAccess.AssignSeats`, `BookingAccess.Create`, `BookingAccess.Lines`, `ClockUtility.Today`, `EventAccess.CheapestTicketType`, `EventAccess.FreeSeats`, `InvoicingEngine.Compose`, `MailAccess.SendInvoice`, `PricingEngine.Price`, `SeatingEngine.Assign`
+- Reaches: `BillingAccess.CreateInvoice`, `BillingManager.Invoice`, `BookingAccess.AssignSeats`, `BookingAccess.Cancel`, `BookingAccess.Create`, `BookingAccess.Lines`, `ClockUtility.Today`, `EventAccess.CheapestTicketType`, `EventAccess.FreeSeats`, `InvoicingEngine.Compose`, `MailAccess.SendInvoice`, `PricingEngine.Price`, `SeatingEngine.Assign`
 - Tables: `billing.invoice`, `billing.invoice_line`, `booking.booking`, `booking.booking_line`, `booking.seat_assignment`, `core.Speakers`, `events.seat`, `events.ticket_type`
 - External APIs: `MailAccess`
 
 ### Cancel
 
-`Managers/BookingManager.cs:43`
+`Managers/BookingManager.cs:55`
 
 - Signature: `Task Cancel(long bookingId)`
 - Contract: `IBookingManager.Cancel`
@@ -49,7 +49,7 @@ description: "Manager BookingManager: operations, calls and links"
 
 ### JoinWaitlist
 
-`Managers/BookingManager.cs:45`
+`Managers/BookingManager.cs:57`
 
 - Signature: `Task JoinWaitlist(long eventId, long personId)`
 - Contract: `IBookingManager.JoinWaitlist`
@@ -63,13 +63,14 @@ description: "Manager BookingManager: operations, calls and links"
 
 | From | To | Provenance | Allowed | At | Id |
 |---|---|---|---|---|---|
-| `BookingManager.Book` | `BillingManager.Invoice` | declared: registered at Program.cs:12 | **no** | `Managers/BookingManager.cs:39` | `call:BookingManager.Book->BillingManager.Invoice` |
-| `BookingManager.Book` | `BookingAccess.Create` | declared: registered at Program.cs:16 | yes | `Managers/BookingManager.cs:36` | `call:BookingManager.Book->BookingAccess.Create` |
-| `BookingManager.Book` | `EventAccess.CheapestTicketType` | declared: registered at Program.cs:17 | yes | `Managers/BookingManager.cs:34` | `call:BookingManager.Book->EventAccess.CheapestTicketType` |
-| `BookingManager.Book` | `PricingEngine.Price` | declared: registered at Program.cs:14 | yes | `Managers/BookingManager.cs:35` | `call:BookingManager.Book->PricingEngine.Price` |
-| `BookingManager.Book` | `SeatingEngine.Assign` | inferred: only implementer of ISeatingEngine (not registered) | yes | `Managers/BookingManager.cs:37` | `call:BookingManager.Book->SeatingEngine.Assign` |
-| `BookingManager.Cancel` | `BookingAccess.Cancel` | declared: registered at Program.cs:16 | yes | `Managers/BookingManager.cs:43` | `call:BookingManager.Cancel->BookingAccess.Cancel` |
-| `BookingManager.JoinWaitlist` | `BookingAccess.AddToWaitlist` | declared: registered at Program.cs:16 | yes | `Managers/BookingManager.cs:45` | `call:BookingManager.JoinWaitlist->BookingAccess.AddToWaitlist` |
+| `BookingManager.Book` | `BillingManager.Invoice` | declared: registered at Program.cs:12 | **no** | `Managers/BookingManager.cs:50` | `call:BookingManager.Book->BillingManager.Invoice` |
+| `BookingManager.Book` | `BookingAccess.Cancel` | declared: registered at Program.cs:16 | yes | `Managers/BookingManager.cs:44` | `call:BookingManager.Book->BookingAccess.Cancel` |
+| `BookingManager.Book` | `BookingAccess.Create` | declared: registered at Program.cs:16 | yes | `Managers/BookingManager.cs:37` | `call:BookingManager.Book->BookingAccess.Create` |
+| `BookingManager.Book` | `EventAccess.CheapestTicketType` | declared: registered at Program.cs:17 | yes | `Managers/BookingManager.cs:35` | `call:BookingManager.Book->EventAccess.CheapestTicketType` |
+| `BookingManager.Book` | `PricingEngine.Price` | declared: registered at Program.cs:14 | yes | `Managers/BookingManager.cs:36` | `call:BookingManager.Book->PricingEngine.Price` |
+| `BookingManager.Book` | `SeatingEngine.Assign` | inferred: only implementer of ISeatingEngine (not registered) | yes | `Managers/BookingManager.cs:40` | `call:BookingManager.Book->SeatingEngine.Assign` |
+| `BookingManager.Cancel` | `BookingAccess.Cancel` | declared: registered at Program.cs:16 | yes | `Managers/BookingManager.cs:55` | `call:BookingManager.Cancel->BookingAccess.Cancel` |
+| `BookingManager.JoinWaitlist` | `BookingAccess.AddToWaitlist` | declared: registered at Program.cs:16 | yes | `Managers/BookingManager.cs:57` | `call:BookingManager.JoinWaitlist->BookingAccess.AddToWaitlist` |
 
 ## Calls in
 

@@ -67,3 +67,13 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | The arch-ontology-components-behaviour skill built in seven plan phases; T-1 to T-16 seen red, then green; 138 arch tests, code-review and sdd-implementation suites and the guardrail check pass |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | The behaviour skill is built; 16 proof-1 tests red first, then green; register clean at level light; five local deviations decided under delegation |
+
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Three outcome seeds written; feature node, specification and test register graduated; eight binding ADRs and the graduation proposal wait for the review round |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | arch-ontology-components-behaviour delivered — integration rules and an explained page per operation; review round and graduation proposal pending |
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | The system inventory now explains how each operation behaves and which business rules control it |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | One page per operation now explains how it behaves, which business rules control each step, and which rules and constraints are in play |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | New skill arch-ontology-components-behaviour (scanner, model, view, entry script) on the existing scanners; rule model, index and readers extended; fixture, tests and a four-layer sample |

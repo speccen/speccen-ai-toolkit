@@ -12,7 +12,7 @@ description: "Components layer of harbour_events: components by role, operations
 
 Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_events/summary.md).
 
-17 components, 9 operations, 29 calls, 15 data links, 2 API links, 25 models. Provenance: `declared` read from the code; `inferred` by a rule or convention (reason given); `certified` confirmed in `certified.json`.
+17 components, 9 operations, 30 calls, 15 data links, 2 API links, 25 models. Provenance: `declared` read from the code; `inferred` by a rule or convention (reason given); `certified` confirmed in `certified.json`.
 
 ## Components by role
 
@@ -65,7 +65,7 @@ Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_e
 | [`BillingManager.Invoice`](components/BillingManager.md#invoice) | — | — | 5 methods | `billing.invoice`, `billing.invoice_line`, `booking.booking_line` | MailAccess |
 | [`BillingManager.RecordPayment`](components/BillingManager.md#recordpayment) | [`PaymentRequest`](models/PaymentRequest.md) | [`PaymentReceipt`](models/PaymentReceipt.md) | 2 methods | `billing.payment` | PaymentGateway |
 | [`BillingManager.Refund`](components/BillingManager.md#refund) | [`RefundRequest`](models/RefundRequest.md) | — | 2 methods | `billing.refund` | PaymentGateway |
-| [`BookingManager.Book`](components/BookingManager.md#book) | [`BookRequest`](models/BookRequest.md) | [`BookingDto`](models/BookingDto.md) | 12 methods | `billing.invoice`, `billing.invoice_line`, `booking.booking`, `booking.booking_line`, `booking.seat_assignment`, `core.Speakers`, `events.seat`, `events.ticket_type` | MailAccess |
+| [`BookingManager.Book`](components/BookingManager.md#book) | [`BookRequest`](models/BookRequest.md) | [`BookingDto`](models/BookingDto.md) | 13 methods | `billing.invoice`, `billing.invoice_line`, `booking.booking`, `booking.booking_line`, `booking.seat_assignment`, `core.Speakers`, `events.seat`, `events.ticket_type` | MailAccess |
 | [`BookingManager.Cancel`](components/BookingManager.md#cancel) | — | — | 1 method | `booking.booking` | — |
 | [`BookingManager.JoinWaitlist`](components/BookingManager.md#joinwaitlist) | — | — | 1 method | `booking.waitlist_entry` | — |
 | [`CheckInManager.CheckIn`](components/CheckInManager.md#checkin) | — | — | 3 methods | `booking.booking`, `booking.check_in`, `core.person` | — |
@@ -150,7 +150,7 @@ Types exchanged between components, those reachable from them through properties
 
 ## Needs attention
 
-- Call the taxonomy does not allow: `BookingManager.Book` → `BillingManager.Invoice` (`Managers/BookingManager.cs:39`).
+- Call the taxonomy does not allow: `BookingManager.Book` → `BillingManager.Invoice` (`Managers/BookingManager.cs:50`).
 - Entity without a table: [`Speaker`](models/Speaker.md) → `core.Speakers` is not in `schema.json`.
 
 ## Configuration keys

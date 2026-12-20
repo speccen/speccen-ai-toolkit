@@ -1087,6 +1087,13 @@ enforcement points and provenance. A phase reads it like the other layers, throu
 [`references/system-ontology.md`](references/system-ontology.md), when the work touches how an
 entity's state is written, guarded, saved, filtered or raised as an event.
 
+The **behaviour layer** (`arch-ontology-components-behaviour`) adds the integration rules of a
+codebase: gates, routes, rejects, sequences and derived arguments on the operations' call chains,
+linked to the domain layer, with one page per operation that explains its behaviour. A phase
+reads its operation pages through [`references/system-ontology.md`](references/system-ontology.md)
+when the work touches a call between components, a condition around a call, a validator or an
+event handler.
+
 **Data probes** (`arch-data-probe`) answer "which data is missing?" with approved,
 aggregate-only queries, and record hypotheses, counts and conclusions in
 `.speccen/diagnostics/<id>/probe.md`. Only the person starts one. A phase may cite a probe

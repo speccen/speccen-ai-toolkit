@@ -33,9 +33,10 @@ None.
 
 | From | To | Provenance | Allowed | At | Id |
 |---|---|---|---|---|---|
-| `BookingManager.Book` | `BookingAccess.Create` | declared: registered at Program.cs:16 | yes | `Managers/BookingManager.cs:36` | `call:BookingManager.Book->BookingAccess.Create` |
-| `BookingManager.Cancel` | `BookingAccess.Cancel` | declared: registered at Program.cs:16 | yes | `Managers/BookingManager.cs:43` | `call:BookingManager.Cancel->BookingAccess.Cancel` |
-| `BookingManager.JoinWaitlist` | `BookingAccess.AddToWaitlist` | declared: registered at Program.cs:16 | yes | `Managers/BookingManager.cs:45` | `call:BookingManager.JoinWaitlist->BookingAccess.AddToWaitlist` |
+| `BookingManager.Book` | `BookingAccess.Cancel` | declared: registered at Program.cs:16 | yes | `Managers/BookingManager.cs:44` | `call:BookingManager.Book->BookingAccess.Cancel` |
+| `BookingManager.Book` | `BookingAccess.Create` | declared: registered at Program.cs:16 | yes | `Managers/BookingManager.cs:37` | `call:BookingManager.Book->BookingAccess.Create` |
+| `BookingManager.Cancel` | `BookingAccess.Cancel` | declared: registered at Program.cs:16 | yes | `Managers/BookingManager.cs:55` | `call:BookingManager.Cancel->BookingAccess.Cancel` |
+| `BookingManager.JoinWaitlist` | `BookingAccess.AddToWaitlist` | declared: registered at Program.cs:16 | yes | `Managers/BookingManager.cs:57` | `call:BookingManager.JoinWaitlist->BookingAccess.AddToWaitlist` |
 | `CheckInManager.CheckIn` | `BookingAccess.Holder` | declared: registered at Program.cs:16 | yes | `Managers/CheckInManager.cs:23` | `call:CheckInManager.CheckIn->BookingAccess.Holder` |
 | `CheckInManager.CheckIn` | `BookingAccess.RecordCheckIn` | declared: registered at Program.cs:16 | yes | `Managers/CheckInManager.cs:25` | `call:CheckInManager.CheckIn->BookingAccess.RecordCheckIn` |
 | `InvoicingEngine.Compose` | `BookingAccess.Lines` | declared: registered at Program.cs:16 | yes | `Engines/InvoicingEngine.cs:27` | `call:InvoicingEngine.Compose->BookingAccess.Lines` |

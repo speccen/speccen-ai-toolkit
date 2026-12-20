@@ -25,6 +25,7 @@ type: Index
 - [Chesterton fence and dependency policy](./features/2026-12-19.chesterton_fence_and_dependency_policy/node.md) — active
 - [Factory mode](./features/2026-12-19.factory_mode/node.md) — active
 - [Components domain](./features/2026-12-19.components_domain/node.md) — active
+- [arch-ontology-components-behaviour](./features/2026-12-20.components_behaviour/node.md) — active
 
 ## Decisions
 - [Searches share the phase's `model` tier — no separate search key](./decisions/2026-11-05.code_search_tier.md) — active

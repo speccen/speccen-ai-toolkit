@@ -1,0 +1,53 @@
+---
+type: "Operation"
+kind: "ontology-behaviour"
+codebase: "harbour_events"
+operation: "BillingManager.Invoice"
+description: "How BillingManager.Invoice behaves: 3 integration rules, 12 rules and constraints in play"
+---
+
+# BillingManager.Invoice
+
+[Summary](../summary.md) · [Component](../../../components/harbour_events/components/BillingManager.md)
+
+`BillingManager.Invoice` reaches 5 component methods. `InvoicingEngine.Compose` passes `_clock.Today()` to `BillingAccess.CreateInvoice` as `issuedOn`. The caller calculates the value. `InvoicingEngine.Compose` passes `lines` to `BillingAccess.CreateInvoice` as `lines`. The value comes from `BookingAccess.Lines`. `BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`. It reaches the tables `billing.invoice`, `billing.invoice_line` and `booking.booking_line`. 4 domain rules and 8 data-store constraints are in play.
+
+## Steps
+
+- calls `InvoicingEngine.Compose` at `Managers/BillingManager.cs:31`
+  - calls `BookingAccess.Lines` at `Engines/InvoicingEngine.cs:27`
+  - calls `BillingAccess.CreateInvoice` at `Engines/InvoicingEngine.cs:28` · `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn` · `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines`
+  - calls `ClockUtility.Today` at `Engines/InvoicingEngine.cs:28`
+- calls `MailAccess.SendInvoice` at `Managers/BillingManager.cs:32` · `derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice`
+
+## Rules triggering the behaviour
+
+| Rule | Kind | Explanation | Where | Provenance | Depends on | Statement |
+|---|---|---|---|---|---|---|
+| `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn` | derive | `InvoicingEngine.Compose` passes `_clock.Today()` to `BillingAccess.CreateInvoice` as `issuedOn`. The caller calculates the value. | `Engines/InvoicingEngine.cs:28` (declared) | declared | — | — |
+| `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines` | derive | `InvoicingEngine.Compose` passes `lines` to `BillingAccess.CreateInvoice` as `lines`. The value comes from `BookingAccess.Lines`. | `Engines/InvoicingEngine.cs:28` (declared) | declared | — | — |
+| `derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice` | derive | `BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`. | `Managers/BillingManager.cs:32` (declared) | declared | — | — |
+
+## Conditions and constraints
+
+| Source | Condition or constraint | Where | Provenance |
+|---|---|---|---|
+| [`billing.invoice`](../../../data-stores/harbour_events/tables/billing.invoice.md) check `invoice_party_check` | `((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))` | database | inferred — the chain reaches its table |
+| [`billing.invoice`](../../../data-stores/harbour_events/tables/billing.invoice.md) unique `invoice_number_key` | `number` | database | inferred — the chain reaches its table |
+| [`billing.invoice`](../../../data-stores/harbour_events/tables/billing.invoice.md) foreign key `invoice_booking_id_fkey` | `(booking_id) → booking.booking (id)` | database | inferred — the chain reaches its table |
+| [`billing.invoice`](../../../data-stores/harbour_events/tables/billing.invoice.md) foreign key `invoice_organisation_id_fkey` | `(organisation_id) → core.organisation (id)` | database | inferred — the chain reaches its table |
+| [`billing.invoice_line`](../../../data-stores/harbour_events/tables/billing.invoice_line.md) foreign key `invoice_line_invoice_id_fkey` | `(invoice_id) → billing.invoice (id)` | database | inferred — the chain reaches its table |
+| [`booking.booking_line`](../../../data-stores/harbour_events/tables/booking.booking_line.md) check `booking_line_quantity_check` | `(quantity > 0)` | database | inferred — the chain reaches its table |
+| [`booking.booking_line`](../../../data-stores/harbour_events/tables/booking.booking_line.md) foreign key `booking_line_booking_id_fkey` | `(booking_id) → booking.booking (id)` | database | inferred — the chain reaches its table |
+| [`booking.booking_line`](../../../data-stores/harbour_events/tables/booking.booking_line.md) foreign key `booking_line_ticket_type_id_fkey` | `(ticket_type_id) → events.ticket_type (id)` | database | inferred — the chain reaches its table |
+
+## Invariants in play
+
+| Domain rule | Kind | Link provenance | Why it is in play |
+|---|---|---|---|
+| `invariant:Invoice@invoice_party_check` | invariant | inferred | the chain reaches its table |
+| `side-effect:BookingLine.created_at@default` | side-effect | inferred | the chain reaches its table |
+| `side-effect:Invoice.created_at@default` | side-effect | inferred | the chain reaches its table |
+| `side-effect:InvoiceLine.created_at@default` | side-effect | inferred | the chain reaches its table |
+
+The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).
