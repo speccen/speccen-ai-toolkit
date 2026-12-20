@@ -4,6 +4,16 @@ type: Index
 
 # behaviour-ontology-navigation — Analysis Bundle
 
+## Architecture Decision Records
+
+| ADR | Date | Status | Description |
+|---|---|---|---|
+| [2026-12-20.anchor_keys_for_ontology_elements](./adrs/2026-12-20.anchor_keys_for_ontology_elements.md) | 2026-12-20 | PENDING | Every ontology element is addressed as `<key>=<element id>`, with the keys of the JavaScript viewers plus `e=` and `r=` |
+| [2026-12-20.state_changes_joined_from_the_domain_layer](./adrs/2026-12-20.state_changes_joined_from_the_domain_layer.md) | 2026-12-20 | PENDING | State changes on a behaviour step come from the domain layer's transition and reaction rules, joined by method |
+| [2026-12-20.state_changes_stored_on_steps](./adrs/2026-12-20.state_changes_stored_on_steps.md) | 2026-12-20 | PENDING | A step's state changes are stored additively in `behaviour.json` as `state_changes` |
+| [2026-12-20.view_links_to_the_owning_layer](./adrs/2026-12-20.view_links_to_the_owning_layer.md) | 2026-12-20 | PENDING | A layer's view links to the view of the layer that owns a fact and does not draw it again |
+| [2026-12-20.views_link_by_relative_path_and_hash](./adrs/2026-12-20.views_link_by_relative_path_and_hash.md) | 2026-12-20 | PENDING | The ontology views link to each other by relative path plus a deep-link hash; every view opens the element named in its hash |
+
 ## Bundle Control
 
 | File | Type | Description |
@@ -28,6 +38,13 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-02-code-analysis/phase.md) | Phase | COMPLETE | The four views and the behaviour pages read; every link target and the state-change join exist in the data; the domain view has no anchors; a search box meets the no-JavaScript decision |
 | [summary](./phase-02-code-analysis/summary.md) | Summary | COMPLETE | Every link target and the state-change join exist in the models; the gaps are rendering only; the search box meets the no-JavaScript decision (O-8) |
+
+### Phase 03 — Compliance & Review
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Five binding placeholders written (DD-2, 3, 4, 7, 11); open questions O-2, 3, 6, 7, 8, 9 answered under delegation; compliant with every standing ADR, no override; Definition of Ready met |
+| [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Compliant with every standing ADR, no override; 6 open questions answered under delegation; 5 binding placeholders wait for the review round; Definition of Ready met |
 
 ## Files
 

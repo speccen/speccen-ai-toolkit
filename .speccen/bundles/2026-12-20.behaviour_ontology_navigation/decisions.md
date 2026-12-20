@@ -40,7 +40,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Alternatives** | (a) Embed a small chain diagram in each operation card. (b) Both. |
 | **Materiality** | MATERIAL — unconfirmed (sets the shape of the human view) |
 | **Reach** | binding (B-1) — sets that a layer's view links to the layer that owns a fact instead of drawing it again; later views follow it |
-| **ADR** | written at the start of Phase 03 |
+| **ADR** | [2026-12-20.view_links_to_the_owning_layer](./adrs/2026-12-20.view_links_to_the_owning_layer.md) — binding placeholder, written at the start of Phase 03 |
 | **Status** | DELEGATED |
 
 <a id="dd-3"></a>
@@ -57,7 +57,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Alternatives** | (a) One combined view for all layers. (b) Absolute links from a configured base URL. |
 | **Materiality** | MATERIAL — unconfirmed (a contract between the views) |
 | **Reach** | binding (B-1) — every later layer view must accept and emit these links |
-| **ADR** | written at the start of Phase 03 |
+| **ADR** | [2026-12-20.views_link_by_relative_path_and_hash](./adrs/2026-12-20.views_link_by_relative_path_and_hash.md) — binding placeholder, written at the start of Phase 03 |
 | **Status** | DELEGATED |
 
 <a id="dd-4"></a>
@@ -74,7 +74,7 @@ description: Decisions taken under delegation — review, adopt or override
 | **Alternatives** | (a) The behaviour scanner finds state writes itself. (b) Show state changes only in the domain view. |
 | **Materiality** | MATERIAL — unconfirmed (adds facts to the behaviour model) |
 | **Reach** | binding (B-1, B-6) — sets how the behaviour layer reads domain facts (B-1); extends `2026-12-20.integration_rules_link_domain_rules_by_id` (B-6) |
-| **ADR** | written at the start of Phase 03 |
+| **ADR** | [2026-12-20.state_changes_joined_from_the_domain_layer](./adrs/2026-12-20.state_changes_joined_from_the_domain_layer.md) — binding placeholder, written at the start of Phase 03 |
 | **Status** | DELEGATED |
 
 <a id="dd-5"></a>
@@ -92,4 +92,106 @@ description: Decisions taken under delegation — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-6"></a>
+## DD-6 — A link is written only when its target layer exists
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-20 09:24 |
+| **Question** | What does a link show when the target layer is not generated? |
+| **Interview question** | `03/1` |
+| **Decision** | Decided under delegation (autonomous). A link is written only when the target view exists in the ontology tree at generation time (`components/<cb>/view.html`, `data-stores/<db>/view.html`, `domain/<cb>/view.html`); otherwise the name is shown as code, with no link. The components layer always exists (precondition); a missing domain layer is already named in the summary. |
+| **Basis** | the Architect: "a human should be able to navigate around" — a broken link does not navigate; Phase 02 Behavioural Analysis (the components layer is a precondition, the domain layer is optional) |
+| **Alternatives** | (a) Always link; a missing layer gives a broken link. (b) Link and add a note per missing layer. |
+| **Materiality** | not material |
+| **Reach** | local — follows the existing precondition rule |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-7"></a>
+## DD-7 — Anchors are `<key>=<element id>`
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-20 09:24 |
+| **Question** | What is the anchor form for an ontology element, given that rule ids hold `:`, `#`, `>`, `@` and `=`? |
+| **Interview question** | `03/2` |
+| **Decision** | Decided under delegation (autonomous). `<key>=<element id>`: `o=` operation, `c=` component, `m=` model, `t=` table (as the JavaScript viewers use today), `e=` entity and `r=` rule (new). The `id` holds the exact element id; an `href` percent-encodes the part after `=`. The behaviour view's cards move from `op-<Op>` to `o=<Op>`; Markdown pages put the same anchor in an `<a id>` before each element. |
+| **Basis** | the deep-link keys of the JavaScript viewers (Phase 02 K-2, K-3); [DD-3](#dd-3); no page links to `op-<Op>` today (Phase 02 K-5, K-6: no view links into another) |
+| **Alternatives** | (a) A slug that replaces unsafe characters (two forms, possible collisions). (b) A numeric anchor (unstable across runs). |
+| **Materiality** | MATERIAL — unconfirmed (a contract between the views) |
+| **Reach** | binding (B-1) — every view, page and later layer links to elements by these anchors |
+| **ADR** | [2026-12-20.anchor_keys_for_ontology_elements](./adrs/2026-12-20.anchor_keys_for_ontology_elements.md) — binding placeholder |
+| **Status** | DELEGATED |
+
+<a id="dd-8"></a>
+## DD-8 — The domain view gets back-links; the components and data-store viewers do not change
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-20 09:24 |
+| **Question** | Do the components and data-store views get back-links to the behaviour view? |
+| **Interview question** | `03/3` |
+| **Decision** | Decided under delegation (autonomous). No, not in this bundle. The domain view links each rule's operations to the behaviour view (`#o=`) and to the components view; the behaviour view links out to every layer. The two JavaScript viewers stay as they are: they cannot tell whether a behaviour layer exists, and a change there needs a Node test (`2026-12-13.view_logic_tested_with_node`). The summary of this bundle names the gap for a later change. |
+| **Basis** | Phase 02 Relationship to Similar Components; standing decision `2026-12-13.view_logic_tested_with_node`; [DD-1](#dd-1) (rendering only, least change) |
+| **Alternatives** | (a) Add a behaviour link to the components viewer's trace panel, always shown. (b) Write the list of generated layers into `components.json`. |
+| **Materiality** | MATERIAL — unconfirmed (a person cannot go from the components view to the behaviour view, except back in the browser) |
+| **Reach** | local — no rule for later code; a later change can add the link |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-9"></a>
+## DD-9 — The kind stays refactoring; the test profile is safety-net plus Proof for what changes
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-20 09:24 |
+| **Question** | Does the kind stay refactoring, given that part 3 adds facts to the steps? |
+| **Interview question** | `03/4` |
+| **Decision** | Decided under delegation (autonomous). Yes. The Architect chose refactoring (log.md 09:04). The rule records stay identical (safety-net tests pin them); the new rendering and the `state_changes` key are requirements that change, so they get Proof tests, as the refactoring profile allows. |
+| **Basis** | session start answer "refactoring" (log.md 09:04); the refactoring profile in `sdd-specification` ("Proof only for a requirement that changes") |
+| **Alternatives** | (a) Change the kind to feature (only the Architect does that) |
+| **Materiality** | not material — the Architect's own answer; the test level stays light |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-10"></a>
+## DD-10 — No search box: a JavaScript-free operation index instead
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-20 09:24 |
+| **Question** | Is the search box an inline script in a static view, or a JavaScript-free operation index? |
+| **Interview question** | `03/5` |
+| **Decision** | Decided under delegation (autonomous). A JavaScript-free operation index at the top of the behaviour view: every operation grouped by component, each a link to its card (`#o=`), with its kind badges; the browser's own find searches the page. No `<script>`. |
+| **Basis** | standing decision `2026-12-19.domain_view_rendered_in_python` ("a static page rendered in Python, with no JavaScript viewer"); T-14 of `2026-12-20.components_behaviour` bans `<script` (Phase 02 K-12, K-13). The search box came from the analysis report, not from the Architect's own words. |
+| **Alternatives** | (a) An inline filter script (needs an override of the standing decision, which only the Architect writes). (b) No aid. |
+| **Materiality** | MATERIAL — unconfirmed (the report proposed a search box) |
+| **Reach** | local — follows the standing decision |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-11"></a>
+## DD-11 — State changes are stored on steps in `behaviour.json`
+
+|     | Info |
+| --- | --- |
+| **Phase** | COMPLIANCE & REVIEW PHASE |
+| **When** | 2026-12-20 09:24 |
+| **Question** | Is the state change stored on the step in `behaviour.json`, or only computed at render time? |
+| **Interview question** | `03/6` |
+| **Decision** | Decided under delegation (autonomous). Stored, additively: `state_changes: [{rule, kind, property, value, event?, provenance}]` on each step that performs one. Pages and view read it from the model. |
+| **Basis** | standing decisions `2026-12-14.format_changes_stay_additive`, `2026-12-13.additive_components_format`; [DD-1](#dd-1) (keys only added); agents read `behaviour.json` and the pages |
+| **Alternatives** | (a) Compute at render time from `domain.json` only. |
+| **Materiality** | MATERIAL — unconfirmed (adds a key to the behaviour model) |
+| **Reach** | binding (B-1) — readers of `behaviour.json` rely on the key and its shape |
+| **ADR** | [2026-12-20.state_changes_stored_on_steps](./adrs/2026-12-20.state_changes_stored_on_steps.md) — binding placeholder |
 | **Status** | DELEGATED |
