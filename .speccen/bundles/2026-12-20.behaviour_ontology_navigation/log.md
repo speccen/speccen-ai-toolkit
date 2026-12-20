@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-20
 
+- **20:25 — REFERENCE** — reference and specifications put back in their reading column (reference 1120px / 70ch; specifications 920px / 72ch, also the 2026-12-20.components_behaviour specification); the ontology views stay full width
+- **20:25 — REFERENCE** — you are now generating ALL HTML docs at full width, that is not what I asked you to do. It was only for the ontology view docs;
 - **20:14 — REFERENCE** — reference written (six diagrams verified), copied into the durable store; pass complete
 - **20:11 — REFERENCE** — scope answers: The change (Recommended); Full descent (Recommended); Read the code (Recommended)
 - **20:10 — REFERENCE** — do reference phase now
