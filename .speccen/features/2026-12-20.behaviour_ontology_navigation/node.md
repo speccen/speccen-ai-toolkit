@@ -5,13 +5,14 @@ work-kind: refactoring
 status: active
 evidence: confirmed
 created: 2026-12-20T12:07:22Z
-updated: 2026-12-20T19:01:15Z
+updated: 2026-12-20T19:14:36Z
 date: 2026-12-20T12:07:22Z
 touches: [system-ontology, arch-ontology-components-behaviour, arch-ontology-components-domain]
 produced: [2026-12-20.view_links_to_the_owning_layer, 2026-12-20.views_link_by_relative_path_and_hash, 2026-12-20.state_changes_joined_from_the_domain_layer, 2026-12-20.anchor_keys_for_ontology_elements, 2026-12-20.state_changes_stored_on_steps, 2026-12-20.shared_ontology_links_module, 2026-12-20.link_only_to_what_exists, 2026-12-20.pair_absence_test_with_presence]
 builds-on: [2026-12-20.components_behaviour, 2026-12-19.components_domain]
 specification: ./specification.html
 tests: ./test-register.md
+reference: ./reference.html
 ---
 
 # behaviour-ontology-navigation
@@ -31,6 +32,7 @@ tests: ./test-register.md
 | Related | |
 | --- | --- |
 | **Specification** | [specification.html](./specification.html) — intent |
+| **Reference** | [reference.html](./reference.html) — outcome |
 | **Tests** | [test-register.md](./test-register.md) — 2 safety-net (retire on merge), 10 proof-1, 1 logic |
 | **Builds on** | [2026-12-20.components_behaviour](../2026-12-20.components_behaviour/node.md) — the behaviour layer this change makes navigable |
 | **Builds on** | [2026-12-19.components_domain](../2026-12-19.components_domain/node.md) — the domain layer that gets anchors and back-links |

@@ -7,7 +7,7 @@ description: The arch-ontology-components-behaviour skill — integration rules 
 <a id="top"></a>
 # arch-ontology-components-behaviour — Specification
 
-[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · [HTML](./specification.html)
+[Index](../index.md) · [State](../STATE.md) · [Log](../log.md) · [HTML](./specification.html) · [Reference (outcome)](./reference.html)
 
 ---
 

@@ -6,6 +6,9 @@ type: Log
 
 ## 2026-12-20
 
+- **20:29 — REFERENCE** — reference written (six diagrams verified), copied into the durable store; pass complete
+- **20:27 — REFERENCE** — scope answers: The skill as built (Recommended); Full descent (Recommended); Read the code (Recommended)
+- **20:26 — REFERENCE** — also do reference phase for components behaviour;
 - **08:55 — CLOSE-OUT** — review round recorded: 8 binding ADRs scribed as DECIDED with compliance responses; DD-1–DD-23 ADOPTED; G-1–G-10 graduated (8 decisions, 2 lessons), G-11 kept local; feature node `produced`, store index and timeline updated
 - **08:53 — CLOSE-OUT (review round)** — yes
 - **08:53 — CLOSE-OUT (review round)** — round put to the Architect: R/1–R/8 the eight binding ADRs as proposed; R/9 DD-10 adopt; R/10 DD-4, 5, 7, 11, 14–18 adopt; R/11 DD-19–DD-23 adopt; R/12 G-1–G-8 promote; R/13 G-9 promote; R/14 G-10 promote; R/15 G-11 keep local

@@ -77,3 +77,12 @@ type: Index
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | The system inventory now explains how each operation behaves and which business rules control it |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | One page per operation now explains how it behaves, which business rules control each step, and which rules and constraints are in play |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | New skill arch-ontology-components-behaviour (scanner, model, view, entry script) on the existing scanners; rule model, index and readers extended; fixture, tests and a four-layer sample |
+
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Working notes for the technical reference of arch-ontology-components-behaviour |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Depth-layered technical reference of the behaviour layer skill, copied into the durable store |
+| [reference.html](./phase-08-reference/reference.html) | Reference (HTML) | COMPLETE | Technical reference of the behaviour layer skill |
+| [reference.md](./phase-08-reference/reference.md) | Reference | COMPLETE | Technical reference of the behaviour layer skill — reduced projection of reference.html |

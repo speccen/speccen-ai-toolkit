@@ -56,7 +56,8 @@ type: Index
 | [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Six-phase plan; 8 requirements, 13 tests (2 safety-net, 10 proof-1, 1 logic); one binding placeholder raised (shared link module) |
 | [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — people can read the behaviour ontology and move between its four layers |
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — read an operation's behaviour in plain terms and follow it to the parts of the system it uses |
-| [specification](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent and acceptance scenarios for behaviour-ontology-navigation — reduced projection of specification.html |
+| [specification.html](./phase-04-specification/specification.html) | Specification (HTML) | COMPLETE | Intent and acceptance scenarios for behaviour-ontology-navigation |
+| [specification.md](./phase-04-specification/specification.md) | Specification | COMPLETE | Intent and acceptance scenarios for behaviour-ontology-navigation — reduced projection of specification.html |
 
 ### Phase 05 — Implementation
 
@@ -74,6 +75,15 @@ type: Index
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | People can read the behaviour ontology and move between its four layers |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A person reads an operation's behaviour in plain terms and follows it to the parts of the system it uses |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Shared link helpers, state changes on behaviour steps, rewritten behaviour view and pages, domain anchors and back-links |
+
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Working notes for the technical reference of behaviour-ontology-navigation |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Depth-layered technical reference of the navigable behaviour ontology, copied into the durable store |
+| [reference.html](./phase-08-reference/reference.html) | Reference (HTML) | COMPLETE | Technical reference of the navigable behaviour ontology |
+| [reference.md](./phase-08-reference/reference.md) | Reference | COMPLETE | Technical reference of the navigable behaviour ontology — reduced projection of reference.html |
 
 ## Files
 
