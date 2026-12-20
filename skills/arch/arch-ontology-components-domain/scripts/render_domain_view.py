@@ -21,16 +21,17 @@ STYLE = """
 --sans:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1319;--panel:#151c25;--sunk:#111820;--ink:#e3e8ee;--muted:#93a0b0;--line:#2f3b49;--accent:#52b6d2;--accent-soft:#11313b;--new:#e2a64a;--new-soft:#2d2213;--ok:#5cc28a;--ok-soft:#12291c;--bad:#f07c72;--bad-soft:#321816;color-scheme:dark}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
-.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 80px}.prose{max-width:72ch}
+.wrap{width:100%;padding:28px clamp(16px,3vw,48px) 80px}.prose{max-width:none}
 header.top{display:grid;gap:12px;padding-bottom:24px;border-bottom:1px solid var(--line)}
 .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 h1{font-size:clamp(28px,5vw,42px);margin:0;line-height:1.15}h2{font-size:26px;margin:0;line-height:1.2}h3{font-size:18px;margin:12px 0 0}
-p{margin:0}.lead{font-size:18px;color:var(--muted);max-width:70ch}
+p{margin:0}.lead{font-size:18px;color:var(--muted)}
 nav.toc a{margin-right:14px;color:var(--accent);text-decoration:none}nav.toc{font-size:14px;line-height:2}
 section{display:grid;gap:16px;padding-top:40px}.secnum{font-family:var(--mono);font-size:12px;color:var(--muted)}
 code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:1px 5px;border-radius:4px}
 .facts{display:flex;flex-wrap:wrap;gap:10px}.fact{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}.fact b{font-family:var(--mono);color:var(--accent)}
-figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;display:grid;gap:10px}figcaption{font-size:14px;color:var(--muted);max-width:80ch}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;display:grid;gap:10px}figcaption{font-size:14px;color:var(--muted)}
+.lifecycles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:16px;align-items:start}
 .statement{font-style:italic}.held{color:var(--new)}
 table{border-collapse:collapse;width:100%;font-size:14px;background:var(--panel)}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--sunk)}
 tr.group td{background:var(--sunk)}details ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}summary{cursor:pointer}
@@ -131,7 +132,7 @@ def render(model):
     n = 1
     parts.append(f"<section id='lifecycles'><div class='secnum'>{n} · LIFECYCLES</div><h2>Lifecycles</h2>"
                  "<p class='prose'>A highlighted box is a state. An arrow is a transition, labelled with the method that "
-                 "writes it. <code>*</code> means the code does not say the source state.</p>")
+                 "writes it. <code>*</code> means the code does not say the source state.</p><div class='lifecycles'>")
     for lc in lifecycles:
         ts = [by_id[t] for t in lc["transitions"] if t in by_id]
         parts.append(f"<figure><h3>{_e(lc['id'].split(':', 1)[1])} {_tag(lc['provenance'])}</h3>")
@@ -139,7 +140,7 @@ def render(model):
         if lc.get("statement"):
             parts.append(f"<p class='prose statement'>{_text(lc['statement']['text'])} {_tag(lc['statement']['provenance'])}</p>")
         parts.append(_diagram(lc, ts) + "</figure>")
-    parts.append("</section>")
+    parts.append("</div></section>")
     for kind, title in kinds:
         n += 1
         rs = [r for r in rules if r["kind"] == kind]
