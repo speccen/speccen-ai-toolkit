@@ -44,6 +44,7 @@ def _meta(cfg):
 PHASE_SHORT = {1: "Analysis", 2: "Code analysis", 3: "Review", 4: "Spec", 5: "Impl", 6: "Close-out",
                7: "Retro", 8: "Reference"}
 WAITING_RESULTS = {"pending", "inProgress", "waitingForApproval"}
+TIME_TYPES = ("Bug", "Task", "Story")  # the issue types of the time chart: the bugs first, then the rest
 
 
 # ── time helpers ─────────────────────────────────────────────────────────────
@@ -154,11 +155,11 @@ def combine(data, cfg, now):
         "needsTeam": _needs_team(records, speccen, azdo, cfg),
         "releaseCycle": _release_cycle(azdo, jira, cfg, now),
         "meta": _meta(cfg),
-        "observations": _observations(cfg, azdo) + ([
+        "observations": _observations(cfg, azdo, speccen) + ([
             f"{len(hidden_unknown)} Jira keys found in git or pull requests are not in the Jira data "
             "(most likely sub-tasks) and are not shown as items."] if hidden_unknown else []),
     }
-    snapshot["velocity"] = _velocity(records, all_records, items, git, azdo, graph, cfg, now)
+    snapshot["velocity"] = _velocity(records, all_records, items, jira, git, speccen, azdo, graph, cfg, now)
     snapshot["kpis"] = _kpis(records, git, azdo, columns, period_from, now)
     snapshot["pipeline"] = _pipeline_strip(columns, now)
     return snapshot
@@ -584,8 +585,11 @@ def _release_cycle(azdo, jira, cfg, now):
     }
 
 
-def _observations(cfg, azdo):
+def _observations(cfg, azdo, speccen):
     notes = []
+    if speccen.get("idleLimitIgnored"):
+        notes.append(f"idleLimitMinutes is {speccen['idleLimitIgnored']} in the config, which is not a positive number: "
+                     f"{speccen['idleLimitMinutes']} minutes is used.")
     yaml_order, policy = cfg.get("dataEnvironmentOrderPipeline"), cfg.get("dataEnvironmentOrderPolicy")
     if yaml_order and policy and yaml_order != policy:
         lab = ENV_LABELS
@@ -605,7 +609,7 @@ def _sprint_of(moment, cfg):
     return cfg.get("sprintAnchorNumber", 47) + index, start, start + datetime.timedelta(days=14)
 
 
-def _velocity(records, all_records, items, git, azdo, graph, cfg, now):
+def _velocity(records, all_records, items, jira, git, speccen, azdo, graph, cfg, now):
     count = cfg.get("velocitySprints", 6)
     number, start, _ = _sprint_of(now, cfg)
     sprints = []
@@ -652,11 +656,13 @@ def _velocity(records, all_records, items, git, azdo, graph, cfg, now):
 
     staircase = _staircase(all_records, azdo, graph, items, cfg.get("staircase") or ENV_ORDER[1:])
     phases = _phase_durations(items)
+    time_spent = _time_spent(speccen, jira, cfg, start - datetime.timedelta(days=14 * (count - 1)),
+                             start + datetime.timedelta(days=14))
     aging = [{"key": r["key"], "station": _station(r), "ageDays": days_between(parse_time(_station_since(r)), now)}
              for r in records if r["column"] == "iteration"]
     for s in sprints:
         s["start"], s["end"] = iso(s["start"]), iso(s["end"])
-    return {"sprints": sprints, "staircase": staircase, "phaseDurations": phases, "aging": aging}
+    return {"sprints": sprints, "staircase": staircase, "phaseDurations": phases, "timeSpent": time_spent, "aging": aging}
 
 
 def _staircase(records, azdo, graph, items, steps):
@@ -690,6 +696,38 @@ def _phase_durations(items):
                 d = round((parse_time(b["at"]) - parse_time(a["at"])).total_seconds() / 3600, 1)
                 found[bundle["mode"]].setdefault(a["phase"], []).append(d)
     return {mode: {str(p): median(v) for p, v in sorted(per.items())} for mode, per in found.items() if per}
+
+
+def _time_spent(speccen, jira, cfg, start, end):
+    """Active minutes in speccen runs from `start` until `end`, per issue type and mode, and how many runs they come from.
+
+    Only here do the bundles count that were removed since. A run without activity in the period is not counted at all.
+    """
+    wanted = cfg.get("jira", {}).get("issueTypes") or {}
+    names = {name.lower(): typ for typ in TIME_TYPES for name in wanted.get(typ, [typ])}
+    types = {issue["key"]: names.get(issue["type"].lower()) for issue in jira.get("items", [])}
+    minutes = {typ: dict.fromkeys(MODES, 0) for typ in TIME_TYPES}
+    runs, left_out = {"included": 0, "notIncluded": 0, "notMeasured": 0}, 0
+    for bundle in speccen.get("items", []) + speccen.get("unkeyed", []) + speccen.get("removed", []):
+        stretches = [(parse_time(s["from"]), parse_time(s["to"])) for s in bundle["time"]["stretches"]]
+        if bundle["time"]["activeMinutes"] is None:
+            dates = [d for d in [a for a, _ in stretches] + [parse_time(bundle.get("lastUpdated"))] if d]
+            runs["notMeasured"] += not dates or any(start <= d < end for d in dates)
+            continue
+        inside = [(max(a, start), min(b, end)) for a, b in stretches if a < end and b >= start]
+        if not inside:
+            continue
+        active = sum(int((b - a).total_seconds()) // 60 for a, b in inside)
+        typ = types.get(bundle.get("key"))
+        if typ:
+            runs["included"] += 1
+            minutes[typ][bundle["mode"]] += active
+        else:
+            runs["notIncluded"] += 1
+            left_out += active
+    return {"from": iso(start)[:10], "to": iso(end - datetime.timedelta(days=1))[:10],
+            "idleLimitMinutes": speccen.get("idleLimitMinutes"), "runs": runs, "notIncludedMinutes": left_out,
+            "minutes": {typ: {mode: m for mode, m in per.items() if m} for typ, per in minutes.items()}}
 
 
 def _kpis(records, git, azdo, columns, period_from, now):

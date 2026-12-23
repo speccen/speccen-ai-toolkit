@@ -21,6 +21,13 @@ project name, Jira site and project keys, repository, branches, environments in 
 (code, label, note, tip), the production environment, the Azure DevOps pipelines and stage-name
 patterns, and the publish targets. The JSON contract is `contract.md` next to this file.
 
+Two settings belong to the chart "Time spent per issue type and mode":
+
+- `idleLimitMinutes` (30 when not set): a longer pause between two log entries of a bundle is idle time and
+  does not count. When it is not a positive number, 30 is used and the page says so.
+- `jira.issueTypes`: the Jira type names that count as a bug, a task and a story, for example
+  `"Story": ["Story", "User Story"]`. Time on any other type is reported as not included.
+
 ## Standing rules
 
 - Connectors only read. The only writes are the publish steps below, and only to the targets named in
