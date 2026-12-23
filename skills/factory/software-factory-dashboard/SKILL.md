@@ -1,6 +1,6 @@
 ---
 name: software-factory-dashboard
-description: Governs the software factory dashboard. Runs the four software-factory connectors (Jira, git, speccen, Azure DevOps), validates and combines their JSON data sets into one HTML page — Queue, Iteration, Release by environment, release cycle, needs-team list, factory velocity — and optionally publishes it to an Atlassian Artifact, a Confluence page and a dedicated branch of the repository. Use on a scheduled run or when asked for the software factory dashboard (optionally "for N weeks", or "dry run").
+description: Governs the software factory dashboard. Runs the four software-factory connectors (Jira, git, speccen, Azure DevOps), validates and combines their JSON data sets into one HTML page — a workflow tab (Queue, Iteration, Release by environment), a work items tab (where each task, story or bug stands and who it waits for), release cycle, needs-team list, factory velocity — and optionally publishes it to an Atlassian Artifact, a Confluence page and a dedicated branch of the repository. Use on a scheduled run or when asked for the software factory dashboard (optionally "for N weeks", or "dry run").
 ---
 
 # Software Factory Dashboard

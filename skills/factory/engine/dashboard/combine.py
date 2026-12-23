@@ -150,6 +150,7 @@ def combine(data, cfg, now):
         "staleSources": stale,
         "readAt": {n: (data.get(n) or {}).get("readAt") for n in ("jira", "git", "speccen", "azdo")},
         "columns": columns,
+        "items": _work_items(records, now),
         "needsTeam": _needs_team(records, speccen, azdo, cfg),
         "releaseCycle": _release_cycle(azdo, jira, cfg, now),
         "meta": _meta(cfg),
@@ -230,7 +231,8 @@ def _build_record(key, src, graph, integration, intermediate, last_deploy, azdo,
         "acceptance": issue.get("status") if issue.get("status") in cfg.get("acceptanceStatuses", []) else None,
         "created": issue.get("created"),
         "bundles": [{"bundle": b["bundle"], "phase": b["phase"], "mode": b["mode"], "phaseStatus": b["phaseStatus"],
-                     "lastUpdated": b.get("lastUpdated")} for b in src["bundles"]],
+                     "pendingArchitectAction": b.get("pendingArchitectAction"), "lastUpdated": b.get("lastUpdated")}
+                    for b in src["bundles"]],
         "bundleTop": bundle,
         "branches": git_rec["branches"],
         "prs": [{"id": pr["id"], "status": pr["status"], "target": pr["target"], "isDraft": pr["isDraft"]}
@@ -268,6 +270,10 @@ def _place(rec, period_from):
     return None
 
 
+def _phase_label(phase):
+    return f"{phase:02d} {PHASE_SHORT.get(phase, '')}".strip()
+
+
 def _station(rec):
     if rec["activePr"]:
         return "PR"
@@ -275,7 +281,7 @@ def _station(rec):
         return f"Integrated in {rec['integratedIn'][0]}"
     bundle = rec["bundleTop"]
     if bundle and bundle["phase"]:
-        return f"{bundle['phase']:02d} {PHASE_SHORT.get(bundle['phase'], '')}".strip()
+        return _phase_label(bundle["phase"])
     return "Branch"
 
 
@@ -290,6 +296,7 @@ def _card(rec):
                                 "landedAt", "created")}
     card["inJira"] = rec["inJira"]
     card["onHold"] = "OnHold" in rec["labels"]
+    card["blocked"] = _blocked(rec)
     return card
 
 
@@ -326,6 +333,109 @@ def _station_since(rec):
         same = [h["at"] for h in bundle["phaseHistory"] if h["phase"] == bundle["phase"]]
         return same[0] if same else bundle["phaseHistory"][-1]["at"]
     return rec["lastCommitAt"]
+
+
+# ── work items: one row per task, story or bug ───────────────────────────────
+
+ITEM_STATES = ("waiting", "blocked", "inProgress", "notStarted", "done")  # in the order of the page
+
+
+def _blocked(rec):
+    """Why an unmerged item is blocked: the pending action of its bundle that ended BLOCKED; None when it is not."""
+    if rec["mergedInto"]:
+        return None
+    return next((b["pendingArchitectAction"] or "no reason recorded" for b in rec["bundles"]
+                 if b["phaseStatus"].upper().startswith("BLOCKED")), None)
+
+
+def _pr_waits_for(pr):
+    """(names, changes requested?): nobody for a draft, or once every reviewer has approved."""
+    if pr["isDraft"]:
+        return [], False
+    if any(r["vote"] < 0 for r in pr["reviewers"]):
+        return [pr["author"]], True
+    return [r["name"] for r in pr["reviewers"] if r["vote"] == 0], False
+
+
+def _where(rec, lane, blocked):
+    """Where an item stands: (step, detail, who it waits for)."""
+    if rec["column"] == "backlog":
+        return "Queue", rec["status"] or "", []
+    if rec["column"] == "release":
+        return ("Merged", "not deployed yet", []) if lane == "MERGED" else (f"On {ENV_LABELS[lane]}", "", [])
+    pr = rec["activePr"]
+    step = "Pull request" if pr else _station(rec)
+    if blocked:
+        return step, blocked, ["Architect"]
+    who, changes_requested = _pr_waits_for(pr) if pr else ([], False)
+    if who:
+        return step, "changes requested" if changes_requested else f"{len(who)} review{'s' * (len(who) > 1)} open", who
+    pending = next((b["pendingArchitectAction"] for b in rec["bundles"] if b["pendingArchitectAction"]), None)
+    if pending:
+        return step, pending, ["Architect"]
+    if pr:
+        return step, "draft" if pr["isDraft"] else "approved" if pr["reviewers"] else "no reviewers", []
+    if step == "Branch":
+        return step, "no pull request yet", []
+    return step, "" if rec["integratedIn"] else rec["bundleTop"]["phaseStatus"].lower(), []
+
+
+def _phase_steps(bundle, moved_on, merged):
+    """The speccen phases of a route. 07 and 08 are extra passes after 06; only a factory run does 07 before it."""
+    at, route = bundle["phase"], [1, 2, 3, 4, 5, 6]
+    if at > 6:
+        route.insert(5 if at == 7 and bundle["mode"] == "factory" else 6, at)
+    here = route.index(at)
+    passed = merged or (moved_on and bundle["phaseStatus"].upper().startswith("COMPLETE"))
+    return [[_phase_label(phase), "done" if i < here or (i == here and passed) else "now" if i == here
+             else "unknown" if merged else "todo"] for i, phase in enumerate(route)]
+
+
+def _steps(rec, lane, state):
+    """The item's route as [step, done | now | todo | unknown]: a step is only done when the data proves it."""
+    if state == "notStarted":
+        return []
+    merged, pr, integrated, bundle = bool(rec["mergedInto"]), rec["activePr"], rec["integratedIn"], rec["bundleTop"]
+    moved_on = bool(pr or integrated)
+    if bundle and bundle["phase"]:
+        steps = _phase_steps(bundle, moved_on, merged)
+    else:
+        steps = [["Branch", "done" if merged or moved_on else "now"]]
+    if merged:
+        steps.append(["Pull request", "done" if any(p["status"] == "completed" for p in rec["prs"]) else "unknown"])
+    else:
+        if integrated:
+            steps.append(["Integrated", "done" if pr else "now"])
+        steps.append(["Pull request", "now" if pr else "todo"])
+    steps.append(["Merged", "todo" if not merged else "now" if lane == "MERGED" else "done"])
+    for env in ENV_ORDER:
+        landed = rec["environments"].get(env, "unknown")
+        if landed == "yes":
+            status = "now" if merged and env == lane and state != "done" else "done"
+        else:
+            status = "unknown" if merged and landed == "unknown" else "todo"
+        steps.append([ENV_LABELS[env], status])
+    return steps
+
+
+def _work_items(records, now):
+    rows = []
+    for rec in records:
+        lane, blocked = _furthest_env(rec), _blocked(rec)
+        step, detail, who = _where(rec, lane, blocked)
+        if rec["column"] == "backlog":
+            state, since = "notStarted", None  # when it entered the queue is not recorded
+        elif rec["column"] == "release":
+            state = "done" if lane in [PRD] + AFTER_PRD else "inProgress"
+            since = rec["mergedAt"] if lane == "MERGED" else rec["landedAt"].get(lane)
+        else:
+            state = "blocked" if blocked else "waiting" if who else "inProgress"
+            since = _station_since(rec)
+        rows.append({"key": rec["key"], "type": rec["type"], "title": rec["title"], "acceptance": rec["acceptance"],
+                     "onHold": "OnHold" in rec["labels"], "state": state, "step": step, "detail": detail,
+                     "steps": _steps(rec, lane, state), "ageDays": days_between(parse_time(since), now),
+                     "waitingOn": who, "pr": rec["activePr"]["id"] if rec["activePr"] else None})
+    return sorted(rows, key=lambda r: (ITEM_STATES.index(r["state"]), -(r["ageDays"] or 0), r["key"]))
 
 
 # ── label checks (only while labels are in use) ──────────────────────────────
@@ -370,17 +480,13 @@ def _needs_team(records, speccen, azdo, cfg):
     titles = {r["key"]: r["title"] for r in records}
     out = []
     for pr in (azdo or {}).get("prs", []):
-        if pr["status"] != "active" or pr["isDraft"]:
+        who, changes_requested = _pr_waits_for(pr)
+        if pr["status"] != "active" or not who:
             continue
         key = pr["keys"][0] if pr["keys"] else None
-        waiting = [r["name"] for r in pr["reviewers"] if r["vote"] == 0]
-        rejected = [r for r in pr["reviewers"] if r["vote"] < 0]
-        if rejected:
-            out.append({"key": key, "title": titles.get(key, pr["title"]), "what": "Pull request: waiting for author",
-                        "who": [pr["author"]], "link": f"pr:{pr['id']}"})
-        elif waiting:
-            out.append({"key": key, "title": titles.get(key, pr["title"]), "what": "Pull request",
-                        "who": waiting, "link": f"pr:{pr['id']}"})
+        out.append({"key": key, "title": titles.get(key, pr["title"]),
+                    "what": "Pull request: waiting for author" if changes_requested else "Pull request",
+                    "who": who, "link": f"pr:{pr['id']}"})
     for bundle in (speccen or {}).get("items", []):
         if "AWAITING" in bundle["phaseStatus"].upper() and bundle.get("pendingArchitectAction"):
             out.append({"key": bundle["key"], "title": titles.get(bundle["key"], bundle["title"]),

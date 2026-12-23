@@ -198,6 +198,170 @@ class CombineTests(unittest.TestCase):
         self.assertTrue(item["labelCheck"])
 
 
+def items(snapshot):
+    return {i["key"]: i for i in snapshot["items"]}
+
+
+def steps(item, status):
+    return [name for name, s in item["steps"] if s == status]
+
+
+def blocked_run(data, key="ACME-6"):
+    """The bundle of a factory run that ended unfinished, with the draft pull request it opened."""
+    data["speccen"]["items"][0].update(
+        key=key, phase=5, phaseName="IMPLEMENTATION PHASE", phaseStatus="BLOCKED", mode="factory",
+        pendingArchitectAction="Unfinished (factory) - tests red after 2 repairs - review the draft PR")
+    data["azdo"]["prs"].append({**data["azdo"]["prs"][0], "id": 8, "title": f"{key} thing", "keys": [key],
+                                "isDraft": True, "reviewers": []})
+    return data
+
+
+class WorkItemTests(unittest.TestCase):
+    """snapshot["items"]: one row per task, story or bug, with its state and where it stands."""
+
+    def snap(self, data=None):
+        return combine.combine(data or dataset(), CFG, NOW)
+
+    def test_the_rows_are_exactly_the_items_on_the_board(self):
+        snap = self.snap()
+        cols = snap["columns"]
+        board = [c["key"] for cards in cols["backlog"].values() for c in cards] + \
+            [c["key"] for c in cols["iteration"]] + [c["key"] for cards in cols["release"].values() for c in cards]
+        self.assertEqual(sorted(i["key"] for i in snap["items"]), sorted(board))
+
+    def test_open_reviews_make_an_item_wait_for_those_reviewers_only(self):
+        item = items(self.snap())["ACME-3"]
+        self.assertEqual((item["state"], item["step"], item["detail"]), ("waiting", "Pull request", "2 reviews open"))
+        self.assertEqual(item["waitingOn"], ["Alice", "Bram"])
+        self.assertEqual(item["pr"], 7)
+
+    def test_requested_changes_make_an_item_wait_for_the_author(self):
+        data = dataset()
+        data["azdo"]["prs"][0]["reviewers"][0]["vote"] = -5
+        item = items(self.snap(data))["ACME-3"]
+        self.assertEqual((item["state"], item["detail"], item["waitingOn"]), ("waiting", "changes requested", ["Ann"]))
+
+    def test_an_approved_or_draft_pull_request_waits_for_nobody(self):
+        for change, detail in (({"reviewers": [{"name": "Bob", "vote": 10}]}, "approved"), ({"isDraft": True}, "draft"),
+                               ({"reviewers": []}, "no reviewers")):
+            data = dataset()
+            data["azdo"]["prs"][0].update(change)
+            item = items(self.snap(data))["ACME-3"]
+            self.assertEqual((item["state"], item["detail"], item["waitingOn"]), ("inProgress", detail, []))
+
+    def test_a_pending_architect_action_makes_an_item_wait_for_the_architect(self):
+        item = items(self.snap())["ACME-6"]
+        self.assertEqual((item["state"], item["step"], item["detail"], item["waitingOn"]),
+                         ("waiting", "04 Spec", "Approve the plan", ["Architect"]))
+
+    def test_a_finished_factory_run_waits_for_the_architect_although_its_status_is_complete(self):
+        data = blocked_run(dataset())
+        data["speccen"]["items"][0].update(phase=8, phaseStatus="COMPLETE", pendingArchitectAction="Review the draft PR")
+        item = items(self.snap(data))["ACME-6"]
+        self.assertEqual((item["state"], item["detail"], item["waitingOn"]),
+                         ("waiting", "Review the draft PR", ["Architect"]))
+
+    def test_a_pending_action_counts_whichever_of_the_bundles_has_it(self):
+        data = dataset()
+        first = data["speccen"]["items"][0]
+        data["speccen"]["items"].append({**first, "bundle": "ACME-6.second", "phase": 6, "pendingArchitectAction": None})
+        item = items(self.snap(data))["ACME-6"]
+        self.assertEqual((item["state"], item["detail"], item["waitingOn"]), ("waiting", "Approve the plan", ["Architect"]))
+
+    def test_a_blocked_run_is_blocked_with_its_reason_not_an_ordinary_pull_request(self):
+        snap = self.snap(blocked_run(dataset()))
+        item = items(snap)["ACME-6"]
+        self.assertEqual((item["state"], item["waitingOn"]), ("blocked", ["Architect"]))
+        self.assertIn("tests red after 2 repairs", item["detail"])
+        self.assertIn("tests red after 2 repairs", find(snap, "ACME-6")[1]["blocked"])
+        self.assertIsNone(find(snap, "ACME-3")[1]["blocked"])
+
+    def test_a_merged_item_is_no_longer_blocked(self):
+        snap = self.snap(blocked_run(dataset(), "ACME-1"))
+        self.assertEqual(items(snap)["ACME-1"]["state"], "done")
+        self.assertIsNone(find(snap, "ACME-1")[1]["blocked"])
+
+    def test_queue_iteration_and_release_items_get_their_state(self):
+        found = items(self.snap())
+        self.assertEqual({k: found[k]["state"] for k in ("ACME-1", "ACME-2", "ACME-4")},
+                         {"ACME-1": "done", "ACME-2": "inProgress", "ACME-4": "notStarted"})
+        data = dataset()
+        data["azdo"]["softwareRuns"][0]["stages"] = [stage("DEV"), stage("ACC")]  # not on production yet
+        item = items(self.snap(data))["ACME-1"]
+        self.assertEqual((item["state"], item["step"]), ("inProgress", "On ACC"))
+
+    def test_the_steps_show_only_what_is_proven(self):
+        found = items(self.snap())
+        spec = found["ACME-6"]
+        self.assertEqual(steps(spec, "done"), ["01 Analysis", "02 Code analysis", "03 Review"])
+        self.assertEqual(steps(spec, "now"), ["04 Spec"])
+        self.assertEqual(steps(spec, "todo"), ["05 Impl", "06 Close-out", "Pull request", "Merged", "Feature", "DEV",
+                                               "ACC", "PRD", "DATA"])
+        done = found["ACME-1"]  # no bundle: its route starts at the branch; no pull request was found for it
+        self.assertEqual(steps(done, "done"), ["Branch", "Merged", "DEV", "ACC", "PRD"])
+        self.assertEqual((steps(done, "todo"), steps(done, "unknown")), (["Feature"], ["Pull request", "DATA"]))
+        self.assertEqual(found["ACME-4"]["steps"], [])  # not started: its route is not known yet
+
+    def test_a_completed_pull_request_proves_that_step_of_a_merged_item(self):
+        data = dataset()
+        data["azdo"]["prs"].append({**data["azdo"]["prs"][0], "id": 5, "keys": ["ACME-1"], "status": "completed"})
+        self.assertIn("Pull request", steps(items(self.snap(data))["ACME-1"], "done"))
+
+    def test_an_integrated_item_stands_at_its_own_step_with_the_pull_request_to_main_still_to_do(self):
+        item = items(self.snap())["ACME-2"]
+        self.assertEqual(item["step"], "Integrated in feature/sprint-48")
+        self.assertEqual((steps(item, "done"), steps(item, "now")), (["Branch"], ["Integrated"]))
+        self.assertIn("Pull request", steps(item, "todo"))
+
+    def test_an_extra_pass_is_a_step_of_its_own_and_a_factory_run_does_07_before_06(self):
+        def route(**bundle):
+            data = dataset()
+            data["speccen"]["items"][0].update(bundle)
+            item = items(self.snap(data))["ACME-6"]
+            return item["step"], steps(item, "done")[-1], steps(item, "now"), steps(item, "todo")[0]
+        self.assertEqual(route(phase=7, mode="factory", phaseStatus="COMPLETE"),
+                         ("07 Retro", "05 Impl", ["07 Retro"], "06 Close-out"))
+        self.assertEqual(route(phase=7, mode="guided"), ("07 Retro", "06 Close-out", ["07 Retro"], "Pull request"))
+        self.assertEqual(route(phase=8, mode="factory"), ("08 Reference", "06 Close-out", ["08 Reference"], "Pull request"))
+
+    def test_a_merged_item_does_not_claim_phases_its_bundle_never_reached(self):
+        data = blocked_run(dataset(), "ACME-1")
+        item = items(self.snap(data))["ACME-1"]
+        self.assertIn("05 Impl", steps(item, "done"))
+        self.assertIn("06 Close-out", steps(item, "unknown"))
+
+    def test_a_finished_run_with_a_pull_request_has_passed_all_its_phases(self):
+        data = blocked_run(dataset())
+        data["speccen"]["items"][0].update(phase=8, phaseStatus="COMPLETE")
+        item = items(self.snap(data))["ACME-6"]
+        self.assertEqual(steps(item, "done")[-2:], ["06 Close-out", "08 Reference"])
+        self.assertEqual(steps(item, "now"), ["Pull request"])
+
+    def test_a_draft_pull_request_does_not_mark_open_phases_as_done(self):
+        item = items(self.snap(blocked_run(dataset())))["ACME-6"]
+        self.assertEqual(steps(item, "now"), ["05 Impl", "Pull request"])
+        self.assertIn("06 Close-out", steps(item, "todo"))
+
+    def test_the_time_at_the_step_counts_from_when_it_got_there(self):
+        found = items(self.snap())
+        self.assertEqual(found["ACME-3"]["ageDays"], 1.9)   # pull request opened 18 Dec 11:00
+        self.assertEqual(found["ACME-1"]["ageDays"], 2.5)   # on PRD since 17 Dec 22:00
+        self.assertIsNone(found["ACME-4"]["ageDays"])       # nobody knows when it entered the queue
+
+    def test_rows_come_by_state_and_then_longest_at_the_step_first(self):
+        self.assertEqual([i["key"] for i in self.snap(blocked_run(dataset(), "ACME-2"))["items"]],
+                         ["ACME-3", "ACME-2", "ACME-4", "ACME-5", "ACME-6", "ACME-1"])
+        self.assertEqual([i["key"] for i in self.snap()["items"]][:2], ["ACME-6", "ACME-3"])
+
+    def test_the_needs_team_table_did_not_change(self):
+        data = blocked_run(dataset())
+        data["azdo"]["prs"].append({**data["azdo"]["prs"][0], "id": 9, "reviewers": [{"name": "Alice", "vote": -10}]})
+        whats = [(n["key"], n["what"], n["who"]) for n in self.snap(data)["needsTeam"]]
+        self.assertEqual(whats, [("ACME-3", "Pull request", ["Alice", "Bram"]),
+                                 ("ACME-3", "Pull request: waiting for author", ["Ann"]),
+                                 (None, "Approval: Release 2026.050 → DATA", ["Dev team"])])
+
+
 class HiddenItemsTests(unittest.TestCase):
     def test_release_task_and_keys_without_jira_are_not_board_items(self):
         data = dataset()
@@ -246,6 +410,69 @@ class RenderTests(unittest.TestCase):
         keys = set(re.findall(r'data-key="([^"]+)"', page))
         self.assertTrue(keys)
         self.assertEqual(keys, set(details))
+
+    def parts(self, data=None):
+        """The page cut into: above the tabs, the workflow view, the work items view, the metrics below."""
+        import re
+        page = render.render(combine.combine(data or dataset(), CFG, NOW))
+        cut = [page.index(mark) for mark in ('role="tablist"', 'id="view-workflow"', 'id="view-items"', "<h2>Release cycle")]
+        self.assertEqual(cut, sorted(cut))
+        return page[:cut[1]], page[cut[1]:cut[2]], page[cut[2]:cut[3]], re.split("<div id=.pop.", page[cut[3]:])[0]
+
+    def test_the_workflow_and_the_work_items_each_have_their_own_tab(self):
+        top, workflow, work_items, _ = self.parts()
+        self.assertIn('aria-controls="view-workflow" aria-selected="true"', top)
+        self.assertIn('aria-controls="view-items" aria-selected="false"', top)
+        for text in ('class="board"', "Queue", "Iteration", "Release"):
+            self.assertIn(text, workflow)
+        self.assertNotIn('class="board"', work_items)
+        self.assertIn("hidden", work_items[:work_items.index(">")])
+        for key in ("ACME-1", "ACME-3", "ACME-4", "ACME-6"):
+            self.assertIn(f'data-key="{key}"', workflow)
+            self.assertIn(f'data-key="{key}"', work_items)
+
+    def test_without_scripts_both_views_can_still_be_read(self):
+        top, _, _, _ = self.parts()
+        self.assertIn("<noscript><style>#view-items{display:block!important}</style></noscript>", top)
+
+    def test_the_metrics_stay_below_the_tabs(self):
+        _, workflow, work_items, metrics = self.parts()
+        for title in ("Release cycle", "Needs development team", "Factory velocity", "<h2>Pipeline", "Charts"):
+            self.assertIn(title, metrics)
+            self.assertNotIn(title, workflow + work_items)
+
+    def test_a_work_item_row_says_where_it_stands_and_who_it_waits_for(self):
+        import re
+        _, _, work_items, _ = self.parts()
+        row = re.search(r'<tr class="item"[^>]*data-key="ACME-3".*?</tr>', work_items, re.S).group(0)
+        for text in ("<b>Pull request</b>", "2 reviews open", "Alice, Bram", "2 days", "/pullrequest/7"):
+            self.assertIn(text, row)
+        self.assertIn("Now: Pull request", re.search(r'class="steps"[^>]*aria-label="([^"]*)"', row).group(1))
+
+    def test_every_state_has_a_tile_and_a_group_and_they_add_up(self):
+        import re
+        _, _, work_items, _ = self.parts(blocked_run(dataset(), "ACME-2"))
+        tiles = dict(re.findall(r'<div class="lab">([^<]*)</div><div class="num">(\d+)</div>', work_items))
+        self.assertEqual(tiles, {"Waiting": "1", "Blocked": "1", "In progress": "0", "Not started": "3", "Done": "1"})
+        self.assertEqual(work_items.count('<details class="lane"'), 5)
+        self.assertEqual(work_items.count('<tr class="item"'), 6)
+
+    def test_a_blocked_card_stands_out_and_says_why(self):
+        import re
+        _, workflow, _, _ = self.parts(blocked_run(dataset()))
+        card = re.search(r'<div class="card blocked"[^>]*data-key="ACME-6"[^>]*>.*?</div></div>|'
+                         r'<div class="card blocked"[^>]*data-key="ACME-6"[^>]*>', workflow, re.S).group(0)
+        self.assertIn("tests red after 2 repairs", re.search(r'data-tip="([^"]*)"', card).group(1))
+        self.assertIn("⛔ Blocked", workflow)
+        self.assertEqual(workflow.count('class="card blocked"'), 1)
+
+    def test_text_from_the_sources_is_escaped_in_the_rows(self):
+        data = blocked_run(dataset())
+        data["speccen"]["items"][0]["pendingArchitectAction"] = '"><script>alert(1)</script>'
+        data["jira"]["items"][5]["title"] = "<img src=x onerror=alert(1)>"
+        _, workflow, work_items, _ = self.parts(data)
+        self.assertNotIn("<script>", workflow + work_items)
+        self.assertNotIn("<img", workflow + work_items)
 
     def test_render_has_search_sections_and_keys(self):
         html = render.render(combine.combine(dataset(), CFG, NOW))

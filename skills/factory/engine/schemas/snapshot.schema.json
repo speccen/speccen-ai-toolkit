@@ -5,6 +5,7 @@
     "period",
     "kpis",
     "columns",
+    "items",
     "needsTeam",
     "releaseCycle",
     "velocity",
@@ -54,6 +55,56 @@
         },
         "release": {
           "type": "object"
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "type",
+          "title",
+          "state",
+          "step",
+          "detail",
+          "steps",
+          "ageDays",
+          "waitingOn",
+          "pr"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "waiting",
+              "blocked",
+              "inProgress",
+              "notStarted",
+              "done"
+            ]
+          },
+          "step": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array"
+          },
+          "ageDays": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "waitingOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       }
     },
