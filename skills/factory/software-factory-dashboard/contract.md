@@ -21,7 +21,11 @@ bodies. A data set that is missing, invalid, `failed` or older than 6 hours is a
 left out entirely, never half-used. A shape change bumps `schemaVersion`; an unknown major is refused.
 
 `snapshot.json` carries a `meta` block (project name, environments with labels, notes and tips, the
-production environment, integration branches, links) so the page renders from the snapshot alone.
+production environment, integration branches, links) so the page renders from the snapshot alone. Its
+`items` list has one entry per task, story or bug on the board: the `state` (`waiting`, `blocked`,
+`inProgress`, `notStarted`, `done`), the `step` it stands at with a `detail`, its whole route in `steps`
+(each `done`, `now`, `todo` or `unknown`; `done` only when the data proves it), `ageDays` at this step
+and who it is `waitingOn`.
 
 The validator (`engine/factory/schema.py`) supports the JSON Schema subset used here: `type`,
 `required`, `properties`, `items`, `enum`, `pattern`.

@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from connectors import gitcmd, git_connector  # noqa: E402
-from factory import envelope, keys  # noqa: E402
+from factory import envelope, keys, modes  # noqa: E402
 
 PHASES = [  # (number, name as written in STATE.md / log.md)
     (1, "FEATURE ANALYSIS"), (2, "CODE ANALYSIS"), (3, "COMPLIANCE"), (4, "SPECIFICATION"),
@@ -16,7 +16,6 @@ PHASES = [  # (number, name as written in STATE.md / log.md)
 BUNDLES = ".speccen/bundles/"
 FILES = ("STATE.md", "log.md", "speccen-config.yaml")
 LOG_ENTRY = re.compile(r"^- \*\*(\d{1,2}):(\d{2}) — ([^*]+)\*\*")
-MODE = re.compile(r"^\s*mode:\s*(gated|autonomous)\b", re.MULTILINE)
 
 
 def phase_number(text):
@@ -98,7 +97,7 @@ def collect(repo, cfg, from_, lookback_from, namespace="refs/remotes/origin", fe
     kp = keys.from_config(cfg)
     for name, _role, _head, ref in git_connector.list_branches(repo, cfg, namespace):
         listing = gitcmd.run(repo, "ls-tree", "-r", ref, "--", ".speccen/")
-        files, default_mode = {}, "gated"
+        files = {}
         for line in listing.splitlines():
             meta, path = line.split("\t", 1)
             sha = meta.split()[2]
@@ -111,22 +110,20 @@ def collect(repo, cfg, from_, lookback_from, namespace="refs/remotes/origin", fe
                 elif len(parts) >= 2 and parts[1].startswith("phase-07"):
                     files.setdefault((parts[0], "__retro__"), "x")
         blobs = _read_blobs(repo, sorted({s for k, s in files.items() if k[1] != "__retro__"}))
-        default_cfg = blobs.get(files.get(("__default__", "speccen-config.yaml")), "")
-        m = MODE.search(default_cfg)
-        default_mode = m.group(1) if m else default_mode
+        project_config = blobs.get(files.get(("__default__", "speccen-config.yaml")), "")
         for folder in sorted({k[0] for k in files if k[0] != "__default__"}):
             state_text = blobs.get(files.get((folder, "STATE.md")))
             if state_text is None:
                 continue
             state = parse_state(state_text)
-            m = MODE.search(blobs.get(files.get((folder, "speccen-config.yaml")), ""))
+            bundle_config = blobs.get(files.get((folder, "speccen-config.yaml")), "")
             found = keys.extract_keys(folder.split(".")[0], kp)
             record = {
                 "key": found[0] if found else None,
                 "bundle": folder,
                 "title": folder.split(".", 1)[-1].replace("_", " "),
                 "branches": [name],
-                "mode": m.group(1) if m else default_mode,
+                "mode": modes.resolve(bundle_config, project_config),
                 "phaseHistory": parse_log(blobs.get(files.get((folder, "log.md")), "")),
                 "retrospective": (folder, "__retro__") in files or state["phase"] == 7,
                 **state,

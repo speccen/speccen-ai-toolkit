@@ -34,6 +34,18 @@ def _set_context(meta):
 TYPE_ORDER = ["Bug", "Story", "Task", "Epic"]  # fixed categorical order, never cycled
 TYPE_SLOT = {"Bug": 1, "Story": 2, "Task": 3, "Epic": 4}
 LADDER = {"yes": ("✓", "ok"), "no": ("–", "no"), "unknown": ("?", "unk")}
+STATES = [  # of a work item, in page order: state, label, icon, color, open at first, note, what belongs in it
+    ("waiting", "Waiting", "⏳", "--warning", True, "someone has to act",
+     "Waits for a reviewer, for the author of a pull request, or for the Architect. The row says who."),
+    ("blocked", "Blocked", "⛔", "--critical", True, "the speccen run ended unfinished",
+     "The speccen run stopped before it was finished. The row says why."),
+    ("inProgress", "In progress", "▶", "--accent", True, "at the last refresh",
+     "Work goes on, or the item is merged and on its way to production."),
+    ("notStarted", "Not started", "○", "--text-secondary", False, "in the queue",
+     "No bundle, branch or pull request yet."),
+    ("done", "Done", "✓", "--good", False, "in production", "Reached production in the period."),
+]
+STEP_WORD = {"done": "Passed", "now": "Now", "todo": "To do", "unknown": "Unknown"}
 
 CSS = """
 :root{color-scheme:light;--surface-1:#fff;--surface-2:#fafbfc;--surface-3:#f3f6fb;--page:#f4f6f9;--grid:#e6eaf0;--border:#dde3ea;
@@ -131,6 +143,32 @@ svg text{font:11px system-ui,sans-serif;fill:var(--text-secondary)}
 svg text.v{fill:var(--text-body)}
 svg line.ax{stroke:var(--axis)}
 .hidden{display:none!important}
+.tabs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 18px;border-bottom:1px solid var(--border);margin:6px 0 16px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:9px 14px;font:inherit;
+font-weight:600;color:var(--text-secondary);cursor:pointer}
+.tabs button:hover{color:var(--text-primary)}
+.tabs button[aria-selected="true"]{color:var(--text-primary);border-bottom-color:var(--accent)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:6px}
+.tabs .search{flex:0 1 420px;margin:0 0 8px auto}.tabs .search input{flex:1;min-width:0}
+[role=tabpanel] .tiles{margin-bottom:14px}
+.badge.blocked{border-color:var(--crit-border);color:var(--critical);background:var(--crit-bg);font-weight:650}
+.card.blocked{border-color:var(--crit-border);border-left:4px solid var(--critical);background:var(--crit-bg)}
+.items table.t{table-layout:fixed;border:0;margin:2px 0}
+.items .age{width:104px}.items .who{width:170px}.items .pr{width:84px}
+.item{cursor:pointer}.item:hover{background:var(--surface-2)}
+.item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.item .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.item .detail{color:var(--text-secondary)}.blocked .detail{color:var(--critical)}
+.steps{display:flex;gap:2px;margin-top:3px}
+.steps span{flex:0 1 20px;height:14px;display:flex;align-items:center}
+.steps span::before{content:"";flex:1;height:6px;border-radius:3px;background:var(--border)}
+.steps .done::before{background:var(--good)}
+.steps .now::before{height:12px;background:var(--lane)}
+.steps .unknown::before{background:none;outline:1px dashed var(--text-secondary);outline-offset:-1px}
+@media (max-width:800px){.items table.t,.items tbody,.items tr,.items td{display:block}
+.items tr:not(.item),.items td:empty{display:none}.items table.t td{border:0;padding:3px 10px}
+.items .item{border-bottom:1px solid var(--axis);padding:6px 0}
+.items td:nth-child(3)::before{content:"At this step: "}.items td:nth-child(4)::before{content:"Waits for: "}}
 [data-tip]{position:relative}
 [data-tip]:hover::after,[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);
 z-index:30;width:max-content;max-width:300px;white-space:normal;background:var(--tip-bg);color:var(--tip-text);
@@ -153,6 +191,17 @@ border-radius:6px;cursor:pointer;padding:2px 8px}
 
 SCRIPT = """
 (function(){
+  var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
+  function show(tab){tabs.forEach(function(t){var on=t===tab; t.setAttribute('aria-selected',on); t.tabIndex=on?0:-1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden=!on;});}
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){show(t);});
+    t.addEventListener('keydown',function(ev){
+      var step={ArrowRight:1,ArrowLeft:-1}[ev.key]; if(!step) return;
+      var next=tabs[(i+step+tabs.length)%tabs.length]; show(next); next.focus();});
+  });
+})();
+(function(){
   var payload=JSON.parse(document.getElementById('sf-data').textContent), pop=document.getElementById('pop');
   var data=payload.items, JIRA=payload.meta.links.jira, PRURL=payload.meta.links.pr, ENV=payload.meta.envs;
   function e(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -162,7 +211,9 @@ SCRIPT = """
     var c=data[key]; if(!c) return;
     var h='<button class="close" type="button" data-close>Esc ✕</button>';
     h+='<a class="key" target="_blank" rel="noopener" href="'+JIRA+e(c.key)+'">'+e(c.key)+'</a>';
-    h+='<h3>'+e(c.title)+'</h3><div class="meta">'+e(c.type)+(c.status?' · '+e(c.status):'')+'</div><table>';
+    h+='<h3>'+e(c.title)+'</h3><div class="meta">'+e(c.type)+(c.status?' · '+e(c.status):'')+'</div>';
+    if(c.blocked) h+='<div class="banner crit">⛔ Blocked: '+e(c.blocked)+'</div>';
+    h+='<table>';
     var LN=payload.meta.lanes;
     h+=row('Station',e(c.station||(c.lane?'Release · '+(LN[c.lane]||c.lane):'Queue')));
     h+=row('Acceptance',e(c.acceptance));h+=row('Created',d(c.created));
@@ -173,7 +224,7 @@ SCRIPT = """
       ENV.forEach(function(p){var s=c.environments[p[0]];var l=(c.landedAt||{})[p[0]];
         h+=row(p[1],s==='yes'?'✓ landed '+d(l):(s==='no'?'– not yet':'? unknown'));});h+='</table>';}
     if(c.bundles&&c.bundles.length){h+='<h4>speccen bundles</h4><table>';
-      c.bundles.forEach(function(b){h+=row('Phase '+('0'+b.phase).slice(-2)+' · '+e(b.mode),e(b.bundle)+'<br>'+e(b.phaseStatus));});h+='</table>';}
+      c.bundles.forEach(function(b){h+=row('Phase '+('0'+b.phase).slice(-2)+' · '+e(b.mode),e(b.bundle)+'<br>'+e(b.phaseStatus)+(b.pendingArchitectAction?'<br>'+e(b.pendingArchitectAction):''));});h+='</table>';}
     if(c.prs&&c.prs.length){h+='<h4>Pull requests</h4><table>';
       c.prs.forEach(function(p){h+=row('<a target="_blank" rel="noopener" href="'+PRURL+p.id+'">PR '+p.id+'</a>',e(p.status)+' → '+e(p.target)+(p.isDraft?' (draft)':''));});h+='</table>';}
     if(c.branches&&c.branches.length){h+='<h4>Branches</h4><div>'+c.branches.map(e).join('<br>')+'</div>';}
@@ -184,21 +235,22 @@ SCRIPT = """
   document.addEventListener('click',function(ev){
     if(ev.target.closest('[data-close]')){ if(pop.hidePopover) pop.hidePopover(); else pop.style.display='none'; return; }
     if(ev.target.closest('a,button,summary')) return;
-    var c=ev.target.closest('.card[data-key]'); if(c) open(c.getAttribute('data-key'));
+    var c=ev.target.closest('[data-key]'); if(c) open(c.getAttribute('data-key'));
   });
   document.addEventListener('keydown',function(ev){
-    if(ev.key!=='Enter') return; var c=ev.target.closest&&ev.target.closest('.card[data-key]');
+    if(ev.key!=='Enter'||ev.target.closest('a,button,summary')) return; var c=ev.target.closest('[data-key]');
     if(c){ev.preventDefault();open(c.getAttribute('data-key'));}
   });
 })();
 (function(){
   var order=['auto','light','dark'], names={auto:'Auto',light:'Light',dark:'Dark'};
-  var btn=document.getElementById('theme'), saved=localStorage.getItem('sf-theme')||'auto';
+  function stored(t){ try{ return t?localStorage.setItem('sf-theme',t):localStorage.getItem('sf-theme'); }catch(refused){ return null; } }
+  var btn=document.getElementById('theme'), saved=stored()||'auto';
   function apply(t){ if(t==='auto') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme',t); btn.textContent='◐ '+names[t]; }
   apply(saved);
   btn.addEventListener('click',function(){ saved=order[(order.indexOf(saved)+1)%3];
-    localStorage.setItem('sf-theme',saved); apply(saved); });
+    stored(saved); apply(saved); });
 })();
 document.getElementById('search').addEventListener('input',function(e){
   var q=e.target.value.trim().toLowerCase();
@@ -254,14 +306,18 @@ def card(c, extra=""):
         badges.append(f'<span class="badge phase">{esc(c["station"])}</span>')
     if c.get("acceptance"):
         badges.append(f'<span class="badge">{esc(c["acceptance"])}</span>')
+    blocked = c.get("blocked")
+    if blocked:
+        badges.insert(0, '<span class="badge blocked">⛔ Blocked</span>')
     if c.get("onHold"):
         badges.append('<span class="badge hold">⏸ On hold</span>')
     for problem in c.get("labelCheck", []):
         badges.append(f'<span class="badge label" title="{esc(problem)}">⚠ label out of date</span>')
     if not c.get("inJira", True):
         badges.append('<span class="badge" title="not in the Jira data set">not in Jira data</span>')
-    return (f'<div class="card" data-search="{search}" data-key="{esc(c["key"])}" tabindex="0" role="button" '
-            f'aria-label="Details of {esc(c["key"])}"><div class="row">{type_dot(c["type"])}{key_chip(c["key"])}'
+    mark = f'<div class="card blocked" data-tip="{esc("Blocked: " + blocked)}"' if blocked else '<div class="card"'
+    return (f'{mark} data-search="{search}" data-key="{esc(c["key"])}" tabindex="0" role="button" '
+            f'aria-label="Details of {esc(c["key"])}{", blocked" if blocked else ""}"><div class="row">{type_dot(c["type"])}{key_chip(c["key"])}'
             f'{"".join(badges)}</div><div class="title">{esc(c["title"])}</div>{extra}</div>')
 
 
@@ -301,6 +357,58 @@ def board(snap):
         out.append("</div></details>")
     out.append("</div></section>")
     return "".join(out)
+
+
+def steps_bar(steps):
+    """One segment per step. Its tooltip names it; the label gives the whole route in words."""
+    if not steps:
+        return ""
+    route = [(word, [name for name, status in steps if status == key]) for key, word in STEP_WORD.items()]
+    spoken = ". ".join(f"{word}: {', '.join(names)}" for word, names in route if names)
+    return f'<div class="steps" role="img" aria-label="{esc(spoken)}">' + "".join(
+        f'<span class="{status}" data-tip="{esc(name)}: {STEP_WORD[status].lower()}"></span>' for name, status in steps) + "</div>"
+
+
+def _age(days):
+    if days is None:
+        return "–"
+    return "&lt; 1 day" if days < 1 else "1 day" if round(days) == 1 else f"{round(days)} days"
+
+
+def item_row(i):
+    badges = [f'<span class="badge">{esc(i["type"])}</span>']
+    if i["acceptance"]:
+        badges.append(f'<span class="badge">{esc(i["acceptance"])}</span>')
+    if i["onHold"]:
+        badges.append('<span class="badge hold">⏸ On hold</span>')
+    detail = esc(_clip(i["detail"], 120))  # the standard sentences of the workflow fit
+    if len(i["detail"]) > 120:
+        detail = f'<span data-tip="{esc(i["detail"])}">{detail}</span>'
+    link = f'<a href="{PR}{i["pr"]}" target="_blank" rel="noopener">PR {i["pr"]}</a>' if i["pr"] else ""
+    return (f'<tr class="item" data-search="{esc((i["key"] + " " + i["title"]).lower())}" data-key="{esc(i["key"])}" tabindex="0">'
+            f'<td><div class="row">{type_dot(i["type"])}{key_chip(i["key"])}{"".join(badges)}</div>'
+            f'<div class="title">{esc(i["title"])}</div></td>'
+            f'<td><b>{esc(i["step"])}</b> <span class="detail">{detail}</span>{steps_bar(i["steps"])}</td>'
+            f'<td>{_age(i["ageDays"])}</td><td>{esc(", ".join(i["waitingOn"])) or "–"}</td><td>{link}</td></tr>')
+
+
+def work_items(snap):
+    """The second view: every item of the board as a row, grouped by the state it is in."""
+    groups = {state: [i for i in snap["items"] if i["state"] == state] for state, *_ in STATES}
+    out = [_tiles([(label, len(groups[state]), note, tip) for state, label, _, _, _, note, tip in STATES]), '<div class="items">']
+    for state, label, icon, color, is_open, note, tip in STATES:
+        rows = groups[state]
+        out.append(f'<details class="lane"{" open" if rows and is_open else ""} style="--lane:var({color})">'
+                   f'<summary data-tip="{esc(tip)}"><span class="ename">{icon} {label}</span><span class="enote">{note}</span>'
+                   f'<span class="count{"" if rows else " zero"}">{len(rows)}</span></summary><div class="body {state}">')
+        if rows:
+            out.append('<table class="t"><tr><th>Item</th><th>Where it stands</th><th class="age">At this step</th>'
+                       '<th class="who">Waits for</th><th class="pr"></th></tr>'
+                       + "".join(item_row(i) for i in rows) + "</table>")
+        else:
+            out.append('<div class="empty">Nothing here.</div>')
+        out.append("</div></details>")
+    return "".join(out) + "</div>"
 
 
 def kpi_tiles(snap):
@@ -594,12 +702,12 @@ def velocity(snap):
     pd = v["phaseDurations"]
     phase_names = {"1": "01 Analysis", "2": "02 Code analysis", "3": "03 Review", "4": "04 Spec", "5": "05 Impl",
                    "6": "06 Close-out", "7": "07 Retro"}
-    phases = sorted(set(pd.get("gated", {})) | set(pd.get("autonomous", {})), key=int)
-    rows = [[phase_names.get(p, p), pd.get("gated", {}).get(p), pd.get("autonomous", {}).get(p)] for p in phases]
-    svg = "".join(f'<div class="q">{m}</div>' + hbar_chart([r[0] for r in rows], [r[i] for r in rows], unit="h", slot=slot)
-                  for m, i, slot in (("Gated", 1, 1), ("Autonomous", 2, 3))) if rows else '<div class="empty">No phase history yet.</div>'
-    charts.append(chart("speccen phase durations", "Median hours per phase (from the bundle logs): gated vs autonomous", svg,
-                        tbl=table(["Phase", "Gated", "Autonomous"], rows)))
+    phases = sorted({p for per_phase in pd.values() for p in per_phase}, key=int)
+    rows = [[phase_names.get(p, p)] + [per_phase.get(p) for per_phase in pd.values()] for p in phases]
+    svg = "".join(f'<div class="q">{esc(m.capitalize())}</div>' + hbar_chart([r[0] for r in rows], [r[i] for r in rows], unit="h")
+                  for i, m in enumerate(pd, 1)) or '<div class="empty">No phase history yet.</div>'
+    charts.append(chart("speccen phase durations", "Median hours per phase (from the bundle logs), per mode", svg,
+                        tbl=table(["Phase"] + [m.capitalize() for m in pd], rows)))
     aging = v["aging"]
     stations = sorted({p["station"] for p in aging}) or ["–"]
     charts.append(chart("Aging work in progress", "Days at the current station, one dot per item",
@@ -613,7 +721,7 @@ def _details(snap):
     cards = [c for g in snap["columns"]["backlog"].values() for c in g] + list(snap["columns"]["iteration"]) + \
         [c for lane in snap["columns"]["release"].values() for c in lane]
     keep = ("key", "type", "title", "status", "acceptance", "station", "lane", "labels", "bundles", "branches", "prs",
-            "mergedInto", "integratedIn", "mergedAt", "environments", "landedAt", "labelCheck", "created")
+            "mergedInto", "integratedIn", "mergedAt", "environments", "landedAt", "labelCheck", "created", "blocked")
     data = {c["key"]: {k: c.get(k) for k in keep} for c in cards}
     payload = {"items": data, "meta": {"links": {"jira": JIRA, "pr": PR},
                                        "envs": [[c, ENV_LABEL.get(c, c)] for c in ENV_ORDER],
@@ -636,16 +744,25 @@ def render(snap):
     read = " · ".join(f"{n} {esc((t or '–')[11:16])}" for n, t in snap["readAt"].items())
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Software Factory · {esc(PROJECT)}</title><style>{CSS}</style></head>
+<title>Software Factory · {esc(PROJECT)}</title><style>{CSS}</style>
+<noscript><style>#view-items{{display:block!important}}</style></noscript></head>
 <body class="viz-root">
 <div class="top"><b>Software Factory</b><span class="sub">{esc(PROJECT)}</span>
 <button class="theme" id="theme" type="button" aria-label="Color theme">Auto</button>
 <span class="meta">{_date(period['from'])} – {_date(period['to'])} ({period['days']} days) · generated {esc(snap['generatedAt'][:16].replace('T', ' '))} UTC · read {read}</span></div>
 <main>
 {''.join(banners)}
+<div class="tabs"><div role="tablist" aria-label="Views">
+<button type="button" role="tab" id="tab-workflow" aria-controls="view-workflow" aria-selected="true">Workflow</button>
+<button type="button" role="tab" id="tab-items" aria-controls="view-items" aria-selected="false" tabindex="-1">Work items</button></div>
+<div class="search"><input id="search" type="search" placeholder="Search task/bug…" aria-label="Search task or bug"></div></div>
+<section id="view-workflow" role="tabpanel" aria-labelledby="tab-workflow">
 {kpi_tiles(snap)}
-<div class="search"><input id="search" type="search" placeholder="Search task/bug…" aria-label="Search task or bug"></div>
 {board(snap)}
+</section>
+<section id="view-items" role="tabpanel" aria-labelledby="tab-items" hidden>
+{work_items(snap)}
+</section>
 <h2>Release cycle · software + master data</h2>
 {release_cycle(snap)}
 <h2>Needs development team</h2>

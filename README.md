@@ -108,18 +108,21 @@ It needs Python 3 and one driver: `pyodbc` (with Microsoft's ODBC Driver for SQL
 
 ### Software factory dashboard (`skills/factory/`) — early
 
-One page that shows the work flowing through an agentic software factory: **Queue** (Jira, not
-started), **Iteration** (speccen bundles, branches, pull requests, merges into sprint or stream
-branches) and **Release** (merged, then each environment in release-pipeline order), with the release
-cycle of software and master data, who the team waits for, and factory velocity charts (throughput,
-git activity, releases per environment, merge-to-environment staircase, speccen phase durations gated
-vs autonomous, aging work in progress). Four connectors each build their own JSON data set and never
+One page that shows the work flowing through an agentic software factory, in two tabs. **Workflow** is
+the board: Queue (Jira, not started), Iteration (speccen bundles, branches, pull requests, merges into
+sprint or stream branches) and Release (merged, then each environment in release-pipeline order).
+**Work items** has one row per task, story or bug: its state (waiting, blocked, in progress, not
+started, done), the steps it has passed, how long it has been at this step and who it waits for. Below
+the tabs come the release cycle of software and master data, who the team waits for, and factory
+velocity charts (throughput, git activity, releases per environment, merge-to-environment staircase,
+speccen phase durations per mode, aging work in progress). Four connectors each build their own JSON data set and never
 read another's; the governing skill validates, combines and renders them, and can publish the page to
 an Atlassian Artifact, a Confluence page and a dedicated branch of the repository through a pull
 request chain. Whether an item has reached an environment is proven by walking the commit graph from
 the deployed commit, never guessed. Everything project-specific — Jira site and keys, branches,
 environments, pipelines, stage names, publish targets — lives in one config file
-(`skills/factory/engine/config.example.json`).
+(`skills/factory/engine/config.example.json`). A sample page for an invented project is in
+[`examples/software-factory-dashboard/`](examples/software-factory-dashboard/).
 
 | Folder | Skill | Purpose | Output |
 |---|---|---|---|

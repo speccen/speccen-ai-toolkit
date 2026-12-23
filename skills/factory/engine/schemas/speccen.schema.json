@@ -49,8 +49,11 @@
           },
           "mode": {
             "enum": [
-              "gated",
-              "autonomous"
+              "interactive",
+              "guided",
+              "supervised",
+              "autonomous",
+              "factory"
             ]
           },
           "pendingArchitectAction": {
