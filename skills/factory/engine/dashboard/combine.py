@@ -7,6 +7,8 @@ import datetime
 import re
 import statistics
 
+from factory.modes import MODES
+
 # Environment context, set from the config at the start of combine() (combine is not re-entrant).
 ENV_ORDER = []          # environment codes, in release-pipeline order
 ENV_LABELS = {}         # code → label
@@ -573,15 +575,15 @@ def _staircase(records, azdo, graph, items, steps):
 
 
 def _phase_durations(items):
-    """Median hours per speccen phase, gated vs autonomous, from consecutive phase entry times."""
-    found = {"gated": {}, "autonomous": {}}
+    """Median hours per speccen phase, per mode that ran, from consecutive phase entry times."""
+    found = {mode: {} for mode in MODES}
     for src in items.values():
         for bundle in src["bundles"]:
             hist = sorted(bundle.get("phaseHistory", []), key=lambda h: h["at"])
             for a, b in zip(hist, hist[1:]):
                 d = round((parse_time(b["at"]) - parse_time(a["at"])).total_seconds() / 3600, 1)
                 found[bundle["mode"]].setdefault(a["phase"], []).append(d)
-    return {mode: {str(p): median(v) for p, v in sorted(per.items())} for mode, per in found.items()}
+    return {mode: {str(p): median(v) for p, v in sorted(per.items())} for mode, per in found.items() if per}
 
 
 def _kpis(records, git, azdo, columns, period_from, now):

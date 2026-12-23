@@ -67,7 +67,7 @@ def dataset():
                       jira_issue("ACME-6", backlog=True)])
     speccen = env("speccen", items=[{
         "key": "ACME-6", "bundle": "ACME-6.thing", "title": "thing", "branches": ["main"], "phase": 4,
-        "phaseName": "SPECIFICATION PHASE", "phaseStatus": "AWAITING ARCHITECT REVIEW", "mode": "gated",
+        "phaseName": "SPECIFICATION PHASE", "phaseStatus": "AWAITING ARCHITECT REVIEW", "mode": "interactive",
         "pendingArchitectAction": "Approve the plan", "phaseHistory": [{"phase": 1, "at": "2026-12-12T10:00:00+01:00"}],
         "retrospective": False, "lastUpdated": "2026-12-14"}])
     azdo = env("azdo",
@@ -164,6 +164,21 @@ class CombineTests(unittest.TestCase):
     def test_velocity_counts_commits_and_claude_share(self):
         self.assertEqual(self.snap["kpis"]["agenticShare"], 25)  # 1 of 4 commits in the period
         self.assertEqual(len(self.snap["velocity"]["sprints"]), CFG["velocitySprints"])
+
+    def test_phase_durations_are_per_mode_that_ran_most_architect_presence_first(self):
+        data = dataset()
+        two_phases = [{"phase": 1, "at": "2026-12-12T10:00:00+01:00"}, {"phase": 2, "at": "2026-12-12T13:00:00+01:00"}]
+        first = data["speccen"]["items"][0]
+        first["phaseHistory"], first["mode"] = two_phases, "supervised"
+        data["speccen"]["items"].append({**first, "key": "ACME-2", "bundle": "ACME-2.other", "mode": "interactive"})
+        snap = combine.combine(data, CFG, NOW)
+        self.assertEqual(list(snap["velocity"]["phaseDurations"].items()),
+                         [("interactive", {"1": 3.0}), ("supervised", {"1": 3.0})])
+        page = render.render(snap)
+        self.assertIn('<div class="q">Interactive</div>', page)
+        self.assertIn('<div class="q">Supervised</div>', page)
+        self.assertNotIn("Gated", page)
+        self.assertNotIn('<div class="q">Guided</div>', page)
 
     def test_stale_connector_still_renders(self):
         data = dataset()

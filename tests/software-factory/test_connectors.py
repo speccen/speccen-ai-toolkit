@@ -127,14 +127,23 @@ class SpeccenConnectorTests(unittest.TestCase):
                 ".speccen/speccen-config.yaml": "mode: gated\n",
                 ".speccen/bundles/acme-7.do_a_thing/STATE.md": STATE,
                 ".speccen/bundles/acme-7.do_a_thing/log.md": LOG,
-                ".speccen/bundles/acme-7.do_a_thing/speccen-config.yaml": "mode: autonomous   # x\n",
+                ".speccen/bundles/acme-7.do_a_thing/speccen-config.yaml": "version: 6\nmode: supervised   # x\n",
             })
             out = speccen_connector.collect(r.path, CFG, "2026-01-01T00:00:00Z", "2000-01-01T00:00:00Z",
                                             namespace="refs/heads", fetch=False)
         self.assertEqual(schema.validate_connector(out, "speccen"), [])
         item = out["items"][0]
-        self.assertEqual((item["key"], item["phase"], item["mode"]), ("ACME-7", 5, "autonomous"))
+        self.assertEqual((item["key"], item["phase"], item["mode"]), ("ACME-7", 5, "supervised"))
         self.assertEqual(item["branches"], ["main"])
+
+    def test_a_bundle_without_its_own_mode_shows_the_projects_old_gated_as_interactive(self):
+        with TempRepo() as r:
+            r.commit("speccen", {".speccen/speccen-config.yaml": "mode: gated\n",
+                                 ".speccen/bundles/acme-8.other/STATE.md": STATE})
+            out = speccen_connector.collect(r.path, CFG, "2026-01-01T00:00:00Z", "2000-01-01T00:00:00Z",
+                                            namespace="refs/heads", fetch=False)
+        self.assertEqual(schema.validate_connector(out, "speccen"), [])
+        self.assertEqual(out["items"][0]["mode"], "interactive")
 
 
 class JiraConnectorTests(unittest.TestCase):

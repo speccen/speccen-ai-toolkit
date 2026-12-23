@@ -112,8 +112,8 @@ One page that shows the work flowing through an agentic software factory: **Queu
 started), **Iteration** (speccen bundles, branches, pull requests, merges into sprint or stream
 branches) and **Release** (merged, then each environment in release-pipeline order), with the release
 cycle of software and master data, who the team waits for, and factory velocity charts (throughput,
-git activity, releases per environment, merge-to-environment staircase, speccen phase durations gated
-vs autonomous, aging work in progress). Four connectors each build their own JSON data set and never
+git activity, releases per environment, merge-to-environment staircase, speccen phase durations
+per mode, aging work in progress). Four connectors each build their own JSON data set and never
 read another's; the governing skill validates, combines and renders them, and can publish the page to
 an Atlassian Artifact, a Confluence page and a dedicated branch of the repository through a pull
 request chain. Whether an item has reached an environment is proven by walking the commit graph from

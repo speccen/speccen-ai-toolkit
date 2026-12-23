@@ -594,12 +594,12 @@ def velocity(snap):
     pd = v["phaseDurations"]
     phase_names = {"1": "01 Analysis", "2": "02 Code analysis", "3": "03 Review", "4": "04 Spec", "5": "05 Impl",
                    "6": "06 Close-out", "7": "07 Retro"}
-    phases = sorted(set(pd.get("gated", {})) | set(pd.get("autonomous", {})), key=int)
-    rows = [[phase_names.get(p, p), pd.get("gated", {}).get(p), pd.get("autonomous", {}).get(p)] for p in phases]
-    svg = "".join(f'<div class="q">{m}</div>' + hbar_chart([r[0] for r in rows], [r[i] for r in rows], unit="h", slot=slot)
-                  for m, i, slot in (("Gated", 1, 1), ("Autonomous", 2, 3))) if rows else '<div class="empty">No phase history yet.</div>'
-    charts.append(chart("speccen phase durations", "Median hours per phase (from the bundle logs): gated vs autonomous", svg,
-                        tbl=table(["Phase", "Gated", "Autonomous"], rows)))
+    phases = sorted({p for per_phase in pd.values() for p in per_phase}, key=int)
+    rows = [[phase_names.get(p, p)] + [per_phase.get(p) for per_phase in pd.values()] for p in phases]
+    svg = "".join(f'<div class="q">{esc(m.capitalize())}</div>' + hbar_chart([r[0] for r in rows], [r[i] for r in rows], unit="h")
+                  for i, m in enumerate(pd, 1)) or '<div class="empty">No phase history yet.</div>'
+    charts.append(chart("speccen phase durations", "Median hours per phase (from the bundle logs), per mode", svg,
+                        tbl=table(["Phase"] + [m.capitalize() for m in pd], rows)))
     aging = v["aging"]
     stations = sorted({p["station"] for p in aging}) or ["–"]
     charts.append(chart("Aging work in progress", "Days at the current station, one dot per item",
