@@ -121,3 +121,20 @@ with their samples' own builders, and the behaviour layer with the skill's own c
     `BookingAccess.Create`, traced one call level.
   - **Invariants in play.** The operation page lists the domain rules of the booking tables the chain
     reaches, with their link provenance.
+
+## `software-factory-dashboard/`
+
+A worked example of the page that **`software-factory-dashboard`** builds, for an invented library
+project. Open [`index.html`](software-factory-dashboard/index.html) in a browser; GitHub shows only its
+source. [`make_sample.py`](software-factory-dashboard/make_sample.py) describes the project as the four
+connectors would read it, and builds the page with the skill's own engine.
+
+- What the sample shows on purpose, in the *Work items* tab:
+  - **Waiting.** LIB-121 waits for two reviewers, LIB-123 for its author, and LIB-118 and LIB-128 for the
+    Architect. LIB-128 is a finished factory run with a draft pull request.
+  - **Blocked.** LIB-124 is a factory run that ended unfinished. Its card on the *Workflow* tab gives the
+    reason on hover.
+  - **On its way.** LIB-129 is only in the sprint branch, LIB-119 is merged, LIB-116 is on DEV and LIB-112
+    is on ACC.
+- The phase-duration chart shows all five run modes.
+- The links to Jira and to pull requests lead nowhere, because the project does not exist.

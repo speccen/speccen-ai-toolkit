@@ -5,6 +5,7 @@ on:
     paths:
       - 'skills/factory/**'
       - 'tests/software-factory/**'
+      - 'examples/software-factory-dashboard/**'
   workflow_dispatch:
 
 jobs:

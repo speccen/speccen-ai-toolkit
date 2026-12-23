@@ -503,5 +503,23 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("<script src", html)
 
 
+class SampleTests(unittest.TestCase):
+    """examples/software-factory-dashboard: the committed page is what the engine makes of the invented project now."""
+
+    def test_sample_is_current(self):
+        import importlib.util
+        import tempfile
+        path = os.path.join(os.path.dirname(__file__), "..", "..", "examples", "software-factory-dashboard", "make_sample.py")
+        spec = importlib.util.spec_from_file_location("dashboard_make_sample", path)
+        sample = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sample)
+        with tempfile.TemporaryDirectory() as tmp:
+            fresh = sample.build(tmp).read_text(encoding="utf-8")
+        committed = (sample.HERE / "index.html").read_text(encoding="utf-8")
+        self.assertTrue(fresh == committed, "index.html is out of date: rerun examples/software-factory-dashboard/make_sample.py")
+        work_items = committed[committed.index('id="view-items"'):committed.index("<h2>Release cycle")]
+        self.assertNotIn("Nothing here.", work_items, "the sample should have an item in every state")
+
+
 if __name__ == "__main__":
     unittest.main()

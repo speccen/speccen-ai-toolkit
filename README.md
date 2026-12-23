@@ -121,7 +121,8 @@ an Atlassian Artifact, a Confluence page and a dedicated branch of the repositor
 request chain. Whether an item has reached an environment is proven by walking the commit graph from
 the deployed commit, never guessed. Everything project-specific — Jira site and keys, branches,
 environments, pipelines, stage names, publish targets — lives in one config file
-(`skills/factory/engine/config.example.json`).
+(`skills/factory/engine/config.example.json`). A sample page for an invented project is in
+[`examples/software-factory-dashboard/`](examples/software-factory-dashboard/).
 
 | Folder | Skill | Purpose | Output |
 |---|---|---|---|
