@@ -401,6 +401,26 @@ class RenderTests(unittest.TestCase):
             os.unlink(f.name)
             self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_theme_and_search_work_when_the_browser_refuses_to_store_settings(self):
+        import re
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        page = render.render(combine.combine(dataset(), CFG, NOW))
+        stub = """
+        const heard = [], el = id => ({ textContent: '{"items":{},"meta":{"links":{}}}', setAttribute() {}, removeAttribute() {},
+          addEventListener(type, run) { heard.push(id + ':' + type); if (id === 'theme') run(); } });
+        globalThis.document = { ...el('document'), documentElement: el('root'), getElementById: el, querySelectorAll: () => [] };
+        Object.defineProperty(globalThis, 'localStorage', { get() { throw new Error('storage refused'); } });
+        """
+        script = stub + "".join(re.findall(r"<script>(.*?)</script>", page, re.S)) + "\nconsole.log(heard.join(' '));"
+        result = subprocess.run([node, "-"], input=script, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("theme:click", result.stdout)
+        self.assertIn("search:input", result.stdout)
+
     def test_embedded_details_json_parses_and_covers_every_card(self):
         import re
         snap = combine.combine(dataset(), CFG, NOW)

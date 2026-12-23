@@ -244,12 +244,13 @@ SCRIPT = """
 })();
 (function(){
   var order=['auto','light','dark'], names={auto:'Auto',light:'Light',dark:'Dark'};
-  var btn=document.getElementById('theme'), saved=localStorage.getItem('sf-theme')||'auto';
+  function stored(t){ try{ return t?localStorage.setItem('sf-theme',t):localStorage.getItem('sf-theme'); }catch(refused){ return null; } }
+  var btn=document.getElementById('theme'), saved=stored()||'auto';
   function apply(t){ if(t==='auto') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme',t); btn.textContent='◐ '+names[t]; }
   apply(saved);
   btn.addEventListener('click',function(){ saved=order[(order.indexOf(saved)+1)%3];
-    localStorage.setItem('sf-theme',saved); apply(saved); });
+    stored(saved); apply(saved); });
 })();
 document.getElementById('search').addEventListener('input',function(e){
   var q=e.target.value.trim().toLowerCase();
