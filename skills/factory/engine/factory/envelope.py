@@ -3,7 +3,7 @@ import datetime
 import json
 import os
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 
 
 def now_iso():

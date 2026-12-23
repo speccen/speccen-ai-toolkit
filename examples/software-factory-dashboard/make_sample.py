@@ -30,6 +30,7 @@ CONFIG["jira"].update(siteUrl="https://jira.example.com", projectKeys=["LIB"])
 CONFIG["azdo"].update(org="https://dev.example.com", project="library", repository="library")
 
 issues, commits, git_items, branches, bundles, pull_requests = [], [], [], [], [], []
+unkeyed, removed = [], []  # bundles without a Jira key, and bundles that were deleted after the merge
 
 
 def at(day, hour=10):
@@ -72,13 +73,29 @@ def pull_request(number, key, created, reviewers=(), draft=False, merged=None, m
                           "reviewers": [{"name": name, "vote": vote} for name, vote in reviewers]})
 
 
-def bundle(key, mode, status, phases, pending=None):
+# the part of a phase in which the run moves, per mode; the rest is a pause
+ACTIVE = {"interactive": .07, "guided": .07, "supervised": .1, "autonomous": .18, "factory": .17}
+
+
+def run_time(mode, phases):
+    """The time in the log of a run: each phase starts with a stretch of work, a pause follows."""
+    stretches = [(start, start + datetime.timedelta(minutes=round((end - start).total_seconds() / 60 * ACTIVE[mode])))
+                 for (_, start), (_, end) in zip(phases, phases[1:])] + [(phases[-1][1], phases[-1][1])]
+    active = sum((b - a).total_seconds() for a, b in stretches) // 60
+    whole = (phases[-1][1] - phases[0][1]).total_seconds() // 60
+    measured = len(phases) > 1
+    return {"activeMinutes": int(active) if measured else None, "idleMinutes": int(whole - active) if measured else None,
+            "stretches": [{"from": iso(a), "to": iso(b)} for a, b in stretches]}
+
+
+def bundle(key, mode, status, phases, pending=None, into=bundles):
     """`phases`: [(phase, when it started)], the last one is the current phase."""
     current, since = phases[-1]
-    bundles.append({"key": key, "bundle": f"{key}.{mode}_run", "title": key, "branches": ["main"], "phase": current,
-                    "phaseName": combine.PHASE_SHORT[current].upper(), "phaseStatus": status, "mode": mode,
-                    "pendingArchitectAction": pending, "phaseHistory": [{"phase": p, "at": iso(m)} for p, m in phases],
-                    "retrospective": any(p == 7 for p, _ in phases), "lastUpdated": since.strftime("%Y-%m-%d")})
+    into.append({"key": key, "bundle": f"{key or since.strftime('%Y-%m-%d')}.{mode}_run", "title": key, "branches": ["main"], "phase": current,
+                 "phaseName": combine.PHASE_SHORT[current].upper(), "phaseStatus": status, "mode": mode,
+                 "pendingArchitectAction": pending, "phaseHistory": [{"phase": p, "at": iso(m)} for p, m in phases],
+                 "time": run_time(mode, phases), "retrospective": any(p == 7 for p, _ in phases),
+                 "lastUpdated": since.strftime("%Y-%m-%d")})
 
 
 # median hours of phase 01 to 06, per mode
@@ -186,6 +203,15 @@ git_items.append({"key": "LIB-129", "branches": [], "commits": [sprint_head]})
 issue("LIB-130", "Task", "Move the opening hours to the settings page", "12-17")  # a branch, nothing else yet
 branch("LIB-130", at("12-22", 16), claude=False)
 
+# --- runs that only the time chart shows
+
+for key, mode, end in (("LIB-62", "interactive", "10-13"), ("LIB-66", "guided", "10-20"), ("LIB-71", "interactive", "10-29")):
+    bundle(key, mode, "COMPLETE", core_phases(mode, at(end)), into=removed)
+bundle("LIB-75", "guided", "IN PROGRESS", [(1, at("11-06"))], into=removed)  # one log entry: no time to measure
+for mode, end in (("guided", "11-17"), ("factory", "12-03")):
+    bundle(None, mode, "COMPLETE", core_phases(mode, at(end)), into=unkeyed)
+    del unkeyed[-1]["key"]
+
 # --- the queue
 
 for key, kind, title in (("LIB-131", "Story", "Renew a loan from your phone"), ("LIB-133", "Bug", "Search ignores accents in author names"),
@@ -231,7 +257,7 @@ data_releases = [{"runName": name, "queuedBy": "Mira", "stages": stages} for nam
 
 
 def envelope(connector, items=(), **extra):
-    return {"schemaVersion": "1.0", "connector": connector, "readAt": iso(NOW - datetime.timedelta(minutes=6)),
+    return {"schemaVersion": "1.1", "connector": connector, "readAt": iso(NOW - datetime.timedelta(minutes=6)),
             "from": iso(NOW - datetime.timedelta(days=14)), "lookbackFrom": iso(NOW - datetime.timedelta(days=90)),
             "status": "ok", "error": None, "items": list(items), "unkeyed": [], **extra}
 
@@ -246,7 +272,7 @@ def build(out):
         "git": envelope("git", git_items, commits=commits, branches=[
             {"name": "main", "role": "integration", "head": main_head},
             {"name": "feature/sprint-48", "role": "intermediate", "head": sprint_head}] + branches),
-        "speccen": envelope("speccen", bundles),
+        "speccen": envelope("speccen", bundles, unkeyed=unkeyed, removed=removed, idleLimitMinutes=30, idleLimitIgnored=None),
         "azdo": envelope("azdo", prs=pull_requests, softwareRuns=releases, dataRuns=data_releases, pendingApprovals=[
             {"pipeline": "Release", "runName": "2026.115", "stage": "DEPLOY_TO_PRD", "env": "PRD", "approvers": ["Release team"]}])}
     for connector, content in data.items():

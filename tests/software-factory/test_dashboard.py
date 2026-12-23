@@ -1,7 +1,9 @@
 import copy
 import datetime
 import json
+import math
 import os
+import re
 import sys
 import unittest
 
@@ -9,6 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "skills",
 
 from dashboard import combine, render  # noqa: E402
 from factory import schema  # noqa: E402
+from factory.modes import MODES  # noqa: E402
 
 CFG = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "skills", "factory", "engine",
                                 "config.example.json"), encoding="utf-8"))
@@ -41,6 +44,18 @@ def stage(e, result="succeeded", finished="2026-12-16T22:00:00Z"):
     return {"env": e, "result": result, "finished": finished}
 
 
+def active(start, minutes):
+    """The time of a speccen run that was active once: from `start` (UTC), for so many minutes."""
+    start = datetime.datetime.fromisoformat(start + ":00+00:00")
+    return {"activeMinutes": minutes, "idleMinutes": 0, "stretches": [
+        {"from": start.isoformat(), "to": (start + datetime.timedelta(minutes=minutes)).isoformat()}]}
+
+
+def not_measured(*entry):
+    """The time of a speccen run with no log entry, or with one (its time in UTC)."""
+    return {"activeMinutes": None, "idleMinutes": None, "stretches": [{"from": f"{at}:00+00:00", "to": f"{at}:00+00:00"} for at in entry]}
+
+
 def dataset():
     # main: a <- b(ACME-1 merged) <- c ; sprint branch: c <- d(ACME-2) ; old: z (outside graph)
     git = env("git",
@@ -65,11 +80,11 @@ def dataset():
                       jira_issue("ACME-4", typ="Bug", backlog=True),
                       jira_issue("ACME-5", typ="Story", backlog=True),
                       jira_issue("ACME-6", backlog=True)])
-    speccen = env("speccen", items=[{
+    speccen = env("speccen", removed=[], idleLimitMinutes=30, idleLimitIgnored=None, items=[{
         "key": "ACME-6", "bundle": "ACME-6.thing", "title": "thing", "branches": ["main"], "phase": 4,
         "phaseName": "SPECIFICATION PHASE", "phaseStatus": "AWAITING ARCHITECT REVIEW", "mode": "interactive",
         "pendingArchitectAction": "Approve the plan", "phaseHistory": [{"phase": 1, "at": "2026-12-12T10:00:00+01:00"}],
-        "retrospective": False, "lastUpdated": "2026-12-14"}])
+        "time": active("2026-12-12T09:00", 60), "retrospective": False, "lastUpdated": "2026-12-14"}])
     azdo = env("azdo",
                prs=[{"id": 7, "title": "ACME-3 work", "keys": ["ACME-3"], "source": "feature/acme-3-x",
                      "target": "main", "status": "active", "isDraft": False, "created": "2026-12-18T11:00:00Z",
@@ -384,6 +399,262 @@ class HiddenItemsTests(unittest.TestCase):
         self.assertEqual(rec_dev["velocity"]["staircase"]["DEV"], 0.1)
 
 
+def with_runs(*runs, unkeyed=(), removed=()):
+    """The data sets with these speccen runs only: (Jira key, mode, time). ACME-4 is a bug, ACME-5 a story, ACME-1 a task."""
+    data = dataset()
+    base = data["speccen"]["items"][0]
+
+    def bundles(entries):
+        return [{**base, "key": key, "bundle": f"{key}.run_{n}", "mode": mode, "time": time} for n, (key, mode, time) in enumerate(entries)]
+    data["speccen"].update(items=bundles(runs), unkeyed=bundles(unkeyed), removed=bundles(removed))
+    for bundle in data["speccen"]["unkeyed"]:
+        del bundle["key"]
+    return data
+
+
+class TimeSpentTests(unittest.TestCase):
+    """Active time in speccen runs per issue type and mode, over the sprints of the charts: 2026-10-06 to 2026-12-28."""
+
+    def spent(self, data, cfg=CFG):
+        self.assertEqual(schema.validate_connector(data["speccen"], "speccen"), [])
+        return combine.combine(data, cfg, NOW)["velocity"]["timeSpent"]
+
+    def test_time_is_split_by_issue_type_and_by_the_mode_of_each_run(self):
+        spent = self.spent(with_runs(("ACME-4", "guided", active("2026-12-15T10:00", 60)),
+                                     ("ACME-4", "autonomous", active("2026-12-16T10:00", 30)),
+                                     ("ACME-1", "interactive", active("2026-11-02T10:00", 120)),
+                                     ("ACME-5", "factory", active("2026-12-01T10:00", 50)),
+                                     ("ACME-5", "factory", active("2026-12-02T10:00", 40))))
+        self.assertEqual(spent["minutes"], {"Bug": {"guided": 60, "autonomous": 30}, "Task": {"interactive": 120},
+                                            "Story": {"factory": 90}})
+        self.assertEqual(spent["runs"], {"included": 5, "notIncluded": 0, "notMeasured": 0})
+
+    def test_other_jira_type_names_count_as_the_config_says(self):
+        data = with_runs(("ACME-5", "guided", active("2026-12-15T10:00", 60)), ("ACME-4", "guided", active("2026-12-15T10:00", 10)))
+        data["jira"]["items"][3]["type"], data["jira"]["items"][4]["type"] = "BUG", "User Story"
+        mapped = {**CFG, "jira": {**CFG["jira"], "issueTypes": {"Story": ["Verhaal", "User Story"]}}}
+        self.assertEqual(self.spent(data, mapped)["minutes"], {"Bug": {"guided": 10}, "Task": {}, "Story": {"guided": 60}})
+        unmapped = {**CFG, "jira": {k: v for k, v in CFG["jira"].items() if k != "issueTypes"}}
+        self.assertEqual(self.spent(data, unmapped)["minutes"], {"Bug": {"guided": 10}, "Task": {}, "Story": {}})
+
+    def test_what_is_no_bug_task_or_story_is_left_out_and_reported(self):
+        data = with_runs(("ACME-4", "guided", active("2026-12-15T10:00", 60)),
+                         ("ACME-3", "guided", active("2026-12-15T10:00", 5)),    # an epic
+                         ("ACME-77", "guided", active("2026-12-15T10:00", 7)),   # Jira does not return it
+                         unkeyed=[(None, "factory", active("2026-12-15T10:00", 9))])
+        data["jira"]["items"][2]["type"] = "Epic"
+        spent = self.spent(data)
+        self.assertEqual(spent["minutes"], {"Bug": {"guided": 60}, "Task": {}, "Story": {}})
+        self.assertEqual((spent["runs"], spent["notIncludedMinutes"]), ({"included": 1, "notIncluded": 3, "notMeasured": 0}, 21))
+
+    def test_only_the_time_inside_the_period_counts(self):
+        spent = self.spent(with_runs(("ACME-4", "guided", active("2026-10-05T23:30", 50)),       # 20 minutes in the first sprint
+                                     ("ACME-4", "supervised", active("2026-12-28T23:50", 30)),   # 10 minutes in the last one
+                                     ("ACME-4", "factory", active("2026-10-01T10:00", 60)),
+                                     ("ACME-77", "factory", active("2026-10-01T10:00", 60))))
+        self.assertEqual((spent["from"], spent["to"]), ("2026-10-06", "2026-12-28"))
+        self.assertEqual(spent["minutes"]["Bug"], {"guided": 20, "supervised": 10})
+        self.assertEqual(spent["runs"], {"included": 2, "notIncluded": 0, "notMeasured": 0})
+
+    def test_the_first_moment_of_the_period_belongs_to_it_and_the_moment_after_it_does_not(self):
+        lone_entries = [with_runs(("ACME-4", "guided", active(at, 0))) for at in ("2026-10-06T00:00", "2026-12-29T00:00")]
+        self.assertEqual([self.spent(data)["runs"]["included"] for data in lone_entries], [1, 0])
+
+    def test_a_removed_bundle_still_counts_but_changes_no_other_chart(self):
+        kept = with_runs(("ACME-4", "guided", active("2026-12-15T10:00", 60)))
+        both = with_runs(("ACME-4", "guided", active("2026-12-15T10:00", 60)), removed=[("ACME-5", "factory", active("2026-12-15T10:00", 15))])
+        self.assertEqual(self.spent(both)["minutes"], {"Bug": {"guided": 60}, "Task": {}, "Story": {"factory": 15}})
+        before, after = (combine.combine(data, CFG, NOW) for data in (kept, both))
+        for snapshot in (before, after):
+            del snapshot["velocity"]["timeSpent"]
+        self.assertEqual(before, after)
+
+    def test_runs_without_a_measured_time_are_counted_apart(self):
+        def run(time, updated=None):
+            return {**with_runs(("ACME-4", "guided", time))["speccen"]["items"][0], "lastUpdated": updated}
+        data = with_runs()
+        data["speccen"]["items"] = [run(not_measured("2026-12-15T10:00")), run(not_measured(), "2026-12-14"),
+                                    run(not_measured("2026-09-15T10:00"), "2026-12-14"),
+                                    run(not_measured())]  # no date at all: it may belong to the period, so it is reported
+        self.assertEqual(self.spent(data)["runs"], {"included": 0, "notIncluded": 0, "notMeasured": 4})
+        data["speccen"]["items"] = [run(not_measured("2026-09-15T10:00"), "2026-09-15"), run(not_measured(), "2026-09-15")]
+        self.assertEqual(self.spent(data)["runs"], {"included": 0, "notIncluded": 0, "notMeasured": 0})
+
+    def test_a_data_set_without_the_times_is_refused(self):
+        for group in ("items", "unkeyed", "removed"):
+            run = (("ACME-4", "guided", active("2026-12-15T10:00", 60)),)
+            data = with_runs(*run) if group == "items" else with_runs(**{group: run})
+            del data["speccen"][group][0]["time"]
+            self.assertEqual(schema.validate_connector(data["speccen"], "speccen"), [f"$.{group}[0].time: required"])
+
+    def test_a_data_set_with_an_unknown_mode_is_refused(self):
+        for group in ("items", "unkeyed", "removed"):
+            run = (("ACME-4", "gated", active("2026-12-15T10:00", 60)),)
+            data = with_runs(*run) if group == "items" else with_runs(**{group: run})
+            errors = schema.validate_connector(data["speccen"], "speccen")
+            self.assertEqual([error.split(":")[0] for error in errors], [f"$.{group}[0].mode"])
+
+
+FIVE_HOURS = (("ACME-4", "guided", active("2026-12-15T10:00", 60)), ("ACME-4", "autonomous", active("2026-12-16T10:00", 30)),
+              ("ACME-1", "interactive", active("2026-11-02T10:00", 120)), ("ACME-5", "factory", active("2026-12-01T10:00", 90)))
+
+
+class DoughnutTests(unittest.TestCase):
+    """The time chart as it is on the page: three rings, from the inside out bug or not, issue type, mode."""
+
+    def card(self, data):
+        self.page = render.render(combine.combine(data, CFG, NOW))
+        cards = [c for c in re.split(r'<div class="chart[^"]*">', self.page) if c.startswith("<h4>Time spent per issue type and mode</h4>")]
+        self.assertEqual(len(cards), 1)
+        return cards[0]
+
+    def rings(self, card, digits=2):
+        """The slices as drawn, per ring: (name, start, end, fill), the angles as a share of the circle, clockwise from the top."""
+        width, height = map(float, re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', card).groups())
+
+        def turn(point):
+            return round(math.atan2(point[0] - width / 2, height / 2 - point[1]) / math.tau % 1, digits) % 1
+        rings = {}
+        for title, path, fill in re.findall(r'<title>([^<]*)</title><path d="([^"]*)" fill="([^"]*)"', card):
+            start, radius, middle, _, end = [tuple(map(float, p)) for p in re.findall(r"(-?[\d.]+),(-?[\d.]+)", path)][:5]
+            for point in (start, middle, end):
+                self.assertAlmostEqual(math.hypot(point[0] - width / 2, point[1] - height / 2), radius[0], 1)
+            self.assertAlmostEqual((turn(middle) - turn(start)) % 1, (turn(end) - turn(middle)) % 1, 2)
+            rings.setdefault(radius[0], []).append((title.split(":")[0], turn(start), turn(end) or 1, fill))
+        return [rings[radius] for radius in sorted(rings)]
+
+    def names(self, card):
+        """The names around the outer ring: (text, x, y, side)."""
+        return [(text, float(x), float(y), side) for x, y, side, text in
+                re.findall(r'<text x="([\d.]+)" y="([\d.]+)" text-anchor="(start|end)"[^>]*>([^<]*)</text>', card)]
+
+    def test_every_slice_lies_outside_its_own_parts_and_each_ring_is_the_same_total(self):
+        self.assertEqual([[s[:3] for s in ring] for ring in self.rings(self.card(with_runs(*FIVE_HOURS)))], [
+            [("Bugs", 0, .3), ("Non-bugs", .3, 1)],
+            [("Bugs", 0, .3), ("Tasks", .3, .7), ("Stories", .7, 1)],
+            [("Bugs · Guided", 0, .2), ("Bugs · Autonomous", .2, .3), ("Tasks · Interactive", .3, .7), ("Stories · Factory", .7, 1)]])
+
+    def test_a_single_run_closes_all_three_rings(self):
+        rings = self.rings(self.card(with_runs(("ACME-5", "guided", active("2026-12-15T10:00", 60)))), 5)
+        self.assertEqual([[s[:3] for s in ring] for ring in rings], [[("Non-bugs", 0, 1)], [("Stories", 0, 1)], [("Stories · Guided", 0, 1)]])
+        self.assertNotRegex(self.page, r"\.rings path\{[^}]*stroke:")  # it would draw a line where the ring closes
+
+    def test_the_gap_between_slices_does_not_hide_a_thin_slice(self):
+        card = self.card(with_runs(("ACME-4", "guided", active("2026-12-15T10:00", 5)), ("ACME-5", "guided", active("2026-12-15T10:00", 4995))))
+        for (thin, start, end, _), (wide, after, last, _) in self.rings(card, 5):
+            self.assertTrue(thin.startswith("Bugs") and .0005 < end - start < .001, (thin, start, end))
+            self.assertTrue(end < after and last < 1, (wide, after, last))
+        self.assertNotRegex(self.page, r"\.rings path\{[^}]*stroke:")
+
+    def test_pointing_at_a_slice_gives_its_hours_and_shares(self):
+        card = self.card(with_runs(*FIVE_HOURS))
+        self.assertIn("<title>Bugs · Guided: 1 h · 20% of all time · 67% of bug time</title>", card)
+        self.assertIn("<title>Non-bugs: 3.5 h · 70% of all time</title>", card)
+
+    def test_a_minute_does_not_read_as_no_time(self):
+        card = self.card(with_runs(("ACME-4", "guided", active("2026-12-15T10:00", 1)), ("ACME-5", "guided", active("2026-12-15T10:00", 600))))
+        self.assertIn("<title>Bugs · Guided: &lt;0.1 h · &lt;1% of all time · 100% of bug time</title>", card)
+        self.assertIn(">&lt;0.1 h</tspan>", self.card(with_runs(("ACME-4", "guided", active("2026-12-15T10:00", 1)))))
+
+    def test_the_table_lists_every_slice_with_the_same_numbers(self):
+        rows = re.findall(r"<tr>((?:<td>[^<]*</td>)+)</tr>", self.card(with_runs(*FIVE_HOURS)))
+        self.assertEqual([re.findall(r"<td>([^<]*)</td>", row) for row in rows], [
+            ["Bugs", "1.5 h", "30%", ""], ["Bugs · Guided", "1 h", "20%", "67%"], ["Bugs · Autonomous", "0.5 h", "10%", "33%"],
+            ["Non-bugs", "3.5 h", "70%", ""],
+            ["Tasks", "2 h", "40%", ""], ["Tasks · Interactive", "2 h", "40%", "100%"],
+            ["Stories", "1.5 h", "30%", ""], ["Stories · Factory", "1.5 h", "30%", "100%"],
+            ["Total", "5 h", "100%", ""]])
+
+    def test_the_names_and_the_total_can_be_read_without_pointing(self):
+        card = self.card(with_runs(*FIVE_HOURS))
+        self.assertEqual([name for name, *_ in self.names(card)], ["Guided 20%", "Autonomous 10%", "Interactive 40%", "Factory 30%"])
+        inside = [" ".join(re.findall(r"<tspan[^>]*>([^<]*)</tspan>", text)) for text in re.findall(r"<text[^>]*>(<tspan.*?)</text>", card)]
+        self.assertEqual(inside, ["Bugs 30%", "Non- bugs 70%", "Bugs 30%", "Tasks 40%", "Stories 30%", "Total 5 h 100%"])
+        self.assertNotIn('class="legend"', card)
+
+    def test_a_combination_without_time_is_not_shown(self):
+        card = self.card(with_runs(*FIVE_HOURS[:3]))  # nothing in factory mode, no story
+        for name in ("Factory", "Stories", "Supervised"):
+            self.assertNotIn(name, card)
+        card = self.card(with_runs(FIVE_HOURS[0]))  # one bug
+        self.assertNotIn("Non-bugs", card)
+        self.assertIn('aria-label="1 h: bugs 100%"', card)
+
+    def test_the_less_the_architect_is_present_the_lighter_the_slice(self):
+        card = self.card(with_runs(*[("ACME-5", mode, active("2026-12-15T10:00", 60)) for mode in reversed(MODES)]))
+        shades = re.findall(r'<title>Stories · (\w+):[^<]*</title><path [^>]*fill-opacity="([\d.]+)"', card)
+        self.assertEqual([mode.lower() for mode, _ in shades], list(MODES))
+        self.assertTrue(all(float(a) > float(b) for (_, a), (_, b) in zip(shades, shades[1:])), shades)
+
+    def test_many_thin_slices_keep_their_names_apart(self):
+        def runs(*wide):
+            return with_runs(*[(key, mode, active("2026-11-15T10:00", 10000 if (key, mode) in wide else 10))
+                               for key in ("ACME-4", "ACME-1", "ACME-5") for mode in MODES])
+        top, bottom = runs(("ACME-5", "interactive")), runs(("ACME-4", "interactive"), ("ACME-5", "factory"))
+        for where, data in (("top", top), ("bottom", bottom)):
+            with self.subTest(where):
+                card = self.card(data)
+                width, height = map(float, re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', card).groups())
+                names, edge = self.names(card), max(float(r) for r in re.findall(r" A([\d.]+),", card))
+                self.assertEqual(sorted(text.split()[0].lower() for text, *_ in names), sorted(MODES * 3))
+                for side in ("start", "end"):
+                    heights = sorted(y for _, _, y, s in names if s == side)
+                    self.assertTrue(all(b - a >= 12 for a, b in zip(heights, heights[1:])), heights)
+                    self.assertTrue(8 <= heights[0] and heights[-1] <= height, heights)
+                for text, x, y, _ in names:
+                    self.assertGreater(math.hypot(x - width / 2, y - height / 2), edge, text)
+                self.assertGreater(card.count("<polyline"), 8)  # a line leads to each name that had to move
+        self.assertNotIn("<polyline", self.card(with_runs(*FIVE_HOURS)))
+
+    def test_a_legend_names_every_color_when_a_slice_is_too_thin_for_its_name(self):
+        card = self.card(with_runs(("ACME-4", "guided", active("2026-12-15T10:00", 5)), ("ACME-5", "guided", active("2026-12-15T10:00", 995))))
+        self.assertNotIn(">Bugs</tspan>", card)
+        legend = re.findall(r'<i style="background:([^;"]*);opacity:([^"]*)"></i>([^<]*)</span>', card)
+        self.assertEqual([name for _, _, name in legend], ["Bugs", "Non-bugs", "Stories"])
+        for color, shade, name in legend:
+            self.assertRegex(card, rf'<title>{name}: [^<]*</title><path [^>]*fill="{re.escape(color)}" fill-opacity="{shade}"')
+
+    def test_a_type_has_the_color_it_has_on_the_rest_of_the_page(self):
+        rings = self.rings(self.card(with_runs(*FIVE_HOURS)))
+        cards = dict(map(reversed, re.findall(r'style="background:(var\(--series-\d\))" title="(Bug|Story|Task)"', self.page)))
+        drawn = {(name.split(" · ")[0], fill) for ring in rings for name, _, _, fill in ring if name != "Non-bugs"}
+        self.assertEqual(drawn, {("Bugs", cards["Bug"]), ("Tasks", cards["Task"]), ("Stories", cards["Story"])})
+
+    def test_it_says_what_it_covers_and_how_it_was_measured(self):
+        run = ("ACME-4", "guided", active("2026-12-15T10:00", 60))
+        data = with_runs(*[run] * 12, ("ACME-4", "guided", not_measured("2026-12-15T10:00")),
+                         unkeyed=[(None, "guided", active("2026-12-15T10:00", 90))] * 3)
+        data["speccen"]["idleLimitMinutes"] = 45
+        text = re.sub(r"<[^>]*>", " ", self.card(data))
+        for part in ("S43–S48 (2026-10-06 – 2026-12-28)", "estimate", "45 minutes", "12 bundles included", "3 not included (4.5 h", "1 not measured"):
+            self.assertIn(part, text)
+        self.assertIn("1 bundle included", self.card(with_runs(run)))
+
+    def test_without_any_time_there_is_a_message_and_still_the_coverage(self):
+        card = self.card(with_runs(unkeyed=[(None, "factory", active("2026-12-15T10:00", 90))]))
+        self.assertNotIn("<svg", card)
+        self.assertIn('class="empty"', card)
+        self.assertIn("0 bundles included", card)
+        self.assertIn("1 not included", card)
+
+    def test_a_stale_source_is_named_instead_of_counting_nothing(self):
+        for source in ("jira", "speccen"):
+            card = self.card({**with_runs(*FIVE_HOURS), source: None})
+            self.assertNotIn("<svg", card)
+            self.assertIn(source, re.search(r'<div class="empty">([^<]*)', card).group(1))
+            self.assertNotIn("included", card)
+
+    def test_an_idle_limit_that_is_no_positive_number_is_reported_on_the_page(self):
+        data = with_runs(*FIVE_HOURS)
+        self.card(data)
+        self.assertNotIn("idleLimitMinutes", self.page)
+        data["speccen"]["idleLimitIgnored"] = '"half an hour"'
+        self.card(data)
+        note = re.search(r'<div class="banner note">([^<]*idleLimitMinutes[^<]*)</div>', self.page).group(1)
+        self.assertIn("half an hour", note)
+        self.assertIn("30 minutes", note)
+
+
 class RenderTests(unittest.TestCase):
     def test_page_script_is_valid_javascript(self):
         import re
@@ -476,7 +747,7 @@ class RenderTests(unittest.TestCase):
 
     def test_the_metrics_stay_below_the_tabs(self):
         _, workflow, work_items, metrics = self.parts()
-        for title in ("Release cycle", "Needs development team", "Factory velocity", "<h2>Pipeline", "Charts"):
+        for title in ("Release cycle", "Needs development team", "Factory velocity", "<h2>Pipeline", "Charts", "Time spent per issue type"):
             self.assertIn(title, metrics)
             self.assertNotIn(title, workflow + work_items)
 

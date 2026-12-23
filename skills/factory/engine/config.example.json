@@ -5,13 +5,15 @@
   "periodDays": 14,
   "lookbackDays": 90,
   "velocitySprints": 6,
+  "idleLimitMinutes": 30,
   "sprintAnchor": "2026-12-01",
   "sprintAnchorNumber": 47,
   "jira": {
     "siteUrl": "https://acme.atlassian.net",
     "projectKeys": ["ACME"],
     "backlogJql": "project = ACME AND issuetype not in subTaskIssueTypes() AND statusCategory != Done AND (labels in (ReadyForTriage, TriageDone, ReadyForAnalysis, AnalysisDone, ReadyForDevelopment) OR sprint in openSprints() OR sprint in futureSprints())",
-    "releaseTaskPattern": "^\\s*Release Sprint\\s+(\\d+)"
+    "releaseTaskPattern": "^\\s*Release Sprint\\s+(\\d+)",
+    "issueTypes": {"Bug": ["Bug"], "Task": ["Task"], "Story": ["Story", "User Story"]}
   },
   "integrationBranches": ["main"],
   "intermediateBranchPatterns": ["feature/sprint-*", "release/*"],

@@ -115,8 +115,9 @@ sprint or stream branches) and Release (merged, then each environment in release
 started, done), the steps it has passed, how long it has been at this step and who it waits for. Below
 the tabs come the release cycle of software and master data, who the team waits for, and factory
 velocity charts (throughput, git activity, releases per environment, merge-to-environment staircase,
-speccen phase durations per mode, aging work in progress). Four connectors each build their own JSON data set and never
-read another's; the governing skill validates, combines and renders them, and can publish the page to
+time spent per issue type and speccen mode, speccen phase durations per mode, aging work in progress).
+Four connectors each build their own JSON data set and never read another's; the governing skill
+validates, combines and renders them, and can publish the page to
 an Atlassian Artifact, a Confluence page and a dedicated branch of the repository through a pull
 request chain. Whether an item has reached an environment is proven by walking the commit graph from
 the deployed commit, never guessed. Everything project-specific — Jira site and keys, branches,
@@ -129,7 +130,7 @@ environments, pipelines, stage names, publish targets — lives in one config fi
 | `software-factory-dashboard/` | Software Factory Dashboard | Governs the run: gather, validate, combine, render, publish; read-only connectors, guarded git publish, never a branch-policy override | `dashboard/snapshot.json` and `dashboard/index.html` next to the config; optionally an Atlassian Artifact, a Confluence page and `.factory/dashboard/` in the repository |
 | `software-factory-jira-connector/` | Jira connector | Issues of the configured projects (no sub-tasks), labels, statuses, release tasks, via `orca jira search` | `data/jira.json` |
 | `software-factory-git-connector/` | git connector | Commit graph of the tracked branches with Jira keys and the Claude co-author trailer, allow-listed read commands only | `data/git.json` |
-| `software-factory-speccen-connector/` | speccen connector | speccen bundles per Jira key — phase, mode, phase timestamps — read from the branches, never the working tree | `data/speccen.json` |
+| `software-factory-speccen-connector/` | speccen connector | speccen bundles per Jira key — phase, mode, phase timestamps, active time — read from the branches, never the working tree; also the bundles removed after a merge | `data/speccen.json` |
 | `software-factory-azdo-connector/` | Azure DevOps connector | Pull requests, release and data pipeline runs with per-environment stage results and pending approvals, via the Azure CLI (GET only) | `data/azdo.json` |
 
 It needs Python 3 (standard library only), git, the Orca CLI with a connected Jira site, and the Azure

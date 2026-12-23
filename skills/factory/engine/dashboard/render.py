@@ -1,6 +1,9 @@
 """Render a snapshot into one self-contained HTML page (inline CSS, inline SVG, a tiny search script)."""
 import html
 import json
+import math
+
+from factory.modes import MODES
 
 # Context, set from snapshot["meta"] at the start of render() (render is not re-entrant).
 JIRA = ""               # Jira browse URL prefix
@@ -33,6 +36,9 @@ def _set_context(meta):
     PROJECT = meta.get("projectName", "")
 TYPE_ORDER = ["Bug", "Story", "Task", "Epic"]  # fixed categorical order, never cycled
 TYPE_SLOT = {"Story": 1, "Bug": 2, "Task": 3, "Epic": 4}  # slot 2 is red, the color people expect for a bug
+TIME_NAME = {"Bug": "Bugs", "Task": "Tasks", "Story": "Stories"}  # of the time chart, clockwise from the top
+MODE_SHADE = dict(zip(MODES, (.9, .75, .6, .45, .3)))  # the less the Architect is present, the lighter
+RINGS = ((44, 82), (84, 122), (124, 152))  # inner and outer radius: bug or not, issue type, mode
 LADDER = {"yes": ("✓", "ok"), "no": ("–", "no"), "unknown": ("?", "unk")}
 STATES = [  # of a work item, in page order: state, label, icon, color, open at first, note, what belongs in it
     ("waiting", "Waiting", "⏳", "--warning", True, "someone has to act",
@@ -142,6 +148,10 @@ details{margin-top:6px;font-size:12px}details summary{cursor:pointer;color:var(-
 svg text{font:11px system-ui,sans-serif;fill:var(--text-secondary)}
 svg text.v{fill:var(--text-body)}
 svg line.ax{stroke:var(--axis)}
+@media (min-width:980px){.chart.wide{grid-column:span 2}}
+.rings{display:block;max-width:620px;margin:0 auto}.rings+.q{text-align:center}
+.rings polyline{fill:none;stroke:var(--text-secondary);stroke-opacity:.6}
+.rings .on{fill:#111}.rings .sum{font-size:17px;font-weight:650;fill:var(--text-primary)}
 .hidden{display:none!important}
 .tabs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 18px;border-bottom:1px solid var(--border);margin:6px 0 16px}
 .tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:9px 14px;font:inherit;
@@ -662,14 +672,159 @@ def flow(snap, w=520, h=150):
     return "".join(out)
 
 
+# ── the time chart: three rings around the total ─────────────────────────────
+
+def _hours(minutes):
+    return f"{round(minutes / 60, 1):g} h" if minutes > 2 or not minutes else "<0.1 h"
+
+
+def _percent(part, whole):
+    return f"{int(100 * part / whole + .5)}%" if 100 * part >= whole else "<1%"
+
+
+def _on_circle(cx, cy, radius, turn):
+    """A point on a circle. `turn` goes clockwise; 0 and 1 are at the top."""
+    return cx + radius * math.sin(math.tau * turn), cy - radius * math.cos(math.tau * turn)
+
+
+def _slice_path(cx, cy, inner, outer, start, end):
+    """A piece of a ring, 2 units away from its neighbors; a thin piece keeps two thirds of its width.
+
+    Each edge is drawn in two arcs, because one arc cannot be a full circle.
+    """
+    share, middle = end - start, (start + end) / 2
+    o, i = (min(1 / (math.tau * radius), share / 6) if share < 1 else 0 for radius in (outer, inner))
+    a, b, c, d, e, f = ("{:.2f},{:.2f}".format(*_on_circle(cx, cy, *point)) for point in (
+        (outer, start + o), (outer, middle), (outer, end - o), (inner, end - i), (inner, middle), (inner, start + i)))
+    out, back = f"A{outer},{outer} 0 0 1", f"A{inner},{inner} 0 0 0"
+    return f"M{a} {out} {b} {out} {c} L{d} {back} {e} {back} {f} Z"
+
+
+def _fits(lines, inner, outer, start, end):
+    """Whether lines of text in the middle of a slice stay inside it, by the estimated size of the text."""
+    x, y = _on_circle(0, 0, (inner + outer) / 2, (start + end) / 2)
+    half_w, half_h = max(28, 5 * max(map(len, lines))) / 2, (13 * len(lines) - 5) / 2
+    corners = [(x + i * half_w, y + j * half_h) for i in (-1, 1) for j in (-1, 1)]
+    return all(inner - 4 <= math.hypot(*c) <= outer + 4 and start <= math.atan2(c[0], -c[1]) / math.tau % 1 <= end
+               for c in corners)
+
+
+def _spread(wanted, low, high, gap=13):
+    """Heights between `low` and `high`, at least `gap` apart and together as close as possible to the `wanted` ones."""
+    groups = []  # [mean, size] of names that touch and move together, each height taken without the gaps before it
+    for i, y in enumerate(wanted):
+        groups.append([y - i * gap, 1])
+        while len(groups) > 1 and groups[-2][0] > groups[-1][0]:
+            mean, size = groups.pop()
+            groups[-1] = [(groups[-1][0] * groups[-1][1] + mean * size) / (groups[-1][1] + size), groups[-1][1] + size]
+    last = high - gap * (len(wanted) - 1)
+    heights = [min(max(mean, low), last) for mean, size in groups for _ in range(size)]
+    return [y + i * gap for i, y in enumerate(heights)]
+
+
+def _names_outside(turns, texts, cx, cy, edge, h):
+    """The name beside each outer slice, on its own side of the ring; a line leads to a name that had to move."""
+    out = [""] * len(turns)
+    for side, anchor in ((1, "start"), (-1, "end")):
+        own = sorted((_on_circle(cx, cy, edge + 8, t)[1], n) for n, t in enumerate(turns) if (t < .5) == (side == 1))
+        for y, (wanted, n) in zip(_spread([y for y, _ in own], 8, h - 8), own):
+            clear = math.sqrt(max(0, (edge + 4) ** 2 - max(0, abs(y - cy) - 5) ** 2))  # of the ring, at this height
+            x = cx + side * max(6, clear, abs(_on_circle(0, 0, edge + 8, turns[n])[0]))
+            if abs(y - wanted) > 3:
+                points = (_on_circle(cx, cy, edge + 1, turns[n]), _on_circle(cx, cy, edge + 5, turns[n]), (x - side * 3, y))
+                out[n] = '<polyline points="' + " ".join(f"{px:.1f},{py:.1f}" for px, py in points) + '"/>'
+            out[n] += f'<text x="{x:.1f}" y="{y + 4:.1f}" text-anchor="{anchor}" class="v">{esc(texts[n])}</text>'
+    return out
+
+
+def doughnut(minutes, w=520, h=352):
+    """The svg, and a legend when a name does not fit in its slice. `minutes`: {issue type: {mode: minutes}}.
+
+    Every slice lies directly outside the slice it is a part of: bug or not, then the issue type, then the mode.
+    """
+    cx, cy = w / 2, h / 2
+    own = {typ: sum(minutes[typ].values()) for typ in TIME_NAME}
+    total = sum(own.values())
+    color = {typ: f"var(--series-{TYPE_SLOT[typ]})" for typ in TIME_NAME}
+    rings = ([("Bugs", own["Bug"], color["Bug"], 1, ""), ("Non-bugs", total - own["Bug"], "var(--text-secondary)", .3, "")],
+             [(name, own[typ], color[typ], 1, "") for typ, name in TIME_NAME.items()],
+             [(f"{name} · {mode.capitalize()}", m, color[typ], MODE_SHADE[mode], f" · {_percent(m, own[typ])} of {typ.lower()} time")
+              for typ, name in TIME_NAME.items() for mode, m in minutes[typ].items()])
+    out, colors, unnamed = [], {}, False
+    for (inner, outer), ring in zip(RINGS, rings):
+        ring, start, spans = [s for s in ring if s[1]], 0, []
+        for _, m, *_ in ring:
+            spans.append((start / total, (start + m) / total))
+            start += m
+        texts = [name.split(" · ")[-1] for name, *_ in ring]
+        if outer == RINGS[-1][1]:
+            labels = _names_outside([(a + b) / 2 for a, b in spans], [f"{t} {_percent(s[1], total)}" for t, s in zip(texts, ring)],
+                                    cx, cy, outer, h)
+        else:
+            labels = []
+            for text, (_, m, fill, shade, _), span in zip(texts, ring, spans):
+                colors[text] = f"background:{fill};opacity:{shade}"
+                lines = text.replace("-", "- ").split() + [_percent(m, total)]
+                if _fits(lines, inner, outer, *span):
+                    x, y = _on_circle(cx, cy, (inner + outer) / 2, sum(span) / 2)
+                    labels.append(f'<text text-anchor="middle" class="{"on" if shade == 1 else "v"}">' + "".join(
+                        f'<tspan x="{x:.1f}" y="{y + 4 + 13 * (i - (len(lines) - 1) / 2):.1f}">{esc(line)}</tspan>'
+                        for i, line in enumerate(lines)) + "</text>")
+                else:
+                    labels.append("")
+                    unnamed = True
+        for (name, m, fill, shade, of_type), span, label in zip(ring, spans, labels):
+            out.append(f"<g><title>{esc(f'{name}: {_hours(m)} · {_percent(m, total)} of all time{of_type}')}</title>"
+                       f'<path d="{_slice_path(cx, cy, inner, outer, *span)}" fill="{fill}" fill-opacity="{shade}"/>{label}</g>')
+    summary = ", ".join(f"{name.lower()} {_percent(own[typ], total)}" for typ, name in TIME_NAME.items() if own[typ])
+    svg = (f'<svg class="rings" viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="{esc(f"{_hours(total)}: {summary}")}">'
+           + "".join(out) + f'<text text-anchor="middle"><tspan x="{cx}" y="{cy - 13}">Total</tspan>'
+           f'<tspan x="{cx}" y="{cy + 6}" class="sum">{esc(_hours(total))}</tspan><tspan x="{cx}" y="{cy + 21}">100%</tspan></text></svg>')
+    legend = "".join(f'<span><i style="{style}"></i>{name}</span>' for name, style in colors.items())
+    return svg, f'<div class="legend">{legend}</div>' if unnamed else ""
+
+
+def time_spent(snap):
+    """The chart that shows where the time in speccen runs goes."""
+    t, sprints = snap["velocity"]["timeSpent"], snap["velocity"]["sprints"]
+    title = "Time spent per issue type and mode"
+    question = f"Active time in speccen runs, S{sprints[0]['sprint']}–S{sprints[-1]['sprint']} ({t['from']} – {t['to']})"
+    stale = [name for name in ("jira", "speccen") if name in snap["staleSources"]]
+    if stale:
+        return chart(title, question, f'<div class="empty">No data: stale source {" and ".join(stale)}.</div>')
+    minutes, runs, own = t["minutes"], t["runs"], {typ: sum(per.values()) for typ, per in t["minutes"].items()}
+    total = sum(own.values())
+    note = (f"This is an estimate from the times in the bundle logs: a pause of more than {t['idleLimitMinutes']:g} minutes does not count. "
+            f"{runs['included']} bundle{'' if runs['included'] == 1 else 's'} included · {runs['notIncluded']} not included"
+            + (f" ({_hours(t['notIncludedMinutes'])}, no bug, task or story in Jira)" if runs["notIncluded"] else "")
+            + f" · {runs['notMeasured']} not measured" + (" (fewer than two times in the log)" if runs["notMeasured"] else "") + ".")
+    if not total:
+        return chart(title, question, f'<div class="empty">No measured time in these sprints.</div><div class="q">{esc(note)}</div>')
+
+    def row(name, m, of_type=None):
+        return [name, _hours(m), _percent(m, total), _percent(m, of_type) if of_type else ""]
+    rows = []
+    for typ, name in TIME_NAME.items():
+        if typ == "Task" and total > own["Bug"]:
+            rows.append(row("Non-bugs", total - own["Bug"]))
+        if own[typ]:
+            rows.append(row(name, own[typ]))
+            rows += [row(f"{name} · {mode.capitalize()}", m, own[typ]) for mode, m in minutes[typ].items()]
+    svg, legend = doughnut(minutes)
+    return chart(title, question, f'{svg}<div class="q">Inside to outside: bug or non-bug, issue type, speccen mode</div>'
+                 f'<div class="q">{esc(note)}</div>', legend,
+                 table(["Slice", "Hours", "Of all time", "Of its type"], rows + [row("Total", total)]), wide=True)
+
+
 def table(headers, rows):
     head = "".join(f"<th>{esc(x)}</th>" for x in headers)
     body = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in rows)
     return f'<details><summary>Table view</summary><table class="t"><tr>{head}</tr>{body}</table></details>'
 
 
-def chart(title, question, svg, legend="", tbl=""):
-    return f'<div class="chart"><h4>{esc(title)}</h4><div class="q">{esc(question)}</div>{legend}{svg}{tbl}</div>'
+def chart(title, question, svg, legend="", tbl="", wide=False):
+    return (f'<div class="chart{" wide" if wide else ""}"><h4>{esc(title)}</h4><div class="q">{esc(question)}</div>'
+            f'{legend}{svg}{tbl}</div>')
 
 
 def velocity(snap):
@@ -699,6 +854,7 @@ def velocity(snap):
     vals = [stair[e] for e in steps]
     charts.append(chart("Environment staircase", "Median days from merge to the first deploy that contains the item",
                         hbar_chart(labels, vals), tbl=table(["Step", "Median days"], list(zip(labels, vals)))))
+    charts.append(time_spent(snap))
     pd = v["phaseDurations"]
     phase_names = {"1": "01 Analysis", "2": "02 Code analysis", "3": "03 Review", "4": "04 Spec", "5": "05 Impl",
                    "6": "06 Close-out", "7": "07 Retro"}
