@@ -421,6 +421,25 @@ class RenderTests(unittest.TestCase):
         self.assertIn("theme:click", result.stdout)
         self.assertIn("search:input", result.stdout)
 
+    def test_red_to_orange_means_a_bug_and_nothing_else_in_every_theme(self):
+        import colorsys
+        import re
+        data = dataset()
+        data["jira"]["items"][0]["type"] = "Bug"  # merged, so it is in the chart as well as on a card
+        data["jira"]["items"][5]["type"] = "Epic"
+        page = render.render(combine.combine(data, CFG, NOW))
+        types = "(Bug|Story|Task|Epic)"
+        cards = re.findall(rf'style="background:var\((--series-\d)\)" title="{types}"', page)
+        chart = re.findall(rf'fill="var\((--series-\d)\)"><title>S\d+ · {types}: ', page)
+        self.assertEqual(({typ for _, typ in cards}, {typ for _, typ in chart}), ({"Bug", "Story", "Task", "Epic"}, {"Bug"}))
+        themes = [dict(re.findall(r"(--series-\d):#([0-9a-f]{6})", line)) for line in page.splitlines() if "--series-1:#" in line]
+        self.assertEqual(len(themes), 3)  # light, dark by the system setting, dark by the button
+        for theme in themes:
+            for slot, typ in {*cards, *chart}:
+                red, green, blue = (int(theme[slot][i:i + 2], 16) / 255 for i in (0, 2, 4))
+                hue = colorsys.rgb_to_hls(red, green, blue)[0] * 360  # 0 is red, 20 orange, 40 amber, 210 blue
+                self.assertEqual(hue < 30 or hue > 330, typ == "Bug", f"{typ} is drawn in #{theme[slot]}")
+
     def test_embedded_details_json_parses_and_covers_every_card(self):
         import re
         snap = combine.combine(dataset(), CFG, NOW)

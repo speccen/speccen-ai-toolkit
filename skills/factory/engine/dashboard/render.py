@@ -32,7 +32,7 @@ def _set_context(meta):
     INTEGRATION = " / ".join(meta.get("integrationBranches", [])) or "the integration branches"
     PROJECT = meta.get("projectName", "")
 TYPE_ORDER = ["Bug", "Story", "Task", "Epic"]  # fixed categorical order, never cycled
-TYPE_SLOT = {"Bug": 1, "Story": 2, "Task": 3, "Epic": 4}
+TYPE_SLOT = {"Story": 1, "Bug": 2, "Task": 3, "Epic": 4}  # slot 2 is red, the color people expect for a bug
 LADDER = {"yes": ("✓", "ok"), "no": ("–", "no"), "unknown": ("?", "unk")}
 STATES = [  # of a work item, in page order: state, label, icon, color, open at first, note, what belongs in it
     ("waiting", "Waiting", "⏳", "--warning", True, "someone has to act",
@@ -53,7 +53,7 @@ CSS = """
 --key-bg:#eef3fa;--key-border:#d6e2f2;--key-text:#1b4f8f;
 --warn-bg:#fff7e6;--warn-border:#f1d39a;--warning:#b26a00;--crit-bg:#fdecec;--crit-border:#f3b9b9;--critical:#c62828;
 --ok-bg:#eaf5ec;--ok-border:#bfe0c5;--good:#2e7d32;--accent:#257de0;
---series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--series-4:#f2a600;
+--series-1:#257de0;--series-2:#ec4647;--series-3:#00b894;--series-4:#f2a600;
 --heat-rgb:37,125,224;--heat-empty:#f3f5f8;--flow-band:#dbe8f8;--count-text:#fff;--tip-bg:#14243b;--tip-text:#fff;--shadow:0 8px 28px rgba(20,36,59,.22);
 --lane-0:#a9cbef;--lane-1:#8ab8ea;--lane-2:#6aa4e4;--lane-3:#4a90de;--lane-4:#257de0;--lane-5:#1a5fae;--lane-6:#14243b;}
 @media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--surface-1:#1d2126;--surface-2:#23282e;--surface-3:#272d35;--page:#121418;--grid:#191c21;--border:#343b44;
@@ -61,7 +61,7 @@ CSS = """
 --key-bg:#1b2a3d;--key-border:#2e4663;--key-text:#9cc4f2;
 --warn-bg:#352a12;--warn-border:#6b5520;--warning:#e6a94a;--crit-bg:#3a1c1c;--crit-border:#7a3434;--critical:#f07a7a;
 --ok-bg:#16301e;--ok-border:#2f5a3a;--good:#74d084;--accent:#338ced;
---series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--series-4:#d28e05;
+--series-1:#338ced;--series-2:#eb6263;--series-3:#00a888;--series-4:#d28e05;
 --heat-rgb:51,140,237;--heat-empty:#252a31;--flow-band:#22344d;--count-text:#0f1216;--tip-bg:#e9eef5;--tip-text:#111;--shadow:0 8px 28px rgba(0,0,0,.55);
 --lane-0:#46719f;--lane-1:#4f7fb8;--lane-2:#5a8fd0;--lane-3:#338ced;--lane-4:#5aa2f0;--lane-5:#86bbf5;--lane-6:#b4d4f9;}}
 :root[data-theme="dark"]{color-scheme:dark;--surface-1:#1d2126;--surface-2:#23282e;--surface-3:#272d35;--page:#121418;--grid:#191c21;--border:#343b44;
@@ -69,7 +69,7 @@ CSS = """
 --key-bg:#1b2a3d;--key-border:#2e4663;--key-text:#9cc4f2;
 --warn-bg:#352a12;--warn-border:#6b5520;--warning:#e6a94a;--crit-bg:#3a1c1c;--crit-border:#7a3434;--critical:#f07a7a;
 --ok-bg:#16301e;--ok-border:#2f5a3a;--good:#74d084;--accent:#338ced;
---series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--series-4:#d28e05;
+--series-1:#338ced;--series-2:#eb6263;--series-3:#00a888;--series-4:#d28e05;
 --heat-rgb:51,140,237;--heat-empty:#252a31;--flow-band:#22344d;--count-text:#0f1216;--tip-bg:#e9eef5;--tip-text:#111;--shadow:0 8px 28px rgba(0,0,0,.55);
 --lane-0:#46719f;--lane-1:#4f7fb8;--lane-2:#5a8fd0;--lane-3:#338ced;--lane-4:#5aa2f0;--lane-5:#86bbf5;--lane-6:#b4d4f9;}
 .viz-root{font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text-primary);margin:0;
