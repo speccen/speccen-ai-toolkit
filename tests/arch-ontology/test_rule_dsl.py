@@ -663,6 +663,382 @@ class LayerTests(unittest.TestCase):
             self.assertEqual(DSL.check(expected[name]), [], name)
 
 
+PATH_ACCESS = """
+    public void Sections(Order order, OrderStatus to)
+    {
+        switch (to)
+        {
+            case OrderStatus.Submitted:
+                if (order.Paid == 0) throw new InvalidOperationException("x");
+                order.Total = 1;
+                break;
+            case OrderStatus.Approved:
+                if (order.Total == 0) break;
+                order.Status = OrderStatus.Approved;
+                break;
+        }
+    }
+    public void Choice(bool vip) { var order = vip ? new Order { Status = OrderStatus.Approved } : null; }
+    public void Missing(Order? existing) { Order? order = existing ?? new Order { Status = OrderStatus.Approved }; }
+    public void Fill(Order? order) { order ??= new Order { Status = OrderStatus.Approved }; }
+    public void Kinds(int kind) { var order = kind switch { 1 => new Order { Status = OrderStatus.Approved }, _ => null }; }
+    public void Plain(Order? other) { Order? order = new Order { Status = OrderStatus.Approved }; }
+    public void Stop(List<int> marks, Order order)
+    {
+        foreach (var mark in marks)
+        {
+            if (order.Paid > 0) { order.Total = 1; } else { break; }
+            order.Status = OrderStatus.Approved;
+        }
+    }
+    public void Deep(List<int> marks, Order order, bool strict)
+    {
+        foreach (var mark in marks) { if (strict) { if (order.Paid == 0) break; } order.Status = OrderStatus.Approved; }
+    }
+    public IEnumerable<int> Items(Order order) { if (order.Paid == 0) yield break; order.Status = OrderStatus.Approved; yield return 1; }
+    public void Count(Order order, int n) { for (var i = 0; i < n && order.Paid > 0; i++) { order.Status = OrderStatus.Approved; } }
+    public void Turns(Order order, int n) { for (var i = 0; i < n; i++) { order.Status = OrderStatus.Approved; } }
+    public void Each(List<Order> orders) { orders.Where(o => o.Paid > 0).ToList().ForEach(order => { order.Status = OrderStatus.Approved; }); }
+    public async Task Found(long id)
+    {
+        var order = await _db.Orders.FindAsync(id) ?? throw new KeyNotFoundException("x");
+        order.Status = OrderStatus.Approved;
+    }
+    public void Inner(Order order, bool a)
+    {
+        void Mark() { order.Status = OrderStatus.Approved; }
+        if (a) Mark();
+    }
+    public void Lambda(Order order, List<int> marks)
+    {
+        var large = marks.Select(m => { if (m > 5) return 1; return 2; });
+        order.Status = OrderStatus.Approved;
+    }
+"""
+PATH_MANAGER = """
+    public async Task Settle(Order order)
+    {
+        if (order.Total == 0) { order.Paid = 1; return; }
+        if (order.IsDeleted) return;
+        if (order.Paid > 5) { await _mail.Send(order.Id); }
+        else { await _payments.Charge(order.Id, order.Total); }
+    }
+    public async Task Repeat(Order order) { while (order.Total > 0) { if (order.Paid > 5) { await _mail.Send(order.Id); } } }
+    public async Task Test(Order order, bool a, bool test)
+    {
+        if (a) { var x = test ? null : await _payments.Charge(order.Id, 1); }
+    }
+    public async Task Alarm(Order order, bool a, bool quiet)
+    {
+        if (a) { if (quiet) { order.Paid = 5; return; } await _mail.Send(order.Id); }
+        else { await _audit.Log(order.Id); }
+    }
+"""
+CATCH_MANAGER = """
+    public async Task Maybe(Order order, bool a)
+    {
+        try { await _payments.Charge(order.Id, 1); }
+        catch (PaymentFailedException) { await _orders.Cancel(order.Id); if (a) throw; }
+    }
+    public async Task Second(Order order)
+    {
+        try { await _payments.Charge(order.Id, 1); }
+        catch (PaymentFailedException) { await _orders.Cancel(order.Id); throw; }
+        catch (Exception) { await _mail.Send(order.Id); throw; }
+    }
+    public async Task Partly(Order order, bool a)
+    {
+        try { if (a) { await _payments.Charge(order.Id, 1); } await _shipping.Ship(order.Id); }
+        catch (PaymentFailedException) { await _orders.Cancel(order.Id); }
+    }
+    public async Task Twofold(Order order, bool a) { if (a) { await _payments.Charge(order.Id, order.Total * 2); } }
+"""
+BLOCK_VALIDATORS = """using FluentValidation;
+using Shop.Contracts;
+namespace Shop.Contracts;
+public class RushValidator : AbstractValidator<PlaceOrderRequest>
+{
+    public RushValidator() { When(x => x.CustomerId > 0, () => { RuleFor(x => x.Quantity).LessThan(5); }); }
+}
+public class SetValidator : AbstractValidator<PlaceOrderRequest>
+{
+    public SetValidator() { RuleSet("Admin", () => RuleFor(x => x.Quantity).Equal(7)); }
+}
+public class StrictValidator : AbstractValidator<PlaceOrderRequest>
+{
+    public StrictValidator(bool strict)
+    {
+        if (strict)
+            RuleFor(x => x.Quantity).LessThan(5);
+    }
+}
+public class FlatValidator : AbstractValidator<PlaceOrderRequest>
+{
+    public FlatValidator() { RuleFor(x => x.Quantity).LessThan(5); }
+}
+"""
+
+
+class Body:
+    """A random C# method body with one marked statement, as source text and as something that can run."""
+
+    def __init__(self, rnd, mark):
+        self.rnd, self.mark = rnd, mark
+        self.tree = self.block(3, False, False)
+        self.spots = []
+        self.collect(self.tree)
+        rnd.choice(self.spots).insert(0, ("mark",)) if rnd.random() < .2 else self.place()
+
+    def place(self):
+        spot = self.rnd.choice(self.spots)
+        spot.insert(self.rnd.randint(0, len(spot) - (bool(spot) and spot[-1][0] in ("leave",))), ("mark",))
+
+    def collect(self, items):
+        self.spots.append(items)
+        for x in items:
+            for part in x[1:]:
+                for block in part if isinstance(part, list) else ():
+                    if isinstance(block, tuple) and len(block) == 2 and isinstance(block[1], list):
+                        self.collect(block[1])
+
+    def condition(self):
+        a, b = self.rnd.sample("abcd", 2)
+        return self.rnd.choice([a, f"!{a}", f"{a} && {b}", f"{a} || {b}", f"!({a} && !{b})"])
+
+    def block(self, depth, loop, switch):
+        items = [self.statement(depth, loop, switch) for _ in range(self.rnd.randint(1, 3))]
+        if depth < 3 and self.rnd.random() < .3:
+            items.append(("leave", self.rnd.choice(["return", "throw"] + ["break"] * (loop or switch) + ["continue"] * loop)))
+        return items
+
+    def statement(self, depth, loop, switch):
+        kind = self.rnd.choice(["step", "if", "if", "if", "loop", "switch", "while", "using"]) if depth else "step"
+        below = lambda lo=loop, sw=switch: self.block(depth - 1, lo, sw)
+        if kind == "if":
+            branches = [(self.condition(), below()) for _ in range(self.rnd.choice([1, 1, 1, 2]))]
+            return ("if", branches + ([("else", below())] if self.rnd.random() < .4 else []))
+        if kind == "loop":
+            return ("loop", [(self.rnd.choice(["foreach (var x in xs)", "for (var i = 0; i < n; i++)"]), below(True, False))])
+        if kind == "while":
+            return ("while", [(self.condition(), below(True, False))])
+        if kind == "using":
+            return ("using", [("using (var s = _db.Open())", below())])
+        if kind == "switch":
+            return ("switch", [(labels, below(loop, True)) for labels in self.rnd.choice([((1,), (2, 3)), ((1,), (2,), (0,)), ((1, 2), ("default",))])])
+        return ("step",)
+
+    def source(self, items=None, pad="        "):
+        out = []
+        for x in self.tree if items is None else items:
+            if x[0] == "step":
+                out.append(f"{pad}n++;")
+            elif x[0] == "mark":
+                out.append(pad + self.mark)
+            elif x[0] == "leave":
+                out.append(pad + {"throw": 'throw new InvalidOperationException("x")'}.get(x[1], x[1]) + ";")
+            elif x[0] == "switch":
+                out += [f"{pad}switch (k)", pad + "{"]
+                for labels, block in x[1]:
+                    out += [f"{pad}    " + ("default:" if v == "default" else f"case {v}:") for v in labels] + [self.source(block, pad + "        ")]
+                    if not block or block[-1][0] != "leave":
+                        out.append(f"{pad}        break;")
+                out.append(pad + "}")
+            else:
+                for i, (head, block) in enumerate(x[1]):
+                    text = "else" if head == "else" else ("else " if i else "") + f"if ({head})" if x[0] == "if" else f"while ({head})" if x[0] == "while" else head
+                    short = len(block) == 1 and block[0][0] in ("step", "mark", "leave") and len(x[1]) == 1
+                    out += [pad + text, self.source(block, pad + "    ")] if short else [pad + text, pad + "{", self.source(block, pad + "    "), pad + "}"]
+        return "\n".join(out)
+
+    def run(self, env, items=None):
+        """\"mark" when the marked statement runs, else how the block ends (None at its end). Each loop runs one time."""
+        for x in self.tree if items is None else items:
+            end = None
+            if x[0] == "mark":
+                return "mark"
+            if x[0] == "leave":
+                return x[1]
+            if x[0] == "if":
+                block = next((b for head, b in x[1] if head == "else" or holds(head, env)), [])
+                end = self.run(env, block)
+            elif x[0] == "switch":
+                block = next((b for labels, b in x[1] if env["k"] in labels or "default" in labels), [])
+                end = self.run(env, block)
+                end = None if end == "break" else end
+            elif x[0] in ("loop", "while"):
+                end = self.run(env, x[1][0][1]) if x[0] == "loop" or holds(x[1][0][0], env) else None
+                end = None if end in ("break", "continue") else end
+            elif x[0] == "using":
+                end = self.run(env, x[1][0][1])
+            if end:
+                return end
+        return None
+
+
+def holds(condition, env):
+    text = condition.replace("&&", " and ").replace("||", " or ")
+    return bool(eval(re.sub(r"!(?!=)", " not ", text).strip(), {"__builtins__": {}}, env))
+
+
+def text_holds(dsl, env):
+    """The conditions of a text: whether what it states occurs."""
+    lines = [x.strip() for x in dsl.split("\n")]
+    return all(holds(re.sub(r"^(?:when|require) | else .*$|:$", "", x), env) for x in lines if x.startswith(("when ", "require ")))
+
+
+ENVIRONMENTS = [dict(a=bool(i & 1), b=bool(i & 2), c=bool(i & 4), d=bool(i & 8), k=k) for i in range(16) for k in range(5)]
+SIGNATURE = "(Order order, bool a, bool b, bool c, bool d, int k, int n, List<int> xs)"
+
+
+class PathTests(unittest.TestCase):
+    def domain(self, extra):
+        tmp, src = with_extra(TD.FIXTURE, "Access/OrderAccess.cs", extra)
+        self.addCleanup(tmp.cleanup)
+        ws = TD.Workspace(source=src)
+        self.addCleanup(ws.close)
+        code, _, err = ws.run()
+        self.assertEqual(code, 0, err)
+        model = ws.model()
+        one_of_two(self, model)
+        return model
+
+    def behaviour(self, extra, files=()):
+        tmp, src = with_extra(TB.FIXTURE, "Managers/OrderManager.cs", extra)
+        self.addCleanup(tmp.cleanup)
+        for name, text in dict(files).items():
+            (src / name).write_text(text, encoding="utf-8")
+        ws = TB.Workspace(source=src)
+        self.addCleanup(ws.close)
+        code, _, err = ws.run()
+        self.assertEqual(code, 0, err)
+        model = ws.model()
+        one_of_two(self, model)
+        return model
+
+    def one(self, model, prefix):
+        hits = [r for r in model["rules"] if r["id"].startswith(prefix)]
+        self.assertEqual(len(hits), 1, f"{prefix}: {[r['id'] for r in hits]}")
+        return hits[0]
+
+    # 2026-12-24.rule_dsl_column/T-21
+    def test_path_to_a_statement(self):
+        model, write = self.domain(PATH_ACCESS), "set Order.Status = OrderStatus.Approved"
+        found = {m: TD.rule(model, f"transition:Order.Status->Approved@OrderAccess.{m}") for m in
+                 ("Sections", "Choice", "Missing", "Fill", "Kinds", "Plain", "Stop", "Deep", "Items", "Count", "Turns", "Each", "Found", "Inner", "Lambda")}
+        texts_ = {"Sections": "when to == OrderStatus.Approved\nwhen order.Total != 0", "Plain": "", "Stop": "when order.Paid > 0", "Items": "when order.Paid != 0",
+                  "Turns": "", "Found": "require order != null else throw KeyNotFoundException", "Lambda": ""}
+        for m, path in texts_.items():
+            self.assertEqual(found[m].get("dsl"), "\n".join(x for x in (f"on OrderAccess.{m}", path, write) if x), found[m])
+        for m, part in {"Choice": "`?`", "Missing": "`??`", "Fill": "`??`", "Kinds": "`switch`", "Deep": "can leave", "Count": "loop", "Each": "list", "Inner": "local function"}.items():
+            self.assertIn(part, found[m].get("dsl_gap", found[m].get("dsl")), m)
+
+        model = self.behaviour(PATH_MANAGER)
+        self.assertEqual(self.one(model, "route:OrderManager.Settle").get("dsl"), "on OrderManager.Settle\nwhen order.Total != 0\nroute\n"
+                         "  order.Paid > 5: call MailAccess.Send\n  other: call PaymentAccess.Charge")
+        self.assertIn("loop", self.one(model, "gate:OrderManager.Repeat->MailAccess.Send").get("dsl_gap", ""))
+        self.assertIn("`?`", self.one(model, "gate:OrderManager.Test->PaymentAccess.Charge").get("dsl_gap", ""))
+        self.assertIn("more than the record holds", self.one(model, "route:OrderManager.Alarm").get("dsl_gap", ""))
+
+        model = self.domain("""
+    public async Task Tell(Order order, bool quiet)
+    {
+        order.Status = OrderStatus.Approved;
+        if (quiet) { order.Total = 5; return; }
+        await _mediator.Publish(new OrderSubmitted(order.Id));
+    }
+""")
+        self.assertEqual(self.one(model, "reaction:Order.Status->Approved=>OrderSubmitted").get("dsl"),
+                         "on OrderAccess.Tell\nwhen Order.Status == OrderStatus.Approved\nwhen !quiet\npublish OrderSubmitted")
+
+    # 2026-12-24.rule_dsl_column/T-22
+    def test_catch_blocks_and_validators(self):
+        model = self.behaviour(CATCH_MANAGER, {"Contracts/BlockValidators.cs": BLOCK_VALIDATORS})
+        self.assertIn("more than the record holds", self.one(model, "sequence:OrderManager.Maybe@catch").get("dsl_gap", ""))
+        first, second = [r for r in model["rules"] if r["id"].startswith("sequence:OrderManager.Second@catch")][:2]
+        if "MailAccess.Send" in first["undoes"]:
+            first, second = second, first
+        self.assertEqual(first.get("dsl"), "on OrderManager.Second\ncall PaymentAccess.Charge\n  on exception PaymentFailedException:\n    call OrderAccess.Cancel\n    throw")
+        self.assertIn("`PaymentFailedException`", second.get("dsl_gap", ""))
+        self.assertIn("more than the record holds", self.one(model, "sequence:OrderManager.Partly@catch").get("dsl_gap", ""))
+        self.assertEqual(self.one(model, "derive:OrderManager.Twofold").get("dsl"), "on OrderManager.Twofold\nwhen a\ncall PaymentAccess.Charge(amount: order.Total * 2)")
+        for name in ("RushValidator", "SetValidator", "StrictValidator"):
+            self.assertIn("own condition", self.one(model, f"reject:PlaceOrderRequest@{name}").get("dsl_gap", ""), name)
+        self.assertEqual(self.one(model, "reject:PlaceOrderRequest@FlatValidator").get("dsl"), "every PlaceOrderRequest:\n  require Quantity < 5 else stop")
+
+    # 2026-12-24.rule_dsl_column/T-23
+    def test_random_method_bodies(self):
+        rnd = random.Random(20261224)
+        write = "order.Status = OrderStatus.Approved;"
+        bodies = {f"Made{i}": Body(rnd, write) for i in range(400)}
+        model = self.domain("".join(f"\n    public void {n}{SIGNATURE}\n    {{\n{b.source()}\n    }}\n" for n, b in bodies.items()))
+        stated = 0
+        for name, body in bodies.items():
+            rule = TD.rule(model, f"transition:Order.Status->Approved@OrderAccess.{name}")
+            if "dsl" not in rule:
+                continue
+            stated += 1
+            for env in ENVIRONMENTS:
+                self.assertEqual(text_holds(rule["dsl"], env), body.run(env) == "mark", f"{env}\n{body.source()}\n{rule['dsl']}")
+        self.assertGreater(stated, 120)
+
+        calls = {f"Made{i}": Body(rnd, "await _mail.Send(order.Id);") for i in range(200)}
+        model = self.behaviour("".join(f"\n    public async Task {n}{SIGNATURE}\n    {{\n{b.source()}\n    }}\n" for n, b in calls.items()))
+        rules, checked = {}, 0
+        for r in model["rules"]:
+            rules.setdefault(re.split(r"->|#|@", r["id"].split(":", 1)[1])[0].split(".")[-1], []).append(r)
+        for name, body in calls.items():
+            own = rules.get(name, [])
+            if not any(r["kind"] == "gate" for r in own) or any("dsl" not in r for r in own):
+                continue
+            checked += 1
+            for env in ENVIRONMENTS:
+                gate = all(text_holds(r["dsl"], env) for r in own if r["kind"] == "gate")
+                stopped = any(text_holds(re.sub(r"(?m)^( *)require .*$", "", r["dsl"]), env) and not text_holds(r["dsl"], env) for r in own if r["kind"] == "reject")
+                self.assertEqual(gate and not stopped, body.run(env) == "mark", f"{env}\n{body.source()}\n" + "\n".join(r["dsl"] for r in own))
+        self.assertGreater(checked, 40)
+
+    # 2026-12-24.rule_dsl_column/T-24
+    def test_words_and_definitions(self):
+        for word in ("CURRENT_DATE", "current_time", "LOCALTIMESTAMP", "CURRENT_USER", "SESSION_USER", "SYSTEM_USER", "user"):
+            with self.assertRaises(TEXT.Gap, msg=word) as c:
+                TEXT.from_sql(f"((due_on >= {word}) OR (total = (0)::numeric))")
+            self.assertIn(word.upper(), str(c.exception).upper())
+        self.assertEqual(TEXT.from_sql('"current_date" > [user]'), "current_date > user")
+        point = {"source": "database", "table": "s.order", "constraint": "ck", "text": "x", "provenance": "declared"}
+        rule = RM.make_rule("invariant", "Order", where="ck", governs=[{"type": "table", "ref": "s.order"}], enforced_at=[point])
+        same = TEXT.text(dict(rule, condition="(closed_at IS NULL)"), conditions=["(closed_at IS NULL)", "closed_at IS NULL"])
+        self.assertIn("require closed_at == null else stop", same.get("dsl", ""))
+        self.assertIn("different", TEXT.text(dict(rule, condition="(closed_at IS NULL)"), conditions=["(closed_at IS NULL)", "closed_at IS NOT NULL"]).get("dsl_gap", ""))
+        tmp, src = with_extra(TD.FIXTURE, "Access/OrderAccess.cs", "")
+        self.addCleanup(tmp.cleanup)
+        hits = [p for p in src.rglob("*.cs") if "ck_order_closed" in p.read_text(encoding="utf-8")]
+        self.assertTrue(hits)
+        text = hits[0].read_text(encoding="utf-8")
+        changed = text.replace("closed_at IS NULL OR status = 'Closed'", "closed_at IS NOT NULL OR status = 'Open'")
+        self.assertNotEqual(changed, text)
+        hits[0].write_text(changed, encoding="utf-8")
+        ws = TD.Workspace(source=src)
+        self.addCleanup(ws.close)
+        self.assertEqual(ws.run()[0], 0)
+        self.assertIn("different", TD.rule(ws.model(), "invariant:Order@ck_order_closed").get("dsl_gap", ""))
+
+    # 2026-12-24.rule_dsl_column/T-25
+    def test_escaped_configuration_value(self):
+        for module, file in ((TD, "Access/OrderAccess.cs"), (TB, "Managers/OrderManager.cs")):
+            act = "order.Status = OrderStatus.Approved;" if module is TD else "if (order.Paid > 1) { await _mail.Send(order.Id); }"
+            for value, code in (("C:\\exports\\orders-7f3", 4), ("C:\\other\\place-1", 0)):
+                extra = f'\n    public async Task Export(Order order, string path)\n    {{\n        if (path == @"C:\\exports\\orders-7f3") {{ order.Total = 1; return; }}\n        {act}\n    }}\n'
+                tmp, src = with_extra(module.FIXTURE, file, extra)
+                self.addCleanup(tmp.cleanup)
+                (src / "appsettings.Export.json").write_text(json.dumps({"Export": {"Folder": value}}), encoding="utf-8")
+                ws = module.Workspace(source=src)
+                self.addCleanup(ws.close)
+                got, _, err = ws.run()
+                self.assertEqual(got, code, f"{module.__name__} {value}: {err}")
+                if code:
+                    self.assertIn("configuration value", err)
+
+
 def cells(row):
     """The cells of a table row of a view: (label, inner HTML)."""
     return re.findall(r'<td data-label="([^"]*)"[^>]*>(.*?)</td>', row, re.S)
