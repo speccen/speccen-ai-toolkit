@@ -1581,12 +1581,14 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                    "InCall": f"Keep(from x in xs where x.Open orderby x.Date, x.Id select {call});",
                    "Cached": "var d = await _cache.GetOrCreateAsync(order.Id, _ => _customers.Get(order.Id));", "Added": "var d = map.GetOrAdd(order.Id, _ => _customers.Get(order.Id));",
                    "Updated": "map.AddOrUpdate(order.Id, _ => _customers.Get(order.Id), (k, v) => v);", "Lazy": "var d = LazyInitializer.EnsureInitialized(ref cache, () => _customers.Get(order.Id));",
-                   "Own": "await _policy.WhenOpen(() => _customers.Get(order.Id));", "Hooked": "builder.Configure(o => _customers.Get(order.Id));"}
+                   "Own": "await _policy.WhenOpen(() => _customers.Get(order.Id));", "Hooked": "builder.Configure(o => _customers.Get(order.Id));",
+                   "Typed": f"var d = from Pair<int, string> x in xs where x.Open orderby x.Date, x.Id select {call};", "Self": "await Execute(() => _customers.Get(order.Id));"}
         always = {"Plain": f"var d = {call};", "Before": f"Keep(b ? 1 : 2, {call});", "Generic": f"var d = new Dictionary<int, string>({call});",
                   "Smaller": f"Keep(order.Total < 3, order.Total > 2, {call});", "Object": f"var d = new Pair {{ A = b ? 1 : 2, B = {call} }};",
                   "Ran": "await Task.Run(() => _customers.Get(order.Id));", "Tried": "await _retry.ExecuteAsync(() => _customers.Get(order.Id));",
                   "Items": "var d = ids.Select(i => _customers.Get(i)).ToList();"}
-        model = self.behaviour("".join(f"\n    public async Task {n}(Order order, bool a, bool b) {{ if (a) {{ {x} }} }}\n" for n, x in {**decided, **always}.items()))
+        own = "\n    private async Task Execute(Func<Task> work) { if (_open) await work(); }\n    public void Run() { }\n"
+        model = self.behaviour(own + "".join(f"\n    public async Task {n}(Order order, bool a, bool b) {{ if (a) {{ {x} }} }}\n" for n, x in {**decided, **always}.items()))
         gate = lambda n: self.one(model, f"gate:OrderManager.{n}->CustomerAccess.Get")
         for name in decided:
             self.assertIn("dsl_gap", gate(name), f"{name}: {gate(name).get('dsl')}")
