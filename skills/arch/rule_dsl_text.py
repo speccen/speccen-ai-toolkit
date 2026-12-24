@@ -186,6 +186,8 @@ def _cs_tokens(text):
         kind = m.lastgroup if m.lastgroup != "suffix" else "number"
         if kind == "refused":
             raise _no_form(m[0])
+        if kind in ("verbatim", "string") and "\u2028" in m[0]:
+            raise Gap("A text in the code has more than one line.")
         if kind == "verbatim":
             out.append(("text", m[0][2:-1].replace('""', '"')))
         elif kind == "string":
@@ -877,7 +879,7 @@ def _attribute(rule, types):
 
 
 def _fixed(condition):
-    if re.search(r"\b(?:now|today)\(\)", re.sub(r'"(?:[^"\\]|\\.)*"', "", condition)):
+    if re.search(r"\b(?:now|today)\(\)|\b(?:Now|Today|UtcNow|GetUtcNow|GetLocalNow)\b", re.sub(r'"(?:[^"\\]|\\.)*"', "", condition)):
         raise Gap("The validator reads the time one time, when the program makes the validator.")
     return condition
 

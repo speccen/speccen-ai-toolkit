@@ -53,11 +53,7 @@ def _load_domain():
 
 DOM = _load_domain()
 CS = DOM.CS
-_skip_ws, _word_at, _chains = DOM._skip_ws, DOM._word_at, DOM._chains
-
-
-def _squash(text):
-    return " ".join(text.split())
+_skip_ws, _word_at, _chains, _squash = DOM._skip_ws, DOM._word_at, DOM._chains, DOM._squash
 
 
 def _exits(src, span):
@@ -119,6 +115,7 @@ def _own_variable(s, span, params, name, wanted):
 LIBRARY = {"string", "int", "long", "decimal", "double", "bool", "char", "object", "String", "Math", "Console", "Convert", "Guid", "DateTime", "DateTimeOffset",
            "DateOnly", "TimeOnly", "TimeSpan", "Enum", "Array", "Enumerable", "Task", "Regex", "JsonSerializer", "Path", "Environment", "Debug", "Trace", "Encoding",
            "CultureInfo", "ArgumentNullException", "ArgumentException", "ArgumentOutOfRangeException", "ObjectDisposedException"}
+ON_A_RESULT = {"ConfigureAwait", "GetAwaiter", "GetResult", "AsTask", "Wait", "ToList", "ToArray", "ToString"}
 ROOT = re.compile(r"(?<![\w.])(@?[A-Za-z_]\w*)(?:\s*[!?]?\s*(?:\.\s*\w+|\((?:[^()]|\([^()]*\))*\)|\[[^\[\]]*\]))*\s*[!?]?\s*\.\s*$")
 CALL = re.compile(r"(?P<name>[A-Za-z_]\w*)\s*(?:<[^<>();{}]*(?:<[^<>();{}]*>)?[^<>();{}]*>)?\s*\(")
 
@@ -139,7 +136,11 @@ def _hidden(src, part, span, params, receivers, sites, types):
         before = s[part[0]:m.start()]
         if re.search(r"\bnew\s+(?:[\w]+\s*\.\s*)*$", before) or m.start() in known:
             continue
-        chain = ROOT.search(before[max(0, len(before) - 400):].split(";")[-1])
+        tail = before[max(0, len(before) - 400):].split(";")[-1]
+        chain = ROOT.search(tail)
+        if chain and m.start() - len(tail) + chain.start(1) in known and (
+                re.fullmatch(r"@?\w+\s*\.\s*", chain[0]) or m["name"] in ON_A_RESULT):
+            continue  # the call of the site itself, or a call of .NET on its result
         if not re.search(r"\.\s*$", before):
             other = m.start()  # a method of the class or of a base class
         elif not chain or not _of_a_library(s, span, params, receivers, types, chain[1]):

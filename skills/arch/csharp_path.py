@@ -33,9 +33,15 @@ NULLABLE_TYPE = re.compile(r"\?(?=\s*[>)\],])")
 DEPENDS = re.compile(r"\?\?|\?\.|\?\[|&&|\|\||\?|\bwhere\b")
 OR_THROW = re.compile(r"(?:[\w.<>\[\],?\s]*?[\s>\]?])?(?P<name>[A-Za-z_][\w.]*)\s*=(?![=>])(?P<value>[^?]*(?:\?\.[^?]*)*)\?\?\s*throw\s+new\s+(?P<type>[\w.]+)\s*\(\s*\)\s*$")
 FILTER = re.compile(r"\b(?:[wW]here\w*|FindAll|TakeWhile|SkipWhile|OfType|Except(?:By)?|Intersect(?:By)?)\b")
-NOT_ALWAYS = re.compile(r"ContinueWith|(?:Unsafe)?Register|On[A-Z]\w*|Catch\w*|\w*(?:Fallback|Fail|Fault|Error|Cancel)\w*")
+RUNS_LAMBDA = {"Select", "SelectMany", "ForEach", "ForEachAsync", "Where", "Any", "All", "First", "FirstOrDefault", "Single", "SingleOrDefault", "Count",
+               "Sum", "Min", "Max", "Average", "OrderBy", "OrderByDescending", "GroupBy", "ToDictionary",
+               "Run", "StartNew", "Invoke", "Execute", "ExecuteAsync", "ExecuteInTransaction", "ExecuteInTransactionAsync"}
+THROWS = re.compile(r"\bthrow\b|\.\s*Throw\s*\(")
+QUERY = re.compile(r"\bfrom\s+(?:[\w.<>?]+\s+)?@?[A-Za-z_]\w*\s+in\b")
+ANGLE = re.compile(r"=>|->|<=|>=|<|>")
+PIECE = re.compile(r'''"""+[\s\S]*?"""+|@\$*"(?:[^"]|"")*"|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)+'|\s+''')
+LINE_BREAK = "\u2028"  # in a text of the code: white space for an id, and no new line for a table or a page
 CONSTANT = re.compile(r"-?\d[\w.]*|\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)+'|(?:[A-Za-z_]\w*\s*\.\s*)*(?P<name>[A-Za-z_]\w*)")
-NOT_A_CALL = {"return", "await", "in", "case", "throw", "if", "while", "lock", "using", "is", "as", "yield", "else", "when"}
 COUNTS = re.compile(r"\s*(?P<name>[A-Za-z_]\w*)\s*(?:<=?|>=?|!=)\s*[^&|?=]*$")
 DIRECTIVE = re.compile(r"(?m)^[ \t]*#\s*(?:if|elif|else|endif)\b")
 
@@ -51,8 +57,36 @@ class _Node:
         self.__dict__.update(parts)
 
 
-def _squash(text):
-    return " ".join(text.split())
+def squash(code):
+    """Code on one line: each white space outside quotes is one space, and a line break between quotes is LINE_BREAK."""
+    return PIECE.sub(lambda m: " " if m[0].isspace() else re.sub(r"\s*\n\s*", LINE_BREAK, m[0]), code).strip()
+
+
+def _angle_open(text):
+    """Whether a `<` before the end of the text has no `>` yet: a comma after it can be in type arguments."""
+    depth = 0
+    for m in ANGLE.findall(text):
+        depth = depth + 1 if m == "<" else max(depth - 1, 0) if m == ">" else depth
+    return depth > 0
+
+
+def after_types(s, k, end):
+    """The offset after the type arguments that open with the `<` at k, or None when it is a comparison. The language
+    has the same rule: the character after the `>` decides."""
+    if not re.search(r"\w\s*$", s[max(0, k - 80):k]):
+        return None
+    depth = 0
+    for j in range(k, end):
+        if s[j] == "<":
+            depth += 1
+        elif s[j] == ">":
+            depth -= 1
+            if depth == 0:
+                follows = s[j + 1:end].lstrip()[:1]
+                return j + 1 if s[j + 1:j + 2] != "=" and follows in tuple("()[]{}:;,.?=!|&^") + ("",) else None
+        elif not (s[j].isalnum() or s[j].isspace() or s[j] in "_.,?[]()"):
+            return None
+    return None
 
 
 class Body:
@@ -175,7 +209,7 @@ class Body:
         s, at = self.s, k
         while s[at] not in "(;={}":
             at += 1
-        if s[at] != "(" or not LOCAL_FUNCTION.fullmatch(s, k, at):
+        if s[at] != "(" or not LOCAL_FUNCTION.fullmatch(" ".join(s[k:at].split())):
             return None
         after = self._skip(self._close(at) + 1)
         while re.match(r"where\b", s[after:after + 6]):
@@ -213,7 +247,7 @@ class Body:
                     stop = self._close(stop) + 1 if self.s[stop] in "([{" else stop + 1
                     if stop >= end:
                         raise Unreadable()
-                labels.append(None if m[0] == "default" else _squash(self.src.code[m.end():stop]))
+                labels.append(None if m[0] == "default" else squash(self.src.code[m.end():stop]))
                 at = self._skip(stop + 1)
             if not labels:
                 raise Unreadable()
@@ -274,9 +308,16 @@ class Body:
         return False
 
     def _thrown(self, node):
-        """How many `throw` expressions a simple statement has outside its lambdas."""
-        text = self._outer(node.at, node.end)
-        return len(re.findall(r"\bthrow\b", re.sub(r"=>\s*throw\b", "", text)))
+        """How many `throw` expressions, or calls of a `Throw`, a simple statement has outside its lambdas."""
+        return self._throws(node.at, node.end)
+
+    def _throws(self, start, end):
+        return len(THROWS.findall(re.sub(r"=>\s*throw\b", "", self._outer(start, end))))
+
+    def _in_head(self, node):
+        """The offset of the first head of a statement that can leave, or None."""
+        heads = [head for _, head, _ in node.parts if head] if node.kind == "if" else [node.head] if node.head else []
+        return next((head[0] + 1 for head in heads if self._throws(head[0] + 1, head[1])), None)
 
     def _exits(self, node, loop, section, covered):
         """The offsets where a statement can leave the list that it is in. `loop` and `section`: a `continue` or a
@@ -289,6 +330,8 @@ class Body:
     def _find_exits(self, node, loop, section):
         inside = lambda x, lo=loop, se=section: self._exits(x, lo, se, ())
         kind = node.kind
+        if (head := self._in_head(node)) is not None:
+            yield head
         if kind == "leave":
             if not (node.word == "continue" and not loop or node.word == "break" and not section):
                 yield node.at
@@ -331,7 +374,7 @@ class Body:
     # --------------------------------------------------------------------------------------------- the path
 
     def _condition(self, head):
-        return _squash(self.src.code[head[0] + 1:head[1]])
+        return squash(self.src.code[head[0] + 1:head[1]])
 
     def _gap(self, at, why):
         return at, {"line": self.src.line(at), "gap": why}
@@ -347,10 +390,10 @@ class Body:
             if not m or self._thrown(node) > 1:
                 return gap
             code = self.src.code
-            name, value = m["name"], _squash(code[node.at + m.start("value"):node.at + m.end("value")])
+            name, value = m["name"], squash(code[node.at + m.start("value"):node.at + m.end("value")])
             return [(node.at, {"line": self.src.line(node.at), "exit": "throw", "text": f"{value if name == '_' else name} == null",
                                "throws": m["type"].split(".")[-1]})]
-        if node.kind != "if":
+        if node.kind != "if" or self._in_head(node) is not None:
             return gap
         out, branches = [], list(node.parts)
         while branches and self._exits(branches[0][2], True, True, covered):
@@ -382,13 +425,13 @@ class Body:
         return "".join(out)
 
     def _kept(self, bracket, statement):
-        """Whether a lambda is not an argument of a call, or of a call that runs it only after some results: then the
-        code does not show when it runs."""
+        """Whether a lambda is not an argument of a method that is known to run it: then the code does not show when,
+        or if, it runs."""
         if bracket is None or self.s[bracket] != "(":
             return True
-        before = self.s[statement:bracket].rstrip()
-        m = re.search(r"(?:([A-Za-z_]\w*)|>)$", before)
-        return not m or m[1] in NOT_A_CALL or bool(m[1] and NOT_ALWAYS.fullmatch(m[1])) or bool(re.search(r"\bnew\s+[\w.]+\s*(?:<[^;(){}]*>)?$", before))
+        before = " ".join(self.s[statement:bracket].split())
+        m = re.search(r"([A-Za-z_]\w*) ?(?:<[^;(){}]*>)?$", before)
+        return not m or m[1] not in RUNS_LAMBDA or bool(re.search(r"\bnew (?:\w+ ?\. ?)*$", before[:m.start()]))
 
     def _expression(self, start, offset, statement):
         """The conditions inside an expression before the offset, and the lambda body that holds the offset."""
@@ -410,8 +453,8 @@ class Body:
                     out.append(self._gap(statement, "The code depends on a `switch` expression."))
                 opened.append(k)
                 texts.append([])
-            elif c in ",;":
-                texts[-1] = []
+            elif c == ";" or c == "," and opened and not _angle_open(text := "".join(texts[-1])) and not QUERY.search(text):
+                texts[-1] = []  # an argument before this one; any other comma can be inside the same expression
             else:
                 texts[-1].append(c)
             k += 1
@@ -448,6 +491,9 @@ class Body:
         """Goes down from a statement to the offset and collects the conditions on the way."""
         kind = node.kind
         inside = lambda x: x is not None and x.at <= offset < x.end
+        head = self._in_head(node)
+        if head is not None and head <= offset:
+            out.append(self._gap(node.at, f"The code at line {self.src.line(head)} can leave before this statement."))
         if kind == "block":
             return self._list(node.parts, offset, covered, out, state)
         if kind == "local function":

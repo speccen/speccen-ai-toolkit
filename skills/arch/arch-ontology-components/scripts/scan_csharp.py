@@ -25,10 +25,16 @@ Folders bin/, obj/ and .git/ are skipped.
 """
 
 import bisect
+import importlib.util
 import json
 import pathlib
 import re
 import sys
+
+_SPEC = importlib.util.spec_from_file_location("csharp_path_for_components", pathlib.Path(__file__).resolve().parents[2] / "csharp_path.py")
+_PATH = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_PATH)
+squash = _PATH.squash
 
 SKIP = {"bin", "obj", ".git", "node_modules"}
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
@@ -360,7 +366,7 @@ def attributes(text):
             m = re.match(r"([\w.]+)\s*(?:\((.*)\))?\s*$", part, re.S)
             if m:
                 args = m.group(2)
-                out.append({"name": m.group(1), "arguments": " ".join(args.split()) if args is not None and args.strip() else None})
+                out.append({"name": m.group(1), "arguments": squash(args) if args is not None and args.strip() else None})
     return out
 
 
@@ -420,7 +426,7 @@ def _properties(src, body_start, body_end):
                 while end < body_end and not (s[end] == ";" and depth == 0):
                     depth += s[end] in "({[" and 1 or (s[end] in ")}]" and -1 or 0)
                     end += 1
-                prop["default"] = " ".join(code[k + 1:end].split())
+                prop["default"] = squash(code[k + 1:end])
         prev = max(s.rfind(";", body_start, m.start()), s.rfind("}", body_start, m.start()), s.rfind("{", body_start, m.start()))
         prop["attributes"] = attributes(code[prev + 1:m.start()])
         prop["summary"] = xml_summary(src, prop["line"])
@@ -439,7 +445,7 @@ def _record_properties(src, start, end):
         default = None
         if "=" in rest:
             rest, default = rest.split("=", 1)
-            default = " ".join(default.split())
+            default = squash(default)
         words = rest.split()
         if len(words) >= 2:
             typ, nullable = _type_and_nullable(" ".join(words[:-1]))

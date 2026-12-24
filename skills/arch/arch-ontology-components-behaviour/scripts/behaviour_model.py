@@ -312,9 +312,9 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                     if b.get("falls_through"):
                         b["calls"] = following["calls"]
                 nested = next((b["line"] for bi, b in enumerate(chain["branches"]) for s in m["sites"]
-                               if b["start"] <= s["offset"] < b["end"] and (s["branch"] != [ci, bi] or s["deeper"]["branch"] or s["receiver"] is None and not branches[bi]["calls"])),
+                               if b["start"] <= s["offset"] < b["end"] and (s["branch"] != [ci, bi] or s["deeper"]["branch"] or s["receiver"] is None)),
                               next((b["line"] for b, x in zip(chain["branches"], branches) if b.get("leaves") and not x["calls"]), None))
-                hidden = next((b["line"] for b, x in zip(chain["branches"], branches) if b["hidden"] or b["other"] and not x["calls"]
+                hidden = next((b["line"] for b, x in zip(chain["branches"], branches) if b["hidden"] or b["other"]
                                or any(b["start"] <= s["offset"] < b["end"] for s in unknown)), None)
                 order = [in_order(per_branch[bi]) if bi in per_branch else b["calls"] for bi, b in enumerate(branches)]
                 xs = [x for v in per_branch.values() for x in v]

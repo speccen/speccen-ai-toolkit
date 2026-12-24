@@ -31,6 +31,7 @@ with certainty, at its file:line. Facts:
               run before the raise: [offset of the write, offset where a later write has no effect on it]
 """
 
+import bisect
 import functools
 import importlib.util
 import json
@@ -79,21 +80,18 @@ def _load(path, name):
 
 
 CS = _load(SCAN_CSHARP, "scan_csharp_for_domain")
-Body = _load(CSHARP_PATH, "csharp_path_for_domain").Body
+PATH = _load(CSHARP_PATH, "csharp_path_for_domain")
+Body, _squash = PATH.Body, PATH.squash
 
 
 def _short(type_text):
     return CS.short(type_text) if type_text else type_text
 
 
-def _squash(text):
-    return " ".join(text.split())
-
-
 def _statement_end(s, start, limit):
     """Offset of the `;` that ends the expression starting at start, skipping nested brackets."""
-    depth = 0
-    for k in range(start, limit):
+    depth, k = 0, start
+    while k < limit:
         c = s[k]
         if c in "([{":
             depth += 1
@@ -103,6 +101,7 @@ def _statement_end(s, start, limit):
             depth -= 1
         elif c in ";," and depth == 0:
             return k
+        k = c == "<" and depth == 0 and PATH.after_types(s, k, limit) or k + 1
     return limit
 
 
@@ -496,8 +495,8 @@ def _invocations(src, span, owner, method):
 
 def _parts(s, start, end):
     """Top-level comma-separated parts of s[start:end], each with its start offset."""
-    parts, depth, begin = [], 0, start
-    for k in range(start, end):
+    parts, depth, begin, k = [], 0, start, start
+    while k < end:
         c = s[k]
         if c in "([{":
             depth += 1
@@ -506,6 +505,7 @@ def _parts(s, start, end):
         elif c == "," and depth == 0:
             parts.append((begin, s[begin:k]))
             begin = k + 1
+        k = c == "<" and depth == 0 and PATH.after_types(s, k, end) or k + 1
     parts.append((begin, s[begin:end]))
     return [(b, p) for b, p in parts if p.strip()]
 
@@ -554,13 +554,20 @@ def _conditions(src, span, owner, method, objects):
     for c in out:
         c["object"] = objects.receiver(c["receiver"])
     heads = [(g.end(), CS.match_paren(s, g.end() - 1)) for g in GUARD.finditer(s, span[0], span[1])]
+    stops = [span[0] - 1, *(m.start() for m in re.compile(r"[;{}]").finditer(s, span[0], span[1])), span[1]]
+    places = {}  # the parts between two of `;{}` that have a name: a comparison is in one part
+    for m in re.compile(IDENT).finditer(s, span[0], span[1]):
+        k = bisect.bisect_right(stops, m.start())
+        places.setdefault(m[0], {})[(stops[k - 1] + 1, stops[k])] = True
     for prop in {c["property"] for c in out}:
+        parts = places.get(prop, {})
         name = rf"(?<![\w.]){IDENT}(?:\s*[!?]?\s*\.\s*{IDENT})*?\s*[!?]?\s*\.\s*{prop}\b(?!\s*\()"
-        other = any(m.start() not in read for a, b in heads for m in re.compile(name).finditer(s, a, b))
-        other = other or re.search(rf"\{{[^(){{}}]*(?<![\w.]){prop}\s*:(?!:)|\b{IDENT}\s+{IDENT}\s*=\s*{name}\s*[;,]", s[span[0]:span[1]])
+        other = any(m.start() not in read for a, b in heads if prop in s[a:b] for m in re.compile(name).finditer(s, a, b))
+        other = other or any(s[a - 1:a] == "{" and re.search(rf"^[^()]*(?<![\w.]){prop}\s*:(?!:)", s[a:b])
+                             or re.search(rf"\b{IDENT}\s+{IDENT}\s*=\s*{name}\s*[;,]", s[a:b + 1]) for a, b in parts)
         compared = re.compile(rf"{name}(?=\s*(?:==|!=|[<>]|is\b|switch\b|\.\s*(?:Equals|CompareTo|HasFlag)\b|\.\s*ToString\s*\([^()]*\)\s*(?:==|!=|\.)))"
                               rf"|(?:==|!=|(?<!=)[<>]=?|\.\s*(?:Contains|Equals|IsDefined)\s*\()\s*{name}|\bswitch\s*\([^()]*{name}")
-        if other or any(re.search(name, m[0]) and m.start() + re.search(name, m[0]).start() not in read for m in compared.finditer(s, span[0], span[1])):
+        if other or any(re.search(name, m[0]) and m.start() + re.search(name, m[0]).start() not in read for a, b in parts for m in compared.finditer(s, a, b)):
             for c in out:
                 if c["property"] == prop:
                     c["more"] = True
