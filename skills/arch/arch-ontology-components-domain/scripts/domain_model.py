@@ -764,13 +764,16 @@ def summary_page(model):
              f"{c['needs_attention']} need attention. Rule format `{model['rule_format']}` (see `skills/arch/rule-model.md`). "
              f"Read from `components.json` with SHA-256 `{model['components_sha256']}`.", "",
              "Facts, not verdicts: every rule lists where it is enforced and how that is known (`declared`, `inferred`, "
-             "`certified`). A statement is the agent's sentence and stays `inferred` until the person certifies the rule.", "",
+             "`certified`). A statement is the agent's sentence and stays `inferred` until the person certifies the rule. "
+             "The fenced blocks give the same rules in the rule DSL (see `skills/arch/rule-dsl.md`).", "",
              "## Lifecycles", "", "| Entity | State property | States | Transitions | Held as data |", "|---|---|---|---|---|"]
     for r in (x for x in model["rules"] if x["kind"] == "lifecycle"):
         ent = _entity_of(r)
         lines.append(f"| [`{ent}`](entities/{ent}.md) | `{r['id'].split(':', 1)[1]}` | {', '.join('`' + s['value'] + '`' for s in r['states']) or '—'} "
                      f"| {len(r['transitions'])} | {('`' + r['held_as_data'] + '`') if r.get('held_as_data') else '—'} |")
-    lines += ["", "## Rules by kind", ""]
+    lines.append("")
+    lines += DT.markdown([r for r in model["rules"] if r["kind"] == "lifecycle"])
+    lines += ["## Rules by kind", ""]
     for kind in KIND_ORDER[1:]:
         rs = [x for x in model["rules"] if x["kind"] == kind]
         lines += [f"### {KIND_TITLES[kind]}", ""]
@@ -784,6 +787,7 @@ def summary_page(model):
             lines.append(f"| [`{_cell(r['id'])}`](entities/{ent}.md) | {_cell(r.get('explanation', ''))} | {_cell(st)} | {r['provenance']} "
                          f"| {_cell(_where(r['enforced_at']))} |")
         lines.append("")
+        lines += DT.markdown(rs)
     lines += ["## Needs attention", ""]
     lines += [f"- {n}" for n in model["needs_attention"]] or ["Nothing."]
     return "\n".join(lines).rstrip("\n") + "\n"
@@ -808,6 +812,10 @@ def entity_page(model, entity, targets=None):
         lines += [f"## {KIND_TITLES[kind]}", ""]
         for r in kr:
             lines += [f"<a id=\"r={html.escape(r['id'], quote=True)}\"></a>", f"### `{r['id']}`", "", f"- Explanation: {r.get('explanation', '')}", f"- Provenance: **{r['provenance']}**"]
+            if r.get("dsl"):
+                lines += ["- DSL:", ""] + DT.fenced(r["dsl"], "  ") + [""]
+            elif r.get("dsl_gap"):
+                lines.append(f"- DSL: no text. {r['dsl_gap']}")
             if r["statement"]:
                 lines.append(f"- Statement ({r['statement']['provenance']}): {r['statement']['text']}")
             if kind == "lifecycle":

@@ -776,7 +776,8 @@ def summary_page(model):
              f"# Behaviour — {model['codebase']}", "",
              "The integration rules of this codebase: the business rules that control how one component calls the next. "
              "Every rule lists where the code enforces it, with its provenance. A statement is an agent's sentence "
-             "(`inferred`) until the person certifies the rule. Format: `speccen.ontology.rules/1` (`skills/arch/rule-model.md`).", "",
+             "(`inferred`) until the person certifies the rule. Format: `speccen.ontology.rules/1` (`skills/arch/rule-model.md`). "
+             "The fenced blocks give the same rules in the rule DSL (`skills/arch/rule-dsl.md`).", "",
              f"Read from `components.json` (SHA-256 `{model['components_sha256']}`)"
              + (f" and `domain.json` (SHA-256 `{model['domain_sha256']}`)." if model["domain_sha256"] else "; no domain layer."), "",
              "| Rules | Gates | Routes | Rejects | Sequences | Derived arguments | Operations | Needs attention |",
@@ -795,6 +796,7 @@ def summary_page(model):
         for r in rs:
             lines.append(f"| <a id=\"r={html.escape(r['id'], quote=True)}\"></a>`{_cell(r['id'])}` | {_cell(r['explanation'])} | {_cell(_where(r['enforced_at']))} | {r['provenance']} |")
         lines.append("")
+        lines += DT.markdown(rs)
     lines += ["## Needs attention", ""] + ([f"- {n}" for n in model["needs_attention"]] or ["Nothing."]) + [""]
     if model["stale"]:
         lines += ["## Stale certifications", ""] + [f"- `{s}`" for s in model["stale"]] + [""]
@@ -820,7 +822,11 @@ def operation_page(model, o):
                          f"| {_cell(dep)} | {_cell(st)} |")
     else:
         lines.append("No integration rule controls this operation.")
-    lines += ["", "## Conditions and constraints", ""]
+    lines.append("")
+    dsl = DT.markdown(rs)
+    if dsl:
+        lines += ["## Rules in the DSL", ""] + dsl
+    lines += ["## Conditions and constraints", ""]
     conds = [r for r in rs if r.get("condition")]
     checks = [r for r in rs if r.get("validator") or r.get("attribute")]
     store = [p for p in o["in_play"] if p["layer"] == "data-store"]

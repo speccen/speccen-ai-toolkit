@@ -4,7 +4,7 @@
 It uses the design tokens of the domain view (render_domain_view.py, loaded by path), at the full width of the
 window. An operation index, then one card per operation: the business sentences of its rules, the state changes
 of its steps, one line per rule, the entry checks, the steps as a call tree, and the rules and constraints in
-play. Then the rule tables by kind. Every name links to the view of the layer that owns it (ontology_links.py),
+play. Then the rule tables by kind, each rule in two columns: STE and the rule DSL. Every name links to the view of the layer that owns it (ontology_links.py),
 but only when that view exists: `targets` maps a layer to the relative path of its view.
 """
 
@@ -58,6 +58,7 @@ td code.rid{display:block;margin-top:4px;color:var(--muted);font-size:11px;word-
 _e = DOMAIN_VIEW._e
 _text = DOMAIN_VIEW._text
 _tag = DOMAIN_VIEW._tag
+_two_columns = DOMAIN_VIEW._two_columns
 
 
 def label(rule_id):
@@ -267,7 +268,7 @@ def render(model, targets=None):
              f"<div class='eyebrow'>speccen · system ontology · behaviour layer · {_e(model['codebase'])}</div>",
              f"<h1>Behaviour — {_e(model['codebase'])}</h1>",
              "<p class='lead'>How each operation behaves: the business rules that control how one component calls the next, "
-             "and the states that the calls change. Select a name to open it in the view of its own layer.</p>",
+             "and the states that the calls change. The tables give each rule in Simplified Technical English and in the rule DSL. Select a name to open it in the view of its own layer.</p>",
              f"<div class='facts'>{''.join(facts)}</div>", f"<div class=\"legend\">{''.join(legend)}</div>",
              f"<nav class='toc'>{''.join(toc)}{other}</nav>", "</header>"]
     n = 1
@@ -281,10 +282,9 @@ def render(model, targets=None):
     for kind, title in kinds:
         n += 1
         parts.append(f"<section id='{kind}'><div class='secnum'>{n} · {_e(title.upper())}</div><h2>{title}</h2>"
-                     "<figure><table><thead><tr><th>Rule</th><th>Explanation</th><th>Statement</th><th>Operations</th>"
+                     "<figure><table><thead><tr><th>Rule</th><th>Simplified Technical English</th><th>DSL</th><th>Operations</th>"
                      "<th>Depends on</th><th>Provenance</th><th>Where</th></tr></thead><tbody>")
         for r in (r for r in rules if r["kind"] == kind):
-            st = f"<span class='statement'>{_text(r['statement']['text'])}</span>" if r.get("statement") else "—"
             ops = [g["ref"] for g in r["governs"] if g["type"] == "operation"]
             op_links = "<br>".join(f"<a href=\"{_e(LINKS.href('', 'o', op))}\">{_e(op)}</a>" for op in ops) or "—"
             deps = "<br>".join(ctx.domain_rule(l["id"], f"<code>{_e(_subject_label(l['id']))}</code>") + f" {_tag(l['provenance'])}"
@@ -292,9 +292,10 @@ def render(model, targets=None):
             where = [f"<code>{_e(p['file'])}:{p['line']}</code>" for p in r["enforced_at"] if p.get("file")]
             where_html = (f"<details><summary>{len(where)} {'place' if len(where) == 1 else 'places'}</summary>{'<br>'.join(where)}</details>"
                           if where else "—")
-            parts.append(f"<tr id=\"{_e(LINKS.anchor('r', r['id']))}\"><td><span class='mark k-{kind}'>{_e(KIND_MARK[kind])}</span> "
-                         f"{_e(_subject_label(r['id']))}<code class='rid'>{_e(r['id'])}</code></td><td>{_text(r['explanation'])}</td>"
-                         f"<td>{st}</td><td>{op_links}</td><td>{deps}</td><td>{_tag(r['provenance'])}</td><td>{where_html}</td></tr>")
+            parts.append(f"<tr id=\"{_e(LINKS.anchor('r', r['id']))}\"><td class='rule'><span class='mark k-{kind}'>{_e(KIND_MARK[kind])}</span> "
+                         f"{_e(_subject_label(r['id']))}<code class='rid'>{_e(r['id'])}</code></td>{_two_columns(r)}"
+                         f"<td data-label=\"Operations\">{op_links}</td><td data-label=\"Depends on\">{deps}</td>"
+                         f"<td data-label=\"Provenance\">{_tag(r['provenance'])}</td><td data-label=\"Where\">{where_html}</td></tr>")
         parts.append("</tbody></table></figure></section>")
     if model["needs_attention"]:
         n += 1

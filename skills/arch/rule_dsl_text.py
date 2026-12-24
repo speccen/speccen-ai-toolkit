@@ -8,6 +8,7 @@ domain layer and the behaviour layer load this file by path and call it next to 
     from_sql(text)                             a SQL condition or value as CEL, or Gap
     text(rule, **facts)                        {"dsl": …} or {"dsl_gap": …}, never both and never neither
     merge(have, new, places)                   the same for one rule that the code holds at more than one place
+    markdown(rules)                            the texts of some rules as a fenced block of a markdown page
     explanation(rule)                          the STE sentences of the five kinds that no scanner finds yet
 
 Nothing here guesses. C# and SQL are parsed; a form that is not on the list raises Gap with a sentence that
@@ -1178,6 +1179,24 @@ def merge(have, new, places):
     elif "dsl_gap" in have and "dsl_gap" in new:
         return have
     return {"dsl_gap": f"The code has this rule at {places} places, and the details are not the same."}
+
+
+# ------------------------------------------------------------------------------------------- markdown pages
+
+def fenced(dsl, pad=""):
+    """A DSL text as the lines of a fenced block."""
+    fence = "```"
+    while fence in dsl:
+        fence += "`"
+    return [pad + fence + "text"] + [(pad + x).rstrip() for x in dsl.split("\n")] + [pad + fence]
+
+
+def markdown(rules):
+    """The DSL texts of some rules for a page: one fenced block with the id above each text, then the rules without one."""
+    texts = [f"// {r['id']}\n{r['dsl']}" for r in rules if r.get("dsl")]
+    gaps = [f"- `{r['id']}` — {r['dsl_gap']}" for r in rules if r.get("dsl_gap")]
+    out = fenced("\n\n".join(texts)) + [""] if texts else []
+    return out + (["Rules with no DSL text:", ""] + gaps + [""] if gaps else [])
 
 
 # ------------------------------------------------------------------------------------------- STE sentences
