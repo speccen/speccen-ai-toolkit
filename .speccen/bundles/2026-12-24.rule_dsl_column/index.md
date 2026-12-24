@@ -27,6 +27,7 @@ type: Index
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
 | [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
+| [pr-description](./pr-description.md) | PullRequest | Rule DSL column — unfinished factory run; one HIGH finding is open (F-3.1), and the Architect decides how to continue |
 
 ## Phases
 
@@ -73,10 +74,11 @@ type: Index
 
 | File | Type | Status | Description |
 |---|---|---|---|
-| [phase](./phase-07-retrospective/phase.md) | Phase | IN PROGRESS | Review of the whole change in a fresh context |
-| [summary](./phase-07-retrospective/summary.md) | Summary | COMPLETE | Iteration 2 — changes requested; iteration 1 is corrected; 5 high, 4 medium and 8 low new findings |
+| [phase](./phase-07-retrospective/phase.md) | Phase | BLOCKED | Review of the whole change in a fresh context |
+| [summary](./phase-07-retrospective/summary.md) | Summary | COMPLETE | Iteration 3 — changes requested; one form of F-1.6 is still there; 1 high, 3 medium, 6 low and 1 info findings |
 | [retrospective-1](./phase-07-retrospective/retrospective-1.md) | Retrospective | COMPLETE | Iteration 1 — 7 high, 8 medium and 4 low findings; ordinary code can still give a DSL text that differs from the code |
 | [retrospective-2](./phase-07-retrospective/retrospective-2.md) | Retrospective | COMPLETE | Iteration 2 — all 19 findings of iteration 1 are corrected; 5 high, 4 medium and 8 low new findings, in other parts of the facts |
+| [retrospective-3](./phase-07-retrospective/retrospective-3.md) | Retrospective | COMPLETE | Iteration 3 — one form of F-1.6 is still there (high); all findings of iteration 2 are corrected or decided; 3 medium, 6 low and 1 info new findings |
 
 ## Files
 

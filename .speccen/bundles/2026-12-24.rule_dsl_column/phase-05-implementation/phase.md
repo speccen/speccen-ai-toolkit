@@ -98,7 +98,7 @@ The review of iteration 2 found five defects of the severity HIGH → [retrospec
 - Two searches, one for each layer, by a subagent with a fresh context: 14 causes in the domain layer and 11 in the behaviour layer. Each one gives a right text or a gap now ([Deviation 2](#deviations)), except the ones that `rule-dsl.md` states as a limit: a pattern with `\w` or `\d` for other alphabets, a `break` that stops a loop for the next items, and `HasValue` or `Any()` on a type of another library.
 - While these records were written: `HasValue` on a type of the codebase itself still gave a wrong text, and a first version of this section called that a limit. It gives a gap now, with more inputs in T-31 and T-32 that were red first at 387ab3e.
 - Three mutants of T-31 and T-32 survived at first. The tests got an input for each of them, and one for a parameter that gets another value. These four inputs came after the code and were not seen red first; each has a killed mutant.
-- The new checks made a method of 260 lines take 30 to 40 seconds. After a correction the time is the same as before the checks.
+- The new checks made a method of 260 lines take 30 to 40 seconds. After a correction the time is the same as before the checks. **Correction after iteration 3:** the comparison used 3388af2, a commit in the middle of this repair. Against eb63a78, the code before the repair, the scan of a long method is about four times slower for some forms (0.9 s to 3.5 s) → [F-3.9](../phase-07-retrospective/retrospective-3.md#f-3-9).
 
 | Check outside the repository | Result |
 |---|---|
