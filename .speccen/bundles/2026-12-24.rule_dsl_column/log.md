@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-24
 
+- **16:57 — IMPLEMENTATION subagent** — search: which C# inputs give a behaviour text that differs from the code? · model: inherit → session model (project config)
+- **16:57 — IMPLEMENTATION subagent** — search: which C# inputs give a domain text that differs from the code? · model: inherit → session model (project config)
 - **16:39 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#retrospective-repair-2)); retrospective repair 2 of 2 · mode: factory (--mode factory)
 - **16:39 — RETROSPECTIVE → SPECIFICATION** — delegate gate check passed ([summary](./phase-07-retrospective/summary.md#delegate-gate-check)); in-scope HIGH findings F-2.1 to F-2.5: retrospective repair 2 of 2 · mode: factory (--mode factory)
 - **16:19 — RETROSPECTIVE PHASE subagent** — review of the whole change, iteration 2 · model: premium → opus (project config)

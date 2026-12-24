@@ -1347,6 +1347,165 @@ public class MoreValidator : AbstractValidator<PlaceOrderRequest>
             self.addCleanup(ws.close)
             self.assertEqual(ws.run()[0], 4, module.__name__)
 
+    # 2026-12-24.rule_dsl_column/T-31
+    def test_facts_that_are_not_certain_in_the_domain_layer(self):
+        model = self.domain("""
+    public OrderDto Copy(long id) { return new OrderDto { Status = OrderStatus.Draft }; }
+    public void Fill(OrderDto dto) { dto.Status = OrderStatus.Closed; if (dto.Status == OrderStatus.Draft) return; _mediator.Publish(new Filled(1)); }
+    public void Check(OrderDto dto) { if (dto.Paid < dto.Total) throw new InvalidOperationException("x"); dto.Status = OrderStatus.Closed; }
+    public async Task Either(int k, long id)
+    {
+        if (k == 1) { var e = await _db.Orders.FindAsync(id); e.Status = OrderStatus.Approved; }
+        else { var e = await _db.Invoices.FindAsync(id); e.StatusCode = "paid"; }
+    }
+    public async Task Parent(long id) { var o = await _db.Orders.Where(x => x.Id == id).Select(x => x.Copy).FirstAsync(); o.Status = OrderStatus.Approved; }
+    public void Asked(Request request) { var o = request.Orders.First(); o.Status = OrderStatus.Approved; }
+    public async Task Known(long id) { var o = await _db.Orders.Include(x => x.Lines).Where(x => x.Id == id).FirstOrDefaultAsync() ?? throw new KeyNotFoundException(); o.Status = OrderStatus.Approved; }
+    public void Later(Order order) { order.Status = OrderStatus.Approved; order.Status++; _mediator.Publish(new Counted(1)); }
+    public void Failed(Order order, Task t) { t.ContinueWith(x => { order.Status = OrderStatus.Cancelled; }, TaskContinuationOptions.OnlyOnFaulted); }
+    public int Held(Order order) { var s = order.Status; if (order.Status == OrderStatus.Draft) return 1; if (s == OrderStatus.Closed) return 2; return 3; }
+    public int Shape(Order order) { if (order is { Status: OrderStatus.Closed }) return 2; if (order.Status == OrderStatus.Draft) return 1; return 3; }
+    public int Kind(Order order, object k) { switch (k) { case Invoice: order.Status = OrderStatus.Submitted; break; } return 1; }
+""")
+        gap = lambda rid: TD.rule(model, rid).get("dsl_gap", "")
+        for rid in ("transition:Order.Status->Draft@OrderAccess.Copy", "transition:Order.Status->Closed@OrderAccess.Fill", "state-dependent:Order.Status@OrderAccess.Fill",
+                    "reaction:Order.Status->Closed=>Filled", "transition:Order.Status->Approved@OrderAccess.Parent", "transition:Order.Status->Approved@OrderAccess.Asked"):
+            self.assertIn("which entity", gap(rid), rid)
+        self.assertIn("which entity", next(r for r in model["rules"] if r.get("condition") == "dto.Paid < dto.Total").get("dsl_gap", ""))
+        self.assertFalse([r["id"] for r in model["rules"] if r["id"].endswith("OrderAccess.Either") and "dsl" in r])
+        self.assertEqual(TD.rule(model, "transition:Order.Status->Approved@OrderAccess.Known").get("dsl"),
+                         "on OrderAccess.Known\nrequire o != null else throw KeyNotFoundException\nset Order.Status = OrderStatus.Approved")
+        self.assertIn("before the event", gap("reaction:Order.Status->Approved=>Counted"))
+        self.assertIn("lambda", gap("transition:Order.Status->Cancelled@OrderAccess.Failed"))
+        self.assertIn("`Invoice`", gap("transition:Order.Status->Submitted@OrderAccess.Kind"))
+        for m in ("Held", "Shape"):
+            self.assertIn("other values", gap(f"state-dependent:Order.Status@OrderAccess.{m}"), m)
+
+        hook = """
+public class SaveInterceptor : SaveChangesInterceptor
+{
+    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
+    {
+        foreach (var entry in eventData.Context!.ChangeTracker.Entries())
+        {
+            if (entry.State == EntityState.Deleted) { if (entry.Entity is Order o) { o.ClosedAt = DateTimeOffset.UtcNow; } }
+            if (entry.Entity is Order p) { entry.Context.Add(new Invoice { StatusCode = "new" }); }
+        }
+        return result;
+    }
+}
+public class SavedInterceptor : SaveChangesInterceptor
+{
+    public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
+    {
+        foreach (var entry in eventData.Context!.ChangeTracker.Entries<Order>()) { entry.Entity.Paid = 0; }
+        return result;
+    }
+}
+public class SoftInterceptor : SaveChangesInterceptor
+{
+    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
+    {
+        foreach (var entry in eventData.Context!.ChangeTracker.Entries<Order>())
+        {
+            if (entry.State == EntityState.Deleted)
+            {
+                if (entry.Entity.Paid > 0) { entry.State = EntityState.Modified; }
+                entry.Entity.IsDeleted = true;
+            }
+        }
+        return result;
+    }
+}
+public class OrderMap : IEntityTypeConfiguration<Order>
+{
+    public void Configure(EntityTypeBuilder<Order> builder)
+    {
+        builder.OwnsOne(o => o.Address, a => { a.Property(x => x.Total).HasDefaultValue(3m); });
+        builder.Property(o => o.ClosedAt).HasDefaultValue(DateTimeOffset.UtcNow);
+        builder.Property(o => o.Paid).IsConcurrencyToken(false);
+        builder.HasCheckConstraint("ck_joined", "paid <= total " + "OR status = 'Closed'");
+        builder.HasCheckConstraint("ck_never", "paid <= total OR status <> 'Broken'");
+    }
+}
+"""
+        model = self.domain("", context=lambda text: text.replace("public class AppDbContext", hook + "\npublic class AppDbContext"))
+        gap = lambda rid: TD.rule(model, rid).get("dsl_gap", "")
+        self.assertIn("after the save", gap("side-effect:Order.Paid@SavedInterceptor.SavedChanges"))
+        self.assertIn("stays in the table", gap("side-effect:Order.IsDeleted@SoftInterceptor.SavingChanges"))
+        for r in model["rules"]:
+            if r["id"].startswith(("side-effect:Invoice.StatusCode@SaveInterceptor", "side-effect:Order.ClosedAt@SaveInterceptor")):
+                self.assertNotIn("dsl", r, r["id"])
+        self.assertIn("another type", gap("side-effect:Order.Total@default"))
+        self.assertIn("one time", gap("side-effect:Order.ClosedAt@default"))
+        self.assertIn("IsConcurrencyToken(false)", gap("side-effect:Order.Paid@concurrency-token"))
+        self.assertIn("parts", gap("invariant:Order@ck_joined"))
+        self.assertNotIn("Broken", TD.rule(model, "lifecycle:Order.Status")["dsl"])
+        self.assertIn("OrderStatus.Closed", TD.rule(model, "lifecycle:Order.Status")["dsl"])
+
+    # 2026-12-24.rule_dsl_column/T-32
+    def test_facts_that_are_not_certain_in_the_behaviour_layer(self):
+        first = lambda what: f"if (a) {what} else if (b) await _orders.Cancel(1); else await _reviews.Flag(1);"
+        hidden = {"This": "await this.Fulfil(order);", "Maybe": "_mail?.Send(1);", "Sure": "await _mail!.Send(1);", "Late": "_late.Value.Send(1);", "Each": "ids.ForEach(_mail.Send);",
+                  "Group": "_bus.Received += _mail.Send;"}
+        code = "".join(f"\n    public async Task {n}(Order order, List<long> ids, bool a, bool b)\n    {{\n        {first(x)}\n    }}\n" for n, x in hidden.items())
+        code += "\n    public async Task Quiet(Order order, bool a, bool b)\n    {\n        " + first("order.Total = 1;") + "\n    }\n"
+        code += """
+    public async Task Listed(List<Order> orders, bool all) { if (all) { orders.Add(new Order()); } await _mail.Send(1); }
+    public async Task Made(bool a) { var customers = new List<string>(); if (a) { customers.Add("x"); } await _mail.Send(1); }
+    public async Task Overload(Order order) { await _customers.Touch(order.Code + "x"); }
+    public async Task Asks(Order order) { if (!_customers.Any()) await _mail.Send(1); }
+    public async Task AsksFor(Order order) { if (_customers.Any(c => c.IsVip)) await _mail.Send(1); }
+    public async Task Row(Order order) { try { var price = _pricing.Quote(1, "a"); await _payments.Charge(order.Id, price); } catch (Exception) { await _orders.Cancel(1); await _audit.Log(1); throw; } }
+    public async Task Typed(object customer) { switch (customer) { case VipCustomer: await _vipDesk.Notify(1); break; } }
+    public async Task TypedRoute(object customer) { switch (customer) { case VipCustomer: await _vipDesk.Notify(1); break; default: await _mail.Send(1); break; } }
+    public Task Lazy(Order order) { try { return _payments.Charge(order.Id, 1m); } catch (PaymentFailedException) { _orders.Cancel(order.Id); throw; } }
+    public async Task Waits(Order order) { try { await Task.WhenAll(_payments.Charge(order.Id, 1m), _audit.Log(1)); } catch (PaymentFailedException) { await _orders.Cancel(order.Id); throw; } }
+"""
+        source = (TB.FIXTURE / "src" / "Access" / "CustomerAccess.cs").read_text(encoding="utf-8")
+        source = source.replace("public async Task Add(string email)", "public Task Touch(int priority, string email) => null;\n    public Task Touch(string email) => null;\n    public async Task Add(string email)")
+        model = self.behaviour(code, {"Access/CustomerAccess.cs": source, "Contracts/PlaceOrderRequest.cs": """using System.ComponentModel.DataAnnotations;
+namespace Shop.Contracts;
+public class PlaceOrderRequest
+{
+    [Range(0, 100)] public decimal Discount { get; set; }
+    [Range(0.5, 100)] public decimal Weight { get; set; }
+    [Range(0, 100)] public int Quantity { get; set; }
+    [RegularExpression(@"\d{5}|\d{5}-\d{4}")] public string Zip { get; set; }
+    [RegularExpression(@"^(\d{5}|\d{5}-\d{4})$")] public string Code { get; set; }
+    [RegularExpression(@"[A-Z]{3}\d+")] public string Ref { get; set; }
+    [MaxLength(-1)] public string Notes { get; set; }
+}
+""", "Contracts/TimeValidator.cs": """using FluentValidation;
+namespace Shop.Contracts;
+public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeValidator() { RuleFor(x => x.Start).GreaterThan(DateTime.UtcNow); } }
+"""})
+        for name in hidden:
+            self.assertIn("another call", self.one(model, f"route:OrderManager.{name}#").get("dsl_gap", ""), name)
+        self.assertIn("a: skip", self.one(model, "route:OrderManager.Quiet#").get("dsl", ""))
+        for name, word in (("Listed", "orders"), ("Made", "customers")):
+            rules = [r for r in model["rules"] if r["id"].startswith(f"gate:OrderManager.{name}->")]
+            self.assertTrue(all(f"`{word}`" in r.get("dsl_gap", "") for r in rules), rules)
+        self.assertIn("more than one `CustomerAccess.Touch`", self.one(model, "derive:OrderManager.Overload->").get("dsl_gap", ""))
+        for name in ("Asks", "AsksFor"):
+            self.assertIn("`_customers.Any(…)`", self.one(model, f"gate:OrderManager.{name}->MailAccess.Send").get("dsl_gap", ""))
+        self.assertEqual(self.one(model, "sequence:OrderManager.Row").get("dsl"), "on OrderManager.Row\ncall PricingEngine.Quote\ncall PaymentAccess.Charge\n"
+                         "on exception Exception:\n  call OrderAccess.Cancel\n  call AuditAccess.Log\n  throw")
+        self.assertIn("`VipCustomer`", self.one(model, "gate:OrderManager.Typed->").get("dsl_gap", ""))
+        self.assertIn("`VipCustomer`", self.one(model, "route:OrderManager.TypedRoute").get("dsl_gap", ""))
+        self.assertIn("at a later time", self.one(model, "sequence:OrderManager.Lazy").get("dsl_gap", ""))
+        self.assertIn("on exception PaymentFailedException", self.one(model, "sequence:OrderManager.Waits").get("dsl", ""))
+        check = lambda p, a: self.one(model, f"reject:PlaceOrderRequest.{p}@{a}")
+        self.assertIn("`Range`", check("Discount", "Range").get("dsl_gap", ""))
+        self.assertIn("Weight >= 0.5 && Weight <= 100", check("Weight", "Range").get("dsl", ""))
+        self.assertIn("Quantity >= 0 && Quantity <= 100", check("Quantity", "Range").get("dsl", ""))
+        self.assertIn("dsl_gap", check("Zip", "RegularExpression"))
+        self.assertIn("Code.matches", check("Code", "RegularExpression").get("dsl", ""))
+        self.assertIn("Ref.matches", check("Ref", "RegularExpression").get("dsl", ""))
+        self.assertIn("dsl_gap", check("Notes", "MaxLength"))
+        self.assertIn("one time", self.one(model, "reject:PlaceOrderRequest@TimeValidator").get("dsl_gap", ""))
+
+
 
 
 def cells(row):
