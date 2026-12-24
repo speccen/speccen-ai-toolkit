@@ -36,7 +36,7 @@ def rule_id(kind, subject, where=None, text=None):
         raise ValueError(f"unknown rule kind {kind!r}")
     if not subject:
         raise ValueError("a rule needs a subject")
-    rid = f"{kind}:{subject}"
+    rid = f"{kind}:{_normalise(subject)}"
     if where:
         rid += f"@{where}"
     if text is not None:
