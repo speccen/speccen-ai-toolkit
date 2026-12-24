@@ -947,12 +947,12 @@ class PathTests(unittest.TestCase):
     def test_path_to_a_statement(self):
         model, write = self.domain(PATH_ACCESS), "set Order.Status = OrderStatus.Approved"
         found = {m: TD.rule(model, f"transition:Order.Status->Approved@OrderAccess.{m}") for m in
-                 ("Sections", "Choice", "Missing", "Fill", "Kinds", "Plain", "Stop", "Deep", "Items", "Count", "Turns", "Each", "Chain", "Found", "After", "Inner", "Lambda")}
+                 ("Sections", "Choice", "Missing", "Fill", "Kinds", "Plain", "Stop", "Deep", "Items", "Count", "Turns", "Each", "Chain", "Named", "Found", "After", "Inner", "Lambda")}
         texts_ = {"Sections": "when to == OrderStatus.Approved\nwhen order.Total != 0", "Plain": "", "Stop": "when order.Paid > 0", "Items": "when order.Paid != 0",
                   "Turns": "", "Found": "require order != null else throw KeyNotFoundException", "After": "", "Lambda": ""}
         for m, path in texts_.items():
             self.assertEqual(found[m].get("dsl"), "\n".join(x for x in (f"on OrderAccess.{m}", path, write) if x), found[m])
-        for m, part in {"Choice": "`?`", "Missing": "`??`", "Fill": "`??`", "Kinds": "`switch`", "Deep": "can leave", "Count": "loop", "Each": "list", "Chain": "list", "Inner": "local function"}.items():
+        for m, part in {"Choice": "`?`", "Missing": "`??`", "Fill": "`??`", "Kinds": "`switch`", "Deep": "can leave", "Count": "loop", "Each": "list", "Chain": "list", "Named": "loop", "Inner": "local function"}.items():
             self.assertIn(part, found[m].get("dsl_gap", found[m].get("dsl")), m)
 
         model = self.behaviour(PATH_MANAGER)

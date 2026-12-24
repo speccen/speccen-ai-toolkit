@@ -57,6 +57,30 @@ The tests were written in the main session before the implementation existed (St
 | 11,721 converted random conditions: value of the CEL text against the value of the source | all the same |
 | the 37 different conditions and values of the samples through the official parser | none refused |
 
+<a id="retrospective-repair-1"></a>
+### Retrospective repair 1
+
+The review of iteration 1 found seven defects of the severity HIGH and eleven smaller ones that are in scope → [retrospective-1](../phase-07-retrospective/retrospective-1.md). Decisions DD-18 to DD-26.
+
+| Repair phase | Result | Commit |
+|---|---|---|
+| 1 Failing tests | T-21 to T-25, each red for the right reason | 76a01dc |
+| 2 Code | `csharp_path.py` reads the statements of a method; both scanners, both models, the writer, the checker and the leak check use it | 11c9f70, 760ea79 |
+| 3 Documents, samples and checks | `rule-dsl.md` says which forms give a text and what a text does not say; the four samples did not change | 11c9f70, 760ea79 |
+
+**Two more defects, found by own checks after the code repair.** Each was seen red in a new assertion first, and then corrected (760ea79).
+- An exit inside a lambda has a `reject` rule with a gap, and a later call in the same lambda did not state that exit. Now it does (T-21).
+- An `invariant` in code that throws nothing said that the method stops (T-24, [DD-26](../decisions.md#dd-26)).
+
+The repair also let a named filter (`Where(IsOpen)`) through for a time; an assertion in T-21 saw it red before the correction. The new inputs of T-3 (a line break) and T-6 (a cast before a minus), and the method `After` in T-21, were added after the code and were not seen red first; each has a killed mutant.
+
+| Check outside the repository | Result |
+|---|---|
+| the inputs of the review report, run again | each wrong text is now right or a gap |
+| T-23 with 30 other seeds on the final code: 1,863 texts compared with a run of the method | none wrong |
+| about 55 more hand-written methods, both layers | two defects, the two above |
+| one method of 264 lines | 0.79 s; 0.71 s before this feature; 18.6 s before the repair |
+
 <a id="deviations"></a>
 ## Deviations
 
@@ -148,6 +172,79 @@ None. The deviation is local.
 | T-18 | mutant | killed | 90e6e91 | an older model shows an empty cell |
 | T-19 | mutant | killed | 90e6e91 | one stored rule has no DSL text |
 | T-20 | mutant | killed | 90e6e91 | an example in the reference is wrong |
+| T-21 | red-first | red | 76a01dc | `AssertionError: 'on O[16 chars]ons\nrequire order.Paid != 0 else throw Invali[120 chars]oved' != 'on O[16 chars]ons\nwhe` |
+| T-22 | red-first | red | 76a01dc | `AssertionError: 'more than the record holds' not found in ''` |
+| T-23 | red-first | red | 76a01dc | `AssertionError: True != False : {'a': False, 'b': False, 'c': False, 'd': False, 'k': 2}` |
+| T-24 | red-first | red | 76a01dc | `AssertionError: Gap not raised : CURRENT_DATE` |
+| T-25 | red-first | red | 76a01dc | `AssertionError: 0 != 4 : test_domain_for_dsl C:\exports\orders-7f3: ` |
+| T-1 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-2 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-3 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-4 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-5 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-6 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-7 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-8 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-9 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-10 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-11 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-12 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-13 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-14 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-21 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-22 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-23 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-24 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-25 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-15 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-16 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-17 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-18 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-19 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-20 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-1 | mutant | killed | 760ea79 | a kind is missing |
+| T-2 | mutant | killed | 760ea79 | "can" and "cannot" change places |
+| T-3 | mutant | killed | 760ea79 | a range is accepted |
+| T-4 | mutant | killed | 760ea79 | 'when' without a block is accepted everywhere |
+| T-5 | mutant | killed | 760ea79 | 'HasValue' means "is missing" |
+| T-6 | mutant | killed | 760ea79 | an unknown method call is copied |
+| T-7 | mutant | killed | 760ea79 | MaxLength refuses a missing value |
+| T-8 | mutant | killed | 760ea79 | 'unknown: skip' is turned around |
+| T-9 | mutant | killed | 760ea79 | each cast is ignored |
+| T-10 | mutant | killed | 760ea79 | the conditions around a write are lost |
+| T-11 | mutant | killed | 760ea79 | the conditions around a call are lost |
+| T-12 | mutant | killed | 760ea79 | an earlier branch is not negated |
+| T-12 | mutant | killed | 760ea79 | the filter of a catch is lost |
+| T-12 | mutant | killed | 760ea79 | two places with different details give one text |
+| T-13 | mutant | killed | 760ea79 | parentheses are lost and the own check is off |
+| T-14 | mutant | killed | 760ea79 | atomic is turned around |
+| T-15 | mutant | killed | 760ea79 | grouped defaults show no DSL |
+| T-15 | mutant | killed | 760ea79 | a gap shows no reason |
+| T-16 | mutant | killed | 760ea79 | the rule row has no DSL cell |
+| T-17 | mutant | killed | 760ea79 | the operation page has no DSL section |
+| T-17 | mutant | killed | 760ea79 | the entity page has no DSL block |
+| T-18 | mutant | killed | 760ea79 | an older model shows an empty cell |
+| T-19 | mutant | killed | 760ea79 | one stored rule has no DSL text |
+| T-20 | mutant | killed | 760ea79 | an example in the reference is wrong |
+| T-3 | mutant | killed | 760ea79 | a condition may have two lines |
+| T-6 | mutant | killed | 760ea79 | a cast before a minus is a subtraction |
+| T-21 | mutant | killed | 760ea79 | the exits before a statement are lost |
+| T-21 | mutant | killed | 760ea79 | a condition inside an expression is lost |
+| T-21 | mutant | killed | 760ea79 | an exit with its own rule is stated two times |
+| T-21 | mutant | killed | 760ea79 | a case takes the statements of the section before it |
+| T-22 | mutant | killed | 760ea79 | a second catch has no reason |
+| T-22 | mutant | killed | 760ea79 | a check in a block is certain |
+| T-22 | mutant | killed | 760ea79 | the end of a catch block is always certain |
+| T-22 | mutant | killed | 760ea79 | a derived argument has no conditions |
+| T-23 | mutant | killed | 760ea79 | an earlier branch is not negated |
+| T-21 | mutant | killed | 760ea79 | a break in an inner loop leaves the outer one |
+| T-23 | mutant | killed | 760ea79 | a loop condition is lost |
+| T-24 | mutant | killed | 760ea79 | a SQL function without parentheses is a column |
+| T-24 | mutant | killed | 760ea79 | only the first definition counts |
+| T-24 | mutant | killed | 760ea79 | a condition without an exception skips the method |
+| T-21 | mutant | killed | 760ea79 | an exit of a lambda is stated by its reject rule |
+| T-25 | mutant | killed | 760ea79 | the escaped form is not checked in the domain layer |
+| T-25 | mutant | killed | 760ea79 | the escaped form is not checked in the behaviour layer |
 
 All suites of the toolkit at 90e6e91: no unexpected failure, every suite ran, `scripts/check_guardrails.py` passes. One existing test, `test_accepted_difference_binary_file_that_is_valid_utf8`, cannot run on this Windows computer, because it creates a file with the reserved name `nul.dat`. This change does not touch it.
 

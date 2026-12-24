@@ -743,3 +743,20 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Crosses** | no — the check of the files becomes stricter: it also finds a value with escaped characters |
 | **Outcome** | `does not cross` |
 | **Chosen by** | — |
+
+<a id="dd-26"></a>
+## DD-26 — An `invariant` in code that throws nothing gets a gap
+
+|     | Info |
+| --- | --- |
+| **Phase** | 05 — Implementation, retrospective repair 1 |
+| **When** | 2026-12-24 16:16 UTC |
+| **Question** | A write that depends on a condition over two properties also gives an `invariant` record. Which text does it get when nothing is thrown? |
+| **Interview question** | none — found by an own check after the repair |
+| **Decision** | Decided under delegation (factory): a gap: "The condition controls a part of the method, and the record does not hold that part." The former text ended with `else skip`, and said that the method stops. |
+| **Basis** | scenario "no wrong text"; the form table of Phase 03 has only `require … else throw X` for an invariant in code |
+| **Alternatives** | put the write into the record: a new record key for one form, and the `transition` text already states the condition |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |

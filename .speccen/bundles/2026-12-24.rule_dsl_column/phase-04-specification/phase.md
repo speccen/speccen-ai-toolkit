@@ -277,18 +277,18 @@ Trigger: F-1.1 to F-1.7 of [iteration 1](../phase-07-retrospective/retrospective
 
 ### Repair phase 1 — Failing tests
 
-- [ ] Write T-21 to T-25; each is red for the right reason.
+- [x] Write T-21 to T-25; each is red for the right reason.
 
 ### Repair phase 2 — Code
 
-- [ ] `csharp_path.py` and both scanners.
-- [ ] The writer, the checker, the leak check.
-- [ ] Each input of the report gives a right text or a gap; the time for a long method is near the time before this change.
+- [x] `csharp_path.py` and both scanners.
+- [x] The writer, the checker, the leak check.
+- [x] Each input of the report gives a right text or a gap; the time for a long method is near the time before this change.
 
 ### Repair phase 3 — Documents, samples and checks
 
-- [ ] `rule-dsl.md` and `ARCHITECTURE.md`; all four `make_sample.py`.
-- [ ] All suites, the guardrail check, the mutant checks of T-21 to T-25 and of the tests whose code changed.
+- [x] `rule-dsl.md` and `ARCHITECTURE.md`; all four `make_sample.py`.
+- [x] All suites, the guardrail check, the mutant checks of T-21 to T-25 and of the tests whose code changed.
 
 <a id="outcome"></a>
 ## Outcome
