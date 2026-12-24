@@ -10,7 +10,9 @@ type: Index
 |---|---|---|---|
 | [2026-12-24.conversion_never_guesses](./adrs/2026-12-24.conversion_never_guesses.md) | 2026-12-24 | PENDING | A closed list of C# and SQL forms becomes CEL; every other form leaves the rule without a text and names the form |
 | [2026-12-24.dsl_or_dsl_gap](./adrs/2026-12-24.dsl_or_dsl_gap.md) | 2026-12-24 | PENDING | A generated rule has either `dsl` (the text) or `dsl_gap` (why there is none); both keys are optional in the format |
+| [2026-12-24.facts_that_keep_a_text_exact](./adrs/2026-12-24.facts_that_keep_a_text_exact.md) | 2026-12-24 | PENDING | Additive facts (earlier, chained, filter, falls_through, shared_with) keep a DSL text exact; without them the rule has a gap |
 | [2026-12-24.five_new_rule_kinds](./adrs/2026-12-24.five_new_rule_kinds.md) | 2026-12-24 | PENDING | Failure, transaction and permission join the integration family; limit and correction form the calculation family; ids come from what a rule governs |
+| [2026-12-24.grammar_details_of_the_rule_dsl](./adrs/2026-12-24.grammar_details_of_the_rule_dsl.md) | 2026-12-24 | PENDING | One trigger on the first line, two places for a handler, throw without a name, bare names in every and index, and a list of functions |
 | [2026-12-24.missing_values_in_the_dsl](./adrs/2026-12-24.missing_values_in_the_dsl.md) | 2026-12-24 | PENDING | A text from a SQL check says `unknown: skip`; a text from C# has no unknown line and the reference states the difference |
 | [2026-12-24.own_cel_checker](./adrs/2026-12-24.own_cel_checker.md) | 2026-12-24 | PENDING | Conditions are checked by an own standard-library parser for a part of CEL, tested against recorded verdicts of the official parser |
 | [2026-12-24.rule_dsl_modules](./adrs/2026-12-24.rule_dsl_modules.md) | 2026-12-24 | PENDING | The grammar and checker of the rule DSL live in skills/arch/rule_dsl.py, the writer in rule_dsl_text.py, the reference in rule-dsl.md |
@@ -47,6 +49,17 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Seven binding placeholders (modules, dsl or dsl_gap, state statements, new kinds, own CEL checker, missing values, conversion without a guess); twelve standing decisions complied with; Definition of Ready met |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Ten decisions answered (seven binding, as placeholders); twelve standing decisions complied with, none crossed; ready for the specification |
+
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Six-phase plan — model and seams, checker, writer, layers, views and pages, examples and documents; 12 requirements; 19 proof-1 and 1 proof-2 tests, all with a mutant check |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Six-phase plan, 12 requirements with 24 scenarios, 20 tests at level full; two binding placeholders raised |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — every business rule has a formal text that a script can check |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — read a business rule as a sentence and as a formal text, next to each other |
+| [specification.html](./phase-04-specification/specification.html) | ? (HTML) | — | — |
+| [specification](./phase-04-specification/specification.md) | Phase | COMPLETE | The complete specification — a formal text next to the STE sentence of every rule, five new kinds, 12 requirements |
 
 ## Files
 

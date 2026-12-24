@@ -1,0 +1,83 @@
+---
+type: Summary
+phase: "04 — Specification"
+status: COMPLETE
+phase_file: ./phase.md
+description: Six-phase plan, 12 requirements with 24 scenarios, 20 tests at level full; two binding placeholders raised
+---
+
+# Phase 04 Summary — Specification
+
+[Index](../index.md) · [State](../STATE.md) · [Log](../log.md)
+
+---
+
+**Work completed:** the Implementation Plan in six phases, the Test Plan with 20 tests, the specification with 12 requirements, and two stakeholder seeds.
+
+**Outcome:** two parsers write CEL from C# and SQL, one checker accepts or refuses every text, and a rule without a certain text says why → [full detail](./phase.md#implementation-plan)
+
+**Specification (the complete, assembled spec — intent + requirements/scenarios):**
+- [specification.html](./specification.html) — full, authoritative (reduced view: [specification.md](./specification.md))
+
+**Stakeholder seeds (intent — expansion seeds, not for verbatim external sharing):**
+- Executive → [doc-executive.md](./doc-executive.md)
+- Business → [doc-business.md](./doc-business.md)
+
+**ADRs raised in this phase:** 2 binding placeholders, pending → [table](./phase.md#adrs-raised)
+
+**Open items carried forward:** the text is as complete as the facts of the scanners → [detail](./phase.md#open-items)
+
+## Delegate gate check
+
+Self-check: done — 0 corrections.
+
+| # | Item | Result | Evidence | Verified |
+|---|---|---|---|---|
+| 1 | Extensions | pass | no `.speccen/extensions/specification/` | n/a — self-check |
+| 2 | Changes summary with the kind of each change | pass | [phase.md](./phase.md#implementation-plan) | n/a — bundle-internal |
+| 3 | Target flow as a diagram, linked to Phase 02 | pass | [phase.md](./phase.md#implementation-plan) | n/a — bundle-internal |
+| 4 | Strategy evaluation | pass | three strategies, one selected | n/a — bundle-internal |
+| 5 | Phases numbered, in order, each with a Why and a source, each ends with Build and Validate | pass | Phases 1 to 6 | n/a — bundle-internal |
+| 6 | Checklist items are specific; the code they change is as described | pass | plan anchors M-1 to M-8 | confirmed (run 1) |
+| 7 | Risk table | pass | five risks | n/a — bundle-internal |
+| 8 | Test Plan, behaviours, Not covered, coverage intent | pass | [test plan](./phase.md#test-plan) | n/a — bundle-internal |
+| 9 | Classes, witness, Proof for each requirement | pass | R-1 to R-12 have a proof-1 row; T-13 (proof-2) has the witness T-10; no proof-3, no safety-net | n/a — bundle-internal |
+| 10 | Seams | pass | plan 1.1, two `[seam]` items | n/a — bundle-internal |
+| 11 | `test_register.py plan` | pass | `ok`, exit 0 | n/a — self-check |
+| 12 | Seeds in STE, no cost | pass | two `doc-*.md` | n/a — bundle-internal |
+| 13 | Deviations protocol | pass | stated | n/a — bundle-internal |
+| 14 | Specification with requirements and scenarios; the diagram renders | pass | picture of `specification.html` in a browser looked at | n/a — self-check |
+| 15 | Binding decisions have their placeholder | pass | DD-13, DD-14 | n/a — bundle-internal |
+| 16 | Fence records | pass | FR-13 to FR-16; none crossed | n/a — bundle-internal |
+| 17 | Reach of each decision | pass | DD-13 to DD-16 | n/a — bundle-internal |
+| 18 | Summary and index | pass | this file | n/a — bundle-internal |
+| noticed-1 | the last `else` of a longer chain names only the first condition | covered by plan 4.1 (`earlier`) | DD-13 | — |
+| noticed-2 | an empty case label has white space in its span | covered by plan 4.1: the text is stripped | DD-13 | — |
+
+**Claims**
+
+- M-1 (row 6) · the three new files do not exist · `ls` · none → confirmed (run 1)
+- M-2 (row 6) · 2 families with 7 and 5 kinds · read `rule_model.py` · yes → confirmed (run 1)
+- M-3 (row 6) · `_guards` does not mark an `else if` · read `scan_domain.py` · no mark → confirmed (run 1)
+- M-4 (row 6) · `_tries` drops the catch filter · read `scan_behaviour.py` · not recorded → confirmed (run 1)
+- M-5 (row 6) · a gate in an `else if` names only its own condition · read `behaviour_model.py` · yes → confirmed (run 1)
+- M-6 (row 6) · each case label is a branch · read `_chains` · yes → confirmed (run 1)
+- M-7 (row 6) · `render` and `pages` take `targets` · grep · four matches → confirmed (run 1)
+- M-8 (row 6) · `strip_state` drops a key before the snapshot test · grep · yes → confirmed (run 1)
+
+### Traceability
+
+| Source | Requirement | Scenarios | Tests |
+|---|---|---|---|
+| brief 1: five kinds, ids, STE templates; ADR five_new_rule_kinds | R-1, R-2 | ids; one sentence for each fact | T-1, T-2 |
+| brief 3: grammar and checker; ADRs own_cel_checker, grammar_details_of_the_rule_dsl, statements_for_state_kinds | R-3 | CEL verdicts; statements | T-3, T-4 |
+| brief 2: conversion; ADR conversion_never_guesses | R-4, R-5 | known and unknown forms; request checks | T-5, T-6, T-7, T-8, T-9 |
+| ADR missing_values_in_the_dsl | R-4, R-5 | request checks; missing values | T-7, T-8 |
+| brief 2: `dsl` or a reason; ADRs dsl_or_dsl_gap, rule_dsl_modules | R-6, R-10 | state kinds; integration kinds; any condition; older model | T-10, T-11, T-13, T-18 |
+| ADR facts_that_keep_a_text_exact | R-6 | no wrong text | T-12 |
+| brief 1 and 2 | R-7 | each form | T-14 |
+| brief 4: rule card, pages | R-8, R-9 | both views; narrow screen; pages | T-15, T-16, T-17 |
+| brief 5: example pages | R-11 | the samples | T-19 |
+| brief 6: documentation | R-12 | one source | T-20 |
+
+Every requirement and every ADR has a scenario, and every scenario has a test.

@@ -1,0 +1,262 @@
+---
+type: Phase
+phase: "04 — Specification"
+status: COMPLETE
+description: Six-phase plan — model and seams, checker, writer, layers, views and pages, examples and documents; 12 requirements; 19 proof-1 and 1 proof-2 tests, all with a mutant check
+---
+
+<a id="phase-top"></a>
+# Rule DSL column — Specification
+
+[Index](../index.md) · [State](../STATE.md) · [Log](../log.md)
+
+---
+
+<a id="extensions"></a>
+## Extensions
+
+| Extension | Requirement | Status | Evidence |
+|---|---|---|---|
+| — | — | — | No extensions for this phase |
+
+<a id="implementation-plan"></a>
+## Implementation Plan
+
+### Proposed Changes Summary
+
+**Files to be created**
+
+| File | Purpose |
+|---|---|
+| `skills/arch/rule_dsl.py` | The grammar: `cel(text)` and `check(text)` return the problems, `parse(text)` the statements ([DD-3](../decisions.md#dd-3), [DD-7](../decisions.md#dd-7)) |
+| `skills/arch/rule_dsl_text.py` | The writer: `from_csharp`, `from_sql`, `text(rule, …)`, `explanation(rule)` ([DD-9](../decisions.md#dd-9), [DD-15](../decisions.md#dd-15)) |
+| `skills/arch/rule-dsl.md` | The grammar for people and agents |
+| `tests/arch-ontology/test_rule_dsl.py`, `tests/arch-ontology/fixtures/rule-dsl/cel_verdicts.jsonl` | T-1 to T-20 and the recorded verdicts |
+
+**Files to be modified**
+
+| File | Change |
+|---|---|
+| `skills/arch/rule_model.py`, `skills/arch/rule-model.md` | Five kinds, one family, ids, facts, `dsl` and `dsl_gap` ([DD-6](../decisions.md#dd-6)) |
+| `…-domain/scripts/scan_domain.py`, `…-behaviour/scripts/scan_behaviour.py` | The additive facts of [DD-13](../decisions.md#dd-13) |
+| `…-domain/scripts/domain_model.py`, `…-behaviour/scripts/behaviour_model.py` | Call the writer next to `explain()`; pages and summaries |
+| `…-domain/scripts/render_domain_view.py`, `…-behaviour/scripts/render_behaviour_view.py` | The two columns ([DD-10](../decisions.md#dd-10)) |
+| both `SKILL.md`, `README.md`, `ARCHITECTURE.md`, `skills/sdd/sdd-governing-workflow/references/system-ontology.md`, `examples/README.md` | The kinds, the keys and the column |
+| `tests/arch-ontology/test_ontology_navigation.py` | The two snapshots ignore `dsl` and `dsl_gap`, as they ignore `state_changes`; nothing else changes |
+| `tests/arch-ontology/test_domain_ontology.py`, `test_behaviour_ontology.py` | Only where an assertion reads the old table heads; never weakened |
+| `examples/*-ontology/ontology/**` | Made again |
+
+**Files to be deleted:** none. **New patterns:** a small parser for conditions. **Patterns replaced:** the columns "Explanation" and "Statement" become one. **Data stores whose structure changes:** None.
+
+### Target-State Execution Flow
+
+```
+   ┌──────────────────────────────┐
+   │ build(): rules with facts    │
+   └──────────────┬───────────────┘
+                  ▼
+   ┌──────────────────────────────┐
+   │ explanation (STE), as today  │
+   └──────────────┬───────────────┘
+                  ▼
+   ┌──────────────────────────────┐   a form that is not on the list
+   │ rule_dsl_text.text(rule)     ├───────────────────────────┐
+   └──────────────┬───────────────┘                           │
+                  ▼                                           │
+   ┌──────────────────────────────┐   a problem               │
+   │ rule_dsl.check(text)         ├───────────────────────────┤
+   └──────────────┬───────────────┘                           ▼
+                  ▼ no problem                    ┌───────────────────────┐
+   ┌──────────────────────────────┐               │ rule["dsl_gap"]: why  │
+   │ rule["dsl"]                  │               └───────────┬───────────┘
+   └──────────────┬───────────────┘                           │
+                  ▼                                           │
+   ┌──────────────────────────────┐◄──────────────────────────┘
+   │ leak check, view, pages      │
+   └──────────────────────────────┘
+```
+
+Changed: the two steps after the STE text. [Current-state flow](../phase-02-code-analysis/phase.md#code-analysis).
+
+### Strategy Evaluation
+
+| Strategy | Impact | Risk | Complexity | Verdict |
+|---|---|---|---|---|
+| Parse the C# or SQL condition and write CEL from the parts | ★★★★★ | Low: an unknown form stops the conversion | Medium | ✅ Selected |
+| Replace text with patterns | ★★★☆☆ | High: a form that is not known stays in the text | Low | ❌ Not selected |
+| Let an agent write the text | ★★★☆☆ | High: a guess, and a different text on each run | Low | ❌ Not selected |
+
+<a id="interview"></a>
+#### Interview
+
+| # | Question | Depends on | Proposed | Answer |
+|---|---|---|---|---|
+| 04/1 | Which facts must a record get so that its DSL text is not wrong? | — | binding — record as ADR: additive keys, written only where they apply: `earlier` on a gate (the conditions of the earlier branches), `chained` on a guard of a transition (an `else if`), `filter` on a catch sequence, `falls_through` on a branch of a route and `shared_with` on a gate. No id changes. Where the facts still do not hold the full condition, the rule has `dsl_gap`. A rule that the code holds at several places, while the record keeps the details of one, has `dsl_gap` too | delegate: as proposed — basis: DD-9; brief: "Never guess"; `2026-12-14.format_changes_stay_additive` — [DD-13](../decisions.md#dd-13) — ADR [2026-12-24.facts_that_keep_a_text_exact](../adrs/2026-12-24.facts_that_keep_a_text_exact.md) |
+| 04/2 | Which details does the grammar need that the brief does not state? | — | binding — record as ADR: the first line is `on`, `every`, `states`, `show`, `index`, `allow` or `deny`, and there is one such line. A handler (`on exception`, `on fault`, `always`) in the block of a call belongs to that call; at the level of the calls it applies to all the calls above it. `throw` without a name, in a handler, throws the same exception again; a handler without `throw` stops it. In `every` and `index`, a name without a prefix is a property or a column of the entity. `stored` is the row as the database holds it. A comment starts with `//`. The functions and actions in use are listed in `rule-dsl.md` | delegate: as proposed — basis: brief, conventions 1 to 6; DD-5 — [DD-14](../decisions.md#dd-14) — ADR [2026-12-24.grammar_details_of_the_rule_dsl](../adrs/2026-12-24.grammar_details_of_the_rule_dsl.md) |
+| 04/3 | Where are the STE templates of the five new kinds? | — | in `rule_dsl_text.py`, function `explanation(rule)`. Both layers call it for a kind that they do not write themselves | delegate: as proposed — basis: DD-3; `2026-12-19.shared_rule_model_module` — [DD-15](../decisions.md#dd-15) |
+| 04/4 | Which scenarios define done? | — | the scenarios of R-1 to R-12 in the [specification](./specification.md) | delegate: as proposed — basis: DD-1; brief, "What to deliver" — [DD-16](../decisions.md#dd-16) |
+
+<a id="adrs-raised"></a>
+## ADRs raised in this phase
+
+| ADR | Status | Reach | Decision |
+|---|---|---|---|
+| [2026-12-24.facts_that_keep_a_text_exact](../adrs/2026-12-24.facts_that_keep_a_text_exact.md#decision) | PENDING | B-1 | Additive facts (earlier, chained, filter, falls_through, shared_with) keep a DSL text exact; without them the rule has a gap |
+| [2026-12-24.grammar_details_of_the_rule_dsl](../adrs/2026-12-24.grammar_details_of_the_rule_dsl.md#decision) | PENDING | B-1 | One trigger on the first line, two places for a handler, throw without a name, bare names in every and index, and a list of functions |
+
+### Implementation Phases
+
+#### Phase 1: Model, seams and failing tests ⬜
+
+**Why:** The new modules must exist before a test can fail for the right reason. — source: DD-3, DD-6; governing skill → Tests
+
+##### 1.1 Seams
+- [ ] [seam] `skills/arch/rule_dsl.py` with `cel`, `check`, `parse`, and `skills/arch/rule_dsl_text.py` with `Gap`, `from_csharp`, `from_sql`, `text`, `explanation`; each raises `NotImplementedError`.
+- [ ] [seam] `skills/arch/rule-dsl.md` with its title only.
+
+##### 1.2 Failing Proof tests
+- [ ] Write T-1 to T-20 from the Test Plan and the scenarios; run them; each is red for the right reason.
+
+##### 1.3 Rule model
+- [ ] Add the five kinds and the family `calculation` to `FAMILIES`.
+
+##### 1.4 Build and Validate
+- [ ] The existing suites pass; T-1 passes except for its part in `rule-model.md`.
+
+#### Phase 2: Checker ⬜
+
+**Why:** Every text is checked, so the checker comes before the writer. — source: DD-7, DD-14
+
+##### 2.1 `rule_dsl.py`
+- [ ] A lexer for one line, with strings and their escapes, numbers, names, operators and comments.
+- [ ] A parser for the part of CEL in `rule-dsl.md`; reserved words, ranges, macros with a wrong shape and a deep nesting are refused.
+- [ ] A parser for the statements with blocks by indentation; one trigger; `when` without a block only at the top.
+- [ ] A command line that checks a text file or a `domain.json` / `behaviour.json`.
+
+##### 2.2 Build and Validate
+- [ ] T-3 and T-4 pass.
+
+#### Phase 3: Writer ⬜
+
+**Why:** The conversion is the difficult part and has no use of a layer, so it is built and tested alone. — source: [Phase 02](../phase-02-code-analysis/phase.md#code-analysis), DD-8, DD-9
+
+##### 3.1 `rule_dsl_text.py`
+- [ ] `from_csharp` and `from_sql`: a parser for each, that writes CEL with the parentheses it needs.
+- [ ] Attributes and validators.
+- [ ] One form for each of the 17 kinds, and the STE templates of the five new ones.
+- [ ] `text(rule, …)` checks its own result; a problem becomes a gap.
+
+##### 3.2 Build and Validate
+- [ ] T-2, T-5 to T-9, T-13 and T-14 pass.
+
+#### Phase 4: Layers ⬜
+
+**Why:** The layers give the facts that the writer needs. — source: DD-4, DD-13
+
+##### 4.1 Facts
+- [ ] `scan_domain.py`: `chained` on a guard. `scan_behaviour.py`: `filter` on a catch, `falls_through` on a case.
+- [ ] `behaviour_model.py`: `earlier`, `shared_with`, `filter`, `falls_through` on the records, only where they apply. A case that falls through gets the calls of the case that it reaches, so that the STE text is right too.
+
+##### 4.2 Texts
+- [ ] Both `build()` functions set `dsl` or `dsl_gap` after `explanation`; both `explain()` functions use `rule_dsl_text.explanation` for the new kinds.
+- [ ] `test_ontology_navigation.py`: the snapshots ignore the two keys.
+
+##### 4.3 Build and Validate
+- [ ] T-10, T-11 and T-12 pass; the existing suites pass, except the samples.
+
+#### Phase 5: Views and pages ⬜
+
+**Why:** The two columns are what the reader asked for. — source: brief, "What to deliver" 4; DD-10, DD-12
+
+##### 5.1 Views
+- [ ] Both views: the columns "Simplified Technical English" and "DSL"; labels on the cells and one media query for the narrow screen; lifecycle figures and grouped defaults show their text.
+
+##### 5.2 Pages
+- [ ] Entity pages: a fenced block at each rule. Operation pages: the section "Rules in the DSL". Summaries: a block for each kind.
+
+##### 5.3 Build and Validate
+- [ ] T-15 to T-18 pass; the views are looked at in a browser, light and dark, wide and narrow.
+
+#### Phase 6: Examples and documents ⬜
+
+**Why:** The samples and the documents show the final result, so they come last. — source: brief, "What to deliver" 5 and 6
+
+##### 6.1 Documents
+- [ ] `rule-dsl.md`, `rule-model.md`, both `SKILL.md`, `README.md`, `ARCHITECTURE.md`, `system-ontology.md`, `examples/README.md`.
+
+##### 6.2 Examples
+- [ ] Run the four `make_sample.py`; list the files that change and look at each kind of change.
+
+##### 6.3 Build and Validate
+- [ ] T-1 to T-20 and all the suites pass; `scripts/check_guardrails.py` passes.
+- [ ] A check outside the repository: every text of the samples goes through the official CEL parser.
+
+### Risk Mitigation
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| A text looks exact but is wrong | High | parse, never replace; a closed list; DD-13; T-6, T-9, T-12, T-13 |
+| The checker accepts what the official parser refuses | High | T-3; a comparison with the official parser outside the repository, on random conditions |
+| Many rules get a gap in a real codebase | Medium | the gap names the form, so the list can grow; the count is reported |
+| The wide table is hard to read | Medium | one STE column instead of two; the narrow layout; a look in the browser |
+| A configuration value reaches a text | High | the texts use only facts of the record; the leak check of both layers runs after them |
+
+<a id="test-plan"></a>
+### Test Plan
+
+Test Plan — kind feature, profile default, level full.
+
+| ID | Target | Type | Class | Traces to | When | Retire when | What must be true |
+|---|---|---|---|---|---|---|---|
+| T-1 | rule model | unit | proof-1 | R-1 | first | — | the 17 kinds in 3 families; an id of each new kind follows its pattern and the record is valid; the id examples of the existing kinds in `rule-model.md` are unchanged |
+| T-2 | STE templates of the new kinds | unit | proof-1 | R-2 | first | — | each form of the five kinds gives sentences of at most 20 words that name its facts |
+| T-3 | CEL conditions | unit | proof-1 | R-3 | first | — | the 59 recorded verdicts: refused by the official parser → refused; ranges → refused; every other accepted one → accepted |
+| T-4 | statements | unit | proof-1 | R-3 | first | — | each statement of the grammar is accepted; a list of wrong texts is refused, each message names its line |
+| T-5 | C# conditions, known forms | unit | proof-1 | R-4 | first | — | the table of C# forms and their CEL text |
+| T-6 | C# conditions, unknown forms | unit | proof-1 | R-4 | first | — | each unknown form gives a gap that names it |
+| T-7 | attributes and validators | unit | proof-1 | R-4 | first | — | each attribute and each known validator call has its condition, with the missing value as the framework treats it; an unknown call gives a gap |
+| T-8 | SQL conditions, known forms | unit | proof-1 | R-5 | first | — | the table of SQL forms and their CEL text; `unknown: skip` only when a compared column can be missing |
+| T-9 | SQL conditions, unknown forms | unit | proof-1 | R-5 | first | — | each unknown form gives a gap that names it |
+| T-10 | domain layer of the test codebase | integration | proof-1 | R-6, witness of T-13 | first | — | the exact text of a rule of each state kind; exactly one of the two keys on each rule |
+| T-11 | behaviour layer of the test codebase | integration | proof-1 | R-6 | first | — | the exact text of a rule of each integration kind; exactly one of the two keys on each rule |
+| T-12 | code that could give a wrong text | integration | proof-1 | R-6 | first | — | `else if`, catch filter, fall-through, value from a caller, one rule at two places: the full condition or a gap |
+| T-13 | random conditions | property | proof-2 | R-6 | first | — | for 2000 generated C# and SQL conditions, the text passes the checker or the conversion gives a gap — witness: T-10 |
+| T-14 | DSL text of the new kinds | unit | proof-1 | R-7 | first | — | each form passes the checker and holds its facts |
+| T-15 | domain view | integration | proof-1 | R-8 | first | — | each rule has the STE cell and then the DSL cell or its reason; lifecycle and grouped default too; labels for the narrow screen; no script |
+| T-16 | behaviour view | integration | proof-1 | R-8 | first | — | the same, with the anchor and the operations in the row |
+| T-17 | pages and summaries | integration | proof-1 | R-9 | first | — | each rule of an entity page, an operation page and a summary has its fenced text or its reason |
+| T-18 | older model | integration | proof-1 | R-10 | first | — | a model without the two keys is valid and renders in both views and on all pages |
+| T-19 | samples | integration | proof-1 | R-11 | first | — | each rule of the stored domain and behaviour samples has one of the two keys, each text passes the checker, and the stored views show it |
+| T-20 | documents | unit | proof-1 | R-12 | first | — | `rule-model.md` names the 17 kinds and the two keys; `rule-dsl.md` names each statement word, function and action; each fenced example of it passes the checker |
+
+Mutant checks: required T-1 to T-20.
+
+Behaviours to cover: each refusal with its message (T-4), each gap with its reason (T-6, T-7, T-9, T-12), missing values (T-7, T-8), and an older file (T-18). No `safety-net` row: the durable tests of `test_ontology_navigation.py` already compare every rule record with a snapshot, and they stay.
+
+<a id="not-covered"></a>
+**Not covered:** the look of the views (looked at in a browser, not by a test); types in CEL, for example a whole number added to a decimal one (the checker reads the form only); conditions that the scanners do not find; new detection for the five kinds; how a markdown program shows the pages.
+
+**Coverage intent:** each requirement has its Proof test; the refusals and the gaps have the most weight. No numeric target.
+
+### Deviations Protocol
+
+> "Any deviation from this Implementation Plan during Phase 05 must be:
+> 1. Stopped immediately
+> 2. Documented in `phase-05-implementation/phase.md` under the `deviations` anchor
+> 3. Reviewed by the Architect before implementation continues"
+
+In this factory run the delegate decides a deviation that changes how, never what.
+
+<a id="outcome"></a>
+## Outcome
+
+Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests.
+
+<a id="open-items"></a>
+## Open Items
+
+| # | Item | Phase |
+|---|---|---|
+| [04/1 \| Facts that keep a text exact] | binding, unconfirmed | review |
+| [04/2 \| Details of the grammar] | binding, unconfirmed | review |
+| [Residual \| The text is as complete as the facts of the scanners] | documented in `rule-dsl.md` | 05 |

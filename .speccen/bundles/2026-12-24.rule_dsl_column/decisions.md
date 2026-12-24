@@ -382,3 +382,127 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Crosses** | no — each view shows only the rules of its own layer |
 | **Outcome** | `does not cross` |
 | **Chosen by** | — |
+
+<a id="dd-13"></a>
+## DD-13 — Facts that keep a text exact
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification |
+| **When** | 2026-12-24 14:58 UTC |
+| **Question** | Which facts must a record get so that its DSL text is not wrong? |
+| **Interview question** | `04/1` |
+| **Decision** | Decided under delegation (factory): additive keys, written only where they apply: `earlier` on a gate (the conditions of the earlier branches), `chained` on a guard of a transition (an `else if`), `filter` on a catch sequence, `falls_through` on a branch of a route and `shared_with` on a gate. No id changes. Where the facts still do not hold the full condition, the rule has `dsl_gap`. A rule that the code holds at several places, while the record keeps the details of one, has `dsl_gap` too |
+| **Basis** | DD-9; brief: "Never guess"; `2026-12-14.format_changes_stay_additive` |
+| **Alternatives** | leave the facts as they are and accept a text that is wrong; a gap for every gate and catch |
+| **Materiality** | MATERIAL — unconfirmed |
+| **Reach** | `binding (B-1)` — B-1: later scanners must record these facts |
+| **ADR** | [2026-12-24.facts_that_keep_a_text_exact](./adrs/2026-12-24.facts_that_keep_a_text_exact.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-14"></a>
+## DD-14 — Details of the grammar
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification |
+| **When** | 2026-12-24 14:58 UTC |
+| **Question** | Which details does the grammar need that the brief does not state? |
+| **Interview question** | `04/2` |
+| **Decision** | Decided under delegation (factory): the first line is `on`, `every`, `states`, `show`, `index`, `allow` or `deny`, and there is one such line. A handler (`on exception`, `on fault`, `always`) in the block of a call belongs to that call; at the level of the calls it applies to all the calls above it. `throw` without a name, in a handler, throws the same exception again; a handler without `throw` stops it. In `every` and `index`, a name without a prefix is a property or a column of the entity. `stored` is the row as the database holds it. A comment starts with `//`. The functions and actions in use are listed in `rule-dsl.md` |
+| **Basis** | brief, conventions 1 to 6; DD-5 |
+| **Alternatives** | free order of lines; one form of handler only |
+| **Materiality** | MATERIAL — unconfirmed |
+| **Reach** | `binding (B-1)` — B-1: every DSL text follows them |
+| **ADR** | [2026-12-24.grammar_details_of_the_rule_dsl](./adrs/2026-12-24.grammar_details_of_the_rule_dsl.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-15"></a>
+## DD-15 — STE templates of the new kinds
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification |
+| **When** | 2026-12-24 14:58 UTC |
+| **Question** | Where are the STE templates of the five new kinds? |
+| **Interview question** | `04/3` |
+| **Decision** | Decided under delegation (factory): in `rule_dsl_text.py`, function `explanation(rule)`. Both layers call it for a kind that they do not write themselves |
+| **Basis** | DD-3; `2026-12-19.shared_rule_model_module` |
+| **Alternatives** | a copy in each layer |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-16"></a>
+## DD-16 — What done means
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification |
+| **When** | 2026-12-24 14:58 UTC |
+| **Question** | Which scenarios define done? |
+| **Interview question** | `04/4` |
+| **Decision** | Decided under delegation (factory): the scenarios of R-1 to R-12 in the [specification](./phase-04-specification/specification.md) |
+| **Basis** | DD-1; brief, "What to deliver" |
+| **Alternatives** | — |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="fr-13"></a>
+## FR-13 — format changes stay additive (plan)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification |
+| **When** | 2026-12-24 14:58 UTC |
+| **Decision** | [04/1] — [DD-13](#dd-13) |
+| **Fence** | `2026-12-14.format_changes_stay_additive` — Every change to `components.json` and to the taxonomy file stays additive: no key is removed or changes meaning. |
+| **Why it stands** | "Extends `2026-12-13.additive_components_format` to the taxonomy file: an additive change keeps every reader and every existing taxonomy working." |
+| **Crosses** | no — five optional keys, only where they apply |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-14"></a>
+## FR-14 — rule id and record format (plan)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification |
+| **When** | 2026-12-24 14:58 UTC |
+| **Decision** | [04/1] — [DD-13](#dd-13) |
+| **Fence** | `2026-12-19.rule_id_and_record_format` — Id `<kind>:<subject>[@<where>][#<8-hex sha1 of the normalised condition>]`, the hash only where a rule has no name; record keys `id`, `family`, `kind`, `statement`, `governs`, `enforced_at`, `provenance`; DD-2's lifecycle/transition written as two record kinds. |
+| **Why it stands** | "Phase 04 interview 04/1: certifications, readers and the later behaviour skill refer to rules by id; a re-run must not renumber them. Reach: B-1 — the behaviour skill, certifications and every reader use these ids and this record. Decided by the Architect in the review round (question [ADR 2026-12-19.rule_id_and_record_format], log.md 22:55), accepting the delegate's proposal (DD-16)." |
+| **Crosses** | no — no id changes, because the hashed texts stay the same |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-15"></a>
+## FR-15 — code layer stdlib scanner (plan)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification |
+| **When** | 2026-12-24 14:58 UTC |
+| **Decision** | [04/1] — [DD-13](#dd-13) |
+| **Fence** | `2026-12-13.code_layer_stdlib_scanner` — `scan_csharp.py` reads the C# source as text, without a build. Each fact it finds is `declared` with `file:line`. The agent proposes roles only for what no taxonomy rule matches, in `classification.json`, recorded as `inferred`. Roslyn stays an option for later. |
+| **Why it stands** | "No new dependency (stop condition 3; data-store rule 7); CI has no .NET SDK; the tests are deterministic and standard-library only." |
+| **Crosses** | no — the facts come from the same text scanner |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-16"></a>
+## FR-16 — generated ste explanation (plan)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification |
+| **When** | 2026-12-24 14:58 UTC |
+| **Decision** | [04/3] — [DD-15](#dd-15) |
+| **Fence** | `2026-12-20.generated_ste_explanation` — a new optional rule key `explanation`, generated from the rule's facts by one fixed STE template per kind (at most 20 words per sentence outside code spans, no added meaning), shown in the summary, the entity pages and the view; the agent's `statement` stays and is required in STE. |
+| **Why it stands** | "Repair 2 (log.md 00:02, 00:05): rules showed only their ids; statements came only from the agent step, which does not always run, and STE was not required. Reach: B-1 — the behaviour skill must explain its rules the same way. Decided by the Architect ("ok also agree with proposals", log.md 00:45), accepting the delegate's proposal (DD-23)." |
+| **Crosses** | no — each new kind gets one fixed template in short sentences |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
