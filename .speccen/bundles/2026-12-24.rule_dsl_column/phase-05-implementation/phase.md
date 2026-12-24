@@ -81,6 +81,32 @@ The repair also let a named filter (`Where(IsOpen)`) through for a time; an asse
 | about 55 more hand-written methods, both layers | two defects, the two above |
 | one method of 264 lines | 0.79 s; 0.71 s before this feature; 18.6 s before the repair |
 
+<a id="retrospective-repair-2"></a>
+### Retrospective repair 2
+
+The review of iteration 2 found five defects of the severity HIGH → [retrospective-2](../phase-07-retrospective/retrospective-2.md). Decisions DD-27 to DD-33.
+
+| Repair phase | Result | Commit |
+|---|---|---|
+| 1 Failing tests | T-26 to T-30 and more statements in T-23, each red for the right reason; T-31 and T-32 after the searches | 6f1a1df, 03d8d42, 387ab3e |
+| 2 Code | the path module, both scanners, both models, the writer and the leak check | c1cae2e, 974d711, d233d2f, ea81632 |
+| 3 Documents, samples and checks | `rule-dsl.md` has a table of the gaps of each kind; the four samples did not change | c1cae2e, 974d711, ea81632 |
+
+**Defects that own checks found in this repair.**
+- Before T-31 and T-32: the first call of a `derive` stood under conditions that only the second call has, and a call of an own method in a handler was not shown (T-26, T-30).
+- A `switch` inside a `switch` gives the right text for a state-dependent rule, where DD-32 expected a gap.
+- Two searches, one for each layer, by a subagent with a fresh context: 14 causes in the domain layer and 11 in the behaviour layer. Each one gives a right text or a gap now ([Deviation 2](#deviations)), except the ones that `rule-dsl.md` states as a limit: a pattern with `\w` or `\d` for other alphabets, a `break` that stops a loop for the next items, and `HasValue` or `Any()` on a type of another library.
+- While these records were written: `HasValue` on a type of the codebase itself still gave a wrong text, and a first version of this section called that a limit. It gives a gap now, with more inputs in T-31 and T-32 that were red first at 387ab3e.
+- Three mutants of T-31 and T-32 survived at first. The tests got an input for each of them, and one for a parameter that gets another value. These four inputs came after the code and were not seen red first; each has a killed mutant.
+- The new checks made a method of 260 lines take 30 to 40 seconds. After a correction the time is the same as before the checks.
+
+| Check outside the repository | Result |
+|---|---|
+| the inputs of both review reports, run again | each wrong text is now right or a gap |
+| the about 570 inputs of the two searches, run again; all remaining texts read, the doubtful ones compared with their code | none wrong, except the limits that `rule-dsl.md` states |
+| T-23 with 24 other seeds on the final code: 1,839 texts compared with a run of the method | none wrong |
+| two methods of 260 dense lines, one for each layer | 3.5 s and 15.0 s at ea81632; 3.7 s and 16.2 s before the new checks |
+
 <a id="deviations"></a>
 ## Deviations
 
@@ -98,10 +124,24 @@ The repair also let a named filter (`Where(IsOpen)`) through for a time; an asse
 
 graduation-candidate: a marker for one form of code hides the other forms; collect the path to a statement and refuse what has no form.
 
+### Deviation 2 — 2026-12-24
+
+|     | Info |
+| --- | --- |
+| **Planned** | T-26 to T-30, for the findings of iteration 2 and the own checks of [DD-32](../decisions.md#dd-32). |
+| **Actual** | Two searches with about 570 more inputs found more wrong texts. T-31 and T-32 are new tests in the plan, and the two layers got stricter facts. |
+| **Reason** | The texts were wrong in ordinary code: a request model with the same property as an entity, a list with the name of a component, a branch with a hidden call. |
+| **Impact** | More rules have a gap: a rule whose entity is known only from the name of the property has no text now. No sample changed. |
+| **Purpose preserved?** | Yes — a text is true, or a sentence says why there is none. |
+| **Reach** | `local` — it applies the pending ADR `conversion_never_guesses` and adds no rule for later code |
+| **Decision** | APPROVED (delegated) — it changes how, not what → [DD-33](../decisions.md#dd-33); fences [FR-26](../decisions.md#fr-26) and [FR-27](../decisions.md#fr-27) |
+
+graduation-candidate: a fact that is good enough for a record can be too weak for an exact text; keep how certain it is next to the fact.
+
 <a id="adrs-raised"></a>
 ## ADRs raised in this phase
 
-None. The deviation is local.
+None. The two deviations are local.
 
 <a id="test-runs"></a>
 ## Test runs
@@ -246,8 +286,154 @@ None. The deviation is local.
 | T-21 | mutant | killed | 760ea79 | an exit of a lambda is stated by its reject rule |
 | T-25 | mutant | killed | 760ea79 | the escaped form is not checked in the domain layer |
 | T-25 | mutant | killed | 760ea79 | the escaped form is not checked in the behaviour layer |
+| T-26 | red-first | red | 6f1a1df | AssertionError: 'calculates `price`' not found in '' : Times |
+| T-27 | red-first | red | 6f1a1df | AssertionError: 'earlier `case`' not found in '' : Guarded |
+| T-28 | red-first | red | 6f1a1df | AssertionError: 'ever[20 chars]\n require Rank >= 1 && Rank <= 9 else stop' != 'ever[20 chars]\n require Rank == null \|\| (Rank >= 1 && Rank <= 9) el |
+| T-29 | red-first | red | 6f1a1df | AssertionError: 'on O[14 chars]tle\nrequire !(order.Paid > order.Total + 1) e[31 chars]tion' != 'on O[14 chars]tle\nwhen !force\nrequire !(order.Paid  |
+| T-30 | red-first | red | 6f1a1df | AssertionError: 'own condition' not found in '' |
+| T-23 | red-first | red | 6f1a1df | the new kinds of statement in the random methods: AssertionError: True != False : {'a': True, 'b': False, 'c': False, 'd': False, 'k': 1} |
+| T-31 | red-first | red | 03d8d42 | `AssertionError: 'which entity' not found in ''`: a request gets the text of the entity |
+| T-31 | red-first | red | 387ab3e | `AssertionError: 'own `HasValue`' not found in ''`: more inputs, on the code of d233d2f |
+| T-32 | red-first | red | 387ab3e | `AssertionError: 'own `Any`' not found in ''`: more inputs, on the code of d233d2f |
+| T-32 | red-first | red | 03d8d42 | `AssertionError: 'another call' not found in ''`: a branch with a call says `skip` |
+| T-1 | green | pass | ea81632 | this test alone, exit 0 |
+| T-2 | green | pass | ea81632 | this test alone, exit 0 |
+| T-3 | green | pass | ea81632 | this test alone, exit 0 |
+| T-4 | green | pass | ea81632 | this test alone, exit 0 |
+| T-5 | green | pass | ea81632 | this test alone, exit 0 |
+| T-6 | green | pass | ea81632 | this test alone, exit 0 |
+| T-7 | green | pass | ea81632 | this test alone, exit 0 |
+| T-8 | green | pass | ea81632 | this test alone, exit 0 |
+| T-9 | green | pass | ea81632 | this test alone, exit 0 |
+| T-10 | green | pass | ea81632 | this test alone, exit 0 |
+| T-11 | green | pass | ea81632 | this test alone, exit 0 |
+| T-12 | green | pass | ea81632 | this test alone, exit 0 |
+| T-13 | green | pass | ea81632 | this test alone, exit 0 |
+| T-14 | green | pass | ea81632 | this test alone, exit 0 |
+| T-15 | green | pass | ea81632 | this test alone, exit 0 |
+| T-16 | green | pass | ea81632 | this test alone, exit 0 |
+| T-17 | green | pass | ea81632 | this test alone, exit 0 |
+| T-18 | green | pass | ea81632 | this test alone, exit 0 |
+| T-19 | green | pass | ea81632 | this test alone, exit 0 |
+| T-20 | green | pass | ea81632 | this test alone, exit 0 |
+| T-21 | green | pass | ea81632 | this test alone, exit 0 |
+| T-22 | green | pass | ea81632 | this test alone, exit 0 |
+| T-23 | green | pass | ea81632 | this test alone, exit 0 |
+| T-24 | green | pass | ea81632 | this test alone, exit 0 |
+| T-25 | green | pass | ea81632 | this test alone, exit 0 |
+| T-26 | green | pass | ea81632 | this test alone, exit 0 |
+| T-27 | green | pass | ea81632 | this test alone, exit 0 |
+| T-28 | green | pass | ea81632 | this test alone, exit 0 |
+| T-29 | green | pass | ea81632 | this test alone, exit 0 |
+| T-30 | green | pass | ea81632 | this test alone, exit 0 |
+| T-31 | green | pass | ea81632 | this test alone, exit 0 |
+| T-32 | green | pass | ea81632 | this test alone, exit 0 |
+| T-1 | mutant | killed | ea81632 | a kind is missing |
+| T-2 | mutant | killed | ea81632 | "can" and "cannot" change places |
+| T-3 | mutant | killed | ea81632 | a range is accepted |
+| T-4 | mutant | killed | ea81632 | `when` without a block is accepted everywhere |
+| T-5 | mutant | killed | ea81632 | `HasValue` means "is missing" |
+| T-6 | mutant | killed | ea81632 | an unknown method call is copied |
+| T-7 | mutant | killed | ea81632 | MaxLength refuses a missing value |
+| T-8 | mutant | killed | ea81632 | `unknown: skip` is turned around |
+| T-9 | mutant | killed | ea81632 | each cast is ignored |
+| T-10 | mutant | killed | ea81632 | the conditions around a write are lost |
+| T-11 | mutant | killed | ea81632 | the conditions around a call are lost |
+| T-12 | mutant | killed | ea81632 | an earlier branch is not negated |
+| T-12 | mutant | killed | ea81632 | the filter of a catch is lost |
+| T-12 | mutant | killed | ea81632 | two places with different details give one text |
+| T-13 | mutant | killed | ea81632 | parentheses are lost and the own check is off |
+| T-14 | mutant | killed | ea81632 | atomic is turned around |
+| T-15 | mutant | killed | ea81632 | grouped defaults show no DSL |
+| T-15 | mutant | killed | ea81632 | a gap shows no reason |
+| T-16 | mutant | killed | ea81632 | the rule row has no DSL cell |
+| T-17 | mutant | killed | ea81632 | the operation page has no DSL section |
+| T-17 | mutant | killed | ea81632 | the entity page has no DSL block |
+| T-18 | mutant | killed | ea81632 | an older model shows an empty cell |
+| T-19 | mutant | killed | ea81632 | one stored rule has no DSL text |
+| T-20 | mutant | killed | ea81632 | an example in the reference is wrong |
+| T-3 | mutant | killed | ea81632 | a condition may have two lines |
+| T-6 | mutant | killed | ea81632 | a cast before a minus is a subtraction |
+| T-21 | mutant | killed | ea81632 | the exits before a statement are lost |
+| T-21 | mutant | killed | ea81632 | a condition inside an expression is lost |
+| T-21 | mutant | killed | ea81632 | an exit with its own rule is stated two times |
+| T-21 | mutant | killed | ea81632 | a case takes the statements of the section before it |
+| T-22 | mutant | killed | ea81632 | a second catch has no reason |
+| T-22 | mutant | killed | ea81632 | a check in a block is certain |
+| T-22 | mutant | killed | ea81632 | the end of a catch block is always certain |
+| T-22 | mutant | killed | ea81632 | a derived argument has no conditions |
+| T-23 | mutant | killed | ea81632 | an earlier branch is not negated |
+| T-21 | mutant | killed | ea81632 | a break in an inner loop leaves the outer one |
+| T-23 | mutant | killed | ea81632 | a loop condition is lost |
+| T-24 | mutant | killed | ea81632 | a SQL function without parentheses is a column |
+| T-24 | mutant | killed | ea81632 | only the first definition counts |
+| T-24 | mutant | killed | ea81632 | a condition without an exception skips the method |
+| T-21 | mutant | killed | ea81632 | an exit of a lambda is stated by its reject rule |
+| T-25 | mutant | killed | ea81632 | the escaped form is not checked in the domain layer |
+| T-25 | mutant | killed | ea81632 | the escaped form is not checked in the behaviour layer |
+| T-26 | mutant | killed | ea81632 | a calculation around a call is lost |
+| T-26 | mutant | killed | ea81632 | two variables with one name are one |
+| T-26 | mutant | killed | ea81632 | a change after the second call is lost |
+| T-26 | mutant | killed | ea81632 | the first call has the conditions of the second |
+| T-27 | mutant | killed | ea81632 | an earlier `case … when` is lost |
+| T-27 | mutant | killed | ea81632 | each earlier `case … when` gives a gap |
+| T-27 | mutant | killed | ea81632 | a lambda in a variable has a text |
+| T-27 | mutant | killed | ea81632 | the body of a `do` is lost |
+| T-27 | mutant | killed | ea81632 | FindAll is not a filter |
+| T-28 | mutant | killed | ea81632 | the `?` of a type is lost |
+| T-28 | mutant | killed | ea81632 | a constant P is the property |
+| T-29 | mutant | killed | ea81632 | the exits before a check are lost |
+| T-29 | mutant | killed | ea81632 | each event belongs to each state change |
+| T-29 | mutant | killed | ea81632 | a later change before the event is lost |
+| T-29 | mutant | killed | ea81632 | a change in a branch is certain |
+| T-30 | mutant | killed | ea81632 | the condition around a configuration is lost |
+| T-30 | mutant | killed | ea81632 | a check that is off is written as active |
+| T-30 | mutant | killed | ea81632 | a comparison that is not read is lost |
+| T-30 | mutant | killed | ea81632 | a `try` or a `throw` in a `try` is lost |
+| T-30 | mutant | killed | ea81632 | an own method in a handler is lost |
+| T-30 | mutant | killed | ea81632 | a tab is not escaped in the leak check |
+| T-30 | mutant | killed | ea81632 | a caught `throw` leaves the method |
+| T-29 | mutant | killed | ea81632 | a caught `throw` ends the operation |
+| T-31 | mutant | killed | ea81632 | an uncertain object is certain |
+| T-31 | mutant | killed | ea81632 | two variables with one name are one object |
+| T-31 | mutant | killed | ea81632 | a query that goes to another entity keeps the first |
+| T-31 | mutant | killed | ea81632 | each object with a DbSet name is a context |
+| T-31 | mutant | killed | ea81632 | a hidden change before the event is lost |
+| T-31 | mutant | killed | ea81632 | a pattern on the state is lost |
+| T-31 | mutant | killed | ea81632 | a write after the save is before it |
+| T-31 | mutant | killed | ea81632 | a new object is the saved row |
+| T-31 | mutant | killed | ea81632 | a soft delete always keeps the row |
+| T-31 | mutant | killed | ea81632 | an owned type is the entity |
+| T-31 | mutant | killed | ea81632 | a default is calculated for each row |
+| T-31 | mutant | killed | ea81632 | a check from parts is whole |
+| T-31 | mutant | killed | ea81632 | a refused value is a state |
+| T-31 | mutant | killed | ea81632 | a token that is off is on |
+| T-31 | mutant | killed | ea81632 | a callback after a failure always runs |
+| T-31 | mutant | killed | ea81632 | the name of a type is a value |
+| T-31 | mutant | killed | ea81632 | a parameter keeps its value |
+| T-31 | mutant | killed | ea81632 | an own HasValue is the one of .NET |
+| T-31 | mutant | killed | ea81632 | a property blocks a method with its name |
+| T-31 | mutant | killed | ea81632 | an own Any is the one of .NET in the domain layer |
+| T-32 | mutant | killed | ea81632 | an own Any is the one of .NET |
+| T-32 | mutant | killed | ea81632 | a name that is not of .NET is a library |
+| T-32 | mutant | killed | ea81632 | a branch with an unknown call is `skip` |
+| T-32 | mutant | killed | ea81632 | a hidden use of a component is lost |
+| T-32 | mutant | killed | ea81632 | a component with two classes is lost |
+| T-32 | mutant | killed | ea81632 | a variable of the method is the component |
+| T-32 | mutant | killed | ea81632 | the first operation with the name has the parameter |
+| T-32 | mutant | killed | ea81632 | a component is a list |
+| T-32 | mutant | killed | ea81632 | the calls are in the order of the names |
+| T-32 | mutant | killed | ea81632 | the name of a type is a branch |
+| T-32 | mutant | killed | ea81632 | the `try` waits for each task |
+| T-32 | mutant | killed | ea81632 | `Range` with whole numbers does not round |
+| T-32 | mutant | killed | ea81632 | each pattern takes the whole text |
+| T-32 | mutant | killed | ea81632 | a negative length is a limit |
+| T-32 | mutant | killed | ea81632 | a validator reads the time for each request |
+| T-32 | mutant | killed | ea81632 | a handler with an unknown component is complete |
+| T-32 | mutant | killed | ea81632 | no parameter has the name of the parameter |
+| T-32 | mutant | killed | ea81632 | an awaited task is not awaited |
 
-All suites of the toolkit at 90e6e91 and at 760ea79: no unexpected failure, every suite ran, `scripts/check_guardrails.py` passes. One existing test, `test_accepted_difference_binary_file_that_is_valid_utf8`, cannot run on this Windows computer, because it creates a file with the reserved name `nul.dat`. This change does not touch it.
+All suites of the toolkit at 90e6e91, at 760ea79 and at ea81632: no unexpected failure, every suite ran, `scripts/check_guardrails.py` passes. One existing test, `test_accepted_difference_binary_file_that_is_valid_utf8`, cannot run on this Windows computer, because it creates a file with the reserved name `nul.dat`. This change does not touch it.
 
 <a id="outcome"></a>
 ## Outcome

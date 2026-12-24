@@ -6,6 +6,12 @@ type: Log
 
 ## 2026-12-24
 
+- **20:10 — RETROSPECTIVE PHASE subagent** — review of the whole change, iteration 3 · model: premium → opus (project config)
+- **20:10 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#retrospective-repair-2)); retrospective repair 2 of 2 · mode: factory (--mode factory)
+- **20:10 — IMPLEMENTATION PHASE subagent** — gate-check verifier, run 3: 10 confirmed · model: inherit → session model
+- **20:10 — IMPLEMENTATION PHASE subagent** — gate-check verifier, run 3b (the last fix): 3 confirmed · model: inherit → session model
+- **20:00 — IMPLEMENTATION PHASE subagent** — gate-check verifier, run 3 (repair 2) · model: inherit → session model
+- **20:00 — IMPLEMENTATION PHASE** — Deviation 2; DD-33 decided by the delegate
 - **19:19 — IMPLEMENTATION PHASE** — continue
 - **16:57 — IMPLEMENTATION subagent** — search: which C# inputs give a behaviour text that differs from the code? · model: inherit → session model (project config)
 - **16:57 — IMPLEMENTATION subagent** — search: which C# inputs give a domain text that differs from the code? · model: inherit → session model (project config)

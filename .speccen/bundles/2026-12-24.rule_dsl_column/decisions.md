@@ -904,3 +904,48 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Crosses** | no — the check becomes stricter: it uses the escapes of the writer and of JSON |
 | **Outcome** | `does not cross` |
 | **Chosen by** | — |
+
+<a id="dd-33"></a>
+## DD-33 — Two more tests and stricter facts, after own searches in repair 2
+
+|     | Info |
+| --- | --- |
+| **Phase** | Implementation (retrospective repair 2) |
+| **When** | 2026-12-24 20:10 UTC |
+| **Question** | What happens with the wrong texts that two searches found after the repair code was ready? |
+| **Interview question** | — (Deviation 2) |
+| **Decision** | Decided under delegation (factory): each one gives a right text or a gap in the same repair, with T-31 (domain layer) and T-32 (behaviour layer) first. A text of the domain layer now needs an object that the method shows to be the entity; a text of the behaviour layer needs a name that is the component. A rule whose entity is only the one entity with that property keeps its record and gets a gap |
+| **Basis** | DD-32: this is the last repair, so every form that is not certain gets a gap now; the scenario "no wrong text"; the ADR `conversion_never_guesses` |
+| **Alternatives** | report the forms in the pull request description; keep the text for an entity that only the property name shows |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="fr-26"></a>
+## FR-26 — format changes stay additive (own searches)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Implementation (retrospective repair 2) |
+| **When** | 2026-12-24 20:10 UTC |
+| **Decision** | [DD-33](#dd-33) |
+| **Fence** | `2026-12-14.format_changes_stay_additive` — Every change to `components.json` and to the taxonomy file stays additive: no key is removed or changes meaning. |
+| **Why it stands** | "Extends `2026-12-13.additive_components_format` to the taxonomy file: an additive change keeps every reader and every existing taxonomy working." |
+| **Crosses** | no — no record key changes; the new facts stay in memory |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-27"></a>
+## FR-27 — code layer stdlib scanner (own searches)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Implementation (retrospective repair 2) |
+| **When** | 2026-12-24 20:10 UTC |
+| **Decision** | [DD-33](#dd-33) |
+| **Fence** | `2026-12-13.code_layer_stdlib_scanner` — `scan_csharp.py` reads the C# source as text, without a build. Each fact it finds is `declared` with `file:line`. The agent proposes roles only for what no taxonomy rule matches, in `classification.json`, recorded as `inferred`. Roslyn stays an option for later. |
+| **Why it stands** | "No new dependency (stop condition 3; data-store rule 7); CI has no .NET SDK; the tests are deterministic and standard-library only." |
+| **Crosses** | no — the standard library only; `scan_csharp.py` does not change |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |

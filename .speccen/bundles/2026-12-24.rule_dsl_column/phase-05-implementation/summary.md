@@ -3,7 +3,7 @@ type: Summary
 phase: "05 — Implementation"
 status: COMPLETE
 phase_file: ./phase.md
-description: The rule DSL column is built; 25 tests green, each seen red first and each mutant killed; one local deviation; one retrospective repair
+description: The rule DSL column is built; 32 tests green, each seen red first and each mutant killed; two local deviations; two retrospective repairs
 ---
 
 # Phase 05 Summary — Implementation
@@ -16,9 +16,9 @@ description: The rule DSL column is built; 25 tests green, each seen red first a
 
 **Outcome:** each rule of both layers has a DSL text that the checker accepts, or a sentence that says why it has none → [full detail](./phase.md#implementation-summary)
 
-**Tests:** 25 planned, 25 green, none waived; each was red first, and each has a killed mutant → [test-register.md](../test-register.md)
+**Tests:** 32 planned, 32 green, none waived; each was red first, and each has a killed mutant → [test-register.md](../test-register.md)
 
-**Deviations:** 1, decided by the delegate → [detail](./phase.md#deviations)
+**Deviations:** 2, decided by the delegate → [detail](./phase.md#deviations)
 
 **ADRs raised in this phase:** none → [detail](./phase.md#adrs-raised)
 
@@ -100,3 +100,46 @@ Self-check: done — 0 corrections.
 - J-11 (row 11) · no sample changed since 76a01dc · git diff --stat · yes → confirmed (run 2)
 - J-12 (row 11) · 23 of 23 and 15 of 17 rules with a text, 0 wrong · `rule_dsl.py <file>` · yes → confirmed (run 2)
 - J-13 (row 3) · the documents name `csharp_path.py` · grep · yes → confirmed (run 2)
+
+<a id="retrospective-repair-2"></a>
+# Retrospective repair 2
+
+**Work completed:** a text needs a certain object, a certain component and a certain order; seven new tests → [full detail](./phase.md#retrospective-repair-2)
+
+## Delegate gate check — repair 2
+
+Self-check: done — 0 corrections.
+
+| # | Item | Result | Evidence | Verified |
+|---|---|---|---|---|
+| 1 | Extensions | pass | no `.speccen/extensions/implementation/` | n/a — self-check |
+| 2 | Repair plan items ticked | pass | [plan](../phase-04-specification/phase.md#retrospective-repair-2) | n/a — bundle-internal |
+| 3 | Each HIGH finding of iteration 2 (F-2.1 to F-2.5) and F-2.6 to F-2.8, F-2.10 to F-2.15 corrected; F-2.16 has a gap; F-2.17 stated as a limit | pass | [Retrospective repair 2](./phase.md#retrospective-repair-2) | confirmed (run 3) |
+| 4 | Deviation 2 has a decision, a reach and a Why | pass | [Deviation 2](./phase.md#deviations), DD-33 | n/a — bundle-internal |
+| 5 | Planned tests written and passing | pass | [test runs](./phase.md#test-runs) | confirmed (run 3) |
+| 6 | No assertion, class, scenario or requirement weakened | pass | one assertion of T-23 changed before it ever passed | confirmed (run 3) |
+| 7 | Each `first` test red for the right reason; each mutant killed | pass | 104 mutants for 32 tests, all killed; four inputs of T-31 and T-32 came after the code → [detail](./phase.md#retrospective-repair-2) | n/a — self-check |
+| 8 | `test_register.py sync --final` at level full | pass | `ok`, exit 0, 0 divergences | n/a — self-check |
+| 9 | No new dependency | pass | standard library only | confirmed (run 3) |
+| 10 | No waiver | pass | none | n/a — bundle-internal |
+| 11 | All suites and the guardrail check | pass | at ea81632: no unexpected failure; exception stated in [test runs](./phase.md#test-runs) | n/a — self-check |
+| 12 | Samples | pass | regenerated; no file changed; 0 wrong texts | confirmed (run 3) |
+| 13 | Fences | pass | FR-23 to FR-27; none crossed | n/a — bundle-internal |
+| 14 | State and index | pass | updated with this commit | n/a — bundle-internal |
+| noticed-1 | While the records were written, a wrong text was found: `HasValue` on a type of the codebase | corrected, with red tests first | 387ab3e, ea81632 | — |
+
+**Claims**
+
+- K-1 (row 5) · 32 markers, T-1 to T-32 · grep · 32 → confirmed (run 3)
+- K-2 (row 5) · T-26 to T-32 pass · single runs · OK → confirmed (run 3)
+- K-3 (row 5) · `test_random_method_bodies` passes · single run · OK → confirmed (run 3)
+- K-4 (row 5) · `test_samples_show_the_dsl` and `test_documents` pass · single runs · OK → confirmed (run 3)
+- K-5 (row 6) · no assertion removed or weaker since e0e5e8b, with the exception of row 6 · git diff · yes → confirmed (run 3)
+- K-6 (row 12) · no sample changed since e0e5e8b · git diff --stat · yes → confirmed (run 3)
+- K-7 (row 9) · the scripts of the components layer did not change · git diff --stat · yes → confirmed (run 3)
+- K-8 (row 9) · only the standard library · read the imports · yes → confirmed (run 3)
+- K-9 (row 3) · the new facts go only to the writer; a record gets no other new key · read · yes → confirmed (run 3)
+- K-11 (row 5) · T-31 and T-32 pass on ea81632; a property `Count` of an own type does not block `Count()` · single runs; read `own_members` and `of_dotnet` · yes → confirmed (run 3)
+- K-12 (row 6) · no assertion removed or weaker between d233d2f and ea81632 · git diff · yes → confirmed (run 3)
+- K-13 (row 3) · both layers give the own members to the writer · read · yes → confirmed (run 3)
+- K-10 (row 12) · 0 wrong texts in the samples · `rule_dsl.py <file>` · yes → confirmed (run 3)

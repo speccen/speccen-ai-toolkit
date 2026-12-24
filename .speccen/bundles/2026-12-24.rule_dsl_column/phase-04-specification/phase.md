@@ -238,8 +238,10 @@ Test Plan — kind feature, profile default, level full.
 | T-28 | request checks through the scanners | integration | proof-1 | R-4 | first | — | the inputs of F-2.3 and F-2.12: a missing value passes or not, as the framework does it |
 | T-29 | checks and events after other statements | integration | proof-1 | R-6 | first | — | the inputs of F-2.4, F-2.5 and F-2.13, a state that is written two times, an event before the change: the exact text or a gap |
 | T-30 | code that the text cannot show | integration | proof-1 | R-6 | first | — | the inputs of F-2.7, F-2.8, F-2.14 and F-2.16, a `try` in a `try`, a `throw` that its own `catch` takes: a gap; a value with a tab stops the run |
+| T-31 | an object that is not certainly the entity | integration | proof-1 | R-6 | first | — | a request with the same property, one name for two entities, a query that goes to another entity, a hidden change before an event, writes after a save, a new object in a save hook, an owned type, a default that EF Core calculates one time, a check from parts: a gap that names the reason; a certain object: the exact text |
+| T-32 | a call that is not certainly the component | integration | proof-1 | R-4, R-6 | first | — | a branch with an unknown call, a component with two classes, a variable with the name of a component, two operations with one name, a task that the `try` does not wait for, an own member with the name of a .NET member, request checks that .NET does in another way: a gap that names the reason; `skip` only when no call can use a component; calls in the order of the code |
 
-Mutant checks: required T-1 to T-30.
+Mutant checks: required T-1 to T-32.
 
 Behaviours to cover: each refusal with its message (T-4), each gap with its reason (T-6, T-7, T-9, T-12), missing values (T-7, T-8), and an older file (T-18). No `safety-net` row: the durable tests of `test_ontology_navigation.py` already compare every rule record with a snapshot, and they stay.
 
@@ -314,22 +316,22 @@ Trigger: F-2.1 to F-2.5 of [iteration 2](../phase-07-retrospective/retrospective
 
 ### Second repair, phase 1 — Failing tests
 
-- [ ] Write T-26 to T-30; each is red for the right reason.
+- [x] Write T-26 to T-30; each is red for the right reason. T-31 and T-32 came later → [Deviation 2](../phase-05-implementation/phase.md#deviations).
 
 ### Second repair, phase 2 — Code
 
-- [ ] The scanners, the models, the writer, the leak check.
-- [ ] Each input of both reports gives a right text or a gap.
+- [x] The scanners, the models, the writer, the leak check.
+- [x] Each input of both reports gives a right text or a gap.
 
 ### Second repair, phase 3 — Documents, samples and checks
 
-- [ ] `rule-dsl.md`; all four `make_sample.py`.
-- [ ] All suites, the guardrail check, the mutant checks of T-26 to T-30 and of the tests whose code changed; random methods with other seeds.
+- [x] `rule-dsl.md`; all four `make_sample.py`.
+- [x] All suites, the guardrail check, the mutant checks of T-26 to T-30 and of the tests whose code changed; random methods with other seeds.
 
 <a id="outcome"></a>
 ## Outcome
 
-Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests. Retrospective repair 1 adds six scenarios and five tests. Retrospective repair 2 adds three scenarios and five tests.
+Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests. Retrospective repair 1 adds six scenarios and five tests. Retrospective repair 2 adds three scenarios and five tests, and two more tests during its implementation.
 
 <a id="open-items"></a>
 ## Open Items
