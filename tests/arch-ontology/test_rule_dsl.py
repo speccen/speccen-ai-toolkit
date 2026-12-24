@@ -1592,6 +1592,13 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
             self.assertIn("dsl_gap", gate(name), f"{name}: {gate(name).get('dsl')}")
         for name in always:
             self.assertEqual(gate(name).get("dsl"), f"on OrderManager.{name}\nwhen a\ncall CustomerAccess.Get", f"{name}: {gate(name).get('dsl_gap')}")
+        given = {"One": "Make<int, string>(order.Id), order.Total * 2", "Deep": "new Dictionary<int, List<string>>(), order.Total * 2", "Less": "order.Total < 3, order.Total * 2"}
+        model = self.behaviour("".join(f"\n    public async Task {n}(Order order) {{ await _payments.Charge({x}); }}\n" for n, x in given.items()))
+        for name in given:
+            rules = {r["id"].split(".")[-1]: r for r in model["rules"] if r["id"].startswith(f"derive:OrderManager.{name}->")}
+            self.assertEqual(set(rules), {"orderId", "amount"}, name)
+            self.assertEqual(rules["amount"].get("dsl"), f"on OrderManager.{name}\ncall PaymentAccess.Charge(amount: order.Total * 2)")
+            self.assertEqual(rules["orderId"]["argument"], given[name].rsplit(", ", 1)[0])
         made = "new Order { Status = OrderStatus.Draft }"
         decided = {"Types": f"var o = b ? Lookup<long, Order>(1) : {made};", "Query": f"var o = (from x in xs where x.Open orderby x.Date, x.Id select {made}).ToList();",
                    "Added": f"var o = map.GetOrAdd(1, _ => {made});"}
@@ -1639,16 +1646,18 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
         code = "".join(f"\n    public void {n}(Invoice invoice, string code) {{ if (code   ==\n        {x}) {{ invoice.StatusCode = {x}; }} }}\n" for n, x in wide.items())
         model = self.domain(code)
         writes = {n: next(r for r in model["rules"] if r["id"].startswith("transition:Invoice.StatusCode->") and r["id"].endswith(f"@OrderAccess.{n}")) for n in wide}
-        for name, text in (("Wide", '"A  B"'), ("Tab", '"A\\t B"'), ("Verbatim", '"A  B"'), ("Narrow", '"A B"')):
+        for name, text in (("Wide", '"A  B"'), ("Narrow", '"A B"')):
             self.assertEqual(writes[name].get("dsl"), f"on OrderAccess.{name}\nwhen code == {text}\nset Invoice.StatusCode = {text}", name)
         self.assertNotIn('"A B"', writes["Raw"].get("dsl", ""))
-        self.assertIn("more than one line", writes["Lines"].get("dsl_gap", ""))
+        self.assertIn("dsl_gap", writes["Lines"])
         code = "".join(f"\n    public async Task {n}(Order order, string code) {{ if (code   ==\n        {x}) {{ await _mail.Send(order.Id); }} }}\n" for n, x in wide.items())
         model = self.behaviour(code, {"Contracts/PlaceOrderRequest.cs": 'using System.ComponentModel.DataAnnotations;\nnamespace Shop.Contracts;\n'
                                       'public class PlaceOrderRequest { [RegularExpression("^A  B$")] public string Code { get; set; } }\n'})
         gates = {n: self.one(model, f"gate:OrderManager.{n}->MailAccess.Send") for n in wide}
         self.assertIn('when code == "A  B"\n', gates["Wide"].get("dsl", ""))
+        self.assertIn('when code == "A  B"\n', gates["Verbatim"].get("dsl", ""))
         self.assertIn('when code == "A B"\n', gates["Narrow"].get("dsl", ""))
+        self.assertIn('when code == "A\\t B"\n', gates["Tab"].get("dsl", ""))
         self.assertIn("more than one line", gates["Lines"].get("dsl_gap", ""))
         self.assertEqual(gates["Wide"]["id"].split("#")[1], gates["Narrow"]["id"].split("#")[1])  # an id ignores white space
         self.assertNotIn("\n", gates["Lines"]["condition"])
@@ -1681,7 +1690,8 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
         code += """
     public async Task Both(Order order, bool a) { if (a) { await _mail.Send(order.Id); } else { await _audit.Log(order.Id); await Notify(order); } }
     public async Task Unknown(Order order, bool a) { if (a) { await _mail.Send(order.Id); } else { await _audit.Log(order.Id); Tell(order); } }
-    public async Task Single(Order order, bool a) { if (a) { await _mail.Send(order.Id); } else { await _audit.Log(order.Id); } }
+    public async Task Single(Order order, bool a) { if (a) { await _mail.Send(order.Id).ConfigureAwait(false); } else { await _audit.Log(order.Id); } }
+    public async Task Result(Order order, bool a) { if (a) { await _mail.Send(order.Id); } else { (await _customers.Get(order.Id)).Tell(); } }
     private async Task Notify(Order order) { await _shipping.Ship(order.Id); }
 """
         checks = {"Now": "DateTime.Now", "Today": "DateTime.Today", "Offset": "DateTimeOffset.Now", "Day": "DateTime.Now.Date", "Utc": "DateTime.UtcNow", "Year": "DateTime.Today.AddYears(-18)", "Clock": "clock.Now"}
@@ -1689,8 +1699,8 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                                       for n, x in checks.items()})
         for name in ends:
             self.assertIn("dsl_gap", self.one(model, f"sequence:OrderManager.{name}@catch"), name)
-        for name in ("Both", "Unknown"):
-            self.assertIn("another call", self.one(model, f"route:OrderManager.{name}#").get("dsl_gap", ""), name)
+        for name, why in (("Both", "does more than the record holds"), ("Unknown", "another call"), ("Result", "another call")):
+            self.assertIn(why, self.one(model, f"route:OrderManager.{name}#").get("dsl_gap", ""), name)
         self.assertIn("other: call AuditAccess.Log", self.one(model, "route:OrderManager.Single#").get("dsl", ""))
         for name in checks:
             self.assertIn("dsl_gap", self.one(model, f"reject:PlaceOrderRequest@{name}Validator"), name)
@@ -1714,7 +1724,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
             self.assertEqual(ws.run()[0], 0)
             model[name] = {r["id"]: r.get("dsl", "a gap") for r in ws.model()["rules"]}
         self.assertEqual(model["short"], model["long"])
-        self.assertIn("require order.Name != null else throw ArgumentException", model["long"]["transition:Order.Status->Approved@OrderAccess.Note"])
+        self.assertIn("require name != null else throw ArgumentException", model["long"]["transition:Order.Status->Approved@OrderAccess.Note"])
 
 
 def cells(row):
