@@ -168,7 +168,8 @@ or a list with its own condition, and `? :`, `??`, `?.`, `&&`, `||` or a `switch
 argument of a method that is known to run it, because the method then does not show when it runs. The known methods are
 `Select`, `SelectMany`, `ForEach`, `ForEachAsync`, `Where`, `Any`, `All`, `Count`, `First`, `FirstOrDefault`, `Single`,
 `SingleOrDefault`, `Sum`, `Min`, `Max`, `Average`, `OrderBy`, `OrderByDescending`, `GroupBy`, `ToDictionary`, `Run`, `StartNew`, `Invoke`,
-`Execute`, `ExecuteAsync`, `ExecuteInTransaction` and `ExecuteInTransactionAsync`. A `throw` in the head of a loop, an `if`, a
+`Execute`, `ExecuteAsync`, `ExecuteInTransaction` and `ExecuteInTransactionAsync`, when the codebase has no own method with
+that name and a parameter. A `throw` in the head of a loop, an `if`, a
 `switch` or a `using` gives a gap for the code after it, and so does a call of a method with the name `Throw`.
 
 Some kinds have more reasons for a gap:
@@ -201,6 +202,7 @@ calls to components and the last `throw`. The text of a validator has only the c
 have the meaning of .NET, with the letters and digits of all languages. `HasValue`, `Any()`, `All()`, `Count()`, `StartsWith()`
 and `EndsWith()` have the meaning of .NET too: a type of another library can give them a different one. A name has the value that it has at that
 line of the code. In a `route`, `skip` says that the line calls no component.
+A `route` holds only the calls of components: it does not show a `throw`, a `return`, a loop or a write of the same branch.
 A comparison of two texts in a SQL check follows the collation of the database: SQL Server often reads `'a'` and `'A'` as equal.
 
 ## Examples

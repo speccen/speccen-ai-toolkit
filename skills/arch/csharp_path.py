@@ -37,7 +37,7 @@ RUNS_LAMBDA = {"Select", "SelectMany", "ForEach", "ForEachAsync", "Where", "Any"
                "Sum", "Min", "Max", "Average", "OrderBy", "OrderByDescending", "GroupBy", "ToDictionary",
                "Run", "StartNew", "Invoke", "Execute", "ExecuteAsync", "ExecuteInTransaction", "ExecuteInTransactionAsync"}
 THROWS = re.compile(r"\bthrow\b|\.\s*Throw\s*\(")
-QUERY = re.compile(r"\bfrom\s+(?:[\w.<>?]+\s+)?@?[A-Za-z_]\w*\s+in\b")
+QUERY = re.compile(r"\bfrom\b[^;]*?\bin\b")
 ANGLE = re.compile(r"=>|->|<=|>=|<|>")
 PIECE = re.compile(r'''"""+[\s\S]*?"""+|@\$*"(?:[^"]|"")*"|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)+'|\s+''')
 LINE_BREAK = "\u2028"  # in a text of the code: white space for an id, and no new line for a table or a page
@@ -90,8 +90,8 @@ def after_types(s, k, end):
 
 
 class Body:
-    def __init__(self, src, span):
-        self.src, self.s, self.span, self.why = src, src.struct, span, None
+    def __init__(self, src, span, own=()):
+        self.src, self.s, self.span, self.why, self.own = src, src.struct, span, None, own
         self.match = self._brackets()
         self.cache, self.blocks = {}, {}
         try:
@@ -431,7 +431,7 @@ class Body:
             return True
         before = " ".join(self.s[statement:bracket].split())
         m = re.search(r"([A-Za-z_]\w*) ?(?:<[^;(){}]*>)?$", before)
-        return not m or m[1] not in RUNS_LAMBDA or bool(re.search(r"\bnew (?:\w+ ?\. ?)*$", before[:m.start()]))
+        return not m or m[1] not in RUNS_LAMBDA or m[1] in self.own or bool(re.search(r"\bnew (?:\w+ ?\. ?)*$", before[:m.start()]))
 
     def _expression(self, start, offset, statement):
         """The conditions inside an expression before the offset, and the lambda body that holds the offset."""

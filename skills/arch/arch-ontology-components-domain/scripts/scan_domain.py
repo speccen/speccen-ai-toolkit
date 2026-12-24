@@ -318,6 +318,11 @@ def own_members(base):
                   | {m["name"] + "()" for t in base["types"].values() for m in t.get("methods", [])})
 
 
+def takes_work(base):
+    """The names of the own methods with a parameter: a lambda in a call with that name is maybe not run."""
+    return {m["name"] for t in base["types"].values() for m in t.get("methods", []) if m.get("params")}
+
+
 def declared(s, span, name):
     """The variables with a name in a method: (type text, offset after the name) for each declaration; the type of a
     lambda parameter is None."""
@@ -663,7 +668,7 @@ def scan(root):
     contexts = {n for n, t in facts["types"].items() if any(b.endswith("DbContext") for b in t["bases"])
                 or any(re.match(r"(?:[\w.]+\.)?DbSet\s*<", p["type"] or "") for p in t["properties"])}
     names = [t["name"] for t in base["types"].values()]
-    facts["own_members"] = own_members(base)
+    facts["own_members"], work = own_members(base), takes_work(base)
     facts["same_name"] = sorted({n for n in names if names.count(n) > 1})
     receivers, returns = {}, {}
     for t in base["types"].values():
@@ -688,7 +693,7 @@ def scan(root):
                 if not span:
                     continue
                 params = meth["params"]
-                body = Body(src, span)
+                body = Body(src, span, work)
                 bodies.append(body)
                 locals_ = _locals(src, span, params)
                 objects = _Objects(src, span, params, name, contexts, receivers.get(name, {}), returns.get(name, {}))

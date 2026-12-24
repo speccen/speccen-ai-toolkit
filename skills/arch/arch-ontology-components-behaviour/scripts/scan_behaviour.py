@@ -318,7 +318,7 @@ def scan(root):
     base = CS.scan(root)
     dom = DOM.scan(root)
     facts = {"root": root.name, "types": {}, "methods": [], "validators": [], "events": dom["events"], "config": base["config"], "own_members": DOM.own_members(base)}
-    receivers_of = {}
+    receivers_of, work = {}, DOM.takes_work(base)
     for full, t in sorted(base["types"].items()):
         receivers = {k: v for k, v in t.get("receivers", {}).items() if v}
         receivers_of.setdefault(t["name"], receivers)
@@ -353,7 +353,7 @@ def scan(root):
                 if not span:
                     continue
                 params = {p["name"]: p.get("type") or "" for p in meth["params"]}
-                whole = DOM.Body(src, span)
+                whole = DOM.Body(src, span, work)
                 chains = _chains(src, span)
                 exits = _exits(src, span)
                 tries = _tries(src, span, whole)

@@ -1582,7 +1582,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                    "Cached": "var d = await _cache.GetOrCreateAsync(order.Id, _ => _customers.Get(order.Id));", "Added": "var d = map.GetOrAdd(order.Id, _ => _customers.Get(order.Id));",
                    "Updated": "map.AddOrUpdate(order.Id, _ => _customers.Get(order.Id), (k, v) => v);", "Lazy": "var d = LazyInitializer.EnsureInitialized(ref cache, () => _customers.Get(order.Id));",
                    "Own": "await _policy.WhenOpen(() => _customers.Get(order.Id));", "Hooked": "builder.Configure(o => _customers.Get(order.Id));",
-                   "Typed": f"var d = from Pair<int, string> x in xs where x.Open orderby x.Date, x.Id select {call};", "Self": "await Execute(() => _customers.Get(order.Id));"}
+                   "Typed": f"Keep(from Pair<int, string> x in xs where x.Open orderby x.Date, x.Id select {call});", "Self": "await Execute(() => _customers.Get(order.Id));"}
         always = {"Plain": f"var d = {call};", "Before": f"Keep(b ? 1 : 2, {call});", "Generic": f"var d = new Dictionary<int, string>({call});",
                   "Smaller": f"Keep(order.Total < 3, order.Total > 2, {call});", "Object": f"var d = new Pair {{ A = b ? 1 : 2, B = {call} }};",
                   "Ran": "await Task.Run(() => _customers.Get(order.Id));", "Tried": "await _retry.ExecuteAsync(() => _customers.Get(order.Id));",
@@ -1594,12 +1594,12 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
             self.assertIn("dsl_gap", gate(name), f"{name}: {gate(name).get('dsl')}")
         for name in always:
             self.assertEqual(gate(name).get("dsl"), f"on OrderManager.{name}\nwhen a\ncall CustomerAccess.Get", f"{name}: {gate(name).get('dsl_gap')}")
-        given = {"One": "Make<int, string>(order.Id), order.Total * 2", "Deep": "new Dictionary<int, List<string>>(), order.Total * 2", "Less": "order.Total < 3, order.Total * 2"}
+        given = {"One": "Make<int, string>(order.Id), order.Total * 2", "Deep": "new Dictionary<int, List<string>>(), order.Total * 2", "Less": "order.Total < 3, order.Total * 2", "Between": "order.Total < 3, order.Paid > 2"}
         model = self.behaviour("".join(f"\n    public async Task {n}(Order order) {{ await _payments.Charge({x}); }}\n" for n, x in given.items()))
         for name in given:
             rules = {r["id"].split(".")[-1]: r for r in model["rules"] if r["id"].startswith(f"derive:OrderManager.{name}->")}
             self.assertEqual(set(rules), {"orderId", "amount"}, name)
-            self.assertEqual(rules["amount"].get("dsl"), f"on OrderManager.{name}\ncall PaymentAccess.Charge(amount: order.Total * 2)")
+            self.assertEqual(rules["amount"].get("dsl"), f"on OrderManager.{name}\ncall PaymentAccess.Charge(amount: {given[name].rsplit(', ', 1)[1]})")
             self.assertEqual(rules["orderId"]["argument"], given[name].rsplit(", ", 1)[0])
         made = "new Order { Status = OrderStatus.Draft }"
         decided = {"Types": f"var o = b ? Lookup<long, Order>(1) : {made};", "Query": f"var o = (from x in xs where x.Open orderby x.Date, x.Id select {made}).ToList();",
@@ -1694,6 +1694,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
     public async Task Unknown(Order order, bool a) { if (a) { await _mail.Send(order.Id); } else { await _audit.Log(order.Id); Tell(order); } }
     public async Task Single(Order order, bool a) { if (a) { await _mail.Send(order.Id).ConfigureAwait(false); } else { await _audit.Log(order.Id); } }
     public async Task Result(Order order, bool a) { if (a) { await _mail.Send(order.Id); } else { (await _customers.Get(order.Id)).Tell(); } }
+    public async Task Chained(Order order, bool a) { if (a) { await _mail.Send(order.Id); } else { _audit.Log(order.Id).Tell(order); } }
     private async Task Notify(Order order) { await _shipping.Ship(order.Id); }
 """
         checks = {"Now": "DateTime.Now", "Today": "DateTime.Today", "Offset": "DateTimeOffset.Now", "Day": "DateTime.Now.Date", "Utc": "DateTime.UtcNow", "Year": "DateTime.Today.AddYears(-18)", "Clock": "clock.Now"}
@@ -1701,7 +1702,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                                       for n, x in checks.items()})
         for name in ends:
             self.assertIn("dsl_gap", self.one(model, f"sequence:OrderManager.{name}@catch"), name)
-        for name, why in (("Both", "does more than the record holds"), ("Unknown", "another call"), ("Result", "another call")):
+        for name, why in (("Both", "does more than the record holds"), ("Unknown", "another call"), ("Result", "another call"), ("Chained", "another call")):
             self.assertIn(why, self.one(model, f"route:OrderManager.{name}#").get("dsl_gap", ""), name)
         self.assertIn("other: call AuditAccess.Log", self.one(model, "route:OrderManager.Single#").get("dsl", ""))
         for name in checks:
