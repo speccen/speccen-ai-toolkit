@@ -261,7 +261,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
     chains = components.get("method_chains") or {}
     calls = components.get("calls", [])
     not_null = {f"{key}.{c['name']}" for key, t in tables.items() for c in t.get("columns", []) if not c.get("nullable", True)}
-    rules = _Rules(enums=set(enums), not_null=not_null, classes=set(facts.get("types", {})) - set(enums))
+    rules = _Rules(enums=set(enums), not_null=not_null, classes=set(facts.get("types", {})) - set(enums), own=facts.get("own_members"))
     calls_on = facts.get("calls_on", {})
 
     def states_of(sp):

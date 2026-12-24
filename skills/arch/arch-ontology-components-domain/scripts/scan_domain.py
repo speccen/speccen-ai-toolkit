@@ -313,6 +313,12 @@ def _declared(s, start, end, name):
     return tuple(out)
 
 
+def own_members(base):
+    """The names of the properties and, with `()`, of the methods that the codebase declares."""
+    return sorted({p["name"] for t in base["types"].values() for p in t.get("properties", [])}
+                  | {m["name"] + "()" for t in base["types"].values() for m in t.get("methods", [])})
+
+
 def declared(s, span, name):
     """The variables with a name in a method: (type text, offset after the name) for each declaration; the type of a
     lambda parameter is None."""
@@ -650,6 +656,7 @@ def scan(root):
     contexts = {n for n, t in facts["types"].items() if any(b.endswith("DbContext") for b in t["bases"])
                 or any(re.match(r"(?:[\w.]+\.)?DbSet\s*<", p["type"] or "") for p in t["properties"])}
     names = [t["name"] for t in base["types"].values()]
+    facts["own_members"] = own_members(base)
     facts["same_name"] = sorted({n for n in names if names.count(n) > 1})
     receivers, returns = {}, {}
     for t in base["types"].values():

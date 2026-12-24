@@ -316,7 +316,7 @@ def scan(root):
     root = pathlib.Path(root)
     base = CS.scan(root)
     dom = DOM.scan(root)
-    facts = {"root": root.name, "types": {}, "methods": [], "validators": [], "events": dom["events"], "config": base["config"]}
+    facts = {"root": root.name, "types": {}, "methods": [], "validators": [], "events": dom["events"], "config": base["config"], "own_members": DOM.own_members(base)}
     receivers_of = {}
     for full, t in sorted(base["types"].items()):
         receivers = {k: v for k, v in t.get("receivers", {}).items() if v}

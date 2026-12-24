@@ -173,6 +173,7 @@ Some kinds have more reasons for a gap:
 |---|---|
 | `invariant` | in code: the check throws nothing, or a `catch` of the method can take the exception. In the database: the check is off. In EF Core: the text of the check has more than one part |
 | all kinds in the domain layer, for a rule from a method | the method does not show which entity the object is: it can be a request or a view model with the same property |
+| all kinds with a condition from C# | the codebase declares its own `HasValue`, `Any()`, `All()`, `Count()`, `StartsWith()` or `EndsWith()`, and the condition uses that name |
 | `lifecycle` | none; the text leaves out a state that only an uncertain write or a check that refuses it shows |
 | `transition` | the method gives the parameter another value |
 | `side-effect`, `visibility` | an `if` around the EF Core configuration, or a configuration of an owned type; a C# default that EF Core calculates one time; in a save hook: a write after the save, on a new object, or a soft delete that does not always keep the row |
@@ -193,7 +194,8 @@ Some kinds have more reasons for a gap:
 A text does not show a condition in a method that this method calls, a loop around the statement (also when a
 `break` stops it for the next items), or how the list of the loop was made. It does not show an exception that another call throws, and in a handler it shows only the
 calls to components and the last `throw`. The text of a validator has only the checks of `RuleFor`. In a pattern, `\w` and `\d`
-have the meaning of .NET, with the letters and digits of all languages. A name has the value that it has at that
+have the meaning of .NET, with the letters and digits of all languages. `HasValue`, `Any()`, `All()`, `Count()`, `StartsWith()`
+and `EndsWith()` have the meaning of .NET too: a type of another library can give them a different one. A name has the value that it has at that
 line of the code. In a `route`, `skip` says that the line calls no component.
 
 ## Examples

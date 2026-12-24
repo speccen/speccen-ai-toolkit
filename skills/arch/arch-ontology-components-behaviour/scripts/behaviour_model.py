@@ -209,7 +209,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
     components_of = {n: {k for k, v in t["receivers"].items() if v.rstrip("?") in facts["types"]} for n, t in facts["types"].items()}
     in_order = lambda xs: list(dict.fromkeys(x["to"] for x in sorted(xs, key=lambda x: x["site"]["close"])))
     shadow = lambda xs: next((x["site"]["receiver"] for x in xs if x["site"]["shadow"]), None)
-    known = {"enums": enums, "classes": set(facts["types"]) - enums,
+    known = {"enums": enums, "classes": set(facts["types"]) - enums, "own": facts.get("own_members"),
              "types": {f"{x['name']}.{p['name']}": (p.get("type") or "") + "?" * bool(p.get("nullable") and not (p.get("type") or "?").endswith("?"))
                        for x in layer.models.values() for p in x.get("properties", [])}}
 

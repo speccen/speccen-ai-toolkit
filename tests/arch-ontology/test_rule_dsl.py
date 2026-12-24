@@ -1432,7 +1432,7 @@ public class SoftInterceptor : SaveChangesInterceptor
         return result;
     }
 }
-public struct Option<T> { public bool HasValue => true; }
+public struct Option<T> { public bool HasValue => true; public bool All { get; set; } }
 public static class ListExtensions { public static bool Any(this IEnumerable<long> list) => false; }
 public class OptionAccess
 {
@@ -1472,7 +1472,7 @@ public class OrderMap : IEntityTypeConfiguration<Order>
             if r["id"].startswith(("side-effect:Invoice.StatusCode@SaveInterceptor", "side-effect:Order.ClosedAt@SaveInterceptor")):
                 self.assertNotIn("dsl", r, r["id"])
         self.assertIn("which entity", gap("side-effect:Invoice.StatusCode@OutboxInterceptor.SavingChanges"))
-        for name, member in (("One", "HasValue"), ("Two", "Any")):
+        for name, member in (("One", "HasValue"), ("Two", "Any()")):
             self.assertIn(f"own `{member}`", gap(f"transition:Order.Status->Closed@OptionAccess.{name}"))
         self.assertIn("when x.all(y, y > 1)", TD.rule(model, "transition:Order.Status->Closed@OptionAccess.Three")["dsl"])
         self.assertIn("also changes `status`", gap("transition:Order.Status->Draft@ResetAccess.Reset"))
@@ -1545,7 +1545,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
             rules = [r for r in model["rules"] if r["id"].startswith(f"gate:OrderManager.{name}->")]
             self.assertTrue(all(f"`{word}`" in r.get("dsl_gap", "") for r in rules), rules)
         self.assertIn("more than one `CustomerAccess.Touch`", self.one(model, "derive:OrderManager.Overload->").get("dsl_gap", ""))
-        self.assertIn("own `Any`", self.one(model, "gate:OrderManager.Empties->").get("dsl_gap", ""))
+        self.assertIn("own `Any()`", self.one(model, "gate:OrderManager.Empties->").get("dsl_gap", ""))
         for name in ("Asks", "AsksFor"):
             self.assertIn("`_customers.Any(…)`", self.one(model, f"gate:OrderManager.{name}->MailAccess.Send").get("dsl_gap", ""))
         self.assertEqual(self.one(model, "sequence:OrderManager.Row").get("dsl"), "on OrderManager.Row\ncall PricingEngine.Quote\ncall PaymentAccess.Charge\n"

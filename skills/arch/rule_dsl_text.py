@@ -207,19 +207,21 @@ def _cs_tokens(text):
 
 
 class _Names(set):
-    """The names of the enums; `classes` has the names of the other types, and `components` the names that a class
-    uses for its parts: a call on one of them is not a list."""
+    """The names of the enums; `classes` has the names of the other types, `components` the names that a class
+    uses for its parts: a call on one of them is not a list, and `own` the names of the members that the codebase
+    declares: `Any` or `HasValue` of an own type can have another meaning than the one of .NET."""
 
-    def __init__(self, enums=(), classes=(), components=()):
+    def __init__(self, enums=(), classes=(), components=(), own=()):
         super().__init__(enums or ())
         self.classes = set(classes or getattr(enums, "classes", ()))
         self.components = set(components or getattr(enums, "components", ()))
+        self.own = set(own or getattr(enums, "own", ()))
 
 
 class _CSharp(_Tokens):
     def __init__(self, tokens, enums, rename):
         super().__init__(tokens, "condition")
-        self.components = getattr(enums, "components", ())
+        self.components, self.own = getattr(enums, "components", ()), getattr(enums, "own", ())
         self.enums, self.rename = set(enums or ()) | {"EntityState"}, dict(rename or {})
 
     def expression(self):
@@ -344,6 +346,7 @@ class _CSharp(_Tokens):
                 if self.is_("("):
                     e = self.method(e, name)
                 elif name == "HasValue":
+                    self.of_dotnet(name)
                     e = _relation(e, "!=", _E("null"))
                 elif name == "UtcNow" and e.text in ("DateTime", "DateTimeOffset"):
                     e = _E("now()")
@@ -390,6 +393,10 @@ class _CSharp(_Tokens):
             return e
         raise self.unexpected()
 
+    def of_dotnet(self, name):
+        if name in self.own:
+            raise Gap(f"The codebase has its own `{name}`, which can have another meaning.")
+
     # --- the method calls with a certain form
     def method(self, owner, name):
         what = f"{owner.text}.{name}(…)"
@@ -400,11 +407,13 @@ class _CSharp(_Tokens):
             test = _relation(x, "==", _E('""')) if name == "IsNullOrEmpty" else _no(_E(f'{x.at(MEMBER)}.matches("\\\\S")'))
             return _any_of([_relation(x, "==", _E("null")), test])
         if name in ("StartsWith", "EndsWith"):
+            self.of_dotnet(name + "()")
             x = self.expression()
             if not self.eat(")"):
                 raise _no_form(what)
             return _E(f"{owner.at(MEMBER)}.{name[0].lower() + name[1:]}({x.text})")
         if name in ("Any", "All", "Count") and owner.text not in self.components:
+            self.of_dotnet(name + "()")
             if self.eat(")"):
                 size = _E(f"{owner.at(MEMBER)}.size()")
                 if name == "All":
@@ -1262,7 +1271,7 @@ FORMS = {"lifecycle": _lifecycle, "transition": _transition, "invariant": _invar
 
 def text(rule, **facts):
     """The DSL text of a rule, or the sentence that says why it has none. The checker reads every text before it is used."""
-    facts["enums"] = _Names(facts.get("enums"), facts.get("classes"), facts.get("components"))
+    facts["enums"] = _Names(facts.get("enums"), facts.get("classes"), facts.get("components"), facts.get("own"))
     try:
         if facts.get("other"):
             raise Gap("The configuration sets this on another type, which is a part of the entity.")
