@@ -162,22 +162,27 @@ the method to the statement has a known form.
 | `if (a) throw new NotFound();` | `require !a else throw NotFound` |
 | `var x = Find() ?? throw new NotFound();` | `require x != null else throw NotFound` |
 
-These forms give a gap: an exit in an inner block, a `default`, a `catch` block, a local function, `goto`, `#if`, a loop
+These forms give a gap: a `case` with the name of a type, an exit in an inner block, a `default`, a `catch` block, a local function, `goto`, `#if`, a loop
 or a list with its own condition, and `? :`, `??`, `?.`, `&&`, `||` or a `switch` expression before the statement. A
 `case` gives a gap when an earlier `case … when` can take the same value. A lambda gives a gap when it is not an
-argument of a call, because the method then does not show when it runs.
+argument of a call, or an argument of a call such as `ContinueWith`, because the method then does not show when it runs.
 
 Some kinds have more reasons for a gap:
 
 | Kind | Gap |
 |---|---|
-| `invariant` | in code: the check throws nothing, or a `catch` of the method can take the exception. In the database: the check is off |
-| `side-effect`, `visibility` | an `if` around the EF Core configuration |
+| `invariant` | in code: the check throws nothing, or a `catch` of the method can take the exception. In the database: the check is off. In EF Core: the text of the check has more than one part |
+| all kinds in the domain layer, for a rule from a method | the method does not show which entity the object is: it can be a request or a view model with the same property |
+| `lifecycle` | none; the text leaves out a state that only an uncertain write or a check that refuses it shows |
+| `transition` | the method gives the parameter another value |
+| `side-effect`, `visibility` | an `if` around the EF Core configuration, or a configuration of an owned type; a C# default that EF Core calculates one time; in a save hook: a write after the save, on a new object, or a soft delete that does not always keep the row |
 | `state-dependent` | the method also compares the state in a form that the scanner does not read |
 | `reaction` | the state change does not always occur before the event, or another change of the state is between them |
-| `sequence` | an earlier `catch` of the same `try` can take the exception; a `throw` or a `try` in the `try`; a call to an own method in the handler |
-| `derive` | the value is more than the result of the call, or the name gets another value in the method |
-| `reject` | a request check in a `When`, an `Unless`, a `RuleSet` or an `if`; a `throw` that a `catch` of the method can take |
+| `sequence` | an earlier `catch` of the same `try` can take the exception; a `throw` or a `try` in the `try`; a call in the handler that the record does not hold; a `try` that does not wait for the call |
+| `gate`, `route`, `sequence`, `derive` | the method has its own variable with the name of the component |
+| `route` | a branch has a call that can use a component and that the record does not hold |
+| `derive` | two operations with one name have different parameters; the value is more than the result of the call, or the name gets another value in the method |
+| `reject` | a request check in a `When`, an `Unless`, a `RuleSet` or an `if`; a `throw` that a `catch` of the method can take; `[Range(1, 5)]` on a `decimal` or a `double`, because .NET rounds the value first; a pattern that .NET can stop before the end; the time of now in a validator |
 
 **What a text does not say.** A text is one rule. Another rule of the same operation can stop it before:
 
@@ -185,10 +190,11 @@ Some kinds have more reasons for a gap:
   operation do not repeat it, also when the condition of that rule has no certain form.
 - A `reaction` does not repeat the exits of its state change.
 
-A text does not show a condition in a method that this method calls, a loop around the statement, or how the list of
-the loop was made. It does not show an exception that another call throws, and in a handler it shows only the
-calls to components and the last `throw`. The text of a validator has only the checks of `RuleFor`. A name has the value that it has at that line of the code. In a `route`, `skip` says that the line
-calls no component.
+A text does not show a condition in a method that this method calls, a loop around the statement (also when a
+`break` stops it for the next items), or how the list of the loop was made. It does not show an exception that another call throws, and in a handler it shows only the
+calls to components and the last `throw`. The text of a validator has only the checks of `RuleFor`. In a pattern, `\w` and `\d`
+have the meaning of .NET, with the letters and digits of all languages. A name has the value that it has at that
+line of the code. In a `route`, `skip` says that the line calls no component.
 
 ## Examples
 

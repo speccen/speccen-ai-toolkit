@@ -206,9 +206,20 @@ def _cs_tokens(text):
     return out
 
 
+class _Names(set):
+    """The names of the enums; `classes` has the names of the other types, and `components` the names that a class
+    uses for its parts: a call on one of them is not a list."""
+
+    def __init__(self, enums=(), classes=(), components=()):
+        super().__init__(enums or ())
+        self.classes = set(classes or getattr(enums, "classes", ()))
+        self.components = set(components or getattr(enums, "components", ()))
+
+
 class _CSharp(_Tokens):
     def __init__(self, tokens, enums, rename):
         super().__init__(tokens, "condition")
+        self.components = getattr(enums, "components", ())
         self.enums, self.rename = set(enums or ()) | {"EntityState"}, dict(rename or {})
 
     def expression(self):
@@ -393,7 +404,7 @@ class _CSharp(_Tokens):
             if not self.eat(")"):
                 raise _no_form(what)
             return _E(f"{owner.at(MEMBER)}.{name[0].lower() + name[1:]}({x.text})")
-        if name in ("Any", "All", "Count"):
+        if name in ("Any", "All", "Count") and owner.text not in self.components:
             if self.eat(")"):
                 size = _E(f"{owner.at(MEMBER)}.size()")
                 if name == "All":
@@ -694,6 +705,7 @@ def from_sql(text):
 VALUE_TYPES = {"int", "long", "short", "byte", "sbyte", "uint", "ulong", "ushort", "decimal", "double", "float", "bool", "char", "Int32", "Int64",
                "Decimal", "Double", "Boolean", "DateTime", "DateTimeOffset", "DateOnly", "TimeOnly", "TimeSpan", "Guid"}
 NUMBERS = {"int", "long", "short", "byte", "sbyte", "uint", "ulong", "ushort", "decimal", "double", "float", "Int32", "Int64", "Decimal", "Double"}
+WHOLE_NUMBERS = NUMBERS - {"decimal", "double", "float", "Decimal", "Double"}
 IGNORED_ARGUMENTS = {"ErrorMessage", "ErrorMessageResourceName", "ErrorMessageResourceType"}
 IGNORED_CHECKS = {"WithMessage", "WithErrorCode", "WithName"}
 NOT_BLANK = '§.matches("\\\\S")'
@@ -739,10 +751,23 @@ def _constant(tokens):
     return _checked(e).text
 
 
+def _takes_all(regex):
+    """Whether the first match of a pattern is also the longest one: `[RegularExpression]` looks at the first only."""
+    plain = re.sub(r"\\.|\[\^?\]?(?:\\.|[^\]\\])*\]", "x", regex)
+    if not re.search(r"\||[*+?}]\?", plain):
+        return True
+    outer = plain
+    while (inner := re.sub(r"\([^()]*\)", "x", outer)) != outer:
+        outer = inner
+    return "|" not in outer and outer.startswith("^") and outer.endswith("$")
+
+
 def _pattern(tokens, whole):
     if len(tokens) != 1 or tokens[0][0] != "text":
         raise _no_form(_source(tokens))
     regex = tokens[0][1]
+    if whole and not _takes_all(regex):
+        raise Gap("The pattern can stop before the end of the text, and .NET then refuses the text.")
     m = re.search(r"\(\?(?!:)[=!<>#i-]*|\\[1-9kGZ]|-\[|[*+?}]\+", regex)
     if m:
         raise _no_form(m[0])
@@ -776,6 +801,8 @@ def _condition(name, args, ptype):
         raise _no_form(name)
     if name in ("Range", "InclusiveBetween", "ExclusiveBetween"):
         low, high = need(2)
+        if name == "Range" and base not in WHOLE_NUMBERS and re.fullmatch(r"-?\d+", low) and re.fullmatch(r"-?\d+", high):
+            raise _no_form(name)  # `Range(int, int)` rounds the value before it compares it
         return (f"§ > {low} && § < {high}" if name == "ExclusiveBetween" else f"§ >= {low} && § <= {high}"), optional
     if name in ("GreaterThan", "GreaterThanOrEqualTo", "LessThan", "LessThanOrEqualTo"):
         op = (">" if name.startswith("Greater") else "<") + ("=" if name.endswith("EqualTo") else "")
@@ -783,9 +810,14 @@ def _condition(name, args, ptype):
     if name in ("Equal", "NotEqual"):
         return f"§ {'==' if name == 'Equal' else '!='} {need(1)[0]}", False
     if name in ("MaxLength", "MaximumLength", "MinLength", "MinimumLength"):
-        return f"§.size() {'<=' if name.startswith('Max') else '>='} {need(1)[0]}", True
+        size = need(1)[0]
+        if size.startswith("-"):  # `MaxLength(-1)`: no limit
+            raise _no_form(name)
+        return f"§.size() {'<=' if name.startswith('Max') else '>='} {size}", True
     if name == "Length":
         sizes = need(1, 2)
+        if any(x.startswith("-") for x in sizes):
+            raise _no_form(name)
         return (f"§.size() == {sizes[0]}" if len(sizes) == 1 else f"§.size() >= {sizes[0]} && §.size() <= {sizes[1]}"), True
     if name in ("RegularExpression", "Matches"):
         if len(args) != 1:
@@ -835,6 +867,12 @@ def _attribute(rule, types):
     return [f"require {_put(condition, rule['property'])} else stop"]
 
 
+def _fixed(condition):
+    if re.search(r"\b(?:now|today)\(\)", re.sub(r'"(?:[^"\\]|\\.)*"', "", condition)):
+        raise Gap("The validator reads the time one time, when the program makes the validator.")
+    return condition
+
+
 def _validator(rule, types, nested=None):
     if nested:
         raise Gap(f"The check at line {nested} is in a block that has its own condition.")
@@ -860,7 +898,7 @@ def _validator(rule, types, nested=None):
         if not conditions:
             raise Gap(f"The check on `{prop}` has no condition.")
         whole = conditions[0] if len(conditions) == 1 else " && ".join(f"({c})" if "||" in c else c for c in conditions)
-        out.append(f"require {_put(whole, prop)} else stop")
+        out.append(f"require {_fixed(_put(whole, prop))} else stop")
     if not out:
         raise Gap("The validator has no check that the scanner can read.")
     return out
@@ -874,7 +912,7 @@ def _level(item, enums, rename=None):
         raise Gap(item["gap"])
     if "labels" in item:
         subject = _csharp(item["switch"], enums, rename)
-        return _any_of([_relation(subject, "==", _label(x, enums)) for x in item["labels"]])
+        return _any_of([_relation(subject, "==", _case(x, enums)) for x in item["labels"]])
     parts = []
     for negated, source in item["terms"]:
         e = _csharp(source, enums, rename)
@@ -887,6 +925,16 @@ def _label(source, enums):
     if e.level < UNARY or e.text.startswith("!") or "(" in e.text:
         raise _no_form(source)
     return e
+
+
+def _case(source, enums):
+    """The value of a `case`. A name that can be a type is not a value: `case Order:` asks for the type."""
+    name = source.strip()
+    if re.fullmatch(r"[A-Za-z_][\w.]*", name) and name not in ("null", "true", "false"):
+        path = name.split(".")
+        if len(path) < 2 or path[-2] not in enums and path[-1] in getattr(enums, "classes", ()):
+            raise _no_form(name)
+    return _label(source, enums)
 
 
 def _with_path(lines, path, tail, enums, first=(), at=0):
@@ -935,7 +983,7 @@ def _subject(rule):
 
 def _lifecycle(rule, f):
     prop, _ = _subject(rule)
-    states = [_state(s["value"], f.get("enum")) for s in rule.get("states", [])]
+    states = [_state(s["value"], f.get("enum")) for s in rule.get("states", []) if "shown" not in f or s["value"] in f["shown"]]
     held = f" held in {_name(rule['held_as_data'])}" if rule.get("held_as_data") else ""
     if not states and not held:
         raise Gap("The code shows no states of this property.")
@@ -947,6 +995,8 @@ def _transition(rule, f):
     prop, value = head.split("->", 1)
     if value == "unknown":
         raise Gap("The code does not show the value that it writes.")
+    if f.get("changed"):
+        raise Gap(f"The code also changes `{f['parameter']}` in another place.")
     if f.get("parameter"):
         text = _state(value, f.get("enum"))
         lines = [f"on {writer}", f"when {f['parameter']} == {text}"]
@@ -968,6 +1018,8 @@ def _invariant(rule, f):
         return _with_path([f"on {method}"], f.get("path"), [last], f["enums"])
     if f.get("off"):
         raise Gap("The database does not enforce this check.")
+    if f.get("parts"):
+        raise Gap("The code makes the text of this check from parts.")
     e, names = _sql(rule["condition"])
     if any(_sql(x)[0].text != e.text for x in f.get("conditions") or ()):
         raise Gap("The database and the code define this check in different ways.")
@@ -1000,6 +1052,8 @@ def _side_effect(rule, f):
             raise Gap("The database generates the value; the code does not show how.")
         else:
             is_sql, source = _ef_value(point)
+            if not is_sql and re.search(r"\b(?:Utc)?Now\b|\bToday\b|\(", source):
+                raise Gap("EF Core calculates this value one time, when it makes the model.")
         value = from_sql(source) if is_sql else from_csharp(source, f["enums"])
         if f.get("boolean"):
             value = {"0": "false", "1": "true"}.get(value, value)
@@ -1013,7 +1067,12 @@ def _side_effect(rule, f):
     if "path" not in f and rule.get("when"):
         raise Gap("The record does not hold every condition around the write.")
     path = f.get("path") or []
+    if f.get("late"):
+        raise Gap(f["late"])
     if rule.get("effect", "").startswith("soft delete"):
+        if not f.get("kept", True) or any(re.search(r"(?:!=|\bnot)\s*EntityState\.Deleted", str(i)) or
+                                          any(n and "EntityState.Deleted" in t for n, t in i.get("terms", ())) for i in path):
+            raise Gap("The code does not show that the row always stays in the table.")
         rest = [i for i in path if not (i.get("terms") and len(i["terms"]) == 1 and not i["terms"][0][0]
                                         and re.fullmatch(r"\w+\.State\s*==\s*EntityState\.Deleted", i["terms"][0][1]))]
         return _with_path([f"on {entity}.delete"], rest, [f"set {prop} = true", f"do keepRow({entity})"], f["enums"])
@@ -1069,12 +1128,14 @@ def _route(rule, f):
     operation, _ = _subject(rule)
     if f.get("nested"):
         raise Gap(f"The branch at line {f['nested']} does more than the record holds.")
+    if f.get("hidden"):
+        raise Gap(f"The branch at line {f['hidden']} has another call, and the code does not show which component it uses.")
     switch = any(b["when"].startswith("case ") or b["when"] == "default" for b in rule["branches"])
     lines, other = [], []
-    for b in rule["branches"]:
-        calls = [f"call {c}" for c in b["calls"]] or ["skip"]
+    for b, calls in zip(rule["branches"], f.get("order") or [b["calls"] for b in rule["branches"]]):
+        calls = [f"call {c}" for c in calls] or ["skip"]
         last = b["when"] in ("else", "default")
-        head = "other" if last else _label(b["when"][5:], f["enums"]).text if switch else from_csharp(b["when"], f["enums"])
+        head = "other" if last else _case(b["when"][5:], f["enums"]).text if switch else from_csharp(b["when"], f["enums"])
         (other if last else lines).extend([f"{head}: {calls[0]}"] if len(calls) == 1 else [f"{head}:"] + _indent(calls))
     subject = " " + from_csharp(rule["condition"], f["enums"]) if switch else ""
     return _with_path([f"on {operation}"], f.get("path"), [f"route{subject}"] + _indent(lines + other), f["enums"])
@@ -1109,8 +1170,11 @@ def _sequence(rule, f):
         raise Gap("The guarded code calls no component that the record holds.")
     if f.get("nested"):
         raise Gap(f"The code at line {f['nested']} does more than the record holds.")
+    if f.get("later"):
+        raise Gap(f"The `try` does not wait for `{f['later']}`: its exception can come at a later time.")
+    protects, undoes, always = ([*f["order"][k]] if f.get("order") else rule.get(k) for k in ("protects", "undoes", "always"))
     if rule.get("always") is not None:
-        return _with_path([f"on {head}"], f.get("path"), _handled(rule["protects"], "always", [f"call {c}" for c in rule["always"]]), f["enums"])
+        return _with_path([f"on {head}"], f.get("path"), _handled(protects, "always", [f"call {c}" for c in always]), f["enums"])
     if rule.get("filter"):
         raise Gap(f"The catch has the filter `{rule['filter']}`; a handler in the DSL has no filter.")
     if f.get("earlier"):
@@ -1123,13 +1187,17 @@ def _sequence(rule, f):
         throws = None
     end = [] if throws is None else ["throw" if throws == "" else f"throw {throws}"]
     handler = "on exception" + (f" {rule['catches']}" if rule.get("catches") else "")
-    return _with_path([f"on {head}"], f.get("path"), _handled(rule["protects"], handler, [f"call {c}" for c in rule["undoes"]] + end), f["enums"])
+    return _with_path([f"on {head}"], f.get("path"), _handled(protects, handler, [f"call {c}" for c in undoes] + end), f["enums"])
 
 
 def _derive(rule, f):
     source, target = _subject(rule)[0].split("->", 1)
     callee = target.rsplit(".", 1)[0]
     path, before = f.get("path") or [], f.get("source_path") or []
+    if f.get("overloads"):
+        raise Gap(f"The code has more than one `{callee}`, and their parameters are not the same.")
+    if re.fullmatch(r"argument\d+", rule["parameter"]):
+        raise Gap(f"The code does not show the parameter of `{callee}` that gets the value.")
     if f.get("again"):
         raise Gap(f"The method has more than one `{rule['argument']}`.")
     if f.get("changed"):
@@ -1194,11 +1262,17 @@ FORMS = {"lifecycle": _lifecycle, "transition": _transition, "invariant": _invar
 
 def text(rule, **facts):
     """The DSL text of a rule, or the sentence that says why it has none. The checker reads every text before it is used."""
-    facts["enums"] = set(facts.get("enums") or ())
+    facts["enums"] = _Names(facts.get("enums"), facts.get("classes"), facts.get("components"))
     try:
+        if facts.get("other"):
+            raise Gap("The configuration sets this on another type, which is a part of the entity.")
+        if facts.get("shadow"):
+            raise Gap(f"The method has its own `{facts['shadow']}`, which can be another object than the component.")
         if facts.get("conditional"):
             raise Gap("The configuration has its own condition around it.")
         dsl = "\n".join(FORMS[rule["kind"]](rule, facts))
+        if facts.get("object") is False:  # after the more exact reasons of the form
+            raise Gap("The code does not show which entity this object is.")
     except Gap as gap:
         return {"dsl_gap": str(gap)}
     problems = DSL.check(dsl)

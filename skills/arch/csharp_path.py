@@ -33,6 +33,7 @@ NULLABLE_TYPE = re.compile(r"\?(?=\s*[>)\],])")
 DEPENDS = re.compile(r"\?\?|\?\.|\?\[|&&|\|\||\?|\bwhere\b")
 OR_THROW = re.compile(r"(?:[\w.<>\[\],?\s]*?[\s>\]?])?(?P<name>[A-Za-z_][\w.]*)\s*=(?![=>])(?P<value>[^?]*(?:\?\.[^?]*)*)\?\?\s*throw\s+new\s+(?P<type>[\w.]+)\s*\(\s*\)\s*$")
 FILTER = re.compile(r"\b(?:[wW]here\w*|FindAll|TakeWhile|SkipWhile|OfType|Except(?:By)?|Intersect(?:By)?)\b")
+NOT_ALWAYS = re.compile(r"ContinueWith|(?:Unsafe)?Register|On[A-Z]\w*|Catch\w*|\w*(?:Fallback|Fail|Fault|Error|Cancel)\w*")
 CONSTANT = re.compile(r"-?\d[\w.]*|\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)+'|(?:[A-Za-z_]\w*\s*\.\s*)*(?P<name>[A-Za-z_]\w*)")
 NOT_A_CALL = {"return", "await", "in", "case", "throw", "if", "while", "lock", "using", "is", "as", "yield", "else", "when"}
 COUNTS = re.compile(r"\s*(?P<name>[A-Za-z_]\w*)\s*(?:<=?|>=?|!=)\s*[^&|?=]*$")
@@ -381,12 +382,13 @@ class Body:
         return "".join(out)
 
     def _kept(self, bracket, statement):
-        """Whether a lambda is not an argument of a call: then the code does not show when it runs."""
+        """Whether a lambda is not an argument of a call, or of a call that runs it only after some results: then the
+        code does not show when it runs."""
         if bracket is None or self.s[bracket] != "(":
             return True
         before = self.s[statement:bracket].rstrip()
         m = re.search(r"(?:([A-Za-z_]\w*)|>)$", before)
-        return not m or m[1] in NOT_A_CALL or bool(re.search(r"\bnew\s+[\w.]+\s*(?:<[^;(){}]*>)?$", before))
+        return not m or m[1] in NOT_A_CALL or bool(m[1] and NOT_ALWAYS.fullmatch(m[1])) or bool(re.search(r"\bnew\s+[\w.]+\s*(?:<[^;(){}]*>)?$", before))
 
     def _expression(self, start, offset, statement):
         """The conditions inside an expression before the offset, and the lambda body that holds the offset."""

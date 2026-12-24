@@ -1423,6 +1423,7 @@ public class OrderMap : IEntityTypeConfiguration<Order>
     {
         builder.OwnsOne(o => o.Address, a => { a.Property(x => x.Total).HasDefaultValue(3m); });
         builder.Property(o => o.ClosedAt).HasDefaultValue(DateTimeOffset.UtcNow);
+        builder.Property(o => o.IsDeleted).HasDefaultValueSql("0");
         builder.Property(o => o.Paid).IsConcurrencyToken(false);
         builder.HasCheckConstraint("ck_joined", "paid <= total " + "OR status = 'Closed'");
         builder.HasCheckConstraint("ck_never", "paid <= total OR status <> 'Broken'");
@@ -1438,6 +1439,7 @@ public class OrderMap : IEntityTypeConfiguration<Order>
                 self.assertNotIn("dsl", r, r["id"])
         self.assertIn("another type", gap("side-effect:Order.Total@default"))
         self.assertIn("one time", gap("side-effect:Order.ClosedAt@default"))
+        self.assertIn("set Order.IsDeleted = false", TD.rule(model, "side-effect:Order.IsDeleted@default").get("dsl", ""))
         self.assertIn("IsConcurrencyToken(false)", gap("side-effect:Order.Paid@concurrency-token"))
         self.assertIn("parts", gap("invariant:Order@ck_joined"))
         self.assertNotIn("Broken", TD.rule(model, "lifecycle:Order.Status")["dsl"])
@@ -1460,11 +1462,21 @@ public class OrderMap : IEntityTypeConfiguration<Order>
     public async Task Typed(object customer) { switch (customer) { case VipCustomer: await _vipDesk.Notify(1); break; } }
     public async Task TypedRoute(object customer) { switch (customer) { case VipCustomer: await _vipDesk.Notify(1); break; default: await _mail.Send(1); break; } }
     public Task Lazy(Order order) { try { return _payments.Charge(order.Id, 1m); } catch (PaymentFailedException) { _orders.Cancel(order.Id); throw; } }
+    public async Task Several(Order order) { await _customers.Save(1, order.Id + 1); }
+    public async Task Undo(Order order) { try { await _payments.Charge(order.Id, 1m); } catch (Exception) { await _news.Tell(1); await _orders.Cancel(order.Id); throw; } }
+    public async Task Tells(Order order, bool a, bool b) { if (a) { await _news.Tell(1); } else if (b) { await _orders.Cancel(1); } else { await _reviews.Flag(1); } }
+    private readonly INews _news;
     public async Task Waits(Order order) { try { await Task.WhenAll(_payments.Charge(order.Id, 1m), _audit.Log(1)); } catch (PaymentFailedException) { await _orders.Cancel(order.Id); throw; } }
 """
         source = (TB.FIXTURE / "src" / "Access" / "CustomerAccess.cs").read_text(encoding="utf-8")
         source = source.replace("public async Task Add(string email)", "public Task Touch(int priority, string email) => null;\n    public Task Touch(string email) => null;\n    public async Task Add(string email)")
-        model = self.behaviour(code, {"Access/CustomerAccess.cs": source, "Contracts/PlaceOrderRequest.cs": """using System.ComponentModel.DataAnnotations;
+        source = source.replace("Task Add(string email);", "Task Save(params long[] ids);\n    Task Touch(int priority, string email);\n    Task Touch(string email);\n    Task Add(string email);")
+        news = """namespace Shop.Access;
+public interface INews { Task Tell(long id); }
+public class MailNewsAccess : INews { public async Task Tell(long id) { } }
+public class TextNewsAccess : INews { public async Task Tell(long id) { } }
+"""
+        model = self.behaviour(code, {"Access/News.cs": news, "Access/CustomerAccess.cs": source, "Contracts/PlaceOrderRequest.cs": """using System.ComponentModel.DataAnnotations;
 namespace Shop.Contracts;
 public class PlaceOrderRequest
 {
@@ -1494,6 +1506,9 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
         self.assertIn("`VipCustomer`", self.one(model, "gate:OrderManager.Typed->").get("dsl_gap", ""))
         self.assertIn("`VipCustomer`", self.one(model, "route:OrderManager.TypedRoute").get("dsl_gap", ""))
         self.assertIn("at a later time", self.one(model, "sequence:OrderManager.Lazy").get("dsl_gap", ""))
+        self.assertIn("parameter", self.one(model, "derive:OrderManager.Several->").get("dsl_gap", ""))
+        self.assertIn("more than the record holds", self.one(model, "sequence:OrderManager.Undo").get("dsl_gap", ""))
+        self.assertIn("another call", self.one(model, "route:OrderManager.Tells").get("dsl_gap", ""))
         self.assertIn("on exception PaymentFailedException", self.one(model, "sequence:OrderManager.Waits").get("dsl", ""))
         check = lambda p, a: self.one(model, f"reject:PlaceOrderRequest.{p}@{a}")
         self.assertIn("`Range`", check("Discount", "Range").get("dsl_gap", ""))

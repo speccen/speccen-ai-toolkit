@@ -99,6 +99,64 @@ def _is_call(s, start, stop, site):
             return start == site["offset"] and stop == site["close"] + 1
 
 
+def _waits(s, span, site, stop):
+    """Whether the method waits for the result of a call before the offset `stop`."""
+    start = DOM._header(s, site["offset"], span[0])
+    before = s[start:site["offset"]]
+    if re.search(r"\bawait\b", before) or re.match(r"\s*\.\s*(?:Wait|Result|GetAwaiter)\b", s[site["close"] + 1:stop]):
+        return True
+    m = re.search(r"([A-Za-z_]\w*)\s*=\s*$", before)
+    return bool(m and re.search(rf"\bawait\b[^;]*\b{m[1]}\b|\b{m[1]}\s*\.\s*(?:Wait|Result|GetAwaiter)\b|\bWaitAll\s*\([^;]*\b{m[1]}\b", s[site["close"]:stop]))
+
+
+def _own_variable(s, span, params, name, wanted):
+    """Whether a name is a variable of the method that can be another object than the component of the class."""
+    types = [params[name]] if name in params else []
+    types += [t for t, _ in DOM.declared(s, span, name)]
+    return any(t is None or DOM._short(t.rstrip("?")) != DOM._short(wanted) for t in types)
+
+
+CALL = re.compile(r"(?P<name>[A-Za-z_]\w*)\s*(?:<[^<>();{}]*(?:<[^<>();{}]*>)?[^<>();{}]*>)?\s*\(")
+
+
+def _hidden(src, part, span, params, receivers, sites, types):
+    """The line of the first use of a component in a part of a method that is not one of the calls in `sites`, or
+    None; and the line of the first call that can use a component. A call on an object from a library cannot."""
+    s = src.struct
+    known = {x["offset"] for x in sites}
+    mine = {k for k, v in receivers.items() if DOM._short(v).rstrip("?") in types}
+    use = next((m.start() for m in re.compile(rf"(?<![\w.])(?:{'|'.join(map(re.escape, sorted(mine))) or '-'})\b(?!\s*[=:](?!=))").finditer(s, *part) if m.start() not in known), None)
+    own = next((m.start() for m in re.compile(r"\b(?:this|base)\s*\.\s*\w+\s*\(").finditer(s, *part)), None)
+    first = min((x for x in (use, own) if x is not None), default=None)
+    other = None
+    for m in CALL.finditer(s, *part):
+        if m["name"] in DOM.KEYWORDS | CS.KEYWORDS | {"nameof", "typeof", "sizeof", "default", "when", "not", "and", "or"}:
+            continue
+        before = s[part[0]:m.start()]
+        if re.search(r"\bnew\s+(?:[\w]+\s*\.\s*)*$", before) or m.start() in known:
+            continue
+        chain = re.search(r"(?<![\w.])(@?[A-Za-z_]\w*)(?:[\w.!?\s]|\((?:[^()]|\([^()]*\))*\)|\[[^\[\]]*\])*\.\s*$", before[max(0, len(before) - 400):].split(";")[-1])
+        if not re.search(r"\.\s*$", before):
+            other = m.start()  # a method of the class or of a base class
+        elif not chain or not _of_a_library(s, span, params, receivers, types, chain[1]):
+            text = before.rstrip()[:-1].rstrip()
+            other = None if text.endswith('"') else m.start()
+        if other is not None:
+            break
+    return tuple(x if x is None else src.line(x) for x in (first, other))
+
+
+def _of_a_library(s, span, params, receivers, types, root):
+    """Whether the type of a variable, or a class with this name, is not one of the codebase."""
+    found = [params[root]] if root in params else []
+    for t, end in DOM.declared(s, span, root):
+        made = re.match(r"=\s*new\s+([\w.]+)", s[end:]) if t == "var" else None
+        found.append(made[1] if made else None if t == "var" else t)
+    if not found:
+        found = [receivers.get(root) or (root if root[:1].isupper() else None)]
+    return all(t and not {DOM._short(x) for x in re.findall(r"[\w.]+", t)} & types for t in found)
+
+
 def _names_again(s, span, name):
     """Whether a method has more than one variable with a name, for example in two loops."""
     found = re.findall(rf"(?<![\w.])([\w>\]?]+)\s+{name}\s*(?=[=;,)]|in\b|:)", s[span[0]:span[1]])
@@ -283,11 +341,12 @@ def scan(root):
             methods, _, _ = CS._members(src, m.end() - 1, close, name, m.group("kind"))
             own = {x["name"] for x in methods}
             receivers = receivers_of.get(name, {})
+            types = set(facts["types"])
             for meth in methods:
                 span = meth.get("span")
                 if not span:
                     continue
-                params = {p["name"] for p in meth["params"]}
+                params = {p["name"]: p.get("type") or "" for p in meth["params"]}
                 whole = DOM.Body(src, span)
                 chains = _chains(src, span)
                 exits = _exits(src, span)
@@ -304,21 +363,26 @@ def scan(root):
                     for a in x["args"]:
                         if a.get("value"):  # `p` also gets another value than the one of the call
                             start, stop = a.pop("value")
-                            again = rf"(?<![\w.]){a['text']}\s*(?:(?:[-+*/%&|^]|\?\?|<<|>>)?=(?![=>])|\+\+|--)|(?:\+\+|--|\b(?:ref|out)\s+){a['text']}\b"
-                            again += rf"|\([^()]*\b{a['text']}\b[^()]*\)\s*=(?![=>])"
-                            a["changed"] = bool(re.search(again, src.struct[stop:span[1]]))
+                            a["changed"] = bool(re.search(DOM.gets_another_value(a["text"]), src.struct[stop:span[1]]))
                             a["again"] = _names_again(src.struct, span, a["text"])
                     x["branch"] = _innermost(chains, x["offset"])
                     x["block"] = _block(tries, x["offset"])
                     x["path"] = whole.path(x["offset"], stated)
+                    x["shadow"] = bool(x["receiver"]) and _own_variable(src.struct, span, params, x["receiver"], receivers[x["receiver"]])
+                    if x["block"] and x["block"]["part"] == "try":
+                        x["waits"] = _waits(src.struct, span, x, tries[x["block"]["try"]]["try"][1])
                     # a call with its own condition inside the branch, or inside the try, catch or finally block, that holds it
                     x["deeper"] = {part: bool(start is not None and whole.path(x["offset"], stated, start)) for part, start in (
                         ("branch", chains[x["branch"][0]]["branches"][x["branch"][1]]["start"] if x["branch"] else None),
                         ("block", _block_start(tries, x["block"])))}
                 for x in tries:
                     x["path"] = whole.path(x["try"][0], stated)
+                    for part in [*x["catches"], *([x["finally"]] if x["finally"] else [])]:
+                        part["hidden"] = _hidden(src, (part["start"], part["end"]), span, params, receivers, sites, types)[0]
                 for x in chains:
                     x["path"] = whole.path(x["at"], stated)
+                    for b in x["branches"]:
+                        b["hidden"], b["other"] = _hidden(src, (b["start"], b["end"]), span, params, receivers, sites, types)
                 facts["methods"].append({"type": name, "method": meth["name"], "file": src.rel, "line": meth["line"],
                                          "public": meth.get("public", False), "params": [p["name"] for p in meth["params"]],
                                          "locals": DOM._locals(src, span, meth["params"]),

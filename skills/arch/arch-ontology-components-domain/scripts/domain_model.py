@@ -72,9 +72,10 @@ class _Rules:
         if kind == "state-dependent":  # its values are one list for the whole method
             raw = self.raw.setdefault(r["id"], [])
             raw += [x for x in facts["raw"] if x not in raw]
-            if facts.get("more"):
-                self.more.add(r["id"])
-            self.dsl[r["id"]] = DT.text(have, **dict(facts, raw=raw, more=r["id"] in self.more))
+            for name, holds in (("more", facts.get("more")), ("object", facts.get("object") is False)):
+                if holds:
+                    self.more.add((r["id"], name))
+            self.dsl[r["id"]] = DT.text(have, **dict(facts, raw=raw, more=(r["id"], "more") in self.more, object=(r["id"], "object") not in self.more))
             return have
         new = DT.text(dict(r, **extra), **facts)
         old = self.dsl.get(r["id"], new)
@@ -216,6 +217,21 @@ def _write_entity(w, entities, dbsets, prop_owners):
     return None
 
 
+def _certain(fact, entity, dbsets, same_name, saved=False):
+    """Whether the method shows that the object of a write or a condition is this entity. In a save hook it must be
+    the row that is saved."""
+    of = fact.get("object") or {}
+    name = dbsets.get(of["dbset"]) if "dbset" in of else of.get("type")
+    return name == entity and entity not in same_name and (not saved or bool(of.get("entry")))
+
+
+def _refused(expression, column):
+    """The values that a check compares the column with only to refuse them."""
+    col = rf"\(?\b{re.escape(column)}\b\)?(?:::\w+)?"
+    refused = set(re.findall(col + r"\s*(?:<>|!=)\s*'([^']*)'", expression))
+    return refused - set(_values_for(re.sub(col + r"\s*(?:<>|!=)\s*'[^']*'", "", expression), column))
+
+
 def _guard_from(guard, var, prop):
     """The source state a guard implies: `x.P != T.V` + throw, or `x.P == T.V` around the write."""
     m = re.search(rf"\b{re.escape(var)}\s*!?\s*\.\s*{re.escape(prop)}\s*(==|!=)\s*(?:{IDENT}\s*\.\s*)?({IDENT}|\"[^\"]*\")", guard["text"])
@@ -232,6 +248,9 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
     attention, stale = [], []
     entities, enums, tables = _entities(components), _enums(components), _tables(schema)
     dbsets = {d["property"]: d["entity"] for d in facts.get("dbsets", []) if d["entity"] in entities}
+    sets = facts.get("dbsets", [])  # a name that two contexts give to two entities shows no entity
+    certain_sets = {k: v for k, v in dbsets.items() if len({d["entity"] for d in sets if d["property"] == k}) == 1}
+    certain = lambda fact, entity, saved=False: _certain(fact, entity, certain_sets, facts.get("same_name", ()), saved)
     prop_owners = {}
     for ename, e in entities.items():
         for p in e.get("properties", []):
@@ -242,7 +261,8 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
     chains = components.get("method_chains") or {}
     calls = components.get("calls", [])
     not_null = {f"{key}.{c['name']}" for key, t in tables.items() for c in t.get("columns", []) if not c.get("nullable", True)}
-    rules = _Rules(enums=set(enums), not_null=not_null)
+    rules = _Rules(enums=set(enums), not_null=not_null, classes=set(facts.get("types", {})) - set(enums))
+    calls_on = facts.get("calls_on", {})
 
     def states_of(sp):
         """The type of a state property and its members, as the DSL writes a state."""
@@ -258,7 +278,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         return (f"{_table_key(e)}.{col}" if col else None), col
 
     # --- writes to state properties -> transitions
-    transitions, exits, written_at = {}, {}, {}
+    transitions, exits, written_at, uncertain = {}, {}, {}, set()
     for w in facts.get("writes", []):
         hit = _write_entity(w, entities, dbsets, prop_owners)
         if not hit:
@@ -327,10 +347,13 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
             if w["type"] in entities and not ops:
                 attention.append(f"`{key}` is written in the entity method `{writer}`: entity methods are not traced to operations.")
             r = rules.add("transition", f"{key}->{value}", where=writer, governs=governs, enforced_at=[p] + extra_points,
-                          dsl={"path": w["path"], "enum": states_of(sp), "value": w["value_text"],
+                          dsl={"path": w["path"], "enum": states_of(sp), "value": w["value_text"], "object": certain(w, ename),
+                               "changed": w["changed"], "components": calls_on.get(w["type"]),
                                "parameter": w["value"] if w["value_kind"] == "parameter" else None},
                           value=value, guards=guards, **({"from": from_states} if from_states else {}))
             transitions.setdefault(key, []).append(r["id"])
+            if not certain(w, ename):
+                uncertain.add(r["id"])
             # the exits before every write of this rule: its text states them, so a reaction does not
             here = [(i["line"], i["text"]) for i in w["path"] if i.get("exit")]
             exits[r["id"]] = [i for i in exits.get(r["id"], here) if i in here]
@@ -340,9 +363,11 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         e = entities[sp["entity"]]
         tkey, table = _find_table(tables, e)
         col = sp.get("column")
-        states, order = {}, []
+        states, order, shown = {}, [], set()  # `shown`: the states with a certain source
 
-        def add_state(v, src):
+        def add_state(v, src, sure=True):
+            if sure:
+                shown.add(v)
             if v not in states:
                 states[v] = []
                 order.append(v)
@@ -357,22 +382,22 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         for rid in transitions.get(key, []):
             r = rules.by_id[rid]
             if r["value"] != "unknown":
-                add_state(r["value"], f"written at {r['enforced_at'][0]['file']}:{r['enforced_at'][0]['line']}")
+                add_state(r["value"], f"written at {r['enforced_at'][0]['file']}:{r['enforced_at'][0]['line']}", rid not in uncertain)
         held = None
         if table and col:
             for chk in table.get("check_constraints", []):
                 for v in _values_for(chk["expression"], col):
-                    add_state(v, f"check {chk['name']}")
+                    add_state(v, f"check {chk['name']}", v not in _refused(chk["expression"], col))
             for ix in table.get("indexes", []):
                 if ix.get("filter"):
                     for v in _values_for(ix["filter"], col):
-                        add_state(v, f"index filter {ix['name']}")
+                        add_state(v, f"index filter {ix['name']}", v not in _refused(ix["filter"], col))
             for fk in table.get("foreign_keys", []):
                 if fk["columns"] == [col]:
                     held = f"{fk['references']['schema']}.{fk['references']['table']}"
         for chk in (x for x in facts.get("ef", []) if x["rule"] == "check" and x["entity"] == sp["entity"] and col):
             for v in _values_for(chk["text"], col):
-                add_state(v, f"check {chk['name']} (EF, {chk['file']}:{chk['line']})")
+                add_state(v, f"check {chk['name']} (EF, {chk['file']}:{chk['line']})", v not in _refused(chk["text"], col))
         if held:
             attention.append(f"`{key}`: the full set of states is held as data in `{held}`; the ontology does not read it.")
         hook_written = any(w["property"] == sp["property"] and (sp["entity"] in h["entities"] or
@@ -395,7 +420,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         col_ref = f"{tkey}.{col}" if col else None
         governs = [{"type": "entity", "ref": sp["entity"]}, {"type": "property", "ref": key}] + \
                   ([{"type": "column", "ref": col_ref}] if col_ref else [])
-        rules.add("lifecycle", key, governs=governs, enforced_at=points, dsl={"enum": states_of(sp)},
+        rules.add("lifecycle", key, governs=governs, enforced_at=points, dsl={"enum": states_of(sp), "shown": shown},
                   states=[{"value": v, "sources": states[v]} for v in order],
                   transitions=sorted(transitions.get(key, [])), held_as_data=held)
 
@@ -414,13 +439,13 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
                           governs=[{"type": "entity", "ref": ename}] + [{"type": "property", "ref": f"{ename}.{m}"} for m in sorted(members)]
                           + [{"type": "method", "ref": f"{w['type']}.{w['method']}"}],
                           enforced_at=[_code(w["file"], g["line"], g["text"])], condition=g["text"],
-                          dsl={"path": g.get("path")},
+                          dsl={"path": g.get("path"), "object": certain(w, ename), "components": calls_on.get(w["type"])},
                           throws=g["throws"])
     for ename, e in sorted(entities.items()):
         tkey, table = _find_table(tables, e)
         colmap = {p.get("column"): p["name"] for p in e.get("properties", []) if p.get("column")}
         columns = [c["name"] for c in (table or {}).get("columns", [])] or list(colmap)
-        checks, off, conditional = {}, set(), set()
+        checks, off, conditional, parts, other = {}, set(), set(), set(), set()
         for chk in (table or {}).get("check_constraints", []):
             checks.setdefault(chk["name"], []).append(_db(tkey, chk["name"], chk["expression"]))
             checks[chk["name"]].append(("expr", chk["expression"]))
@@ -429,6 +454,10 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         for chk in (x for x in facts.get("ef", []) if x["rule"] == "check" and x["entity"] == ename):
             if chk.get("conditional") and chk["name"] not in checks:
                 conditional.add(chk["name"])
+            if not chk.get("whole"):
+                parts.add(chk["name"])
+            if chk.get("other") and chk["name"] not in checks:
+                other.add(chk["name"])
             checks.setdefault(chk["name"], []).append(_code(chk["file"], chk["line"], chk["text"]))
             checks[chk["name"]].append(("expr", chk["text"]))
         for name, items in sorted(checks.items()):
@@ -440,13 +469,15 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
             rules.add("invariant", ename, where=name,
                       governs=[{"type": "entity", "ref": ename}, {"type": "table", "ref": tkey}] +
                               [{"type": "column", "ref": f"{tkey}.{c}"} for c in sorted(named)],
-                      enforced_at=points, condition=exprs[0], dsl={"conditions": exprs, "off": name in off, "conditional": name in conditional})
+                      enforced_at=points, condition=exprs[0], dsl={"conditions": exprs, "off": name in off, "conditional": name in conditional,
+                                                                                 "parts": name in parts, "other": name in other})
 
     # --- side effects
     for hook in facts.get("save_hooks", []):
         where = f"{hook['type']}.{hook['method']}"
         soft = any(w["receiver"].split(".")[-1] != "Entity" and w["property"] == "State" and w["value_text"].endswith("Modified")
                    and any("EntityState.Deleted" in g["text"] for g in w["guards"]) for w in hook["writes"])
+        keeps = [w["path"] for w in hook["writes"] if w["property"] == "State" and w["value_text"].endswith("EntityState.Modified")]
         for w in hook["writes"]:
             hit = _write_entity(w, entities, dbsets, prop_owners)
             targets = [hit[0]] if hit else []
@@ -461,7 +492,8 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
                 rules.add("side-effect", f"{ename}.{w['property']}", where=where,
                           governs=[{"type": "property", "ref": f"{ename}.{w['property']}"}, {"type": "method", "ref": where}],
                           enforced_at=[_code(w["file"], w["line"], w["text"])], effect=effect, when=when,
-                          dsl={"path": w["path"], "value": w["value_text"]},
+                          dsl={"path": w["path"], "value": w["value_text"], "object": certain(w, ename, saved=True), "late": w.get("late"),
+                               "kept": any(all(i in w["path"] for i in k) for k in keeps), "components": calls_on.get(w["type"])},
                           hook=hook["kind"])
     for ename, e in sorted(entities.items()):
         tkey, table = _find_table(tables, e)
@@ -490,7 +522,9 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
     for x in facts.get("ef", []):
         if x["entity"] not in entities or not x.get("property"):
             continue
-        subject, around = f"{x['entity']}.{x['property']}", {"conditional": x.get("conditional")}
+        subject, around = f"{x['entity']}.{x['property']}", {"conditional": x.get("conditional"), "other": x.get("other")}
+        ptype = next((p.get("type") for p in entities[x["entity"]].get("properties", []) if p["name"] == x["property"]), None)
+        around["boolean"] = _base_type(ptype) in ("bool", "Boolean")
         if x["rule"] in ("HasDefaultValue", "HasDefaultValueSql"):
             rules.add("side-effect", subject, where="default", governs=[{"type": "property", "ref": subject}], dsl=around,
                       enforced_at=[_code(x["file"], x["line"], f"{x['rule']}({x['text']})")], effect=f"default value {x['text']}")
@@ -501,12 +535,14 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
             rules.add("side-effect", subject, where="concurrency-token", governs=[{"type": "property", "ref": subject}], dsl=around,
                       enforced_at=[_code(x["file"], x["line"], f"{x['rule']}()")],
                       effect="concurrency token: the database changes it on every update and a stale write fails")
+            if x["text"] not in ("", "true"):
+                rules.dsl[f"side-effect:{subject}@concurrency-token"] = {"dsl_gap": f"The code has `{x['rule']}({x['text']})`."}
 
     # --- visibility
     for x in facts.get("ef", []):
         if x["rule"] == "query-filter" and x["entity"] in entities:
             rules.add("visibility", x["entity"], where="query-filter", governs=[{"type": "entity", "ref": x["entity"]}],
-                      dsl={"conditional": x.get("conditional")},
+                      dsl={"conditional": x.get("conditional"), "other": x.get("other")},
                       enforced_at=[_code(x["file"], x["line"], x["text"])],
                       effect="every EF Core query on this entity reads only the rows that match the filter, unless it calls IgnoreQueryFilters")
     for ename, e in sorted(entities.items()):
@@ -541,7 +577,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         rules.add("state-dependent", key, where=where,
                   governs=[{"type": "property", "ref": key}, {"type": "component", "ref": c["type"]}, {"type": "method", "ref": where}],
                   enforced_at=[_code(c["file"], c["line"], c["text"], hit[1], None if hit[1] == "declared" else hit[2])],
-                  values=c["values"], form=c["form"], dsl={"raw": c["raw"], "more": c.get("more")})
+                  values=c["values"], form=c["form"], dsl={"raw": c["raw"], "more": c.get("more"), "object": certain(c, hit[0])})
 
     # --- reactions: an event raised in the method of a transition
     handlers = {}
@@ -555,12 +591,12 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
                 if rid.endswith(f"@{writer}") and t["value"] != "unknown":
                     # the change is certain when it is always before the event and no other change is between them
                     writes = written_at.get((raise_["type"], raise_["method"], raise_["file"], key), {})
-                    certain = any(t["value"] in writes.get(at, ()) and all(not at < o < end or v == {t["value"]} for o, v in writes.items())
-                                  for at, end in raise_["after"])
+                    last = any(t["value"] in writes.get(at, ()) and all(not at < o < end or v == {t["value"]} for o, v in writes.items())
+                               for at, end in raise_["after"])
                     rules.add("reaction", f"{key}->{t['value']}=>{raise_['event']}",
                               governs=[{"type": "property", "ref": key}, {"type": "method", "ref": writer}],
                               enforced_at=[_code(raise_["file"], raise_["line"], f"{raise_['verb']}(new {raise_['event']}(…))")],
-                              dsl={"path": raise_["path"], "certain": certain,
+                              dsl={"path": raise_["path"], "certain": last, "object": rid not in uncertain, "components": calls_on.get(raise_["type"]),
                                    "written": exits.get(rid, []) if "dsl" in rules.dsl[rid] else [], "enum": states_of(sprops[key])},
                               event=raise_["event"], transition=rid, handlers=sorted(handlers.get(raise_["event"], [])))
 
