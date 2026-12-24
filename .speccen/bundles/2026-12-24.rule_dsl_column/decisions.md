@@ -42,3 +42,343 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Reach** | `local` |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-3"></a>
+## DD-3 — Modules and document for the DSL
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Question** | Where do the grammar, the checker and the writer of the DSL live? |
+| **Interview question** | `03/1` |
+| **Decision** | Decided under delegation (factory): two shared modules next to `rule_model.py`, loaded by path: `skills/arch/rule_dsl.py` (grammar and checker) and `skills/arch/rule_dsl_text.py` (facts of a rule to a text). The grammar is described in `skills/arch/rule-dsl.md` |
+| **Basis** | `2026-12-19.shared_rule_model_module`; brief, "What to deliver" 3 |
+| **Alternatives** | one module for both; a copy in each skill |
+| **Materiality** | not material |
+| **Reach** | `binding (B-1)` — B-1: every rule layer must use these modules |
+| **ADR** | [2026-12-24.rule_dsl_modules](./adrs/2026-12-24.rule_dsl_modules.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-4"></a>
+## DD-4 — A rule has `dsl` or `dsl_gap`
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Question** | How does a record show a rule that cannot be written in the DSL? |
+| **Interview question** | `03/2` |
+| **Decision** | Decided under delegation (factory): two optional keys. `dsl` is the text. `dsl_gap` is one STE sentence that says why there is no text. A generated rule has exactly one of the two; an older file with neither stays valid. `dsl` holds the recovered rule only, so an intended rule can get its own key later |
+| **Basis** | brief, "What to deliver" 2 and "Decisions already taken"; `2026-12-14.format_changes_stay_additive` |
+| **Alternatives** | one key that is an object; a line in "Needs attention" only |
+| **Materiality** | MATERIAL — unconfirmed |
+| **Reach** | `binding (B-1)` — B-1: every reader and later rule skill uses these keys |
+| **ADR** | [2026-12-24.dsl_or_dsl_gap](./adrs/2026-12-24.dsl_or_dsl_gap.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-5"></a>
+## DD-5 — Four statements for the state kinds
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Question** | How are lifecycle, visibility and state-dependent rules written? |
+| **Interview question** | `03/3` |
+| **Decision** | Decided under delegation (factory): four additive statements: `states P: a, b [held in table]`, `show Entity where condition`, `index name covers Entity where condition` and `depends on P [: a, b]`. The other state kinds use the statements of the brief with the events `Entity.insert`, `Entity.update`, `Entity.delete` and `Entity.save` |
+| **Basis** | brief: "If one does not fit, extend the grammar additively and record the decision" |
+| **Alternatives** | a gap for these three kinds; `require P in [a, b]`, which would claim a check that the code does not do |
+| **Materiality** | MATERIAL — unconfirmed |
+| **Reach** | `binding (B-1, B-4)` — B-1: later rule layers write these kinds in the same way; B-4: statements that the approved grammar does not have |
+| **ADR** | [2026-12-24.statements_for_state_kinds](./adrs/2026-12-24.statements_for_state_kinds.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-6"></a>
+## DD-6 — Ids and facts of the five new kinds
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Question** | Which ids and which facts do failure, transaction, permission, limit and correction have? |
+| **Interview question** | `03/4` |
+| **Decision** | Decided under delegation (factory): ids: `failure:<From>-><To>@<fault or exception>[#<hash of the types>]`, `transaction:<From>#<hash of the calls>`, `permission:<Operation>[#<hash of the condition>]` or `permission:<A>-><B>`, `limit:<Subject>[@<name>]#<hash of the condition>`, `correction:<Subject>[@<name>]#<hash of the condition>`. The facts are listed for each kind in `rule-model.md` |
+| **Basis** | `2026-12-19.rule_id_and_record_format`, `2026-12-20.integration_rule_ids`; brief, "What to deliver" 1 |
+| **Alternatives** | sequential ids; ids from file and line |
+| **Materiality** | MATERIAL — unconfirmed |
+| **Reach** | `binding (B-1, B-6)` — B-1: certifications and later scanners use these ids; B-6: extends `2026-12-19.fixed_rule_kinds_additive` |
+| **ADR** | [2026-12-24.five_new_rule_kinds](./adrs/2026-12-24.five_new_rule_kinds.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-7"></a>
+## DD-7 — Own checker for a part of CEL
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Question** | How is a CEL condition checked without a dependency? |
+| **Interview question** | `03/5` |
+| **Decision** | Decided under delegation (factory): an own parser in `rule_dsl.py` for the part of CEL that rules need. A form outside that part is refused with a message. The recorded verdicts of the official parser are a test fixture. A range `a <= x <= b` is refused |
+| **Basis** | brief, "Limits"; `2026-12-13.ossie_validation_without_dependency`; `.speccen/dependency-policy.yaml` (no active rule) |
+| **Alternatives** | the official runtime in the tests; no check of conditions |
+| **Materiality** | MATERIAL — unconfirmed |
+| **Reach** | `binding (B-1, B-4)` — B-1: every DSL text is checked by this parser; B-4: the first expression parser in the toolkit |
+| **ADR** | [2026-12-24.own_cel_checker](./adrs/2026-12-24.own_cel_checker.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-8"></a>
+## DD-8 — Missing values
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Question** | How does a text say what occurs when a value is missing? |
+| **Interview question** | `03/6` |
+| **Decision** | Decided under delegation (factory): a text from a SQL check ends with `unknown: skip` when a column in it can be missing, because the database then accepts the row. A text from C# has no such line, and `rule-dsl.md` states the difference |
+| **Basis** | brief, convention 8; [Phase 02, condition forms](../phase-02-code-analysis/phase.md#code-analysis) |
+| **Alternatives** | write a `!= null` test in every condition; ignore the difference |
+| **Materiality** | MATERIAL — unconfirmed |
+| **Reach** | `binding (B-1)` — B-1: every later conversion follows it |
+| **ADR** | [2026-12-24.missing_values_in_the_dsl](./adrs/2026-12-24.missing_values_in_the_dsl.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-9"></a>
+## DD-9 — The conversion never guesses
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Question** | What happens to a C# or SQL form that has no certain CEL form? |
+| **Interview question** | `03/7` |
+| **Decision** | Decided under delegation (factory): a closed list of forms is converted. Any other form gives `dsl_gap` with the form in the sentence. Names stay as the code writes them. A condition that ends an operation is written as `require !(…) else …`, and only `!x`, `==` and `!=` are turned around, because the inverse of `>` is not certain for every type |
+| **Basis** | brief: "Never guess and never drop the rule silently"; convention 7 |
+| **Alternatives** | convert by the most likely meaning; keep the raw text inside the DSL |
+| **Materiality** | MATERIAL — unconfirmed |
+| **Reach** | `binding (B-1)` — B-1: later scanners must follow it |
+| **ADR** | [2026-12-24.conversion_never_guesses](./adrs/2026-12-24.conversion_never_guesses.md) |
+| **Status** | DELEGATED |
+
+<a id="dd-10"></a>
+## DD-10 — Two columns inside the rule tables
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Question** | Where do the two columns appear in the views? |
+| **Interview question** | `03/8` |
+| **Decision** | Decided under delegation (factory): in the rule tables of both views: the column "Simplified Technical English" holds the explanation and the statement, the next column "DSL" holds the text or the reason. Below 900 px the cells go below each other. The operation cards keep the explanation and link to the rule |
+| **Basis** | brief, "What to deliver" 4; the row markup in `test_domain_ontology.py`; `2026-12-19.domain_view_rendered_in_python` |
+| **Alternatives** | a new card layout that replaces the tables |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-11"></a>
+## DD-11 — An event chain is written as the handling rule
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Question** | How is a sequence rule for an event written, when sending and handling are two rules? |
+| **Interview question** | `03/9` |
+| **Decision** | Decided under delegation (factory): the text is the handling rule, `on Event` and `call Handler`; a comment line names the method that publishes the event |
+| **Basis** | brief, convention 4 |
+| **Alternatives** | two texts in one record |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-12"></a>
+## DD-12 — DSL text in the markdown pages
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Question** | How do the markdown pages show a text of several lines? |
+| **Interview question** | `03/10` |
+| **Decision** | Decided under delegation (factory): as a fenced block. Entity pages: one block at each rule. Operation pages and summaries: one block for each group, with the rule id as a comment line above each text |
+| **Basis** | brief, "What to deliver" 4; a table cell cannot hold indented lines |
+| **Alternatives** | `<br>` in a table cell |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+## Fence records
+
+<a id="fr-1"></a>
+## FR-1 — code layer stdlib scanner
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Decision** | [03/5] — [DD-7](#dd-7) |
+| **Fence** | `2026-12-13.code_layer_stdlib_scanner` — `scan_csharp.py` reads the C# source as text, without a build. Each fact it finds is `declared` with `file:line`. The agent proposes roles only for what no taxonomy rule matches, in `classification.json`, recorded as `inferred`. Roslyn stays an option for later. |
+| **Why it stands** | "No new dependency (stop condition 3; data-store rule 7); CI has no .NET SDK; the tests are deterministic and standard-library only." |
+| **Crosses** | no — both modules use the standard library only |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-2"></a>
+## FR-2 — configuration values never recorded
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Decision** | [03/7] — [DD-9](#dd-9) |
+| **Fence** | `2026-12-13.configuration_values_never_recorded` — The components layer records `appsettings*.json` key names, never values; a base address is recorded only as the host of a literal in code. Before writing, every output is checked for configuration values (at least 8 characters, not a plain word, and each `key=value` part of a connection string except `Database` / `Initial Catalog`); a hit writes nothing (exit 4). |
+| **Why it stands** | "`.github/SECURITY.md` puts secrets in scope; the data-store skill already has a leak check (rule 2)." |
+| **Crosses** | no — the text is built only from facts that the record already holds; no new source is read |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-3"></a>
+## FR-3 — ossie validation without dependency
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Decision** | [03/5] — [DD-7](#dd-7) |
+| **Fence** | `2026-12-13.ossie_validation_without_dependency` — CI checks the export with the standard library against a vendored, pinned copy of Ossie's `ossie-schema.json`; the official validator (which needs `pyyaml`, `jsonschema`) runs only outside the repository, as recorded evidence. |
+| **Why it stands** | "The CI job installs nothing, and a new dependency needs the Architect's approval; the vendored schema ties the tests to the exact spec version the export writes." |
+| **Crosses** | no — the same method: recorded evidence from the official tool, no dependency |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-4"></a>
+## FR-4 — format changes stay additive
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Decision** | [03/2] — [DD-4](#dd-4) |
+| **Fence** | `2026-12-14.format_changes_stay_additive` — Every change to `components.json` and to the taxonomy file stays additive: no key is removed or changes meaning. |
+| **Why it stands** | "Extends `2026-12-13.additive_components_format` to the taxonomy file: an additive change keeps every reader and every existing taxonomy working." |
+| **Crosses** | no — two new optional keys; no key changes its meaning |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-5"></a>
+## FR-5 — domain view rendered in python
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Decision** | [03/8] — [DD-10](#dd-10) |
+| **Fence** | `2026-12-19.domain_view_rendered_in_python` — Python renders one self-contained page: per entity an inline SVG state diagram and the rule tables; no JavaScript viewer folder. |
+| **Why it stands** | "Phase 04 interview 04/2: agents read the pages; the view is for people; the components layer uses a JavaScript viewer folder. Reach: B-4 — a way of building a view that the ontology did not use before. Decided by the Architect in the review round (question [ADR 2026-12-19.domain_view_rendered_in_python], log.md 22:55), accepting the delegate's proposal (DD-17)." |
+| **Crosses** | no — the views stay static pages rendered in Python |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-6"></a>
+## FR-6 — fixed rule kinds additive
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Decision** | [03/4] — [DD-6](#dd-6) |
+| **Fence** | `2026-12-19.fixed_rule_kinds_additive` — Fixed set. State family: lifecycle/transition, cross-field invariant, implicit side effect, hidden visibility, state-dependent behaviour, reaction. Integration family: gate, route, reject, sequence/compensate, derive. A new kind only by an additive version. |
+| **Why it stands** | "Phase 01 interview 01/2: both rule skills write one model; a pluggable kind list was the alternative. Reach: B-1 — later rule skills must use the set <br/> B-6 — extends `2026-12-14.format_changes_stay_additive` to the rule model. Decided by the Architect in the review round (question [ADR 2026-12-19.fixed_rule_kinds_additive], log.md 22:55), accepting the delegate's proposal (DD-2)." |
+| **Crosses** | no — the fence allows a new kind by an additive version; the format name stays `speccen.ontology.rules/1` because no reader breaks |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-7"></a>
+## FR-7 — rule id and record format
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Decision** | [03/4] — [DD-6](#dd-6) |
+| **Fence** | `2026-12-19.rule_id_and_record_format` — Id `<kind>:<subject>[@<where>][#<8-hex sha1 of the normalised condition>]`, the hash only where a rule has no name; record keys `id`, `family`, `kind`, `statement`, `governs`, `enforced_at`, `provenance`; DD-2's lifecycle/transition written as two record kinds. |
+| **Why it stands** | "Phase 04 interview 04/1: certifications, readers and the later behaviour skill refer to rules by id; a re-run must not renumber them. Reach: B-1 — the behaviour skill, certifications and every reader use these ids and this record. Decided by the Architect in the review round (question [ADR 2026-12-19.rule_id_and_record_format], log.md 22:55), accepting the delegate's proposal (DD-16)." |
+| **Crosses** | no — the new ids follow the pattern; existing ids do not change |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-8"></a>
+## FR-8 — shared rule model module
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Decision** | [03/1] — [DD-3](#dd-3) |
+| **Fence** | `2026-12-19.shared_rule_model_module` — A shared module `skills/arch/rule_model.py` (format name, families, kinds, rule-id builder, validation), loaded by path like `ontology_index.py`, and its format described in `skills/arch/rule-model.md`, which both rule skills and `references/system-ontology.md` point to. |
+| **Why it stands** | "Phase 03 interview 03/1 (O-3): `skills/arch/` shares code only through `ontology_index.py`, loaded by path. Reach: B-1 — the later behaviour skill must use this module and format. Decided by the Architect in the review round (question [ADR 2026-12-19.shared_rule_model_module], log.md 22:55), accepting the delegate's proposal (DD-7)." |
+| **Crosses** | no — shared code goes in modules in `skills/arch/`, loaded by path |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-9"></a>
+## FR-9 — generated ste explanation
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Decision** | [03/8] — [DD-10](#dd-10) |
+| **Fence** | `2026-12-20.generated_ste_explanation` — a new optional rule key `explanation`, generated from the rule's facts by one fixed STE template per kind (at most 20 words per sentence outside code spans, no added meaning), shown in the summary, the entity pages and the view; the agent's `statement` stays and is required in STE. |
+| **Why it stands** | "Repair 2 (log.md 00:02, 00:05): rules showed only their ids; statements came only from the agent step, which does not always run, and STE was not required. Reach: B-1 — the behaviour skill must explain its rules the same way. Decided by the Architect ("ok also agree with proposals", log.md 00:45), accepting the delegate's proposal (DD-23)." |
+| **Crosses** | no — `explanation` and `statement` stay as they are; the DSL text is a third text |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-10"></a>
+## FR-10 — integration rule ids
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Decision** | [03/4] — [DD-6](#dd-6) |
+| **Fence** | `2026-12-20.integration_rule_ids` — In the standing form `<kind>:<subject>[@<where>][#<hash>]`: `gate:<From>-><To>#<hash of the condition>`; `route:<From>#<hash of the condition or switch expression>` (its branches listed in a `branches` key); `reject:<From>#<hash>` for a guard that throws or returns, `reject:<Model>@<Validator>` for a validator, `reject:<Model>.<Property>@<Attribute>` for an attribute; `sequence:<From>@catch#<hash of the catch header>` (keys `protects`, `undoes`) and `sequence:<Event>=><Handler>.<Method>` for an event handler chain; `derive:<From>-><To>.<parameter>`. `<From>` and `<To>` are `<Component>.<Method>`. |
+| **Why it stands** | "Phase 03 interview 03/5: Basis: standing decision `2026-12-19.rule_id_and_record_format` (ids from what a rule governs; hash only where a rule has no name); DD-1, DD-8. Alternatives: (a) Sequential ids (break on re-run). (b) Ids from `file:line` (break on any edit). Reach: B-1 — certifications, readers and later layers refer to rules by these ids. Decided by the Architect in the review round (question [R/7 \| ADR 2026-12-20.integration_rule_ids], log.md 08:53), accepting the delegate's proposal (DD-12)." |
+| **Crosses** | no — the five existing patterns stay |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-11"></a>
+## FR-11 — request validation is reject
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Decision** | [03/4] — [DD-6](#dd-6) |
+| **Fence** | `2026-12-20.request_validation_is_reject` — Yes. What ends an operation before it calls the next component is `reject`; a condition over an entity's properties that must always hold is the domain skill's `invariant`. |
+| **Why it stands** | "Phase 01 interview 01/3: Options: split as proposed; all validation is `reject`; all validation is `invariant`. `rule-model.md`: `reject` "ends the operation"; `invariant` is "a condition over two or more properties (or columns) of one entity that must hold". Reach: B-1 — sets the boundary between the two rule skills <br/> B-6 — extends the standing decision `2026-12-19.state_and_component_side_of_a_rule`. Decided by the Architect in the review round (question [R/3 \| ADR 2026-12-20.request_validation_is_reject], log.md 08:53), accepting the delegate's proposal (DD-3)." |
+| **Crosses** | no — `limit` is for values in a calculation; request validation stays `reject` |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-12"></a>
+## FR-12 — view links to the owning layer
+
+|     | Info |
+| --- | --- |
+| **Phase** | Compliance & Review |
+| **When** | 2026-12-24 14:51 UTC |
+| **Decision** | [03/8] — [DD-10](#dd-10) |
+| **Fence** | `2026-12-20.view_links_to_the_owning_layer` — Link. The behaviour view and pages link to the components view (`#o=`, `#c=`, `#m=`) for the call chain, components and models, and draw no chain diagram of their own. One source per fact. |
+| **Why it stands** | "Phase 01 interview 01/2. Basis: files/analysis-report.md ("Linking keeps one source and is my recommendation"); the request text given to `/speccen:start` (log.md 09:03). The Architect did not answer the report's question in their own words. Alternatives: (a) embed a small chain diagram in each operation card; (b) both. Reach: B-1 — sets that a layer's view links to the layer that owns a fact instead of drawing it again; later layer views follow it. Decided by the Architect in the review round (question [R/1 \| ADR 2026-12-20.view_links_to_the_owning_layer], log.md 20:01), accepting the delegate's proposal (DD-2)." |
+| **Crosses** | no — each view shows only the rules of its own layer |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
