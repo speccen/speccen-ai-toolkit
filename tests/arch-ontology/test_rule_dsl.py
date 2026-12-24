@@ -11,6 +11,8 @@ import pathlib
 import random
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -1568,7 +1570,151 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
         self.assertIn("dsl_gap", check("Notes", "MaxLength"))
         self.assertIn("one time", self.one(model, "reject:PlaceOrderRequest@TimeValidator").get("dsl_gap", ""))
 
+    # 2026-12-24.rule_dsl_column/T-33
+    def test_a_condition_inside_an_expression(self):
+        call = "await _customers.Get(order.Id)"
+        decided = {"Types": f"var d = b ? new Dictionary<int, string>() : {call};", "Nested": f"var d = b ? new Dictionary<int, List<string>>() : {call};",
+                   "Argument": f"Keep(b ? Make<int, string>() : {call});", "Second": f"Keep(1, b ? Make<int, string>() : {call});",
+                   "Tuple": f"Keep(b ? new Dictionary<(int, int), string>() : {call});", "Two": f"int x = 1, y = b ? Make<int, string>(x) : {call};",
+                   "Or": f"var d = b || Make<int, string>(1) || {call};", "Else": f"var d = found ?? Make<int, string>(1) ?? {call};",
+                   "Query": f"var d = from x in xs where x.Open orderby x.Date, x.Id select {call};",
+                   "InCall": f"Keep(from x in xs where x.Open orderby x.Date, x.Id select {call});",
+                   "Cached": "var d = await _cache.GetOrCreateAsync(order.Id, _ => _customers.Get(order.Id));", "Added": "var d = map.GetOrAdd(order.Id, _ => _customers.Get(order.Id));",
+                   "Updated": "map.AddOrUpdate(order.Id, _ => _customers.Get(order.Id), (k, v) => v);", "Lazy": "var d = LazyInitializer.EnsureInitialized(ref cache, () => _customers.Get(order.Id));",
+                   "Own": "await _policy.WhenOpen(() => _customers.Get(order.Id));", "Hooked": "builder.Configure(o => _customers.Get(order.Id));"}
+        always = {"Plain": f"var d = {call};", "Before": f"Keep(b ? 1 : 2, {call});", "Generic": f"var d = new Dictionary<int, string>({call});",
+                  "Smaller": f"Keep(order.Total < 3, order.Total > 2, {call});", "Object": f"var d = new Pair {{ A = b ? 1 : 2, B = {call} }};",
+                  "Ran": "await Task.Run(() => _customers.Get(order.Id));", "Tried": "await _retry.ExecuteAsync(() => _customers.Get(order.Id));",
+                  "Items": "var d = ids.Select(i => _customers.Get(i)).ToList();"}
+        model = self.behaviour("".join(f"\n    public async Task {n}(Order order, bool a, bool b) {{ if (a) {{ {x} }} }}\n" for n, x in {**decided, **always}.items()))
+        gate = lambda n: self.one(model, f"gate:OrderManager.{n}->CustomerAccess.Get")
+        for name in decided:
+            self.assertIn("dsl_gap", gate(name), f"{name}: {gate(name).get('dsl')}")
+        for name in always:
+            self.assertEqual(gate(name).get("dsl"), f"on OrderManager.{name}\nwhen a\ncall CustomerAccess.Get", f"{name}: {gate(name).get('dsl_gap')}")
+        made = "new Order { Status = OrderStatus.Draft }"
+        decided = {"Types": f"var o = b ? Lookup<long, Order>(1) : {made};", "Query": f"var o = (from x in xs where x.Open orderby x.Date, x.Id select {made}).ToList();",
+                   "Added": f"var o = map.GetOrAdd(1, _ => {made});"}
+        always = {"Plain": f"var o = {made};", "Before": f"Keep(b ? 1 : 2, {made});", "Items": f"var o = ids.Select(i => {made}).ToList();"}
+        model = self.domain("".join(f"\n    public void {n}(bool b) {{ {x} }}\n" for n, x in {**decided, **always}.items()))
+        write = lambda n: TD.rule(model, f"transition:Order.Status->Draft@OrderAccess.{n}")
+        for name in decided:
+            self.assertIn("dsl_gap", write(name), f"{name}: {write(name).get('dsl')}")
+        for name in always:
+            self.assertEqual(write(name).get("dsl"), f"on OrderAccess.{name}\nset Order.Status = OrderStatus.Draft", f"{name}: {write(name).get('dsl_gap')}")
 
+    # 2026-12-24.rule_dsl_column/T-34
+    def test_random_expressions(self):
+        rnd = random.Random(20261225)
+        always = ["Keep({}, order.Id)", "Keep(order.Id, {})", "Keep(b ? 1 : 2, {})", "Keep<int, string>({})", "new Pair<int, string>({})", "new Dictionary<int, object> {{ [1] = {} }}",
+                  "({})", "Keep(new List<int>(), {})", "new[] {{ {} }}", "Keep(order.Total < 3, order.Paid > 2, {})", "Keep(Make<int, string>(), {})", "Keep(x => x > 1, {})", "(1, {})"]
+        decided = ["b ? {} : null", "b ? new Dictionary<int, string>() : {}", "b ? Make<int, List<string>>(1, 2) : {}", "found ?? {}", "b && {}", "b || Make<int, string>(1) || {}",
+                   "map.GetOrAdd(1, _ => {})", "ids.Where(i => i > 1).Select(i => {})", "from d in ds where d.Open orderby d.Date, d.Id select {}", "b switch {{ true => 1, _ => {} }}",
+                   "found?.Keep({})", "Keep(b ? Make<int, string>() : {}, 1)", "(b, order.Total > 1 && {})"]
+        parts = ["var v = {};", "Keep({});", "v = {};", "int w = 1, v = {};", "var v = Make<int, string>({});", "return {};"]
+        bodies, truth = [], {}
+        for i in range(300):
+            text, runs = "await _customers.Get(order.Id)", True
+            for _ in range(rnd.randint(1, 4)):
+                form = rnd.choice(always + always + decided)
+                text, runs = form.format(f"({text})" if rnd.random() < 0.3 else text), runs and form in always
+            truth[f"Made{i}"] = (runs, text)
+            bodies.append(f"\n    public async Task<object> Made{i}(Order order, bool a, bool b) {{ if (a) {{ {rnd.choice(parts).format(text)} }} return null; }}\n")
+        model = self.behaviour("".join(bodies))
+        gates = {r["id"].split("->")[0].split(".")[-1]: r for r in model["rules"] if r["kind"] == "gate" and ".Made" in r["id"]}
+        self.assertEqual(set(gates), set(truth))
+        stated = 0
+        for name, (runs, text) in truth.items():
+            if "dsl" in gates[name]:
+                self.assertTrue(runs, f"{text}\n{gates[name]['dsl']}")
+                self.assertEqual(gates[name]["dsl"], f"on OrderManager.{name}\nwhen a\ncall CustomerAccess.Get")
+                stated += 1
+        self.assertGreater(stated, 60)
+        self.assertGreater(sum(not runs for runs, _ in truth.values()), 100)
+
+    # 2026-12-24.rule_dsl_column/T-35
+    def test_white_space_in_a_text(self):
+        lines = '@"in\n        progress"'
+        wide = {"Wide": '"A  B"', "Tab": '"A\\t B"', "Verbatim": '@"A  B"', "Raw": '"""A  B"""', "Lines": lines, "Narrow": '"A B"'}
+        code = "".join(f"\n    public void {n}(Invoice invoice, string code) {{ if (code   ==\n        {x}) {{ invoice.StatusCode = {x}; }} }}\n" for n, x in wide.items())
+        model = self.domain(code)
+        writes = {n: next(r for r in model["rules"] if r["id"].startswith("transition:Invoice.StatusCode->") and r["id"].endswith(f"@OrderAccess.{n}")) for n in wide}
+        for name, text in (("Wide", '"A  B"'), ("Tab", '"A\\t B"'), ("Verbatim", '"A  B"'), ("Narrow", '"A B"')):
+            self.assertEqual(writes[name].get("dsl"), f"on OrderAccess.{name}\nwhen code == {text}\nset Invoice.StatusCode = {text}", name)
+        self.assertNotIn('"A B"', writes["Raw"].get("dsl", ""))
+        self.assertIn("more than one line", writes["Lines"].get("dsl_gap", ""))
+        code = "".join(f"\n    public async Task {n}(Order order, string code) {{ if (code   ==\n        {x}) {{ await _mail.Send(order.Id); }} }}\n" for n, x in wide.items())
+        model = self.behaviour(code, {"Contracts/PlaceOrderRequest.cs": 'using System.ComponentModel.DataAnnotations;\nnamespace Shop.Contracts;\n'
+                                      'public class PlaceOrderRequest { [RegularExpression("^A  B$")] public string Code { get; set; } }\n'})
+        gates = {n: self.one(model, f"gate:OrderManager.{n}->MailAccess.Send") for n in wide}
+        self.assertIn('when code == "A  B"\n', gates["Wide"].get("dsl", ""))
+        self.assertIn('when code == "A B"\n', gates["Narrow"].get("dsl", ""))
+        self.assertIn("more than one line", gates["Lines"].get("dsl_gap", ""))
+        self.assertEqual(gates["Wide"]["id"].split("#")[1], gates["Narrow"]["id"].split("#")[1])  # an id ignores white space
+        self.assertNotIn("\n", gates["Lines"]["condition"])
+        self.assertIn("^A  B$", self.one(model, "reject:PlaceOrderRequest.Code@").get("dsl", ""))
+        for module, file in ((TD, "Access/OrderAccess.cs"), (TB, "Managers/OrderManager.cs")):
+            act = "order.Status = OrderStatus.Approved;" if module is TD else "await _mail.Send(order.Id);"
+            for value, source, stops in (("s3cret  value-7f3", '"s3cret  value-7f3"', 4), ("s3cret\n   value-7f3", '@"s3cret\n   value-7f3"', 4), ("other  value-1", '"s3cret  value-7f3"', 0)):
+                tmp, src = with_extra(module.FIXTURE, file, f"\n    public async Task Export(Order order, string key) {{ if (key == {source}) {{ {act} }} }}\n")
+                self.addCleanup(tmp.cleanup)
+                (src / "appsettings.Export.json").write_text(json.dumps({"Export": {"Key": value}}), encoding="utf-8")
+                ws = module.Workspace(source=src)
+                self.addCleanup(ws.close)
+                self.assertEqual(ws.run()[0], stops, f"{module.__name__} {value!r}")
+
+    # 2026-12-24.rule_dsl_column/T-36
+    def test_exits_hidden_calls_and_times(self):
+        thrown = 'throw new ArgumentException("x")'
+        heads = {"Each": f"foreach (var l in xs ?? {thrown}) {{ order.Total += 1; }}", "Test": f"if ((xs ?? {thrown}).Count > 3) {{ order.Total = 1; }}", "Loop": f"while (Next(xs ?? {thrown})) {{ order.Total += 1; }}",
+                 "Choice": f"switch (xs ?? {thrown}) {{ case null: order.Total = 1; break; }}", "Held": f"using (Open(xs ?? {thrown})) {{ order.Total = 1; }}",
+                 "Known": "ExceptionDispatchInfo.Capture(error).Throw();", "Given": "ExceptionDispatchInfo.Throw(error);"}
+        inside = {"Inside": f"foreach (var l in xs ?? {thrown}) {{ order.Status = OrderStatus.Approved; }}"}
+        code = "".join(f"\n    public void {n}(Order order, List<int> xs) {{ {x} order.Status = OrderStatus.Approved; }}\n" for n, x in heads.items())
+        code += "".join(f"\n    public void {n}(Order order, List<int> xs) {{ {x} }}\n" for n, x in inside.items())
+        model = self.domain(code)
+        for name in (*heads, *inside):
+            rule = TD.rule(model, f"transition:Order.Status->Approved@OrderAccess.{name}")
+            self.assertIn("can leave before", rule.get("dsl_gap", ""), f"{name}: {rule.get('dsl')}")
+        ends = {"Captured": "ExceptionDispatchInfo.Capture(ex).Throw();", "Direct": "ExceptionDispatchInfo.Throw(ex);", "Kept": "var kept = ExceptionDispatchInfo.Capture(ex); kept.Throw();"}
+        code = "".join(f"\n    public async Task {n}(Order order) {{ try {{ await _payments.Charge(order.Id, 1m); }} catch (Exception ex) {{ await _orders.Cancel(order.Id); {x} }} }}\n" for n, x in ends.items())
+        code += """
+    public async Task Both(Order order, bool a) { if (a) { await _mail.Send(order.Id); } else { await _audit.Log(order.Id); await Notify(order); } }
+    public async Task Unknown(Order order, bool a) { if (a) { await _mail.Send(order.Id); } else { await _audit.Log(order.Id); Tell(order); } }
+    public async Task Single(Order order, bool a) { if (a) { await _mail.Send(order.Id); } else { await _audit.Log(order.Id); } }
+    private async Task Notify(Order order) { await _shipping.Ship(order.Id); }
+"""
+        checks = {"Now": "DateTime.Now", "Today": "DateTime.Today", "Offset": "DateTimeOffset.Now", "Day": "DateTime.Now.Date", "Utc": "DateTime.UtcNow", "Year": "DateTime.Today.AddYears(-18)", "Clock": "clock.Now"}
+        model = self.behaviour(code, {f"Contracts/{n}Validator.cs": f"using FluentValidation;\nnamespace Shop.Contracts;\npublic class {n}Validator : AbstractValidator<PlaceOrderRequest> {{ public {n}Validator() {{ RuleFor(x => x.Due).GreaterThan({x}); }} }}\n"
+                                      for n, x in checks.items()})
+        for name in ends:
+            self.assertIn("dsl_gap", self.one(model, f"sequence:OrderManager.{name}@catch"), name)
+        for name in ("Both", "Unknown"):
+            self.assertIn("another call", self.one(model, f"route:OrderManager.{name}#").get("dsl_gap", ""), name)
+        self.assertIn("other: call AuditAccess.Log", self.one(model, "route:OrderManager.Single#").get("dsl", ""))
+        for name in checks:
+            self.assertIn("dsl_gap", self.one(model, f"reject:PlaceOrderRequest@{name}Validator"), name)
+
+    # 2026-12-24.rule_dsl_column/T-37
+    def test_a_long_comment(self):
+        parts = ["services . AddThing ( 1 ) ;", "Dictionary < int , string > map = new Dictionary < int , string > ( ) ;", "var name = order . Name ?? throw new ArgumentException ( ) ;",
+                 "foreach ( var l in order . Lines . Where ( z => z > 1 ) ) { order . Total += 1 ; }", "order . Status = OrderStatus . Approved ;"]
+        comment = "\n" + "        // the reason for this line, in a comment that a person wrote with care and with many words in it\n" * 20
+        model = {}
+        for name, between in (("short", " "), ("long", comment)):
+            tmp, src = with_extra(TD.FIXTURE, "Access/OrderAccess.cs", "\n    public void Note(Order order)\n    {\n" + "\n".join(x.replace(" ", between) for x in parts) + "\n    }\n")
+            self.addCleanup(tmp.cleanup)
+            load = f"import importlib.util as u; s = u.spec_from_file_location('scan', {str(ARCH / 'arch-ontology-components-domain/scripts/scan_domain.py')!r}); m = u.module_from_spec(s); s.loader.exec_module(m); m.scan({str(src)!r})"
+            try:
+                subprocess.run([sys.executable, "-c", load], check=True, capture_output=True, timeout=10)
+            except subprocess.TimeoutExpired:
+                self.fail(f"the scan with a {name} comment takes more than ten seconds")
+            ws = TD.Workspace(source=src)
+            self.addCleanup(ws.close)
+            self.assertEqual(ws.run()[0], 0)
+            model[name] = {r["id"]: r.get("dsl", "a gap") for r in ws.model()["rules"]}
+        self.assertEqual(model["short"], model["long"])
+        self.assertIn("require order.Name != null else throw ArgumentException", model["long"]["transition:Order.Status->Approved@OrderAccess.Note"])
 
 
 def cells(row):
