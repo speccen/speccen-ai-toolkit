@@ -796,8 +796,8 @@ public class FlatValidator : AbstractValidator<PlaceOrderRequest>
 class Body:
     """A random C# method body with one marked statement, as source text and as something that can run."""
 
-    def __init__(self, rnd, mark, kinds=("try",)):
-        self.rnd, self.mark, self.kinds = rnd, mark, kinds
+    def __init__(self, rnd, mark, kinds=("try",), more=()):
+        self.rnd, self.mark, self.kinds, self.more, self.state = rnd, mark, kinds, more, None
         self.tree = self.block(3, False, False)
         self.spots = []
         self.collect(self.tree)
@@ -826,7 +826,7 @@ class Body:
         return items
 
     def statement(self, depth, loop, switch):
-        kind = self.rnd.choice(["step", "if", "if", "if", "loop", "switch", "while", "do", "using", *self.kinds]) if depth else "step"
+        kind = self.rnd.choice(["step", "if", "if", "if", "loop", "switch", "while", "do", "using", *self.kinds]) if depth else self.rnd.choice(["step", *self.more])
         below = lambda lo=loop, sw=switch: self.block(depth - 1, lo, sw)
         if kind == "if":
             branches = [(self.condition(), below()) for _ in range(self.rnd.choice([1, 1, 1, 2]))]
@@ -842,7 +842,9 @@ class Body:
         if kind == "using":
             return ("using", [("using (var s = _db.Open())", below())])
         if kind == "switch":
-            return ("switch", [(labels, below(loop, True)) for labels in self.rnd.choice([((1,), (2, 3)), ((1,), (2,), (0,)), ((1, 2), ("default",))])])
+            return ("switch", [(labels, below(loop, True)) for labels in self.rnd.choice([((1,), (2, 3)), ((1,), (2,), (0,)), ((1, 2), ("default",)), (("1 when a",), (1,), (2, 3)), (("2 when b",), (1,), (2,))])])
+        if kind == "set":
+            return ("set", self.rnd.choice(["Closed", "Submitted"]))
         return ("step",)
 
     def source(self, items=None, pad="        "):
@@ -852,6 +854,8 @@ class Body:
                 out.append(f"{pad}n++;")
             elif x[0] == "mark":
                 out.append(pad + self.mark)
+            elif x[0] == "set":
+                out.append(f"{pad}order.Status = OrderStatus.{x[1]};")
             elif x[0] == "leave":
                 out.append(pad + {"throw": 'throw new InvalidOperationException("x")'}.get(x[1], x[1]) + ";")
             elif x[0] == "switch":
@@ -878,11 +882,13 @@ class Body:
                 return "mark"
             if x[0] == "leave":
                 return x[1]
+            if x[0] == "set":
+                self.state = x[1]
             if x[0] == "if":
                 block = next((b for head, b in x[1] if head == "else" or holds(head, env)), [])
                 end = self.run(env, block)
             elif x[0] == "switch":
-                block = next((b for labels, b in x[1] if env["k"] in labels or "default" in labels), [])
+                block = next((b for labels, b in x[1] if any(chosen(v, env) for v in labels)), [])
                 end = self.run(env, block)
                 end = None if end == "break" else end
             elif x[0] == "try":
@@ -896,6 +902,13 @@ class Body:
             if end:
                 return end
         return None
+
+
+def chosen(label, env):
+    if isinstance(label, str) and " when " in label:
+        value, condition = label.split(" when ")
+        return env["k"] == int(value) and holds(condition, env)
+    return label in ("default", env["k"])
 
 
 def holds(condition, env):
@@ -914,11 +927,15 @@ SIGNATURE = "(Order order, bool a, bool b, bool c, bool d, int k, int n, List<in
 
 
 class PathTests(unittest.TestCase):
-    def domain(self, extra):
+    def domain(self, extra, context=lambda text: text, schema=lambda text: text):
         tmp, src = with_extra(TD.FIXTURE, "Access/OrderAccess.cs", extra)
         self.addCleanup(tmp.cleanup)
-        ws = TD.Workspace(source=src)
-        self.addCleanup(ws.close)
+        for path, change in ((src / "Data" / "AppDbContext.cs", context), (None, schema)):
+            if path is None:
+                ws = TD.Workspace(source=src)
+                self.addCleanup(ws.close)
+                path = ws.onto / "data-stores" / "domainfixture" / "schema.json"
+            path.write_text(change(path.read_text(encoding="utf-8")), encoding="utf-8")
         code, _, err = ws.run()
         self.assertEqual(code, 0, err)
         model = ws.model()
@@ -1023,6 +1040,33 @@ class PathTests(unittest.TestCase):
                 self.assertEqual(gate and not stopped, body.run(env) == "mark", f"{env}\n{body.source()}\n" + "\n".join(r["dsl"] for r in own))
         self.assertGreater(checked, 10)
 
+        # a check between other statements, and an event after state changes
+        checks = {f"Made{i}": Body(rnd, f'if (order.Paid > order.Total + {i + 1000}) throw new ArgumentException("x"); order.Total = 3;') for i in range(60)}
+        events = {f"Sent{i}": Body(rnd, f"_mediator.Publish(new Sent{i}Event(1));", (), ("set", "set")) for i in range(90)}
+        model = self.domain("".join(f"\n    public void {n}{SIGNATURE}\n    {{\n{b.source()}\n    }}\n" for n, b in {**checks, **events}.items()))
+        found, sent = 0, 0
+        for r in model["rules"]:
+            if r["kind"] == "invariant" and "dsl" in r and r.get("throws") == "ArgumentException":
+                body, lines = checks[r["dsl"].split("\n")[0].split(".")[-1]], r["dsl"].split("\n")
+                found += 1
+                self.assertIn("order.Paid > order.Total", lines[-1])
+                for env in ENVIRONMENTS:
+                    self.assertEqual(text_holds("\n".join(lines[:-1]), env), body.run(env) == "mark", f"{env}\n{body.source()}\n{r['dsl']}")
+            if r["kind"] == "reaction" and "dsl" in r and r["event"].startswith("Sent"):
+                name = r["event"][:-5]
+                body, change = events[name], TD.rule(model, r["transition"])
+                self.assertIn("dsl", change)
+                sent += 1
+                path = "\n".join(x for x in r["dsl"].split("\n") if "Order.Status ==" not in x) + "\n" + change["dsl"]
+                for env in ENVIRONMENTS:
+                    body.state = None
+                    ran = body.run(env) == "mark"
+                    self.assertEqual(text_holds(path, env), ran, f"{env}\n{body.source()}\n{r['dsl']}")
+                    if ran:
+                        self.assertEqual(body.state, change["value"], f"{env}\n{body.source()}\n{r['dsl']}")
+        self.assertGreater(found, 12)
+        self.assertGreater(sent, 5)
+
     # 2026-12-24.rule_dsl_column/T-24
     def test_words_and_definitions(self):
         for word in ("CURRENT_DATE", "current_time", "LOCALTIMESTAMP", "CURRENT_USER", "SESSION_USER", "SYSTEM_USER", "user"):
@@ -1077,6 +1121,202 @@ class PathTests(unittest.TestCase):
                 self.assertEqual(got, code, f"{module.__name__} {value}: {err}")
                 if code:
                     self.assertIn("configuration value", err)
+
+    # 2026-12-24.rule_dsl_column/T-26
+    def test_a_value_from_a_call(self):
+        whole = {"Plain": "_pricing.Quote(q, t)", "Waited": "await _pricing.Quote(q, t)", "Bare": "(await _pricing.Quote(q, t).ConfigureAwait(false))"}
+        partly = {"Times": "_pricing.Quote(q, t) * 1.21m", "Round": "Math.Round(_pricing.Quote(q, t), 2)", "Part": "(await _customers.Get(1)).Total",
+                  "Not": "!_pricing.Quote(q, t)", "Else": "_pricing.Quote(q, t) ?? 0", "Member": "_pricing.Quote(q, t).Total", "Cast": "(int)_pricing.Quote(q, t)"}
+        code = "".join(f"\n    public async Task {n}(int q, string t)\n    {{\n        var price = {v};\n        await _payments.Charge(1, price);\n    }}\n"
+                       for n, v in {**whole, **partly}.items())
+        code += """
+    public async Task Twice(List<int> qs)
+    {
+        foreach (var q in qs) { var price = _pricing.Quote(q, "a"); await _payments.Charge(1, price); }
+        foreach (var q in qs) { var price = _customers.Get(q); await _orders.Create(q, price); }
+    }
+    public async Task Later(List<int> qs)
+    {
+        var price = _pricing.Quote(1, "a");
+        foreach (var q in qs) { await _payments.Charge(q, price); price = 0; }
+    }
+"""
+        model = self.behaviour(code)
+        for name in whole:
+            self.assertEqual(self.one(model, f"derive:OrderManager.{name}->PaymentAccess.Charge").get("dsl"),
+                             f"on OrderManager.{name}\ncall price = PricingEngine.Quote\ncall PaymentAccess.Charge(amount: price)")
+        for name in partly:
+            self.assertIn("calculates `price`", self.one(model, f"derive:OrderManager.{name}->PaymentAccess.Charge").get("dsl_gap", ""), name)
+        for target in ("PaymentAccess.Charge", "OrderAccess.Create"):
+            self.assertIn("more than one `price`", self.one(model, f"derive:OrderManager.Twice->{target}").get("dsl_gap", ""))
+        self.assertIn("changes `price`", self.one(model, "derive:OrderManager.Later->PaymentAccess.Charge").get("dsl_gap", ""))
+
+    # 2026-12-24.rule_dsl_column/T-27
+    def test_more_forms_of_a_path(self):
+        model, write = self.domain("""
+    public void Guarded(Order order, OrderStatus to)
+    {
+        switch (to)
+        {
+            case OrderStatus.Closed when order.Paid < 5: order.Total = 1; break;
+            case OrderStatus.Closed: order.Status = OrderStatus.Approved; break;
+        }
+    }
+    public void Apart(Order order, OrderStatus to)
+    {
+        switch (to)
+        {
+            case OrderStatus.Draft when order.Paid < 5: order.Total = 1; break;
+            case OrderStatus.Closed: order.Status = OrderStatus.Approved; break;
+        }
+    }
+    public void Kept(Order order) { Action mark = () => { order.Status = OrderStatus.Approved; }; if (order.Paid > 0) mark(); }
+    public void Kept2(Order order) { Action mark; mark = () => order.Status = OrderStatus.Approved; if (order.Paid > 0) mark(); }
+    public void Hooked(Order order) { _bus.Received += (s, e) => { order.Status = OrderStatus.Approved; }; }
+    public void Found(List<Order> orders) { orders.FindAll(IsOpen).ForEach(order => { order.Status = OrderStatus.Approved; }); }
+    public void Passed(Order order) { _db.Run(() => { order.Status = OrderStatus.Approved; }); }
+"""), "set Order.Status = OrderStatus.Approved"
+        found = {m: TD.rule(model, f"transition:Order.Status->Approved@OrderAccess.{m}") for m in ("Guarded", "Apart", "Kept", "Kept2", "Hooked", "Found", "Passed")}
+        self.assertEqual(found["Apart"].get("dsl"), f"on OrderAccess.Apart\nwhen to == OrderStatus.Closed\n{write}")
+        self.assertEqual(found["Passed"].get("dsl"), f"on OrderAccess.Passed\n{write}")
+        for m, part in {"Guarded": "earlier `case`", "Kept": "lambda", "Kept2": "lambda", "Hooked": "lambda", "Found": "list"}.items():
+            self.assertIn(part, found[m].get("dsl_gap", ""), m)
+        model = self.behaviour("""
+    public async Task Again(Order order, bool a, bool b)
+    {
+        if (b) { do { if (a) break; order.Total++; } while (await _mail.Send(order.Id)); }
+    }
+    public async Task Notify(Order order, bool a, bool b)
+    {
+        Func<Task> notify = async () => { if (a) { await _mail.Send(order.Id); } };
+        if (b) await notify();
+    }
+""")
+        self.assertIn("can leave", self.one(model, "gate:OrderManager.Again->MailAccess.Send").get("dsl_gap", ""))
+        self.assertIn("lambda", self.one(model, "gate:OrderManager.Notify->MailAccess.Send").get("dsl_gap", ""))
+
+    # 2026-12-24.rule_dsl_column/T-28
+    def test_request_checks_through_the_scanners(self):
+        model = self.behaviour("", {"Contracts/PlaceOrderRequest.cs": """using System.ComponentModel.DataAnnotations;
+namespace Shop.Contracts;
+public class PlaceOrderRequest
+{
+    [Range(1, 100)]
+    public int Quantity { get; set; }
+    [Range(1, 9)]
+    public int? Rank { get; set; }
+    public decimal? Discount { get; set; }
+    public int? Code { get; set; }
+    public int Count { get; set; }
+}
+""", "Contracts/MoreValidators.cs": """using FluentValidation;
+namespace Shop.Contracts;
+public class MoreValidator : AbstractValidator<PlaceOrderRequest>
+{
+    public MoreValidator()
+    {
+        RuleFor(x => x.Discount).LessThanOrEqualTo(40);
+        RuleFor(x => x.Code).NotEmpty();
+        RuleFor(x => x.Count).NotEmpty();
+        RuleFor(x => x.Quantity).LessThan(Limits.P);
+    }
+}
+"""})
+        self.assertEqual(self.one(model, "reject:PlaceOrderRequest.Quantity@Range").get("dsl"), "every PlaceOrderRequest:\n  require Quantity >= 1 && Quantity <= 100 else stop")
+        self.assertEqual(self.one(model, "reject:PlaceOrderRequest.Rank@Range").get("dsl"), "every PlaceOrderRequest:\n  require Rank == null || (Rank >= 1 && Rank <= 9) else stop")
+        self.assertEqual(self.one(model, "reject:PlaceOrderRequest@MoreValidator").get("dsl"), "every PlaceOrderRequest:\n  require Discount == null || Discount <= 40 else stop\n"
+                         "  require Code != null else stop\n  require Count != 0 else stop\n  require Quantity < Limits.P else stop")
+
+    # 2026-12-24.rule_dsl_column/T-29
+    def test_checks_and_events_after_other_statements(self):
+        model = self.domain("""
+    public void Settle(Order order, bool force)
+    {
+        if (force) { order.Status = OrderStatus.Closed; return; }
+        if (order.Paid > order.Total + 1) throw new InvalidOperationException("x");
+        order.Status = OrderStatus.Closed;
+    }
+    public void Sort(Order order, OrderStatus to)
+    {
+        switch (to)
+        {
+            case OrderStatus.Closed:
+                if (order.Paid > order.Total + 2) throw new InvalidOperationException("x");
+                order.Status = OrderStatus.Closed;
+                break;
+            case OrderStatus.Draft:
+                order.Status = OrderStatus.Draft;
+                break;
+        }
+    }
+    public void Decide(Order order, bool ok)
+    {
+        if (ok) { order.Status = OrderStatus.Approved; _mediator.Publish(new Accepted(1)); }
+        else { order.Status = OrderStatus.Draft; _mediator.Publish(new Refused(1)); }
+    }
+    public void Over(Order order) { order.Status = OrderStatus.Approved; order.Status = OrderStatus.Closed; _mediator.Publish(new Ended(1)); }
+    public void Before(Order order) { _mediator.Publish(new Started(1)); order.Status = OrderStatus.Approved; }
+    public void Perhaps(Order order, bool a) { if (a) { order.Status = OrderStatus.Approved; } _mediator.Publish(new Seen(1)); }
+""")
+        checks = {r["condition"][-1]: r for r in model["rules"] if r["kind"] == "invariant" and r.get("condition", "").startswith("order.Paid > order.Total +")}
+        self.assertEqual(checks["1"].get("dsl"), "on OrderAccess.Settle\nwhen !force\nrequire !(order.Paid > order.Total + 1) else throw InvalidOperationException")
+        self.assertEqual(checks["2"].get("dsl"), "on OrderAccess.Sort\nwhen to == OrderStatus.Closed\nrequire !(order.Paid > order.Total + 2) else throw InvalidOperationException")
+        event = lambda value, name: TD.rule(model, f"reaction:Order.Status->{value}=>{name}")
+        text = "on OrderAccess.{}\nwhen Order.Status == OrderStatus.{}\n{}publish {}"
+        self.assertEqual(event("Approved", "Accepted").get("dsl"), text.format("Decide", "Approved", "when ok\n", "Accepted"))
+        self.assertEqual(event("Draft", "Refused").get("dsl"), text.format("Decide", "Draft", "when !ok\n", "Refused"))
+        self.assertEqual(event("Closed", "Ended").get("dsl"), text.format("Over", "Closed", "", "Ended"))
+        for value, name in (("Draft", "Accepted"), ("Approved", "Refused"), ("Approved", "Ended"), ("Approved", "Started"), ("Approved", "Seen")):
+            self.assertIn("before the event", event(value, name).get("dsl_gap", ""), f"{value} {name}")
+
+    # 2026-12-24.rule_dsl_column/T-30
+    def test_code_that_the_text_cannot_show(self):
+        filtered = "modelBuilder.Entity<Order>().HasQueryFilter(o => !o.IsDeleted);"
+        model = self.domain("""
+    public int Kinds(Order order) { switch (order.Status) { case OrderStatus.Draft: return 1; case OrderStatus.Closed or OrderStatus.Submitted: return 2; } return 3; }
+    public int Nested(Order order, int k) { switch (order.Status) { case OrderStatus.Draft: switch (k) { case Limits: return 1; } return 1; } return 3; }
+    public int Compared(Order order) { if (order.Status == OrderStatus.Draft) return 1; if (order.Status is OrderStatus.Closed or OrderStatus.Submitted) return 2; return 3; }
+    public int Read(Order order) { if (order.Status == OrderStatus.Draft) return 1; Write(order.Status); return 3; }
+""", context=lambda text: text.replace(filtered, "if (Database.IsSqlite()) { " + filtered + " }"),
+                            schema=lambda text: text.replace("= 'Closed'::text))\", \"enforced\": true", "= 'Closed'::text))\", \"enforced\": false"))
+        self.assertIn("own condition", TD.rule(model, "visibility:Order@query-filter").get("dsl_gap", ""))
+        self.assertIn("does not enforce", TD.rule(model, "invariant:Order@ck_order_closed").get("dsl_gap", ""))
+        state = lambda m: TD.rule(model, f"state-dependent:Order.Status@OrderAccess.{m}")
+        self.assertIn("other values", state("Kinds").get("dsl_gap", ""))
+        self.assertIn("other values", state("Compared").get("dsl_gap", ""))
+        for m in ("Nested", "Read"):
+            self.assertEqual(state(m).get("dsl"), f"on OrderAccess.{m}\ndepends on Order.Status: OrderStatus.Draft")
+
+        model = self.behaviour("""
+    public async Task Layers(Order order)
+    {
+        try
+        {
+            try { await _payments.Charge(order.Id, 1); } catch (TimeoutException) { await _mail.Send(order.Id); }
+            await _shipping.Ship(order.Id);
+        }
+        catch (Exception) { await _orders.Cancel(order.Id); }
+    }
+    public async Task Own(Order order)
+    {
+        try { await _payments.Charge(order.Id, 1); if (order.Total > 5) throw new InvalidOperationException("x"); }
+        catch (InvalidOperationException) { await _orders.Cancel(order.Id); }
+    }
+""")
+        inner, outer = sorted((r for r in model["rules"] if r["id"].startswith("sequence:OrderManager.Layers")), key=lambda r: "OrderAccess.Cancel" in r["undoes"])
+        self.assertIn("on exception TimeoutException", inner.get("dsl", ""))
+        for r in (outer, self.one(model, "sequence:OrderManager.Own")):
+            self.assertIn("more than the record holds", r.get("dsl_gap", ""), r["id"])
+
+        for module, file in ((TD, "Access/OrderAccess.cs"), (TB, "Managers/OrderManager.cs")):
+            act = "order.Status = OrderStatus.Approved;" if module is TD else "if (order.Paid > 1) { await _mail.Send(order.Id); }"
+            tmp, src = with_extra(module.FIXTURE, file, f'\n    public async Task Export(Order order, string path)\n    {{\n        if (path == "tab\\there-77xyz") {{ order.Total = 1; return; }}\n        {act}\n    }}\n')
+            self.addCleanup(tmp.cleanup)
+            (src / "appsettings.Export.json").write_text(json.dumps({"Export": {"Folder": "tab\there-77xyz"}}), encoding="utf-8")
+            ws = module.Workspace(source=src)
+            self.addCleanup(ws.close)
+            self.assertEqual(ws.run()[0], 4, module.__name__)
+
 
 
 def cells(row):
