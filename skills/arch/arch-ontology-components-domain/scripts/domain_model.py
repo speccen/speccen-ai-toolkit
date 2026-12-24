@@ -36,6 +36,7 @@ def _load(path, name):
 
 
 RM = _load(HERE.parent.parent / "rule_model.py", "rule_model_for_domain")
+DT = _load(HERE.parent.parent / "rule_dsl_text.py", "rule_dsl_text_for_domain")
 
 
 def _base_type(type_text):
@@ -58,16 +59,33 @@ def _db(table, constraint, text, provenance="declared", reason=None):
 
 
 class _Rules:
-    """Rules by id; a second record with the same id adds its enforcement points and governed elements."""
+    """Rules by id; a second record with the same id adds its enforcement points and governed elements. The DSL
+    text comes from the facts of each record, before they are put together: two different texts give a gap."""
 
-    def __init__(self):
-        self.by_id = {}
+    def __init__(self, **facts):
+        self.by_id, self.facts, self.dsl, self.raw = {}, facts, {}, {}
 
-    def add(self, kind, subject, *, where=None, text=None, governs=(), enforced_at=(), **extra):
+    def add(self, kind, subject, *, where=None, text=None, governs=(), enforced_at=(), dsl=None, **extra):
         r = RM.make_rule(kind, subject, where=where, text=text, governs=governs, enforced_at=enforced_at)
+        have = self._add(r, extra)
+        facts = dict(self.facts, **(dsl or {}))
+        if kind == "state-dependent":  # its values are one list for the whole method
+            raw = self.raw.setdefault(r["id"], [])
+            raw += [x for x in facts["raw"] if x not in raw]
+            self.dsl[r["id"]] = DT.text(have, **dict(facts, raw=raw))
+            return have
+        new = DT.text(dict(r, **extra), **facts)
+        old = self.dsl.get(r["id"], new)
+        if where in ("default", "computed") and "dsl" in old:
+            new = new if "dsl" in new else old  # the database holds the value; EF Core repeats it
+        places = {(p.get("file"), p.get("line"), p.get("table")) for p in have["enforced_at"] if " → " not in p.get("text", "")}
+        self.dsl[r["id"]] = DT.merge(old, new, len(places))
+        return have
+
+    def _add(self, r, extra):
         have = self.by_id.get(r["id"])
         if have is None:
-            r.update(extra)
+            r.update({k: list(v) if isinstance(v, list) else v for k, v in extra.items()})
             self.by_id[r["id"]] = r
             return r
         for g in r["governs"]:
@@ -206,6 +224,22 @@ def _guard_from(guard, var, prop):
     return None
 
 
+def _path_to_guard(path, guard):
+    """The conditions around a guard, from the conditions of the statement that it guards."""
+    around = []
+    for item in path:
+        if item.get("gap"):
+            return [item]
+        terms = item.get("terms") or []
+        if item.get("exit") == "throw" and item["line"] == guard["line"] and item["text"] == guard["text"]:
+            return around
+        if terms and terms[-1] == [False, guard["text"]] and item["line"] == guard["line"]:
+            return around + ([{"line": item["line"], "terms": terms[:-1]}] if terms[:-1] else [])
+        if not item.get("exit"):
+            around.append(item)
+    return [{"line": guard["line"], "gap": "The code does not show every condition around this check."}]
+
+
 # ------------------------------------------------------------------------------------------- build
 
 def build(facts, components, schema=None, certified=None, proposals=None, components_sha256=None):
@@ -221,7 +255,13 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
     component_names = {c["name"] for c in components.get("components", [])}
     chains = components.get("method_chains") or {}
     calls = components.get("calls", [])
-    rules = _Rules()
+    not_null = {f"{key}.{c['name']}" for key, t in tables.items() for c in t.get("columns", []) if not c.get("nullable", True)}
+    rules = _Rules(enums=set(enums), not_null=not_null)
+
+    def states_of(sp):
+        """The type of a state property and its members, as the DSL writes a state."""
+        t = _base_type(sp["type"])
+        return (t, enums[t]) if t in enums else ("bool" if t in ("bool", "Boolean") else None, ())
 
     def ops_reaching(method):
         return sorted(k for k in operations if k == method or method in (chains.get(k) or {}).get("reaches", []))
@@ -247,7 +287,8 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         var = w["receiver"].split(".")[0]
         point_prov = RM.weakest([eprov, sp["provenance"]])
         base_point = _code(w["file"], w["line"], w["text"], point_prov, None if point_prov == "declared" else ereason if eprov != "declared" else sp["reason"])
-        guards = [{"kind": g["kind"], "text": g["text"], "line": g["line"], "file": w["file"], "throws": g["throws"]} for g in w["guards"]]
+        guards = [{"kind": g["kind"], "text": g["text"], "line": g["line"], "file": w["file"], "throws": g["throws"],
+                   **({"chained": True} if g.get("chained") else {})} for g in w["guards"]]
         from_states = sorted({s for s in (_guard_from(g, var, w["property"]) for g in w["guards"]) if s})
         enum_t = _base_type(sp["type"])
         resolved = []  # (value, provenance, operations, extra points, reason)
@@ -299,6 +340,8 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
             if w["type"] in entities and not ops:
                 attention.append(f"`{key}` is written in the entity method `{writer}`: entity methods are not traced to operations.")
             r = rules.add("transition", f"{key}->{value}", where=writer, governs=governs, enforced_at=[p] + extra_points,
+                          dsl={"path": w["path"], "enum": states_of(sp), "value": w["value_text"],
+                               "parameter": w["value"] if w["value_kind"] == "parameter" else None},
                           value=value, guards=guards, **({"from": from_states} if from_states else {}))
             transitions.setdefault(key, []).append(r["id"])
 
@@ -362,7 +405,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         col_ref = f"{tkey}.{col}" if col else None
         governs = [{"type": "entity", "ref": sp["entity"]}, {"type": "property", "ref": key}] + \
                   ([{"type": "column", "ref": col_ref}] if col_ref else [])
-        rules.add("lifecycle", key, governs=governs, enforced_at=points,
+        rules.add("lifecycle", key, governs=governs, enforced_at=points, dsl={"enum": states_of(sp)},
                   states=[{"value": v, "sources": states[v]} for v in order],
                   transitions=sorted(transitions.get(key, [])), held_as_data=held)
 
@@ -381,6 +424,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
                           governs=[{"type": "entity", "ref": ename}] + [{"type": "property", "ref": f"{ename}.{m}"} for m in sorted(members)]
                           + [{"type": "method", "ref": f"{w['type']}.{w['method']}"}],
                           enforced_at=[_code(w["file"], g["line"], g["text"])], condition=g["text"],
+                          dsl={"path": _path_to_guard(w["path"], g)},
                           throws=g["throws"])
     for ename, e in sorted(entities.items()):
         tkey, table = _find_table(tables, e)
@@ -423,14 +467,17 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
                 rules.add("side-effect", f"{ename}.{w['property']}", where=where,
                           governs=[{"type": "property", "ref": f"{ename}.{w['property']}"}, {"type": "method", "ref": where}],
                           enforced_at=[_code(w["file"], w["line"], w["text"])], effect=effect, when=when,
+                          dsl={"path": w["path"], "value": w["value_text"]},
                           hook=hook["kind"])
     for ename, e in sorted(entities.items()):
         tkey, table = _find_table(tables, e)
         colmap = {p.get("column"): p["name"] for p in e.get("properties", []) if p.get("column")}
         for c in (table or {}).get("columns", []):
             subject = f"{ename}.{colmap.get(c['name'], c['name'])}"
+            ptype = next((p.get("type") for p in e.get("properties", []) if p.get("column") == c["name"]), None)
+            boolean = {"boolean": _base_type(ptype) in ("bool", "Boolean") or c.get("type") in ("bit", "boolean")}
             if c.get("default") is not None:
-                rules.add("side-effect", subject, where="default",
+                rules.add("side-effect", subject, where="default", dsl=boolean,
                           governs=[{"type": "column", "ref": f"{tkey}.{c['name']}"}],
                           enforced_at=[_db(tkey, f"default of {c['name']}", str(c["default"]))], effect=f"database default {c['default']}")
             if c.get("computed"):
@@ -499,7 +546,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         rules.add("state-dependent", key, where=where,
                   governs=[{"type": "property", "ref": key}, {"type": "component", "ref": c["type"]}, {"type": "method", "ref": where}],
                   enforced_at=[_code(c["file"], c["line"], c["text"], hit[1], None if hit[1] == "declared" else hit[2])],
-                  values=c["values"], form=c["form"])
+                  values=c["values"], form=c["form"], dsl={"raw": c["raw"]})
 
     # --- reactions: an event raised in the method of a transition
     handlers = {}
@@ -514,6 +561,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
                     rules.add("reaction", f"{key}->{t['value']}=>{raise_['event']}",
                               governs=[{"type": "property", "ref": key}, {"type": "method", "ref": writer}],
                               enforced_at=[_code(raise_["file"], raise_["line"], f"{raise_['verb']}(new {raise_['event']}(…))")],
+                              dsl={"path": raise_["path"], "enum": states_of(sprops[key])},
                               event=raise_["event"], transition=rid, handlers=sorted(handlers.get(raise_["event"], [])))
 
     # --- STE explanations, from the facts only
@@ -521,6 +569,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
               if r["kind"] == "side-effect" and r.get("hook")}
     for r in rules.by_id.values():
         r["explanation"] = explain(r, hooked)
+        r.update(rules.dsl[r["id"]])
 
     # --- statements, certification
     statements = ((proposals or {}).get("statements") or {})
@@ -565,6 +614,8 @@ def _names(items):
 def explain(r, hooked=()):
     """One STE explanation of a rule, from its facts only: short active sentences, code in backticks."""
     kind, subject = r["kind"], r["id"].split(":", 1)[1]
+    if kind not in KIND_ORDER:
+        return DT.explanation(r)
     where = subject.rsplit("@", 1)[1] if "@" in subject else None
     ops = [g["ref"] for g in r["governs"] if g["type"] == "operation"]
     methods = [g["ref"] for g in r["governs"] if g["type"] == "method"]

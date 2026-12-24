@@ -16,9 +16,9 @@ names the form. The two layers pass what a record does not hold as keyword facts
     enums      names of the enums of the codebase            types     {"Model.Property": C# type}
     not_null   {"schema.table.column"} that cannot be empty  path      the conditions around and before a statement
     parameter  the parameter that holds the written value    enum      the enum type of the state property
-    raw        the compared values as the code writes them   nested    a line in a branch that has its own condition
-    throws     what a catch block throws                     boolean   the column is a yes/no column
-    points     the enforcement points to read                 value    the written value as the code writes it
+    raw        the compared values as the code writes them   nested    a line in a branch that does more than the record holds
+    throws     what a catch block throws ("" for `throw;`)   boolean   the column is a yes/no column
+    value      the written value as the code writes it
 """
 
 import importlib.util
@@ -1083,7 +1083,7 @@ def _sequence(rule, f):
     if f.get("nested"):
         raise Gap(f"The code at line {f['nested']} does more than the record holds.")
     if rule.get("always") is not None:
-        return [f"on {head}"] + _handled(rule["protects"], "always", [f"call {c}" for c in rule["always"]])
+        return _with_path([f"on {head}"], f.get("path"), _handled(rule["protects"], "always", [f"call {c}" for c in rule["always"]]), f["enums"])
     if rule.get("filter"):
         raise Gap(f"The catch has the filter `{rule['filter']}`; a handler in the DSL has no filter.")
     if "throws" in f:
@@ -1094,7 +1094,7 @@ def _sequence(rule, f):
         throws = None
     end = [] if throws is None else ["throw" if throws == "" else f"throw {throws}"]
     handler = "on exception" + (f" {rule['catches']}" if rule.get("catches") else "")
-    return [f"on {head}"] + _handled(rule["protects"], handler, [f"call {c}" for c in rule["undoes"]] + end)
+    return _with_path([f"on {head}"], f.get("path"), _handled(rule["protects"], handler, [f"call {c}" for c in rule["undoes"]] + end), f["enums"])
 
 
 def _derive(rule, f):

@@ -15,9 +15,11 @@ changed. A fact is reported only where a pattern states it with certainty, at it
                          own method, with its arguments (literal, parameter, local-from-call,
                          expression, other), the innermost if / else / switch branch around it, and
                          the try / catch / finally part it sits in
-                chains   if / else if / else chains and switch statements, with each branch's condition
+                chains   if / else if / else chains and switch statements, with each branch's condition;
+                         `falls_through` on a case label that runs the code of the next label
                 exits    guard clauses `if (…) throw new X(…);` and `if (…) return …;`
-                tries    try statements with their catch clauses (type, rethrow) and finally block
+                tries    try statements with their catch clauses (type, filter, rethrow) and finally block
+                a site, an exit and a chain have a `path`: the conditions of the branches around them
   validators  classes based on FluentValidation's AbstractValidator<T>, with their RuleFor statements
   events      event types, handlers and raises, as scan_domain.py reads them
 """
@@ -31,8 +33,6 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 SCAN_DOMAIN = HERE.parent.parent / "arch-ontology-components-domain" / "scripts" / "scan_domain.py"
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
-SWITCH = re.compile(r"\bswitch\s*\(")
-CASE_LABEL = re.compile(r"\b(?:case\s+(?P<val>[^:]+?)|(?P<default>default))\s*:")
 TRY = re.compile(r"\btry\s*\{")
 RETURN = re.compile(r"\s*\{?\s*return\b")
 VALIDATOR = re.compile(r"\bAbstractValidator\s*<\s*(?P<model>[\w.]+)\s*>")
@@ -49,78 +49,11 @@ def _load_domain():
 
 DOM = _load_domain()
 CS = DOM.CS
+_skip_ws, _word_at, _chains = DOM._skip_ws, DOM._word_at, DOM._chains
 
 
 def _squash(text):
     return " ".join(text.split())
-
-
-def _skip_ws(s, k, limit):
-    while k < limit and s[k].isspace():
-        k += 1
-    return k
-
-
-def _word_at(s, k, word):
-    return s.startswith(word, k) and (k + len(word) >= len(s) or not (s[k + len(word)].isalnum() or s[k + len(word)] == "_"))
-
-
-def _body_end(s, start, limit):
-    """End offset (exclusive) of the statement or block that starts at start."""
-    if start < limit and s[start] == "{":
-        return CS.match_brace(s, start) + 1
-    if _word_at(s, start, "if"):
-        return _if_end(s, start, limit)
-    return DOM._statement_end(s, start, limit) + 1
-
-
-def _if_end(s, at, limit):
-    open_paren = s.index("(", at)
-    k = _skip_ws(s, CS.match_paren(s, open_paren) + 1, limit)
-    k = _body_end(s, k, limit)
-    j = _skip_ws(s, k, limit)
-    if _word_at(s, j, "else"):
-        return _body_end(s, _skip_ws(s, j + 4, limit), limit)
-    return k
-
-
-def _chains(src, span):
-    """if / else if / else chains and switch statements in a method body, each branch with its span."""
-    s, code, out = src.struct, src.code, []
-    for m in DOM.GUARD.finditer(s, span[0], span[1]):
-        if re.search(r"\belse\s*$", s[span[0]:m.start()]):
-            continue
-        branches, k = [], m.start()
-        while True:
-            open_paren = s.index("(", k)
-            close = CS.match_paren(s, open_paren)
-            body = _skip_ws(s, close + 1, span[1])
-            end = _body_end(s, body, span[1])
-            branches.append({"when": _squash(code[open_paren + 1:close]), "line": src.line(k), "start": body, "end": end})
-            j = _skip_ws(s, end, span[1])
-            if not _word_at(s, j, "else"):
-                break
-            j = _skip_ws(s, j + 4, span[1])
-            if _word_at(s, j, "if"):
-                k = j
-                continue
-            branches.append({"when": "else", "line": src.line(j), "start": j, "end": _body_end(s, j, span[1])})
-            break
-        out.append({"kind": "if", "line": src.line(m.start()), "expr": branches[0]["when"], "branches": branches})
-    for m in SWITCH.finditer(s, span[0], span[1]):
-        close = CS.match_paren(s, m.end() - 1)
-        brace = s.find("{", close)
-        if brace < 0 or brace >= span[1]:
-            continue
-        end = CS.match_brace(s, brace)
-        labels = [c for c in CASE_LABEL.finditer(s, brace + 1, end) if not DOM._enclosing(s, (brace + 1, c.start()), c.start())]
-        branches = []
-        for i, c in enumerate(labels):
-            stop = labels[i + 1].start() if i + 1 < len(labels) else end
-            when = "default" if c.group("default") else "case " + _squash(code[c.start("val"):c.end("val")])
-            branches.append({"when": when, "line": src.line(c.start()), "start": c.end(), "end": stop})
-        out.append({"kind": "switch", "line": src.line(m.start()), "expr": _squash(code[m.end():close]), "branches": branches})
-    return out
 
 
 def _exits(src, span):
@@ -142,6 +75,18 @@ def _exits(src, span):
     return out
 
 
+def _leaves(body):
+    """What a catch block throws, when that is certain: `throws` is "" for `throw;`, or a type name. `unclear` when the
+    block returns, throws in an inner block, or throws in more than one place."""
+    words = re.findall(r"\b(?:throw|return|continue|break|goto)\b", body)
+    if not words:
+        return {"throws": None}
+    m = re.search(r"\bthrow(?:\s+new\s+(?P<type>[\w.]+)\s*\((?:[^()]|\([^()]*\))*\))?\s*;\s*$", body)
+    if len(words) != 1 or not m:
+        return {"throws": None, "unclear": True}
+    return {"throws": DOM._short(m["type"]) if m["type"] else ""}
+
+
 def _tries(src, span):
     """try statements: the try block, each catch clause (header, type, rethrow) and the finally block."""
     s, out = src.struct, []
@@ -159,12 +104,19 @@ def _tries(src, span):
                 words = s[j + 1:close].split()
                 ctype = DOM._short(words[0]) if words else None
                 j = _skip_ws(s, close + 1, span[1])
+            condition = None
             if _word_at(s, j, "when"):
-                j = _skip_ws(s, CS.match_paren(s, s.index("(", j)) + 1, span[1])
+                open_paren = s.index("(", j)
+                close = CS.match_paren(s, open_paren)
+                condition = _squash(src.code[open_paren + 1:close])
+                j = _skip_ws(s, close + 1, span[1])
             block_end = CS.match_brace(s, j)
             body = s[j + 1:block_end]
             entry["catches"].append({"header": f"catch ({ctype})" if ctype else "catch", "type": ctype, "line": line,
-                                     "start": j, "end": block_end + 1, "rethrows": bool(re.search(r"\bthrow\b", body))})
+                                     "start": j, "end": block_end + 1, "rethrows": bool(re.search(r"\bthrow\b", body)),
+                                     **_leaves(body)})
+            if condition is not None:
+                entry["catches"][-1]["filter"] = condition
             k = _skip_ws(s, block_end + 1, span[1])
         if _word_at(s, k, "finally"):
             j = _skip_ws(s, k + 7, span[1])
@@ -211,6 +163,15 @@ def _innermost(chains, offset):
             if b["start"] <= offset < b["end"] and (best is None or b["end"] - b["start"] < best[2]):
                 best = (ci, bi, b["end"] - b["start"])
     return [best[0], best[1]] if best else None
+
+
+def _earlier(chains, offset):
+    """For an `else if` at offset: one entry with the conditions of the branches before it, which were false."""
+    for c in chains:
+        for i, b in enumerate(c["branches"]):
+            if c["kind"] == "if" and i and b["at"] == offset:
+                return [{"line": b["line"], "terms": [[True, x["when"]] for x in c["branches"][:i]]}]
+    return []
 
 
 def _block(tries, offset):
@@ -298,6 +259,15 @@ def scan(root):
                     x["args"] = [_argument(a, params, inits, [y for y in sites if y["offset"] < x["offset"]]) for a in x["args"]]
                     x["branch"] = _innermost(chains, x["offset"])
                     x["block"] = _block(tries, x["offset"])
+                    x["path"] = DOM._around(chains, x["offset"])
+                for x in exits:
+                    x["path"] = DOM._around(chains, x["offset"]) + _earlier(chains, x["offset"])
+                    x["block"] = _block(tries, x["offset"])
+                for x in tries:
+                    x["path"] = DOM._around(chains, x["try"][0])
+                for x in chains:
+                    x["path"] = DOM._around(chains, x["branches"][0]["at"]) if x["branches"] else []
+                    x["block"] = _block(tries, x["branches"][0]["at"]) if x["branches"] else None
                 facts["methods"].append({"type": name, "method": meth["name"], "file": src.rel, "line": meth["line"],
                                          "public": meth.get("public", False), "params": [p["name"] for p in meth["params"]],
                                          "locals": DOM._locals(src, span, meth["params"]),

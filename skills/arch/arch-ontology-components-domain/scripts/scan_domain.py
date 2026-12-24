@@ -13,7 +13,8 @@ with certainty, at its file:line. Facts:
   methods     per type and method: parameters, local variable types (declared, or `var x = …<DbSet>…`)
   writes      `<receiver>.<Property> = <value>;` and `new <Type> { <Property> = <value> }` in method
               bodies, with the value's kind (literal, member, parameter, other), the conditions of the
-              enclosing if / else if / case, and the guard clauses `if (…) throw new X(…)` before it
+              enclosing if / else if / case, and the guard clauses `if (…) throw new X(…)` before it; `path`
+              has every condition that must hold, or says why the code does not show it (_path)
   conditions  `switch (<receiver>.<Property>)` and `if (… <receiver>.<Property> ==|!= <value> …)`
   ef          HasQueryFilter, HasCheckConstraint, HasConversion, HasDefaultValue(Sql),
               HasComputedColumnSql, IsConcurrencyToken, IsRowVersion, ValueGeneratedOn…
@@ -46,6 +47,11 @@ ENTRIES = re.compile(r"\bEntries\s*<\s*(?P<type>" + IDENT + r")\s*>")
 RAISE = re.compile(r"\.\s*(?P<verb>Publish|Send|AddDomainEvent|Raise)\s*\(\s*new\s+(?P<event>" + IDENT + r")\s*\(")
 ENTITY_CALL = re.compile(r"\.\s*Entity\s*<\s*(?P<entity>[\w.]+)\s*>\s*\(\s*\)")
 PROPERTY_CALL = re.compile(r"\.\s*Property\s*\(\s*" + IDENT + r"\s*=>\s*" + IDENT + r"\s*\.\s*(?P<prop>" + IDENT + r")\s*\)")
+HEAD = re.compile(r"(?:foreach|for|while|using|lock|switch)\s*\(")
+ANY_SWITCH = re.compile(r"\bswitch\s*\(")
+CASE_LABEL = re.compile(r"\b(?:case\s+(?P<val>[^:]+?)|(?P<default>default))\s*:")
+LEAVE = re.compile(r"\b(?P<word>return|throw|goto|continue)\b")
+LAST = re.compile(r"(?:^|[;{}])\s*(?P<word>return|throw|goto|continue|break)\b[^;{}]*(?:\{[^{}]*\}[^;{}]*)*;\s*$")
 KEYWORDS = {"if", "for", "foreach", "while", "switch", "catch", "using", "lock", "return", "new", "await", "throw", "var",
             "case", "else", "do", "try", "finally", "yield", "in", "out", "ref", "is", "as", "default", "public", "private",
             "protected", "internal", "static", "readonly", "const"}
@@ -137,6 +143,160 @@ def _condition(src, start, limit):
     return {"text": _squash(src.code[m.end():close]), "line": src.line(m.start()), "end": close}
 
 
+def _skip_ws(s, k, limit):
+    while k < limit and s[k].isspace():
+        k += 1
+    return k
+
+
+def _word_at(s, k, word):
+    return s.startswith(word, k) and (k + len(word) >= len(s) or not (s[k + len(word)].isalnum() or s[k + len(word)] == "_"))
+
+
+def _body_end(s, start, limit):
+    """End offset (exclusive) of the statement or block that starts at start."""
+    if start < limit and s[start] == "{":
+        return CS.match_brace(s, start) + 1
+    if _word_at(s, start, "if"):
+        return _if_end(s, start, limit)
+    m = HEAD.match(s, start, limit)
+    if m:
+        return _body_end(s, _skip_ws(s, CS.match_paren(s, m.end() - 1) + 1, limit), limit)
+    return _statement_end(s, start, limit) + 1
+
+
+def _if_end(s, at, limit):
+    open_paren = s.index("(", at)
+    k = _skip_ws(s, CS.match_paren(s, open_paren) + 1, limit)
+    k = _body_end(s, k, limit)
+    j = _skip_ws(s, k, limit)
+    if _word_at(s, j, "else"):
+        return _body_end(s, _skip_ws(s, j + 4, limit), limit)
+    return k
+
+
+def _chains(src, span):
+    """if / else if / else chains and switch statements in a method body, each branch with its span; `leaves` when
+    the branch has a `return` or a `throw`."""
+    s, code, out = src.struct, src.code, []
+    for m in GUARD.finditer(s, span[0], span[1]):
+        if re.search(r"\belse\s*$", s[span[0]:m.start()]):
+            continue
+        branches, k = [], m.start()
+        while True:
+            open_paren = s.index("(", k)
+            close = CS.match_paren(s, open_paren)
+            body = _skip_ws(s, close + 1, span[1])
+            end = _body_end(s, body, span[1])
+            branches.append({"when": _squash(code[open_paren + 1:close]), "line": src.line(k), "at": k, "start": body, "end": end})
+            j = _skip_ws(s, end, span[1])
+            if not _word_at(s, j, "else"):
+                break
+            j = _skip_ws(s, j + 4, span[1])
+            if _word_at(s, j, "if"):
+                k = j
+                continue
+            branches.append({"when": "else", "line": src.line(j), "at": j, "start": j, "end": _body_end(s, j, span[1])})
+            break
+        out.append({"kind": "if", "line": src.line(m.start()), "expr": branches[0]["when"], "branches": branches})
+    for m in ANY_SWITCH.finditer(s, span[0], span[1]):
+        close = CS.match_paren(s, m.end() - 1)
+        brace = s.find("{", close)
+        if brace < 0 or brace >= span[1]:
+            continue
+        end = CS.match_brace(s, brace)
+        labels = [c for c in CASE_LABEL.finditer(s, brace + 1, end) if not _enclosing(s, (brace + 1, c.start()), c.start())]
+        branches = []
+        for i, c in enumerate(labels):
+            stop = labels[i + 1].start() if i + 1 < len(labels) else end
+            when = "default" if c.group("default") else "case " + _squash(code[c.start("val"):c.end("val")])
+            branches.append({"when": when, "line": src.line(c.start()), "at": c.start(), "start": c.end(), "end": stop})
+        # a label with nothing after it runs the code of the next label
+        for b, following in zip(branches, branches[1:]):
+            if not s[b["start"]:b["end"]].strip():
+                b["falls_through"] = following["when"]
+        out.append({"kind": "switch", "line": src.line(m.start()), "expr": _squash(code[m.end():close]), "branches": branches})
+    for b in (b for c in out for b in c["branches"]):
+        if re.search(r"\b(?:return|throw)\b", s[b["start"]:b["end"]]):
+            b["leaves"] = True
+    return out
+
+
+def _around(chains, offset):
+    """The conditions of the `if` branches and the `case` sections that hold an offset, the outer one first.
+    An `if` branch: {line, terms: [[negated, condition], …]}. A section: {line, switch, labels}. A place whose
+    condition the code does not show in one of these forms: {line, gap}."""
+    out = []
+    for c in sorted(chains, key=lambda c: c["branches"][0]["at"] if c["branches"] else 0):
+        for i, b in enumerate(c["branches"]):
+            if not b["start"] <= offset < b["end"]:
+                continue
+            if c["kind"] == "if":
+                terms = [[True, x["when"]] for x in c["branches"][:i]] + ([] if b["when"] == "else" else [[False, b["when"]]])
+                out.append({"line": b["line"], "terms": terms})
+                continue
+            first = i
+            while first and c["branches"][first - 1].get("falls_through"):
+                first -= 1
+            labels = [x["when"] for x in c["branches"][first:i + 1]]
+            if "default" in labels:
+                out.append({"line": b["line"], "gap": f"The code is in the `default` of `switch ({c['expr']})`."})
+            else:
+                out.append({"line": b["line"], "switch": c["expr"], "labels": [x[len("case "):] for x in labels]})
+    return out
+
+
+def _path(src, span, offset, chains=None):
+    """Every condition that must hold when the statement at offset runs: the enclosing `if` branches and `case`
+    sections, and the `if` statements before it that leave the method, in the order of the code. An `if` that
+    leaves: {line, exit: "throw" or "leave", text, throws}. Where the code can leave in another way, or the
+    statement is in a loop with its own condition or in a catch block, the list has one {line, gap}."""
+    s = src.struct
+    chains = _chains(src, span) if chains is None else chains
+    line, inside = src.line(offset), _enclosing(s, span, offset)
+    for brace in inside:
+        head = s[_header(s, brace, span[0]):brace]
+        if re.match(r"\s*catch\b", head):
+            return [{"line": line, "gap": "The code is in a `catch` block."}]
+    heads = [s[_header(s, b, span[0]):b] for b in inside] + [s[_header(s, offset, span[0]):offset]]
+    if any(re.match(r"\s*while\s*\(", h) or re.match(r"\s*foreach\s*\(.*\.\s*Where\s*\(", h, re.S) for h in heads):
+        return [{"line": line, "gap": "The code is in a loop that has its own condition."}]
+    found = [(x["line"], x) for x in _around(chains, offset)]
+    known = []  # the parts of the text before the statement where a way out is already in the list
+    for c in chains:
+        if not c["branches"]:
+            continue
+        holds = any(b["start"] <= offset < b["end"] for b in c["branches"])
+        if holds:
+            known += [(b["start"], b["end"]) for b in c["branches"] if not b["start"] <= offset < b["end"]]
+            continue
+        first = c["branches"][0]
+        if c["kind"] != "if" or len(c["branches"]) != 1 or first["end"] > offset:
+            continue
+        if any(b not in inside for b in _enclosing(s, span, first["at"])):
+            continue
+        body = s[first["start"]:first["end"]].strip()
+        last = LAST.search(body[1:-1] if body.startswith("{") else body)
+        if not last:
+            continue
+        item = {"line": first["line"], "exit": "leave", "text": first["when"], "throws": None}
+        if last["word"] == "throw":
+            t = re.search(r"\bthrow\s+new\s+([\w.]+)", last[0])
+            if t:
+                item.update(exit="throw", throws=_short(t.group(1)))
+        known.append((first["start"], first["end"]))
+        found.append((first["line"], item))
+    for m in LEAVE.finditer(s, span[0], offset):
+        at = m.start("word")
+        if any(a <= at < b for a, b in known) or re.search(r"\byield\s*$|\?\?\s*$|=>\s*$", s[span[0]:at]):
+            continue
+        blocks = [b for b in _enclosing(s, span, at) if b not in inside]
+        if m["word"] == "throw" and any(re.match(r"\s*catch\b", s[_header(s, b, span[0]):b]) for b in blocks):
+            continue
+        return [{"line": line, "gap": f"The code at line {src.line(at)} can leave the method before this statement."}]
+    return [x for _, x in sorted(found, key=lambda x: x[0])]
+
+
 def _guards(src, span, offset):
     """The conditions that guard a statement: enclosing if / else if / case, a braceless if directly
     before it, and guard clauses `if (…) throw new X(…);` earlier in the same method."""
@@ -149,6 +309,8 @@ def _guards(src, span, offset):
             c = _condition(src, head, brace)
             if c:
                 out.append({"kind": "if", "text": c["text"], "line": c["line"], "throws": None})
+                if re.match(r"\s*else\b", text):
+                    out[-1]["chained"] = True
         elif re.match(r"\s*else\s*$", text):
             out.append({"kind": "else", "text": "else", "line": src.line(brace), "throws": None})
         cases = [m for m in CASE.finditer(s, brace, offset) if not _enclosing(s, (brace + 1, offset), m.start())]
@@ -160,6 +322,8 @@ def _guards(src, span, offset):
     c = _condition(src, stmt, offset)
     if c and not s[c["end"] + 1:offset].strip().startswith("throw"):
         out.append({"kind": "if", "text": c["text"], "line": c["line"], "throws": None})
+        if re.match(r"\s*else\b", s[stmt:offset]):
+            out[-1]["chained"] = True
     # guard clauses before the statement, at the same or an outer block
     depth_here = len(_enclosing(s, span, offset))
     for m in GUARD.finditer(s, span[0], offset):
@@ -195,6 +359,7 @@ def _writes(src, span, params, owner, method):
     s = src.struct
     out = []
     names = {p["name"] for p in params}
+    chains = _chains(src, span)
     for m in ASSIGN.finditer(s, span[0], span[1]):
         recv = re.sub(r"\s|!", "", m.group("recv"))
         end = _statement_end(s, m.end(), span[1])
@@ -202,7 +367,7 @@ def _writes(src, span, params, owner, method):
         out.append({"type": owner, "method": method, "file": src.rel, "line": src.line(m.start("prop")),
                     "receiver": recv, "property": m.group("prop"), "text": _squash(src.code[m.start():end]),
                     "value_text": text, "value_kind": kind, "value": value, "guards": _guards(src, span, m.start()),
-                    "params": [p["name"] for p in params]})
+                    "path": _path(src, span, m.start(), chains), "params": [p["name"] for p in params]})
     for m in INIT.finditer(s, span[0], span[1]):
         close = CS.match_brace(s, m.end() - 1)
         for part_start, part in _parts(s, m.end(), close):
@@ -215,7 +380,7 @@ def _writes(src, span, params, owner, method):
             out.append({"type": owner, "method": method, "file": src.rel, "line": src.line(part_start + pm.start(1)),
                         "receiver": f"new {m.group('type')}", "initializer_of": m.group("type"), "property": pm.group(1),
                         "text": _squash(src.code[part_start:vend]), "value_text": text, "value_kind": kind, "value": value,
-                        "guards": _guards(src, span, m.start()), "params": [p["name"] for p in params]})
+                        "guards": _guards(src, span, m.start()), "path": _path(src, span, m.start(), chains), "params": [p["name"] for p in params]})
     return out
 
 
@@ -255,21 +420,23 @@ def _conditions(src, span, owner, method):
     for m in SWITCH.finditer(s, span[0], span[1]):
         brace = s.find("{", m.end())
         close = CS.match_brace(s, brace) if brace >= 0 else m.end()
-        values = []
+        values, raw = [], []
         for c in CASE.finditer(s, brace, close):
             v = c.group("val").strip('"')
             if v not in values:
                 values.append(v)
+                raw.append(re.sub(r"^case\s+|\s*:$", "", src.code[c.start():c.end()]))
         out.append({"type": owner, "method": method, "file": src.rel, "line": src.line(m.start()), "form": "switch",
-                    "receiver": m.group("recv"), "property": m.group("prop"), "values": values,
+                    "receiver": m.group("recv"), "property": m.group("prop"), "values": values, "raw": raw,
                     "text": _squash(src.code[m.start():CS.match_paren(s, s.index("(", m.start()))+1])})
     for g in GUARD.finditer(s, span[0], span[1]):
         close = CS.match_paren(s, g.end() - 1)
         cond_code = src.code[g.end():close]
         for c in COMPARE.finditer(s, g.end(), close):
-            val = re.sub(r"\s", "", src.code[c.start("val"):c.end("val")]).split(".")[-1].strip('"')
+            raw = src.code[c.start("val"):c.end("val")]
+            val = re.sub(r"\s", "", raw).split(".")[-1].strip('"')
             out.append({"type": owner, "method": method, "file": src.rel, "line": src.line(g.start()), "form": "if",
-                        "receiver": c.group("recv"), "property": c.group("prop"), "values": [val],
+                        "receiver": c.group("recv"), "property": c.group("prop"), "values": [val], "raw": [raw],
                         "text": _squash(cond_code)})
     return out
 
@@ -365,7 +532,8 @@ def scan(root):
                 facts["invocations"] += _invocations(src, span, name, meth["name"])
                 for r in RAISE.finditer(src.struct, span[0], span[1]):
                     facts["events"]["raises"].append({"type": name, "method": meth["name"], "event": r.group("event"),
-                                                      "verb": r.group("verb"), "file": src.rel, "line": src.line(r.start())})
+                                                      "verb": r.group("verb"), "file": src.rel, "line": src.line(r.start()),
+                                                      "path": _around(_chains(src, span), r.start())})
             if any(b == "INotification" for b in bases):
                 facts["events"]["types"].append({"name": name, "file": src.rel, "line": src.line(m.start("name"))})
             for b in CS.split_bases(m.group("bases")):

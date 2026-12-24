@@ -441,6 +441,34 @@ EXTRA_MANAGER = """
         if (order.Total > 7) throw new ArgumentException("x");
         await _audit.Log(order.Id);
     }
+
+    public async Task Inner(Order order, bool a, bool b)
+    {
+        if (a)
+        {
+            if (b) { await _mail.Send(order.Id); }
+            if (order.Total > 8) return;
+            await _audit.Log(order.Id);
+        }
+    }
+
+    public async Task Undo(Order order, bool a)
+    {
+        try { await _payments.Charge(order.Id, 1); }
+        catch (PaymentFailedException) { if (a) { await _orders.Cancel(order.Id); } }
+    }
+
+    public async Task Wrap(Order order)
+    {
+        try { await _payments.Charge(order.Id, 1); }
+        catch (PaymentFailedException) { await _orders.Cancel(order.Id); throw new ArgumentException("y"); }
+    }
+
+    public async Task Mixed(Order order, bool a, bool b)
+    {
+        if (a) { await _mail.Send(order.Id); if (b) { await _shipping.Ship(order.Id); } }
+        else { await _audit.Log(order.Id); }
+    }
 """
 EXTRA_ACCESS = """
     public async Task Step(long id, bool urgent)
@@ -457,6 +485,43 @@ EXTRA_ACCESS = """
         if (urgent) { order.Status = OrderStatus.Approved; }
         if (order.Paid > 0) { order.Status = OrderStatus.Approved; }
         await _db.SaveChangesAsync();
+    }
+
+    public async Task Early(long id, bool urgent)
+    {
+        var order = await _db.Orders.FindAsync(id);
+        if (urgent) return;
+        if (order.Paid < 0) { throw new InvalidOperationException("paid"); }
+        order.Status = OrderStatus.Approved;
+    }
+
+    public async Task Braceless(long id, bool urgent)
+    {
+        var order = await _db.Orders.FindAsync(id);
+        if (urgent) order.Paid = 1;
+        else order.Status = OrderStatus.Approved;
+    }
+
+    public async Task Inside(long id, List<int> marks)
+    {
+        var order = await _db.Orders.FindAsync(id);
+        foreach (var mark in marks) { if (mark > 3) return; }
+        order.Status = OrderStatus.Approved;
+    }
+
+    public async Task Sorted(long id, bool urgent)
+    {
+        var order = await _db.Orders.FindAsync(id);
+        switch (order.Paid)
+        {
+            case 1: order.Total = 1; break;
+            default: order.Status = OrderStatus.Approved; break;
+        }
+    }
+
+    public void Many(List<Order> orders)
+    {
+        foreach (Order order in orders.Where(o => o.Paid > 0)) { order.Status = OrderStatus.Approved; }
     }
 """
 
@@ -532,6 +597,13 @@ class LayerTests(unittest.TestCase):
         self.assertEqual(shared_case["dsl"], "on OrderManager.Notify\nwhen order.Status == OrderStatus.Placed || order.Status == OrderStatus.Paid\ncall MailAccess.Send")
         self.assertIn("`order.Status == OrderStatus.Placed`", shared_case["explanation"])
         self.assertIn("2 places", starting("reject:OrderManager.Twice")["dsl_gap"])
+        self.assertEqual(starting("gate:OrderManager.Inner->MailAccess.Send")["dsl"], "on OrderManager.Inner\nwhen a\nwhen b\ncall MailAccess.Send")
+        self.assertEqual(starting("reject:OrderManager.Inner")["dsl"], "on OrderManager.Inner\nwhen a\nrequire !(order.Total > 8) else return")
+        self.assertIn("more than the record holds", starting("sequence:OrderManager.Undo@catch")["dsl_gap"])
+        self.assertIn("catch", starting("gate:OrderManager.Undo->OrderAccess.Cancel")["dsl_gap"])
+        self.assertEqual(starting("sequence:OrderManager.Wrap@catch")["dsl"], "on OrderManager.Wrap\ncall PaymentAccess.Charge\n"
+                         "  on exception PaymentFailedException:\n    call OrderAccess.Cancel\n    throw ArgumentException")
+        self.assertIn("more than the record holds", starting("route:OrderManager.Mixed")["dsl_gap"])
         ws.close()
         tmp.cleanup()
 
@@ -541,8 +613,19 @@ class LayerTests(unittest.TestCase):
         self.assertEqual(code, 0, err)
         model = ws.model()
         one_of_two(self, model)
-        self.assertIn("else if", TD.rule(model, "transition:Order.Status->Approved@OrderAccess.Step")["dsl_gap"])
-        self.assertIn("2 places", TD.rule(model, "transition:Order.Status->Approved@OrderAccess.Both")["dsl_gap"])
+
+        def approved(method):
+            return TD.rule(model, f"transition:Order.Status->Approved@OrderAccess.{method}")
+        write = "set Order.Status = OrderStatus.Approved"
+        self.assertEqual(approved("Step")["dsl"], f"on OrderAccess.Step\nwhen !urgent && order.Paid > 0\n{write}")
+        self.assertTrue(approved("Step")["guards"][0]["chained"])
+        self.assertIn("2 places", approved("Both")["dsl_gap"])
+        self.assertEqual(approved("Early")["dsl"], "on OrderAccess.Early\nwhen !urgent\n"
+                         f"require !(order.Paid < 0) else throw InvalidOperationException\n{write}")
+        self.assertEqual(approved("Braceless")["dsl"], f"on OrderAccess.Braceless\nwhen !urgent\n{write}")
+        self.assertIn("can leave", approved("Inside")["dsl_gap"])
+        self.assertIn("default", approved("Sorted")["dsl_gap"])
+        self.assertIn("loop", approved("Many")["dsl_gap"])
         ws.close()
         tmp.cleanup()
 
