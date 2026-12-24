@@ -202,6 +202,7 @@ None. The deviation is local.
 | T-18 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
 | T-19 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
 | T-20 | green | pass | 760ea79 | `test_rule_dsl.py`, this test alone, exit 0 |
+| T-21 | green | pass | 50dce51 | one more assertion (`Named`), this test alone, exit 0 |
 | T-1 | mutant | killed | 760ea79 | a kind is missing |
 | T-2 | mutant | killed | 760ea79 | "can" and "cannot" change places |
 | T-3 | mutant | killed | 760ea79 | a range is accepted |
@@ -246,7 +247,7 @@ None. The deviation is local.
 | T-25 | mutant | killed | 760ea79 | the escaped form is not checked in the domain layer |
 | T-25 | mutant | killed | 760ea79 | the escaped form is not checked in the behaviour layer |
 
-All suites of the toolkit at 90e6e91: no unexpected failure, every suite ran, `scripts/check_guardrails.py` passes. One existing test, `test_accepted_difference_binary_file_that_is_valid_utf8`, cannot run on this Windows computer, because it creates a file with the reserved name `nul.dat`. This change does not touch it.
+All suites of the toolkit at 90e6e91 and at 760ea79: no unexpected failure, every suite ran, `scripts/check_guardrails.py` passes. One existing test, `test_accepted_difference_binary_file_that_is_valid_utf8`, cannot run on this Windows computer, because it creates a file with the reserved name `nul.dat`. This change does not touch it.
 
 <a id="outcome"></a>
 ## Outcome
