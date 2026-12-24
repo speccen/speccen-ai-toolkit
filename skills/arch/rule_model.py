@@ -18,7 +18,8 @@ FORMAT = "speccen.ontology.rules/1"
 PROVENANCE = ("declared", "inferred", "certified")
 FAMILIES = {
     "state": ("lifecycle", "transition", "invariant", "side-effect", "visibility", "state-dependent", "reaction"),
-    "integration": ("gate", "route", "reject", "sequence", "derive"),
+    "integration": ("gate", "route", "reject", "sequence", "derive", "failure", "transaction", "permission"),
+    "calculation": ("limit", "correction"),
 }
 KINDS = {kind: family for family, kinds in FAMILIES.items() for kind in kinds}
 RULE_KEYS = ("id", "family", "kind", "statement", "governs", "enforced_at", "provenance")
