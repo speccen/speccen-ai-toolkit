@@ -20,3 +20,17 @@ description: Review of the whole change in a fresh context
 | — | — | — | No extensions for this phase |
 
 The review runs as a subagent on the tier `premium`. It did not take part in the work.
+
+<a id="outcome"></a>
+## Outcome
+
+| Iteration | Assessment | Findings | Next |
+|---|---|---|---|
+| 1 | CHANGES REQUESTED | 7 HIGH, 8 MEDIUM, 4 LOW → [report](./retrospective-1.md) | retrospective repair 1 of 2 |
+
+<a id="open-items"></a>
+## Open Items
+
+| # | Item | Phase |
+|---|---|---|
+| [07/1 \| F-1.1 to F-1.7 give a wrong text] | repair 1 | 04 |

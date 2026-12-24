@@ -74,6 +74,8 @@ type: Index
 | File | Type | Status | Description |
 |---|---|---|---|
 | [phase](./phase-07-retrospective/phase.md) | Phase | IN PROGRESS | Review of the whole change in a fresh context |
+| [summary](./phase-07-retrospective/summary.md) | Summary | COMPLETE | Iteration 1 — changes requested; 7 high, 8 medium and 4 low findings |
+| [retrospective-1](./phase-07-retrospective/retrospective-1.md) | Retrospective | COMPLETE | Iteration 1 — 7 high, 8 medium and 4 low findings; ordinary code can still give a DSL text that differs from the code |
 
 ## Files
 
