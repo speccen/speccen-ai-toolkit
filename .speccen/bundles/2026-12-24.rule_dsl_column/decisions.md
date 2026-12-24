@@ -506,3 +506,62 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Crosses** | no — each new kind gets one fixed template in short sentences |
 | **Outcome** | `does not cross` |
 | **Chosen by** | — |
+
+<a id="dd-17"></a>
+## DD-17 — The full path to a statement, not only `chained`
+
+|     | Info |
+| --- | --- |
+| **Phase** | Implementation |
+| **When** | 2026-12-24 15:23 UTC |
+| **Question** | How does the writer state a write in an `else` or `else if`, after an early return, or in a loop or a catch block? |
+| **Interview question** | — (Deviation 1) |
+| **Decision** | Decided under delegation (factory): the scanners also collect the full path to a statement (enclosing branches, the branches before them, early exits, loops, catch blocks) and give it to the writer in memory. The text then states the full condition; where the path has a form that the DSL cannot state, the rule has a gap. The records get no key beyond those of DD-13 |
+| **Basis** | DD-9, DD-13; brief: "Never guess"; scenario "no wrong text" |
+| **Alternatives** | keep the planned gap for every `else` and `else if`; accept a text without the early return, which is wrong |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="fr-17"></a>
+## FR-17 — format changes stay additive (deviation 1)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Implementation |
+| **When** | 2026-12-24 15:23 UTC |
+| **Decision** | Deviation 1 — [DD-17](#dd-17) |
+| **Fence** | `2026-12-14.format_changes_stay_additive` — Every change to `components.json` and to the taxonomy file stays additive: no key is removed or changes meaning. |
+| **Why it stands** | "Extends `2026-12-13.additive_components_format` to the taxonomy file: an additive change keeps every reader and every existing taxonomy working." |
+| **Crosses** | no — the path stays in memory; the records get only the keys of DD-13 |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-18"></a>
+## FR-18 — rule id and record format (deviation 1)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Implementation |
+| **When** | 2026-12-24 15:23 UTC |
+| **Decision** | Deviation 1 — [DD-17](#dd-17) |
+| **Fence** | `2026-12-19.rule_id_and_record_format` — Id `<kind>:<subject>[@<where>][#<8-hex sha1 of the normalised condition>]`, the hash only where a rule has no name; record keys `id`, `family`, `kind`, `statement`, `governs`, `enforced_at`, `provenance`; DD-2's lifecycle/transition written as two record kinds. |
+| **Why it stands** | "Phase 04 interview 04/1: certifications, readers and the later behaviour skill refer to rules by id; a re-run must not renumber them. Reach: B-1 — the behaviour skill, certifications and every reader use these ids and this record. Decided by the Architect in the review round (question [ADR 2026-12-19.rule_id_and_record_format], log.md 22:55), accepting the delegate's proposal (DD-16)." |
+| **Crosses** | no — no id changes; the two snapshots of `test_ontology_navigation.py` compare every id and record, and both samples are the same without the two DSL keys |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-19"></a>
+## FR-19 — code layer stdlib scanner (deviation 1)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Implementation |
+| **When** | 2026-12-24 15:23 UTC |
+| **Decision** | Deviation 1 — [DD-17](#dd-17) |
+| **Fence** | `2026-12-13.code_layer_stdlib_scanner` — `scan_csharp.py` reads the C# source as text, without a build. Each fact it finds is `declared` with `file:line`. The agent proposes roles only for what no taxonomy rule matches, in `classification.json`, recorded as `inferred`. Roslyn stays an option for later. |
+| **Why it stands** | "No new dependency (stop condition 3; data-store rule 7); CI has no .NET SDK; the tests are deterministic and standard-library only." |
+| **Crosses** | no — the same text scanner, standard library only |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |

@@ -106,90 +106,90 @@ Changed: the two steps after the STE text. [Current-state flow](../phase-02-code
 
 ### Implementation Phases
 
-#### Phase 1: Model, seams and failing tests ⬜
+#### Phase 1: Model, seams and failing tests ✅
 
 **Why:** The new modules must exist before a test can fail for the right reason. — source: DD-3, DD-6; governing skill → Tests
 
 ##### 1.1 Seams
-- [ ] [seam] `skills/arch/rule_dsl.py` with `cel`, `check`, `parse`, and `skills/arch/rule_dsl_text.py` with `Gap`, `from_csharp`, `from_sql`, `text`, `explanation`; each raises `NotImplementedError`.
-- [ ] [seam] `skills/arch/rule-dsl.md` with its title only.
+- [x] [seam] `skills/arch/rule_dsl.py` with `cel`, `check`, `parse`, and `skills/arch/rule_dsl_text.py` with `Gap`, `from_csharp`, `from_sql`, `text`, `explanation`; each raises `NotImplementedError`.
+- [x] [seam] `skills/arch/rule-dsl.md` with its title only.
 
 ##### 1.2 Failing Proof tests
-- [ ] Write T-1 to T-20 from the Test Plan and the scenarios; run them; each is red for the right reason.
+- [x] Write T-1 to T-20 from the Test Plan and the scenarios; run them; each is red for the right reason.
 
 ##### 1.3 Rule model
-- [ ] Add the five kinds and the family `calculation` to `FAMILIES`.
+- [x] Add the five kinds and the family `calculation` to `FAMILIES`.
 
 ##### 1.4 Build and Validate
-- [ ] The existing suites pass; T-1 passes except for its part in `rule-model.md`.
+- [x] The existing suites pass; T-1 passes except for its part in `rule-model.md`.
 
-#### Phase 2: Checker ⬜
+#### Phase 2: Checker ✅
 
 **Why:** Every text is checked, so the checker comes before the writer. — source: DD-7, DD-14
 
 ##### 2.1 `rule_dsl.py`
-- [ ] A lexer for one line, with strings and their escapes, numbers, names, operators and comments.
-- [ ] A parser for the part of CEL in `rule-dsl.md`; reserved words, ranges, macros with a wrong shape and a deep nesting are refused.
-- [ ] A parser for the statements with blocks by indentation; one trigger; `when` without a block only at the top.
-- [ ] A command line that checks a text file or a `domain.json` / `behaviour.json`.
+- [x] A lexer for one line, with strings and their escapes, numbers, names, operators and comments.
+- [x] A parser for the part of CEL in `rule-dsl.md`; reserved words, ranges, macros with a wrong shape and a deep nesting are refused.
+- [x] A parser for the statements with blocks by indentation; one trigger; `when` without a block only at the top.
+- [x] A command line that checks a text file or a `domain.json` / `behaviour.json`.
 
 ##### 2.2 Build and Validate
-- [ ] T-3 and T-4 pass.
+- [x] T-3 and T-4 pass.
 
-#### Phase 3: Writer ⬜
+#### Phase 3: Writer ✅
 
 **Why:** The conversion is the difficult part and has no use of a layer, so it is built and tested alone. — source: [Phase 02](../phase-02-code-analysis/phase.md#code-analysis), DD-8, DD-9
 
 ##### 3.1 `rule_dsl_text.py`
-- [ ] `from_csharp` and `from_sql`: a parser for each, that writes CEL with the parentheses it needs.
-- [ ] Attributes and validators.
-- [ ] One form for each of the 17 kinds, and the STE templates of the five new ones.
-- [ ] `text(rule, …)` checks its own result; a problem becomes a gap.
+- [x] `from_csharp` and `from_sql`: a parser for each, that writes CEL with the parentheses it needs.
+- [x] Attributes and validators.
+- [x] One form for each of the 17 kinds, and the STE templates of the five new ones.
+- [x] `text(rule, …)` checks its own result; a problem becomes a gap.
 
 ##### 3.2 Build and Validate
-- [ ] T-2, T-5 to T-9, T-13 and T-14 pass.
+- [x] T-2, T-5 to T-9, T-13 and T-14 pass.
 
-#### Phase 4: Layers ⬜
+#### Phase 4: Layers ✅
 
 **Why:** The layers give the facts that the writer needs. — source: DD-4, DD-13
 
 ##### 4.1 Facts
-- [ ] `scan_domain.py`: `chained` on a guard. `scan_behaviour.py`: `filter` on a catch, `falls_through` on a case.
-- [ ] `behaviour_model.py`: `earlier`, `shared_with`, `filter`, `falls_through` on the records, only where they apply. A case that falls through gets the calls of the case that it reaches, so that the STE text is right too.
+- [x] `scan_domain.py`: `chained` on a guard. `scan_behaviour.py`: `filter` on a catch, `falls_through` on a case.
+- [x] `behaviour_model.py`: `earlier`, `shared_with`, `filter`, `falls_through` on the records, only where they apply. A case that falls through gets the calls of the case that it reaches, so that the STE text is right too.
 
 ##### 4.2 Texts
-- [ ] Both `build()` functions set `dsl` or `dsl_gap` after `explanation`; both `explain()` functions use `rule_dsl_text.explanation` for the new kinds.
-- [ ] `test_ontology_navigation.py`: the snapshots ignore the two keys.
+- [x] Both `build()` functions set `dsl` or `dsl_gap` after `explanation`; both `explain()` functions use `rule_dsl_text.explanation` for the new kinds.
+- [x] `test_ontology_navigation.py`: the snapshots ignore the two keys.
 
 ##### 4.3 Build and Validate
-- [ ] T-10, T-11 and T-12 pass; the existing suites pass, except the samples.
+- [x] T-10, T-11 and T-12 pass; the existing suites pass, except the samples.
 
-#### Phase 5: Views and pages ⬜
+#### Phase 5: Views and pages ✅
 
 **Why:** The two columns are what the reader asked for. — source: brief, "What to deliver" 4; DD-10, DD-12
 
 ##### 5.1 Views
-- [ ] Both views: the columns "Simplified Technical English" and "DSL"; labels on the cells and one media query for the narrow screen; lifecycle figures and grouped defaults show their text.
+- [x] Both views: the columns "Simplified Technical English" and "DSL"; labels on the cells and one media query for the narrow screen; lifecycle figures and grouped defaults show their text.
 
 ##### 5.2 Pages
-- [ ] Entity pages: a fenced block at each rule. Operation pages: the section "Rules in the DSL". Summaries: a block for each kind.
+- [x] Entity pages: a fenced block at each rule. Operation pages: the section "Rules in the DSL". Summaries: a block for each kind.
 
 ##### 5.3 Build and Validate
-- [ ] T-15 to T-18 pass; the views are looked at in a browser, light and dark, wide and narrow.
+- [x] T-15 to T-18 pass; the views are looked at in a browser, light and dark, wide and narrow.
 
-#### Phase 6: Examples and documents ⬜
+#### Phase 6: Examples and documents ✅
 
 **Why:** The samples and the documents show the final result, so they come last. — source: brief, "What to deliver" 5 and 6
 
 ##### 6.1 Documents
-- [ ] `rule-dsl.md`, `rule-model.md`, both `SKILL.md`, `README.md`, `ARCHITECTURE.md`, `system-ontology.md`, `examples/README.md`.
+- [x] `rule-dsl.md`, `rule-model.md`, both `SKILL.md`, `README.md`, `ARCHITECTURE.md`, `system-ontology.md`, `examples/README.md`.
 
 ##### 6.2 Examples
-- [ ] Run the four `make_sample.py`; list the files that change and look at each kind of change.
+- [x] Run the four `make_sample.py`; list the files that change and look at each kind of change.
 
 ##### 6.3 Build and Validate
-- [ ] T-1 to T-20 and all the suites pass; `scripts/check_guardrails.py` passes.
-- [ ] A check outside the repository: every text of the samples goes through the official CEL parser.
+- [x] T-1 to T-20 and all the suites pass; `scripts/check_guardrails.py` passes.
+- [x] A check outside the repository: every text of the samples goes through the official CEL parser.
 
 ### Risk Mitigation
 

@@ -25,6 +25,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -55,11 +56,24 @@ type: Index
 | File | Type | Status | Description |
 |---|---|---|---|
 | [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Six-phase plan — model and seams, checker, writer, layers, views and pages, examples and documents; 12 requirements; 19 proof-1 and 1 proof-2 tests, all with a mutant check |
-| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Six-phase plan, 12 requirements with 24 scenarios, 20 tests at level full; two binding placeholders raised |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Six-phase plan, 12 requirements with 22 scenarios, 20 tests at level full; two binding placeholders raised |
 | [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — every business rule has a formal text that a script can check |
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — read a business rule as a sentence and as a formal text, next to each other |
 | [specification.html](./phase-04-specification/specification.html) | ? (HTML) | — | — |
 | [specification](./phase-04-specification/specification.md) | Phase | COMPLETE | The complete specification — a formal text next to the STE sentence of every rule, five new kinds, 12 requirements |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | The rule DSL column built as planned, with one deviation that makes the texts more exact |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | The rule DSL column is built; 20 tests green, each seen red first and each mutant killed; one local deviation |
+
+### Phase 07 — Retrospective
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-07-retrospective/phase.md) | Phase | IN PROGRESS | Review of the whole change in a fresh context |
 
 ## Files
 

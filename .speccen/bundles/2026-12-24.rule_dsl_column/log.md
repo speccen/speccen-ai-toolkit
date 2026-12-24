@@ -6,6 +6,10 @@ type: Log
 
 ## 2026-12-24
 
+- **15:25 — RETROSPECTIVE PHASE subagent** — review of the whole change, iteration 1 · model: premium → opus (project config)
+- **15:25 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
+- **15:25 — IMPLEMENTATION PHASE subagent** — gate-check verifier, run 1: 12 confirmed, 1 slip · model: inherit → session model
+- **15:23 — IMPLEMENTATION PHASE** — Deviation 1 decided by the delegate (DD-17)
 - **14:59 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **14:59 — SPECIFICATION PHASE subagent** — gate-check verifier, run 1: 8 confirmed · model: inherit → session model
 - **14:58 — SPECIFICATION PHASE** — delegate answers: 04/1 as proposed (DD-13) · 04/2 as proposed (DD-14) · 04/3 as proposed (DD-15) · 04/4 as proposed (DD-16)
