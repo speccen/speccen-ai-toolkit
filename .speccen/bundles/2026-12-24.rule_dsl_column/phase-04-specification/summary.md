@@ -96,3 +96,16 @@ Every requirement and every ADR has a scenario, and every scenario has a test.
 | 5 | No new dependency | pass | the plan has none | n/a — bundle-internal |
 | 6 | Markdown and HTML hold the same scenarios | pass | both written from one list | n/a — self-check |
 
+<a id="retrospective-repair-2"></a>
+## Retrospective repair 2
+
+**Work completed:** decisions DD-27 to DD-32, fence records FR-23 to FR-25, three new scenarios, T-26 to T-30 → [plan](./phase.md#retrospective-repair-2)
+
+| # | Item | Result | Evidence | Verified |
+|---|---|---|---|---|
+| 1 | One decision for each finding that started the repair | pass | DD-27 (F-2.1) to DD-31 (F-2.5) | n/a — bundle-internal |
+| 2 | Nothing removed or weakened | pass | the changes of `specification.md` and of the Test Plan only add lines | n/a — self-check |
+| 3 | Each new scenario has a test | pass | "a value from a call" T-26; "an event after a state change" T-29; "code that the text cannot show" T-27 and T-30 | n/a — bundle-internal |
+| 4 | Fences | pass | FR-23 to FR-25; none crossed | n/a — bundle-internal |
+| 5 | No new dependency | pass | the plan has none | n/a — bundle-internal |
+| 6 | Markdown and HTML hold the same scenarios | pass | both written from one list | n/a — self-check |

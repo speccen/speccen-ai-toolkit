@@ -153,6 +153,18 @@ Each generated rule SHALL have exactly one of `dsl` and `dsl_gap`, and each `dsl
 - WHEN the code has an early exit, a loop, a `case`, a condition inside an expression or a list with its own condition around or before a statement
 - THEN the text states the conditions that the code has for that statement and no other one, or the rule has a gap; an exit that has its own rule is stated only there
 
+#### Scenario: a value from a call
+- WHEN an argument is a local variable whose first value holds a call to a component
+- THEN the text says that the name is the result of the call only if the value is exactly that call and the name never gets another value, or the rule has a gap
+
+#### Scenario: an event after a state change
+- WHEN a method changes a state and sends an event
+- THEN the text connects them only if the change always occurs before the event and is the last change of that property, or the rule has a gap
+
+#### Scenario: code that the text cannot show
+- WHEN a `try` holds another `try` or a `throw`, a configuration is in an `if`, a lambda is the value of a variable, or a method compares a state in a form that is not read
+- THEN the rule has a gap that says why
+
 #### Scenario: any method body
 - WHEN a method body is made at random from `if`, `else`, `switch`, loops and exits
 - THEN for each combination of its conditions, the text of a state change is true when the statement runs and false when it does not run, or the rule has a gap

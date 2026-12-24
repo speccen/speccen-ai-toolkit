@@ -760,3 +760,147 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Reach** | `local` |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-27"></a>
+## DD-27 — Only a value that is exactly a call is the result of that call
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 2) |
+| **When** | 2026-12-24 16:39 UTC |
+| **Question** | When does a text say `call name = Component.Operation`? [F-2.1](./phase-07-retrospective/retrospective-2.md#f-2-1) |
+| **Interview question** | — (finding F-2.1) |
+| **Decision** | Decided under delegation (factory): when the full first value of the local variable is the call, with only `await`, parentheses or `ConfigureAwait` around it, when the method declares the name one time, and when no code changes it later. Every other form gives a gap with its reason. New scenario "a value from a call"; T-26 |
+| **Basis** | brief: "Never guess"; R-6; [DD-17](#dd-17) |
+| **Alternatives** | write the calculation as `let`, which needs a new fact in the record |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-28"></a>
+## DD-28 — A `case` after a `case … when` of the same value is a gap
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 2) |
+| **When** | 2026-12-24 16:39 UTC |
+| **Question** | What does a section state when an earlier section can take the same value? [F-2.2](./phase-07-retrospective/retrospective-2.md#f-2-2) |
+| **Interview question** | — (finding F-2.2) |
+| **Decision** | Decided under delegation (factory): a gap that names the line of the earlier section; an earlier `when` with a different constant has no effect. T-27; the random methods of T-23 get `case … when` |
+| **Basis** | brief: "Never guess"; R-6; [DD-17](#dd-17) |
+| **Alternatives** | negate the earlier condition; possible later |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-29"></a>
+## DD-29 — A property that can be missing keeps its `?`
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 2) |
+| **When** | 2026-12-24 16:39 UTC |
+| **Question** | How does the writer know that `int?` can be missing? [F-2.3](./phase-07-retrospective/retrospective-2.md#f-2-3) |
+| **Interview question** | — (finding F-2.3) |
+| **Decision** | Decided under delegation (factory): the behaviour layer adds the `?` when the components layer records `nullable`. T-28 goes through the real scanners |
+| **Basis** | brief: "Never guess"; R-6; [DD-17](#dd-17); [DD-8](#dd-8) |
+| **Alternatives** | give `nullable` as a second fact to the writer |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-30"></a>
+## DD-30 — A check has its own path
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 2) |
+| **When** | 2026-12-24 16:39 UTC |
+| **Question** | Which conditions does the text of an `invariant` state? [F-2.4](./phase-07-retrospective/retrospective-2.md#f-2-4) |
+| **Interview question** | — (finding F-2.4) |
+| **Decision** | Decided under delegation (factory): the path to the check itself, with the early exits before it. The scanner reads it at the check; it is not derived from the write that the check guards. T-29 |
+| **Basis** | brief: "Never guess"; R-6; [DD-17](#dd-17) |
+| **Alternatives** | keep the exits in the derived path, which still fails when a write is in another section |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-31"></a>
+## DD-31 — A `reaction` needs a state change that is certain
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 2) |
+| **When** | 2026-12-24 16:39 UTC |
+| **Question** | When does a text connect an event to a state change? [F-2.5](./phase-07-retrospective/retrospective-2.md#f-2-5) |
+| **Interview question** | — (finding F-2.5) |
+| **Decision** | Decided under delegation (factory): when the change is before the event, when each condition around the change also holds at the event, and when no other write of the same property is between them. Every other pair gives a gap. New scenario "an event after a state change"; T-29 |
+| **Basis** | brief: "Never guess"; R-6; [DD-17](#dd-17) |
+| **Alternatives** | correct the record: the pairs are older than this change |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-32"></a>
+## DD-32 — Findings below HIGH, and own checks, that this repair also corrects
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 2) |
+| **When** | 2026-12-24 16:39 UTC |
+| **Question** | What is corrected in the same repair? |
+| **Interview question** | — (finding F-2.6 to F-2.16, and an own check of every fact that goes to the writer) |
+| **Decision** | Decided under delegation (factory): F-2.6 to F-2.8 and F-2.10 to F-2.15. F-2.9 is the new tests. For F-2.16 only the DSL text gets a gap. The own check found more forms with the same cause, and each gets a gap: a `try` with a `try` in it, a `throw` inside a `try` that its own `catch` takes, a `switch` in a `switch` for a state-dependent rule, and a state that the method also compares in a form that the scanner does not read. F-2.17 stays as it is; `rule-dsl.md` says that a text has only the checks of `RuleFor` |
+| **Basis** | factory rules: only HIGH and CRITICAL start a repair; nothing forbids a correction of the others in it. This is the last repair, so every form that is not certain gets a gap now |
+| **Alternatives** | leave them for the pull request description |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="fr-23"></a>
+## FR-23 — format changes stay additive (repair 2)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 2) |
+| **When** | 2026-12-24 16:39 UTC |
+| **Decision** | [DD-27](#dd-27) to [DD-32](#dd-32) |
+| **Fence** | `2026-12-14.format_changes_stay_additive` — Every change to `components.json` and to the taxonomy file stays additive: no key is removed or changes meaning. |
+| **Why it stands** | "Extends `2026-12-13.additive_components_format` to the taxonomy file: an additive change keeps every reader and every existing taxonomy working." |
+| **Crosses** | no — no record key changes; the new facts stay in memory |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-24"></a>
+## FR-24 — code layer stdlib scanner (repair 2)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 2) |
+| **When** | 2026-12-24 16:39 UTC |
+| **Decision** | [DD-27](#dd-27) to [DD-32](#dd-32) |
+| **Fence** | `2026-12-13.code_layer_stdlib_scanner` — `scan_csharp.py` reads the C# source as text, without a build. Each fact it finds is `declared` with `file:line`. The agent proposes roles only for what no taxonomy rule matches, in `classification.json`, recorded as `inferred`. Roslyn stays an option for later. |
+| **Why it stands** | "No new dependency (stop condition 3; data-store rule 7); CI has no .NET SDK; the tests are deterministic and standard-library only." |
+| **Crosses** | no — the standard library only; `scan_csharp.py` does not change |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-25"></a>
+## FR-25 — configuration values never recorded (repair 2)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 2) |
+| **When** | 2026-12-24 16:39 UTC |
+| **Decision** | [DD-27](#dd-27) to [DD-32](#dd-32) |
+| **Fence** | `2026-12-13.configuration_values_never_recorded` — The components layer records `appsettings*.json` key names, never values; a base address is recorded only as the host of a literal in code. Before writing, every output is checked for configuration values (at least 8 characters, not a plain word, and each `key=value` part of a connection string except `Database` / `Initial Catalog`); a hit writes nothing (exit 4). |
+| **Why it stands** | "`.github/SECURITY.md` puts secrets in scope; the data-store skill already has a leak check (rule 2)." |
+| **Crosses** | no — the check becomes stricter: it uses the escapes of the writer and of JSON |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
