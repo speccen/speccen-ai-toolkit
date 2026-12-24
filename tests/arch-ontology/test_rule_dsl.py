@@ -1432,6 +1432,14 @@ public class SoftInterceptor : SaveChangesInterceptor
         return result;
     }
 }
+public struct Option<T> { public bool HasValue => true; }
+public static class ListExtensions { public static bool Any(this IEnumerable<long> list) => false; }
+public class OptionAccess
+{
+    public void One(Order order, Option<int> x) { if (x.HasValue) { order.Status = OrderStatus.Closed; } }
+    public void Two(Order order, List<long> x) { if (x.Any()) { order.Status = OrderStatus.Closed; } }
+    public void Three(Order order, List<long> x) { if (x.All(y => y > 1)) { order.Status = OrderStatus.Closed; } }
+}
 public interface IResetAccess { Task Reset(Order order, OrderStatus status); }
 public class ResetAccess : IResetAccess
 {
@@ -1464,6 +1472,9 @@ public class OrderMap : IEntityTypeConfiguration<Order>
             if r["id"].startswith(("side-effect:Invoice.StatusCode@SaveInterceptor", "side-effect:Order.ClosedAt@SaveInterceptor")):
                 self.assertNotIn("dsl", r, r["id"])
         self.assertIn("which entity", gap("side-effect:Invoice.StatusCode@OutboxInterceptor.SavingChanges"))
+        for name, member in (("One", "HasValue"), ("Two", "Any")):
+            self.assertIn(f"own `{member}`", gap(f"transition:Order.Status->Closed@OptionAccess.{name}"))
+        self.assertIn("when x.all(y, y > 1)", TD.rule(model, "transition:Order.Status->Closed@OptionAccess.Three")["dsl"])
         self.assertIn("also changes `status`", gap("transition:Order.Status->Draft@ResetAccess.Reset"))
         self.assertIn("another type", gap("side-effect:Order.Total@default"))
         self.assertIn("one time", gap("side-effect:Order.ClosedAt@default"))
@@ -1497,6 +1508,7 @@ public class OrderMap : IEntityTypeConfiguration<Order>
     public async Task Undo(Order order) { try { await _payments.Charge(order.Id, 1m); } catch (Exception) { await _news.Tell(1); await _orders.Cancel(order.Id); throw; } }
     public async Task Tells(Order order, bool a, bool b) { if (a) { await _news.Tell(1); } else if (b) { await _orders.Cancel(1); } else { await _reviews.Flag(1); } }
     public async Task TellsToo(Order order, bool a, bool b) { if (a) { await _news.Tell(1); await _mail.Send(1); } else if (b) { await _orders.Cancel(1); } else { await _reviews.Flag(1); } }
+    public async Task Empties(Order order, Basket basket) { if (basket.Any()) await _orders.Cancel(1); }
     private readonly INews _news;
     public async Task Waits(Order order) { try { await Task.WhenAll(_payments.Charge(order.Id, 1m), _audit.Log(1)); } catch (PaymentFailedException) { await _orders.Cancel(order.Id); throw; } }
 """
@@ -1504,11 +1516,12 @@ public class OrderMap : IEntityTypeConfiguration<Order>
         source = source.replace("public async Task Add(string email)", "public Task Touch(int priority, string email) => null;\n    public Task Touch(string email) => null;\n    public async Task Add(string email)")
         source = source.replace("Task Add(string email);", "Task Save(params long[] ids);\n    Task Touch(int priority, string email);\n    Task Touch(string email);\n    Task Add(string email);")
         news = """namespace Shop.Access;
+public class Basket { public bool Any() => true; }
 public interface INews { Task Tell(long id); }
 public class MailNewsAccess : INews { public async Task Tell(long id) { } }
 public class TextNewsAccess : INews { public async Task Tell(long id) { } }
 """
-        model = self.behaviour(code, {"Access/News.cs": news, "Access/CustomerAccess.cs": source, "Contracts/PlaceOrderRequest.cs": """using System.ComponentModel.DataAnnotations;
+        model = self.behaviour(code, {"Access/News.cs": news, "Access/CustomerAccess.cs": source, "Contracts/PlaceOrderRequest.cs": r"""using System.ComponentModel.DataAnnotations;
 namespace Shop.Contracts;
 public class PlaceOrderRequest
 {
@@ -1532,6 +1545,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
             rules = [r for r in model["rules"] if r["id"].startswith(f"gate:OrderManager.{name}->")]
             self.assertTrue(all(f"`{word}`" in r.get("dsl_gap", "") for r in rules), rules)
         self.assertIn("more than one `CustomerAccess.Touch`", self.one(model, "derive:OrderManager.Overload->").get("dsl_gap", ""))
+        self.assertIn("own `Any`", self.one(model, "gate:OrderManager.Empties->").get("dsl_gap", ""))
         for name in ("Asks", "AsksFor"):
             self.assertIn("`_customers.Any(…)`", self.one(model, f"gate:OrderManager.{name}->MailAccess.Send").get("dsl_gap", ""))
         self.assertEqual(self.one(model, "sequence:OrderManager.Row").get("dsl"), "on OrderManager.Row\ncall PricingEngine.Quote\ncall PaymentAccess.Charge\n"
