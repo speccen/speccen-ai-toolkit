@@ -6,6 +6,7 @@ type: Log
 
 ## 2026-12-24
 
+- **16:39 — RETROSPECTIVE → SPECIFICATION** — delegate gate check passed ([summary](./phase-07-retrospective/summary.md#delegate-gate-check)); in-scope HIGH findings F-2.1 to F-2.5: retrospective repair 2 of 2 · mode: factory (--mode factory)
 - **16:19 — RETROSPECTIVE PHASE subagent** — review of the whole change, iteration 2 · model: premium → opus (project config)
 - **16:19 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#retrospective-repair-1)); retrospective repair 1 of 2 · mode: factory (--mode factory)
 - **16:19 — IMPLEMENTATION PHASE subagent** — gate-check verifier, run 2: 13 confirmed · model: inherit → session model
