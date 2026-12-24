@@ -76,9 +76,9 @@ def write_layer(onto, model, secrets):
     targets.pop("domain", None)
     files = {"domain.json": model_mod.render(model), **model_mod.pages(model, targets), "view.html": view_mod.render(model, targets)}
     fragments = comp_mod.secret_fragments(secrets)
-    # a text of the DSL, and JSON around it, write some characters of a value with a backslash
+    # code, a text of the DSL, and JSON around them, write some characters of a value with a backslash
     for _ in range(2):
-        fragments |= {f.replace("\\", "\\\\").replace('"', '\\"') for f in fragments}
+        fragments |= {json.dumps(f, ensure_ascii=False)[1:-1] for f in fragments}
     for rel, text in files.items():
         for frag in fragments:
             if frag in text:

@@ -1055,9 +1055,8 @@ class PathTests(unittest.TestCase):
             if r["kind"] == "reaction" and "dsl" in r and r["event"].startswith("Sent"):
                 name = r["event"][:-5]
                 body, change = events[name], TD.rule(model, r["transition"])
-                self.assertIn("dsl", change)
                 sent += 1
-                path = "\n".join(x for x in r["dsl"].split("\n") if "Order.Status ==" not in x) + "\n" + change["dsl"]
+                path = "\n".join(x for x in r["dsl"].split("\n") if "Order.Status ==" not in x) + "\n" + change.get("dsl", "")  # without a text, the event states every exit
                 for env in ENVIRONMENTS:
                     body.state = None
                     ran = body.run(env) == "mark"
@@ -1140,6 +1139,12 @@ class PathTests(unittest.TestCase):
         var price = _pricing.Quote(1, "a");
         foreach (var q in qs) { await _payments.Charge(q, price); price = 0; }
     }
+    public async Task Above(int q, bool a)
+    {
+        if (a) return;
+        var price = _pricing.Quote(q, "a");
+        if (q > 1) { await _payments.Charge(1, price); }
+    }
 """
         model = self.behaviour(code)
         for name in whole:
@@ -1149,6 +1154,8 @@ class PathTests(unittest.TestCase):
             self.assertIn("calculates `price`", self.one(model, f"derive:OrderManager.{name}->PaymentAccess.Charge").get("dsl_gap", ""), name)
         for target in ("PaymentAccess.Charge", "OrderAccess.Create"):
             self.assertIn("more than one `price`", self.one(model, f"derive:OrderManager.Twice->{target}").get("dsl_gap", ""))
+        self.assertEqual(self.one(model, "derive:OrderManager.Above->PaymentAccess.Charge").get("dsl"),
+                         "on OrderManager.Above\ncall price = PricingEngine.Quote\nwhen q > 1:\n  call PaymentAccess.Charge(amount: price)")
         self.assertIn("changes `price`", self.one(model, "derive:OrderManager.Later->PaymentAccess.Charge").get("dsl_gap", ""))
 
     # 2026-12-24.rule_dsl_column/T-27
@@ -1302,10 +1309,16 @@ public class MoreValidator : AbstractValidator<PlaceOrderRequest>
         try { await _payments.Charge(order.Id, 1); if (order.Total > 5) throw new InvalidOperationException("x"); }
         catch (InvalidOperationException) { await _orders.Cancel(order.Id); }
     }
+    public async Task Also(Order order)
+    {
+        try { await _payments.Charge(order.Id, 1); }
+        catch (Exception) { await _orders.Cancel(order.Id); await Undo(order); }
+    }
+    private async Task Undo(Order order) { await _mail.Send(order.Id); }
 """)
         inner, outer = sorted((r for r in model["rules"] if r["id"].startswith("sequence:OrderManager.Layers")), key=lambda r: "OrderAccess.Cancel" in r["undoes"])
         self.assertIn("on exception TimeoutException", inner.get("dsl", ""))
-        for r in (outer, self.one(model, "sequence:OrderManager.Own")):
+        for r in (outer, self.one(model, "sequence:OrderManager.Own"), self.one(model, "sequence:OrderManager.Also")):
             self.assertIn("more than the record holds", r.get("dsl_gap", ""), r["id"])
 
         for module, file in ((TD, "Access/OrderAccess.cs"), (TB, "Managers/OrderManager.cs")):

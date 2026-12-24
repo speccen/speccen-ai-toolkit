@@ -15,14 +15,17 @@ with certainty, at its file:line. Facts:
               bodies, with the value's kind (literal, member, parameter, other), the conditions of the
               enclosing if / else if / case, and the guard clauses `if (…) throw new X(…)` before it; `path`
               has every condition that must hold, or says why the code does not show it
-              (../../csharp_path.py)
-  conditions  `switch (<receiver>.<Property>)` and `if (… <receiver>.<Property> ==|!= <value> …)`
+              (../../csharp_path.py); a condition that throws has its own `path`
+  conditions  `switch (<receiver>.<Property>)` and `if (… <receiver>.<Property> ==|!= <value> …)`; `more` when
+              the method also compares the property in a form that this scanner does not read
   ef          HasQueryFilter, HasCheckConstraint, HasConversion, HasDefaultValue(Sql),
-              HasComputedColumnSql, IsConcurrencyToken, IsRowVersion, ValueGeneratedOn…
+              HasComputedColumnSql, IsConcurrencyToken, IsRowVersion, ValueGeneratedOn…; `conditional` when
+              a condition is around it
   save_hooks  SaveChanges / SaveChangesAsync overrides on a DbContext, and save interceptors, with
               the writes in them and the entity types they name
   events      event types (INotification), handlers (INotificationHandler<T>), and raises
-              (`.Publish|Send|AddDomainEvent|Raise(new <Event>(…))`)
+              (`.Publish|Send|AddDomainEvent|Raise(new <Event>(…))`); `after` has the writes that always
+              run before the raise: [offset of the write, offset where a later write has no effect on it]
 """
 
 import importlib.util
@@ -141,7 +144,7 @@ def _condition(src, start, limit):
     if not m:
         return None
     close = CS.match_paren(src.struct, m.end() - 1)
-    return {"text": _squash(src.code[m.end():close]), "line": src.line(m.start()), "end": close}
+    return {"text": _squash(src.code[m.end():close]), "line": src.line(m.start()), "at": m.start(), "end": close}
 
 
 def _skip_ws(s, k, limit):
@@ -234,7 +237,7 @@ def _guards(src, span, offset):
         if re.match(r"\s*(?:else\s+)?if\s*\(", text):
             c = _condition(src, head, brace)
             if c:
-                out.append({"kind": "if", "text": c["text"], "line": c["line"], "throws": None})
+                out.append({"kind": "if", "text": c["text"], "line": c["line"], "at": c["at"], "throws": None})
                 if re.match(r"\s*else\b", text):
                     out[-1]["chained"] = True
         elif re.match(r"\s*else\s*$", text):
@@ -247,7 +250,7 @@ def _guards(src, span, offset):
     stmt = _header(s, offset, span[0])
     c = _condition(src, stmt, offset)
     if c and not s[c["end"] + 1:offset].strip().startswith("throw"):
-        out.append({"kind": "if", "text": c["text"], "line": c["line"], "throws": None})
+        out.append({"kind": "if", "text": c["text"], "line": c["line"], "at": c["at"], "throws": None})
         if re.match(r"\s*else\b", s[stmt:offset]):
             out[-1]["chained"] = True
     # guard clauses before the statement, at the same or an outer block
@@ -259,7 +262,7 @@ def _guards(src, span, offset):
         t = THROW.match(s, close + 1)
         if not t or len(_enclosing(s, span, m.start())) > depth_here:
             continue
-        out.append({"kind": "guard", "text": _squash(src.code[m.end():close]), "line": src.line(m.start()),
+        out.append({"kind": "guard", "text": _squash(src.code[m.end():close]), "line": src.line(m.start()), "at": m.start(),
                     "throws": _short(t.group("type"))})
     return out
 
@@ -281,19 +284,27 @@ def _locals(src, span, params):
     return out
 
 
-def _writes(src, span, params, owner, method):
+def _writes(src, span, params, owner, method, body):
     s = src.struct
-    out = []
+    out, paths = [], {}
     names = {p["name"] for p in params}
-    body = Body(src, span)
+
+    def around(offset):
+        found = _guards(src, span, offset)
+        for g in found:
+            if g["throws"]:
+                if g["at"] not in paths:
+                    paths[g["at"]] = body.path(g["at"], exit="throw")
+                g["path"] = paths[g["at"]]
+        return found
     for m in ASSIGN.finditer(s, span[0], span[1]):
         recv = re.sub(r"\s|!", "", m.group("recv"))
         end = _statement_end(s, m.end(), span[1])
         text, kind, value = _value(src, m.end(), end, names)
         out.append({"type": owner, "method": method, "file": src.rel, "line": src.line(m.start("prop")),
                     "receiver": recv, "property": m.group("prop"), "text": _squash(src.code[m.start():end]),
-                    "value_text": text, "value_kind": kind, "value": value, "guards": _guards(src, span, m.start()),
-                    "path": body.path(m.start()), "params": [p["name"] for p in params]})
+                    "value_text": text, "value_kind": kind, "value": value, "guards": around(m.start()),
+                    "at": m.start(), "path": body.path(m.start()), "params": [p["name"] for p in params]})
     for m in INIT.finditer(s, span[0], span[1]):
         close = CS.match_brace(s, m.end() - 1)
         for part_start, part in _parts(s, m.end(), close):
@@ -306,7 +317,7 @@ def _writes(src, span, params, owner, method):
             out.append({"type": owner, "method": method, "file": src.rel, "line": src.line(part_start + pm.start(1)),
                         "receiver": f"new {m.group('type')}", "initializer_of": m.group("type"), "property": pm.group(1),
                         "text": _squash(src.code[part_start:vend]), "value_text": text, "value_kind": kind, "value": value,
-                        "guards": _guards(src, span, m.start()), "path": body.path(m.start()), "params": [p["name"] for p in params]})
+                        "guards": around(m.start()), "at": m.start(), "path": body.path(m.start()), "params": [p["name"] for p in params]})
     return out
 
 
@@ -342,18 +353,25 @@ def _parts(s, start, end):
 
 def _conditions(src, span, owner, method):
     s = src.struct
-    out = []
+    out, read = [], []
     for m in SWITCH.finditer(s, span[0], span[1]):
         brace = s.find("{", m.end())
         close = CS.match_brace(s, brace) if brace >= 0 else m.end()
-        values, raw = [], []
+        values, raw, more = [], [], False
         for c in CASE.finditer(s, brace, close):
             v = c.group("val").strip('"')
             if v not in values:
                 values.append(v)
-                raw.append(re.sub(r"^case\s+|\s*:$", "", src.code[c.start():c.end()]))
+        for c in CASE_LABEL.finditer(s, brace + 1, close):
+            if c.group("default") or _enclosing(s, (brace + 1, close), c.start()):
+                continue  # no value, or a label of a `switch` in this one
+            if CASE.match(s, c.start()):
+                raw.append(_squash(src.code[c.start("val"):c.end("val")]))
+            else:
+                more = True
+        read.append(m.start("recv"))
         out.append({"type": owner, "method": method, "file": src.rel, "line": src.line(m.start()), "form": "switch",
-                    "receiver": m.group("recv"), "property": m.group("prop"), "values": values, "raw": raw,
+                    "receiver": m.group("recv"), "property": m.group("prop"), "values": values, "raw": raw, "more": more,
                     "text": _squash(src.code[m.start():CS.match_paren(s, s.index("(", m.start()))+1])})
     for g in GUARD.finditer(s, span[0], span[1]):
         close = CS.match_paren(s, g.end() - 1)
@@ -361,18 +379,33 @@ def _conditions(src, span, owner, method):
         for c in COMPARE.finditer(s, g.end(), close):
             raw = src.code[c.start("val"):c.end("val")]
             val = re.sub(r"\s", "", raw).split(".")[-1].strip('"')
+            whole = not re.match(r"\s*[.(\[?+*/%-]", s[c.end():close])
+            if whole:
+                read.append(c.start("recv"))
             out.append({"type": owner, "method": method, "file": src.rel, "line": src.line(g.start()), "form": "if",
                         "receiver": c.group("recv"), "property": c.group("prop"), "values": [val], "raw": [raw],
                         "text": _squash(cond_code)})
+    for recv, prop in {(c["receiver"], c["property"]) for c in out}:
+        name = rf"(?<![\w.]){recv}\s*!?\s*\.\s*{prop}\b"
+        compared = re.compile(rf"{name}(?=\s*(?:==|!=|[<>]|is\b|switch\b|\.\s*(?:Equals|CompareTo|HasFlag)\b|\.\s*ToString\s*\([^()]*\)\s*(?:==|!=|\.)))"
+                              rf"|(?:==|!=|(?<!=)[<>]=?|\.\s*(?:Contains|Equals|IsDefined)\s*\()\s*{name}|\bswitch\s*\([^()]*{name}")
+        if any(re.search(name, m[0]) and m.start() + re.search(name, m[0]).start() not in read for m in compared.finditer(s, span[0], span[1])):
+            for c in out:
+                if (c["receiver"], c["property"]) == (recv, prop):
+                    c["more"] = True
     return out
 
 
-def _ef(src, bases_of):
+def _ef(src, bodies):
     """EF Core fluent rules per entity: in `Entity<T>()…;` statements and in IEntityTypeConfiguration<T> bodies."""
     s, out = src.struct, []
 
+    def conditional(offset):
+        body = min((b for b in bodies if b.span[0] <= offset < b.span[1]), key=lambda b: b.span[1] - b.span[0], default=None)
+        return body is None or bool(body.path(offset))
+
     def scan_statement(entity, start, end):
-        prop = None
+        prop, first, own = None, len(out), conditional(start - 1)
         for m in re.finditer(r"\.\s*(?P<call>" + IDENT + r")\s*(?:<[^>()]*>)?\s*\(", s[start:end]):
             call = m.group("call")
             at = start + m.start()
@@ -395,6 +428,9 @@ def _ef(src, bases_of):
                 generic = re.match(r"\.\s*" + call + r"\s*<([^>()]*)>", s[at:close])
                 text = _squash(args) or (generic.group(1).strip() if generic else "")
                 out.append({"rule": call, "entity": entity, "property": prop, "text": text, "file": src.rel, "line": line})
+        if own:
+            for x in out[first:]:
+                x["conditional"] = True
 
     for m in ENTITY_CALL.finditer(s):
         end = s.find(";", m.end())
@@ -426,6 +462,7 @@ def scan(root):
                                                      "line": p.get("line")} for p in t.get("properties", [])]}
     sources = [CS.Source(root, p) for p in sorted(root.rglob("*.cs")) if not CS.SKIP & set(p.relative_to(root).parts)]
     for src in sources:
+        bodies = []
         for m in CS.TYPE_DECL.finditer(src.struct):
             if m.group("open") != "{":
                 continue
@@ -440,17 +477,19 @@ def scan(root):
                 if not span:
                     continue
                 params = meth["params"]
+                body = Body(src, span)
+                bodies.append(body)
                 locals_ = _locals(src, span, params)
-                writes = _writes(src, span, params, name, meth["name"])
+                writes = _writes(src, span, params, name, meth["name"], body)
                 for w in writes:
                     w["locals"] = locals_
                 hook = (is_context and meth["name"] in ("SaveChanges", "SaveChangesAsync")) or is_interceptor
                 if hook:
-                    body = src.struct[span[0]:span[1]]
+                    code = src.struct[span[0]:span[1]]
                     facts["save_hooks"].append({"type": name, "method": meth["name"], "file": src.rel, "line": meth["line"],
                                                 "kind": "interceptor" if is_interceptor else "override",
-                                                "entities": sorted({e.group("type") for e in ENTRIES.finditer(body)} |
-                                                                   set(re.findall(r"\b(?:is|as)\s+(" + IDENT + r")\b", body))),
+                                                "entities": sorted({e.group("type") for e in ENTRIES.finditer(code)} |
+                                                                   set(re.findall(r"\b(?:is|as)\s+(" + IDENT + r")\b", code))),
                                                 "writes": writes})
                 else:
                     facts["writes"] += writes
@@ -459,7 +498,8 @@ def scan(root):
                 for r in RAISE.finditer(src.struct, span[0], span[1]):
                     facts["events"]["raises"].append({"type": name, "method": meth["name"], "event": r.group("event"),
                                                       "verb": r.group("verb"), "file": src.rel, "line": src.line(r.start()),
-                                                      "path": Body(src, span).path(r.start())})
+                                                      "path": body.path(r.start()),
+                                                      "after": [[w["at"], end] for w in writes if (end := body.settled(w["at"], r.start()))]})
             if any(b == "INotification" for b in bases):
                 facts["events"]["types"].append({"name": name, "file": src.rel, "line": src.line(m.start("name"))})
             for b in CS.split_bases(m.group("bases")):
@@ -467,7 +507,7 @@ def scan(root):
                 if h:
                     facts["events"]["handlers"].append({"name": name, "event": _short(h.group(1)), "file": src.rel,
                                                         "line": src.line(m.start("name"))})
-        facts["ef"] += _ef(src, None)
+        facts["ef"] += _ef(src, bodies)
     # record-style events declared with a primary constructor and `;`
     for m_src in sources:
         for m in CS.TYPE_DECL.finditer(m_src.struct):

@@ -696,7 +696,7 @@ VALUE_TYPES = {"int", "long", "short", "byte", "sbyte", "uint", "ulong", "ushort
 NUMBERS = {"int", "long", "short", "byte", "sbyte", "uint", "ulong", "ushort", "decimal", "double", "float", "Int32", "Int64", "Decimal", "Double"}
 IGNORED_ARGUMENTS = {"ErrorMessage", "ErrorMessageResourceName", "ErrorMessageResourceType"}
 IGNORED_CHECKS = {"WithMessage", "WithErrorCode", "WithName"}
-NOT_BLANK = 'P.matches("\\\\S")'
+NOT_BLANK = '§.matches("\\\\S")'
 
 
 def _arguments(tokens, start):
@@ -750,7 +750,7 @@ def _pattern(tokens, whole):
 
 
 def _condition(name, args, ptype):
-    """The condition of one check on the property `P`, and whether a missing value passes it."""
+    """The condition of one check on the property `§`, and whether a missing value passes it."""
     base, optional = ptype.rstrip("?"), ptype.endswith("?") or ptype not in VALUE_TYPES
     is_text = base in ("string", "String")
     is_list = bool(re.match(r"(?:I?(?:ReadOnly)?(?:List|Collection)|IEnumerable|HashSet)<|.*\[\]$", base))
@@ -762,48 +762,50 @@ def _condition(name, args, ptype):
         return values
     if name in ("Required", "NotNull"):
         need(0)
-        return f"P != null && {NOT_BLANK}" if name == "Required" and is_text else "P != null", False
+        return f"§ != null && {NOT_BLANK}" if name == "Required" and is_text else "§ != null", False
     if name == "NotEmpty":
         need(0)
         if is_text:
-            return f"P != null && {NOT_BLANK}", False
+            return f"§ != null && {NOT_BLANK}", False
         if is_list:
-            return "P != null && P.size() > 0", False
+            return "§ != null && §.size() > 0", False
         if base in NUMBERS:
-            return "P != null" if optional else "P != 0", False
+            return "§ != null" if optional else "§ != 0", False
+        raise _no_form(name)
+    if is_text and name in ("Range", "InclusiveBetween", "ExclusiveBetween", "GreaterThan", "GreaterThanOrEqualTo", "LessThan", "LessThanOrEqualTo"):
         raise _no_form(name)
     if name in ("Range", "InclusiveBetween", "ExclusiveBetween"):
         low, high = need(2)
-        return (f"P > {low} && P < {high}" if name == "ExclusiveBetween" else f"P >= {low} && P <= {high}"), optional
+        return (f"§ > {low} && § < {high}" if name == "ExclusiveBetween" else f"§ >= {low} && § <= {high}"), optional
     if name in ("GreaterThan", "GreaterThanOrEqualTo", "LessThan", "LessThanOrEqualTo"):
         op = (">" if name.startswith("Greater") else "<") + ("=" if name.endswith("EqualTo") else "")
-        return f"P {op} {need(1)[0]}", optional
+        return f"§ {op} {need(1)[0]}", optional
     if name in ("Equal", "NotEqual"):
-        return f"P {'==' if name == 'Equal' else '!='} {need(1)[0]}", False
+        return f"§ {'==' if name == 'Equal' else '!='} {need(1)[0]}", False
     if name in ("MaxLength", "MaximumLength", "MinLength", "MinimumLength"):
-        return f"P.size() {'<=' if name.startswith('Max') else '>='} {need(1)[0]}", True
+        return f"§.size() {'<=' if name.startswith('Max') else '>='} {need(1)[0]}", True
     if name == "Length":
         sizes = need(1, 2)
-        return (f"P.size() == {sizes[0]}" if len(sizes) == 1 else f"P.size() >= {sizes[0]} && P.size() <= {sizes[1]}"), True
+        return (f"§.size() == {sizes[0]}" if len(sizes) == 1 else f"§.size() >= {sizes[0]} && §.size() <= {sizes[1]}"), True
     if name in ("RegularExpression", "Matches"):
         if len(args) != 1:
             raise _no_form(name)
-        return f"P.matches({_pattern(args[0], name == 'RegularExpression')})", True
+        return f"§.matches({_pattern(args[0], name == 'RegularExpression')})", True
     if name == "EmailAddress":
         need(0)
-        return "isEmailAddress(P)", True
+        return "isEmailAddress(§)", True
     raise _no_form(name)
 
 
 def _with_missing(condition, passes):
     if not passes:
         return condition
-    return f"P == null || ({condition})" if "&&" in condition else f"P == null || {condition}"
+    return f"§ == null || ({condition})" if "&&" in condition else f"§ == null || {condition}"
 
 
 def _put(condition, prop):
-    """`P` becomes the property, outside texts."""
-    return re.sub(r'("(?:[^"\\]|\\.)*")|\bP\b', lambda m: m[1] or prop, condition)
+    """`§` becomes the property, outside texts; no name in C# has this character."""
+    return re.sub(r'("(?:[^"\\]|\\.)*")|§', lambda m: m[1] or prop, condition)
 
 
 def _attribute(rule, types):
@@ -820,16 +822,16 @@ def _attribute(rule, types):
     blank = name == "Required" and named.pop("AllowEmptyStrings", None) == [("name", "true")]
     if name == "StringLength" and len(args) == 1:
         low = named.pop("MinimumLength", None)
-        condition, passes = f"P.size() <= {_constant(args[0])}", True
+        condition, passes = f"§.size() <= {_constant(args[0])}", True
         if low:
-            condition = f"P.size() >= {_constant(low)} && {condition}"
+            condition = f"§.size() >= {_constant(low)} && {condition}"
     else:
-        condition, passes = ("P != null", False) if blank else _condition(name, args, ptype)
+        condition, passes = ("§ != null", False) if blank else _condition(name, args, ptype)
     if name == "RegularExpression":
-        condition = f'P == "" || {condition}'
+        condition = f'§ == "" || {condition}'
     if named:
         raise _no_form(next(iter(named)))
-    condition = f"P == null || {condition}" if name == "RegularExpression" else _with_missing(condition, passes)
+    condition = f"§ == null || {condition}" if name == "RegularExpression" else _with_missing(condition, passes)
     return [f"require {_put(condition, rule['property'])} else stop"]
 
 
@@ -887,10 +889,13 @@ def _label(source, enums):
     return e
 
 
-def _with_path(lines, path, tail, enums):
-    """The lines of a rule: `when` directly after the trigger; after a `require`, a `when` has a block."""
-    pad, top = "", True
-    for item in path or []:
+def _with_path(lines, path, tail, enums, first=(), at=0):
+    """The lines of a rule: `when` directly after the trigger; after a `require`, a `when` has a block. `first` are
+    lines that come before the item `at` of the path."""
+    pad, top, path = "", True, path or []
+    for i, item in enumerate(path):
+        if first and i == at:
+            top, lines, first = False, lines + [pad + x for x in first], ()
         if item.get("exit") == "throw":
             top = False
             lines.append(f"{pad}require {_not(_csharp(item['text'], enums)).text} else throw {item['throws']}")
@@ -901,7 +906,7 @@ def _with_path(lines, path, tail, enums):
             condition = _level(item, enums).text
         lines.append(f"{pad}when {condition}" + ("" if top else ":"))
         pad += "" if top else "  "
-    return lines + [pad + x for x in tail]
+    return lines + [pad + x for x in [*first, *tail]]
 
 
 def _indent(lines):
@@ -961,6 +966,8 @@ def _invariant(rule, f):
             raise Gap("The condition controls a part of the method, and the record does not hold that part.")
         last = f"require {_not(_csharp(rule['condition'], f['enums'])).text} else throw {rule['throws']}"
         return _with_path([f"on {method}"], f.get("path"), [last], f["enums"])
+    if f.get("off"):
+        raise Gap("The database does not enforce this check.")
     e, names = _sql(rule["condition"])
     if any(_sql(x)[0].text != e.text for x in f.get("conditions") or ()):
         raise Gap("The database and the code define this check in different ways.")
@@ -1029,6 +1036,8 @@ def _state_dependent(rule, f):
     prop, method = _subject(rule)
     if f.get("raw") is None and rule.get("values"):
         raise Gap("The record does not hold the values as the code writes them.")
+    if f.get("more"):
+        raise Gap("The method also compares the state with other values, in a form that the scanner does not read.")
     values = [_label(x, f["enums"]).text for x in f.get("raw") or []]
     return [f"on {method}", f"depends on {prop}" + (": " + ", ".join(values) if values else "")]
 
@@ -1036,6 +1045,8 @@ def _state_dependent(rule, f):
 def _reaction(rule, f):
     head, event = _subject(rule)[0].split("=>")
     prop, value = head.split("->", 1)
+    if not f.get("certain"):
+        raise Gap("The code does not show that this state change is always the last one before the event.")
     method = next(g["ref"] for g in rule["governs"] if g["type"] == "method")
     around = [i for i in f.get("path") or [] if not i.get("exit") or (i["line"], i["text"]) not in f.get("written", ())]
     return _with_path([f"on {method}", f"when {prop} == {_state(value, f.get('enum'))}"], around, [f"publish {event}"], f["enums"])
@@ -1119,12 +1130,17 @@ def _derive(rule, f):
     source, target = _subject(rule)[0].split("->", 1)
     callee = target.rsplit(".", 1)[0]
     path, before = f.get("path") or [], f.get("source_path") or []
+    if f.get("again"):
+        raise Gap(f"The method has more than one `{rule['argument']}`.")
     if f.get("changed"):
-        raise Gap(f"The code changes `{rule['argument']}` between the two calls.")
+        raise Gap(f"The code also changes `{rule['argument']}` in another place.")
+    if f.get("calculated"):
+        raise Gap(f"The code calculates `{rule['argument']}` from the result of the call.")
     if path[:len(before)] != before:
         raise Gap("The two calls do not have the same conditions.")
     first = [f"call {rule['argument']} = {rule['source']}"] if rule.get("source") else []
-    return _with_path([f"on {source}"], path, first + [f"call {callee}({rule['parameter']}: {from_csharp(rule['argument'], f['enums'])})"], f["enums"])
+    return _with_path([f"on {source}"], path, [f"call {callee}({rule['parameter']}: {from_csharp(rule['argument'], f['enums'])})"], f["enums"],
+                      first, len(before))
 
 
 def _failure(rule, f):
@@ -1180,6 +1196,8 @@ def text(rule, **facts):
     """The DSL text of a rule, or the sentence that says why it has none. The checker reads every text before it is used."""
     facts["enums"] = set(facts.get("enums") or ())
     try:
+        if facts.get("conditional"):
+            raise Gap("The configuration has its own condition around it.")
         dsl = "\n".join(FORMS[rule["kind"]](rule, facts))
     except Gap as gap:
         return {"dsl_gap": str(gap)}

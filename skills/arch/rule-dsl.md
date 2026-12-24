@@ -62,7 +62,7 @@ The other lines:
 | `do action[(args)]` | a named action |
 | `log text` | write a line to the log |
 | `depends on Entity.property[: values]` | the operation acts differently for these values |
-| `unknown: apply`, `skip`, `stop`, `use value` | what occurs when a value is missing |
+| `unknown: apply`, `skip`, `stop`, `use value` | what occurs when a value is missing; for a check of the database: when the result of the check is unknown |
 
 An outcome is the name of a fault, `throw X`, `return x`, `ignore`, `skip` or `stop`. An outcome can also be a
 statement: `throw`, `return`, `skip`, `stop`, `ignore`.
@@ -78,7 +78,8 @@ statement: `throw`, `return`, `skip`, `stop`, `ignore`.
 6. A handler below a call belongs to that call. A handler at the level of the calls belongs to all the calls
    above it. In a handler, `throw` without a name throws the same exception again. A handler without
    `throw` stops the exception.
-7. In `every` and `index`, a name without a prefix is a property or a column of the entity.
+7. In `every`, in `index` and in a value that the database calculates, a name without a prefix is a property or a
+   column of the entity.
 8. `stored` is the row as the database holds it now.
 9. Each function and each action needs a definition. The ones that the ontology uses are below.
 
@@ -163,9 +164,20 @@ the method to the statement has a known form.
 
 These forms give a gap: an exit in an inner block, a `default`, a `catch` block, a local function, `goto`, `#if`, a loop
 or a list with its own condition, and `? :`, `??`, `?.`, `&&`, `||` or a `switch` expression before the statement. A
-`catch` also gives a gap when an earlier `catch` of the same `try` can take the exception. A request check gives a gap
-when it is in a `When`, an `Unless`, a `RuleSet` or an `if`. An `invariant` in code that throws nothing gives a gap too:
-its condition controls only a part of the method.
+`case` gives a gap when an earlier `case … when` can take the same value. A lambda gives a gap when it is not an
+argument of a call, because the method then does not show when it runs.
+
+Some kinds have more reasons for a gap:
+
+| Kind | Gap |
+|---|---|
+| `invariant` | in code: the check throws nothing, or a `catch` of the method can take the exception. In the database: the check is off |
+| `side-effect`, `visibility` | an `if` around the EF Core configuration |
+| `state-dependent` | the method also compares the state in a form that the scanner does not read |
+| `reaction` | the state change does not always occur before the event, or another change of the state is between them |
+| `sequence` | an earlier `catch` of the same `try` can take the exception; a `throw` or a `try` in the `try`; a call to an own method in the handler |
+| `derive` | the value is more than the result of the call, or the name gets another value in the method |
+| `reject` | a request check in a `When`, an `Unless`, a `RuleSet` or an `if`; a `throw` that a `catch` of the method can take |
 
 **What a text does not say.** A text is one rule. Another rule of the same operation can stop it before:
 
@@ -174,8 +186,8 @@ its condition controls only a part of the method.
 - A `reaction` does not repeat the exits of its state change.
 
 A text does not show a condition in a method that this method calls, a loop around the statement, or how the list of
-the loop was made. It does not show an exception that another call throws. A `throw` in a `try` can go to a `catch` of
-the same method. A name has the value that it has at that line of the code. In a `route`, `skip` says that the line
+the loop was made. It does not show an exception that another call throws, and in a handler it shows only the
+calls to components and the last `throw`. The text of a validator has only the checks of `RuleFor`. A name has the value that it has at that line of the code. In a `route`, `skip` says that the line
 calls no component.
 
 ## Examples

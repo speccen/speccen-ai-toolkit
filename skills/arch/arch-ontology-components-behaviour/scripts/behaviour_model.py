@@ -199,7 +199,8 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
 
     dsl_of = {}  # the DSL text comes from the facts of each record, before two places are put together
     known = {"enums": {n for n, x in layer.models.items() if x.get("kind") == "enum"},
-             "types": {f"{x['name']}.{p['name']}": p.get("type") or "" for x in layer.models.values() for p in x.get("properties", [])}}
+             "types": {f"{x['name']}.{p['name']}": (p.get("type") or "") + "?" * bool(p.get("nullable") and not (p.get("type") or "?").endswith("?"))
+                       for x in layer.models.values() for p in x.get("properties", [])}}
 
     def add(kind, subject, where=None, text=None, governs=(), enforced_at=(), site_keys=(), dsl=None, **extra):
         r = RM.make_rule(kind, subject, where=where, text=text, governs=governs, enforced_at=enforced_at)
@@ -344,6 +345,9 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
         for ti, tr in enumerate(m["tries"]):
             in_part = lambda part, i=None: [x for x in csites if x["site"]["block"] and x["site"]["block"]["try"] == ti
                                             and x["site"]["block"]["part"] == part and (i is None or x["site"]["block"]["catch"] == i)]
+            # a call of an own method in a handler can call more components
+            own_call = lambda part, i=None: next((s["line"] for s in m["sites"] if s["receiver"] is None and s["block"] and s["block"]["try"] == ti
+                                                  and s["block"]["part"] == part and (i is None or s["block"]["catch"] == i)), None)
             protects = in_part("try")
             for i, c in enumerate(tr["catches"]):
                 undo = in_part("catch", i)
@@ -359,7 +363,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                     governs=ops + call_governs(sorted({cid for x in xs for cid in x["calls"]}))
                     + [{"type": "component", "ref": cc} for cc in sorted({t} | {x["to"].split(".")[0] for x in xs})],
                     enforced_at=[_code(file, c["line"], c["header"])], site_keys=[(file, x["site"]["line"], x["to"]) for x in undo],
-                    dsl={"path": tr["path"], "throws": c["throws"], "nested": inner or (c["line"] if c.get("unclear") else None),
+                    dsl={"path": tr["path"], "throws": c["throws"], "nested": inner or tr["more"] or c["more"] or own_call("catch", i) or (c["line"] if c.get("unclear") else None),
                          "earlier": earlier},
                     **({"filter": c["filter"]} if c.get("filter") else {}),
                     catches=c["type"], protects=sorted({x["to"] for x in protects}), undoes=sorted({x["to"] for x in undo}),
@@ -373,7 +377,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                         governs=ops + call_governs(sorted({cid for x in xs for cid in x["calls"]}))
                         + [{"type": "component", "ref": cc} for cc in sorted({t} | {x["to"].split(".")[0] for x in xs})],
                         enforced_at=[_code(file, tr["finally"]["line"], "finally")], site_keys=[(file, x["site"]["line"], x["to"]) for x in always],
-                        dsl={"path": tr["path"], "nested": inner},
+                        dsl={"path": tr["path"], "nested": inner or tr["more"] or tr["finally"]["more"] or own_call("finally")},
                         protects=sorted({x["to"] for x in protects}), always=sorted({x["to"] for x in always}))
         by_index = {x["site"]["index"]: x for x in csites}
         for x in csites:
@@ -386,7 +390,8 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                 add("derive", f"{here}->{x['to']}.{param}",
                     governs=ops + call_governs(x["calls"]) + [{"type": "component", "ref": c} for c in sorted({t, x["to"].split(".")[0]})],
                     enforced_at=[_code(file, x["site"]["line"], a["text"], prov)], site_keys=[(file, x["site"]["line"], x["to"])],
-                    dsl={"path": x["site"]["path"], "source_path": source["site"]["path"] if source else [], "changed": a.get("changed")},
+                    dsl={"path": x["site"]["path"], "source_path": source["site"]["path"] if source else [], "changed": a.get("changed"),
+                         "again": a.get("again"), "calculated": a.get("calculated")},
                     argument=a["text"], parameter=param, source=source["to"] if source else None)
 
     # ---- validators and request attributes

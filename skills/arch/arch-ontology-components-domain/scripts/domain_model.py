@@ -63,7 +63,7 @@ class _Rules:
     text comes from the facts of each record, before they are put together: two different texts give a gap."""
 
     def __init__(self, **facts):
-        self.by_id, self.facts, self.dsl, self.raw = {}, facts, {}, {}
+        self.by_id, self.facts, self.dsl, self.raw, self.more = {}, facts, {}, {}, set()
 
     def add(self, kind, subject, *, where=None, text=None, governs=(), enforced_at=(), dsl=None, **extra):
         r = RM.make_rule(kind, subject, where=where, text=text, governs=governs, enforced_at=enforced_at)
@@ -72,7 +72,9 @@ class _Rules:
         if kind == "state-dependent":  # its values are one list for the whole method
             raw = self.raw.setdefault(r["id"], [])
             raw += [x for x in facts["raw"] if x not in raw]
-            self.dsl[r["id"]] = DT.text(have, **dict(facts, raw=raw))
+            if facts.get("more"):
+                self.more.add(r["id"])
+            self.dsl[r["id"]] = DT.text(have, **dict(facts, raw=raw, more=r["id"] in self.more))
             return have
         new = DT.text(dict(r, **extra), **facts)
         old = self.dsl.get(r["id"], new)
@@ -224,22 +226,6 @@ def _guard_from(guard, var, prop):
     return None
 
 
-def _path_to_guard(path, guard):
-    """The conditions around a guard, from the conditions of the statement that it guards."""
-    around = []
-    for item in path:
-        if item.get("gap"):
-            return [item]
-        terms = item.get("terms") or []
-        if item.get("exit") == "throw" and item["line"] == guard["line"] and item["text"] == guard["text"]:
-            return around
-        if terms and terms[-1] == [False, guard["text"]] and item["line"] == guard["line"]:
-            return around + ([{"line": item["line"], "terms": terms[:-1]}] if terms[:-1] else [])
-        if not item.get("exit"):
-            around.append(item)
-    return [{"line": guard["line"], "gap": "The code does not show every condition around this check."}]
-
-
 # ------------------------------------------------------------------------------------------- build
 
 def build(facts, components, schema=None, certified=None, proposals=None, components_sha256=None):
@@ -272,7 +258,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         return (f"{_table_key(e)}.{col}" if col else None), col
 
     # --- writes to state properties -> transitions
-    transitions, exits = {}, {}
+    transitions, exits, written_at = {}, {}, {}
     for w in facts.get("writes", []):
         hit = _write_entity(w, entities, dbsets, prop_owners)
         if not hit:
@@ -330,6 +316,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         else:
             attention.append(f"`{key}` is written with `{w['value_text']}` at `{w['file']}:{w['line']}`: the value is unknown.")
             resolved.append(("unknown", point_prov, ops_reaching(writer), [], "value is an expression"))
+        written_at.setdefault((w["type"], w["method"], w["file"], key), {})[w["at"]] = {x[0] for x in resolved}
         col_ref, _ = column_ref(e, w["property"])
         for value, prov, ops, extra_points, why in resolved:
             p = dict(base_point, provenance=prov)
@@ -427,17 +414,21 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
                           governs=[{"type": "entity", "ref": ename}] + [{"type": "property", "ref": f"{ename}.{m}"} for m in sorted(members)]
                           + [{"type": "method", "ref": f"{w['type']}.{w['method']}"}],
                           enforced_at=[_code(w["file"], g["line"], g["text"])], condition=g["text"],
-                          dsl={"path": _path_to_guard(w["path"], g)},
+                          dsl={"path": g.get("path")},
                           throws=g["throws"])
     for ename, e in sorted(entities.items()):
         tkey, table = _find_table(tables, e)
         colmap = {p.get("column"): p["name"] for p in e.get("properties", []) if p.get("column")}
         columns = [c["name"] for c in (table or {}).get("columns", [])] or list(colmap)
-        checks = {}
+        checks, off, conditional = {}, set(), set()
         for chk in (table or {}).get("check_constraints", []):
             checks.setdefault(chk["name"], []).append(_db(tkey, chk["name"], chk["expression"]))
             checks[chk["name"]].append(("expr", chk["expression"]))
+            if not chk.get("enforced", True):
+                off.add(chk["name"])
         for chk in (x for x in facts.get("ef", []) if x["rule"] == "check" and x["entity"] == ename):
+            if chk.get("conditional") and chk["name"] not in checks:
+                conditional.add(chk["name"])
             checks.setdefault(chk["name"], []).append(_code(chk["file"], chk["line"], chk["text"]))
             checks[chk["name"]].append(("expr", chk["text"]))
         for name, items in sorted(checks.items()):
@@ -449,7 +440,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
             rules.add("invariant", ename, where=name,
                       governs=[{"type": "entity", "ref": ename}, {"type": "table", "ref": tkey}] +
                               [{"type": "column", "ref": f"{tkey}.{c}"} for c in sorted(named)],
-                      enforced_at=points, condition=exprs[0], dsl={"conditions": exprs})
+                      enforced_at=points, condition=exprs[0], dsl={"conditions": exprs, "off": name in off, "conditional": name in conditional})
 
     # --- side effects
     for hook in facts.get("save_hooks", []):
@@ -499,15 +490,15 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
     for x in facts.get("ef", []):
         if x["entity"] not in entities or not x.get("property"):
             continue
-        subject = f"{x['entity']}.{x['property']}"
+        subject, around = f"{x['entity']}.{x['property']}", {"conditional": x.get("conditional")}
         if x["rule"] in ("HasDefaultValue", "HasDefaultValueSql"):
-            rules.add("side-effect", subject, where="default", governs=[{"type": "property", "ref": subject}],
+            rules.add("side-effect", subject, where="default", governs=[{"type": "property", "ref": subject}], dsl=around,
                       enforced_at=[_code(x["file"], x["line"], f"{x['rule']}({x['text']})")], effect=f"default value {x['text']}")
         elif x["rule"] == "HasComputedColumnSql" or x["rule"].startswith("ValueGeneratedOn"):
-            rules.add("side-effect", subject, where="computed", governs=[{"type": "property", "ref": subject}],
+            rules.add("side-effect", subject, where="computed", governs=[{"type": "property", "ref": subject}], dsl=around,
                       enforced_at=[_code(x["file"], x["line"], f"{x['rule']}({x['text']})")], effect="value generated by the database")
         elif x["rule"] in ("IsConcurrencyToken", "IsRowVersion"):
-            rules.add("side-effect", subject, where="concurrency-token", governs=[{"type": "property", "ref": subject}],
+            rules.add("side-effect", subject, where="concurrency-token", governs=[{"type": "property", "ref": subject}], dsl=around,
                       enforced_at=[_code(x["file"], x["line"], f"{x['rule']}()")],
                       effect="concurrency token: the database changes it on every update and a stale write fails")
 
@@ -515,6 +506,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
     for x in facts.get("ef", []):
         if x["rule"] == "query-filter" and x["entity"] in entities:
             rules.add("visibility", x["entity"], where="query-filter", governs=[{"type": "entity", "ref": x["entity"]}],
+                      dsl={"conditional": x.get("conditional")},
                       enforced_at=[_code(x["file"], x["line"], x["text"])],
                       effect="every EF Core query on this entity reads only the rows that match the filter, unless it calls IgnoreQueryFilters")
     for ename, e in sorted(entities.items()):
@@ -549,7 +541,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         rules.add("state-dependent", key, where=where,
                   governs=[{"type": "property", "ref": key}, {"type": "component", "ref": c["type"]}, {"type": "method", "ref": where}],
                   enforced_at=[_code(c["file"], c["line"], c["text"], hit[1], None if hit[1] == "declared" else hit[2])],
-                  values=c["values"], form=c["form"], dsl={"raw": c["raw"]})
+                  values=c["values"], form=c["form"], dsl={"raw": c["raw"], "more": c.get("more")})
 
     # --- reactions: an event raised in the method of a transition
     handlers = {}
@@ -561,10 +553,15 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
             for rid in ids:
                 t = rules.by_id[rid]
                 if rid.endswith(f"@{writer}") and t["value"] != "unknown":
+                    # the change is certain when it is always before the event and no other change is between them
+                    writes = written_at.get((raise_["type"], raise_["method"], raise_["file"], key), {})
+                    certain = any(t["value"] in writes.get(at, ()) and all(not at < o < end or v == {t["value"]} for o, v in writes.items())
+                                  for at, end in raise_["after"])
                     rules.add("reaction", f"{key}->{t['value']}=>{raise_['event']}",
                               governs=[{"type": "property", "ref": key}, {"type": "method", "ref": writer}],
                               enforced_at=[_code(raise_["file"], raise_["line"], f"{raise_['verb']}(new {raise_['event']}(…))")],
-                              dsl={"path": raise_["path"], "written": exits.get(rid, []), "enum": states_of(sprops[key])},
+                              dsl={"path": raise_["path"], "certain": certain,
+                                   "written": exits.get(rid, []) if "dsl" in rules.dsl[rid] else [], "enum": states_of(sprops[key])},
                               event=raise_["event"], transition=rid, handlers=sorted(handlers.get(raise_["event"], [])))
 
     # --- STE explanations, from the facts only

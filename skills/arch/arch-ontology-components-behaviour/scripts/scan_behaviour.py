@@ -20,7 +20,9 @@ changed. A fact is reported only where a pattern states it with certainty, at it
                 exits    guard clauses `if (…) throw new X(…);` and `if (…) return …;`
                 tries    try statements with their catch clauses (type, filter, rethrow) and finally block
                 a site, an exit, a try and a chain have a `path`: the conditions around and before
-                         them (../../csharp_path.py), without the exits above, which have their own rule
+                         them (../../csharp_path.py), without the exits above, which have their own rule;
+                         `more` on a try is the line of a `throw` or a `try` in its try block, and on a catch
+                         or finally block the line of a `try` in it
   validators  classes based on FluentValidation's AbstractValidator<T>, with their RuleFor statements
   events      event types, handlers and raises, as scan_domain.py reads them
 """
@@ -38,6 +40,7 @@ TRY = re.compile(r"\btry\s*\{")
 RETURN = re.compile(r"\s*\{?\s*return\b")
 VALIDATOR = re.compile(r"\bAbstractValidator\s*<\s*(?P<model>[\w.]+)\s*>")
 RULE_FOR = re.compile(r"\bRuleFor\s*\(")
+CONFIGURE_AWAIT = re.compile(r"\.\s*ConfigureAwait\s*\(\s*(?:true|false)\s*\)$")
 LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?[mMdDfFlL]?|true|false|null')
 
 
@@ -76,13 +79,46 @@ def _exits(src, span):
     return out
 
 
+def _is_call(s, start, stop, site):
+    """Whether a value is exactly one call; `await`, parentheses, `!` and `ConfigureAwait` do not change its result."""
+    while True:
+        while start < stop and s[start].isspace():
+            start += 1
+        while stop > start and s[stop - 1].isspace():
+            stop -= 1
+        wait = CONFIGURE_AWAIT.search(s[start:stop])
+        if _word_at(s, start, "await"):
+            start += 5
+        elif wait:
+            stop = start + wait.start()
+        elif s[start:start + 1] == "(" and CS.match_paren(s, start) == stop - 1:
+            start, stop = start + 1, stop - 1
+        elif s[stop - 1:stop] == "!":
+            stop -= 1
+        else:
+            return start == site["offset"] and stop == site["close"] + 1
+
+
+def _names_again(s, span, name):
+    """Whether a method has more than one variable with a name, for example in two loops."""
+    found = re.findall(rf"(?<![\w.])([\w>\]?]+)\s+{name}\s*(?=[=;,)]|in\b|:)", s[span[0]:span[1]])
+    return sum(x.rstrip("?") not in DOM.KEYWORDS - {"var"} | {"not", "and", "or", "when", "select", "from", "by", "on", "equals"} for x in found) > 1
+
+
+def _inner(s, start, end, words):
+    """The offset of the first of some statements in a block, or None."""
+    m = re.compile(words).search(s, start + 1, end)
+    return m and m.start()
+
+
 def _tries(src, span, whole):
     """try statements: the try block, each catch clause (header, type, rethrow) and the finally block."""
     s, out = src.struct, []
     for m in TRY.finditer(s, span[0], span[1]):
         brace = m.end() - 1
         end = CS.match_brace(s, brace)
-        entry = {"line": src.line(m.start()), "try": [brace, end + 1], "catches": [], "finally": None}
+        inner = _inner(s, brace, end, r"\btry\s*\{|\bthrow\b")
+        entry = {"line": src.line(m.start()), "try": [brace, end + 1], "catches": [], "finally": None, "more": inner and src.line(inner)}
         k = _skip_ws(s, end + 1, span[1])
         while _word_at(s, k, "catch"):
             line = src.line(k)
@@ -102,14 +138,15 @@ def _tries(src, span, whole):
             block_end = CS.match_brace(s, j)
             entry["catches"].append({"header": f"catch ({ctype})" if ctype else "catch", "type": ctype, "line": line,
                                      "start": j, "end": block_end + 1, "rethrows": bool(re.search(r"\bthrow\b", s[j + 1:block_end])),
-                                     **whole.ending(j)})
+                                     "more": (inner := _inner(s, j, block_end, r"\btry\s*\{")) and src.line(inner), **whole.ending(j)})
             if condition is not None:
                 entry["catches"][-1]["filter"] = condition
             k = _skip_ws(s, block_end + 1, span[1])
         if _word_at(s, k, "finally"):
             j = _skip_ws(s, k + 7, span[1])
             block_end = CS.match_brace(s, j)
-            entry["finally"] = {"line": src.line(k), "start": j, "end": block_end + 1}
+            inner = _inner(s, j, block_end, r"\btry\s*\{")
+            entry["finally"] = {"line": src.line(k), "start": j, "end": block_end + 1, "more": inner and src.line(inner)}
         out.append(entry)
     return out
 
@@ -125,7 +162,7 @@ def _initializers(src, span):
     return out
 
 
-def _argument(text, params, inits, sites):
+def _argument(s, text, params, inits, sites):
     """The kind of one argument: literal, parameter (a parameter or its member), local-from-call (a local
     assigned from an earlier site), expression (operators or a call on no component), or other."""
     t = text.strip()
@@ -138,7 +175,8 @@ def _argument(text, params, inits, sites):
         _, start, stop = inits[t]
         source = next((x for x in sites if start <= x["offset"] < stop), None)
         if source is not None:
-            return {"text": t, "kind": "local-from-call", "source": source["index"], "end": stop}
+            return {"text": t, "kind": "local-from-call", "source": source["index"], "value": [start, stop],
+                    "calculated": not _is_call(s, start, stop, source)}
     if re.search(r"[-+*/%?:<>!&|]|\(", t) and not re.fullmatch(IDENT + r"(?:\s*\.\s*" + IDENT + r")*", t):
         return {"text": t, "kind": "expression", "source": None}
     return {"text": t, "kind": "other", "source": None}
@@ -195,7 +233,7 @@ def _sites(src, span, receivers, own):
         close = CS.match_paren(s, m.end() - 1)
         args = [_squash(code[b:b + len(p)]) for b, p in DOM._parts(s, m.end(), close)]
         out.append({"receiver": recv, "receiver_type": DOM._short(receivers[recv]), "member": m.group("member"),
-                    "line": src.line(m.start("member")), "offset": m.start(), "args": args})
+                    "line": src.line(m.start("member")), "offset": m.start(), "close": close, "args": args})
     for m in CS.LOCAL_CALL.finditer(s, span[0], span[1]):
         name = m.group("member")
         before = s[max(span[0], m.start() - 1):m.start()]
@@ -203,7 +241,7 @@ def _sites(src, span, receivers, own):
             close = CS.match_paren(s, m.end() - 1)
             args = [_squash(code[b:b + len(p)]) for b, p in DOM._parts(s, m.end(), close)]
             out.append({"receiver": None, "receiver_type": None, "member": name, "line": src.line(m.start("member")),
-                        "offset": m.start(), "args": args})
+                        "offset": m.start(), "close": close, "args": args})
     out.sort(key=lambda x: x["offset"])
     for i, x in enumerate(out):
         x["index"] = i
@@ -256,17 +294,20 @@ def scan(root):
                 tries = _tries(src, span, whole)
                 stated = set()  # the exits that a `reject` rule with a certain path states
                 for x in exits:
-                    x["path"] = whole.path(x["offset"], stated, exit=True)
+                    x["path"] = whole.path(x["offset"], stated, exit=x["kind"])
                     if not any(i.get("gap") for i in x["path"]):
                         stated.add(x["leaves"])
                 sites = _sites(src, span, receivers, own - {meth["name"]})
                 inits = _initializers(src, span)
                 for x in sites:
-                    x["args"] = [_argument(a, params, inits, [y for y in sites if y["offset"] < x["offset"]]) for a in x["args"]]
+                    x["args"] = [_argument(src.struct, a, params, inits, [y for y in sites if y["offset"] < x["offset"]]) for a in x["args"]]
                     for a in x["args"]:
-                        if a.get("end"):  # `p` gets a new value after the call that gave it
+                        if a.get("value"):  # `p` also gets another value than the one of the call
+                            start, stop = a.pop("value")
                             again = rf"(?<![\w.]){a['text']}\s*(?:(?:[-+*/%&|^]|\?\?|<<|>>)?=(?![=>])|\+\+|--)|(?:\+\+|--|\b(?:ref|out)\s+){a['text']}\b"
-                            a["changed"] = bool(re.search(again, src.struct[a.pop("end"):x["offset"]]))
+                            again += rf"|\([^()]*\b{a['text']}\b[^()]*\)\s*=(?![=>])"
+                            a["changed"] = bool(re.search(again, src.struct[stop:span[1]]))
+                            a["again"] = _names_again(src.struct, span, a["text"])
                     x["branch"] = _innermost(chains, x["offset"])
                     x["block"] = _block(tries, x["offset"])
                     x["path"] = whole.path(x["offset"], stated)
