@@ -6,6 +6,10 @@ type: Log
 
 ## 2026-12-24
 
+- **23:45 — RETROSPECTIVE PHASE subagent** — review of the whole change, iteration 4 · model: premium → opus (project config)
+- **23:45 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#retrospective-repair-3)); retrospective repair 3, with the Architect's go · mode: factory (--mode factory)
+- **23:45 — IMPLEMENTATION PHASE subagent** — gate-check verifier, run 4: 11 confirmed, 1 noticed · model: inherit → session model
+- **23:37 — IMPLEMENTATION PHASE** — continue the work until it is finished
 - **23:00 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#retrospective-repair-3)); retrospective repair 3, with the Architect's go · mode: factory (--mode factory)
 - **23:00 — RETROSPECTIVE → SPECIFICATION** — the Architect's "continue" after the end-of-run report, read as "yes" to its first question: correct F-3.1 to F-3.8 on this branch with a test first, then one more review. It is one repair above the budget of the configuration, which does not change. The report also asked about the material decisions and the pending ADRs: not answered, they stay open · mode: factory (--mode factory)
 - **22:57 — RETROSPECTIVE PHASE** — continue

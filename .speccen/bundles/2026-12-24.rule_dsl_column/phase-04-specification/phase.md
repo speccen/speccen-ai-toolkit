@@ -240,7 +240,7 @@ Test Plan — kind feature, profile default, level full.
 | T-30 | code that the text cannot show | integration | proof-1 | R-6 | first | — | the inputs of F-2.7, F-2.8, F-2.14 and F-2.16, a `try` in a `try`, a `throw` that its own `catch` takes: a gap; a value with a tab stops the run |
 | T-31 | an object that is not certainly the entity | integration | proof-1 | R-6 | first | — | a request with the same property, one name for two entities, a query that goes to another entity, a hidden change before an event, writes after a save, a new object in a save hook, an owned type, a default that EF Core calculates one time, a check from parts: a gap that names the reason; a certain object: the exact text |
 | T-32 | a call that is not certainly the component | integration | proof-1 | R-4, R-6 | first | — | a branch with an unknown call, a component with two classes, a variable with the name of a component, two operations with one name, a task that the `try` does not wait for, an own member with the name of a .NET member, request checks that .NET does in another way: a gap that names the reason; `skip` only when no call can use a component; calls in the order of the code |
-| T-33 | a condition inside an expression | integration | proof-1 | R-6 | first | — | the inputs of F-3.1 and F-3.8 in both layers, with type arguments, a query, a declaration of two variables and a lambda of an unknown method: a gap; the same forms without a condition: the exact text |
+| T-33 | a condition inside an expression | integration | proof-1 | R-6, witness of T-34 | first | — | the inputs of F-3.1 and F-3.8 in both layers, with type arguments, a query, a declaration of two variables and a lambda of an unknown method: a gap; the same forms without a condition: the exact text |
 | T-34 | random expressions | property | proof-2 | R-6 | first | — | for generated expressions with a call in them: when a value in the expression decides whether the call runs, the rule has a gap — witness: T-33 |
 | T-35 | white space in a text | integration | proof-1 | R-6 | first | — | the inputs of F-3.3: two spaces stay two spaces in a condition, a value and a pattern; a text of two lines gives a gap; the ids do not change; a configuration value with two spaces or a line break stops the run |
 | T-36 | exits, hidden calls and times | integration | proof-1 | R-4, R-6 | first | — | the inputs of F-3.4 to F-3.7: a gap that names the reason |
@@ -353,17 +353,17 @@ The three reviews found the same kind of defect: a list of the forms that are no
 
 ### Third repair, phase 1 — Failing tests
 
-- [ ] Write T-33 to T-37; each is red for the right reason.
+- [x] Write T-33 to T-37; each is red for the right reason.
 
 ### Third repair, phase 2 — Code
 
-- [ ] The path module, the scanners, the models, the writer, the leak check.
-- [ ] Each input of the three reports gives a right text or a gap.
+- [x] The path module, the scanners, the models, the writer, the leak check.
+- [x] Each input of the three reports gives a right text or a gap.
 
 ### Third repair, phase 3 — Documents, samples and checks
 
-- [ ] `rule-dsl.md`; all four `make_sample.py`.
-- [ ] All suites, the guardrail check, all mutant checks, random methods and expressions with other seeds, the time for a long method.
+- [x] `rule-dsl.md`; all four `make_sample.py`.
+- [x] All suites, the guardrail check, all mutant checks, random methods and expressions with other seeds, the time for a long method.
 
 <a id="outcome"></a>
 ## Outcome

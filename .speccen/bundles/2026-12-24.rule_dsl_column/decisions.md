@@ -1107,3 +1107,48 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Crosses** | no — an id ignores white space, so no id changes |
 | **Outcome** | `does not cross` |
 | **Chosen by** | — |
+
+<a id="dd-40"></a>
+## DD-40 — Two more scripts change in repair 3
+
+|     | Info |
+| --- | --- |
+| **Phase** | Implementation (retrospective repair 3) |
+| **When** | 2026-12-24 23:45 UTC |
+| **Question** | The plan of repair 3 does not name `scan_csharp.py` and `rule_model.py`, and it does not name a comma in type arguments between two arguments of a call. What happens with them? |
+| **Interview question** | — (Deviation 3) |
+| **Decision** | Decided under delegation (factory): all three get a small change in this repair: `scan_csharp.py` keeps the white space of a text in an attribute or a default value, a rule id shortens the white space of a value in it, and the scanner splits the arguments of a call as the C# language does |
+| **Basis** | F-3.3 asks for the white space of each text, and a pattern in an attribute comes from `scan_csharp.py`; FR-31 says that no id changes; F-3.1 for arguments: `Make<int, string>(x)` became two arguments; the scenario "no wrong text" |
+| **Alternatives** | a gap for each attribute with two spaces; report the split of the arguments as a known limit |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="fr-32"></a>
+## FR-32 — code layer stdlib scanner (repair 3)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Implementation (retrospective repair 3) |
+| **When** | 2026-12-24 23:45 UTC |
+| **Decision** | [DD-40](#dd-40) |
+| **Fence** | `2026-12-13.code_layer_stdlib_scanner` — `scan_csharp.py` reads the C# source as text, without a build. Each fact it finds is `declared` with `file:line`. The agent proposes roles only for what no taxonomy rule matches, in `classification.json`, recorded as `inferred`. Roslyn stays an option for later. |
+| **Why it stands** | "No new dependency (stop condition 3; data-store rule 7); CI has no .NET SDK; the tests are deterministic and standard-library only." |
+| **Crosses** | no — `scan_csharp.py` loads one function of `csharp_path.py`, which uses the standard library only |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-33"></a>
+## FR-33 — rule id and record format (repair 3, implementation)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Implementation (retrospective repair 3) |
+| **When** | 2026-12-24 23:45 UTC |
+| **Decision** | [DD-40](#dd-40) |
+| **Fence** | `2026-12-19.rule_id_and_record_format` — Id `<kind>:<subject>[@<where>][#<8-hex sha1 of the normalised condition>]`, the hash only where a rule has no name; record keys `id`, `family`, `kind`, `statement`, `governs`, `enforced_at`, `provenance`; DD-2's lifecycle/transition written as two record kinds. |
+| **Why it stands** | "Phase 04 interview 04/1: certifications, readers and the later behaviour skill refer to rules by id; a re-run must not renumber them. Reach: B-1 — the behaviour skill, certifications and every reader use these ids and this record. Decided by the Architect in the review round (question [ADR 2026-12-19.rule_id_and_record_format], log.md 22:55), accepting the delegate's proposal (DD-16)." |
+| **Crosses** | no — the id of a value with two spaces is the same as before this repair |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |

@@ -107,6 +107,32 @@ The review of iteration 2 found five defects of the severity HIGH → [retrospec
 | T-23 with 24 other seeds on the final code: 1,839 texts compared with a run of the method | none wrong |
 | two methods of 260 dense lines, one for each layer | 3.5 s and 15.0 s at ea81632; 3.7 s and 16.2 s before the new checks |
 
+<a id="retrospective-repair-3"></a>
+### Retrospective repair 3
+
+The review of iteration 3 found one defect of the severity HIGH → [retrospective-3](../phase-07-retrospective/retrospective-3.md). The Architect let the work go on after the two repairs of the configuration. Decisions DD-34 to DD-40.
+
+| Repair phase | Result | Commit |
+|---|---|---|
+| 1 Failing tests | T-33 to T-37, each red for the right reason | b780256, ca3d5b7, 0ffb5a3, 821200f |
+| 2 Code | the path module, both scanners, the behaviour model, the writer, both leak checks, the attributes of the components layer, the rule id | df775a4, 0307b19, ef88ec2 |
+| 3 Documents, samples and checks | `rule-dsl.md`: the known methods for a lambda, a text of two lines, what a `route` does not show, texts in SQL; the four samples did not change | df775a4, 0307b19 |
+
+**What changed for each finding.** F-3.1: a comma ends a condition only between two arguments. F-3.2: a comment is made short before a pattern reads it. F-3.3: a text between quotes keeps its white space, and the leak check ignores white space. F-3.4: a branch with one more call that can use a component gives a gap. F-3.5 to F-3.7: a gap. F-3.8: only a method from a closed list runs its lambda with certainty. F-3.9: the scan looks for a property only in the statements that name it. F-3.10: T-33 to T-37. F-3.11 is out of scope.
+
+**Notes.**
+- Expectations of T-35, T-36 and T-37 were corrected in ca3d5b7, before they passed for the first time. The tests had expected one reason or one name where the code correctly gives another one. The domain layer has a gap for a verbatim text and for a tab, so the exact text of these two is asserted in the behaviour layer.
+- Own checks after the first version of the code found three more wrong or unstable results: a query with a type before its variable, an own method with the name of a known one, and the id of a value with two spaces. The second and the third were red first.
+- These inputs were not seen red: `Typed`, `Between` (T-33), `Chained` (T-36) and `Twice` (T-35). The first three have a killed mutant of their own; `Twice` has none.
+
+| Check outside the repository | Result |
+|---|---|
+| the inputs of the third report, run again | each wrong text is now right or a gap |
+| the about 570 inputs of the two searches, run again | four texts became a gap: two with one more call in a branch, one with `Throw()` and one with `DateTime.Now`; no other text changed |
+| T-23 with 24 other seeds: 1,811 texts compared with a run of the method | none wrong |
+| 260 lines `if (dto.X != null) { order.X = dto.X; }`, domain layer | 1.7 s; 3.8 s before this repair, 0.9 s at eb63a78 |
+| two methods of 260 dense lines, one for each layer | 3.9 s and 16.0 s; 3.5 s and 15.0 s at ea81632 |
+
 <a id="deviations"></a>
 ## Deviations
 
@@ -138,10 +164,24 @@ graduation-candidate: a marker for one form of code hides the other forms; colle
 
 graduation-candidate: a fact that is good enough for a record can be too weak for an exact text; keep how certain it is next to the fact.
 
+### Deviation 3 — 2026-12-24
+
+|     | Info |
+| --- | --- |
+| **Planned** | The file list of repair 3, without `scan_csharp.py` and `rule_model.py`. |
+| **Actual** | `scan_csharp.py` keeps the white space of a text in an attribute and in a default value. A rule id shortens the white space of a value. The scanner splits arguments with type arguments as the language does. |
+| **Reason** | A pattern in an attribute lost a space in the components layer, before the writer. With the correct value, an id got two spaces. `Make<int, string>(x)` was read as two arguments, so the next argument went to the wrong parameter. |
+| **Impact** | `components.json` shows such a text with its own white space. No id and no sample changed. |
+| **Purpose preserved?** | Yes — a text is true, or a sentence says why there is none. |
+| **Reach** | `local` — it applies the pending ADR `conversion_never_guesses` and adds no rule for later code |
+| **Decision** | APPROVED (delegated) — it changes how, not what → [DD-40](../decisions.md#dd-40); fences [FR-32](../decisions.md#fr-32) and [FR-33](../decisions.md#fr-33) |
+
+graduation-candidate: a list of the forms that are not certain is never complete; list the forms that are certain, and refuse all others.
+
 <a id="adrs-raised"></a>
 ## ADRs raised in this phase
 
-None. The two deviations are local.
+None. The three deviations are local.
 
 <a id="test-runs"></a>
 ## Test runs
@@ -432,8 +472,179 @@ None. The two deviations are local.
 | T-32 | mutant | killed | ea81632 | a handler with an unknown component is complete |
 | T-32 | mutant | killed | ea81632 | no parameter has the name of the parameter |
 | T-32 | mutant | killed | ea81632 | an awaited task is not awaited |
+| T-33 | red-first | red | ca3d5b7 | AssertionError: 'dsl_gap' not found in {'calls': ['CustomerAccess.Get'], 'condition': 'a', 'dsl': 'on OrderManager.Types\nwhen a\ncall CustomerAccess. |
+| T-34 | red-first | red | ca3d5b7 | AssertionError: False is not true : Keep(b ? Make<int, string>() : new Pair<int, string>(Keep<int, string>((await _customers.Get(order.Id)))), 1) |
+| T-35 | red-first | red | ca3d5b7 | AssertionError: 'on OrderAccess.Wide\nwhen code == "A B"\nset Invoice.StatusCode = "A B"' != 'on OrderAccess.Wide\nwhen code == "A B"\nset Invoice.Sta |
+| T-36 | red-first | red | ca3d5b7 | AssertionError: 'can leave before' not found in '' : Each: on OrderAccess.Each |
+| T-37 | red-first | red | ca3d5b7 | AssertionError: the scan with a long comment takes more than ten seconds |
+| T-33 | red-first | red | 0ffb5a3 | `AssertionError: 'dsl_gap' not found`: an own method `Execute` that maybe does not run the lambda, on the code of df775a4 |
+| T-35 | red-first | red | 821200f | `AssertionError: '…->A  B@OrderAccess.Wide' != '…->A B@OrderAccess.Wide'`: the id has the white space, on the code of 0307b19 |
+| T-1 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-2 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-3 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-4 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-5 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-6 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-7 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-8 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-9 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-10 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-11 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-12 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-13 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-14 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-15 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-16 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-17 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-18 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-19 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-20 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-21 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-22 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-23 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-24 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-25 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-26 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-27 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-28 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-29 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-30 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-31 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-32 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-33 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-34 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-35 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-36 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-37 | green | pass | ef88ec2 | this test alone, exit 0 |
+| T-1 | mutant | killed | ef88ec2 | a kind is missing |
+| T-2 | mutant | killed | ef88ec2 | "can" and "cannot" change places |
+| T-3 | mutant | killed | ef88ec2 | a range is accepted |
+| T-4 | mutant | killed | ef88ec2 | `when` without a block is accepted everywhere |
+| T-5 | mutant | killed | ef88ec2 | `HasValue` means "is missing" |
+| T-6 | mutant | killed | ef88ec2 | an unknown method call is copied |
+| T-7 | mutant | killed | ef88ec2 | MaxLength refuses a missing value |
+| T-8 | mutant | killed | ef88ec2 | `unknown: skip` is turned around |
+| T-9 | mutant | killed | ef88ec2 | each cast is ignored |
+| T-10 | mutant | killed | ef88ec2 | the conditions around a write are lost |
+| T-11 | mutant | killed | ef88ec2 | the conditions around a call are lost |
+| T-12 | mutant | killed | ef88ec2 | an earlier branch is not negated |
+| T-12 | mutant | killed | ef88ec2 | the filter of a catch is lost |
+| T-12 | mutant | killed | ef88ec2 | two places with different details give one text |
+| T-13 | mutant | killed | ef88ec2 | parentheses are lost and the own check is off |
+| T-14 | mutant | killed | ef88ec2 | atomic is turned around |
+| T-15 | mutant | killed | ef88ec2 | grouped defaults show no DSL |
+| T-15 | mutant | killed | ef88ec2 | a gap shows no reason |
+| T-16 | mutant | killed | ef88ec2 | the rule row has no DSL cell |
+| T-17 | mutant | killed | ef88ec2 | the operation page has no DSL section |
+| T-17 | mutant | killed | ef88ec2 | the entity page has no DSL block |
+| T-18 | mutant | killed | ef88ec2 | an older model shows an empty cell |
+| T-19 | mutant | killed | ef88ec2 | one stored rule has no DSL text |
+| T-20 | mutant | killed | ef88ec2 | an example in the reference is wrong |
+| T-3 | mutant | killed | ef88ec2 | a condition may have two lines |
+| T-6 | mutant | killed | ef88ec2 | a cast before a minus is a subtraction |
+| T-21 | mutant | killed | ef88ec2 | the exits before a statement are lost |
+| T-21 | mutant | killed | ef88ec2 | a condition inside an expression is lost |
+| T-21 | mutant | killed | ef88ec2 | an exit with its own rule is stated two times |
+| T-21 | mutant | killed | ef88ec2 | a case takes the statements of the section before it |
+| T-22 | mutant | killed | ef88ec2 | a second catch has no reason |
+| T-22 | mutant | killed | ef88ec2 | a check in a block is certain |
+| T-22 | mutant | killed | ef88ec2 | the end of a catch block is always certain |
+| T-22 | mutant | killed | ef88ec2 | a derived argument has no conditions |
+| T-23 | mutant | killed | ef88ec2 | an earlier branch is not negated |
+| T-21 | mutant | killed | ef88ec2 | a break in an inner loop leaves the outer one |
+| T-23 | mutant | killed | ef88ec2 | a loop condition is lost |
+| T-24 | mutant | killed | ef88ec2 | a SQL function without parentheses is a column |
+| T-24 | mutant | killed | ef88ec2 | only the first definition counts |
+| T-24 | mutant | killed | ef88ec2 | a condition without an exception skips the method |
+| T-21 | mutant | killed | ef88ec2 | an exit of a lambda is stated by its reject rule |
+| T-25 | mutant | killed | ef88ec2 | the escaped form is not checked in the domain layer |
+| T-25 | mutant | killed | ef88ec2 | the escaped form is not checked in the behaviour layer |
+| T-26 | mutant | killed | ef88ec2 | a calculation around a call is lost |
+| T-26 | mutant | killed | ef88ec2 | two variables with one name are one |
+| T-26 | mutant | killed | ef88ec2 | a change after the second call is lost |
+| T-26 | mutant | killed | ef88ec2 | the first call has the conditions of the second |
+| T-27 | mutant | killed | ef88ec2 | an earlier `case … when` is lost |
+| T-27 | mutant | killed | ef88ec2 | each earlier `case … when` gives a gap |
+| T-27 | mutant | killed | ef88ec2 | a lambda in a variable has a text |
+| T-27 | mutant | killed | ef88ec2 | the body of a `do` is lost |
+| T-27 | mutant | killed | ef88ec2 | FindAll is not a filter |
+| T-28 | mutant | killed | ef88ec2 | the `?` of a type is lost |
+| T-28 | mutant | killed | ef88ec2 | a constant P is the property |
+| T-29 | mutant | killed | ef88ec2 | the exits before a check are lost |
+| T-29 | mutant | killed | ef88ec2 | each event belongs to each state change |
+| T-29 | mutant | killed | ef88ec2 | a later change before the event is lost |
+| T-29 | mutant | killed | ef88ec2 | a change in a branch is certain |
+| T-30 | mutant | killed | ef88ec2 | the condition around a configuration is lost |
+| T-30 | mutant | killed | ef88ec2 | a check that is off is written as active |
+| T-30 | mutant | killed | ef88ec2 | a comparison that is not read is lost |
+| T-30 | mutant | killed | ef88ec2 | a `try` or a `throw` in a `try` is lost |
+| T-30 | mutant | killed | ef88ec2 | an own method in a handler is lost |
+| T-30 | mutant | killed | ef88ec2 | a tab is not escaped in the leak check |
+| T-30 | mutant | killed | ef88ec2 | a caught `throw` leaves the method |
+| T-29 | mutant | killed | ef88ec2 | a caught `throw` ends the operation |
+| T-31 | mutant | killed | ef88ec2 | an uncertain object is certain |
+| T-31 | mutant | killed | ef88ec2 | two variables with one name are one object |
+| T-31 | mutant | killed | ef88ec2 | a query that goes to another entity keeps the first |
+| T-31 | mutant | killed | ef88ec2 | each object with a DbSet name is a context |
+| T-31 | mutant | killed | ef88ec2 | a hidden change before the event is lost |
+| T-31 | mutant | killed | ef88ec2 | a pattern on the state is lost |
+| T-31 | mutant | killed | ef88ec2 | a write after the save is before it |
+| T-31 | mutant | killed | ef88ec2 | a new object is the saved row |
+| T-31 | mutant | killed | ef88ec2 | a soft delete always keeps the row |
+| T-31 | mutant | killed | ef88ec2 | an owned type is the entity |
+| T-31 | mutant | killed | ef88ec2 | a default is calculated for each row |
+| T-31 | mutant | killed | ef88ec2 | a check from parts is whole |
+| T-31 | mutant | killed | ef88ec2 | a refused value is a state |
+| T-31 | mutant | killed | ef88ec2 | a token that is off is on |
+| T-31 | mutant | killed | ef88ec2 | a callback after a failure always runs |
+| T-31 | mutant | killed | ef88ec2 | the name of a type is a value |
+| T-31 | mutant | killed | ef88ec2 | a parameter keeps its value |
+| T-31 | mutant | killed | ef88ec2 | an own HasValue is the one of .NET |
+| T-31 | mutant | killed | ef88ec2 | a property blocks a method with its name |
+| T-31 | mutant | killed | ef88ec2 | an own Any is the one of .NET in the domain layer |
+| T-32 | mutant | killed | ef88ec2 | an own Any is the one of .NET |
+| T-32 | mutant | killed | ef88ec2 | a name that is not of .NET is a library |
+| T-32 | mutant | killed | ef88ec2 | a branch with an unknown call is `skip` |
+| T-32 | mutant | killed | ef88ec2 | a hidden use of a component is lost |
+| T-32 | mutant | killed | ef88ec2 | a component with two classes is lost |
+| T-32 | mutant | killed | ef88ec2 | a variable of the method is the component |
+| T-32 | mutant | killed | ef88ec2 | the first operation with the name has the parameter |
+| T-32 | mutant | killed | ef88ec2 | a component is a list |
+| T-32 | mutant | killed | ef88ec2 | the calls are in the order of the names |
+| T-32 | mutant | killed | ef88ec2 | the name of a type is a branch |
+| T-32 | mutant | killed | ef88ec2 | the `try` waits for each task |
+| T-32 | mutant | killed | ef88ec2 | `Range` with whole numbers does not round |
+| T-32 | mutant | killed | ef88ec2 | each pattern takes the whole text |
+| T-32 | mutant | killed | ef88ec2 | a negative length is a limit |
+| T-32 | mutant | killed | ef88ec2 | a validator reads the time for each request |
+| T-32 | mutant | killed | ef88ec2 | a handler with an unknown component is complete |
+| T-32 | mutant | killed | ef88ec2 | no parameter has the name of the parameter |
+| T-32 | mutant | killed | ef88ec2 | an awaited task is not awaited |
+| T-33 | mutant | killed | ef88ec2 | each comma ends a condition |
+| T-33 | mutant | killed | ef88ec2 | a comma in type arguments ends a condition |
+| T-33 | mutant | killed | ef88ec2 | a comma in a query ends a condition |
+| T-33 | mutant | killed | ef88ec2 | a comma in type arguments ends an argument |
+| T-33 | mutant | killed | ef88ec2 | each `<` opens type arguments |
+| T-33 | mutant | killed | ef88ec2 | a query with a type is no query |
+| T-33 | mutant | killed | ef88ec2 | an own method always runs its lambda |
+| T-34 | mutant | killed | ef88ec2 | each comma ends a condition |
+| T-33 | mutant | killed | ef88ec2 | no comma ends a condition |
+| T-35 | mutant | killed | ef88ec2 | white space in a text becomes one space |
+| T-35 | mutant | killed | ef88ec2 | two lines of a text are one line |
+| T-35 | mutant | killed | ef88ec2 | the domain check needs the same white space |
+| T-35 | mutant | killed | ef88ec2 | the behaviour check needs the same white space |
+| T-35 | mutant | killed | ef88ec2 | a pattern in an attribute has one space |
+| T-35 | mutant | killed | ef88ec2 | an id has the white space of a value |
+| T-36 | mutant | killed | ef88ec2 | a throw in a head does not leave |
+| T-36 | mutant | killed | ef88ec2 | `Throw()` does not leave |
+| T-33 | mutant | killed | ef88ec2 | each lambda always runs |
+| T-36 | mutant | killed | ef88ec2 | `Now` in a validator is the time of the request |
+| T-36 | mutant | killed | ef88ec2 | an unknown call beside a known call is lost |
+| T-36 | mutant | killed | ef88ec2 | an own method beside a known call is lost |
+| T-36 | mutant | killed | ef88ec2 | a call on the result of a component is known |
+| T-37 | mutant | killed | ef88ec2 | a long comment is read again and again |
 
-All suites of the toolkit at 90e6e91, at 760ea79 and at ea81632: no unexpected failure, every suite ran, `scripts/check_guardrails.py` passes. One existing test, `test_accepted_difference_binary_file_that_is_valid_utf8`, cannot run on this Windows computer, because it creates a file with the reserved name `nul.dat`. This change does not touch it.
+All suites of the toolkit at 90e6e91, at 760ea79, at ea81632 and at ef88ec2: no unexpected failure, every suite ran, `scripts/check_guardrails.py` passes. One existing test, `test_accepted_difference_binary_file_that_is_valid_utf8`, cannot run on this Windows computer, because it creates a file with the reserved name `nul.dat`. This change does not touch it.
 
 <a id="outcome"></a>
 ## Outcome

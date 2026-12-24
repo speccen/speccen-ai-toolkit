@@ -3,7 +3,7 @@ type: Summary
 phase: "05 — Implementation"
 status: COMPLETE
 phase_file: ./phase.md
-description: The rule DSL column is built; 32 tests green, each seen red first and each mutant killed; two local deviations; two retrospective repairs
+description: The rule DSL column is built; 37 tests green, each seen red first and each mutant killed; three local deviations; three retrospective repairs
 ---
 
 # Phase 05 Summary — Implementation
@@ -16,9 +16,9 @@ description: The rule DSL column is built; 32 tests green, each seen red first a
 
 **Outcome:** each rule of both layers has a DSL text that the checker accepts, or a sentence that says why it has none → [full detail](./phase.md#implementation-summary)
 
-**Tests:** 32 planned, 32 green, none waived; each was red first, and each has a killed mutant → [test-register.md](../test-register.md)
+**Tests:** 37 planned, 37 green, none waived; each was red first, and each has a killed mutant → [test-register.md](../test-register.md)
 
-**Deviations:** 2, decided by the delegate → [detail](./phase.md#deviations)
+**Deviations:** 3, decided by the delegate → [detail](./phase.md#deviations)
 
 **ADRs raised in this phase:** none → [detail](./phase.md#adrs-raised)
 
@@ -143,3 +143,44 @@ Self-check: done — 0 corrections.
 - K-12 (row 6) · no assertion removed or weaker between d233d2f and ea81632 · git diff · yes → confirmed (run 3)
 - K-13 (row 3) · both layers give the own members to the writer · read · yes → confirmed (run 3)
 - K-10 (row 12) · 0 wrong texts in the samples · `rule_dsl.py <file>` · yes → confirmed (run 3)
+
+<a id="retrospective-repair-3"></a>
+# Retrospective repair 3
+
+**Work completed:** a comma, a lambda, a `throw` and the white space of a text can no longer make a text wrong; five new tests → [full detail](./phase.md#retrospective-repair-3)
+
+## Delegate gate check — repair 3
+
+Self-check: done — 0 corrections.
+
+| # | Item | Result | Evidence | Verified |
+|---|---|---|---|---|
+| 1 | Extensions | pass | no `.speccen/extensions/implementation/` | n/a — self-check |
+| 2 | Repair plan items ticked | pass | [plan](../phase-04-specification/phase.md#retrospective-repair-3) | n/a — bundle-internal |
+| 3 | F-3.1 to F-3.8 corrected; F-3.9 faster; F-3.10 answered with T-33 to T-37 | pass | [Retrospective repair 3](./phase.md#retrospective-repair-3) | confirmed (run 4) |
+| 4 | Deviation 3 has a decision, a reach and a Why | pass | [Deviation 3](./phase.md#deviations), DD-40 | n/a — bundle-internal |
+| 5 | Planned tests written and passing | pass | [test runs](./phase.md#test-runs) | confirmed (run 4) |
+| 6 | No assertion, class, scenario or requirement weakened | pass | T-1 to T-32 did not change; expectations of T-35 to T-37 were corrected before they passed for the first time → [notes](./phase.md#retrospective-repair-3) | confirmed (run 4) |
+| 7 | Each `first` test red for the right reason; each mutant killed | pass | 127 mutants for 37 tests, all killed; four inputs were not seen red → [notes](./phase.md#retrospective-repair-3) | n/a — self-check |
+| 8 | `test_register.py sync --final` at level full | pass | `ok`, exit 0, 0 divergences | n/a — self-check |
+| 9 | No new dependency | pass | standard library only | confirmed (run 4) |
+| 10 | No waiver | pass | none | n/a — bundle-internal |
+| 11 | All suites and the guardrail check | pass | at ef88ec2: no unexpected failure; exception stated in [test runs](./phase.md#test-runs) | n/a — self-check |
+| 12 | Samples | pass | regenerated; no file changed; 0 wrong texts | confirmed (run 4) |
+| 13 | Fences | pass | FR-28 to FR-33; none crossed | n/a — bundle-internal |
+| 14 | State and index | pass | updated with this commit | n/a — bundle-internal |
+| noticed-1 | `rule_id` does not shorten the white space of `where` | no change: `where` holds only names of types and methods, or a place in a file | `rule_model.py` | — |
+
+**Claims**
+
+- L-1 (row 5) · 37 markers, T-1 to T-37 · grep · 37 → confirmed (run 4)
+- L-2 (row 5) · T-33 to T-37 pass · single runs · OK → confirmed (run 4)
+- L-3 (row 5) · `test_samples_show_the_dsl` and `test_documents` pass · single runs · OK → confirmed (run 4)
+- L-4 (row 6) · no assertion of T-1 to T-32 removed or weaker since 3e20f32 · git diff · yes → confirmed (run 4)
+- L-5 (row 12) · no sample changed since 3e20f32 · git diff --stat · yes → confirmed (run 4)
+- L-6 (row 9) · only the standard library, or files of this repository · read the imports · yes → confirmed (run 4)
+- L-7 (row 3) · no key of a record is new or removed · git diff · yes → confirmed (run 4)
+- L-8 (row 3) · the reference and the code have the same 27 methods for a lambda · compare · yes → confirmed (run 4)
+- L-9 (row 3) · both leak checks ignore white space · read · yes → confirmed (run 4)
+- L-10 (row 13) · an id shortens the white space of its subject · read · yes → confirmed (run 4)
+- L-11 (row 12) · 0 wrong texts in the samples · `rule_dsl.py <file>` · yes → confirmed (run 4)
