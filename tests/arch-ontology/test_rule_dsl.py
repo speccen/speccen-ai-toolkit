@@ -707,6 +707,12 @@ PATH_ACCESS = """
         var order = await _db.Orders.FindAsync(id) ?? throw new KeyNotFoundException("x");
         order.Status = OrderStatus.Approved;
     }
+    public void After(Order order, List<int> marks, int kind)
+    {
+        foreach (var mark in marks) { if (mark > 3) break; if (mark > 2) continue; order.Total = 1; }
+        switch (kind) { case 1: order.Total = 2; break; default: break; }
+        order.Status = OrderStatus.Approved;
+    }
     public void Inner(Order order, bool a)
     {
         void Mark() { order.Status = OrderStatus.Approved; }
@@ -730,6 +736,11 @@ PATH_MANAGER = """
     public async Task Test(Order order, bool a, bool test)
     {
         if (a) { var x = test ? null : await _payments.Charge(order.Id, 1); }
+    }
+    public async Task Within(Order order, bool a)
+    {
+        await _db.Run(async () => { if (order.Total == 0) return; if (a) { await _mail.Send(order.Id); } });
+        if (a) { await _audit.Log(order.Id); }
     }
     public async Task Alarm(Order order, bool a, bool quiet)
     {
@@ -936,9 +947,9 @@ class PathTests(unittest.TestCase):
     def test_path_to_a_statement(self):
         model, write = self.domain(PATH_ACCESS), "set Order.Status = OrderStatus.Approved"
         found = {m: TD.rule(model, f"transition:Order.Status->Approved@OrderAccess.{m}") for m in
-                 ("Sections", "Choice", "Missing", "Fill", "Kinds", "Plain", "Stop", "Deep", "Items", "Count", "Turns", "Each", "Chain", "Found", "Inner", "Lambda")}
+                 ("Sections", "Choice", "Missing", "Fill", "Kinds", "Plain", "Stop", "Deep", "Items", "Count", "Turns", "Each", "Chain", "Found", "After", "Inner", "Lambda")}
         texts_ = {"Sections": "when to == OrderStatus.Approved\nwhen order.Total != 0", "Plain": "", "Stop": "when order.Paid > 0", "Items": "when order.Paid != 0",
-                  "Turns": "", "Found": "require order != null else throw KeyNotFoundException", "Lambda": ""}
+                  "Turns": "", "Found": "require order != null else throw KeyNotFoundException", "After": "", "Lambda": ""}
         for m, path in texts_.items():
             self.assertEqual(found[m].get("dsl"), "\n".join(x for x in (f"on OrderAccess.{m}", path, write) if x), found[m])
         for m, part in {"Choice": "`?`", "Missing": "`??`", "Fill": "`??`", "Kinds": "`switch`", "Deep": "can leave", "Count": "loop", "Each": "list", "Chain": "list", "Inner": "local function"}.items():
@@ -949,6 +960,9 @@ class PathTests(unittest.TestCase):
                          "  order.Paid > 5: call MailAccess.Send\n  other: call PaymentAccess.Charge")
         self.assertIn("loop", self.one(model, "gate:OrderManager.Repeat->MailAccess.Send").get("dsl_gap", ""))
         self.assertIn("`?`", self.one(model, "gate:OrderManager.Test->PaymentAccess.Charge").get("dsl_gap", ""))
+        self.assertEqual(self.one(model, "gate:OrderManager.Within->MailAccess.Send").get("dsl"), "on OrderManager.Within\nwhen order.Total != 0\nwhen a\ncall MailAccess.Send")
+        self.assertEqual(self.one(model, "gate:OrderManager.Within->AuditAccess.Log").get("dsl"), "on OrderManager.Within\nwhen a\ncall AuditAccess.Log")
+        self.assertIn("lambda", self.one(model, "reject:OrderManager.Within").get("dsl_gap", ""))
         self.assertIn("more than the record holds", self.one(model, "route:OrderManager.Alarm").get("dsl_gap", ""))
 
         model = self.domain("""
@@ -1033,6 +1047,20 @@ class PathTests(unittest.TestCase):
         self.addCleanup(ws.close)
         self.assertEqual(ws.run()[0], 0)
         self.assertIn("different", TD.rule(ws.model(), "invariant:Order@ck_order_closed").get("dsl_gap", ""))
+        tmp, src = with_extra(TD.FIXTURE, "Access/OrderAccess.cs", """
+    public void Cap(Order order)
+    {
+        if (order.Paid > order.Total + 7) { order.Total = 7; }
+        order.Status = OrderStatus.Approved;
+    }
+""")
+        self.addCleanup(tmp.cleanup)
+        ws = TD.Workspace(source=src)
+        self.addCleanup(ws.close)
+        self.assertEqual(ws.run()[0], 0)
+        found = [r for r in ws.model()["rules"] if r.get("condition") == "order.Paid > order.Total + 7"]
+        self.assertEqual(len(found), 1)
+        self.assertIn("a part of the method", found[0].get("dsl_gap", ""))  # the method goes on: it does not skip
 
     # 2026-12-24.rule_dsl_column/T-25
     def test_escaped_configuration_value(self):

@@ -164,12 +164,13 @@ the method to the statement has a known form.
 These forms give a gap: an exit in an inner block, a `default`, a `catch` block, a local function, `goto`, `#if`, a loop
 or a list with its own condition, and `? :`, `??`, `?.`, `&&`, `||` or a `switch` expression before the statement. A
 `catch` also gives a gap when an earlier `catch` of the same `try` can take the exception. A request check gives a gap
-when it is in a `When`, an `Unless`, a `RuleSet` or an `if`.
+when it is in a `When`, an `Unless`, a `RuleSet` or an `if`. An `invariant` in code that throws nothing gives a gap too:
+its condition controls only a part of the method.
 
 **What a text does not say.** A text is one rule. Another rule of the same operation can stop it before:
 
 - In the behaviour layer, an `if` that only throws or returns has its own `reject` rule. The other texts of the
-  operation do not repeat it.
+  operation do not repeat it, also when the condition of that rule has no certain form.
 - A `reaction` does not repeat the exits of its state change.
 
 A text does not show a condition in a method that this method calls, a loop around the statement, or how the list of

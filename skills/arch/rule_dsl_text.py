@@ -957,8 +957,9 @@ def _invariant(rule, f):
     entity, name = _subject(rule)
     if not name:
         method = next((g["ref"] for g in rule["governs"] if g["type"] == "method"), entity)
-        e = _csharp(rule["condition"], f["enums"])
-        last = f"require {_not(e).text} else throw {rule['throws']}" if rule.get("throws") else f"require {e.text} else skip"
+        if not rule.get("throws"):
+            raise Gap("The condition controls a part of the method, and the record does not hold that part.")
+        last = f"require {_not(_csharp(rule['condition'], f['enums'])).text} else throw {rule['throws']}"
         return _with_path([f"on {method}"], f.get("path"), [last], f["enums"])
     e, names = _sql(rule["condition"])
     if any(_sql(x)[0].text != e.text for x in f.get("conditions") or ()):

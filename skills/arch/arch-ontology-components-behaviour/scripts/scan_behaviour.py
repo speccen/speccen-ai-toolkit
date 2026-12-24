@@ -254,7 +254,11 @@ def scan(root):
                 chains = _chains(src, span)
                 exits = _exits(src, span)
                 tries = _tries(src, span, whole)
-                stated = {x["leaves"] for x in exits}  # a `reject` rule states each of these
+                stated = set()  # the exits that a `reject` rule with a certain path states
+                for x in exits:
+                    x["path"] = whole.path(x["offset"], stated, exit=True)
+                    if not any(i.get("gap") for i in x["path"]):
+                        stated.add(x["leaves"])
                 sites = _sites(src, span, receivers, own - {meth["name"]})
                 inits = _initializers(src, span)
                 for x in sites:
@@ -270,8 +274,6 @@ def scan(root):
                     x["deeper"] = {part: bool(start is not None and whole.path(x["offset"], stated, start)) for part, start in (
                         ("branch", chains[x["branch"][0]]["branches"][x["branch"][1]]["start"] if x["branch"] else None),
                         ("block", _block_start(tries, x["block"])))}
-                for x in exits:
-                    x["path"] = whole.path(x["offset"], stated, exit=True)
                 for x in tries:
                     x["path"] = whole.path(x["try"][0], stated)
                 for x in chains:
