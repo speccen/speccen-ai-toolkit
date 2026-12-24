@@ -1263,11 +1263,27 @@ public class MoreValidator : AbstractValidator<PlaceOrderRequest>
     }
     public void Over(Order order) { order.Status = OrderStatus.Approved; order.Status = OrderStatus.Closed; _mediator.Publish(new Ended(1)); }
     public void Before(Order order) { _mediator.Publish(new Started(1)); order.Status = OrderStatus.Approved; }
+    public void Caught(Order order)
+    {
+        try { if (order.Paid > order.Total + 3) throw new InvalidOperationException("x"); order.Status = OrderStatus.Cancelled; }
+        catch (InvalidOperationException) { order.Total = 0; }
+    }
+    public void Again(Order order)
+    {
+        try { if (order.Paid > order.Total + 4) throw new InvalidOperationException("x"); order.Status = OrderStatus.Cancelled; }
+        catch (InvalidOperationException) { order.Total = 0; throw; }
+    }
     public void Perhaps(Order order, bool a) { if (a) { order.Status = OrderStatus.Approved; } _mediator.Publish(new Seen(1)); }
 """)
         checks = {r["condition"][-1]: r for r in model["rules"] if r["kind"] == "invariant" and r.get("condition", "").startswith("order.Paid > order.Total +")}
         self.assertEqual(checks["1"].get("dsl"), "on OrderAccess.Settle\nwhen !force\nrequire !(order.Paid > order.Total + 1) else throw InvalidOperationException")
         self.assertEqual(checks["2"].get("dsl"), "on OrderAccess.Sort\nwhen to == OrderStatus.Closed\nrequire !(order.Paid > order.Total + 2) else throw InvalidOperationException")
+        self.assertIn("`catch`", checks["3"].get("dsl_gap", ""))
+        self.assertIn("else throw InvalidOperationException", checks["4"].get("dsl", ""))
+        self.assertEqual(TD.rule(model, "transition:Order.Status->Cancelled@OrderAccess.Caught").get("dsl"),
+                         "on OrderAccess.Caught\nwhen !(order.Paid > order.Total + 3)\nset Order.Status = OrderStatus.Cancelled")
+        self.assertEqual(TD.rule(model, "transition:Order.Status->Cancelled@OrderAccess.Again").get("dsl"),
+                         "on OrderAccess.Again\nrequire !(order.Paid > order.Total + 4) else throw InvalidOperationException\nset Order.Status = OrderStatus.Cancelled")
         event = lambda value, name: TD.rule(model, f"reaction:Order.Status->{value}=>{name}")
         text = "on OrderAccess.{}\nwhen Order.Status == OrderStatus.{}\n{}publish {}"
         self.assertEqual(event("Approved", "Accepted").get("dsl"), text.format("Decide", "Approved", "when ok\n", "Accepted"))
@@ -1320,6 +1336,7 @@ public class MoreValidator : AbstractValidator<PlaceOrderRequest>
         self.assertIn("on exception TimeoutException", inner.get("dsl", ""))
         for r in (outer, self.one(model, "sequence:OrderManager.Own"), self.one(model, "sequence:OrderManager.Also")):
             self.assertIn("more than the record holds", r.get("dsl_gap", ""), r["id"])
+        self.assertIn("`catch`", self.one(model, "reject:OrderManager.Own").get("dsl_gap", ""))
 
         for module, file in ((TD, "Access/OrderAccess.cs"), (TB, "Managers/OrderManager.cs")):
             act = "order.Status = OrderStatus.Approved;" if module is TD else "if (order.Paid > 1) { await _mail.Send(order.Id); }"
