@@ -949,3 +949,161 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Crosses** | no — the standard library only; `scan_csharp.py` does not change |
 | **Outcome** | `does not cross` |
 | **Chosen by** | — |
+
+<a id="dd-34"></a>
+## DD-34 — A comma ends a condition only between the arguments of an open bracket
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 3) |
+| **When** | 2026-12-24 23:00 UTC |
+| **Question** | Which part of an expression can hold a condition that controls the statement? [F-3.1](./phase-07-retrospective/retrospective-3.md#f-3-1) |
+| **Interview question** | — (finding F-3.1) |
+| **Decision** | Decided under delegation (factory): all the text before the statement at the same level, except what is before a comma that separates two arguments of an open bracket. A comma in type arguments, in a query or between two declarations keeps the text. A form that is not certain gives a gap. New scenario "a condition inside an expression"; T-33, and T-34 with random expressions |
+| **Basis** | the Architect's go for this repair; brief: "Never guess"; R-6; [DD-17](#dd-17) |
+| **Alternatives** | a list of the commas that do not end a condition: the same kind of list that failed three times |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-35"></a>
+## DD-35 — A lambda is certain only for a known list of methods
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 3) |
+| **When** | 2026-12-24 23:00 UTC |
+| **Question** | When does the code of a lambda always run? [F-3.8](./phase-07-retrospective/retrospective-3.md#f-3-8) |
+| **Interview question** | — (finding F-3.8) |
+| **Decision** | Decided under delegation (factory): when it is an argument of a method on a closed list, for example `Select`, `ForEach`, `Run` or `ExecuteAsync`. Every other method gives a gap, also a method of the codebase. This turns the list of DD-18 around: it had the names that are not certain. T-33 |
+| **Basis** | the Architect's go for this repair; brief: "Never guess"; R-6; [DD-17](#dd-17) |
+| **Alternatives** | add the cache methods to the old list |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-36"></a>
+## DD-36 — A text between quotes keeps its spaces
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 3) |
+| **When** | 2026-12-24 23:00 UTC |
+| **Question** | What happens with the white space of a condition? [F-3.3](./phase-07-retrospective/retrospective-3.md#f-3-3) |
+| **Interview question** | — (finding F-3.3) |
+| **Decision** | Decided under delegation (factory): the scanners make white space shorter only outside quotes. A text with a line break gives a gap. The ids do not change, because an id ignores white space. The leak check also compares without regard to white space. New scenario "white space in a text"; T-35 |
+| **Basis** | the Architect's go for this repair; brief: "Never guess"; R-6; [DD-17](#dd-17) |
+| **Alternatives** | keep the condition as it is, with all its line breaks |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-37"></a>
+## DD-37 — A `route` states each branch in full or has a gap
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 3) |
+| **When** | 2026-12-24 23:00 UTC |
+| **Question** | What does a `route` say when a branch has a known call and one more call that can use a component? [F-3.4](./phase-07-retrospective/retrospective-3.md#f-3-4) |
+| **Interview question** | — (finding F-3.4) |
+| **Decision** | Decided under delegation (factory): a gap that names the line. T-36 |
+| **Basis** | the Architect's go for this repair; brief: "Never guess"; R-6; [DD-17](#dd-17) |
+| **Alternatives** | correct the reference: then a reader cannot see that a call is missing |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-38"></a>
+## DD-38 — The head of a statement can leave, and some calls always throw
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 3) |
+| **When** | 2026-12-24 23:00 UTC |
+| **Question** | What else ends a method, and which times are read one time? [F-3.5](./phase-07-retrospective/retrospective-3.md#f-3-5), [F-3.6](./phase-07-retrospective/retrospective-3.md#f-3-6), [F-3.7](./phase-07-retrospective/retrospective-3.md#f-3-7) |
+| **Interview question** | — (finding F-3.5, F-3.6, F-3.7) |
+| **Decision** | Decided under delegation (factory): a `throw` in the head of a loop, an `if`, a `switch` or a `using` is an exit; a call of a method with the name `Throw` is one too. In a validator, `Now`, `Today` and `UtcNow` of each type give the gap. T-36 |
+| **Basis** | the Architect's go for this repair; brief: "Never guess"; R-6; [DD-17](#dd-17) |
+| **Alternatives** | — |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-39"></a>
+## DD-39 — The time for a scan
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 3) |
+| **When** | 2026-12-24 23:00 UTC |
+| **Question** | How long can a method or a comment make a scan? [F-3.2](./phase-07-retrospective/retrospective-3.md#f-3-2), [F-3.9](./phase-07-retrospective/retrospective-3.md#f-3-9) |
+| **Interview question** | — (finding F-3.2, F-3.9) |
+| **Decision** | Decided under delegation (factory): white space becomes one space before a pattern with many optional spaces reads it, and the facts of a method are calculated one time. New scenario "a long comment"; T-37 for the comment. The time for a long method is measured and recorded, without a test, because a limit in seconds depends on the computer |
+| **Basis** | the Architect's go for this repair; brief: "Never guess"; R-6; [DD-17](#dd-17) |
+| **Alternatives** | a time limit for each method |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="fr-28"></a>
+## FR-28 — format changes stay additive (repair 3)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 3) |
+| **When** | 2026-12-24 23:00 UTC |
+| **Decision** | [DD-34](#dd-34) to [DD-39](#dd-39) |
+| **Fence** | `2026-12-14.format_changes_stay_additive` — Every change to `components.json` and to the taxonomy file stays additive: no key is removed or changes meaning. |
+| **Why it stands** | "Extends `2026-12-13.additive_components_format` to the taxonomy file: an additive change keeps every reader and every existing taxonomy working." |
+| **Crosses** | no — no record key changes; a condition can now keep the spaces of a text between quotes |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-29"></a>
+## FR-29 — code layer stdlib scanner (repair 3)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 3) |
+| **When** | 2026-12-24 23:00 UTC |
+| **Decision** | [DD-34](#dd-34) to [DD-39](#dd-39) |
+| **Fence** | `2026-12-13.code_layer_stdlib_scanner` — `scan_csharp.py` reads the C# source as text, without a build. Each fact it finds is `declared` with `file:line`. The agent proposes roles only for what no taxonomy rule matches, in `classification.json`, recorded as `inferred`. Roslyn stays an option for later. |
+| **Why it stands** | "No new dependency (stop condition 3; data-store rule 7); CI has no .NET SDK; the tests are deterministic and standard-library only." |
+| **Crosses** | no — the standard library only; `scan_csharp.py` does not change |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-30"></a>
+## FR-30 — configuration values never recorded (repair 3)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 3) |
+| **When** | 2026-12-24 23:00 UTC |
+| **Decision** | [DD-34](#dd-34) to [DD-39](#dd-39) |
+| **Fence** | `2026-12-13.configuration_values_never_recorded` — The components layer records `appsettings*.json` key names, never values; a base address is recorded only as the host of a literal in code. Before writing, every output is checked for configuration values (at least 8 characters, not a plain word, and each `key=value` part of a connection string except `Database` / `Initial Catalog`); a hit writes nothing (exit 4). |
+| **Why it stands** | "`.github/SECURITY.md` puts secrets in scope; the data-store skill already has a leak check (rule 2)." |
+| **Crosses** | no — the check becomes stricter |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-31"></a>
+## FR-31 — rule id and record format (repair 3)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 3) |
+| **When** | 2026-12-24 23:00 UTC |
+| **Decision** | [DD-34](#dd-34) to [DD-39](#dd-39) |
+| **Fence** | `2026-12-19.rule_id_and_record_format` — Id `<kind>:<subject>[@<where>][#<8-hex sha1 of the normalised condition>]`, the hash only where a rule has no name; record keys `id`, `family`, `kind`, `statement`, `governs`, `enforced_at`, `provenance`; DD-2's lifecycle/transition written as two record kinds. |
+| **Why it stands** | "Phase 04 interview 04/1: certifications, readers and the later behaviour skill refer to rules by id; a re-run must not renumber them. Reach: B-1 — the behaviour skill, certifications and every reader use these ids and this record. Decided by the Architect in the review round (question [ADR 2026-12-19.rule_id_and_record_format], log.md 22:55), accepting the delegate's proposal (DD-16)." |
+| **Crosses** | no — an id ignores white space, so no id changes |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |

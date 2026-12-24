@@ -153,6 +153,18 @@ Each generated rule SHALL have exactly one of `dsl` and `dsl_gap`, and each `dsl
 - WHEN the code has an early exit, a loop, a `case`, a condition inside an expression or a list with its own condition around or before a statement
 - THEN the text states the conditions that the code has for that statement and no other one, or the rule has a gap; an exit that has its own rule is stated only there
 
+#### Scenario: a condition inside an expression
+- WHEN a `?`, `??`, `&&` or a query with its own condition stands before the call or the write in one expression, with type arguments, commas or a lambda anywhere between them
+- THEN the rule has a gap, or its text states each condition that controls the call or the write
+
+#### Scenario: white space in a text
+- WHEN a condition or a value has two spaces or a line break between quotes
+- THEN the text of the rule has the same characters, or the rule has a gap; and no configuration value gets into a text with changed white space
+
+#### Scenario: a long comment
+- WHEN a method has a comment of many lines between two parts of a statement
+- THEN the rules are the same as without the comment, and the scan needs no noticeable extra time
+
 #### Scenario: a value from a call
 - WHEN an argument is a local variable whose first value holds a call to a component
 - THEN the text says that the name is the result of the call only if the value is exactly that call and the name never gets another value, or the rule has a gap
