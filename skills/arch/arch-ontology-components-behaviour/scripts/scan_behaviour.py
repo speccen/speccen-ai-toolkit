@@ -116,6 +116,10 @@ def _own_variable(s, span, params, name, wanted):
     return any(t is None or DOM._short(t.rstrip("?")) != DOM._short(wanted) for t in types)
 
 
+LIBRARY = {"string", "int", "long", "decimal", "double", "bool", "char", "object", "String", "Math", "Console", "Convert", "Guid", "DateTime", "DateTimeOffset",
+           "DateOnly", "TimeOnly", "TimeSpan", "Enum", "Array", "Enumerable", "Task", "Regex", "JsonSerializer", "Path", "Environment", "Debug", "Trace", "Encoding",
+           "CultureInfo", "ArgumentNullException", "ArgumentException", "ArgumentOutOfRangeException", "ObjectDisposedException"}
+ROOT = re.compile(r"(?<![\w.])(@?[A-Za-z_]\w*)(?:\s*[!?]?\s*(?:\.\s*\w+|\((?:[^()]|\([^()]*\))*\)|\[[^\[\]]*\]))*\s*[!?]?\s*\.\s*$")
 CALL = re.compile(r"(?P<name>[A-Za-z_]\w*)\s*(?:<[^<>();{}]*(?:<[^<>();{}]*>)?[^<>();{}]*>)?\s*\(")
 
 
@@ -135,7 +139,7 @@ def _hidden(src, part, span, params, receivers, sites, types):
         before = s[part[0]:m.start()]
         if re.search(r"\bnew\s+(?:[\w]+\s*\.\s*)*$", before) or m.start() in known:
             continue
-        chain = re.search(r"(?<![\w.])(@?[A-Za-z_]\w*)(?:[\w.!?\s]|\((?:[^()]|\([^()]*\))*\)|\[[^\[\]]*\])*\.\s*$", before[max(0, len(before) - 400):].split(";")[-1])
+        chain = ROOT.search(before[max(0, len(before) - 400):].split(";")[-1])
         if not re.search(r"\.\s*$", before):
             other = m.start()  # a method of the class or of a base class
         elif not chain or not _of_a_library(s, span, params, receivers, types, chain[1]):
@@ -147,14 +151,15 @@ def _hidden(src, part, span, params, receivers, sites, types):
 
 
 def _of_a_library(s, span, params, receivers, types, root):
-    """Whether the type of a variable, or a class with this name, is not one of the codebase."""
+    """Whether the type of a variable is not one of the codebase, or the name is a class of .NET. Another name can
+    come from a base class."""
     found = [params[root]] if root in params else []
     for t, end in DOM.declared(s, span, root):
         made = re.match(r"=\s*new\s+([\w.]+)", s[end:]) if t == "var" else None
         found.append(made[1] if made else None if t == "var" else t)
     if not found:
-        found = [receivers.get(root) or (root if root[:1].isupper() else None)]
-    return all(t and not {DOM._short(x) for x in re.findall(r"[\w.]+", t)} & types for t in found)
+        found = [receivers.get(root) or (root if root in LIBRARY and root not in types else None)]
+    return all(t and not {DOM._short(x) for x in re.findall(r"[\w.]+", re.sub(r"\bILogger<.*>", "", t))} & types for t in found)
 
 
 def _names_again(s, span, name):

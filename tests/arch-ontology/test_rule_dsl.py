@@ -1358,6 +1358,12 @@ public class MoreValidator : AbstractValidator<PlaceOrderRequest>
         if (k == 1) { var e = await _db.Orders.FindAsync(id); e.Status = OrderStatus.Approved; }
         else { var e = await _db.Invoices.FindAsync(id); e.StatusCode = "paid"; }
     }
+    public async Task Three(int k, long id)
+    {
+        if (k == 1) { var e = await _db.Orders.FindAsync(id); e.Status = OrderStatus.Approved; }
+        else if (k == 2) { var e = await _db.Invoices.FindAsync(id); e.StatusCode = "paid"; }
+        else { var e = await _db.Orders.FindAsync(id); e.Paid = 0; }
+    }
     public async Task Parent(long id) { var o = await _db.Orders.Where(x => x.Id == id).Select(x => x.Copy).FirstAsync(); o.Status = OrderStatus.Approved; }
     public void Asked(Request request) { var o = request.Orders.First(); o.Status = OrderStatus.Approved; }
     public async Task Known(long id) { var o = await _db.Orders.Include(x => x.Lines).Where(x => x.Id == id).FirstOrDefaultAsync() ?? throw new KeyNotFoundException(); o.Status = OrderStatus.Approved; }
@@ -1373,6 +1379,7 @@ public class MoreValidator : AbstractValidator<PlaceOrderRequest>
             self.assertIn("which entity", gap(rid), rid)
         self.assertIn("which entity", next(r for r in model["rules"] if r.get("condition") == "dto.Paid < dto.Total").get("dsl_gap", ""))
         self.assertFalse([r["id"] for r in model["rules"] if r["id"].endswith("OrderAccess.Either") and "dsl" in r])
+        self.assertIn("which entity", gap("transition:Order.Status->Approved@OrderAccess.Three"))
         self.assertEqual(TD.rule(model, "transition:Order.Status->Approved@OrderAccess.Known").get("dsl"),
                          "on OrderAccess.Known\nrequire o != null else throw KeyNotFoundException\nset Order.Status = OrderStatus.Approved")
         self.assertIn("before the event", gap("reaction:Order.Status->Approved=>Counted"))
@@ -1391,6 +1398,14 @@ public class SaveInterceptor : SaveChangesInterceptor
             if (entry.State == EntityState.Deleted) { if (entry.Entity is Order o) { o.ClosedAt = DateTimeOffset.UtcNow; } }
             if (entry.Entity is Order p) { entry.Context.Add(new Invoice { StatusCode = "new" }); }
         }
+        return result;
+    }
+}
+public class OutboxInterceptor : SaveChangesInterceptor
+{
+    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
+    {
+        foreach (var entry in eventData.Context!.ChangeTracker.Entries<Order>()) { eventData.Context.Add(new Invoice { StatusCode = "new" }); }
         return result;
     }
 }
@@ -1417,6 +1432,17 @@ public class SoftInterceptor : SaveChangesInterceptor
         return result;
     }
 }
+public interface IResetAccess { Task Reset(Order order, OrderStatus status); }
+public class ResetAccess : IResetAccess
+{
+    public async Task Reset(Order order, OrderStatus status) { if (status == OrderStatus.Draft) status = OrderStatus.Closed; order.Status = status; }
+}
+public class ResetManager
+{
+    private readonly IResetAccess _resets;
+    public ResetManager(IResetAccess resets) { _resets = resets; }
+    public Task Restart(Order order) => _resets.Reset(order, OrderStatus.Draft);
+}
 public class OrderMap : IEntityTypeConfiguration<Order>
 {
     public void Configure(EntityTypeBuilder<Order> builder)
@@ -1437,6 +1463,8 @@ public class OrderMap : IEntityTypeConfiguration<Order>
         for r in model["rules"]:
             if r["id"].startswith(("side-effect:Invoice.StatusCode@SaveInterceptor", "side-effect:Order.ClosedAt@SaveInterceptor")):
                 self.assertNotIn("dsl", r, r["id"])
+        self.assertIn("which entity", gap("side-effect:Invoice.StatusCode@OutboxInterceptor.SavingChanges"))
+        self.assertIn("also changes `status`", gap("transition:Order.Status->Draft@ResetAccess.Reset"))
         self.assertIn("another type", gap("side-effect:Order.Total@default"))
         self.assertIn("one time", gap("side-effect:Order.ClosedAt@default"))
         self.assertIn("set Order.IsDeleted = false", TD.rule(model, "side-effect:Order.IsDeleted@default").get("dsl", ""))
@@ -1449,9 +1477,12 @@ public class OrderMap : IEntityTypeConfiguration<Order>
     def test_facts_that_are_not_certain_in_the_behaviour_layer(self):
         first = lambda what: f"if (a) {what} else if (b) await _orders.Cancel(1); else await _reviews.Flag(1);"
         hidden = {"This": "await this.Fulfil(order);", "Maybe": "_mail?.Send(1);", "Sure": "await _mail!.Send(1);", "Late": "_late.Value.Send(1);", "Each": "ids.ForEach(_mail.Send);",
-                  "Group": "_bus.Received += _mail.Send;"}
+                  "Group": "_bus.Received += _mail.Send;", "Inherits": "Mailer.Send(1);"}
         code = "".join(f"\n    public async Task {n}(Order order, List<long> ids, bool a, bool b)\n    {{\n        {first(x)}\n    }}\n" for n, x in hidden.items())
         code += "\n    public async Task Quiet(Order order, bool a, bool b)\n    {\n        " + first("order.Total = 1;") + "\n    }\n"
+        quiet = {"Logs": '_logger.LogInformation("x {Id}", order.Id);', "Joins": 'var t = string.Join(",", ids);', "Pauses": "await Task.Delay(5);"}
+        code += "\n    private readonly ILogger<OrderManager> _logger;\n"
+        code += "".join(f"\n    public async Task {n}(Order order, List<long> ids, bool a, bool b)\n    {{\n        {first(x)}\n    }}\n" for n, x in quiet.items())
         code += """
     public async Task Listed(List<Order> orders, bool all) { if (all) { orders.Add(new Order()); } await _mail.Send(1); }
     public async Task Made(bool a) { var customers = new List<string>(); if (a) { customers.Add("x"); } await _mail.Send(1); }
@@ -1465,6 +1496,7 @@ public class OrderMap : IEntityTypeConfiguration<Order>
     public async Task Several(Order order) { await _customers.Save(1, order.Id + 1); }
     public async Task Undo(Order order) { try { await _payments.Charge(order.Id, 1m); } catch (Exception) { await _news.Tell(1); await _orders.Cancel(order.Id); throw; } }
     public async Task Tells(Order order, bool a, bool b) { if (a) { await _news.Tell(1); } else if (b) { await _orders.Cancel(1); } else { await _reviews.Flag(1); } }
+    public async Task TellsToo(Order order, bool a, bool b) { if (a) { await _news.Tell(1); await _mail.Send(1); } else if (b) { await _orders.Cancel(1); } else { await _reviews.Flag(1); } }
     private readonly INews _news;
     public async Task Waits(Order order) { try { await Task.WhenAll(_payments.Charge(order.Id, 1m), _audit.Log(1)); } catch (PaymentFailedException) { await _orders.Cancel(order.Id); throw; } }
 """
@@ -1494,7 +1526,8 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
 """})
         for name in hidden:
             self.assertIn("another call", self.one(model, f"route:OrderManager.{name}#").get("dsl_gap", ""), name)
-        self.assertIn("a: skip", self.one(model, "route:OrderManager.Quiet#").get("dsl", ""))
+        for name in ("Quiet", *quiet):
+            self.assertIn("a: skip", self.one(model, f"route:OrderManager.{name}#").get("dsl", ""), name)
         for name, word in (("Listed", "orders"), ("Made", "customers")):
             rules = [r for r in model["rules"] if r["id"].startswith(f"gate:OrderManager.{name}->")]
             self.assertTrue(all(f"`{word}`" in r.get("dsl_gap", "") for r in rules), rules)
@@ -1508,7 +1541,8 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
         self.assertIn("at a later time", self.one(model, "sequence:OrderManager.Lazy").get("dsl_gap", ""))
         self.assertIn("parameter", self.one(model, "derive:OrderManager.Several->").get("dsl_gap", ""))
         self.assertIn("more than the record holds", self.one(model, "sequence:OrderManager.Undo").get("dsl_gap", ""))
-        self.assertIn("another call", self.one(model, "route:OrderManager.Tells").get("dsl_gap", ""))
+        for name in ("Tells", "TellsToo"):
+            self.assertIn("another call", self.one(model, f"route:OrderManager.{name}#").get("dsl_gap", ""), name)
         self.assertIn("on exception PaymentFailedException", self.one(model, "sequence:OrderManager.Waits").get("dsl", ""))
         check = lambda p, a: self.one(model, f"reject:PlaceOrderRequest.{p}@{a}")
         self.assertIn("`Range`", check("Discount", "Range").get("dsl_gap", ""))

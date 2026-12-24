@@ -31,6 +31,7 @@ with certainty, at its file:line. Facts:
               run before the raise: [offset of the write, offset where a later write has no effect on it]
 """
 
+import functools
 import importlib.util
 import json
 import pathlib
@@ -294,13 +295,28 @@ def _locals(src, span, params):
     return out
 
 
+TYPE_BEFORE = re.compile(r"(?<![\w.])([\w.]+(?:<[^;(){}=]*?>)?(?:\[\])?\??)\s+$")
+AFTER_NAME = re.compile(r"\s*(?=[=;,)&|?}:]|in\b|when\b)(?!==)")
+LAMBDA_AFTER = re.compile(r"\s*=>|\s*\)\s*=>|\s*,[^()]*\)\s*=>")
+
+
+@functools.lru_cache(maxsize=4096)
+def _declared(s, start, end, name):
+    out = []
+    for m in re.compile(rf"(?<![\w.]){name}\b").finditer(s, start, end):
+        if LAMBDA_AFTER.match(s, m.end(), end):
+            out.append((None, m.end()))
+        after = AFTER_NAME.match(s, m.end(), end)
+        before = after and TYPE_BEFORE.search(s[max(start, m.start() - 200):m.start()])
+        if before and before[1].rstrip("?") not in KEYWORDS - {"var"} | NOT_A_TYPE:
+            out.append((before[1], after.end()))
+    return tuple(out)
+
+
 def declared(s, span, name):
     """The variables with a name in a method: (type text, offset after the name) for each declaration; the type of a
     lambda parameter is None."""
-    out = [(m[1], m.end()) for m in re.finditer(rf"(?<![\w.])([\w.]+(?:<[^;(){{}}=]*?>)?(?:\[\])?\??)\s+{name}\b\s*(?=[=;,)&|?}}:]|in\b|when\b)(?!==)", s[span[0]:span[1]])
-           if m[1].rstrip("?") not in KEYWORDS - {"var"} | NOT_A_TYPE]
-    out += [(None, m.end()) for m in re.finditer(rf"(?<![\w.]){name}\s*=>|\([^()]*\b{name}\b[^()]*\)\s*=>", s[span[0]:span[1]])]
-    return [(t, span[0] + end) for t, end in out]
+    return _declared(s, span[0], span[1], name)
 
 
 class _Objects:
@@ -684,12 +700,15 @@ def scan(root):
                     facts["writes"] += writes
                 facts["conditions"] += _conditions(src, span, name, meth["name"], objects)
                 facts["invocations"] += _invocations(src, span, name, meth["name"])
-                for r in RAISE.finditer(src.struct, span[0], span[1]):
+                raises = list(RAISE.finditer(src.struct, span[0], span[1]))
+                hidden = {prop: [m.start() for m in re.compile(_hidden_change(prop)).finditer(src.struct, span[0], span[1])]
+                          for prop in {w["property"] for w in writes if raises}}
+                for r in raises:
                     facts["events"]["raises"].append({"type": name, "method": meth["name"], "event": r.group("event"),
                                                       "verb": r.group("verb"), "file": src.rel, "line": src.line(r.start()),
                                                       "path": body.path(r.start()),
                                                       "after": [[w["at"], end] for w in writes if (end := body.settled(w["at"], r.start()))
-                                                                and not re.search(_hidden_change(w["property"]), src.struct[w["at"]:r.start()])]})
+                                                                and not any(w["at"] <= at < r.start() for at in hidden[w["property"]])]})
             if any(b == "INotification" for b in bases):
                 facts["events"]["types"].append({"name": name, "file": src.rel, "line": src.line(m.start("name"))})
             for b in CS.split_bases(m.group("bases")):
