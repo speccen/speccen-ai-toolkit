@@ -1,7 +1,262 @@
 ---
 type: Reference
 kind: rule-dsl
-description: The grammar of the rule DSL
+description: The rule DSL of the system ontology — the statements, the conditions in CEL, how a text is made from C# or SQL, and what a text does not say
 ---
 
 # The rule DSL
+
+A rule in the system ontology has two texts. The first is Simplified Technical English, for all people.
+The second is the rule DSL. It says the same formally, so that a person or a script can compare, check
+and search rules. The key `dsl` of a rule holds this text ([`rule-model.md`](rule-model.md)).
+
+- `rule_dsl.py` is the parser. It accepts or refuses a text, and each message names the line.
+- `rule_dsl_text.py` makes the text from the facts of a rule. It never guesses.
+
+To check a text file, a `domain.json` or a `behaviour.json`:
+
+```
+python rule_dsl.py <file>
+```
+
+## Statements
+
+Each line has one statement. An indented line belongs to the line above it. Use spaces, not tabs. A
+comment starts with `//`. In this table, `[ ]` is optional.
+
+The first line is one of these. A rule has only one.
+
+| Statement | Meaning |
+|---|---|
+| `on Component.Operation[(args)]` | what starts the rule: an operation, a message, or a change of an entity (`on Order.insert`, `update`, `delete`, `save`) |
+| `every Role.operation [except names]:` | the rule applies to all of them |
+| `states Entity.property: value, value [held in table]` | the known states of a property; the table holds the full list |
+| `show Entity where condition` | a query gives only the rows for which the condition is true |
+| `index name covers Entity where condition` | the index holds only these rows; it does not hide the other rows |
+| `allow A -> B`, `deny A -> B` | A can call B, or cannot |
+
+The other lines:
+
+| Statement | Meaning |
+|---|---|
+| `when condition` | the full rule applies only if this is true; permitted only directly after the first line |
+| `when condition:` | the lines below apply only if this is true |
+| `require condition [else outcome]` | this must be true; with an outcome, the operation ends there |
+| `route [value]` | choose a line: `case: statement`, and `other: statement`; the first case that is true is used |
+| `let name = value` | calculate a value |
+| `lookup name by value` | choose a value from lines such as `< 60: "low"`; the first line that fits is used, and `other:` is the last line |
+| `call [name =] Component.Operation[(args)]` | call a component; the name holds the result |
+| `in order:` | the order of the lines below is part of the rule |
+| `for each x in list [where condition] [order by value]:` | do the lines below for each item |
+| `poll call every time until condition` | call again until the condition is true |
+| `wait time` | wait |
+| `in background:` | the caller does not wait for the lines below |
+| `on fault [names]:`, `on exception [types]:` | what occurs when a call returns a fault or throws an exception |
+| `on success:`, `always:` | what occurs after a call without an error, and after each call |
+| `retry n wait time [step time]` | call again, n times at most; each wait is one step longer |
+| `atomic:`, `not atomic:` | the lines below succeed or fail together, or they do not |
+| `lock name else outcome:` | only one caller at a time |
+| `set Entity.property = value` | change a value |
+| `publish Message[(args)]` | send a message |
+| `do action[(args)]` | a named action |
+| `log text` | write a line to the log |
+| `depends on Entity.property[: values]` | the operation acts differently for these values |
+| `unknown: apply`, `skip`, `stop`, `use value` | what occurs when a value is missing |
+
+An outcome is the name of a fault, `throw X`, `return x`, `ignore`, `skip` or `stop`. An outcome can also be a
+statement: `throw`, `return`, `skip`, `stop`, `ignore`.
+
+## Rules for writing
+
+1. A fault or an exception stops the operation and goes to the caller. Write only what is different.
+2. `require` with `else` ends the operation. Without `else`, it reports a problem and the rule continues.
+3. A rule has one first line. To send a message and to handle it are two rules.
+4. The order of the lines has a meaning only in `in order:`. A call that needs the result of another call
+   comes after it.
+5. A condition only reads values. Write a call to a component as a `call` statement.
+6. A handler below a call belongs to that call. A handler at the level of the calls belongs to all the calls
+   above it. In a handler, `throw` without a name throws the same exception again. A handler without
+   `throw` stops the exception.
+7. In `every` and `index`, a name without a prefix is a property or a column of the entity.
+8. `stored` is the row as the database holds it now.
+9. Each function and each action needs a definition. The ones that the ontology uses are below.
+
+## Conditions and values
+
+A condition or a value is standard CEL (Common Expression Language, <https://cel.dev>). The parser reads the
+part of CEL that rules need, and refuses all other forms.
+
+| Permitted | Example |
+|---|---|
+| compare | `total > 1000`, `status == OrderStatus.Paid`, `status in ["a", "b"]` |
+| join | `a && b`, `a \|\| b`, `!a`, `a ? b : c` |
+| calculate | `total - paid`, `price * 2` |
+| lists | `lines.size()`, `lines.all(l, l.open)`, `lines.exists(l, l.open)`, `lines.filter(l, l.open)`, `lines.map(l, l.price)` |
+| texts | `code.startsWith("HB-")`, `code.endsWith("x")`, `code.matches("^[A-Z]+$")` |
+| missing values | `closedAt == null`, `has(order.closedAt)` |
+| times | `duration("744h")`; CEL has no days |
+
+These forms are different from other languages:
+
+- There is no range. Write `total >= 0 && total <= 500`, not `0 <= total <= 500`.
+- You can compare whole and decimal numbers, but you cannot add them together.
+- `size()` of a text counts characters. C# counts some characters, such as emoji, as two.
+
+### Functions and actions
+
+| Name | Meaning |
+|---|---|
+| `now()` | the time now; in UTC when it comes from `UtcNow` |
+| `isEmailAddress(x)` | the test that the validation framework of the code does for an e-mail address |
+| `getdate()`, `getutcdate()`, `sysdatetime()`, `sysutcdatetime()`, `sysdatetimeoffset()` | the SQL Server functions for the time now |
+| `newid()`, `newsequentialid()`, `gen_random_uuid()` | the database functions for a new unique id |
+| `keepRow(Entity)` | an action: the row stays in the table |
+| `newValue(Entity.property)` | an action: the database gives the property a new value |
+
+## Missing values
+
+In CEL, a comparison with a missing value is an error. C# and SQL do not agree with each other or with CEL:
+
+- **SQL check:** the result is unknown, and the database accepts the row. The text then ends with
+  `unknown: skip`. It does not have this line when no compared column can be missing.
+- **SQL filter:** the row is not in the index.
+- **C#:** `order.ClosedAt > start` is false for a missing `int?` or `DateTime?`, and `==` with `null` is
+  permitted. The text does not show this. Read a comparison from C# as C# does it.
+- **Request checks:** most checks accept a missing value. The text shows it: `Name == null || Name.size() <= 20`.
+
+## From code to a text
+
+The names in a text are the names in the code or in the database, also local variables. The conversion parses
+the condition and permits only known forms. For all other forms the rule has the key `dsl_gap`, with a
+sentence that names the form. A rule has `dsl` or `dsl_gap`, never both.
+
+| Code | DSL |
+|---|---|
+| `order!.Status is null` | `order.Status == null` |
+| `!lines.Any()`, `lines.Any(l => l.Open)`, `lines.All(l => l.Open)`, `lines.Count()` | `!(lines.size() > 0)`, `lines.exists(l, l.Open)`, `lines.all(l, l.Open)`, `lines.size()` |
+| `10m`, `1_000L` | `10.0`, `1000` |
+| `string.IsNullOrEmpty(x)`, `x.HasValue` | `x == null \|\| x == ""`, `x != null` |
+| `status is OrderStatus.Paid or OrderStatus.Closed` | `status == OrderStatus.Paid \|\| status == OrderStatus.Closed` |
+| `DateTimeOffset.UtcNow` | `now()` |
+| `([Total]>=(0) AND [Total]<=(500))` | `Total >= 0 && Total <= 500` |
+| `(status)::text = ANY (ARRAY['a'::text, 'b'::text])`, `status IN ('a','b')` | `status in ["a", "b"]` |
+| `a BETWEEN 1 AND 5`, `a <> 1`, `a IS NOT NULL` | `a >= 1 && a <= 5`, `a != 1`, `a != null` |
+
+These forms give a gap: `?.`, `??`, a cast, `new`, `await`, a text with `$"…"`, `Contains`, all other method
+calls, `LIKE`, `CASE`, and all other database functions.
+
+A guard that ends an operation becomes `require !(…) else …`. The conversion turns around only `!x`, `==` and
+`!=`, because the opposite of `a > b` is not always `a <= b`.
+
+**What a text does not say.** A text is one rule. Another rule of the same operation can stop it before. A text
+shows the conditions that the method itself writes around and before the statement. It does not show a condition in a
+method that this method calls, a loop around the statement, or an exception that another call throws. In a
+`route`, `skip` says that the line calls no component.
+
+## Examples
+
+A gate: one call has a condition.
+
+```text
+on OrderManager.Place
+when order.Total > 1000
+call ReviewAccess.Flag
+```
+
+A guard and a state change.
+
+```text
+on OrderAccess.Submit
+require order.Status == OrderStatus.Draft else throw InvalidOperationException
+set Order.Status = OrderStatus.Submitted
+```
+
+A check of the database. The database accepts the row when `paid` is missing.
+
+```text
+every Order:
+  require paid <= total else stop
+  unknown: skip
+```
+
+A route.
+
+```text
+on OrderManager.Fulfil
+route order.Status
+  OrderStatus.Paid: call ShippingAccess.Ship
+  OrderStatus.Draft: call OrderAccess.Cancel
+  other: skip
+```
+
+A sequence: undo the order when the payment fails, then throw the exception again.
+
+```text
+on OrderManager.Place
+call PaymentAccess.Charge
+  on exception PaymentFailedException:
+    call OrderAccess.Cancel
+    throw
+```
+
+A soft delete.
+
+```text
+on Order.delete
+set Order.IsDeleted = true
+do keepRow(Order)
+```
+
+An update that fails when a different user changed the row.
+
+```text
+on Order.update
+require Order.RowVersion == stored.RowVersion else stop
+do newValue(Order.RowVersion)
+```
+
+A failure: try again, then return the fault.
+
+```text
+on OrderManager.Place
+call StockAccess.Check(order.Id)
+  on exception TimeoutException:
+    retry 3 wait duration("2s") step duration("1s")
+  on fault OutOfStock:
+    return fault
+```
+
+A transaction.
+
+```text
+on OrderManager.Place
+atomic:
+  call OrderAccess.Create
+  call StockAccess.Reserve
+```
+
+A permission of a caller, and a permission of a layer.
+
+```text
+on OrderManager.Approve
+require user.Role == "manager" else Forbidden
+```
+
+```text
+deny Engine -> Manager
+```
+
+A limit, and a correction.
+
+```text
+on PricingEngine.Quote
+when customer.Tier > 1
+require discount <= 40
+unknown: skip
+```
+
+```text
+on PricingEngine.Quote
+when quantity < 1
+set Order.Quantity = 1
+```
