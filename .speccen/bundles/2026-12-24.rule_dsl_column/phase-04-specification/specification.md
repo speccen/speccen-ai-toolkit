@@ -107,6 +107,10 @@ The conversion SHALL give the CEL text of a C# condition that has one certain me
 - WHEN an attribute or a validator checks a property that can be missing
 - THEN the text accepts a missing value where the framework accepts it; an unknown validator call gives a gap that names it
 
+#### Scenario: checks in a block
+- WHEN a validator has a check in a `When`, an `Unless`, a `RuleSet` or an `if`
+- THEN the rule has a gap that names the line
+
 ### Requirement R-5: SQL to CEL
 The conversion SHALL give the CEL text of a SQL condition that has one certain meaning, and a gap for every other one.
 
@@ -121,6 +125,10 @@ The conversion SHALL give the CEL text of a SQL condition that has one certain m
 #### Scenario: unknown forms
 - WHEN a condition holds `LIKE`, `||`, `CASE`, a comparison with `NULL` or a function that is not on the list
 - THEN there is no text, and the gap names the form
+
+#### Scenario: words without parentheses
+- WHEN a condition holds `CURRENT_DATE`, `CURRENT_USER` or another SQL function without parentheses
+- THEN there is no text, and the gap names the word; the same word in quotes is a column
 
 ### Requirement R-6: Every rule has a text or a reason
 Each generated rule SHALL have exactly one of `dsl` and `dsl_gap`, and each `dsl` SHALL pass the checker.
@@ -140,6 +148,22 @@ Each generated rule SHALL have exactly one of `dsl` and `dsl_gap`, and each `dsl
 #### Scenario: any condition
 - WHEN random C# and SQL conditions are converted
 - THEN each result passes the checker, or it is a gap
+
+#### Scenario: path to a statement
+- WHEN the code has an early exit, a loop, a `case`, a condition inside an expression or a list with its own condition around or before a statement
+- THEN the text states the conditions that the code has for that statement and no other one, or the rule has a gap; an exit that has its own rule is stated only there
+
+#### Scenario: any method body
+- WHEN a method body is made at random from `if`, `else`, `switch`, loops and exits
+- THEN for each combination of its conditions, the text of a state change is true when the statement runs and false when it does not run, or the rule has a gap
+
+#### Scenario: a second catch
+- WHEN a `catch` has an earlier clause on the same `try`, throws only sometimes, or protects a call that has its own condition
+- THEN the rule has a gap
+
+#### Scenario: two definitions
+- WHEN the database and the code define one check in different ways
+- THEN the rule has a gap
 
 ### Requirement R-7: DSL text for the new kinds
 A rule of a new kind SHALL get its DSL text from its facts.

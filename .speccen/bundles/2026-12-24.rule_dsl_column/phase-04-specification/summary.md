@@ -81,3 +81,18 @@ Self-check: done — 0 corrections.
 | brief 6: documentation | R-12 | one source | T-20 |
 
 Every requirement and every ADR has a scenario, and every scenario has a test.
+
+<a id="retrospective-repair-1"></a>
+## Retrospective repair 1
+
+**Work completed:** decisions DD-18 to DD-25, fence records FR-20 to FR-22, six new scenarios, T-21 to T-25 → [plan](./phase.md#retrospective-repair-1)
+
+| # | Item | Result | Evidence | Verified |
+|---|---|---|---|---|
+| 1 | One decision for each finding that started the repair | pass | DD-18 (F-1.1) to DD-24 (F-1.7) | n/a — bundle-internal |
+| 2 | Nothing removed or weakened | pass | the changes of `specification.md` and of the Test Plan only add lines | n/a — self-check |
+| 3 | Each new scenario has a test | pass | "path to a statement" T-21; "any method body" T-23; "a second catch" and "checks in a block" T-22; "two definitions" and "words without parentheses" T-24 | n/a — bundle-internal |
+| 4 | Fences | pass | FR-20 to FR-22; none crossed | n/a — bundle-internal |
+| 5 | No new dependency | pass | the plan has none | n/a — bundle-internal |
+| 6 | Markdown and HTML hold the same scenarios | pass | both written from one list | n/a — self-check |
+

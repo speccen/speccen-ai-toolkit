@@ -565,3 +565,181 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Crosses** | no — the same text scanner, standard library only |
 | **Outcome** | `does not cross` |
 | **Chosen by** | — |
+
+<a id="dd-18"></a>
+## DD-18 — Read the statements of a method instead of searching for exits
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-24 15:56 UTC |
+| **Question** | How does the path of a statement stay right in a `switch`? [F-1.1](./phase-07-retrospective/retrospective-1.md#f-1-1) |
+| **Interview question** | — (finding F-1.1) |
+| **Decision** | Decided under delegation (factory): a small parser reads the statements of the method body. A text states a condition only when each step from the start of the method to the statement has a known form; every other form gives a gap. A `case` section sees only its own statements. New scenario "path to a statement"; T-21 and T-23 |
+| **Basis** | brief: "Never guess"; R-6; [DD-9](#dd-9); [DD-17](#dd-17) |
+| **Alternatives** | add more forms to the list of exits, which failed |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-19"></a>
+## DD-19 — The path also counts for gates, routes, reactions and derived arguments
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-24 15:56 UTC |
+| **Question** | Which conditions before a statement do these kinds state? [F-1.2](./phase-07-retrospective/retrospective-1.md#f-1-2) |
+| **Interview question** | — (finding F-1.2) |
+| **Decision** | Decided under delegation (factory): the same path as a state change. An early exit that has its own `reject` rule stays out, because that rule states it; for a reaction, an exit that the state change already states stays out. Every other exit is in the text, or the rule has a gap. T-21 |
+| **Basis** | brief: "Never guess"; R-6; [DD-9](#dd-9); [DD-17](#dd-17) |
+| **Alternatives** | repeat every early exit in every text, which makes each text long and says things two times |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-20"></a>
+## DD-20 — A check in a block of a validator is a gap
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-24 15:56 UTC |
+| **Question** | What is the text of a `RuleFor` in `When`, `Unless`, `RuleSet` or `if`? [F-1.3](./phase-07-retrospective/retrospective-1.md#f-1-3) |
+| **Interview question** | — (finding F-1.3) |
+| **Decision** | Decided under delegation (factory): a gap that names the line; only a check that is a statement of the constructor itself is certain. New scenario "checks in a block"; T-22 |
+| **Basis** | brief: "Never guess"; R-6; [DD-9](#dd-9); [DD-17](#dd-17) |
+| **Alternatives** | convert the condition of `When`; possible later |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-21"></a>
+## DD-21 — A `throw` is certain only as the last statement of the catch block
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-24 15:56 UTC |
+| **Question** | When does a sequence text say `throw`? [F-1.4](./phase-07-retrospective/retrospective-1.md#f-1-4) |
+| **Interview question** | — (finding F-1.4) |
+| **Decision** | Decided under delegation (factory): when the parsed catch block ends with it and no statement before it can leave; otherwise a gap. T-22 |
+| **Basis** | brief: "Never guess"; R-6; [DD-9](#dd-9); [DD-17](#dd-17) |
+| **Alternatives** | a stricter search pattern |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-22"></a>
+## DD-22 — A later catch clause is a gap
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-24 15:56 UTC |
+| **Question** | What does the text of a second `catch` say? [F-1.5](./phase-07-retrospective/retrospective-1.md#f-1-5) |
+| **Interview question** | — (finding F-1.5) |
+| **Decision** | Decided under delegation (factory): a gap that names the types that the earlier clauses take first. New scenario "a second catch"; T-22 |
+| **Basis** | brief: "Never guess"; R-6; [DD-9](#dd-9); [DD-17](#dd-17) |
+| **Alternatives** | write all clauses in one text, which needs a change of the record |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-23"></a>
+## DD-23 — A condition inside an expression is a gap
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-24 15:56 UTC |
+| **Question** | What if a write or a call depends on `? :`, `??`, `&&` or a `switch` expression? [F-1.6](./phase-07-retrospective/retrospective-1.md#f-1-6) |
+| **Interview question** | — (finding F-1.6) |
+| **Decision** | Decided under delegation (factory): a gap that names the operator. T-21 |
+| **Basis** | brief: "Never guess"; R-6; [DD-9](#dd-9); [DD-17](#dd-17) |
+| **Alternatives** | convert these operators; possible later |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-24"></a>
+## DD-24 — SQL functions without parentheses are not columns
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-24 15:56 UTC |
+| **Question** | What is the text of `CURRENT_DATE` or `CURRENT_USER`? [F-1.7](./phase-07-retrospective/retrospective-1.md#f-1-7) |
+| **Interview question** | — (finding F-1.7) |
+| **Decision** | Decided under delegation (factory): a gap that names the word, unless it has quotes, because then it is a column. T-24 |
+| **Basis** | brief: "Never guess"; R-6; [DD-9](#dd-9); [DD-17](#dd-17) |
+| **Alternatives** | add them as functions, with a definition for each |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-25"></a>
+## DD-25 — Findings below HIGH that this repair also corrects
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-24 15:56 UTC |
+| **Question** | Which findings of MEDIUM and below are corrected in the same repair? |
+| **Interview question** | — (finding F-1.8 to F-1.18) |
+| **Decision** | Decided under delegation (factory): F-1.8 to F-1.14 and F-1.16 to F-1.18, because they break the same promise or are in the same code; F-1.15 is the new tests. For F-1.19 only the DSL text gets a gap; the record stays, because it is older than this change. `x = y ?? throw …` before a statement becomes a `require` |
+| **Basis** | factory rules: only HIGH and CRITICAL start a repair; nothing forbids a correction of the others in it |
+| **Alternatives** | leave them for the pull request description |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="fr-20"></a>
+## FR-20 — format changes stay additive (repair 1)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-24 15:56 UTC |
+| **Decision** | [DD-18](#dd-18) to [DD-25](#dd-25) |
+| **Fence** | `2026-12-14.format_changes_stay_additive` — Every change to `components.json` and to the taxonomy file stays additive: no key is removed or changes meaning. |
+| **Why it stands** | "Extends `2026-12-13.additive_components_format` to the taxonomy file: an additive change keeps every reader and every existing taxonomy working." |
+| **Crosses** | no — no record key changes; the path stays in memory |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-21"></a>
+## FR-21 — code layer stdlib scanner (repair 1)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-24 15:56 UTC |
+| **Decision** | [DD-18](#dd-18) to [DD-25](#dd-25) |
+| **Fence** | `2026-12-13.code_layer_stdlib_scanner` — `scan_csharp.py` reads the C# source as text, without a build. Each fact it finds is `declared` with `file:line`. The agent proposes roles only for what no taxonomy rule matches, in `classification.json`, recorded as `inferred`. Roslyn stays an option for later. |
+| **Why it stands** | "No new dependency (stop condition 3; data-store rule 7); CI has no .NET SDK; the tests are deterministic and standard-library only." |
+| **Crosses** | no — the parser reads text with the standard library; `scan_csharp.py` does not change |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-22"></a>
+## FR-22 — configuration values never recorded (repair 1)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-24 15:56 UTC |
+| **Decision** | [DD-18](#dd-18) to [DD-25](#dd-25) |
+| **Fence** | `2026-12-13.configuration_values_never_recorded` — The components layer records `appsettings*.json` key names, never values; a base address is recorded only as the host of a literal in code. Before writing, every output is checked for configuration values (at least 8 characters, not a plain word, and each `key=value` part of a connection string except `Database` / `Initial Catalog`); a hit writes nothing (exit 4). |
+| **Why it stands** | "`.github/SECURITY.md` puts secrets in scope; the data-store skill already has a leak check (rule 2)." |
+| **Crosses** | no — the check of the files becomes stricter: it also finds a value with escaped characters |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
