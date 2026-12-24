@@ -365,7 +365,7 @@ Markdown version next to it.
 | The domain layer of the system ontology (early) — state rules: lifecycles, invariants, side effects, visibility, reactions | `skills/arch/arch-ontology-components-domain/SKILL.md` |
 | The behaviour layer of the system ontology (early) — integration rules: gates, routes, rejects, sequences, derived arguments; one explained page per operation | `skills/arch/arch-ontology-components-behaviour/SKILL.md` |
 | The shared rule model of every rule layer | `skills/arch/rule-model.md`; `skills/arch/rule_model.py` |
-| The rule DSL — statements, conditions in CEL, the checker, the writer | `skills/arch/rule-dsl.md`; `skills/arch/rule_dsl.py`; `skills/arch/rule_dsl_text.py` |
+| The rule DSL — statements, conditions in CEL, the checker, the writer, the path to a C# statement | `skills/arch/rule-dsl.md`; `skills/arch/rule_dsl.py`; `skills/arch/rule_dsl_text.py`; `skills/arch/csharp_path.py` |
 | The ontology's index, shared by every layer | `skills/arch/ontology_index.py` |
 | Probing a data store for missing data (approved, aggregate-only queries) | `skills/arch/arch-data-probe/SKILL.md`; plan format in `skills/arch/arch-data-probe/references/PLAN.md` |
 

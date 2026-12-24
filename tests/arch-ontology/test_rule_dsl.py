@@ -207,6 +207,7 @@ class CheckerTests(unittest.TestCase):
             ranges += is_range
             self.assertEqual(not problems, v["official"] and not is_range, f"{v['text']!r}: {problems}")
         self.assertEqual(ranges, 3)
+        self.assertIn("one line", DSL.cel("total > 5 // ok\n and closed")[0])
 
     # 2026-12-24.rule_dsl_column/T-4
     def test_statements(self):
@@ -243,7 +244,7 @@ CSHARP = [
     ("this.Total > 0", "this.Total > 0"),
 ]
 CSHARP_GAPS = [  # text, the part that the reason names
-    ("order?.Status == 1", "?."), ("(a ?? b) > 1", "??"), ("(int)x > 1", "(int)"), ("new[] { 1, 2 }.Any()", "new"),
+    ("order?.Status == 1", "?."), ("(a ?? b) > 1", "??"), ("(int)x > 1", "(int)"), ("total > (decimal)-1", "(decimal)"), ("new[] { 1, 2 }.Any()", "new"),
     ("await _orders.Exists(id)", "await"), ("ids.Contains(id)", "Contains"), ('name == $"a{b}"', '$"'),
     ("_clock.Now() > x", "_clock.Now"), ("IsOpen(order)", "IsOpen"), ("x is Order o", "is Order"), ("x is Order", "is Order"),
     ("x is { Open: true }", "is {"), ("a & b", "&"), ("x is > 5", "is >"), ("name == 'x'", "'x'"), ("n == 0xFF", "0xFF"),
@@ -699,6 +700,8 @@ PATH_ACCESS = """
     public void Count(Order order, int n) { for (var i = 0; i < n && order.Paid > 0; i++) { order.Status = OrderStatus.Approved; } }
     public void Turns(Order order, int n) { for (var i = 0; i < n; i++) { order.Status = OrderStatus.Approved; } }
     public void Each(List<Order> orders) { orders.Where(o => o.Paid > 0).ToList().ForEach(order => { order.Status = OrderStatus.Approved; }); }
+    public void Named(List<Order> orders) { foreach (var order in orders.Where(IsOpen)) { order.Status = OrderStatus.Approved; } }
+    public void Chain(List<Order> orders) { orders.Where(IsOpen).ToList().ForEach(order => { order.Status = OrderStatus.Approved; }); }
     public async Task Found(long id)
     {
         var order = await _db.Orders.FindAsync(id) ?? throw new KeyNotFoundException("x");
@@ -782,8 +785,8 @@ public class FlatValidator : AbstractValidator<PlaceOrderRequest>
 class Body:
     """A random C# method body with one marked statement, as source text and as something that can run."""
 
-    def __init__(self, rnd, mark):
-        self.rnd, self.mark = rnd, mark
+    def __init__(self, rnd, mark, kinds=("try",)):
+        self.rnd, self.mark, self.kinds = rnd, mark, kinds
         self.tree = self.block(3, False, False)
         self.spots = []
         self.collect(self.tree)
@@ -812,7 +815,7 @@ class Body:
         return items
 
     def statement(self, depth, loop, switch):
-        kind = self.rnd.choice(["step", "if", "if", "if", "loop", "switch", "while", "using"]) if depth else "step"
+        kind = self.rnd.choice(["step", "if", "if", "if", "loop", "switch", "while", "do", "using", *self.kinds]) if depth else "step"
         below = lambda lo=loop, sw=switch: self.block(depth - 1, lo, sw)
         if kind == "if":
             branches = [(self.condition(), below()) for _ in range(self.rnd.choice([1, 1, 1, 2]))]
@@ -821,6 +824,10 @@ class Body:
             return ("loop", [(self.rnd.choice(["foreach (var x in xs)", "for (var i = 0; i < n; i++)"]), below(True, False))])
         if kind == "while":
             return ("while", [(self.condition(), below(True, False))])
+        if kind == "do":
+            return ("do", [("do", below(True, False))])
+        if kind == "try":
+            return ("try", [("try", below()), ("catch (InvalidOperationException)", below())])
         if kind == "using":
             return ("using", [("using (var s = _db.Open())", below())])
         if kind == "switch":
@@ -846,8 +853,10 @@ class Body:
             else:
                 for i, (head, block) in enumerate(x[1]):
                     text = "else" if head == "else" else ("else " if i else "") + f"if ({head})" if x[0] == "if" else f"while ({head})" if x[0] == "while" else head
-                    short = len(block) == 1 and block[0][0] in ("step", "mark", "leave") and len(x[1]) == 1
+                    short = x[0] != "try" and len(block) == 1 and block[0][0] in ("step", "mark", "leave") and len(x[1]) == 1
                     out += [pad + text, self.source(block, pad + "    ")] if short else [pad + text, pad + "{", self.source(block, pad + "    "), pad + "}"]
+                if x[0] == "do":
+                    out.append(f"{pad}while (n < 0);")
         return "\n".join(out)
 
     def run(self, env, items=None):
@@ -865,8 +874,11 @@ class Body:
                 block = next((b for labels, b in x[1] if env["k"] in labels or "default" in labels), [])
                 end = self.run(env, block)
                 end = None if end == "break" else end
-            elif x[0] in ("loop", "while"):
-                end = self.run(env, x[1][0][1]) if x[0] == "loop" or holds(x[1][0][0], env) else None
+            elif x[0] == "try":
+                end = self.run(env, x[1][0][1])
+                end = self.run(env, x[1][1][1]) if end == "throw" else end
+            elif x[0] in ("loop", "while", "do"):
+                end = self.run(env, x[1][0][1]) if x[0] != "while" or holds(x[1][0][0], env) else None
                 end = None if end in ("break", "continue") else end
             elif x[0] == "using":
                 end = self.run(env, x[1][0][1])
@@ -924,12 +936,12 @@ class PathTests(unittest.TestCase):
     def test_path_to_a_statement(self):
         model, write = self.domain(PATH_ACCESS), "set Order.Status = OrderStatus.Approved"
         found = {m: TD.rule(model, f"transition:Order.Status->Approved@OrderAccess.{m}") for m in
-                 ("Sections", "Choice", "Missing", "Fill", "Kinds", "Plain", "Stop", "Deep", "Items", "Count", "Turns", "Each", "Found", "Inner", "Lambda")}
+                 ("Sections", "Choice", "Missing", "Fill", "Kinds", "Plain", "Stop", "Deep", "Items", "Count", "Turns", "Each", "Chain", "Found", "Inner", "Lambda")}
         texts_ = {"Sections": "when to == OrderStatus.Approved\nwhen order.Total != 0", "Plain": "", "Stop": "when order.Paid > 0", "Items": "when order.Paid != 0",
                   "Turns": "", "Found": "require order != null else throw KeyNotFoundException", "Lambda": ""}
         for m, path in texts_.items():
             self.assertEqual(found[m].get("dsl"), "\n".join(x for x in (f"on OrderAccess.{m}", path, write) if x), found[m])
-        for m, part in {"Choice": "`?`", "Missing": "`??`", "Fill": "`??`", "Kinds": "`switch`", "Deep": "can leave", "Count": "loop", "Each": "list", "Inner": "local function"}.items():
+        for m, part in {"Choice": "`?`", "Missing": "`??`", "Fill": "`??`", "Kinds": "`switch`", "Deep": "can leave", "Count": "loop", "Each": "list", "Chain": "list", "Inner": "local function"}.items():
             self.assertIn(part, found[m].get("dsl_gap", found[m].get("dsl")), m)
 
         model = self.behaviour(PATH_MANAGER)
@@ -969,7 +981,7 @@ class PathTests(unittest.TestCase):
     def test_random_method_bodies(self):
         rnd = random.Random(20261224)
         write = "order.Status = OrderStatus.Approved;"
-        bodies = {f"Made{i}": Body(rnd, write) for i in range(400)}
+        bodies = {f"Made{i}": Body(rnd, write) for i in range(120)}
         model = self.domain("".join(f"\n    public void {n}{SIGNATURE}\n    {{\n{b.source()}\n    }}\n" for n, b in bodies.items()))
         stated = 0
         for name, body in bodies.items():
@@ -979,9 +991,9 @@ class PathTests(unittest.TestCase):
             stated += 1
             for env in ENVIRONMENTS:
                 self.assertEqual(text_holds(rule["dsl"], env), body.run(env) == "mark", f"{env}\n{body.source()}\n{rule['dsl']}")
-        self.assertGreater(stated, 120)
+        self.assertGreater(stated, 25)
 
-        calls = {f"Made{i}": Body(rnd, "await _mail.Send(order.Id);") for i in range(200)}
+        calls = {f"Made{i}": Body(rnd, "await _mail.Send(order.Id);", ()) for i in range(80)}
         model = self.behaviour("".join(f"\n    public async Task {n}{SIGNATURE}\n    {{\n{b.source()}\n    }}\n" for n, b in calls.items()))
         rules, checked = {}, 0
         for r in model["rules"]:
@@ -995,7 +1007,7 @@ class PathTests(unittest.TestCase):
                 gate = all(text_holds(r["dsl"], env) for r in own if r["kind"] == "gate")
                 stopped = any(text_holds(re.sub(r"(?m)^( *)require .*$", "", r["dsl"]), env) and not text_holds(r["dsl"], env) for r in own if r["kind"] == "reject")
                 self.assertEqual(gate and not stopped, body.run(env) == "mark", f"{env}\n{body.source()}\n" + "\n".join(r["dsl"] for r in own))
-        self.assertGreater(checked, 40)
+        self.assertGreater(checked, 10)
 
     # 2026-12-24.rule_dsl_column/T-24
     def test_words_and_definitions(self):

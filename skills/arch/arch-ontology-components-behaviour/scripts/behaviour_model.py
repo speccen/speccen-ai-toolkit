@@ -40,7 +40,6 @@ def _load(path, name):
 
 RM = _load(HERE.parent.parent / "rule_model.py", "rule_model_for_behaviour")
 DT = _load(HERE.parent.parent / "rule_dsl_text.py", "rule_dsl_text_for_behaviour")
-CATCH = {"gap": "The code is in a `catch` block."}
 
 
 def _c(x):
@@ -202,10 +201,6 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
     known = {"enums": {n for n, x in layer.models.items() if x.get("kind") == "enum"},
              "types": {f"{x['name']}.{p['name']}": p.get("type") or "" for x in layer.models.values() for p in x.get("properties", [])}}
 
-    def path_of(x):
-        """The conditions around a call, an exit or a chain; nothing certain in a catch block."""
-        return ([CATCH] if (x.get("block") or {}).get("part") == "catch" else []) + x["path"]
-
     def add(kind, subject, where=None, text=None, governs=(), enforced_at=(), site_keys=(), dsl=None, **extra):
         r = RM.make_rule(kind, subject, where=where, text=text, governs=governs, enforced_at=enforced_at)
         points = {(p.get("file"), p.get("line")) for p in rules.get(r["id"], {}).get("enforced_at", []) + r["enforced_at"]}
@@ -302,7 +297,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                     if b.get("falls_through"):
                         b["calls"] = following["calls"]
                 nested = next((b["line"] for bi, b in enumerate(chain["branches"]) for s in m["sites"]
-                               if b["start"] <= s["offset"] < b["end"] and (s["branch"] != [ci, bi] or s["receiver"] is None and not branches[bi]["calls"])),
+                               if b["start"] <= s["offset"] < b["end"] and (s["branch"] != [ci, bi] or s["deeper"]["branch"] or s["receiver"] is None and not branches[bi]["calls"])),
                               next((b["line"] for b, x in zip(chain["branches"], branches) if b.get("leaves") and not x["calls"]), None))
                 xs = [x for v in per_branch.values() for x in v]
                 r = add("route", here, text=chain["expr"],
@@ -310,7 +305,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                         + [{"type": "component", "ref": c} for c in sorted({t} | {x["to"].split(".")[0] for x in xs})],
                         enforced_at=[_code(file, chain["line"], chain["expr"])],
                         site_keys=[(file, x["site"]["line"], x["to"]) for x in xs], condition=chain["expr"], branches=branches,
-                        dsl={"path": path_of(chain), "nested": nested},
+                        dsl={"path": chain["path"], "nested": nested},
                         links=links_for(chain["expr"], chain["line"]))
                 finish(r)
                 continue
@@ -333,7 +328,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                     r = add("gate", f"{here}->{x['to']}", text=cond,
                             governs=ops + call_governs(x["calls"]) + [{"type": "component", "ref": c} for c in sorted({t, x["to"].split(".")[0]})],
                             enforced_at=[_code(file, b["line"], cond)], site_keys=[(file, x["site"]["line"], x["to"])],
-                            dsl={"path": path_of(x["site"])}, condition=cond, calls=[x["to"]], links=links_for(cond, b["line"]), **more)
+                            dsl={"path": x["site"]["path"]}, condition=cond, calls=[x["to"]], links=links_for(cond, b["line"]), **more)
                     finish(r)
         for e in m["exits"]:
             later = [x for x in csites if x["site"]["offset"] > e["offset"]]
@@ -342,7 +337,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
             r = add("reject", here, text=e["condition"],
                     governs=ops + call_governs(sorted({c for x in later for c in x["calls"]})) + [{"type": "component", "ref": t}],
                     enforced_at=[_code(file, e["line"], e["condition"])], condition=e["condition"],
-                    dsl={"path": path_of(e)}, throws=e["throws"], returns=e["returns"], stops=sorted({x["to"] for x in later}),
+                    dsl={"path": e["path"]}, throws=e["throws"], returns=e["returns"], stops=sorted({x["to"] for x in later}),
                     links=links_for(e["condition"], e["line"]))
             r["exit_line"] = e["line"]
             finish(r)
@@ -358,13 +353,14 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                         attention.append(f"`{here}` at {file}:{c['line']}: `{c['header']}` around {guarded} calls no component and does not rethrow.")
                     continue
                 xs = protects + undo
-                inner = next((x["site"]["line"] for x in undo if x["site"]["branch"] and
-                              m["chains"][x["site"]["branch"][0]]["branches"][x["site"]["branch"][1]]["start"] >= c["start"]), None)
+                inner = next((x["site"]["line"] for x in xs if x["site"]["deeper"]["block"]), None)
+                earlier = [k["type"] or "Exception" for k in tr["catches"][:i]]
                 add("sequence", here, where="catch", text=c["header"],
                     governs=ops + call_governs(sorted({cid for x in xs for cid in x["calls"]}))
                     + [{"type": "component", "ref": cc} for cc in sorted({t} | {x["to"].split(".")[0] for x in xs})],
                     enforced_at=[_code(file, c["line"], c["header"])], site_keys=[(file, x["site"]["line"], x["to"]) for x in undo],
-                    dsl={"path": tr["path"], "throws": c["throws"], "nested": inner or (c["line"] if c.get("unclear") else None)},
+                    dsl={"path": tr["path"], "throws": c["throws"], "nested": inner or (c["line"] if c.get("unclear") else None),
+                         "earlier": earlier},
                     **({"filter": c["filter"]} if c.get("filter") else {}),
                     catches=c["type"], protects=sorted({x["to"] for x in protects}), undoes=sorted({x["to"] for x in undo}),
                     rethrows=c["rethrows"])
@@ -372,8 +368,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                 always = in_part("finally")
                 if always:
                     xs = protects + always
-                    inner = next((x["site"]["line"] for x in always if x["site"]["branch"] and
-                                  m["chains"][x["site"]["branch"][0]]["branches"][x["site"]["branch"][1]]["start"] >= tr["finally"]["start"]), None)
+                    inner = next((x["site"]["line"] for x in xs if x["site"]["deeper"]["block"]), None)
                     add("sequence", here, where="finally", text="finally",
                         governs=ops + call_governs(sorted({cid for x in xs for cid in x["calls"]}))
                         + [{"type": "component", "ref": cc} for cc in sorted({t} | {x["to"].split(".")[0] for x in xs})],
@@ -391,6 +386,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                 add("derive", f"{here}->{x['to']}.{param}",
                     governs=ops + call_governs(x["calls"]) + [{"type": "component", "ref": c} for c in sorted({t, x["to"].split(".")[0]})],
                     enforced_at=[_code(file, x["site"]["line"], a["text"], prov)], site_keys=[(file, x["site"]["line"], x["to"])],
+                    dsl={"path": x["site"]["path"], "source_path": source["site"]["path"] if source else [], "changed": a.get("changed")},
                     argument=a["text"], parameter=param, source=source["to"] if source else None)
 
     # ---- validators and request attributes
@@ -408,7 +404,8 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
         add("reject", v["model"], where=v["name"],
             governs=[{"type": "operation", "ref": op, "provenance": "inferred", "reason": VALIDATOR_REASON} for op in taken if op in layer.ops]
             + [{"type": "method", "ref": op} for op in taken if op not in layer.ops] + [{"type": "model", "ref": v["model"]}],
-            enforced_at=points, validator=v["name"], checks=[s["text"] for s in v["rules"]])
+            enforced_at=points, dsl={"nested": next((s["line"] for s in v["rules"] if s.get("conditional")), None)},
+            validator=v["name"], checks=[s["text"] for s in v["rules"]])
     contained = {c for mdl in layer.models.values() for c in mdl.get("contains", [])}
     for mdl in sorted(layer.models.values(), key=lambda x: x["name"]):
         if mdl.get("entity") or mdl.get("kind") == "enum":

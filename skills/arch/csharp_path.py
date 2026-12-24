@@ -1,0 +1,530 @@
+#!/usr/bin/env python3
+"""The path to a statement of a C# method: which conditions must hold when it runs.
+
+Standard library only. It reads the statements of one method body from the masked text of scan_csharp.Source (no
+comments, no contents of texts). Nothing here guesses: each step from the start of the body to the statement has a
+known form, or the path is one item that says why the code does not show it.
+
+    body = Body(src, span)
+    body.path(offset, covered=(), start=None, exit=False)
+
+`covered` has the offsets of exits that another rule states; the path leaves them out. `start` leaves out all that
+is before that offset. `exit` is for an exit: in a lambda it does not leave the method. The items, in the order of
+the code:
+
+    {line, terms: [[negated, condition], …]}    the statement is in a branch of an `if`, or after one that leaves
+    {line, switch, labels}                      the statement is in a section of a `switch`
+    {line, exit, text, throws}                  an `if` before the statement leaves when `text` is true
+    {line, gap}                                 the path has no certain form; it is then the only item
+"""
+
+import re
+
+WORD = re.compile(r"@?[A-Za-z_]\w*")
+BEFORE_BLOCK = {"checked", "unchecked", "unsafe"}
+WITH_HEAD = {"using", "lock", "fixed"}
+LEAVES = {"return", "throw", "goto", "break", "continue"}
+STATEMENT_WORD = re.compile(r"\b(?:if|else|for|foreach|while|do|try|catch|finally|return|break|continue|lock|goto)\b")
+LOCAL_FUNCTION = re.compile(r"(?:(?:static|async|unsafe|extern)\s+)*(?!(?:return|await|new|throw|yield|in|is|as|out|ref|var|case)\b)"
+                            r"[\w.]+\s*(?:<[^;(){}=]*>)?\s*(?:\[[\s,]*\])*\s*\??\s+[A-Za-z_]\w*\s*(?:<[^;(){}=]*>)?\s*$")
+NULLABLE_LOCAL = re.compile(r"^[^=?]*\?\s+[A-Za-z_]\w*\s*=(?![=>])")
+NULLABLE_TYPE = re.compile(r"\?(?=\s*[>)\],])")
+DEPENDS = re.compile(r"\?\?|\?\.|\?\[|&&|\|\||\?|\bwhere\b")
+OR_THROW = re.compile(r"(?:[\w.<>\[\],?\s]*?[\s>\]?])?(?P<name>[A-Za-z_][\w.]*)\s*=(?![=>])(?P<value>[^?]*(?:\?\.[^?]*)*)\?\?\s*throw\s+new\s+(?P<type>[\w.]+)\s*\(\s*\)\s*$")
+FILTER = re.compile(r"\b(?:[wW]here|TakeWhile|SkipWhile|OfType|Except|Intersect)\b")
+COUNTS = re.compile(r"\s*(?P<name>[A-Za-z_]\w*)\s*(?:<=?|>=?|!=)\s*[^&|?=]*$")
+DIRECTIVE = re.compile(r"(?m)^[ \t]*#\s*(?:if|elif|else|endif)\b")
+
+
+class Unreadable(Exception):
+    """The text has a form that this reader does not know."""
+
+
+class _Node:
+    def __init__(self, kind, at, end=None, **parts):
+        self.kind, self.at, self.end = kind, at, end
+        self.head = self.parts = None
+        self.__dict__.update(parts)
+
+
+def _squash(text):
+    return " ".join(text.split())
+
+
+class Body:
+    def __init__(self, src, span):
+        self.src, self.s, self.span, self.why = src, src.struct, span, None
+        self.match = self._brackets()
+        self.cache, self.blocks = {}, {}
+        try:
+            if DIRECTIVE.search(self.s, span[0], span[1]):
+                raise Unreadable("The method has a part that only some builds have (`#if`).")
+            if re.search(r"\bgoto\b", self.s[span[0]:span[1]]):
+                raise Unreadable("The method has a `goto`.")
+            at = self._skip(span[0])
+            if self.s[at] == "{":
+                self.root = self._statement(at)
+            else:
+                self.root = _Node("simple", at + 2 * self.s.startswith("=>", at), span[1])
+        except (Unreadable, IndexError, RecursionError) as e:
+            self.why = str(e) if isinstance(e, Unreadable) and str(e) else "The scanner cannot read all the statements of the method."
+
+    # ---------------------------------------------------------------------------------- reading the statements
+
+    def _brackets(self):
+        """The offset of the bracket that closes each bracket of the body."""
+        pairs, stack = {}, []
+        for k in range(self.span[0], min(self.span[1] + 1, len(self.s))):
+            c = self.s[k]
+            if c in "([{":
+                stack.append(k)
+            elif c in ")]}" and stack:
+                pairs[stack.pop()] = k
+        return pairs
+
+    def _close(self, at):
+        if at not in self.match:
+            raise Unreadable()
+        return self.match[at]
+
+    def _skip(self, k):
+        while True:
+            while self.s[k].isspace():
+                k += 1
+            if self.s[k] != "#":
+                return k
+            while self.s[k] != "\n":
+                k += 1
+
+    def _head(self, k):
+        """The offsets of the `(` at or after k and of its `)`."""
+        k = self._skip(k)
+        if self.s[k] != "(":
+            raise Unreadable()
+        return k, self._close(k)
+
+    def _block(self, brace):
+        out, k, end = [], brace + 1, self._close(brace)
+        while (k := self._skip(k)) < end:
+            out.append(self._statement(k))
+            k = out[-1].end
+        return out
+
+    def _statement(self, k):
+        s = self.s
+        if s[k] == "{":
+            return _Node("block", k, self._close(k) + 1, parts=self._block(k))
+        if s[k] == ";":
+            return _Node("simple", k, k + 1)
+        m = WORD.match(s, k)
+        word = m[0] if m else ""
+        after = self._skip(m.end()) if m else k
+        if word == "await":
+            inner = WORD.match(s, after)
+            if inner and inner[0] in ("foreach", "using") and s[self._skip(inner.end())] == "(":
+                node = self._statement(after)
+                node.at = k
+                return node
+        if word == "if":
+            return self._if(k)
+        if word in ("while", "for", "foreach") or word in WITH_HEAD and s[after] == "(":
+            head = self._head(after)
+            body = self._statement(self._skip(head[1] + 1))
+            return _Node(word if word not in WITH_HEAD else "with", k, body.end, head=head, parts=[body])
+        if word == "do":
+            body = self._statement(after)
+            at = self._skip(body.end)
+            if not re.match(r"while\b", s[at:at + 6]):
+                raise Unreadable()
+            head = self._head(at + 5)
+            return _Node("do", k, self._skip(head[1] + 1) + 1, head=head, parts=[body])
+        if word == "switch" and s[after] == "(":
+            return self._switch(k, after)
+        if word == "try":
+            return self._try(k, after)
+        if word in BEFORE_BLOCK and s[after] == "{":
+            body = self._statement(after)
+            return _Node("with", k, body.end, parts=[body])
+        if word in LEAVES or word == "yield" and re.match(r"break\b", s[after:after + 6]):
+            return _Node("leave", k, self._simple_end(k), word="return" if word == "yield" else word)
+        if word == "yield" and re.match(r"return\b", s[after:after + 7]):
+            return _Node("simple", k, self._simple_end(k))
+        if word and s[after] == ":" and s[after + 1] != ":":
+            return self._statement(self._skip(after + 1))
+        return self._local_function(k) or self._simple(k)
+
+    def _simple_end(self, k):
+        """The offset after the `;` of a statement."""
+        while self.s[k] != ";":
+            if self.s[k] in ")]}":
+                raise Unreadable()
+            k = self._close(k) + 1 if self.s[k] in "([{" else k + 1
+        return k + 1
+
+    def _simple(self, k):
+        node = _Node("simple", k, self._simple_end(k))
+        if STATEMENT_WORD.search(self._outer(k, node.end)):
+            raise Unreadable()
+        return node
+
+    def _local_function(self, k):
+        s, at = self.s, k
+        while s[at] not in "(;={}":
+            at += 1
+        if s[at] != "(" or not LOCAL_FUNCTION.fullmatch(s, k, at):
+            return None
+        after = self._skip(self._close(at) + 1)
+        while re.match(r"where\b", s[after:after + 6]):
+            while s[after] not in "{=;":
+                after += 1
+        if s[after] == "{":
+            return _Node("local function", k, self._close(after) + 1)
+        return _Node("local function", k, self._simple_end(after)) if s.startswith("=>", after) else None
+
+    def _if(self, k):
+        branches, at = [], k
+        while True:
+            head = self._head(at + 2)
+            body = self._statement(self._skip(head[1] + 1))
+            branches.append((at, head, body))
+            after = self._skip(body.end)
+            if not re.match(r"else\b", self.s[after:after + 5]):
+                return _Node("if", k, body.end, parts=branches)
+            at = self._skip(after + 4)
+            if not re.match(r"if\b", self.s[at:at + 3]):
+                body = self._statement(at)
+                return _Node("if", k, body.end, parts=branches + [(at, None, body)])
+
+    def _switch(self, k, after):
+        head = self._head(after)
+        brace = self._skip(head[1] + 1)
+        if self.s[brace] != "{":
+            raise Unreadable()
+        end, at, sections = self._close(brace), self._skip(brace + 1), []
+        while at < end:
+            labels, first = [], at
+            while m := re.compile(r"(?:case\b|default\b)").match(self.s, at):
+                stop = m.end()
+                while self.s[stop] != ":" or self.s[stop + 1] == ":" or self.s[stop - 1] == ":":
+                    stop = self._close(stop) + 1 if self.s[stop] in "([{" else stop + 1
+                    if stop >= end:
+                        raise Unreadable()
+                labels.append(None if m[0] == "default" else _squash(self.src.code[m.end():stop]))
+                at = self._skip(stop + 1)
+            if not labels:
+                raise Unreadable()
+            items = []
+            while at < end and not re.match(r"(?:case|default)\b", self.s[at:at + 8]):
+                items.append(self._statement(at))
+                at = self._skip(items[-1].end)
+            sections.append(_Node("section", first, at, labels=labels, parts=items))
+        return _Node("switch", k, end + 1, head=head, parts=sections)
+
+    def _try(self, k, after):
+        body, catches, last = self._statement(after), [], None
+        at = self._skip(body.end)
+        while re.match(r"catch\b", self.s[at:at + 6]):
+            start = at
+            at = self._skip(at + 5)
+            while self.s[at] != "{":
+                at = self._skip(self._close(at) + 1 if self.s[at] == "(" else at + 1)
+            catches.append((start, self._statement(at)))
+            at = self._skip(catches[-1][1].end)
+        if re.match(r"finally\b", self.s[at:at + 8]):
+            last = self._statement(self._skip(at + 7))
+        end = (last or (catches[-1][1] if catches else body)).end
+        return _Node("try", k, end, body=body, catches=catches, last=last)
+
+    # ---------------------------------------------------------------------------------------- can it leave?
+
+    def _outer(self, start, end):
+        """The text of a statement without the bodies of its lambdas; in a `switch` expression `=>` becomes `->`."""
+        out, k, switches = [], start, []
+        while k < end:
+            c = self.s[k]
+            if c == "{" and k in self.match:
+                before = "".join(out).rstrip()
+                if before.endswith("=>") or re.search(r"\bdelegate\s*(?:\([^()]*\))?$", before):
+                    out.append("{}")
+                    k = self.match[k] + 1
+                    continue
+                if re.search(r"\bswitch$", before):
+                    switches.append((k, self.match[k]))
+            if c == "=" and self.s.startswith("=>", k) and switches and any(a < k < b for a, b in switches) and not self._deeper(switches[-1][0], k):
+                out.append("->")
+                k += 2
+                continue
+            out.append(c)
+            k += 1
+        return "".join(out)
+
+    def _deeper(self, brace, k):
+        """Whether k is in brackets below the ones that open at brace."""
+        at = brace + 1
+        while at < k:
+            if self.s[at] in "([{" and at in self.match:
+                if self.match[at] > k:
+                    return True
+                at = self.match[at]
+            at += 1
+        return False
+
+    def _thrown(self, node):
+        """How many `throw` expressions a simple statement has outside its lambdas."""
+        text = self._outer(node.at, node.end)
+        return len(re.findall(r"\bthrow\b", re.sub(r"=>\s*throw\b", "", text)))
+
+    def _exits(self, node, loop, section, covered):
+        """The offsets where a statement can leave the list that it is in. `loop` and `section`: a `continue` or a
+        `break` in it belongs to a loop or a `switch` around that list."""
+        key = (node.at, node.kind, loop, section)
+        if key not in self.cache:
+            self.cache[key] = list(self._find_exits(node, loop, section))
+        return [x for x in self.cache[key] if x not in covered]
+
+    def _find_exits(self, node, loop, section):
+        inside = lambda x, lo=loop, se=section: self._exits(x, lo, se, ())
+        kind = node.kind
+        if kind == "leave":
+            if not (node.word == "continue" and not loop or node.word == "break" and not section):
+                yield node.at
+        elif kind == "simple":
+            if self._thrown(node):
+                yield node.at
+        elif kind == "if":
+            for _, _, body in node.parts:
+                yield from inside(body)
+        elif kind == "switch":
+            for x in node.parts:
+                for y in x.parts:
+                    yield from inside(y, loop, False)
+        elif kind == "try":
+            yield from inside(node.body)
+            for _, body in node.catches:
+                # a `throw` in a catch block follows an exception that another call throws
+                yield from (at for at in inside(body) if not re.match(r"throw\b", self.s[at:at + 6]))
+            if node.last:
+                yield from inside(node.last)
+        elif kind in ("for", "foreach", "while", "do"):
+            yield from inside(node.parts[0], False, False)
+        elif kind in ("block", "with"):
+            for x in node.parts:
+                yield from inside(x)
+
+    def _last(self, node):
+        """The `return`, `throw`, … that always ends a statement when nothing before it can leave, or None."""
+        if node.kind == "leave":
+            return node
+        if node.kind in ("block", "with") and node.parts:
+            if not any(self._exits(x, True, True, ()) for x in node.parts[:-1]):
+                return self._last(node.parts[-1])
+        return None
+
+    def _type(self, leave):
+        m = re.compile(r"throw\s+new\s+([\w.]+)\s*(?:<[^;(){}]*>)?\s*[({]").match(self.s, leave.at)
+        return m[1].split(".")[-1] if m else None
+
+    # --------------------------------------------------------------------------------------------- the path
+
+    def _condition(self, head):
+        return _squash(self.src.code[head[0] + 1:head[1]])
+
+    def _gap(self, at, why):
+        return at, {"line": self.src.line(at), "gap": why}
+
+    def _before(self, node, covered):
+        """The conditions that hold after a statement that is before the wanted one: (offset, item)."""
+        exits = self._exits(node, True, True, covered)
+        if not exits:
+            return []
+        gap = [self._gap(node.at, f"The code at line {self.src.line(exits[0])} can leave before this statement.")]
+        if node.kind == "simple":
+            m = OR_THROW.fullmatch(self._blank(node.at, node.end - 1))
+            if not m or self._thrown(node) > 1:
+                return gap
+            code = self.src.code
+            name, value = m["name"], _squash(code[node.at + m.start("value"):node.at + m.end("value")])
+            return [(node.at, {"line": self.src.line(node.at), "exit": "throw", "text": f"{value if name == '_' else name} == null",
+                               "throws": m["type"].split(".")[-1]})]
+        if node.kind != "if":
+            return gap
+        out, branches = [], list(node.parts)
+        while branches and self._exits(branches[0][2], True, True, covered):
+            at, head, body = branches.pop(0)
+            last = self._last(body)
+            if last is None or head is None:
+                return gap
+            thrown = self._type(last) if last.word == "throw" else None
+            out.append((at, {"line": self.src.line(at), "exit": "throw" if thrown else "leave", "text": self._condition(head), "throws": thrown}))
+        rest = [b for b in branches if self._exits(b[2], True, True, covered)]
+        if not rest:
+            return out
+        if len(node.parts) == 2 and rest == [node.parts[1]] and rest[0][1] is None and self._last(rest[0][2]):
+            at, head, _ = node.parts[0]
+            return [(at, {"line": self.src.line(at), "terms": [[False, self._condition(head)]]})]
+        return gap
+
+    def _blank(self, start, end):
+        """The text without the contents of its brackets, with the same length except for those contents at the end."""
+        out, k = [], start
+        while k < end:
+            if self.s[k] in "([{" and self.match.get(k, end) < end:
+                stop = self.match[k]
+                out.append(self.s[k] + " " * (stop - k - 1) + self.s[stop])
+                k = stop + 1
+            else:
+                out.append(self.s[k])
+                k += 1
+        return "".join(out)
+
+    def _expression(self, start, offset, statement):
+        """The conditions inside an expression before the offset, and the lambda body that holds the offset."""
+        out, texts, opened, k, lambda_at = [], [[]], [], start, None
+        while k < offset:
+            c = self.s[k]
+            if c in "([{":
+                stop = self.match.get(k)
+                if stop is not None and stop < offset:
+                    inside = self.s[k:stop + 1]
+                    texts[-1].append("(=>)" if "=>" in inside or FILTER.search("".join(texts[-1])) else c + self.s[stop])
+                    k = stop + 1
+                    continue
+                before = "".join(texts[-1]).rstrip()
+                if c == "{" and (before.endswith("=>") or re.search(r"\bdelegate\s*(?:\(\))?$", before)):
+                    lambda_at = k
+                    break
+                if c == "{" and re.search(r"\bswitch$", before):
+                    out.append(self._gap(statement, "The code depends on a `switch` expression."))
+                opened.append(k)
+                texts.append([])
+            elif c in ",;":
+                texts[-1] = []
+            else:
+                texts[-1].append(c)
+            k += 1
+        for i, part in enumerate(texts):
+            text = NULLABLE_TYPE.sub("", "".join(part))
+            if i == 0:
+                text = NULLABLE_LOCAL.sub("", text)
+            m = DEPENDS.search(text)
+            if m:
+                out.append(self._gap(statement, f"The code depends on a condition with `{m[0]}` inside an expression."))
+            if "(=>)" in text and (lambda_at is not None or "=>" in text.split("(=>)")[-1] or i < len(texts) - 1):
+                out.append(self._gap(statement, "The code runs for the items of a list that has its own condition."))
+        return out, lambda_at, any("=>" in "".join(p).replace("(=>)", "") for p in texts)
+
+    def _loop(self, node):
+        """Why a loop has a condition that the text cannot state, or None."""
+        head = self.s[node.head[0] + 1:node.head[1]]
+        if node.kind == "while":
+            free = head.strip() == "true"
+        elif node.kind == "for":
+            parts = self._blank(node.head[0] + 1, node.head[1]).split(";")
+            m = COUNTS.match(parts[1]) if len(parts) == 3 else None
+            free = len(parts) == 3 and (not parts[1].strip() or bool(m and re.search(rf"\b{m['name']}\s*=(?![=>])", parts[0])))
+        else:
+            free = "=>" not in head and not FILTER.search(head)
+        return None if free else "The code is in a loop that has its own condition."
+
+    def _walk(self, node, offset, covered, out, state):
+        """Goes down from a statement to the offset and collects the conditions on the way."""
+        kind = node.kind
+        inside = lambda x: x is not None and x.at <= offset < x.end
+        if kind == "block":
+            return self._list(node.parts, offset, covered, out, state)
+        if kind == "local function":
+            out.append(self._gap(node.at, "The code is in a local function."))
+            return
+        if node.head and node.head[0] < offset < node.head[1]:
+            return self._in_expression(node.head[0] + 1, offset, node.at, covered, out, state)
+        if kind == "with":
+            if inside(node.parts[0]):
+                self._walk(node.parts[0], offset, covered, out, state)
+        elif kind in ("for", "foreach", "while", "do"):
+            why = self._loop(node) if kind != "do" else None
+            if why and inside(node.parts[0]):
+                out.append(self._gap(node.at, why))
+            if inside(node.parts[0]):
+                self._walk(node.parts[0], offset, covered, out, state)
+        elif kind == "if":
+            terms = []
+            for at, head, body in node.parts:
+                line = {"line": self.src.line(at)}
+                if head and at <= offset <= head[1]:
+                    if terms:
+                        out.append((at - 1, dict(line, terms=terms)))
+                    if offset > head[0]:
+                        self._in_expression(head[0] + 1, offset, at, covered, out, state)
+                    return
+                if inside(body):
+                    out.append((at - 1 if head is None else at, dict(line, terms=terms + ([[False, self._condition(head)]] if head else []))))
+                    return self._walk(body, offset, covered, out, state)
+                if head:
+                    terms.append([True, self._condition(head)])
+        elif kind == "switch":
+            for x in node.parts:
+                if inside(x):
+                    head = self._condition(node.head)
+                    if None in x.labels:
+                        out.append(self._gap(x.at, f"The code is in the `default` of `switch ({head})`."))
+                    else:
+                        out.append((x.at, {"line": self.src.line(x.at), "switch": head, "labels": x.labels}))
+                    return self._list(x.parts, offset, covered, out, state)
+        elif kind == "try":
+            if inside(node.body):
+                return self._walk(node.body, offset, covered, out, state)
+            for at, body in node.catches:
+                if at <= offset < body.end:
+                    out.append(self._gap(at, "The code is in a `catch` block."))
+                    return self._walk(body, offset, covered, out, state) if inside(body) else None
+            if inside(node.last):
+                self._walk(node.last, offset, covered, out, state)
+        else:
+            self._in_expression(node.at, offset, node.at, covered, out, state)
+
+    def _in_expression(self, start, offset, statement, covered, out, state):
+        found, brace, arrow = self._expression(start, offset, statement)
+        out.extend(found)
+        if arrow or brace is not None:
+            state["lambda"] = statement
+        if brace is not None:
+            if brace not in self.blocks:
+                self.blocks[brace] = self._block(brace)
+            self._list(self.blocks[brace], offset, covered, out, state)
+
+    def _list(self, items, offset, covered, out, state):
+        for x in items:
+            if x.end <= offset:
+                out.extend(self._before(x, covered))
+            elif x.at <= offset:
+                return self._walk(x, offset, covered, out, state)
+
+    def path(self, offset, covered=(), start=None, exit=False):
+        if self.why:
+            return [{"line": self.src.line(offset), "gap": self.why}]
+        out, state = [], {}
+        try:
+            self._walk(self.root, offset, covered, out, state)
+        except (Unreadable, IndexError):
+            return [{"line": self.src.line(offset), "gap": "The scanner cannot read all the statements of the method."}]
+        if exit and "lambda" in state:
+            out.append(self._gap(state["lambda"], "The code leaves a lambda, and not the method."))
+        items = [x for at, x in out if start is None or at >= start]
+        return next(([x] for x in items if x.get("gap")), items)
+
+    def ending(self, brace):
+        """How the block at a brace ends: {"throws": None} when it does not leave, "" for `throw;`, the type of
+        `throw new X(…);`; and `unclear` when it can leave in another way."""
+        if self.why:
+            return {"throws": None, "unclear": True}
+        try:
+            block = self._statement(brace)
+        except (Unreadable, IndexError):
+            return {"throws": None, "unclear": True}
+        if not self._exits(block, True, True, ()):
+            return {"throws": None}
+        last = self._last(block)
+        thrown = self._type(last) if last is not None and last.word == "throw" else None
+        if thrown is None and not (last is not None and re.compile(r"throw\s*;").match(self.s, last.at)):
+            return {"throws": None, "unclear": True}
+        return {"throws": thrown or ""}

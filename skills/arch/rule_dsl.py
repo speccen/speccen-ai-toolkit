@@ -300,6 +300,8 @@ def cel(text):
     try:
         if not str(text).strip():
             raise DslError("the condition is empty")
+        if "\n" in str(text) or "\r" in str(text):
+            raise DslError("the condition has more than one line")
         reader = _Reader(text)
         reader.expression()
         reader.end()

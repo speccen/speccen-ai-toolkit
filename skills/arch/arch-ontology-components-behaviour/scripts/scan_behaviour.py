@@ -19,7 +19,8 @@ changed. A fact is reported only where a pattern states it with certainty, at it
                          `falls_through` on a case label that runs the code of the next label
                 exits    guard clauses `if (…) throw new X(…);` and `if (…) return …;`
                 tries    try statements with their catch clauses (type, filter, rethrow) and finally block
-                a site, an exit and a chain have a `path`: the conditions of the branches around them
+                a site, an exit, a try and a chain have a `path`: the conditions around and before
+                         them (../../csharp_path.py), without the exits above, which have their own rule
   validators  classes based on FluentValidation's AbstractValidator<T>, with their RuleFor statements
   events      event types, handlers and raises, as scan_domain.py reads them
 """
@@ -64,30 +65,18 @@ def _exits(src, span):
         t = DOM.THROW.match(s, close + 1)
         if t:
             out.append({"kind": "throw", "condition": _squash(code[m.end():close]), "line": src.line(m.start()),
-                        "offset": m.start(), "throws": DOM._short(t.group("type")), "returns": None})
+                        "offset": m.start(), "leaves": s.index("throw", close), "throws": DOM._short(t.group("type")), "returns": None})
             continue
         r = RETURN.match(s, close + 1)
         if r:
             stop = s.find(";", r.end())
             value = _squash(code[r.end():stop]) if 0 <= stop < span[1] else ""
             out.append({"kind": "return", "condition": _squash(code[m.end():close]), "line": src.line(m.start()),
-                        "offset": m.start(), "throws": None, "returns": value or "nothing"})
+                        "offset": m.start(), "leaves": s.index("return", close), "throws": None, "returns": value or "nothing"})
     return out
 
 
-def _leaves(body):
-    """What a catch block throws, when that is certain: `throws` is "" for `throw;`, or a type name. `unclear` when the
-    block returns, throws in an inner block, or throws in more than one place."""
-    words = re.findall(r"\b(?:throw|return|continue|break|goto)\b", body)
-    if not words:
-        return {"throws": None}
-    m = re.search(r"\bthrow(?:\s+new\s+(?P<type>[\w.]+)\s*\((?:[^()]|\([^()]*\))*\))?\s*;\s*$", body)
-    if len(words) != 1 or not m:
-        return {"throws": None, "unclear": True}
-    return {"throws": DOM._short(m["type"]) if m["type"] else ""}
-
-
-def _tries(src, span):
+def _tries(src, span, whole):
     """try statements: the try block, each catch clause (header, type, rethrow) and the finally block."""
     s, out = src.struct, []
     for m in TRY.finditer(s, span[0], span[1]):
@@ -111,10 +100,9 @@ def _tries(src, span):
                 condition = _squash(src.code[open_paren + 1:close])
                 j = _skip_ws(s, close + 1, span[1])
             block_end = CS.match_brace(s, j)
-            body = s[j + 1:block_end]
             entry["catches"].append({"header": f"catch ({ctype})" if ctype else "catch", "type": ctype, "line": line,
-                                     "start": j, "end": block_end + 1, "rethrows": bool(re.search(r"\bthrow\b", body)),
-                                     **_leaves(body)})
+                                     "start": j, "end": block_end + 1, "rethrows": bool(re.search(r"\bthrow\b", s[j + 1:block_end])),
+                                     **whole.ending(j)})
             if condition is not None:
                 entry["catches"][-1]["filter"] = condition
             k = _skip_ws(s, block_end + 1, span[1])
@@ -150,7 +138,7 @@ def _argument(text, params, inits, sites):
         _, start, stop = inits[t]
         source = next((x for x in sites if start <= x["offset"] < stop), None)
         if source is not None:
-            return {"text": t, "kind": "local-from-call", "source": source["index"]}
+            return {"text": t, "kind": "local-from-call", "source": source["index"], "end": stop}
     if re.search(r"[-+*/%?:<>!&|]|\(", t) and not re.fullmatch(IDENT + r"(?:\s*\.\s*" + IDENT + r")*", t):
         return {"text": t, "kind": "expression", "source": None}
     return {"text": t, "kind": "other", "source": None}
@@ -165,15 +153,6 @@ def _innermost(chains, offset):
     return [best[0], best[1]] if best else None
 
 
-def _earlier(chains, offset):
-    """For an `else if` at offset: one entry with the conditions of the branches before it, which were false."""
-    for c in chains:
-        for i, b in enumerate(c["branches"]):
-            if c["kind"] == "if" and i and b["at"] == offset:
-                return [{"line": b["line"], "terms": [[True, x["when"]] for x in c["branches"][:i]]}]
-    return []
-
-
 def _block(tries, offset):
     best = None
     for ti, t in enumerate(tries):
@@ -185,6 +164,26 @@ def _block(tries, offset):
             if a <= offset < b and (best is None or b - a < best[3]):
                 best = (ti, part, i, b - a)
     return {"try": best[0], "part": best[1], "catch": best[2]} if best else None
+
+
+def _block_start(tries, block):
+    if block is None:
+        return None
+    t = tries[block["try"]]
+    return {"try": t["try"][0], "catch": t["catches"][block["catch"] or 0]["start"] if t["catches"] else None,
+            "finally": (t["finally"] or {}).get("start")}[block["part"]]
+
+
+def _conditional(src, brace, close, name, offset):
+    """Whether a `RuleFor` is anything else than a statement that the constructor always runs."""
+    s = src.struct
+    around = DOM._enclosing(s, (brace, close), offset)
+    alone = s[DOM._header(s, offset, around[-1]):offset].strip()
+    if len(around) == 1:
+        return not re.fullmatch(rf"[\w\s]*\b{name}\s*\([^()]*\)\s*=>", alone)
+    if len(around) != 2 or alone or not re.search(rf"\b{name}\s*\(", s[DOM._header(s, around[1], brace):around[1]]):
+        return True
+    return bool(DOM.Body(src, (around[1], CS.match_brace(s, around[1]))).path(offset))
 
 
 def _sites(src, span, receivers, own):
@@ -239,7 +238,8 @@ def scan(root):
                 stmts = []
                 for r in RULE_FOR.finditer(src.struct, m.end(), close):
                     stop = src.struct.find(";", r.start())
-                    stmts.append({"text": _squash(src.code[r.start():stop]), "line": src.line(r.start())})
+                    stmts.append({"text": _squash(src.code[r.start():stop]), "line": src.line(r.start()),
+                                  "conditional": _conditional(src, m.end() - 1, close, name, r.start())})
                 facts["validators"].append({"name": name, "model": DOM._short(v.group("model")), "file": src.rel,
                                             "line": src.line(m.start("name")), "rules": stmts})
             methods, _, _ = CS._members(src, m.end() - 1, close, name, m.group("kind"))
@@ -250,24 +250,32 @@ def scan(root):
                 if not span:
                     continue
                 params = {p["name"] for p in meth["params"]}
+                whole = DOM.Body(src, span)
                 chains = _chains(src, span)
                 exits = _exits(src, span)
-                tries = _tries(src, span)
+                tries = _tries(src, span, whole)
+                stated = {x["leaves"] for x in exits}  # a `reject` rule states each of these
                 sites = _sites(src, span, receivers, own - {meth["name"]})
                 inits = _initializers(src, span)
                 for x in sites:
                     x["args"] = [_argument(a, params, inits, [y for y in sites if y["offset"] < x["offset"]]) for a in x["args"]]
+                    for a in x["args"]:
+                        if a.get("end"):  # `p` gets a new value after the call that gave it
+                            again = rf"(?<![\w.]){a['text']}\s*(?:(?:[-+*/%&|^]|\?\?|<<|>>)?=(?![=>])|\+\+|--)|(?:\+\+|--|\b(?:ref|out)\s+){a['text']}\b"
+                            a["changed"] = bool(re.search(again, src.struct[a.pop("end"):x["offset"]]))
                     x["branch"] = _innermost(chains, x["offset"])
                     x["block"] = _block(tries, x["offset"])
-                    x["path"] = DOM._around(chains, x["offset"])
+                    x["path"] = whole.path(x["offset"], stated)
+                    # a call with its own condition inside the branch, or inside the try, catch or finally block, that holds it
+                    x["deeper"] = {part: bool(start is not None and whole.path(x["offset"], stated, start)) for part, start in (
+                        ("branch", chains[x["branch"][0]]["branches"][x["branch"][1]]["start"] if x["branch"] else None),
+                        ("block", _block_start(tries, x["block"])))}
                 for x in exits:
-                    x["path"] = DOM._around(chains, x["offset"]) + _earlier(chains, x["offset"])
-                    x["block"] = _block(tries, x["offset"])
+                    x["path"] = whole.path(x["offset"], stated, exit=True)
                 for x in tries:
-                    x["path"] = DOM._around(chains, x["try"][0])
+                    x["path"] = whole.path(x["try"][0], stated)
                 for x in chains:
-                    x["path"] = DOM._around(chains, x["branches"][0]["at"]) if x["branches"] else []
-                    x["block"] = _block(tries, x["branches"][0]["at"]) if x["branches"] else None
+                    x["path"] = whole.path(x["at"], stated)
                 facts["methods"].append({"type": name, "method": meth["name"], "file": src.rel, "line": meth["line"],
                                          "public": meth.get("public", False), "params": [p["name"] for p in meth["params"]],
                                          "locals": DOM._locals(src, span, meth["params"]),

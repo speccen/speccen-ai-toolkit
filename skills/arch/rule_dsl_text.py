@@ -14,6 +14,9 @@ domain layer and the behaviour layer load this file by path and call it next to 
 Nothing here guesses. C# and SQL are parsed; a form that is not on the list raises Gap with a sentence that
 names the form. The two layers pass what a record does not hold as keyword facts:
 
+    conditions each definition of one check, in SQL          written   the exits that the text of the state change has
+    earlier    the types that an earlier `catch` takes       source_path, changed   the path of the call that gives an
+               argument, and whether the code changes the argument after it
     enums      names of the enums of the codebase            types     {"Model.Property": C# type}
     not_null   {"schema.table.column"} that cannot be empty  path      the conditions around and before a statement
     parameter  the parameter that holds the written value    enum      the enum type of the state property
@@ -167,6 +170,7 @@ CS_TOKEN = re.compile(r"""
 CS_ESCAPES = {"n": "\n", "r": "\r", "t": "\t", "\\": "\\", '"': '"', "'": "'"}
 CS_WORDS = {"new", "await", "typeof", "sizeof", "default", "switch", "throw", "base", "stackalloc", "delegate", "with", "checked",
             "unchecked", "async", "nameof", "ref", "out", "as", "is"}
+CS_TYPES = {"bool", "byte", "sbyte", "char", "decimal", "double", "float", "int", "uint", "long", "ulong", "short", "ushort", "object", "string"}
 CS_CONSTANTS = {"int.MaxValue": "2147483647", "int.MinValue": "-2147483648", "long.MaxValue": "9223372036854775807", "short.MaxValue": "32767",
                 "short.MinValue": "-32768", "byte.MaxValue": "255", "byte.MinValue": "0", "double.MaxValue": "1.7976931348623157E+308",
                 "double.MinValue": "-1.7976931348623157E+308"}
@@ -363,6 +367,8 @@ class _CSharp(_Tokens):
             word = "".join(self.peek(i)[1] for i in range(1, k))
             k += self.peek(k) == ("operator", "?")
             after = self.peek(k + 1)
+            if self.peek(k) == ("operator", ")") and word in CS_TYPES and after[0] is not None and after != ("operator", ")"):
+                raise _no_form(f"({word})")
             if k > 1 and self.peek(k) == ("operator", ")") and (after[0] in ("name", "number", "text") and after[1] not in ("is", "as", "or", "and")
                                                                   or after == ("operator", "(")):
                 raise _no_form(f"({word})")
@@ -440,6 +446,8 @@ SQL_TOKEN = re.compile(r"""
   | (?P<name>[A-Za-z_]\w*)
   | (?P<operator>::|<>|!=|<=|>=|\|\||!~\*?|~\*?|[-+*/%<>=.,()\[\]&|^#@])
 """, re.X)
+SQL_CONSTANTS = {"current_date", "current_time", "localtime", "localtimestamp", "current_user", "session_user", "system_user", "user", "current_role",
+                 "current_catalog", "current_schema"}  # functions without parentheses
 SQL_WORDS = {"and", "or", "not", "is", "null", "in", "between", "any", "all", "array", "like", "ilike", "similar", "case", "when", "then", "else",
              "end", "true", "false", "distinct", "from", "exists", "select", "some", "collate"}
 TEXT_TYPES = {"text", "varchar", "character varying"}
@@ -464,6 +472,8 @@ def _sql_tokens(text):
             out.append(("text", m[0][m[0].index("'") + 1:-1].replace("''", "'")))
         elif kind == "bracket":
             out.append(("column", m[0][1:-1]))
+        elif kind == "name" and m[0].lower() in SQL_CONSTANTS and out[-1:] != [("operator", ".")]:
+            raise _no_form(m[0])
         elif kind == "name":
             out.append(("name", m[0].lower()) if m[0].lower() in SQL_WORDS else ("column", m[0]))
         elif kind == "number":
@@ -823,7 +833,9 @@ def _attribute(rule, types):
     return [f"require {_put(condition, rule['property'])} else stop"]
 
 
-def _validator(rule, types):
+def _validator(rule, types, nested=None):
+    if nested:
+        raise Gap(f"The check at line {nested} is in a block that has its own condition.")
     model, out = rule["id"].split(":", 1)[1].split("@")[0], []
     for check in rule.get("checks", []):
         tokens = _cs_tokens(check)
@@ -949,6 +961,8 @@ def _invariant(rule, f):
         last = f"require {_not(e).text} else throw {rule['throws']}" if rule.get("throws") else f"require {e.text} else skip"
         return _with_path([f"on {method}"], f.get("path"), [last], f["enums"])
     e, names = _sql(rule["condition"])
+    if any(_sql(x)[0].text != e.text for x in f.get("conditions") or ()):
+        raise Gap("The database and the code define this check in different ways.")
     table = next((g["ref"] for g in rule["governs"] if g["type"] == "table"), "")
     known = {x.lower() for x in f.get("not_null") or ()}
     missing = [] if all(f"{table}.{n}".lower() in known for n in names) else ["unknown: skip"]
@@ -1022,7 +1036,7 @@ def _reaction(rule, f):
     head, event = _subject(rule)[0].split("=>")
     prop, value = head.split("->", 1)
     method = next(g["ref"] for g in rule["governs"] if g["type"] == "method")
-    around = [i for i in f.get("path") or [] if not i.get("exit")]
+    around = [i for i in f.get("path") or [] if not i.get("exit") or (i["line"], i["text"]) not in f.get("written", ())]
     return _with_path([f"on {method}", f"when {prop} == {_state(value, f.get('enum'))}"], around, [f"publish {event}"], f["enums"])
 
 
@@ -1058,7 +1072,7 @@ def _reject(rule, f):
     if rule.get("attribute"):
         return [f"every {rule['model']}:"] + _indent(_attribute(rule, f.get("types") or {}))
     if rule.get("validator"):
-        return [f"every {_subject(rule)[0]}:"] + _indent(_validator(rule, f.get("types") or {}))
+        return [f"every {_subject(rule)[0]}:"] + _indent(_validator(rule, f.get("types") or {}, f.get("nested")))
     if rule.get("throws"):
         outcome = f"throw {rule['throws']}"
     else:
@@ -1087,6 +1101,8 @@ def _sequence(rule, f):
         return _with_path([f"on {head}"], f.get("path"), _handled(rule["protects"], "always", [f"call {c}" for c in rule["always"]]), f["enums"])
     if rule.get("filter"):
         raise Gap(f"The catch has the filter `{rule['filter']}`; a handler in the DSL has no filter.")
+    if f.get("earlier"):
+        raise Gap("An earlier `catch` of the same `try` takes " + ", ".join(f"`{x}`" for x in f["earlier"]) + " first.")
     if "throws" in f:
         throws = f["throws"]
     elif rule.get("rethrows"):
@@ -1101,8 +1117,13 @@ def _sequence(rule, f):
 def _derive(rule, f):
     source, target = _subject(rule)[0].split("->", 1)
     callee = target.rsplit(".", 1)[0]
+    path, before = f.get("path") or [], f.get("source_path") or []
+    if f.get("changed"):
+        raise Gap(f"The code changes `{rule['argument']}` between the two calls.")
+    if path[:len(before)] != before:
+        raise Gap("The two calls do not have the same conditions.")
     first = [f"call {rule['argument']} = {rule['source']}"] if rule.get("source") else []
-    return [f"on {source}"] + first + [f"call {callee}({rule['parameter']}: {from_csharp(rule['argument'], f['enums'])})"]
+    return _with_path([f"on {source}"], path, first + [f"call {callee}({rule['parameter']}: {from_csharp(rule['argument'], f['enums'])})"], f["enums"])
 
 
 def _failure(rule, f):
@@ -1178,7 +1199,8 @@ def merge(have, new, places):
             return {"dsl": "\n".join(list(dict.fromkeys(notes + more)) + body)}
     elif "dsl_gap" in have and "dsl_gap" in new:
         return have
-    return {"dsl_gap": f"The code has this rule at {places} places, and the details are not the same."}
+    where = f"at {places} places" if places > 1 else "more than one time on one line"
+    return {"dsl_gap": f"The code has this rule {where}, and the details are not the same."}
 
 
 # ------------------------------------------------------------------------------------------- markdown pages

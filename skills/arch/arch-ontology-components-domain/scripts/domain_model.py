@@ -272,7 +272,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         return (f"{_table_key(e)}.{col}" if col else None), col
 
     # --- writes to state properties -> transitions
-    transitions = {}
+    transitions, exits = {}, {}
     for w in facts.get("writes", []):
         hit = _write_entity(w, entities, dbsets, prop_owners)
         if not hit:
@@ -344,6 +344,9 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
                                "parameter": w["value"] if w["value_kind"] == "parameter" else None},
                           value=value, guards=guards, **({"from": from_states} if from_states else {}))
             transitions.setdefault(key, []).append(r["id"])
+            # the exits before every write of this rule: its text states them, so a reaction does not
+            here = [(i["line"], i["text"]) for i in w["path"] if i.get("exit")]
+            exits[r["id"]] = [i for i in exits.get(r["id"], here) if i in here]
 
     # --- states and lifecycles
     for key, sp in sorted(sprops.items()):
@@ -446,7 +449,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
             rules.add("invariant", ename, where=name,
                       governs=[{"type": "entity", "ref": ename}, {"type": "table", "ref": tkey}] +
                               [{"type": "column", "ref": f"{tkey}.{c}"} for c in sorted(named)],
-                      enforced_at=points, condition=exprs[0])
+                      enforced_at=points, condition=exprs[0], dsl={"conditions": exprs})
 
     # --- side effects
     for hook in facts.get("save_hooks", []):
@@ -561,7 +564,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
                     rules.add("reaction", f"{key}->{t['value']}=>{raise_['event']}",
                               governs=[{"type": "property", "ref": key}, {"type": "method", "ref": writer}],
                               enforced_at=[_code(raise_["file"], raise_["line"], f"{raise_['verb']}(new {raise_['event']}(…))")],
-                              dsl={"path": raise_["path"], "enum": states_of(sprops[key])},
+                              dsl={"path": raise_["path"], "written": exits.get(rid, []), "enum": states_of(sprops[key])},
                               event=raise_["event"], transition=rid, handlers=sorted(handlers.get(raise_["event"], [])))
 
     # --- STE explanations, from the facts only

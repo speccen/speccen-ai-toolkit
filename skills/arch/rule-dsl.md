@@ -12,6 +12,7 @@ and search rules. The key `dsl` of a rule holds this text ([`rule-model.md`](rul
 
 - `rule_dsl.py` is the parser. It accepts or refuses a text, and each message names the line.
 - `rule_dsl_text.py` makes the text from the facts of a rule. It never guesses.
+- `csharp_path.py` reads which conditions a C# method has around and before a statement.
 
 To check a text file, a `domain.json` or a `behaviour.json`:
 
@@ -143,15 +144,38 @@ sentence that names the form. A rule has `dsl` or `dsl_gap`, never both.
 | `a BETWEEN 1 AND 5`, `a <> 1`, `a IS NOT NULL` | `a >= 1 && a <= 5`, `a != 1`, `a != null` |
 
 These forms give a gap: `?.`, `??`, a cast, `new`, `await`, a text with `$"…"`, `Contains`, all other method
-calls, `LIKE`, `CASE`, and all other database functions.
+calls, `LIKE`, `CASE`, `CURRENT_DATE`, `CURRENT_USER`, and all other database functions.
 
 A guard that ends an operation becomes `require !(…) else …`. The conversion turns around only `!x`, `==` and
 `!=`, because the opposite of `a > b` is not always `a <= b`.
 
-**What a text does not say.** A text is one rule. Another rule of the same operation can stop it before. A text
-shows the conditions that the method itself writes around and before the statement. It does not show a condition in a
-method that this method calls, a loop around the statement, or an exception that another call throws. In a
-`route`, `skip` says that the line calls no component.
+**The path to a statement.** `csharp_path.py` reads the statements of the method. A text has the conditions that the
+method writes around the statement, and the exits before it. A text exists only when each step from the start of
+the method to the statement has a known form.
+
+| Code around or before the statement | DSL |
+|---|---|
+| `if (a) { … } else if (b) { here }` | `when !a && b` |
+| `case Status.Paid: case Status.Sent: here` | `when status == Status.Paid \|\| status == Status.Sent` |
+| `if (a) { … return; }`, also with `break` or `continue` in a loop | `when !a` |
+| `if (a) throw new NotFound();` | `require !a else throw NotFound` |
+| `var x = Find() ?? throw new NotFound();` | `require x != null else throw NotFound` |
+
+These forms give a gap: an exit in an inner block, a `default`, a `catch` block, a local function, `goto`, `#if`, a loop
+or a list with its own condition, and `? :`, `??`, `?.`, `&&`, `||` or a `switch` expression before the statement. A
+`catch` also gives a gap when an earlier `catch` of the same `try` can take the exception. A request check gives a gap
+when it is in a `When`, an `Unless`, a `RuleSet` or an `if`.
+
+**What a text does not say.** A text is one rule. Another rule of the same operation can stop it before:
+
+- In the behaviour layer, an `if` that only throws or returns has its own `reject` rule. The other texts of the
+  operation do not repeat it.
+- A `reaction` does not repeat the exits of its state change.
+
+A text does not show a condition in a method that this method calls, a loop around the statement, or how the list of
+the loop was made. It does not show an exception that another call throws. A `throw` in a `try` can go to a `catch` of
+the same method. A name has the value that it has at that line of the code. In a `route`, `skip` says that the line
+calls no component.
 
 ## Examples
 
