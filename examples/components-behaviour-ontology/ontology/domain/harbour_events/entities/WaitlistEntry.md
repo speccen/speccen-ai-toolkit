@@ -17,6 +17,14 @@ Model: [`WaitlistEntry`](../../../components/harbour_events/models/WaitlistEntry
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
+- DSL:
+
+  ```text
+  on WaitlistEntry.insert
+  when !has(WaitlistEntry.created_at)
+  set WaitlistEntry.created_at = now()
+  ```
+
 - Effect: database default now()
 - Governs: column `booking.waitlist_entry.created_at`
 - Enforced at:

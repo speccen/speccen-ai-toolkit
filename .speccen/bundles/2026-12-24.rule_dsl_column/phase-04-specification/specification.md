@@ -85,7 +85,7 @@ Each new kind SHALL have one fixed STE template that uses only the facts of the 
 The checker SHALL accept a text that follows the grammar and refuse every other text with a message that names the line and the problem.
 
 #### Scenario: CEL verdicts
-- WHEN the 59 conditions of the brief are checked
+- WHEN the 62 conditions of the brief are checked
 - THEN no condition that the official parser refuses is accepted; each range is refused; each other condition that the official parser accepts is accepted
 
 #### Scenario: statements

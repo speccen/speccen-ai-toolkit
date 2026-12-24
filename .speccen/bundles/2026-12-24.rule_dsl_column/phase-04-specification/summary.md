@@ -3,7 +3,7 @@ type: Summary
 phase: "04 — Specification"
 status: COMPLETE
 phase_file: ./phase.md
-description: Six-phase plan, 12 requirements with 24 scenarios, 20 tests at level full; two binding placeholders raised
+description: Six-phase plan, 12 requirements with 22 scenarios, 20 tests at level full; two binding placeholders raised
 ---
 
 # Phase 04 Summary — Specification

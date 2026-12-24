@@ -46,6 +46,64 @@ description: "How BookingManager.Book behaves: 11 integration rules, 32 rules an
 | `derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice` | derive | `BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`. | `Managers/BillingManager.cs:32` (declared) | declared | — | — |
 | `reject:BookRequest.Quantity@Range` | reject | `BookRequest.Quantity` has the attribute `[Range(1, 10)]`. Model binding can reject a request that breaks it. | `Contracts/BookingContracts.cs:7` (declared) | declared | — | A booking request asks for 1 to 10 seats. |
 
+## Rules in the DSL
+
+```text
+// reject:BookingManager.Book#7f171a30
+on BookingManager.Book
+require !(request.Quantity > 10) else throw ArgumentException
+
+// derive:BookingManager.Book->PricingEngine.Price.ticketType
+on BookingManager.Book
+call ticketType = EventAccess.CheapestTicketType
+call PricingEngine.Price(ticketType: ticketType)
+
+// derive:BookingManager.Book->BookingAccess.Create.price
+on BookingManager.Book
+call price = PricingEngine.Price
+call BookingAccess.Create(price: price)
+
+// derive:BookingManager.Book->BookingAccess.Create.ticketType
+on BookingManager.Book
+call ticketType = EventAccess.CheapestTicketType
+call BookingAccess.Create(ticketType: ticketType)
+
+// derive:SeatingEngine.Assign->BookingAccess.AssignSeats.seats
+on SeatingEngine.Assign
+call seats = EventAccess.FreeSeats
+call BookingAccess.AssignSeats(seats: seats)
+
+// sequence:BookingManager.Book@catch#93feee0a
+on BookingManager.Book
+call SeatingEngine.Assign
+  on exception NoSeatsLeftException:
+    call BookingAccess.Cancel
+    throw
+
+// gate:BookingManager.Book->BillingManager.Invoice#2425a422
+on BookingManager.Book
+when price > 0
+call BillingManager.Invoice
+
+// derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines
+on InvoicingEngine.Compose
+call lines = BookingAccess.Lines
+call BillingAccess.CreateInvoice(lines: lines)
+
+// derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice
+on BillingManager.Invoice
+call invoice = InvoicingEngine.Compose
+call MailAccess.SendInvoice(invoice: invoice)
+
+// reject:BookRequest.Quantity@Range
+every BookRequest:
+  require Quantity >= 1 && Quantity <= 10 else stop
+```
+
+Rules with no DSL text:
+
+- `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn` — `_clock.Today(…)` has no certain form in the DSL.
+
 ## Conditions and constraints
 
 | Source | Condition or constraint | Where | Provenance |

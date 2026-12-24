@@ -23,6 +23,14 @@ description: "How BillingManager.Refund behaves: 1 integration rules, 3 rules an
 |---|---|---|---|---|---|---|
 | `reject:RefundRequest.Reason@Required` | reject | `RefundRequest.Reason` has the attribute `[Required]`. Model binding can reject a request that breaks it. | `Contracts/BillingContracts.cs:33` (declared) | declared | — | — |
 
+## Rules in the DSL
+
+```text
+// reject:RefundRequest.Reason@Required
+every RefundRequest:
+  require Reason != null && Reason.matches("\\S") else stop
+```
+
 ## Conditions and constraints
 
 | Source | Condition or constraint | Where | Provenance |

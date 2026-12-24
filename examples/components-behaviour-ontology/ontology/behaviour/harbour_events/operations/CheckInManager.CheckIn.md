@@ -24,6 +24,15 @@ description: "How CheckInManager.CheckIn behaves: 1 integration rules, 13 rules 
 |---|---|---|---|---|---|---|
 | `derive:CheckInManager.CheckIn->PersonAccess.Find.personId` | derive | `CheckInManager.CheckIn` passes `holder` to `PersonAccess.Find` as `personId`. The value comes from `BookingAccess.Holder`. | `Managers/CheckInManager.cs:24` (declared) | declared | — | — |
 
+## Rules in the DSL
+
+```text
+// derive:CheckInManager.CheckIn->PersonAccess.Find.personId
+on CheckInManager.CheckIn
+call holder = BookingAccess.Holder
+call PersonAccess.Find(personId: holder)
+```
+
 ## Conditions and constraints
 
 | Source | Condition or constraint | Where | Provenance |

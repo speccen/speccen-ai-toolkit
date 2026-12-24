@@ -210,7 +210,7 @@ Test Plan — kind feature, profile default, level full.
 |---|---|---|---|---|---|---|---|
 | T-1 | rule model | unit | proof-1 | R-1 | first | — | the 17 kinds in 3 families; an id of each new kind follows its pattern and the record is valid; the id examples of the existing kinds in `rule-model.md` are unchanged |
 | T-2 | STE templates of the new kinds | unit | proof-1 | R-2 | first | — | each form of the five kinds gives sentences of at most 20 words that name its facts |
-| T-3 | CEL conditions | unit | proof-1 | R-3 | first | — | the 59 recorded verdicts: refused by the official parser → refused; ranges → refused; every other accepted one → accepted |
+| T-3 | CEL conditions | unit | proof-1 | R-3 | first | — | the 62 recorded verdicts: refused by the official parser → refused; ranges → refused; every other accepted one → accepted |
 | T-4 | statements | unit | proof-1 | R-3 | first | — | each statement of the grammar is accepted; a list of wrong texts is refused, each message names its line |
 | T-5 | C# conditions, known forms | unit | proof-1 | R-4 | first | — | the table of C# forms and their CEL text |
 | T-6 | C# conditions, unknown forms | unit | proof-1 | R-4 | first | — | each unknown form gives a gap that names it |

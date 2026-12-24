@@ -23,6 +23,12 @@ description: "How EventManager.ListUpcoming behaves: 1 integration rules, 3 rule
 |---|---|---|---|---|---|---|
 | `derive:EventManager.ListUpcoming->EventAccess.SessionsAfter.moment` | derive | `EventManager.ListUpcoming` passes `_clock.Now()` to `EventAccess.SessionsAfter` as `moment`. The caller calculates the value. | `Managers/EventManager.cs:24` (declared) | declared | — | — |
 
+## Rules in the DSL
+
+Rules with no DSL text:
+
+- `derive:EventManager.ListUpcoming->EventAccess.SessionsAfter.moment` — `_clock.Now(…)` has no certain form in the DSL.
+
 ## Conditions and constraints
 
 | Source | Condition or constraint | Where | Provenance |

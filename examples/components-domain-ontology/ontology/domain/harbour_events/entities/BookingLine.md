@@ -17,6 +17,14 @@ Model: [`BookingLine`](../../../components/harbour_events/models/BookingLine.md)
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
+- DSL:
+
+  ```text
+  on BookingLine.insert
+  when !has(BookingLine.created_at)
+  set BookingLine.created_at = now()
+  ```
+
 - Effect: database default now()
 - Governs: column `booking.booking_line.created_at`
 - Enforced at:
