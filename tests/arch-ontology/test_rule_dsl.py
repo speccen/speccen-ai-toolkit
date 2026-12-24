@@ -1652,6 +1652,9 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
             self.assertEqual(writes[name].get("dsl"), f"on OrderAccess.{name}\nwhen code == {text}\nset Invoice.StatusCode = {text}", name)
         self.assertNotIn('"A B"', writes["Raw"].get("dsl", ""))
         self.assertIn("dsl_gap", writes["Lines"])
+        self.assertEqual(writes["Wide"]["id"], "transition:Invoice.StatusCode->A B@OrderAccess.Wide")  # an id ignores white space
+        model = self.domain('\n    public void Twice(Invoice invoice, bool a) { if (a) { invoice.StatusCode = "A  B"; } else { invoice.StatusCode = "A B"; } }\n')
+        self.assertIn("the details are not the same", TD.rule(model, "transition:Invoice.StatusCode->A B@OrderAccess.Twice").get("dsl_gap", ""))
         code = "".join(f"\n    public async Task {n}(Order order, string code) {{ if (code   ==\n        {x}) {{ await _mail.Send(order.Id); }} }}\n" for n, x in wide.items())
         model = self.behaviour(code, {"Contracts/PlaceOrderRequest.cs": 'using System.ComponentModel.DataAnnotations;\nnamespace Shop.Contracts;\n'
                                       'public class PlaceOrderRequest { [RegularExpression("^A  B$")] public string Code { get; set; } }\n'})
