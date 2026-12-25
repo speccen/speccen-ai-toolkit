@@ -8,10 +8,10 @@ type: Index
 
 | ADR | Date | Status | Description |
 |---|---|---|---|
-| [2026-12-25.configuration_values_left_out](./adrs/2026-12-25.configuration_values_left_out.md) | 2026-12-25 | PENDING | A configuration value in a fact is replaced by a fixed word, and the check of the outputs stays |
-| [2026-12-25.flow_shows_calls_without_a_record](./adrs/2026-12-25.flow_shows_calls_without_a_record.md) | 2026-12-25 | PENDING | The diagram shows a call through a lazy field and a call inside another class, without a call record |
-| [2026-12-25.layer_files_have_lf](./adrs/2026-12-25.layer_files_have_lf.md) | 2026-12-25 | PENDING | The commands write each file of a layer with LF, on each computer |
-| [2026-12-25.operation_flow_facts](./adrs/2026-12-25.operation_flow_facts.md) | 2026-12-25 | PENDING | Where the steps, the conditions and the stops of an operation are kept |
+| [2026-12-25.configuration_values_left_out](./adrs/2026-12-25.configuration_values_left_out.md) | 2026-12-25 | DECIDED | A configuration value in a fact is replaced by a fixed word, and the check of the outputs stays |
+| [2026-12-25.flow_shows_calls_without_a_record](./adrs/2026-12-25.flow_shows_calls_without_a_record.md) | 2026-12-25 | DECIDED | The diagram shows a call through a lazy field and a call inside another class, without a call record |
+| [2026-12-25.layer_files_have_lf](./adrs/2026-12-25.layer_files_have_lf.md) | 2026-12-25 | DECIDED | The commands write each file of a layer with LF, on each computer |
+| [2026-12-25.operation_flow_facts](./adrs/2026-12-25.operation_flow_facts.md) | 2026-12-25 | DECIDED | Where the steps, the conditions and the stops of an operation are kept |
 
 ## Bundle Control
 
@@ -70,7 +70,7 @@ type: Index
 | File | Type | Status | Description |
 |---|---|---|---|
 | [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Working notes of the close-out, the binding check and the graduation proposal |
-| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | A generated sequence diagram for each operation; 4 ADRs and the graduation proposal wait for the Architect |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | A generated sequence diagram for each operation; decided and adopted in the review round |
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | The toolkit draws how each operation of a system works |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | See how an operation works, step by step |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Sequence diagrams — flow facts, model, drawing, configuration values, line endings |

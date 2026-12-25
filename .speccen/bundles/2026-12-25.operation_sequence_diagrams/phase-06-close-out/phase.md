@@ -29,12 +29,12 @@ description: Working notes of the close-out, the binding check and the graduatio
 <a id="outcome"></a>
 ## Outcome
 
-Binding decisions: 4 · ADRs: 4 (decided 0, pending 4)
+Binding decisions: 4 · ADRs: 4 (decided 4, pending 0)
 
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
 
-Pending. The Architect decides it in the review round. Nothing of this table is promoted yet. The confirmed exception FR-1 is in the durable store already.
+Decided in the review round (questions R/1 and R/3, log.md 2026-12-25 21:22): 06/1 to 06/5 promoted. The table shows the proposal. The confirmed exception FR-1 is in the durable store already.
 
 | # | Candidate | Kind | Proposed | Evidence |
 |---|---|---|---|---|

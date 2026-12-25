@@ -3,7 +3,7 @@ type: Summary
 phase: "06 — Close-out"
 status: COMPLETE
 phase_file: ./phase.md
-description: A generated sequence diagram for each operation; 4 ADRs and the graduation proposal wait for the Architect
+description: A generated sequence diagram for each operation; decided and adopted in the review round
 ---
 
 <a id="phase-top"></a>
@@ -26,13 +26,15 @@ description: A generated sequence diagram for each operation; 4 ADRs and the gra
 
 **Delegated decisions:** 18 → [decisions.md](../decisions.md)
 
-**Binding decisions:** 4 · ADRs: 4 (decided 0, pending 4)
+**Binding decisions:** 4 · ADRs: 4 (decided 4, pending 0)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided — 06/1 to 06/5 promoted → [detail](./phase.md#graduation-proposal)
 
-**Graduated to durable store:** the feature node, the specification, the test register, and the exception that the Architect confirmed → [.speccen/](../../../index.md)
+**Graduated to durable store:** 4 decisions, 1 lesson; also the feature node, the specification, the test register, and the exception that the Architect confirmed → [.speccen/](../../../index.md)
 
 ## Delegate gate check
+
+This check is of the end of the factory run, before the review round.
 
 Self-check: done — 0 corrections.
 
