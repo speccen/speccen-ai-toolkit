@@ -30,6 +30,7 @@ The review runs as a subagent on the tier `premium`. It did not take part in the
 | 2 | CHANGES REQUESTED | 5 HIGH, 4 MEDIUM, 8 LOW → [report](./retrospective-2.md); all 19 findings of iteration 1 corrected | retrospective repair 2 of 2, the last one |
 | 3 | CHANGES REQUESTED | 1 HIGH, 3 MEDIUM, 6 LOW, 1 INFO → [report](./retrospective-3.md); one form of F-1.6 is still there | the budget is used: the run ended unfinished. The Architect then let the work go on → retrospective repair 3 |
 | 4 | CHANGES REQUESTED | 1 HIGH, 2 MEDIUM, 1 LOW → [report](./retrospective-4.md); one part of F-1.10 is still there | retrospective repair 4: the Architect asked to continue until the work is finished |
+| 5 | CHANGES REQUESTED | 1 HIGH, 1 MEDIUM, 3 LOW, 1 INFO → [report](./retrospective-5.md); no in-scope finding came back | retrospective repair 5, on the same go |
 
 <a id="open-items"></a>
 ## Open Items
@@ -40,5 +41,8 @@ The review runs as a subagent on the tier `premium`. It did not take part in the
 | [07/2 \| F-2.1 to F-2.5 give a wrong text] | done in repair 2 | 04 |
 | [07/3 \| F-3.1: a comma hides a condition, and the text is wrong] | done in repair 3 | 04 |
 | [07/4 \| F-3.2 to F-3.10] | done in repair 3 | 04 |
-| [07/5 \| F-4.1: a filtered list in a variable, and the text of a save hook is wrong] | repair 4 | 04 |
-| [07/6 \| F-4.2 to F-4.4] | repair 4 | 04 |
+| [07/5 \| F-4.1: a filtered list in a variable, and the text of a save hook is wrong] | done in repair 4 | 04 |
+| [07/6 \| F-4.2 to F-4.4] | done in repair 4 | 04 |
+| [07/7 \| F-5.1: a value from an index with a point stops the scan] | repair 5 | 04 |
+| [07/8 \| F-5.2 to F-5.5] | repair 5 | 04 |
+| [07/9 \| F-5.6: three very unusual inputs give a text that is not exact] | noticed, no change | pull request description |

@@ -52,6 +52,8 @@ type: Log
 
 ## 2026-12-25
 
+- **02:30 — RETROSPECTIVE → SPECIFICATION** — in-scope HIGH finding F-5.1; the Architect's "continue the work until it is finished" is the go for repair 5, above the budget of the configuration, which does not change. The material decisions and the pending ADRs stay open · mode: factory (--mode factory)
+- **02:30 — RETROSPECTIVE PHASE subagent** — iteration 5 returned: 1 HIGH, 1 MEDIUM, 3 LOW, 1 INFO · model: premium → opus (project config)
 - **01:54 — RETROSPECTIVE PHASE subagent** — review of the whole change, iteration 5 · model: premium → opus (project config)
 - **01:54 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#retrospective-repair-4)); retrospective repair 4, with the Architect's go · mode: factory (--mode factory)
 - **01:54 — IMPLEMENTATION PHASE subagent** — gate-check verifier, run 5, three passes: 12 confirmed, 5 wrong texts noticed and corrected · model: inherit → session model
