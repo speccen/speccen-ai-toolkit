@@ -187,7 +187,7 @@ Some kinds have more reasons for a gap:
 | all kinds with a condition from C# | the codebase declares its own `HasValue`, `Any()`, `All()`, `Count()`, `StartsWith()` or `EndsWith()`, and the condition uses that name; a text between quotes has more than one line |
 | `lifecycle` | none; the text leaves out a state that only an uncertain write or a check that refuses it shows |
 | `transition` | the method gives the parameter another value |
-| `side-effect`, `visibility` | an `if` around the EF Core configuration, or a configuration of an owned type; a C# default that EF Core calculates one time; in a save hook: a write after the save, on a new object, on rows that do not certainly come one by one from all `Entries()`, or a soft delete that does not always keep the row |
+| `side-effect`, `visibility` | an `if` around the EF Core configuration, or a configuration of an owned type; a C# default that EF Core calculates one time; in a save hook: a write after the save, on a new object, on rows that do not certainly come one by one from all `Entries()` of the same context, or in a loop that can stop before its last row, or a soft delete that does not always keep the row |
 | `state-dependent` | the method also compares the state in a form that the scanner does not read |
 | `reaction` | the state change does not always occur before the event, or another change of the state is between them |
 | `sequence` | an earlier `catch` of the same `try` can take the exception; a `throw` or a `try` in the `try`; a call in the handler that the record does not hold; a `try` that does not wait for the call |

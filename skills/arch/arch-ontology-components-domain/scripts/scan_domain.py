@@ -445,7 +445,21 @@ class _Objects:
             places = declared(self.s, self.span, steps[0])
             at = 0 if places and all(t is not None and self.s[end:end + 1] == "=" and self._rows_of_save(self.s[end + 1:_statement_end(self.s, end + 1, self.span[1])], depth + 1)
                                      for t, end in places) else None
-        return at is not None and all(EVERY_ROW.fullmatch(x) for x in steps[at + 1:])
+            return bool(at == 0 and all(EVERY_ROW.fullmatch(x) for x in steps[1:]))
+        return at is not None and self._own_context(steps[:at], depth) and all(EVERY_ROW.fullmatch(x) for x in steps[at + 1:])
+
+    def _own_context(self, steps, depth=0):
+        """Whether an expression is the change tracker, or the context, of the save that calls the hook."""
+        steps = [x for x in steps if x not in ("this", "base")]
+        if steps[-1:] == ["ChangeTracker"] and not (len(steps) == 1 and declared(self.s, self.span, steps[0])):
+            steps = steps[:-1]
+        if len(steps) == 2 and steps[1] == "Context":
+            return self.params.get(steps[0], "").rstrip("?").endswith("EventData")
+        if len(steps) == 1:
+            places = declared(self.s, self.span, steps[0])
+            values = [re.sub(r"\s|[!?]", "", self.s[end + 1:_statement_end(self.s, end + 1, self.span[1])]).split(".") if t and self.s[end:end + 1] == "=" else ["_", "_", "_"] for t, end in places]
+            return depth < 5 and (all(self._own_context(x, depth + 1) for x in values) if values else self.params.get(steps[0], "").rstrip("?").endswith(("Context", "ChangeTracker")))
+        return not steps
 
     def _is_context(self, name):
         if name in self.params:
@@ -741,7 +755,7 @@ def scan(root):
                                 "The write is after the save."
                         elif saved and span[0] + saved.start() < w["at"]:
                             w["late"] = "The write is after the save."
-                        elif (w["object"] or {}).get("entry") and not any(i.get("gap") for i in w["path"]) and not objects.every_row(w["receiver"]):
+                        elif (w["object"] or {}).get("entry") and not any(i.get("gap") for i in w["path"]) and (body.stops(w["at"]) or not objects.every_row(w["receiver"])):
                             w["late"] = "The code does not show that it takes every row that the save changes."
                     facts["save_hooks"].append({"type": name, "method": meth["name"], "file": src.rel, "line": meth["line"],
                                                 "kind": "interceptor" if is_interceptor else "override",

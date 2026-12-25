@@ -118,7 +118,7 @@ class Body:
     def __init__(self, src, span, own=()):
         self.src, self.s, self.span, self.why, self.own = src, src.struct, span, None, own
         self.match = self._brackets()
-        self.cache, self.blocks, self.lists, self.places, self.words = {}, {}, {}, {}, None
+        self.cache, self.blocks, self.lists, self.places, self.loops, self.words = {}, {}, {}, {}, {}, None
         try:
             if DIRECTIVE.search(self.s, span[0], span[1]):
                 raise Unreadable("The method has a part that only some builds have (`#if`).")
@@ -675,6 +675,7 @@ class Body:
             if why and inside(node.parts[0]):
                 out.append(self._gap(node.at, why))
             if inside(node.parts[0]):
+                state["loops"].append(node)
                 self._walk(node.parts[0], offset, covered, out, state)
         elif kind == "if":
             terms = []
@@ -800,7 +801,8 @@ class Body:
     def path(self, offset, covered=(), start=None, exit=None):
         if self.why:
             return [{"line": self.src.line(offset), "gap": self.why}]
-        out, state = [], {"exit": exit}
+        out, state = [], {"exit": exit, "loops": []}
+        self.loops[offset] = state["loops"]
         try:
             self._walk(self.root, offset, covered, out, state)
         except (Unreadable, IndexError):
@@ -809,6 +811,10 @@ class Body:
             out.append(self._gap(state["lambda"], "The code leaves a lambda, and not the method."))
         items = [x for at, x in out if start is None or at >= start]
         return next(([x] for x in items if x.get("gap")), items)
+
+    def stops(self, offset):
+        """Whether a loop around an offset, whose path was read, can end before its last item and not by an exception."""
+        return any(not re.compile(r"throw\b").match(self.s, x) for node in self.loops.get(offset, ()) for x in self._exits(node.parts[0], False, True, ()))
 
     def ending(self, brace):
         """How the block at a brace ends: {"throws": None} when it does not leave, "" for `throw;`, the type of
