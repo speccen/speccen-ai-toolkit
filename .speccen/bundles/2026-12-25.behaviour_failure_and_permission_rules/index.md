@@ -21,6 +21,7 @@ type: Index
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
 | [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
+| [pr-description](./pr-description.md) | PullRequest | Behaviour failure and permission rules — finished; 3 ADRs, 11 delegated decisions and the graduation proposal wait for the review round |
 
 ## Phases
 
@@ -81,6 +82,15 @@ type: Index
 | [summary](./phase-07-retrospective/summary.md) | Summary | COMPLETE | Approved in iteration 2; two repairs hold; two high defects of older code wait for the Architect |
 | [retrospective-1](./phase-07-retrospective/retrospective-1.md) | Retrospective | COMPLETE | Iteration 1 — 3 high, 4 medium, 2 low; overloads and second implementations are the weak point |
 | [retrospective-2](./phase-07-retrospective/retrospective-2.md) | Retrospective | COMPLETE | Iteration 2 — approved; both repairs hold; nothing high in scope; one high in older code |
+
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Working notes of the technical reference |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Technical reference with four diagrams, the decisions with their status, and the known limits |
+| [reference.html](./phase-08-reference/reference.html) | HTML | — | — |
+| [reference](./phase-08-reference/reference.md) | Reference | COMPLETE | Technical reference of the failure and permission rules in the behaviour layer, with their limits |
 
 ## Files
 

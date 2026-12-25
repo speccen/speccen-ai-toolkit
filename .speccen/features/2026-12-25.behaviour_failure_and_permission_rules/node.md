@@ -5,13 +5,14 @@ work-kind: feature
 status: active
 evidence: confirmed
 created: 2026-12-25T17:16:00Z
-updated: 2026-12-25T17:16:11Z
+updated: 2026-12-25T17:16:52Z
 date: 2026-12-25T17:16:00Z
 touches: [system-ontology, arch-ontology-components-behaviour, governing-workflow, readme]
 produced: []
 builds-on: [2026-12-24.rule_dsl_column, 2026-12-20.components_behaviour, 2026-12-20.behaviour_ontology_navigation]
 specification: ./specification.html
 tests: ./test-register.md
+reference: ./reference.html
 ---
 
 # Behaviour failure and permission rules
@@ -31,6 +32,7 @@ tests: ./test-register.md
 | Related | |
 | --- | --- |
 | **Specification** | [specification.html](./specification.html) — intent |
+| **Reference** | [reference.html](./reference.html) — outcome |
 | **Tests** | [test-register.md](./test-register.md) — every test, its class and its runs |
 | **Builds on** | [2026-12-24.rule_dsl_column](../2026-12-24.rule_dsl_column/node.md) — the two rule kinds, their ids and their DSL text |
 | **Builds on** | [2026-12-20.components_behaviour](../2026-12-20.components_behaviour/node.md) — the behaviour layer that finds the rules |
