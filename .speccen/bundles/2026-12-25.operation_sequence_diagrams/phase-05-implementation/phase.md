@@ -69,6 +69,9 @@ same one failure as before, on Windows and with LF. On the checked codebase no s
 method as an argument; code in an interpolated text; the class that runs for an abstract class. `tests/arch-ontology` has 246 tests now, with the same one failure as before, on Windows
 and with LF. On the checked codebase no step was lost, and one call in an interpolated text is new.
 
+**Small repairs after the approval** (commits 1362357 and a471629, [DD-18](../decisions.md#dd-18)). A method that the code uses as a value is a step in each common form. T-16 has 56 forms now; each new
+row was red before its repair. The full suite and the checked codebase give the same result as before.
+
 <a id="deviations"></a>
 ## Deviations
 
@@ -196,6 +199,23 @@ None.
 | T-15 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
 | T-16 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
 | T-17 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-1 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-2 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-3 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-4 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-5 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-6 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-7 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-8 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-9 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-10 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-11 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-12 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-13 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-14 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-15 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-16 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-17 | green | pass | a471629 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
 
 <a id="outcome"></a>
 ## Outcome

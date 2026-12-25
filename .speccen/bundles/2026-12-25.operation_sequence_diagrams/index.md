@@ -69,11 +69,13 @@ type: Index
 
 | File | Type | Status | Description |
 |---|---|---|---|
-| [phase](./phase-07-retrospective/phase.md) | Phase | BLOCKED | Three reviews, two repairs; two HIGH findings are open and the repair budget is used |
-| [summary](./phase-07-retrospective/summary.md) | Summary | BLOCKED | Two HIGH findings are open after two repairs; the run ends unfinished |
+| [phase](./phase-07-retrospective/phase.md) | Phase | COMPLETE | Five reviews, three repairs; approved, with no HIGH finding open |
+| [summary](./phase-07-retrospective/summary.md) | Summary | COMPLETE | Approved in iterations 4 and 5; no HIGH finding is open |
 | [retrospective-1](./phase-07-retrospective/retrospective-1.md) | Retrospective | COMPLETE | Iteration 1 — 3 high, 4 medium, 4 low; the order at a stop, calls that disappear, and a value with a quote |
 | [retrospective-2](./phase-07-retrospective/retrospective-2.md) | Retrospective | COMPLETE | Iteration 2 — 2 high, 2 medium, 2 low; overrides and inherited calls in an expression |
 | [retrospective-3](./phase-07-retrospective/retrospective-3.md) | Retrospective | COMPLETE | Iteration 3 — 2 high, 1 medium, 1 info; an inherited field, and a call after a LINQ word |
+| [retrospective-4](./phase-07-retrospective/retrospective-4.md) | Retrospective | COMPLETE | Iteration 4 — approved; 1 medium, 3 low, 1 info |
+| [retrospective-5](./phase-07-retrospective/retrospective-5.md) | Retrospective | COMPLETE | Iteration 5 — approved; 2 medium, 3 low, on the small repair after iteration 4 |
 
 ## Files
 

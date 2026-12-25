@@ -1,9 +1,9 @@
 ---
 type: Summary
 phase: "07 — Retrospective"
-status: BLOCKED
+status: COMPLETE
 phase_file: ./phase.md
-description: Two HIGH findings are open after two repairs; the run ends unfinished
+description: Approved in iterations 4 and 5; no HIGH finding is open
 ---
 
 <a id="phase-top"></a>
@@ -13,8 +13,18 @@ description: Two HIGH findings are open after two repairs; the run ends unfinish
 
 ---
 
-**Work completed:** three reviews in a fresh context, two repairs → [detail](./phase.md#outcome)
+**Work completed:** five reviews in a fresh context, three repairs → [detail](./phase.md#outcome)
 
-**Outcome:** CHANGES REQUESTED. F-3.1 and F-3.2 are open → [open items](./phase.md#open-items). The repair budget of the project file (2) is used.
+**Outcome:** APPROVED. No CRITICAL and no HIGH finding is open; five small limits → [open items](./phase.md#open-items)
 
-**Next:** the Architect decides in the review round. With a third repair, the run goes to Phase 04 again, then to 05, 07, 06 and 08. Phases 06 and 08 did not run.
+## Delegate gate check
+
+Self-check: done — 0 corrections.
+
+| # | Item | Result | Evidence | Verified |
+|---|---|---|---|---|
+| 1 | Extensions | pass | no `.speccen/extensions/retrospective/` | n/a — self-check |
+| 2 | The last review of the whole change approves it | pass | [retrospective-4](./retrospective-4.md) | fresh-context reviewer |
+| 3 | The small repairs after it have tests | pass | T-16; [retrospective-5](./retrospective-5.md) | fresh-context reviewer for commit 1362357; self-check for a471629 |
+| 4 | More repairs than the budget: the Architect's own words | pass | [log](../log.md) | n/a — bundle-internal |
+| 5 | Fences | pass | FR-1 is confirmed by the Architect; no other crossing | n/a — bundle-internal |

@@ -136,7 +136,7 @@ Test Plan — kind feature, profile default, level standard.
 | T-13 | value with a quote | integration | proof-1 | R-7 | first | — | three commands on a value with a quote and braces — catches: a password with a quote is in a page |
 | T-14 | class that runs | integration | proof-1 | R-1 | first | — | a virtual and an abstract step of a base class, in a manager and in an engine; an overload in the base class — catches: the diagram shows a call that does not run |
 | T-15 | inherited call in an expression | integration | proof-1 | R-1 | first | — | after `=>`, `??` and `?`; a local function; `nameof` — catches: an operation with `=>` has an empty diagram, or a name is shown as a call |
-| T-16 | ordinary forms of code | integration | proof-1 | R-1 | first | — | a table of 43 forms with the calls that each one has — catches: a common way to write a call is not in the diagram |
+| T-16 | ordinary forms of code | integration | proof-1 | R-1 | first | — | a table of 56 forms with the calls that each one has — catches: a common way to write a call is not in the diagram |
 | T-17 | abstract class as a dependency | integration | proof-1 | R-5 | first | — | one class below it, two classes below it, a method that no class overrides — catches: the diagram shows a version that never runs |
 
 Mutant checks: required none; not required T-1, T-2, T-3, T-4, T-5, T-6, T-7, T-8, T-9, T-10, T-11, T-12, T-13, T-14, T-15, T-16, T-17 (each runs the commands on source files, so its type is not fast).

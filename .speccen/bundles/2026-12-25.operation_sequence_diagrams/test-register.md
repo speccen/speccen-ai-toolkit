@@ -13,23 +13,23 @@ description: 17 planned tests (17 proof-1); 0 open divergences
 
 | ID | Class | Type | Traces to | When | Retire when | Location | Safety net | Red first | Green | Mutant |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-1 | proof-1 | integration | R-1 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:194` | — | red | pass | mutant not required at level standard |
-| T-2 | proof-1 | integration | R-2 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:222` | — | red | pass | mutant not required at level standard |
-| T-3 | proof-1 | integration | R-3 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:237` | — | red | pass | mutant not required at level standard |
-| T-4 | proof-1 | integration | R-4 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:266` | — | red | pass | mutant not required at level standard |
-| T-5 | proof-1 | integration | R-5 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:293` | — | red | pass | mutant not required at level standard |
-| T-6 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:323` | — | red | pass | mutant not required at level standard |
-| T-7 | proof-1 | integration | R-7 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:537` | — | red | pass | mutant not required at level standard |
-| T-8 | proof-1 | integration | R-8 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:579` | — | red | pass | mutant not required at level standard |
-| T-9 | proof-1 | integration | R-3 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:354` | — | red | pass | mutant not required at level standard |
-| T-10 | proof-1 | integration | R-1 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:365` | — | red | pass | mutant not required at level standard |
-| T-11 | proof-1 | integration | R-4 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:405` | — | red | pass | mutant not required at level standard |
-| T-12 | proof-1 | integration | R-5 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:416` | — | red | pass | mutant not required at level standard |
-| T-13 | proof-1 | integration | R-7 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:524` | — | red | pass | mutant not required at level standard |
-| T-14 | proof-1 | integration | R-1 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:431` | — | red | pass | mutant not required at level standard |
-| T-15 | proof-1 | integration | R-1 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:475` | — | red | pass | mutant not required at level standard |
-| T-16 | proof-1 | integration | R-1 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:497` | — | red | pass | mutant not required at level standard |
-| T-17 | proof-1 | integration | R-5 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:505` | — | red | pass | mutant not required at level standard |
+| T-1 | proof-1 | integration | R-1 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:208` | — | red | pass | mutant not required at level standard |
+| T-2 | proof-1 | integration | R-2 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:236` | — | red | pass | mutant not required at level standard |
+| T-3 | proof-1 | integration | R-3 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:251` | — | red | pass | mutant not required at level standard |
+| T-4 | proof-1 | integration | R-4 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:280` | — | red | pass | mutant not required at level standard |
+| T-5 | proof-1 | integration | R-5 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:307` | — | red | pass | mutant not required at level standard |
+| T-6 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:337` | — | red | pass | mutant not required at level standard |
+| T-7 | proof-1 | integration | R-7 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:553` | — | red | pass | mutant not required at level standard |
+| T-8 | proof-1 | integration | R-8 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:595` | — | red | pass | mutant not required at level standard |
+| T-9 | proof-1 | integration | R-3 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:368` | — | red | pass | mutant not required at level standard |
+| T-10 | proof-1 | integration | R-1 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:379` | — | red | pass | mutant not required at level standard |
+| T-11 | proof-1 | integration | R-4 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:419` | — | red | pass | mutant not required at level standard |
+| T-12 | proof-1 | integration | R-5 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:430` | — | red | pass | mutant not required at level standard |
+| T-13 | proof-1 | integration | R-7 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:540` | — | red | pass | mutant not required at level standard |
+| T-14 | proof-1 | integration | R-1 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:445` | — | red | pass | mutant not required at level standard |
+| T-15 | proof-1 | integration | R-1 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:489` | — | red | pass | mutant not required at level standard |
+| T-16 | proof-1 | integration | R-1 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:511` | — | red | pass | mutant not required at level standard |
+| T-17 | proof-1 | integration | R-5 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:521` | — | red | pass | mutant not required at level standard |
 
 ## Mutant not required
 

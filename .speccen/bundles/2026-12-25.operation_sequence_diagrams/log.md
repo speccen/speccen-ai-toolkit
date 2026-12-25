@@ -6,6 +6,7 @@ type: Log
 
 ## 2026-12-25
 
+- **21:11 — RETROSPECTIVE → CLOSE-OUT** — delegate gate check passed ([summary](./phase-07-retrospective/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **20:53 — IMPLEMENTATION → RETROSPECTIVE** — retrospective repair 3: delegate gate check passed ([summary](./phase-05-implementation/summary.md)) · mode: factory (--mode factory)
 - **20:53 — SPECIFICATION → IMPLEMENTATION** — retrospective repair 3: delegate gate check passed ([summary](./phase-04-specification/summary.md)) · mode: factory (--mode factory)
 - **20:53 — RETROSPECTIVE → SPECIFICATION** — retrospective repair 3: F-3.1 and F-3.2 ([report](./phase-07-retrospective/retrospective-3.md)); the Architect lifted the limit of two repairs for this run: "no limit on rounds" · mode: factory (--mode factory)

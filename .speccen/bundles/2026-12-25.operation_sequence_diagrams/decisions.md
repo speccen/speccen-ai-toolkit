@@ -397,3 +397,20 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Reach** | `local` |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-18"></a>
+## DD-18 — Small findings are repaired after the approval
+
+|     | Info |
+| --- | --- |
+| **Phase** | Retrospective |
+| **When** | 2026-12-25 21:11 UTC |
+| **Question** | What happens with the findings of iterations 4 and 5, when both approve the change? |
+| **Interview question** | — (findings F-4.1 to F-4.5, F-5.1 to F-5.5) |
+| **Decision** | Decided under delegation (factory): F-4.1, F-4.2, F-4.4, F-5.1, F-5.2, F-5.3 and the common part of F-5.4 are repaired in the same function, each with a row in the table of T-16. The other rare forms are in the skill as limits. No review follows the last repair: 56 forms in T-16, the full suite and the real codebase check it |
+| **Basis** | the Architect: "run until it works, no limit on rounds"; governing skill → Factory: MEDIUM and below start no repair on their own |
+| **Alternatives** | leave them as known limits |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
