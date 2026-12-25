@@ -558,6 +558,9 @@ class Body:
         changed = lambda x: re.compile(x + r"\s*(?:[!?]\s*)?\.\s*" + CHANGES).search(self.s, first, limit)
         if changed(name) or any(m[1] != names[-1] and changed(path([m[1]])) for m in re.compile(rf"([A-Za-z_]\w*)\s*=\s*{name}\s*;").finditer(self.s, first, limit)):
             return True
+        if re.compile(rf"\bref\s+{name}\b").search(self.s, first, limit) or any(not self._first_level(m.start()) for m in re.compile(
+                rf"{name}\s*(?:\+\+|--|[-+*/%]=)|(?:\+\+|--)\s*{name}\b").finditer(self.s, first, limit)):
+            return True
         values = self._values(name, limit)
         local = len(names) == 1 and any(m[1].strip() not in NOT_A_TYPE for m in re.compile(rf"([\w>\]?]+\s|,)\s*{names[0]}\s*(?:=(?![=>])|[;,)]|in\b)").finditer(self.s, first, limit))
         if len(values) > 1 or values and not local and not self._first_level(values[0][0]):
@@ -607,7 +610,7 @@ class Body:
             parts = self._blank(node.head[0] + 1, node.head[1]).split(";")
             m = COUNTS.match(parts[1]) if len(parts) == 3 else None
             free = len(parts) == 3 and (not parts[1].strip() or bool(m and re.search(rf"\b{m['name']}\s*=(?![=>])", parts[0])))
-            if free and m and (not self._all_items(head, parts) or any(self._chosen(self._last_part(node.head[0] + 1 + a, node.head[0] + 1 + b), limit)
+            if free and m and ("?" in parts[2] or not self._all_items(head, parts) or any(self._chosen(self._last_part(node.head[0] + 1 + a, node.head[0] + 1 + b), limit)
                                                                        for a, b in ((0, len(parts[0])), (len(parts[0]) + 1 + m.end("name"), len(parts[0]) + 1 + len(parts[1]))))):
                 return LOOPED
         else:

@@ -202,7 +202,7 @@ Some kinds have more reasons for a gap:
   operation do not repeat it, also when the condition of that rule has no certain form.
 - A `reaction` does not repeat the exits of its state change.
 
-A text does not show a condition in a method that this method calls, a loop around the statement (also when a
+A text does not show a condition in a method or a local function that this method calls, a loop around the statement (also when a
 `break` stops it for the next items), or how another method made the list of the loop. It does not show an exception that another call throws, and in a handler it shows only the
 calls to components and the last `throw`. The text of a validator has only the checks of `RuleFor`. In a pattern, `\w` and `\d`
 have the meaning of .NET, with the letters and digits of all languages. `HasValue`, `Any()`, `All()`, `Count()`, `StartsWith()`
