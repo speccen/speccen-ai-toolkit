@@ -51,5 +51,9 @@ The review runs as a subagent on the tier `premium`. It did not take part in the
 | [07/10 \| F-6.1 and F-6.4: a method with `=>` and a lambda with statements stops the scan] | done in repair 6 | 04 |
 | [07/11 \| F-6.2 and F-6.3: older defects of the components scanner] | out of scope | pull request description |
 | [07/12 \| F-6.5: the event of a save hook in two unusual cases] | noticed, no change | pull request description |
-| [07/13 \| F-7.1 to F-7.3: three less usual forms of code still give a wrong text] | repair 7, the Architect's choice in the review round | 04 |
-| [07/14 \| F-7.4 to F-7.7: three rare forms give a wrong text, and no test has these inputs] | repair 7, the Architect's choice in the review round | 04 |
+| [07/13 \| F-7.1 to F-7.3: three less usual forms of code still give a wrong text] | done in repair 7 | 04 |
+| [07/14 \| F-7.4 to F-7.7: three rare forms give a wrong text, and no test has these inputs] | done in repair 7 | 04 |
+| [07/15 \| F-8.1, F-8.3 and F-8.4: three less usual or rare forms of code still give a wrong text] | open, MEDIUM and LOW | the Architect chooses: repair 8 or a known limit |
+| [07/16 \| F-8.2: repair 7 takes away right texts of ordinary code] | open, MEDIUM | the Architect chooses |
+| [07/17 \| F-8.5 and F-8.7: a slow pattern, and no test has these inputs] | open, LOW | the Architect chooses |
+| [07/18 \| F-8.6: the closing documents describe the state before repair 7] | open, LOW | made again after the choice |
