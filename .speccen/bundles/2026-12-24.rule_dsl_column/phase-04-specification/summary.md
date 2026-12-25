@@ -169,3 +169,18 @@ Every requirement and every ADR has a scenario, and every scenario has a test.
 | 5 | Fences | pass | FR-38 and FR-39; none crossed | n/a — bundle-internal |
 | 6 | No new dependency | pass | the plan has none | n/a — bundle-internal |
 | 7 | Markdown and HTML hold the same scenarios | pass | both written from one list | n/a — self-check |
+
+<a id="retrospective-repair-7"></a>
+## Retrospective repair 7
+
+**Work completed:** fence records FR-40 to FR-43, four new scenarios, T-47 to T-50 → [plan](./phase.md#retrospective-repair-7)
+
+| # | Item | Result | Evidence | Verified |
+|---|---|---|---|---|
+| 1 | The Architect chose the repair | pass | [log](../log.md), question R/1 | n/a — bundle-internal |
+| 2 | F-7.1 to F-7.7 are in the plan | pass | the file table | n/a — bundle-internal |
+| 3 | Nothing removed or weakened | pass | the changes of the requirements and of the Test Plan only add lines | n/a — self-check |
+| 4 | Each new scenario has a test | pass | T-47 to T-50 | n/a — bundle-internal |
+| 5 | Fences | pass | FR-40 to FR-43; none crossed | n/a — bundle-internal |
+| 6 | No new dependency | pass | the plan has none | n/a — bundle-internal |
+| 7 | Markdown and HTML hold the same scenarios | pass | both written from one list | n/a — self-check |

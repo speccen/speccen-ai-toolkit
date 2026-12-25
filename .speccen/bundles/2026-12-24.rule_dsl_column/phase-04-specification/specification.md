@@ -42,15 +42,15 @@ call ReviewAccess.Flag
 
 | Decision | Status | What it says |
 |---|---|---|
-| `conversion_never_guesses` | PENDING — proposed by the delegate | A closed list of C# and SQL forms becomes CEL; every other form leaves the rule without a text and names the form |
-| `dsl_or_dsl_gap` | PENDING — proposed by the delegate | A generated rule has either `dsl` (the text) or `dsl_gap` (why there is none); both keys are optional in the format |
-| `facts_that_keep_a_text_exact` | PENDING — proposed by the delegate | Additive facts (earlier, chained, filter, falls_through, shared_with) keep a DSL text exact; without them the rule has a gap |
-| `five_new_rule_kinds` | PENDING — proposed by the delegate | Failure, transaction and permission join the integration family; limit and correction form the calculation family; ids come from what a rule governs |
-| `grammar_details_of_the_rule_dsl` | PENDING — proposed by the delegate | One trigger on the first line, two places for a handler, throw without a name, bare names in every and index, and a list of functions |
-| `missing_values_in_the_dsl` | PENDING — proposed by the delegate | A text from a SQL check says `unknown: skip`; a text from C# has no unknown line and the reference states the difference |
-| `own_cel_checker` | PENDING — proposed by the delegate | Conditions are checked by an own standard-library parser for a part of CEL, tested against recorded verdicts of the official parser |
-| `rule_dsl_modules` | PENDING — proposed by the delegate | The grammar and checker of the rule DSL live in skills/arch/rule_dsl.py, the writer in rule_dsl_text.py, the reference in rule-dsl.md |
-| `statements_for_state_kinds` | PENDING — proposed by the delegate | Four additive statements — states, show, index and depends on — write the lifecycle, visibility and state-dependent kinds |
+| `conversion_never_guesses` | DECIDED — review round 2026-12-25 | A closed list of C# and SQL forms becomes CEL; every other form leaves the rule without a text and names the form |
+| `dsl_or_dsl_gap` | DECIDED — review round 2026-12-25 | A generated rule has either `dsl` (the text) or `dsl_gap` (why there is none); both keys are optional in the format |
+| `facts_that_keep_a_text_exact` | DECIDED — review round 2026-12-25 | Additive facts (earlier, chained, filter, falls_through, shared_with) keep a DSL text exact; without them the rule has a gap |
+| `five_new_rule_kinds` | DECIDED — review round 2026-12-25 | Failure, transaction and permission join the integration family; limit and correction form the calculation family; ids come from what a rule governs |
+| `grammar_details_of_the_rule_dsl` | DECIDED — review round 2026-12-25 | One trigger on the first line, two places for a handler, throw without a name, bare names in every and index, and a list of functions |
+| `missing_values_in_the_dsl` | DECIDED — review round 2026-12-25 | A text from a SQL check says `unknown: skip`; a text from C# has no unknown line and the reference states the difference |
+| `own_cel_checker` | DECIDED — review round 2026-12-25 | Conditions are checked by an own standard-library parser for a part of CEL, tested against recorded verdicts of the official parser |
+| `rule_dsl_modules` | DECIDED — review round 2026-12-25 | The grammar and checker of the rule DSL live in skills/arch/rule_dsl.py, the writer in rule_dsl_text.py, the reference in rule-dsl.md |
+| `statements_for_state_kinds` | DECIDED — review round 2026-12-25 | Four additive statements — states, show, index and depends on — write the lifecycle, visibility and state-dependent kinds |
 
 Twelve standing decisions of the repository also apply. None is crossed ([fence records](../decisions.md#fr-1)).
 
@@ -176,6 +176,22 @@ Each generated rule SHALL have exactly one of `dsl` and `dsl_gap`, and each `dsl
 #### Scenario: each form of a member
 - WHEN a statement is in a member of any form: a body, `=>`, a lambda in it, an accessor, a constructor, an operator or a field
 - THEN the scan ends normally, and each rule has a text or a gap
+
+#### Scenario: a check of the value of a variable
+- WHEN a statement before the wanted one has the form `x = value ?? throw new E()`
+- THEN the text has `require x != null` only when the value is one name, call or index, with its members. A lambda, a query, a calculation or a second variable gives a gap
+
+#### Scenario: a call in a handler that the record does not hold
+- WHEN a `catch` or a `finally` has a call that can use a component, or the `try` uses a component, and the record does not hold it
+- THEN the `sequence` has a gap
+
+#### Scenario: the end of a branch
+- WHEN a branch of an `if` or a `switch` has any form of statement, a line that starts with `#`, or a `default` that is a value
+- THEN the `route` has the same branches as when each branch has braces, no such line and another value
+
+#### Scenario: a condition with a word of the DSL
+- WHEN a condition of a branch is only a variable with the name `other` or `unknown`
+- THEN the `route` has a gap
 
 #### Scenario: a condition inside an expression
 - WHEN a `?`, `??`, `&&` or a query with its own condition stands before the call or the write in one expression, with type arguments, commas or a lambda anywhere between them

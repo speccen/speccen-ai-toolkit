@@ -1440,3 +1440,59 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Reach** | `local` |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="fr-40"></a>
+## FR-40 — format changes stay additive (repair 7)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 7) |
+| **When** | 2026-12-25 08:16 UTC |
+| **Decision** | [repair 7](./phase-04-specification/phase.md#retrospective-repair-7) |
+| **Fence** | `2026-12-14.format_changes_stay_additive` — Every change to `components.json` and to the taxonomy file stays additive: no key is removed or changes meaning. |
+| **Why it stands** | "Extends `2026-12-13.additive_components_format` to the taxonomy file: an additive change keeps every reader and every existing taxonomy working." |
+| **Crosses** | no — no record key changes. The branches of a route that the scanner read wrongly now hold the right calls |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-41"></a>
+## FR-41 — code layer stdlib scanner (repair 7)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 7) |
+| **When** | 2026-12-25 08:16 UTC |
+| **Decision** | [repair 7](./phase-04-specification/phase.md#retrospective-repair-7) |
+| **Fence** | `2026-12-13.code_layer_stdlib_scanner` — `scan_csharp.py` reads the C# source as text, without a build. Each fact it finds is `declared` with `file:line`. The agent proposes roles only for what no taxonomy rule matches, in `classification.json`, recorded as `inferred`. Roslyn stays an option for later. |
+| **Why it stands** | "No new dependency (stop condition 3; data-store rule 7); CI has no .NET SDK; the tests are deterministic and standard-library only." |
+| **Crosses** | no — the standard library only |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-42"></a>
+## FR-42 — conversion never guesses (repair 7)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 7) |
+| **When** | 2026-12-25 08:16 UTC |
+| **Decision** | [repair 7](./phase-04-specification/phase.md#retrospective-repair-7) |
+| **Fence** | `2026-12-24.conversion_never_guesses` — A closed list of forms is converted. Any other form gives `dsl_gap` with the form in the sentence. Names stay as the code writes them. A condition that ends an operation is written as `require !(…) else …`, and only `!x`, `==` and `!=` are turned around, because the inverse of `>` is not certain for every type. |
+| **Why it stands** | "`_clock.Now()` can be a call to a component. `Contains` can be a text or a list operation. Reach: B-1 — later scanners must follow it. Decided by the Architect in the review round (questions R/2 and R/5, log.md 2026-12-25 08:12), accepting the delegate's proposal (DD-9)." |
+| **Crosses** | no — it complies: the certain forms are listed, and each other form gives a gap |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-43"></a>
+## FR-43 — facts that keep a text exact (repair 7)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 7) |
+| **When** | 2026-12-25 08:16 UTC |
+| **Decision** | [repair 7](./phase-04-specification/phase.md#retrospective-repair-7) |
+| **Fence** | `2026-12-24.facts_that_keep_a_text_exact` — Additive keys, written only where they apply: `earlier` on a gate (the conditions of the earlier branches), `chained` on a guard of a transition (an `else if`), `filter` on a catch sequence, `falls_through` on a branch of a route and `shared_with` on a gate. No id changes. Where the facts still do not hold the full condition, the rule has `dsl_gap`. A rule that the code holds at several places, while the record keeps the details of one, has `dsl_gap` too. |
+| **Why it stands** | "An `else if` hides that the earlier branches were false. The scanner drops the filter of `catch (X) when (…)`. A `case` label without a body falls through to the next one. The STE sentence stays true without these facts, but a formal text does not. Reach: B-1 — later scanners must record these facts. Decided by the Architect in the review round (questions R/2 and R/5, log.md 2026-12-25 08:12), accepting the delegate's proposal (DD-13)." |
+| **Crosses** | no — it complies: where the facts do not hold each call, the rule has a gap |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |

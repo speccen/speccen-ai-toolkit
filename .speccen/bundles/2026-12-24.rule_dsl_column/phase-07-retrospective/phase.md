@@ -51,5 +51,5 @@ The review runs as a subagent on the tier `premium`. It did not take part in the
 | [07/10 \| F-6.1 and F-6.4: a method with `=>` and a lambda with statements stops the scan] | done in repair 6 | 04 |
 | [07/11 \| F-6.2 and F-6.3: older defects of the components scanner] | out of scope | pull request description |
 | [07/12 \| F-6.5: the event of a save hook in two unusual cases] | noticed, no change | pull request description |
-| [07/13 \| F-7.1 to F-7.3: three less usual forms of code still give a wrong text] | open, MEDIUM | pull request description |
-| [07/14 \| F-7.4 to F-7.7: three rare forms give a wrong text, and no test has these inputs] | open, LOW | pull request description |
+| [07/13 \| F-7.1 to F-7.3: three less usual forms of code still give a wrong text] | repair 7, the Architect's choice in the review round | 04 |
+| [07/14 \| F-7.4 to F-7.7: three rare forms give a wrong text, and no test has these inputs] | repair 7, the Architect's choice in the review round | 04 |

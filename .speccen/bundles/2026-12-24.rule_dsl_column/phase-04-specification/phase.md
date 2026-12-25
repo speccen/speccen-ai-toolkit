@@ -254,8 +254,12 @@ Test Plan — kind feature, profile default, level full.
 | T-44 | a constant with the name of a property | integration | proof-1 | R-6 | first | — | the inputs of F-5.4: a gap; a constant with another name, a property through the lambda and an enum value: the exact text |
 | T-45 | many loops in one method | integration | proof-1 | R-6 | first | — | a method with 120 loops: the scan ends in less than 30 seconds (added during the implementation, Deviation 4) |
 | T-46 | each form of statement in each form of a member | integration | proof-1 | R-6 | first | — | the inputs of F-6.1, and 32 forms of statements in 39 forms of a member, in both layers: the scan ends; and through the complete layer, each rule has a text or a gap, and a statement in a lambda after `=>` has a gap |
+| T-47 | a check of the value of a variable | integration | proof-1 | R-6 | first | — | the inputs of F-7.1 and seven more give a gap; eleven forms of one value give the right `require`; in both layers |
+| T-48 | a call in a handler that the record does not hold | integration | proof-1 | R-6 | first | — | the inputs of F-7.2: ten forms of a hidden call in a `catch`, a `finally` and a `try` give a gap; a logger and calls of .NET do not |
+| T-49 | where a branch ends | integration | proof-1 | R-6 | first | — | the inputs of F-7.3, F-7.4 and F-7.6: 21 forms of a statement in four places give the same route with and without braces; lines with `#` and a `default` value change nothing |
+| T-50 | a condition with a word of the DSL | integration | proof-1 | R-6 | first | — | the inputs of F-7.5: `other` and `unknown` alone give a gap; a longer condition with these names has a text |
 
-Mutant checks: required T-1 to T-46.
+Mutant checks: required T-1 to T-50.
 
 Behaviours to cover: each refusal with its message (T-4), each gap with its reason (T-6, T-7, T-9, T-12), missing values (T-7, T-8), and an older file (T-18). No `safety-net` row: the durable tests of `test_ontology_navigation.py` already compare every rule record with a snapshot, and they stay.
 
@@ -456,10 +460,39 @@ Trigger: F-6.1 of [iteration 6](../phase-07-retrospective/retrospective-6.md), o
 
 - [x] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds; a scan of all forms with each kind of type.
 
+<a id="retrospective-repair-7"></a>
+## Retrospective repair 7
+
+Trigger: F-7.1 to F-7.7 of [iteration 7](../phase-07-retrospective/retrospective-7.md). The review round chose to correct them before the merge ([log](../log.md), question R/1). The corrections follow the recommendations of the review and the decisions [conversion_never_guesses](../adrs/2026-12-24.conversion_never_guesses.md) and [facts_that_keep_a_text_exact](../adrs/2026-12-24.facts_that_keep_a_text_exact.md), so no new decision is open. No requirement, scenario or test becomes weaker; four scenarios and four tests are new.
+
+**Files to be modified**
+
+| File | Change |
+|---|---|
+| `skills/arch/csharp_path.py` | F-7.1: a closed form for the value before `?? throw`; F-7.3, F-7.4: the reader gives the end of a statement and the labels of a `switch` |
+| `skills/arch/arch-ontology-components-domain/scripts/scan_domain.py` | F-7.3, F-7.4, F-7.6: `_chains` uses the reader |
+| `skills/arch/arch-ontology-components-behaviour/scripts/scan_behaviour.py`, `behaviour_model.py` | F-7.2: both results of `_hidden` for a handler, `this.` before a component, and the first result for a `try` |
+| `skills/arch/rule_dsl_text.py` | F-7.5 |
+| `skills/arch/rule-dsl.md` | the reasons for a gap |
+| `tests/arch-ontology/test_rule_dsl.py` | F-7.7: T-47 to T-50 |
+
+### Seventh repair, phase 1 — Failing tests
+
+- [ ] Write T-47 to T-50; each is red for the right reason.
+
+### Seventh repair, phase 2 — Code
+
+- [ ] The path module, the two scanners, the behaviour model and the writer.
+- [ ] The reference `rule-dsl.md`.
+
+### Seventh repair, phase 3 — Samples and checks
+
+- [ ] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds; a scan of all forms with each kind of type.
+
 <a id="outcome"></a>
 ## Outcome
 
-Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests. Retrospective repair 1 adds six scenarios and five tests. Retrospective repair 2 adds three scenarios and five tests, and two more tests during its implementation. Retrospective repair 3 adds three scenarios and five tests. Retrospective repair 4 adds two scenarios and four tests. Retrospective repair 5 adds three scenarios and three tests, and one more test during its implementation. Retrospective repair 6 adds one scenario and one test.
+Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests. Retrospective repair 1 adds six scenarios and five tests. Retrospective repair 2 adds three scenarios and five tests, and two more tests during its implementation. Retrospective repair 3 adds three scenarios and five tests. Retrospective repair 4 adds two scenarios and four tests. Retrospective repair 5 adds three scenarios and three tests, and one more test during its implementation. Retrospective repair 6 adds one scenario and one test. Retrospective repair 7 adds four scenarios and four tests.
 
 <a id="open-items"></a>
 ## Open Items
