@@ -32,7 +32,7 @@ NULLABLE_LOCAL = re.compile(r"^[^=?]*\?\s+[A-Za-z_]\w*\s*=(?![=>])")
 NULLABLE_TYPE = re.compile(r"\?(?=\s*[>)\],])")
 DEPENDS = re.compile(r"\?\?|\?\.|\?\[|&&|\|\||\?|\bwhere\b")
 TYPES = r"(?:\s*<[\w\s.,?<>\[\]]*>)?"
-ONE_VALUE = (r"\s*(?:\(\s*\)\s*)*(?:await\b\s*)?(?:\(\s*\)\s*)*(?!delegate\b)(?:(?:new\s+)?@?[A-Za-z_][\w.]*" + TYPES + r"|\(\s*\))"  # brackets are empty here
+ONE_VALUE = (r"\s*(?:(?:\(\s*\)|await\b)\s*)*(?!delegate\b)(?:(?:new\s+)?@?[A-Za-z_][\w.]*" + TYPES + r"|\(\s*\))"  # brackets are empty here
              r"(?:\s*(?:!|\?(?=\s*[.\[])|\.\s*@?\w+" + TYPES + r"|\(\s*\)|\[\s*\]|\{\s*\}))*(?:\s+as\s+[\w.]+" + TYPES + r")?\s*")
 OR_THROW = re.compile(r"(?:[\w.<>\[\],?\s]*?[\s>\]?])?(?P<name>[A-Za-z_][\w.]*)\s*=(?![=>])(?P<value>" + ONE_VALUE + r")\?\?\s*throw\s+new\s+(?P<type>[\w.]+)\s*\(\s*\)\s*$")
 FILTER = re.compile(r"\b(?:[wW]here\w*|join)\b|(?<!CollectionsMarshal\.)\bAs(?:Span|Memory)\s*(?:<[^;(){}]*>)?\s*\((?!\s*\))|\b(?:ReadOnly)?(?:Span|Memory)\s*<[^;(){}]*>\s*\(|\b(?:FindAll|Find|FindLast|Take\w*|Skip\w*|OfType|Except(?:By)?|Intersect(?:By)?|DistinctBy|Join|LeftJoin|RightJoin|GroupJoin|Zip|"

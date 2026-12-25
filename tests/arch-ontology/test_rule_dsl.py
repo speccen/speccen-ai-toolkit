@@ -2037,7 +2037,9 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
             pairs.append(("Section" + n, "SectionBase"))
         model = self.behaviour("".join(f"\n    public async Task {n}(Order order, int k, bool z, List<int> xs, IAsyncEnumerable<int> feed)\n    {{\n        {x}\n    }}\n" for n, x in methods.items()))
         def shown(name):
-            rule = next((r for r in model["rules"] if r["id"].startswith(f"route:OrderManager.{name}#")), None)
+            rules = [r for r in model["rules"] if r["id"].startswith(f"route:OrderManager.{name}#")]
+            self.assertLessEqual(len(rules), 1, methods[name])
+            rule = rules[0] if rules else None
             return rule and {"text": (rule.get("dsl") or "").replace(f"OrderManager.{name}\n", "\n"), "gap": re.sub(r"\d+", "N", rule.get("dsl_gap", "")), "calls": [(b["when"], b["calls"]) for b in rule["branches"]]}
         for name, same in pairs:
             self.assertEqual(shown(name), shown(same), f"{name}: {methods[name]}")
