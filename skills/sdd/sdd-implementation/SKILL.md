@@ -252,11 +252,11 @@ contract, that is a deviation (Step 5), decided by the Architect.
 Architect waives a planned test during implementation, record it as a deviation (Step 5) and add
 the row `| T-<n> | waiver | waived | — | Deviation [N] |` to `test-runs`. A test this plan does not
 hold, which the work turns out to need, is a deviation too: it enters the Test Plan only through
-the Deviation Protocol, and until then the register reports it as unplanned.
+the Deviation Protocol, with the bug it catches, and until then the register reports it as unplanned.
 
 #### 4.3 — Mutant check
 
-A Proof test that passes proves the code does what it says; it does not yet prove the test would
+A Proof test that passes shows that its scenario works; it does not yet show that the test would
 notice if it did not. Read the bundle's **test level** first: the effective `tests` value for this
 phase (governing skill → **Configuration**). The mutant check is required for:
 
@@ -271,7 +271,7 @@ A mutant check the level does not require is not a waiver: it needs no deviation
 `waiver` row, and the register reports it as "mutant not required at level `<level>`". Red-first
 and green are not relaxed at any level. For each Proof test the level covers, make the smallest change to the code that breaks the
 behaviour the test names (drop the idempotency key, invert the guard, skip the side effect), run
-that test, and restore the code. It must turn red: record `mutant | killed`. Run it as the
+that test, and restore the code. It must turn red: record `mutant | killed`. One mutant for each test is enough. Run it as the
 **mutant check** unit where the host can launch it — in a throwaway worktree at the
 implementation commit, never in the working tree; inline, do the same in a throwaway worktree.
 

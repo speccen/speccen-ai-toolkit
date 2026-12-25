@@ -272,7 +272,7 @@ them are plain YAML with no frontmatter, and you edit them by hand.
 
 The project file always lists every setting speccen offers. At the start of every session speccen
 checks it against the current template — its `version` and every key — and adds whatever a newer
-speccen introduced, with the value its absence means (`interactive`, `inherit`, `5`, `full`, `0`,
+speccen introduced, with the value its absence means (`interactive`, `inherit`, `5`, `standard`, `0`,
 `false`), and tells you which keys it added. It never changes a value you set, your comments or your
 order, and it never fills in a bundle file or a personal file — with one exception: the upgrade to
 version 6 rewrites `mode` + `stops` into one mode and `fixes` into `repairs:` (see below).
@@ -511,7 +511,7 @@ mode: autonomous
 
 `mode` and `repairs` have only a top-level value: your bundle file, then the bundle file, then your
 project file, then the project file, then the default (`interactive`; `repairs` 5, 2, 2). For
-`tests`, the phase's own value wins, then the top-level value, then `full`. `model` and `prototypes`
+`tests`, the phase's own value wins, then the top-level value, then `standard`. `model` and `prototypes`
 have only a phase value; without one, they are `inherit` and `0`.
 
 `inherit` counts as "not set here". A `lock: true` in the project file shuts out the bundle file
@@ -845,6 +845,8 @@ a goal of this project today.
   away, or deleted. Compliance responses are appended inside the same file, so a decision
   and its follow-through stay together and accumulate across iterations.
 - **Every test has a class, and the class decides when it is written and how long it lives.**
+  A test finds bugs; it cannot show that there are none. So every test names the bug it would
+  catch, and the review rounds stop when a review has no HIGH or CRITICAL finding.
   The Phase 04 **Test Plan** (Architect-approved) gives each test one class — `safety-net`,
   `proof-1` – `proof-3`, `logic` or `regression` — and starts from a default profile for the
   kind of request (feature, refactoring, fix). Phase 05 writes them in class order: Safety-net

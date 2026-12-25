@@ -310,11 +310,11 @@ Architect, not a reason to skip the profile.
 
 | ID | Target | Type | Class | Traces to | When | Retire when | What must be true |
 |---|---|---|---|---|---|---|---|
-| T-1 | [component / path the refactor touches] | integration | safety-net | plan Phase 2 | before | [the condition, e.g. "the refactor of X is merged"] | [today's behaviour, pinned] |
-| T-2 | [boundary flow] | integration | proof-1 | R-1 | first | — | [the scenario's THEN, as a check] |
-| T-3 | [invariant] | property | proof-2 | R-2 | first | — | [the invariant] — witness: T-4 |
-| T-4 | [the good path of R-2] | integration | proof-1 | R-2, witness of T-3 | first | — | [the good path can happen] |
-| T-5 | [pure calculation] | unit | logic | R-3 | after | — | [the rule] |
+| T-1 | [component / path the refactor touches] | integration | safety-net | plan Phase 2 | before | [the condition, e.g. "the refactor of X is merged"] | [today's behaviour, pinned] — catches: [the change the refactor could make by accident] |
+| T-2 | [boundary flow] | integration | proof-1 | R-1 | first | — | [the scenario's THEN, as a check] — catches: [the bug, and who it hurts] |
+| T-3 | [invariant] | property | proof-2 | R-2 | first | — | [the invariant] — witness: T-4 — catches: [the bug] |
+| T-4 | [the good path of R-2] | integration | proof-1 | R-2, witness of T-3 | first | — | [the good path can happen] — catches: [everything is refused] |
+| T-5 | [pure calculation] | unit | logic | R-3 | after | — | [the rule] — catches: [the bug] |
 | T-6 | [thing deliberately not tested] | — | none | — | — | — | none, because [legitimate reason] |
 
 - **ID** — `T-<n>`, unique in the bundle. Phase 05 puts the marker `<bundle id>/T-<n>` in the test.
@@ -322,7 +322,7 @@ Architect, not a reason to skip the profile.
   `model`, … — the *how*.
 - **Class** — the *why*: `safety-net`, `proof-1`, `proof-2`, `proof-3`, `logic`, `regression` or
   `none` (governing skill → **Tests**). Choose the class first; a test that cannot name its class
-  and what it proves is not planned.
+  and the bug it would catch is not planned.
   - Every requirement `R-<n>` of the specification has at least one `proof-*` row — except at level `none`.
   - A unit test is Proof only when it asserts observable behaviour and mocks nothing the project
     owns; otherwise it is `logic`, or it is not planned.
@@ -338,7 +338,9 @@ Architect, not a reason to skip the profile.
 - **When** — `before` (Safety-net only), `first` (every Proof and Regression test; a Logic test
   when the plan wants it red first) or `after`.
 - **What must be true** — stated as an outcome, from the contract and the scenario, never from
-  code that does not yet exist.
+  code that does not yet exist. It ends with `catches:` — the likely bug that turns this test red,
+  and who that bug hurts. One Proof row for each requirement is the start, and often enough: a
+  further row needs a different bug, and inputs that show the same bug go in one row.
 
 "None, because …" is a **valid, approved outcome** — forcing tests onto everything breeds
 useless tests. But it must be recorded with its reason, never silently omitted.
@@ -349,7 +351,8 @@ the `first` tests need — the interfaces, signatures, endpoints and types they 
 behaviour (`NotImplementedException`, `501`) — and tags each such checklist item `[seam]`.
 
 **Behaviours to cover (derived from the contract/requirement, not from code that does not yet
-exist):** list the concrete cases each test must establish — stated as *what must be true*.
+exist):** list the concrete cases each test must establish — stated as *what must be true*. List a
+case only when its bug is likely here and hurts someone; the rest goes under **Not covered**.
 Give particular weight to the layers an implementation is most likely to get subtly wrong:
 **error and failure behaviour** (which condition produces which failure, and what happens to
 state on failure — rollback, partial commit, trail entry), **side effects** (mail, audit log,
@@ -501,7 +504,7 @@ the structure and craft; do not imitate its non-STE prose voice.
 - **Requirements & acceptance scenarios** — see below. This is the **verifiable** core.
 
 **Requirements & acceptance scenarios (the verifiable spec).** A dedicated section stating
-each requirement and the concrete scenario that proves it — the `SHALL` / `WHEN–THEN` shape
+each requirement and the concrete scenario that shows it — the `SHALL` / `WHEN–THEN` shape
 (EARS / OpenSpec style). These are the **acceptance criteria**: they define *done*. The Phase
 04 Test Plan tests against them (each requirement's `R-<n>` id is what a Proof row traces to), and
 Phase 07 review checks them. Format:
@@ -512,7 +515,7 @@ Phase 07 review checks them. Format:
 ### Requirement R-<n>: <short title>
 The system SHALL <the required, testable behaviour>.
 
-#### Scenario: <what this proves>
+#### Scenario: <what this shows>
 - WHEN <condition / trigger>
 - THEN <the observable, checkable outcome>
 
@@ -522,6 +525,18 @@ The system SHALL <the required, testable behaviour>.
 Keep requirements grounded in Phase 01's intent and Phase 03's decisions — do not invent
 scope. If a requirement cannot be stated testably, that is a gap to flag to the Architect, not
 to paper over.
+
+**A requirement has a limit.** Do not write a claim that no finite check can settle: "never",
+"always" or "all" over an open set of inputs, such as "a text is never wrong". Split it into:
+
+1. a **design rule** that says what the system does, also with a case it does not know — "an unknown
+   form gives a gap", "a request without a valid token is rejected before the handler";
+2. the **named examples** that are checked;
+3. the **remaining risk**, listed under **Not covered** in the Test Plan.
+
+"All" is allowed over a closed set, for example the 17 kinds of a model. When the brief or a prompt
+makes an open claim, show the Architect the split; in a delegated mode, record it as a delegated
+decision. The split says what can be checked: it is not descoping, and it weakens no requirement.
 
 The specification is **cleanly linked**: it carries the `[Index]` nav bar, internal anchors,
 and bundle-relative links, the same as every bundle document. At close-out it graduates to the
@@ -622,6 +637,8 @@ Phase 04 output is complete when:
 - [ ] Risk mitigation table is populated
 - [ ] Test Plan is present as the exact scope table (ID, Target, Type, Class, Traces to, When, Retire when, What must be true), with behaviours to cover derived from the contract (error/failure, side effects, edges), the Not covered list, and qualitative coverage intent
 - [ ] Every test row has one class; every requirement `R-<n>` has a `proof-*` row (at level `none`: at least one `none` row says why); every `proof-2`/`proof-3` row names a `proof-1` witness; every `safety-net` row has a Retire when condition; `proof-3` rows only where the Architect asked
+- [ ] Every test row except a `none` row names the bug it catches; no two rows catch the same bug
+- [ ] No requirement makes an open claim ("never", "always", "all" over an open set); each one is split into a design rule, named examples and a remaining risk
 - [ ] The seams the `first` tests need are `[seam]` items in the plan's first implementation phase
 - [ ] `python skills/sdd/sdd-implementation/scripts/test_register.py plan {{FOLDER_NAME}}` exits 0 (it reads the plan and the specification; it writes nothing)
 - [ ] `doc-executive.md` and `doc-business.md` (forward-looking intent seeds) are written, `expandable: true`

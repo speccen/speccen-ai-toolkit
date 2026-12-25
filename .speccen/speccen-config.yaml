@@ -22,7 +22,7 @@ repairs:
 #   light     red-first and green for every Proof and Regression test; no mutant checks
 #   standard  mutant checks only for Proof tests of a fast type (unit, or the types the Test Plan lists)
 #   full      a mutant check for every Proof test
-tests: full
+tests: standard
 lock: false                  # true: no bundle file and no local file can change anything
 
 # Per phase. "inherit" means: use the level above, or the session's model.

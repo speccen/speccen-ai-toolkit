@@ -19,7 +19,7 @@ key is missing. If it is not current:
   above `phases:`. Inserting such a line is adding, not changing a comment.
 - **An added key keeps the effective setting unchanged**: it gets the value that means what its
   absence meant — `mode: interactive`, `repairs` with `gate: 5`, `tests: 2` and `retrospective: 2`,
-  `tests: full` and `lock: false` at the top; `inherit` for a phase's `tests` and `model`; `0` for
+  `tests: standard` and `lock: false` at the top; `inherit` for a phase's `tests` and `model`; `0` for
   `prototypes`; `false` for a phase's `lock`; and the built-in fallback for a tier under `models`.
   (Before version 6 the absence values also named `mode: gated`, `stops: ask` and `fixes: 5`.) So a phase's `model` is added as `inherit`, not as the
   template's tier — choosing a tier is the Architect's change to make.
@@ -76,10 +76,10 @@ An upgrade to version 3 adds `fixes: 5` at the top and `fixes: inherit` to the f
 take `stops`, and sets `version: 3`. An autonomous phase then makes up to five fix attempts; set
 `fixes: 1` to keep one.
 
-An upgrade to version 4 adds `tests: full` at the top, with its comment lines and the legend line,
+An upgrade to version 4 adds `tests: standard` at the top, with its comment lines and the legend line,
 and `tests: inherit` to `specification`, `implementation` and `retrospective`, and sets
-`version: 4`. `full` is the value absence meant, so no bundle changes behaviour; the template
-default `standard` applies to a new project file only, and moving a project to `standard` is the
+`version: 4`. `standard` is what absence means and what the template gives a new project file. A
+`tests: full` that an earlier upgrade wrote stays; moving that project to `standard` is the
 Architect's edit. The Step 0 line reads: "project config upgraded to version 4: added `tests`,
 `tests` on 3 phases".
 

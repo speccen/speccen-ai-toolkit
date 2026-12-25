@@ -108,7 +108,7 @@ class ConfigurationKeyTest(TextCase):
         conf = self.sec(GOVERNING, r"^Configuration$")
         row = table_row(conf, "`tests`")
         self.assertIsNotNone(row)
-        self.assertIn("`none` · `light` · `standard` · `full` (`full`)", row)
+        self.assertIn("`none` · `light` · `standard` · `full` (`standard`)", row)
         failsafe = fold(self.sec(GOVERNING, r"^Effective settings$"))
         self.assertIn("A `tests` value that is present but invalid counts as `full` at that level"
                       " — the deepest testing, never a shallower one.", failsafe)
