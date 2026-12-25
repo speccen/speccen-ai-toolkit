@@ -957,6 +957,7 @@ MEMBERS = {
     "Short": "public void M(Order order, C c, bool x) => SHORT;", "Twice": "public Task M(Order order) => _s.Run(() => _t.Run(async (a, i) => { BODY }, 1), () => { BODY });",
     "Old": "public Task M(Order order) => _s.Run(delegate { BODY });", "Made": "public object M(Order order) => new X { F = () => { BODY }, G = 1 };",
     "Cases": "public Task M(Order order, int k) => k switch { 1 => A(() => { BODY }), _ => B(async () => { BODY }) };", "Ctor": "public Svc(Order order, C c) : base(c) { BODY }",
+    "CtorBase": "public Svc(Order order) : base(order) => Run(() => { BODY });", "GenericMade": "public Task<T> M<T>(Order order) where T : class => Add(new Order { Status = OrderStatus.Approved }, () => { BODY });",
     "CtorShort": "public Svc(Order order) => _x = () => { BODY };", "Prop": "public int P { get { BODY } set { BODY } }", "PropShort": "public int P { get => R(() => { BODY }); init => _p = value; }",
     "PropLambda": "public Action P => () => { BODY };", "Field": "private readonly Action _f = () => { BODY };",
     "Fields": "private static readonly Dictionary<int, Action<Order>> _f = new() { [1] = order => { BODY }, [2] = order => SHORT };", "Index": "public int this[int i] { get { BODY } }",
@@ -1945,7 +1946,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                 self.assertGreater(len([r for r in model["rules"] if "Svc" in r["id"]]), 100 if kind == "Base" else 0, f"{layer} {kind}")
                 for r in model["rules"]:
                     m = re.search(r"\bSvc([A-Za-z]+)\d+\.", r["id"])
-                    if m and m[1] in ("Arrow", "Twice", "Old", "Generic", "Explicit", "Choice", "Chain", "Attribute") and r["kind"] in ("transition", "gate"):
+                    if m and m[1] in ("Arrow", "Twice", "Old", "Generic", "GenericMade", "CtorBase", "Explicit", "Choice", "Chain", "Attribute") and r["kind"] in ("transition", "gate"):
                         self.assertIn("dsl_gap", r, f"{r['id']}: {r.get('dsl')}")
 
     # 2026-12-24.rule_dsl_column/T-43
