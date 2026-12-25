@@ -1538,7 +1538,7 @@ public class OrderMap : IEntityTypeConfiguration<Order>
     def test_facts_that_are_not_certain_in_the_behaviour_layer(self):
         first = lambda what: f"if (a) {what} else if (b) await _orders.Cancel(1); else await _reviews.Flag(1);"
         hidden = {"This": "await this.Fulfil(order);", "Maybe": "_mail?.Send(1);", "Sure": "await _mail!.Send(1);", "Late": "_late.Value.Send(1);", "Each": "ids.ForEach(_mail.Send);",
-                  "Group": "_bus.Received += _mail.Send;", "Inherits": "Mailer.Send(1);"}
+                  "Group": "_bus.Received += _mail.Send;", "Handed": "order.Use(_mail);", "Inherits": "Mailer.Send(1);"}
         code = "".join(f"\n    public async Task {n}(Order order, List<long> ids, bool a, bool b)\n    {{\n        {first(x)}\n    }}\n" for n, x in hidden.items())
         code += "\n    public async Task Quiet(Order order, bool a, bool b)\n    {\n        " + first("order.Total = 1;") + "\n    }\n"
         quiet = {"Logs": '_logger.LogInformation("x {Id}", order.Id);', "Joins": 'var t = string.Join(",", ids);', "Pauses": "await Task.Delay(5);"}
@@ -2086,7 +2086,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
     def test_code_that_runs_without_its_name_and_a_bracket(self):
         tools = "public static class OrderTools { public static Task Undo(int id) => Task.CompletedTask; }\n"
         hidden = {"Name": "await Task.WhenAll(xs.Select(RefundAsync));", "This": "xs.ForEach(this.RefundAsync);", "Base": "xs.ForEach(Restore);", "Tool": "xs.ForEach(OrderTools.Undo);", "Choice": "Task.Run(k == 3 ? RefundAsync : null);", "Local": "xs.ForEach(Back);", "Variable": "await Task.Run(back);",
-                  "Pop": "while (undo.Count > 0) await undo.Pop()();", "Index": "await undo.ToArray()[0]();", "Field": "await _steps[order.Tier]();", "Ships": "await ships[0].Ship(1);", "First": "await ships.First().Ship(1);", "Map": "await map[k].Ship(1);"}
+                  "Pop": "while (undo.Count > 0) await undo.Pop()();", "Index": "await undo.ToArray()[0]();", "PopInvoke": "await undo.Pop().Invoke();", "Field": "await _steps[order.Tier]();", "Ships": "await ships[0].Ship(1);", "First": "await ships.First().Ship(1);", "Map": "await map[k].Ship(1);"}
         plain = {"None": "", "NameOf": "var n = nameof(RefundAsync);", "Method": "var h = HttpMethod.Get;", "Cast": "var c = (decimal)(k + 1);", "Status": "order.Status = OrderStatus.Placed;", "Ids": "ids.Add(1);", "Test": "if (k == 3) (order.Total, k) = (1, 2);"}
         before = "void Back(int id) { } var undo = new Stack<Func<Task>>(); Func<Task> back = () => Task.CompletedTask; var ships = new List<IShippingAccess> { _shipping }; var map = new Dictionary<int, IShippingAccess>(); var ids = new List<int>(); "
         forms = {"Branch": "if (k == 1) {{ await _mail.Send(1); }} else if (k == 2) {{ await _reviews.Flag(1); }} else {{ {0} }}", "Caught": "try {{ await _payments.Charge(1, 2); }} catch (PaymentFailedException) {{ {0} await _mail.Send(1); throw; }}",
