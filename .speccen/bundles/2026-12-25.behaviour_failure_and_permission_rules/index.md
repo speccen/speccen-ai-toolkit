@@ -63,6 +63,16 @@ type: Index
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Failure and permission rules built as planned; one deviation: four older expectations changed |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Both kinds of rule are built; 9 planned tests green, each seen red first; one local deviation |
 
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Working notes of the close-out, the binding check and the graduation proposal |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Two more kinds of rule in the behaviour layer; 3 ADRs and the graduation proposal wait for the Architect |
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | The toolkit shows which failures nobody handles and which operations have no authorization |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | See what happens when a step fails, and who can start an operation |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Failure and permission rules in the behaviour layer — scanner facts, rules, texts, pages |
+
 ### Phase 07 — Retrospective
 
 | File | Type | Status | Description |

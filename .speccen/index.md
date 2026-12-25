@@ -28,6 +28,7 @@ type: Index
 - [arch-ontology-components-behaviour](./features/2026-12-20.components_behaviour/node.md) — active
 - [behaviour-ontology-navigation](./features/2026-12-20.behaviour_ontology_navigation/node.md) — active
 - [Rule DSL column](./features/2026-12-24.rule_dsl_column/node.md) — active
+- [Behaviour failure and permission rules](./features/2026-12-25.behaviour_failure_and_permission_rules/node.md) — active
 
 ## Decisions
 - [Searches share the phase's `model` tier — no separate search key](./decisions/2026-11-05.code_search_tier.md) — active

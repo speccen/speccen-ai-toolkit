@@ -6,6 +6,7 @@ type: Log
 
 ## 2026-12-25
 
+- **17:16 — CLOSE-OUT → REFERENCE** — delegate gate check passed ([summary](./phase-06-close-out/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **17:15 — RETROSPECTIVE → CLOSE-OUT** — delegate gate check passed ([summary](./phase-07-retrospective/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **17:10 — RETROSPECTIVE PHASE** — retry now
 - **17:10 — RETROSPECTIVE → SPECIFICATION** — retrospective repair 1 of 2: F-1.1 and F-1.3 ([report](./phase-07-retrospective/retrospective-1.md)) · mode: factory (--mode factory)
