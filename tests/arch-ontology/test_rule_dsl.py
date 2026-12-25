@@ -958,6 +958,8 @@ MEMBERS = {
     "Short": "public void M(Order order, C c, bool x) => SHORT;", "Twice": "public Task M(Order order) => _s.Run(() => _t.Run(async (a, i) => { BODY }, 1), () => { BODY });",
     "Old": "public Task M(Order order) => _s.Run(delegate { BODY });", "Made": "public object M(Order order) => new X { F = () => { BODY }, G = 1 };",
     "Cases": "public Task M(Order order, int k) => k switch { 1 => A(() => { BODY }), _ => B(async () => { BODY }) };", "Ctor": "public Svc(Order order, C c) : base(c) { BODY }",
+    "Region": "#region Orders => Mail\n    public async Task M(Order order, C c, bool x) { BODY }\n    #endregion", "Inject": "[Inject] public Svc(Order order, C c, bool x) : base(o => o.UseIt(), Of(() => c)) { BODY }",
+    "Delegate": "[Inject] public Svc(Order order, C c, bool x) : base(delegate { BODY }) { }", "DelegateArg": "[Inject] public Svc(Order order, C c, bool x) : base(c, delegate (int i) { BODY }) { }",
     "CtorBase": "public Svc(Order order) : base(order) => Run(() => { BODY });", "GenericMade": "public Task<T> M<T>(Order order) where T : class => Add(new Order { Status = OrderStatus.Approved }, () => { BODY });",
     "CtorShort": "public Svc(Order order) => _x = () => { BODY };", "Prop": "public int P { get { BODY } set { BODY } }", "PropShort": "public int P { get => R(() => { BODY }); init => _p = value; }",
     "PropLambda": "public Action P => () => { BODY };", "Field": "private readonly Action _f = () => { BODY };",
@@ -1930,25 +1932,34 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
     # 2026-12-24.rule_dsl_column/T-46
     def test_each_statement_in_each_member(self):
         act, call, statements, members = "order.Status = OrderStatus.Approved;", "await _mail.Send(order.Id);", STATEMENTS, MEMBERS
-        def types(kind):
-            out = []
+        def types(rule):
+            out = [f"public class SvcRules{i} : {base} {{ public SvcRules{i}(IClock c) : base({with_}) {{ {rule} }} }}" for i, with_ in enumerate(("c", "o => o.Now", "Opt.With(o => o.Now), c"))]
             for n, member in members.items():
                 for i, text in enumerate(statements):
                     text = text.replace("ACT", act).replace("CALL", call)
                     short = text.rstrip(";") if text.count(";") == 1 and "{" not in text else f"Run(() => {{ {text} }})"
-                    out.append(f"public class Svc{n}{i}Manager : {kind}\n{{\n    private readonly IMailAccess _mail;\n    " + member.replace("Svc", f"Svc{n}{i}Manager").replace("BODY", text).replace("SHORT", short) + "\n}\n")
+                    out.append(f"public class Svc{n}{i}Manager : Base\n{{\n    private readonly IMailAccess _mail;\n    " + member.replace("Svc", f"Svc{n}{i}Manager").replace("BODY", text).replace("SHORT", short) + "\n}\n")
             return "\n".join(out)
-        for kind in ("Base", "DbContext"):
-            for layer, least in (("domain", 200), ("behaviour", 30)):
-                if layer == "domain":
-                    model = self.domain("", lambda text: text + "\n" + types(kind))
-                else:
-                    model = self.behaviour("", {"Managers/All.cs": "namespace Shop.Managers;\n" + types(kind)})
-                self.assertGreater(len([r for r in model["rules"] if "Svc" in r["id"]]), least if kind == "Base" else 0, f"{layer} {kind}")
-                for r in model["rules"]:
-                    m = re.search(r"\bSvc([A-Za-z]+)\d+Manager\.", r["id"])
-                    if m and m[1] in ("Arrow", "Twice", "Old", "Generic", "GenericMade", "CtorBase", "Explicit", "Choice", "Chain", "Attribute") and r["kind"] in ("transition", "gate"):
+        base = "AbstractValidator<PlaceOrderRequest>"
+        for layer, least in (("domain", 200), ("behaviour", 30)):
+            code = types("RuleFor(x => x.CustomerId).NotEmpty();")
+            model = self.domain("", lambda text: text + "\n" + code) if layer == "domain" else self.behaviour("", {"Managers/All.cs": "namespace Shop.Managers;\n" + code})
+            self.assertGreater(len([r for r in model["rules"] if "Svc" in r["id"]]), least, layer)
+            has = {}
+            for r in model["rules"]:
+                m = re.search(r"\bSvc([A-Za-z]+)(\d+)Manager\.", r["id"])
+                if m and r["kind"] in ("transition", "gate"):
+                    has[m[1], int(m[2])] = r.get("dsl")
+                    if m[1] in ("Arrow", "Twice", "Old", "Generic", "GenericMade", "CtorBase", "Explicit", "Choice", "Chain", "Attribute", "Delegate", "DelegateArg"):
                         self.assertIn("dsl_gap", r, f"{r['id']}: {r.get('dsl')}")
+            for (n, i), text in has.items():  # a body is a body, also after a `=>` in a base call or in the name of a region
+                if n == "Block":
+                    for other in ("Region", "Inject") if layer == "domain" else ("Region",):
+                        self.assertEqual(text is None, has[other, i] is None, f"{layer} {other} {i}")
+            if layer == "behaviour":
+                checks = [r for r in model["rules"] if "SvcRules" in json.dumps(r)]
+                self.assertTrue(checks)
+                self.assertEqual([r.get("dsl_gap") for r in checks], [None] * len(checks))
 
     # 2026-12-24.rule_dsl_column/T-43
     def test_a_deleted_row_that_does_not_always_stay(self):
