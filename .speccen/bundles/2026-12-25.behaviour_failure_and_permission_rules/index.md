@@ -49,7 +49,7 @@ type: Index
 
 | File | Type | Status | Description |
 |---|---|---|---|
-| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Four-phase plan — seams and tests, scanner, model and texts, pages with sample and documents; 9 requirements, 9 proof-1 tests at level standard |
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Four-phase plan — seams and tests, scanner, model and texts, pages with sample and documents; 9 requirements, 9 proof-1 tests at level standard; repair 1 adds two regression tests |
 | [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Four-phase plan, 9 requirements, 9 proof-1 tests at level standard; no new placeholder |
 | [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — the toolkit shows failures that nobody handles and operations that are open by mistake |
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — see what an operation does when a step fails, and who can start it |
@@ -62,6 +62,12 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Failure and permission rules built as planned; one deviation: four older expectations changed |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Both kinds of rule are built; 9 planned tests green, each seen red first; one local deviation |
+
+### Phase 07 — Retrospective
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [retrospective-1](./phase-07-retrospective/retrospective-1.md) | Retrospective | COMPLETE | Iteration 1 — 3 high, 4 medium, 2 low; overloads and second implementations are the weak point |
 
 ## Files
 

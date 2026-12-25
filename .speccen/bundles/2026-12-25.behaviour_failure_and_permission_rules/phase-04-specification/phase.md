@@ -2,7 +2,7 @@
 type: Phase
 phase: "04 — Specification"
 status: COMPLETE
-description: Four-phase plan — seams and tests, scanner, model and texts, pages with sample and documents; 9 requirements, 9 proof-1 tests at level standard
+description: Four-phase plan — seams and tests, scanner, model and texts, pages with sample and documents; 9 requirements, 9 proof-1 tests at level standard; repair 1 adds two regression tests
 ---
 
 <a id="phase-top"></a>
@@ -141,8 +141,19 @@ Test Plan — kind feature, profile default, level standard.
 | T-7 | calls with `this.` | integration | proof-1 | R-7 | first | — | both styles give the same rule ids — catches: a codebase in this style gets no rules, without a message |
 | T-8 | pages, view, index and counts | integration | proof-1 | R-8 | first | — | both kinds in each output — catches: a kind in the JSON that no page shows |
 | T-9 | the sample | integration | proof-1 | R-9 | first | — | the seven cases, and every earlier id with its text — catches: a changed id that makes certifications stale |
+| T-10 | overloads with different results | integration | regression | R-1 | first | — | seven pairs of overloads and a call: only a certain call of the overload with a fault gives "ignored" — catches: correct code is accused, or a lost save is hidden (F-1.1) |
+| T-11 | two implementations of one contract | integration | regression | R-5 | first | — | each open operation of each component is listed once, with its own count — catches: a second class hides an open operation (F-1.3) |
 
 Mutant checks: required none; not required T-1, T-2, T-3, T-4, T-5, T-6, T-7, T-8, T-9 (each runs the commands on source files, so its type is not fast).
+
+<a id="retrospective-repair-1"></a>
+## Retrospective repair 1
+
+Trigger: [F-1.1](../phase-07-retrospective/retrospective-1.md#f-1-1) and [F-1.3](../phase-07-retrospective/retrospective-1.md#f-1-3). Decisions: [DD-8](../decisions.md#dd-8), [DD-9](../decisions.md#dd-9), [DD-10](../decisions.md#dd-10). No requirement, scenario or test becomes weaker; two scenarios and two tests are new. Fence check: no fence is touched, because no id and no text form changes.
+
+- [x] Write T-10 and T-11; each is red for the right reason
+- [x] `behaviour_model.py`: the overloads that fit a call; one list of members for each component
+- [x] The limits in the skill; samples, full suite
 
 <a id="not-covered"></a>
 **Not covered:**

@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-25
 
+- **17:10 — RETROSPECTIVE PHASE** — retry now
+- **17:10 — RETROSPECTIVE → SPECIFICATION** — retrospective repair 1 of 2: F-1.1 and F-1.3 ([report](./phase-07-retrospective/retrospective-1.md)) · mode: factory (--mode factory)
 - **16:45 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **16:13 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **16:13 — COMPLIANCE & REVIEW → SPECIFICATION** — delegate gate check passed ([summary](./phase-03-compliance-review/summary.md#delegate-gate-check)) · mode: factory (--mode factory)

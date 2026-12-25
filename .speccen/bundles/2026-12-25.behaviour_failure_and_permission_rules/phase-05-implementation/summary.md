@@ -17,7 +17,7 @@ description: Both kinds of rule are built; 9 planned tests green, each seen red 
 
 **Outcome:** the behaviour layer finds both kinds → [full detail](./phase.md#implementation-summary)
 
-**Tests:** 9 planned, 9 green, none waived → [test-register.md](../test-register.md)
+**Tests:** 11 planned (9 proof-1, 2 regression), 11 green, none waived → [test-register.md](../test-register.md)
 
 **Deviations:** 1, decided by the delegate → [detail](./phase.md#deviations)
 

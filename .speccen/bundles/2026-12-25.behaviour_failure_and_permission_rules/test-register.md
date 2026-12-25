@@ -1,6 +1,6 @@
 ---
 type: TestRegister
-description: 9 planned tests (9 proof-1); 0 open divergences
+description: 11 planned tests (9 proof-1, 2 regression); 0 open divergences
 ---
 
 # 2026-12-25.behaviour_failure_and_permission_rules — Test register
@@ -16,12 +16,14 @@ description: 9 planned tests (9 proof-1); 0 open divergences
 | T-1 | proof-1 | integration | R-1 | first | — | `tests/arch-ontology/test_failure_and_permission.py:110` | — | red | pass | mutant not required at level standard |
 | T-2 | proof-1 | integration | R-2 | first | — | `tests/arch-ontology/test_failure_and_permission.py:123` | — | red | pass | mutant not required at level standard |
 | T-3 | proof-1 | integration | R-3 | first | — | `tests/arch-ontology/test_failure_and_permission.py:143` | — | red | pass | mutant not required at level standard |
-| T-4 | proof-1 | integration | R-4 | first | — | `tests/arch-ontology/test_failure_and_permission.py:182` | — | red | pass | mutant not required at level standard |
-| T-5 | proof-1 | integration | R-5 | first | — | `tests/arch-ontology/test_failure_and_permission.py:197` | — | red | pass | mutant not required at level standard |
+| T-4 | proof-1 | integration | R-4 | first | — | `tests/arch-ontology/test_failure_and_permission.py:204` | — | red | pass | mutant not required at level standard |
+| T-5 | proof-1 | integration | R-5 | first | — | `tests/arch-ontology/test_failure_and_permission.py:219` | — | red | pass | mutant not required at level standard |
 | T-6 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_failure_and_permission.py:154` | — | red | pass | mutant not required at level standard |
 | T-7 | proof-1 | integration | R-7 | first | — | `tests/arch-ontology/test_failure_and_permission.py:170` | — | red | pass | mutant not required at level standard |
-| T-8 | proof-1 | integration | R-8 | first | — | `tests/arch-ontology/test_failure_and_permission.py:210` | — | red | pass | mutant not required at level standard |
-| T-9 | proof-1 | integration | R-9 | first | — | `tests/arch-ontology/test_failure_and_permission.py:225` | — | red | pass | mutant not required at level standard |
+| T-8 | proof-1 | integration | R-8 | first | — | `tests/arch-ontology/test_failure_and_permission.py:249` | — | red | pass | mutant not required at level standard |
+| T-9 | proof-1 | integration | R-9 | first | — | `tests/arch-ontology/test_failure_and_permission.py:264` | — | red | pass | mutant not required at level standard |
+| T-10 | regression | integration | R-1 | first | — | `tests/arch-ontology/test_failure_and_permission.py:181` | — | red | pass | — |
+| T-11 | regression | integration | R-5 | first | — | `tests/arch-ontology/test_failure_and_permission.py:231` | — | red | pass | — |
 
 ## Mutant not required
 

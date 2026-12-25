@@ -111,6 +111,74 @@ description: Delegated decisions and fence records — review, adopt or override
 | **ADR** | none — local |
 | **Status** | DELEGATED |
 
+<a id="dd-7"></a>
+## DD-7 — Four older expectations change
+
+|     | Info |
+| --- | --- |
+| **Phase** | Implementation |
+| **When** | 2026-12-25 17:10 UTC |
+| **Question** | May the expectations of four older assertions change? |
+| **Interview question** | — (Deviation 1) |
+| **Decision** | Decided under delegation (factory): yes: one becomes stricter, and three follow from the new rules and the larger sample |
+| **Basis** | [Deviation 1](./phase-05-implementation/phase.md#deviations) |
+| **Alternatives** | keep the sample small, so that it shows no failure or permission rule |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-8"></a>
+## DD-8 — The number of arguments selects the overload
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-25 17:10 UTC |
+| **Question** | Which result type does a call have when the method has overloads? [F-1.1](./phase-07-retrospective/retrospective-1.md#f-1-1) |
+| **Interview question** | — (finding F-1.1) |
+| **Decision** | Decided under delegation (factory): the result types of all overloads that take the number of arguments. When only some of them can hold a fault, there is no rule and one line says that the scan cannot tell. New scenario in R-1; T-10 |
+| **Basis** | brief, "Limits": a wrong "ignored" is worse than a missing one; R-1, second scenario |
+| **Alternatives** | compare the types of the arguments, which the scanner does not know for each expression |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-9"></a>
+## DD-9 — Each implementation of a contract is counted by itself
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-25 17:10 UTC |
+| **Question** | Which operations are compared when two components have one contract? [F-1.3](./phase-07-retrospective/retrospective-1.md#f-1-3) |
+| **Interview question** | — (finding F-1.3) |
+| **Decision** | Decided under delegation (factory): each component has its own list and count. An operation is listed when any implementation of the contract has the attribute. New scenario in R-5; T-11 |
+| **Basis** | R-5: "when another operation of its contract has one" |
+| **Alternatives** | compare only inside one component, which hides a class that has no attribute at all |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-10"></a>
+## DD-10 — Three limits are written in the skill, not repaired
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-25 17:10 UTC |
+| **Question** | What happens with [F-1.2](./phase-07-retrospective/retrospective-1.md#f-1-2), [F-1.4](./phase-07-retrospective/retrospective-1.md#f-1-4) and [F-1.5](./phase-07-retrospective/retrospective-1.md#f-1-5)? |
+| **Interview question** | — (findings F-1.2, F-1.4, F-1.5) |
+| **Decision** | Decided under delegation (factory): "What it cannot see" names them. F-1.2 is older than this change and touches all kinds of rules; the other two are MEDIUM. The pull request names all three |
+| **Basis** | governing skill → Factory: out-of-scope findings, and MEDIUM and below, start no repair |
+| **Alternatives** | repair them now, which makes the change larger without a decision of the Architect |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
 <a id="fr-1"></a>
 ## FR-1 — five new rule kinds
 

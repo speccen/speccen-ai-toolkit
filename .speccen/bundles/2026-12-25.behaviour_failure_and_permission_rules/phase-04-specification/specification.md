@@ -99,6 +99,10 @@ The system SHALL make a `failure` rule with `does: ignore`, and a line under "Ne
 - WHEN `await _mail.Send(id);` and `Send` returns `Task`
 - THEN there is no failure rule and no line
 
+#### Scenario: overloads with different results
+- WHEN `Save(Order)` returns `Task<Outcome<Order>>`, `Save(Order, bool)` returns `Task`, and the code calls `await _orders.Save(order, true);`
+- THEN there is no failure rule and no line; when the number of arguments fits both kinds of overload, there is no rule and one line says that the scan cannot tell
+
 ### Requirement R-2: A returned or translated fault is a rule
 The system SHALL make a `failure` rule with `return` or `translate` for a fault that the caller returns, or that it replaces with another value or exception.
 
@@ -150,6 +154,10 @@ The system SHALL list an operation without an authorization attribute when anoth
 #### Scenario: nobody has one, or it is anonymous
 - WHEN no member has the attribute; or the member has `[AllowAnonymous]`
 - THEN there is no line
+
+#### Scenario: two implementations of one contract
+- WHEN two components have the same contract, and only one of them has the attribute on an operation
+- THEN the operation of the other component is listed, with the count of that component
 
 ### Requirement R-6: An uncertain use is named, not judged
 The system SHALL make no failure rule when a result that can hold a fault is used in a form outside the closed list, and list the call as not certain.

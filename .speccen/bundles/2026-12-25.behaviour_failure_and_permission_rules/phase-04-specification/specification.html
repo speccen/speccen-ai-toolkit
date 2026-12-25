@@ -60,6 +60,8 @@ body{font-family:system-ui,sans-serif;margin:24px;line-height:1.5;color:var(--fg
 <ul><li>WHEN <code>await _orders.Save(order);</code> and <code>Save</code> returns <code>Task&lt;Outcome&lt;Order&gt;&gt;</code></li><li>THEN the rule <code>failure:&lt;From&gt;-&gt;&lt;To&gt;@fault</code> has <code>does: ignore</code>, its DSL text ends with <code>on fault:</code> and <code>ignore</code>, and the list names the call and its line</li></ul>
 <h4>Scenario: a call that returns no fault type</h4>
 <ul><li>WHEN <code>await _mail.Send(id);</code> and <code>Send</code> returns <code>Task</code></li><li>THEN there is no failure rule and no line</li></ul>
+<h4>Scenario: overloads with different results</h4>
+<ul><li>WHEN <code>Save(Order)</code> returns <code>Task&lt;Outcome&lt;Order&gt;&gt;</code>, <code>Save(Order, bool)</code> returns <code>Task</code>, and the code calls <code>await _orders.Save(order, true);</code></li><li>THEN there is no failure rule and no line; when the number of arguments fits both kinds of overload, there is no rule and one line says that the scan cannot tell</li></ul>
 <h3>Requirement R-2: A returned or translated fault is a rule</h3>
 <p>The system SHALL make a <code>failure</code> rule with <code>return</code> or <code>translate</code> for a fault that the caller returns, or that it replaces with another value or exception.</p>
 <h4>Scenario: return</h4>
@@ -88,6 +90,8 @@ body{font-family:system-ui,sans-serif;margin:24px;line-height:1.5;color:var(--fg
 <ul><li>WHEN two members have <code>[Authorize]</code>, one has nothing</li><li>THEN one line names that operation, its line, the contract and "2 of 3"</li></ul>
 <h4>Scenario: nobody has one, or it is anonymous</h4>
 <ul><li>WHEN no member has the attribute; or the member has <code>[AllowAnonymous]</code></li><li>THEN there is no line</li></ul>
+<h4>Scenario: two implementations of one contract</h4>
+<ul><li>WHEN two components have the same contract, and only one of them has the attribute on an operation</li><li>THEN the operation of the other component is listed, with the count of that component</li></ul>
 <h3>Requirement R-6: An uncertain use is named, not judged</h3>
 <p>The system SHALL make no failure rule when a result that can hold a fault is used in a form outside the closed list, and list the call as not certain.</p>
 <h4>Scenario: stored or passed on</h4>
