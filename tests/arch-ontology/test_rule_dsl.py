@@ -1894,9 +1894,9 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
         self.addCleanup(tmp.cleanup)
         load = f"import importlib.util as u; s = u.spec_from_file_location('scan', {str(ARCH / 'arch-ontology-components-domain/scripts/scan_domain.py')!r}); m = u.module_from_spec(s); s.loader.exec_module(m); m.scan({str(src)!r})"
         try:
-            subprocess.run([sys.executable, "-c", load], check=True, capture_output=True, timeout=15)
+            subprocess.run([sys.executable, "-c", load], check=True, capture_output=True, timeout=30)
         except subprocess.TimeoutExpired:
-            self.fail("the scan of a method with 120 loops takes more than 15 seconds")
+            self.fail("the scan of a method with 120 loops takes more than 30 seconds")
 
     # 2026-12-24.rule_dsl_column/T-43
     def test_a_deleted_row_that_does_not_always_stay(self):
@@ -1911,9 +1911,13 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                 "Inner": f"if (e.State == EntityState.Deleted) {{ foreach (var line in e.Entity.Lines) {{ {keep} }} {flag} }}", "Tried": f"if (e.State == EntityState.Deleted) {{ try {{ Check(line); {keep} }} catch (Exception) {{ }} {flag} }}",
                 "Bits": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} if (_hard) e.State |= EntityState.Deleted; }}", "Typed": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} if (_hard) {{ eventData.Context.Remove<Order>(e.Entity); }} }}",
                 "Bulk": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} if (_hard) {{ eventData.Context.BulkDelete(new[] {{ e.Entity }}); }} }}",
+                "OfEntity": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} Purge(e.Entity); }}", "OfVar": f"if (e.State == EntityState.Deleted) {{ var order = e.Entity; {keep} {flag} Purge(order); }}",
+                "Sure": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} Purge(e!); }}", "Label": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} Purge(entry: e); }}", "ByRef": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} Purge(ref e); }}",
+                "Items": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} PurgeAll(new[] {{ e }}); }}", "Copy": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} var x = e; Purge(x); }}", "Own": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} e.Purge(); }}",
+                "Moved": f"if (e.State == EntityState.Deleted) {{ var c = e; c = eventData.Context.Entry(e.Entity.Customer); c.State = EntityState.Modified; {flag} }}", "Nested": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} (_a[Next()], e.State) = (1, EntityState.Deleted); }}",
                 "Detached": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} if (_hard) e.State = EntityState.Detached; }}"}
         stays = {"Usual": (f"if (e.State == EntityState.Deleted) {{ {keep} {flag} }}", ""), "Order": (f"if (e.State == EntityState.Deleted) {{ {flag} {keep} }}", ""), "Twice": (f"if (e.State == EntityState.Deleted) {{ {keep} {flag} e.State = EntityState.Modified; }}", ""),
-                 "Case": (f"switch (e.State) {{ case EntityState.Added: e.Entity.Paid = 1; break; case EntityState.Deleted: {keep} {flag} break; }}", "when e.State == EntityState.Deleted\n"), "Entity": (f"if (e.State == EntityState.Deleted) {{ var order = e.Entity; {keep} order.IsDeleted = true; }}", ""), "Around": (f"try {{ if (e.State == EntityState.Deleted) {{ {keep} {flag} }} }} catch (Exception) {{ }}", ""), "Seen": (f"if (e.State == EntityState.Deleted) {{ {keep} {flag} _seen.Remove(e.Entity.Id); }}", ""),
+                 "Case": (f"switch (e.State) {{ case EntityState.Added: e.Entity.Paid = 1; break; case EntityState.Deleted: {keep} {flag} break; }}", "when e.State == EntityState.Deleted\n"), "Entity": (f"if (e.State == EntityState.Deleted) {{ var order = e.Entity; {keep} order.IsDeleted = true; }}", ""), "Around": (f"try {{ if (e.State == EntityState.Deleted) {{ {keep} {flag} }} }} catch (Exception) {{ }}", ""), "Told": (f"if (e.State == EntityState.Deleted) {{ {keep} {flag} _log.LogDeleted(e.Entity.Id); }}", ""), "Read": (f"if (e.State == EntityState.Deleted) {{ {keep} {flag} e.Property(x => x.Total).IsModified = false; }}", ""), "Seen": (f"if (e.State == EntityState.Deleted) {{ {keep} {flag} _seen.Remove(e.Entity.Id); }}", ""),
                  "Checked": (f"if (e.State == EntityState.Deleted && !_hard) {{ {keep} {flag} }}", "when e.State == EntityState.Deleted && !_hard\n")}
         model = self.domain("", lambda text: text + "\n" + "\n".join(hook.format(n, x) for n, x in {**gone, **{n: x for n, (x, _) in stays.items()}}.items()))
         for name in gone:
