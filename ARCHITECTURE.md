@@ -245,6 +245,7 @@ graduate into a permanent, repo-native store at the repo root:
 ├── audits/        KEPT · maturity audit runs, oldest = <date>.baseline, + history.md
 ├── documentation/ KEPT · code-documentation output (html + md), one folder per feature, listed in index.md
 ├── reviews/       KEPT · code-review runs, one folder per review, one run-<UTC>/ per run
+├── factory/       GENERATED · the published software factory dashboard, replaced at every publish
 └── bundles/       DISPOSABLE · one folder per workflow run (perishes after merge)
 ```
 

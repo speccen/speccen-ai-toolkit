@@ -115,7 +115,9 @@ built and passed — not on a plan.
 6. **Residue scan.** Search every tracked file outside the bundle folder for the bundle path, the bundle id and the markers
    of the removed tests. Expected hits: the feature node's **Origin bundle** row and the
    `origin:` lines of graduated entries (plain text, written to outlive the bundle), the
-   graduated `test-register.md`, and the markers of the tests that stay. Report every other hit —
+   graduated `test-register.md`, the markers of the tests that stay, and the published software factory
+   dashboard (`.speccen/factory/`, or `.factory/` in an older setup): generated data that names bundles; never
+   edit it, the next publish replaces it. Report every other hit —
    a link from another bundle, a README, a CI file — and fix it in the worktree only if it is a
    reference to something this rehearsal removed.
 7. Commit in the worktree branch — one commit, the message from Step 5. Keep the diff and the

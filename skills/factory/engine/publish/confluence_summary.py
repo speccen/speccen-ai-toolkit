@@ -22,7 +22,7 @@ def fallback_link(cfg):
         return pub["dashboardUrl"], "Open the full Software Factory Dashboard"
     remote = cfg.get("remoteUrl", "")
     if "dev.azure.com" in remote or "visualstudio.com" in remote:
-        path = "/" + pub.get("gitFolder", ".factory/dashboard").strip("/") + "/index.html"
+        path = "/" + pub.get("gitFolder", ".speccen/factory/dashboard").strip("/") + "/index.html"
         branch = pub.get("auditBranch", "factory/dashboard")
         query = urllib.parse.urlencode({"path": path, "version": "GB" + branch})
         return f"{remote}?{query}", "The dashboard page in the repository (download index.html to view it)"

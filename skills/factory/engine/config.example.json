@@ -53,7 +53,7 @@
     "confluenceSpaceKey": null,
     "confluencePageId": null,
     "dashboardUrl": null,
-    "gitFolder": ".factory/dashboard",
+    "gitFolder": ".speccen/factory/dashboard",
     "auditBranch": "factory/dashboard",
     "runBranchPrefix": "factory/dashboard-run/"
   }
