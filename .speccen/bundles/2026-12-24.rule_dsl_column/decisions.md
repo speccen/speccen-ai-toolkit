@@ -58,7 +58,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `binding (B-1)` — B-1: every rule layer must use these modules |
 | **ADR** | [2026-12-24.rule_dsl_modules](./adrs/2026-12-24.rule_dsl_modules.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 08:12) |
 
 <a id="dd-4"></a>
 ## DD-4 — A rule has `dsl` or `dsl_gap`
@@ -75,7 +75,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed |
 | **Reach** | `binding (B-1)` — B-1: every reader and later rule skill uses these keys |
 | **ADR** | [2026-12-24.dsl_or_dsl_gap](./adrs/2026-12-24.dsl_or_dsl_gap.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2, R/3 (log.md 2026-12-25 08:12) |
 
 <a id="dd-5"></a>
 ## DD-5 — Four statements for the state kinds
@@ -92,7 +92,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed |
 | **Reach** | `binding (B-1, B-4)` — B-1: later rule layers write these kinds in the same way; B-4: statements that the approved grammar does not have |
 | **ADR** | [2026-12-24.statements_for_state_kinds](./adrs/2026-12-24.statements_for_state_kinds.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2, R/3 (log.md 2026-12-25 08:12) |
 
 <a id="dd-6"></a>
 ## DD-6 — Ids and facts of the five new kinds
@@ -109,7 +109,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed |
 | **Reach** | `binding (B-1, B-6)` — B-1: certifications and later scanners use these ids; B-6: extends `2026-12-19.fixed_rule_kinds_additive` |
 | **ADR** | [2026-12-24.five_new_rule_kinds](./adrs/2026-12-24.five_new_rule_kinds.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2, R/3 (log.md 2026-12-25 08:12) |
 
 <a id="dd-7"></a>
 ## DD-7 — Own checker for a part of CEL
@@ -126,7 +126,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed |
 | **Reach** | `binding (B-1, B-4)` — B-1: every DSL text is checked by this parser; B-4: the first expression parser in the toolkit |
 | **ADR** | [2026-12-24.own_cel_checker](./adrs/2026-12-24.own_cel_checker.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2, R/3 (log.md 2026-12-25 08:12) |
 
 <a id="dd-8"></a>
 ## DD-8 — Missing values
@@ -143,7 +143,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed |
 | **Reach** | `binding (B-1)` — B-1: every later conversion follows it |
 | **ADR** | [2026-12-24.missing_values_in_the_dsl](./adrs/2026-12-24.missing_values_in_the_dsl.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2, R/3 (log.md 2026-12-25 08:12) |
 
 <a id="dd-9"></a>
 ## DD-9 — The conversion never guesses
@@ -160,7 +160,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed |
 | **Reach** | `binding (B-1)` — B-1: later scanners must follow it |
 | **ADR** | [2026-12-24.conversion_never_guesses](./adrs/2026-12-24.conversion_never_guesses.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2, R/3 (log.md 2026-12-25 08:12) |
 
 <a id="dd-10"></a>
 ## DD-10 — Two columns inside the rule tables
@@ -398,7 +398,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed |
 | **Reach** | `binding (B-1)` — B-1: later scanners must record these facts |
 | **ADR** | [2026-12-24.facts_that_keep_a_text_exact](./adrs/2026-12-24.facts_that_keep_a_text_exact.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2, R/3 (log.md 2026-12-25 08:12) |
 
 <a id="dd-14"></a>
 ## DD-14 — Details of the grammar
@@ -415,7 +415,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed |
 | **Reach** | `binding (B-1)` — B-1: every DSL text follows them |
 | **ADR** | [2026-12-24.grammar_details_of_the_rule_dsl](./adrs/2026-12-24.grammar_details_of_the_rule_dsl.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2, R/3 (log.md 2026-12-25 08:12) |
 
 <a id="dd-15"></a>
 ## DD-15 — STE templates of the new kinds
@@ -522,7 +522,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="fr-17"></a>
 ## FR-17 — format changes stay additive (deviation 1)
@@ -581,7 +581,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-19"></a>
 ## DD-19 — The path also counts for gates, routes, reactions and derived arguments
@@ -598,7 +598,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-20"></a>
 ## DD-20 — A check in a block of a validator is a gap
@@ -615,7 +615,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-21"></a>
 ## DD-21 — A `throw` is certain only as the last statement of the catch block
@@ -632,7 +632,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-22"></a>
 ## DD-22 — A later catch clause is a gap
@@ -649,7 +649,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-23"></a>
 ## DD-23 — A condition inside an expression is a gap
@@ -666,7 +666,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-24"></a>
 ## DD-24 — SQL functions without parentheses are not columns
@@ -683,7 +683,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-25"></a>
 ## DD-25 — Findings below HIGH that this repair also corrects
@@ -700,7 +700,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="fr-20"></a>
 ## FR-20 — format changes stay additive (repair 1)
@@ -759,7 +759,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-27"></a>
 ## DD-27 — Only a value that is exactly a call is the result of that call
@@ -776,7 +776,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-28"></a>
 ## DD-28 — A `case` after a `case … when` of the same value is a gap
@@ -793,7 +793,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-29"></a>
 ## DD-29 — A property that can be missing keeps its `?`
@@ -810,7 +810,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-30"></a>
 ## DD-30 — A check has its own path
@@ -827,7 +827,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-31"></a>
 ## DD-31 — A `reaction` needs a state change that is certain
@@ -844,7 +844,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-32"></a>
 ## DD-32 — Findings below HIGH, and own checks, that this repair also corrects
@@ -861,7 +861,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="fr-23"></a>
 ## FR-23 — format changes stay additive (repair 2)
@@ -920,7 +920,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="fr-26"></a>
 ## FR-26 — format changes stay additive (own searches)
@@ -965,7 +965,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-35"></a>
 ## DD-35 — A lambda is certain only for a known list of methods
@@ -982,7 +982,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-36"></a>
 ## DD-36 — A text between quotes keeps its spaces
@@ -999,7 +999,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-37"></a>
 ## DD-37 — A `route` states each branch in full or has a gap
@@ -1016,7 +1016,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-38"></a>
 ## DD-38 — The head of a statement can leave, and some calls always throw
@@ -1033,7 +1033,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-39"></a>
 ## DD-39 — The time for a scan
@@ -1050,7 +1050,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="fr-28"></a>
 ## FR-28 — format changes stay additive (repair 3)
@@ -1123,7 +1123,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="fr-32"></a>
 ## FR-32 — code layer stdlib scanner (repair 3)
@@ -1168,7 +1168,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-42"></a>
 ## DD-42 — A save hook has a text only when the code takes every row
@@ -1185,7 +1185,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-43"></a>
 ## DD-43 — A `throw` in an earlier lambda can leave the method
@@ -1202,7 +1202,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-44"></a>
 ## DD-44 — A name in a pattern has white space at one place only
@@ -1219,7 +1219,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="fr-34"></a>
 ## FR-34 — format changes stay additive (repair 4)
@@ -1264,7 +1264,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-46"></a>
 ## DD-46 — `keepRow` needs a hook that keeps the row in each case
@@ -1281,7 +1281,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-47"></a>
 ## DD-47 — A name of a validator that is also a property of the request has no text
@@ -1298,7 +1298,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="fr-36"></a>
 ## FR-36 — format changes stay additive (repair 5)
@@ -1343,7 +1343,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-49"></a>
 ## DD-49 — A lambda that the text of a method cuts off ends where the text ends
@@ -1360,7 +1360,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="fr-38"></a>
 ## FR-38 — format changes stay additive (repair 6)
@@ -1405,7 +1405,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-51"></a>
 ## DD-51 — `depends on` does not say when the comparison runs
@@ -1422,7 +1422,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/4 (log.md 2026-12-25 08:12) |
 
 <a id="dd-52"></a>
 ## DD-52 — Scope of the technical reference

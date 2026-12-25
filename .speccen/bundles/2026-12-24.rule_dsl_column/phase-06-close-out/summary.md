@@ -25,11 +25,11 @@ description: Each rule of both layers has a formal text or a reason why not; 9 A
 
 **Delegated decisions:** 51 → [decisions.md](../decisions.md)
 
-**Binding decisions:** 9 · ADRs: 9 (decided 0, pending 9) → pending: [rule_dsl_modules](../adrs/2026-12-24.rule_dsl_modules.md), [dsl_or_dsl_gap](../adrs/2026-12-24.dsl_or_dsl_gap.md), [statements_for_state_kinds](../adrs/2026-12-24.statements_for_state_kinds.md), [five_new_rule_kinds](../adrs/2026-12-24.five_new_rule_kinds.md), [own_cel_checker](../adrs/2026-12-24.own_cel_checker.md), [missing_values_in_the_dsl](../adrs/2026-12-24.missing_values_in_the_dsl.md), [conversion_never_guesses](../adrs/2026-12-24.conversion_never_guesses.md), [facts_that_keep_a_text_exact](../adrs/2026-12-24.facts_that_keep_a_text_exact.md), [grammar_details_of_the_rule_dsl](../adrs/2026-12-24.grammar_details_of_the_rule_dsl.md)
+**Binding decisions:** 9 · ADRs: 9 (decided 9, pending 0) → [ADRs](../index.md)
 
-**Graduation proposal:** pending, 12 candidates → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided — 06/1 to 06/11 promoted, 06/12 kept local → [detail](./phase.md#graduation-proposal)
 
-**Graduated to durable store:** no decision, lesson or note; the feature node, the specification and the test register → [.speccen/](../../../index.md)
+**Graduated to durable store:** 9 decisions, 2 lessons; also the feature node, the specification and the test register → [.speccen/](../../../index.md)
 
 ## Delegate gate check
 

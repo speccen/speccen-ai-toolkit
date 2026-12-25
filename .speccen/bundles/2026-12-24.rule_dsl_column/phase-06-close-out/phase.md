@@ -29,14 +29,14 @@ description: Working notes of the close-out, the binding check and the graduatio
 <a id="outcome"></a>
 ## Outcome
 
-Binding decisions: 9 · ADRs: 9 (decided 0, pending 9)
+Binding decisions: 9 · ADRs: 9 (decided 9, pending 0)
 
 Every binding decision has a placeholder ADR. The Architect did not decide one yet.
 
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
 
-Pending: the Architect decides. Nothing of this table is in the durable store. The fence check found no candidate that contradicts an active decision → [FR-1 to FR-39](../decisions.md).
+Decided in the review round (question R/5, log.md 2026-12-25 08:12): 06/1 to 06/11 promoted, 06/12 kept local. The table shows the proposal. The fence check found no candidate that contradicts an active decision → [FR-1 to FR-39](../decisions.md).
 
 | # | Candidate | Kind | Proposed | Evidence |
 |---|---|---|---|---|

@@ -153,6 +153,15 @@ type: Index
 - [Every ontology element is addressed as `<key>=<element id>`, with the keys of the JavaScript viewers plus `e=` and `r=`](./decisions/2026-12-20.anchor_keys_for_ontology_elements.md) — active
 - [A step's state changes are stored additively in `behaviour.json` as `state_changes`](./decisions/2026-12-20.state_changes_stored_on_steps.md) — active
 - [Link helpers for every ontology layer live in one shared module, `skills/arch/ontology_links.py`](./decisions/2026-12-20.shared_ontology_links_module.md) — active
+- [The grammar and checker of the rule DSL live in skills/arch/rule_dsl.py, the writer in rule_dsl_text.py, the reference in rule-dsl.md](./decisions/2026-12-24.rule_dsl_modules.md) — active
+- [A generated rule has either `dsl` (the text) or `dsl_gap` (why there is none); both keys are optional in the format](./decisions/2026-12-24.dsl_or_dsl_gap.md) — active
+- [Four additive statements — states, show, index and depends on — write the lifecycle, visibility and state-dependent kinds](./decisions/2026-12-24.statements_for_state_kinds.md) — active
+- [Failure, transaction and permission join the integration family; limit and correction form the calculation family; ids come from what a rule governs](./decisions/2026-12-24.five_new_rule_kinds.md) — active
+- [Conditions are checked by an own standard-library parser for a part of CEL, tested against recorded verdicts of the official parser](./decisions/2026-12-24.own_cel_checker.md) — active
+- [A text from a SQL check says `unknown: skip`; a text from C# has no unknown line and the reference states the difference](./decisions/2026-12-24.missing_values_in_the_dsl.md) — active
+- [A closed list of C# and SQL forms becomes CEL; every other form leaves the rule without a text and names the form](./decisions/2026-12-24.conversion_never_guesses.md) — active
+- [Additive facts (earlier, chained, filter, falls_through, shared_with) keep a DSL text exact; without them the rule has a gap](./decisions/2026-12-24.facts_that_keep_a_text_exact.md) — active
+- [One trigger on the first line, two places for a handler, throw without a name, bare names in every and index, and a list of functions](./decisions/2026-12-24.grammar_details_of_the_rule_dsl.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -191,5 +200,7 @@ type: Index
 - [Compare the guardrail lock diff with main, not only with the planned text](./lessons/2026-12-20.compare_guardrail_lock_with_main.md) — active
 - [A view links a name only when its target holds it; a link checker over the sample finds the rest](./lessons/2026-12-20.link_only_to_what_exists.md) — active
 - [A test that checks only an absence passes before the behaviour exists: pair it with the presence case](./lessons/2026-12-20.pair_absence_test_with_presence.md) — active
+- [A list of uncertain forms is never complete: list the certain forms and refuse all others](./lessons/2026-12-24.list_the_certain_forms.md) — active
+- [Keep how certain a fact is next to the fact](./lessons/2026-12-24.keep_certainty_next_to_the_fact.md) — active
 
 ## Notes
