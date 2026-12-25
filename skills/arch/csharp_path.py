@@ -40,6 +40,12 @@ OR_EMPTY = re.compile(r"\?\?=?\s*(?:throw\b.*|new\b[^?]*|\[\s*\]|[\w.]*\bEmpty\s
 OF_A_LIST = {"Count", "Length", "Keys", "Values", "Value", "Result"}
 CHANGES = (r"(?:Add\w*|TryAdd|Insert\w*|Remove\w*|Clear|Enqueue\w*|Dequeue|Push\w*|Pop|Try(?:Take|Pop|Dequeue)|(?:Union|Except|Intersect|SymmetricExcept)With)"
            r"\s*(?:<[^;(){}]*>)?\s*\(")
+CHANGE_AFTER = re.compile(r"\s*(?:[!?]\s*)?\.\s*" + CHANGES)
+COUNT_AFTER = re.compile(r"\s*(?:\+\+|--|[-+*/%]=)")
+VALUE_AFTER = re.compile(r"\s*(?:\?\?)?=(?![=>])")
+PAIR_AFTER = re.compile(r"\s*(?:,[^()]*)?\)\s*=(?![=>])")
+DECLARED_AFTER = re.compile(r"\s*(?:=(?![=>])|[;,)]|in\b)")
+WORD = re.compile(r"@?[A-Za-z_]\w*")
 NAME = re.compile(r"(?<![\w@])(@?[A-Za-z_]\w*)((?:\s*(?:[!?]\s*)?\.\s*\w+\b(?!\s*[<(]))*)")
 NOT_A_TYPE = {"return", "await", "new", "throw", "yield", "in", "is", "not", "and", "or", "as", "out", "ref", "case", "else", "from", "select", "by", "when", "into"}
 LOOPED = "The code is in a loop over a list that has its own condition."
@@ -112,7 +118,7 @@ class Body:
     def __init__(self, src, span, own=()):
         self.src, self.s, self.span, self.why, self.own = src, src.struct, span, None, own
         self.match = self._brackets()
-        self.cache, self.blocks, self.lists = {}, {}, {}
+        self.cache, self.blocks, self.lists, self.places, self.words = {}, {}, {}, {}, None
         try:
             if DIRECTIVE.search(self.s, span[0], span[1]):
                 raise Unreadable("The method has a part that only some builds have (`#if`).")
@@ -553,38 +559,59 @@ class Body:
         return self.lists[key]
 
     def _find_made(self, names, limit, depth):
-        path = lambda parts: r"(?:(?<=this\.)|(?<![\w.@]))" + r"\s*(?:[!?]\s*)?\.\s*".join(map(re.escape, parts))
-        first, name = self.span[0], path(names)
-        changed = lambda x: re.compile(x + r"\s*(?:[!?]\s*)?\.\s*" + CHANGES).search(self.s, first, limit)
-        if changed(name) or any(m[1] != names[-1] and changed(path([m[1]])) for m in re.compile(rf"([A-Za-z_]\w*)\s*=\s*{name}\s*;").finditer(self.s, first, limit)):
-            return True
-        if re.compile(rf"\bref\s+{name}\b").search(self.s, first, limit) or any(not self._first_level(m.start()) for m in re.compile(
-                rf"{name}\s*(?:\+\+|--|[-+*/%]=)|(?:\+\+|--)\s*{name}\b").finditer(self.s, first, limit)):
-            return True
-        values = self._values(name, limit)
-        local = len(names) == 1 and any(m[1].strip() not in NOT_A_TYPE for m in re.compile(rf"([\w>\]?]+\s|,)\s*{names[0]}\s*(?:=(?![=>])|[;,)]|in\b)").finditer(self.s, first, limit))
-        if len(values) > 1 or values and not local and not self._first_level(values[0][0]):
+        changed, local, taken, values = self._places(tuple(names))
+        values = [(at, text) for at, text in values if at < limit]
+        if changed < limit or taken < limit or len(values) > 1 or values and local >= limit and not self._first_level(values[0][0]):
             return True
         if any(self._chosen(text, limit, depth) for _, text in values):
             return True
-        if len(names) == 1:
-            taken = re.compile(rf"\bis\b[^;()=]*?[\s}}]{names[0]}\b").search(self.s, first, limit)
-            return bool(taken and FILTER.search(self.s, max(self.s.rfind(";", first, taken.start()), first), taken.start()))
         # a property of an object: which object it is, is no condition of the list
-        return any(FILTER.search(text) and (re.match(r"\s*(?:new\b|\()", text) or not ONE_ITEM.search(OR_EMPTY.sub("", text)))
-                   for _, text in self._values(path(names[:1]), limit))
+        return len(names) > 1 and any(FILTER.search(text) and (re.match(r"\s*(?:new\b|\()", text) or not ONE_ITEM.search(OR_EMPTY.sub("", text)))
+                                      for at, text in self._places((names[0],))[3] if at < limit)
 
-    def _values(self, name, limit):
-        """(offset, text) of each value that the method gives to a variable or a property before an offset."""
-        out = []
-        for m in re.compile(rf"{name}\s*(\?\?)?=(?![=>])|\((?:[^()]*[\s,])?{name}\s*(?:,[^()]*)?\)\s*=(?![=>])").finditer(self.s, self.span[0], limit):
-            k = m.end()
-            while k < self.span[1] and self.s[k] not in ";,)]}":
-                k = self.match.get(k, k) + 1 if self.s[k] in "([{" else self.s[k] == "<" and after_types(self.s, k, self.span[1]) or k + 1
-            text = self.s[m.end():k]
-            if not m[1] or not OR_EMPTY.fullmatch("??" + text):
-                out.append((m.start(), text))
-        return out
+    def _places(self, names, alias=True):
+        """Where a method, for a variable or a property, for the first time: changes its items or its count, declares it,
+        and takes it from a list with a filter in a pattern; and (offset, text) of each value that it gives to it."""
+        key = (names, alias)
+        if key in self.places:
+            return self.places[key]
+        if self.words is None:
+            self.words = {}
+            for m in WORD.finditer(self.s, *self.span):
+                self.words.setdefault(m[0], []).append(m.start())
+        s, never = self.s, self.span[1] + 1
+        rest = re.compile(r"\s*(?:[!?]\s*)?\.\s*".join(map(re.escape, names)) + r"\b")
+        changed, local, taken, values = [never], [never], [never], []
+        for at in self.words.get(names[0], ()):
+            m, before = rest.match(s, at), window(s, self.span[0], at, 60)
+            own = re.search(r"\bthis\s*\.\s*$", before)
+            if not m or not own and re.search(r"\.\s*$", before):
+                continue
+            before, end = before[:own.start()] if own else before, m.end()
+            if CHANGE_AFTER.match(s, end) or re.search(r"\bref\s+$", before):
+                changed.append(at)
+            if (COUNT_AFTER.match(s, end) or re.search(r"(?:\+\+|--)\s*$", before)) and not self._first_level(at):
+                changed.append(at)
+            other = alias and re.match(r"\s*;", s[end:end + 20]) and re.search(r"([A-Za-z_]\w*)\s*=\s*$", before)
+            if other and other[1] != names[-1]:
+                changed.append(max(at, self._places((other[1],), False)[0]))
+            if len(names) == 1:
+                word = DECLARED_AFTER.match(s, end) and re.search(r"([\w>\]?]+\s|,)\s*$", before)
+                if word and word[1].strip() not in NOT_A_TYPE:
+                    local.append(at)
+                start = max(s.rfind(";", self.span[0], at), self.span[0])
+                if re.search(r"\bis\b[^;()=]*[\s}]$", before) and FILTER.search(s, start, at):
+                    taken.append(at)
+            value = VALUE_AFTER.match(s, end) or PAIR_AFTER.match(s, end)
+            if value and (value.re is VALUE_AFTER or re.search(r"\((?:[^()]*[\s,])?$", s[max(s.rfind(";", self.span[0], at), self.span[0]):at])):
+                k = value.end()
+                while k < self.span[1] and s[k] not in ";,)]}":
+                    k = self.match.get(k, k) + 1 if s[k] in "([{" else s[k] == "<" and after_types(s, k, self.span[1]) or k + 1
+                text = s[value.end():k]
+                if "??" not in value[0] or not OR_EMPTY.fullmatch("??" + text):
+                    values.append((at, text))
+        self.places[key] = min(changed), min(local), min(taken), values
+        return self.places[key]
 
     def _first_level(self, at):
         """Whether a statement is directly in the block of the method."""
