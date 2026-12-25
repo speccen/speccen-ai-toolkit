@@ -191,6 +191,33 @@ The review of iteration 5 found one defect of the severity HIGH → [retrospecti
 | a method with 120 loops with a typed variable | 3 s; more than 15 s before |
 | a method with 800 conditional copies | 10.9 s at 8c2a1df, 12.8 s now, 9.3 s at a3074a8, on a busy computer |
 
+<a id="retrospective-repair-6"></a>
+### Retrospective repair 6
+
+The review of iteration 6 found one defect of the severity HIGH → [retrospective-6](../phase-07-retrospective/retrospective-6.md): a method with `=>` and a lambda with statements stopped the scan. Decisions DD-49 to DD-51.
+
+| Repair phase | Result | Commit |
+|---|---|---|
+| 1 Failing test | T-46, red for the right reason, four times | 7e4d960, 5e02563, d68899c, 15c4281, d577a83, 745260c |
+| 2 Code | the path module; one sentence in `rule-dsl.md` | 993aa80, 0a1efac, 13c48e1, a8b037e, 072ed15 |
+| 3 Samples and checks | the four samples did not change | 072ed15 |
+
+**What changed for each finding.** F-6.1: a lambda that the text of a method cuts off ends where the text ends, and the rule has a gap. F-6.4: T-46 puts 32 forms of statements in 39 forms of a member, in both layers, and three forms of a validator.
+
+**Notes.**
+- T-46 found one more defect, a wrong text: with a `where` clause before the `=>`, the block of the lambda was read as the body of the method → DD-50. The six reviews did not find it.
+- Two corrections of T-46 came before its last form. It first asked for the word "lambda" in each gap, but a cut-off method can also have the gap "The scanner cannot read all the statements"; it now asks for a gap. It had almost no rules in the behaviour layer; two statements with a call under a condition were added, and the test now asks for a least number of rules in each layer.
+- The first check of this gate did not confirm one claim. The first correction for DD-50 looked for each `=>` before the block, so a constructor with `: base(o => o.Now)` lost its text. It also found a wrong text for a `delegate` block in a base call. Both are corrected, test first. The second check found a `#region` with a `;` or a bracket in its name, and asked what `depends on` says about a lambda → DD-51.
+- T-46 used two kinds of type at first. Both gave the same rules, so it now uses one, and it needs 20 seconds and not 32.
+- T-41 failed one time in a run of all suites, because the computer was busy: one scan took more than its ten seconds. Alone it passed three times, and the next complete run passed. The limit did not change.
+
+| Check outside the repository | Result |
+|---|---|
+| 900 combinations of a kind of statement and a form of a member, with 8 kinds of type and with and without a next method, in both layers: 28,800 scans | 5,378 errors before, none now |
+| a scan of a large codebase in both layers, read only | no error; 7 to 8 % slower than at a3074a8 |
+| the inputs of the sixth review | F-6.1: each error became a gap |
+| T-23 with 12 other seeds: 772 texts compared with a run of the method | none wrong |
+
 <a id="deviations"></a>
 ## Deviations
 
@@ -248,10 +275,22 @@ graduation-candidate: a list of the forms that are not certain is never complete
 | **Reach** | `local` — it applies DD-46 and DD-47 and adds no rule for later code |
 | **Decision** | APPROVED (delegated) — it changes how, not what → [DD-48](../decisions.md#dd-48); fences [FR-36](../decisions.md#fr-36) and [FR-37](../decisions.md#fr-37) |
 
+### Deviation 5 — 2026-12-25
+
+|     | Info |
+| --- | --- |
+| **Planned** | The file list of repair 6, without `rule-dsl.md`. |
+| **Actual** | "What a text does not say" has one more sentence, about `depends on`. |
+| **Reason** | The reference did not say that the comparison can be in a lambda that the operation only stores. |
+| **Impact** | No text, record key, id or sample changed. |
+| **Purpose preserved?** | Yes — the reference says more exactly what a text means. |
+| **Reach** | `local` — it describes what the text already said |
+| **Decision** | APPROVED (delegated) — it changes how, not what → [DD-51](../decisions.md#dd-51); fences [FR-38](../decisions.md#fr-38) and [FR-39](../decisions.md#fr-39) |
+
 <a id="adrs-raised"></a>
 ## ADRs raised in this phase
 
-None. The four deviations are local.
+None. The five deviations are local.
 
 <a id="test-runs"></a>
 ## Test runs
@@ -1149,8 +1188,242 @@ None. The four deviations are local.
 | T-43 | mutant | killed | 96942c5 | a method of the row is not seen |
 | T-43 | mutant | killed | 96942c5 | a variable that changes is the same row |
 | T-43 | mutant | killed | 96942c5 | each name with `Delete` in it deletes |
+| T-46 | red-first | red | 7e4d960 | `KeyError: 7508`: the scan stops, as in F-6.1 (the test of this commit, before the code) |
+| T-46 | red-first | red | d68899c | `'dsl_gap' not found`: 20 rules of a method with a `where` clause have a text, on the code of 993aa80 |
+| T-46 | red-first | red | d577a83 | `'dsl_gap' not found`: a `delegate` block in a base call has a text; 40 forms with a normal body after a `=>` in brackets or in the name of a region have no text, on the code of 15c4281 |
+| T-46 | red-first | red | 745260c | `'dsl_gap' not found` for a `delegate` block after a `#region`, and `False != True` for a method after a `#region` with a `;` or a bracket in its name, on the code of 13c48e1 |
+| T-1 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-2 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-3 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-4 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-5 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-6 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-7 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-8 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-9 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-10 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-11 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-12 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-13 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-14 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-15 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-16 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-17 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-18 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-19 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-20 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-21 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-22 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-23 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-24 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-25 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-26 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-27 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-28 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-29 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-30 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-31 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-32 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-33 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-34 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-35 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-36 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-37 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-38 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-39 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-40 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-41 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-42 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-43 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-44 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-45 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-46 | green | pass | 072ed15 | this test alone, exit 0 |
+| T-1 | mutant | killed | 072ed15 | a kind is missing |
+| T-2 | mutant | killed | 072ed15 | "can" and "cannot" change places |
+| T-3 | mutant | killed | 072ed15 | a range is accepted |
+| T-4 | mutant | killed | 072ed15 | `when` without a block is accepted everywhere |
+| T-5 | mutant | killed | 072ed15 | `HasValue` means "is missing" |
+| T-6 | mutant | killed | 072ed15 | an unknown method call is copied |
+| T-7 | mutant | killed | 072ed15 | MaxLength refuses a missing value |
+| T-8 | mutant | killed | 072ed15 | `unknown: skip` is turned around |
+| T-9 | mutant | killed | 072ed15 | each cast is ignored |
+| T-10 | mutant | killed | 072ed15 | the conditions around a write are lost |
+| T-11 | mutant | killed | 072ed15 | the conditions around a call are lost |
+| T-12 | mutant | killed | 072ed15 | an earlier branch is not negated |
+| T-12 | mutant | killed | 072ed15 | the filter of a catch is lost |
+| T-12 | mutant | killed | 072ed15 | two places with different details give one text |
+| T-13 | mutant | killed | 072ed15 | parentheses are lost and the own check is off |
+| T-14 | mutant | killed | 072ed15 | atomic is turned around |
+| T-15 | mutant | killed | 072ed15 | grouped defaults show no DSL |
+| T-15 | mutant | killed | 072ed15 | a gap shows no reason |
+| T-16 | mutant | killed | 072ed15 | the rule row has no DSL cell |
+| T-17 | mutant | killed | 072ed15 | the operation page has no DSL section |
+| T-17 | mutant | killed | 072ed15 | the entity page has no DSL block |
+| T-18 | mutant | killed | 072ed15 | an older model shows an empty cell |
+| T-19 | mutant | killed | 072ed15 | one stored rule has no DSL text |
+| T-20 | mutant | killed | 072ed15 | an example in the reference is wrong |
+| T-3 | mutant | killed | 072ed15 | a condition may have two lines |
+| T-6 | mutant | killed | 072ed15 | a cast before a minus is a subtraction |
+| T-21 | mutant | killed | 072ed15 | the exits before a statement are lost |
+| T-21 | mutant | killed | 072ed15 | a condition inside an expression is lost |
+| T-21 | mutant | killed | 072ed15 | an exit with its own rule is stated two times |
+| T-21 | mutant | killed | 072ed15 | a case takes the statements of the section before it |
+| T-22 | mutant | killed | 072ed15 | a second catch has no reason |
+| T-22 | mutant | killed | 072ed15 | a check in a block is certain |
+| T-22 | mutant | killed | 072ed15 | the end of a catch block is always certain |
+| T-22 | mutant | killed | 072ed15 | a derived argument has no conditions |
+| T-23 | mutant | killed | 072ed15 | an earlier branch is not negated |
+| T-21 | mutant | killed | 072ed15 | a break in an inner loop leaves the outer one |
+| T-23 | mutant | killed | 072ed15 | a loop condition is lost |
+| T-24 | mutant | killed | 072ed15 | a SQL function without parentheses is a column |
+| T-24 | mutant | killed | 072ed15 | only the first definition counts |
+| T-24 | mutant | killed | 072ed15 | a condition without an exception skips the method |
+| T-21 | mutant | killed | 072ed15 | an exit of a lambda is stated by its reject rule |
+| T-25 | mutant | killed | 072ed15 | the escaped form is not checked in the domain layer |
+| T-25 | mutant | killed | 072ed15 | the escaped form is not checked in the behaviour layer |
+| T-26 | mutant | killed | 072ed15 | a calculation around a call is lost |
+| T-26 | mutant | killed | 072ed15 | two variables with one name are one |
+| T-26 | mutant | killed | 072ed15 | a change after the second call is lost |
+| T-26 | mutant | killed | 072ed15 | the first call has the conditions of the second |
+| T-27 | mutant | killed | 072ed15 | an earlier `case … when` is lost |
+| T-27 | mutant | killed | 072ed15 | each earlier `case … when` gives a gap |
+| T-27 | mutant | killed | 072ed15 | a lambda in a variable has a text |
+| T-27 | mutant | killed | 072ed15 | the body of a `do` is lost |
+| T-27 | mutant | killed | 072ed15 | FindAll is not a filter |
+| T-28 | mutant | killed | 072ed15 | the `?` of a type is lost |
+| T-28 | mutant | killed | 072ed15 | a constant P is the property |
+| T-29 | mutant | killed | 072ed15 | the exits before a check are lost |
+| T-29 | mutant | killed | 072ed15 | each event belongs to each state change |
+| T-29 | mutant | killed | 072ed15 | a later change before the event is lost |
+| T-29 | mutant | killed | 072ed15 | a change in a branch is certain |
+| T-30 | mutant | killed | 072ed15 | the condition around a configuration is lost |
+| T-30 | mutant | killed | 072ed15 | a check that is off is written as active |
+| T-30 | mutant | killed | 072ed15 | a comparison that is not read is lost |
+| T-30 | mutant | killed | 072ed15 | a `try` or a `throw` in a `try` is lost |
+| T-30 | mutant | killed | 072ed15 | an own method in a handler is lost |
+| T-30 | mutant | killed | 072ed15 | a tab is not escaped in the leak check |
+| T-30 | mutant | killed | 072ed15 | a caught `throw` leaves the method |
+| T-29 | mutant | killed | 072ed15 | a caught `throw` ends the operation |
+| T-31 | mutant | killed | 072ed15 | an uncertain object is certain |
+| T-31 | mutant | killed | 072ed15 | two variables with one name are one object |
+| T-31 | mutant | killed | 072ed15 | a query that goes to another entity keeps the first |
+| T-31 | mutant | killed | 072ed15 | each object with a DbSet name is a context |
+| T-31 | mutant | killed | 072ed15 | a hidden change before the event is lost |
+| T-31 | mutant | killed | 072ed15 | a pattern on the state is lost |
+| T-31 | mutant | killed | 072ed15 | a write after the save is before it |
+| T-31 | mutant | killed | 072ed15 | a new object is the saved row |
+| T-31 | mutant | killed | 072ed15 | a soft delete always keeps the row |
+| T-31 | mutant | killed | 072ed15 | an owned type is the entity |
+| T-31 | mutant | killed | 072ed15 | a default is calculated for each row |
+| T-31 | mutant | killed | 072ed15 | a check from parts is whole |
+| T-31 | mutant | killed | 072ed15 | a refused value is a state |
+| T-31 | mutant | killed | 072ed15 | a token that is off is on |
+| T-31 | mutant | killed | 072ed15 | a callback after a failure always runs |
+| T-31 | mutant | killed | 072ed15 | the name of a type is a value |
+| T-31 | mutant | killed | 072ed15 | a parameter keeps its value |
+| T-31 | mutant | killed | 072ed15 | an own HasValue is the one of .NET |
+| T-31 | mutant | killed | 072ed15 | a property blocks a method with its name |
+| T-31 | mutant | killed | 072ed15 | an own Any is the one of .NET in the domain layer |
+| T-32 | mutant | killed | 072ed15 | an own Any is the one of .NET |
+| T-32 | mutant | killed | 072ed15 | a name that is not of .NET is a library |
+| T-32 | mutant | killed | 072ed15 | a branch with an unknown call is `skip` |
+| T-32 | mutant | killed | 072ed15 | a hidden use of a component is lost |
+| T-32 | mutant | killed | 072ed15 | a component with two classes is lost |
+| T-32 | mutant | killed | 072ed15 | a variable of the method is the component |
+| T-32 | mutant | killed | 072ed15 | the first operation with the name has the parameter |
+| T-32 | mutant | killed | 072ed15 | a component is a list |
+| T-32 | mutant | killed | 072ed15 | the calls are in the order of the names |
+| T-32 | mutant | killed | 072ed15 | the name of a type is a branch |
+| T-32 | mutant | killed | 072ed15 | the `try` waits for each task |
+| T-32 | mutant | killed | 072ed15 | `Range` with whole numbers does not round |
+| T-32 | mutant | killed | 072ed15 | each pattern takes the whole text |
+| T-32 | mutant | killed | 072ed15 | a negative length is a limit |
+| T-32 | mutant | killed | 072ed15 | a validator reads the time for each request |
+| T-32 | mutant | killed | 072ed15 | a handler with an unknown component is complete |
+| T-32 | mutant | killed | 072ed15 | no parameter has the name of the parameter |
+| T-32 | mutant | killed | 072ed15 | an awaited task is not awaited |
+| T-33 | mutant | killed | 072ed15 | each comma ends a condition |
+| T-33 | mutant | killed | 072ed15 | a comma in type arguments ends a condition |
+| T-33 | mutant | killed | 072ed15 | a comma in a query ends a condition |
+| T-33 | mutant | killed | 072ed15 | a comma in type arguments ends an argument |
+| T-33 | mutant | killed | 072ed15 | each `<` opens type arguments |
+| T-33 | mutant | killed | 072ed15 | a query with a type is no query |
+| T-33 | mutant | killed | 072ed15 | an own method always runs its lambda |
+| T-34 | mutant | killed | 072ed15 | each comma ends a condition |
+| T-33 | mutant | killed | 072ed15 | no comma ends a condition |
+| T-35 | mutant | killed | 072ed15 | white space in a text becomes one space |
+| T-35 | mutant | killed | 072ed15 | two lines of a text are one line |
+| T-35 | mutant | killed | 072ed15 | the domain check needs the same white space |
+| T-35 | mutant | killed | 072ed15 | the behaviour check needs the same white space |
+| T-35 | mutant | killed | 072ed15 | a pattern in an attribute has one space |
+| T-35 | mutant | killed | 072ed15 | an id has the white space of a value |
+| T-36 | mutant | killed | 072ed15 | a throw in a head does not leave |
+| T-36 | mutant | killed | 072ed15 | `Throw()` does not leave |
+| T-33 | mutant | killed | 072ed15 | each lambda always runs |
+| T-36 | mutant | killed | 072ed15 | `Now` in a validator is the time of the request |
+| T-36 | mutant | killed | 072ed15 | an unknown call beside a known call is lost |
+| T-36 | mutant | killed | 072ed15 | an own method beside a known call is lost |
+| T-36 | mutant | killed | 072ed15 | a call on the result of a component is known |
+| T-37 | mutant | killed | 072ed15 | a long comment is read again and again |
+| T-38 | mutant | killed | 072ed15 | a list in a variable has no condition |
+| T-38 | mutant | killed | 072ed15 | a call that adds or removes items is not seen |
+| T-38 | mutant | killed | 072ed15 | a second name for a list is not seen |
+| T-38 | mutant | killed | 072ed15 | a second value is not seen |
+| T-38 | mutant | killed | 072ed15 | a list from a pattern has no condition |
+| T-38 | mutant | killed | 072ed15 | a `for` always takes each item |
+| T-38 | mutant | killed | 072ed15 | `SelectMany` keeps each item |
+| T-38 | mutant | killed | 072ed15 | `OrderBy` drops items |
+| T-38 | mutant | killed | 072ed15 | a change after the loop counts |
+| T-38 | mutant | killed | 072ed15 | the list of a lambda has no condition |
+| T-38 | mutant | killed | 072ed15 | an index gives a whole list |
+| T-38 | mutant | killed | 072ed15 | an empty list instead of null is a choice |
+| T-39 | mutant | killed | 072ed15 | each write in a save hook is for every row |
+| T-39 | mutant | killed | 072ed15 | no write in a save hook is for every row |
+| T-39 | mutant | killed | 072ed15 | a list in a variable is not every row |
+| T-40 | mutant | killed | 072ed15 | a throw in a lambda does not leave |
+| T-23 | mutant | killed | 072ed15 | a throw in a lambda does not leave |
+| T-23 | mutant | killed | 072ed15 | a list in a variable has no condition |
+| T-41 | mutant | killed | 072ed15 | a name has white space at two places |
+| T-41 | mutant | killed | 072ed15 | a comment fills the window |
+| T-38 | mutant | killed | 072ed15 | a counter that a condition changes is not seen |
+| T-38 | mutant | killed | 072ed15 | a `ref` argument is not seen |
+| T-38 | mutant | killed | 072ed15 | a choice in the step is not seen |
+| T-39 | mutant | killed | 072ed15 | a loop that stops takes every row |
+| T-39 | mutant | killed | 072ed15 | each context is the one of the save |
+| T-39 | mutant | killed | 072ed15 | a `catch` in the hook takes no exception |
+| T-39 | mutant | killed | 072ed15 | a context has one value |
+| T-42 | mutant | killed | 072ed15 | a part of an expression is a name in a pattern |
+| T-42 | mutant | killed | 072ed15 | a context from an index is a name in a pattern |
+| T-43 | mutant | killed | 072ed15 | a later state is not seen |
+| T-43 | mutant | killed | 072ed15 | a condition in the value of the state is not seen |
+| T-43 | mutant | killed | 072ed15 | `Remove` is not seen |
+| T-43 | mutant | killed | 072ed15 | each later state takes the row away |
+| T-44 | mutant | killed | 072ed15 | a constant with the name of a property has a text |
+| T-44 | mutant | killed | 072ed15 | `this.` hides the name |
+| T-44 | mutant | killed | 072ed15 | each name of a validator has a gap |
+| T-38 | mutant | killed | 072ed15 | `AsSpan` with a start is not seen |
+| T-38 | mutant | killed | 072ed15 | `ArraySegment` is not seen |
+| T-38 | mutant | killed | 072ed15 | `AsSpan()` is a part |
+| T-43 | mutant | killed | 072ed15 | the row that stays is not compared |
+| T-43 | mutant | killed | 072ed15 | the loop and the `try` block around the state are not compared |
+| T-43 | mutant | killed | 072ed15 | another method with the row is not seen |
+| T-43 | mutant | killed | 072ed15 | a variable with the entity is another row |
+| T-44 | mutant | killed | 072ed15 | the properties of a base class are not known |
+| T-44 | mutant | killed | 072ed15 | the name of an enum is a property |
+| T-45 | mutant | killed | 072ed15 | the search before a pattern reads the complete method |
+| T-38 | mutant | killed | 072ed15 | a new `Span` is not a part |
+| T-43 | mutant | killed | 072ed15 | a method of the row is not seen |
+| T-43 | mutant | killed | 072ed15 | a variable that changes is the same row |
+| T-43 | mutant | killed | 072ed15 | each name with `Delete` in it deletes |
+| T-46 | mutant | killed | 072ed15 | a lambda always has its end |
+| T-46 | mutant | killed | 072ed15 | a method that is cut off can be read |
+| T-46 | mutant | killed | 072ed15 | the block of a lambda is the body |
+| T-46 | mutant | killed | 072ed15 | an arrow in brackets counts |
+| T-46 | mutant | killed | 072ed15 | a block in an open argument is the body |
+| T-46 | mutant | killed | 072ed15 | the name of a region counts |
+| T-46 | mutant | killed | 072ed15 | a character in the name of a region ends a member |
 
-All suites of the toolkit at 90e6e91, at 760ea79, at ea81632, at ef88ec2, at 8c2a1df and at 96942c5: no unexpected failure, every suite ran, `scripts/check_guardrails.py` passes. One existing test, `test_accepted_difference_binary_file_that_is_valid_utf8`, cannot run on this Windows computer, because it creates a file with the reserved name `nul.dat`. This change does not touch it.
+All suites of the toolkit at 90e6e91, at 760ea79, at ea81632, at ef88ec2, at 8c2a1df, at 96942c5 and at 072ed15: no unexpected failure, every suite ran, `scripts/check_guardrails.py` passes. One existing test, `test_accepted_difference_binary_file_that_is_valid_utf8`, cannot run on this Windows computer, because it creates a file with the reserved name `nul.dat`. This change does not touch it.
 
 <a id="outcome"></a>
 ## Outcome

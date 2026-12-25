@@ -3,7 +3,7 @@ type: Summary
 phase: "05 — Implementation"
 status: COMPLETE
 phase_file: ./phase.md
-description: The rule DSL column is built; 45 tests green, each seen red first and each mutant killed; four local deviations; five retrospective repairs
+description: The rule DSL column is built; 46 tests green, each seen red first and each mutant killed; five local deviations; six retrospective repairs
 ---
 
 # Phase 05 Summary — Implementation
@@ -16,9 +16,9 @@ description: The rule DSL column is built; 45 tests green, each seen red first a
 
 **Outcome:** each rule of both layers has a DSL text that the checker accepts, or a sentence that says why it has none → [full detail](./phase.md#implementation-summary)
 
-**Tests:** 45 planned, 45 green, none waived; each was red first, and each has a killed mutant → [test-register.md](../test-register.md)
+**Tests:** 46 planned, 46 green, none waived; each was red first, and each has a killed mutant → [test-register.md](../test-register.md)
 
-**Deviations:** 3, decided by the delegate → [detail](./phase.md#deviations)
+**Deviations:** 5, decided by the delegate → [detail](./phase.md#deviations)
 
 **ADRs raised in this phase:** none → [detail](./phase.md#adrs-raised)
 
@@ -270,3 +270,43 @@ Self-check: done — 0 corrections.
 - M-9 (row 3) · a part of a list gives a gap · probes · yes → confirmed (run 6)
 - M-10 (row 3) · a constant with the name of a property gives a gap; rule 7 agrees · probes · yes → confirmed (run 6)
 - M-11 (row 4) · each changed file is in the plan or in Deviation 4 · git diff --stat · yes → confirmed (run 6)
+
+<a id="retrospective-repair-6"></a>
+# Retrospective repair 6
+
+**Work completed:** a lambda in a member of any form does not stop the scan, and its block is never read as the body of the method; one new test → [full detail](./phase.md#retrospective-repair-6)
+
+## Delegate gate check — repair 6
+
+Self-check: done — 0 corrections.
+
+| # | Item | Result | Evidence | Verified |
+|---|---|---|---|---|
+| 1 | Extensions | pass | no `.speccen/extensions/implementation/` | n/a — self-check |
+| 2 | Repair plan items ticked | pass | [plan](../phase-04-specification/phase.md#retrospective-repair-6) | n/a — bundle-internal |
+| 3 | F-6.1 corrected; F-6.4 answered with T-46 | pass | [Retrospective repair 6](./phase.md#retrospective-repair-6) | confirmed (run 7) |
+| 4 | Deviations | pass | one new, local: [Deviation 5](./phase.md#deviations) | n/a — bundle-internal |
+| 5 | Planned tests written and passing | pass | [test runs](./phase.md#test-runs) | confirmed (run 7) |
+| 6 | No assertion, class, scenario or requirement weakened | pass | the changes of the test file only add inputs and tests | confirmed (run 7) |
+| 7 | Each `first` test red for the right reason; each mutant killed | pass | 184 mutants for 46 tests, all killed | n/a — self-check |
+| 8 | `test_register.py sync --final` at level full | pass | `ok`, exit 0, 0 divergences | n/a — self-check |
+| 9 | No new dependency | pass | standard library only | confirmed (run 7) |
+| 10 | No waiver | pass | none | n/a — bundle-internal |
+| 11 | All suites and the guardrail check | pass | at 072ed15: no unexpected failure; exception stated in [test runs](./phase.md#test-runs) | n/a — self-check |
+| 12 | Samples | pass | regenerated; no file changed | confirmed (run 7) |
+| 13 | Fences | pass | FR-38 and FR-39; none crossed | n/a — bundle-internal |
+| 14 | State and index | pass | updated with this commit | n/a — bundle-internal |
+| noticed-1 | A form feed or a no-break space before a `#region` with a `;` and a bracket in its name gives the next method a gap | no change: a gap is safe, and the form hardly occurs | `skills/arch/csharp_path.py` | — |
+| noticed-2 | For a lambda that the method only stores or returns, the STE sentence of a `state-dependent` rule still says that the operation acts differently | no change: the sentence is older than this change; the reference limits the DSL text | `skills/arch/rule-dsl.md` | — |
+| noticed-3 | A `#region` name in the form `Step (1; a) => b` is read as a method | no change: the member reader of the components scanner, as before this change | `skills/arch/arch-ontology-components/scripts/scan_csharp.py` | — |
+
+**Claims**
+
+- M-1 (row 5) · 46 markers, T-1 to T-46 · grep · 46 → confirmed (run 7)
+- M-2 (row 5) · T-46 passes, and fails with the path module of 444d340 · two runs · OK, then red → confirmed (run 7)
+- M-3 (row 6) · no assertion, class or limit of T-1 to T-45 removed or weaker since 444d340 · git diff · yes → confirmed (run 7)
+- M-4 (row 12) · no sample changed since 444d340 · git diff --stat · yes → confirmed (run 7)
+- M-5 (row 3) · a lambda or `delegate` block in a member of any form does not stop the scan, and its state changes and calls have no text · random members in both layers · yes → confirmed (run 7)
+- M-6 (row 3) · a normal body keeps the text that it had at 444d340 · the same inputs on both versions · yes; two forms give a gap (noticed-1) → confirmed (run 7)
+- M-7 (row 4) · each changed file is in the plan or in Deviation 5 · git diff --stat · yes → confirmed (run 7)
+- M-8 (row 3) · the reference says what `depends on` does not show · inputs against the document · yes → confirmed (run 7)

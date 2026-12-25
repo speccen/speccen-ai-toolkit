@@ -1354,7 +1354,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **When** | 2026-12-25 04:56 UTC |
 | **Question** | What does the scanner do with a method with `=>` whose text ends inside a lambda? [F-6.1](./phase-07-retrospective/retrospective-6.md#f-6-1) |
 | **Interview question** | — (finding F-6.1) |
-| **Decision** | Decided under delegation (factory): it reads the lambda to the end of the text that it has. The code is in a lambda, so the rule has a gap that says so. The rules for the statements after the first `;` stay missing, as before this change (F-6.3). T-46 puts 30 forms of statements in 30 forms of a member, in both layers |
+| **Decision** | Decided under delegation (factory): it reads the lambda to the end of the text that it has. The rule has a gap: the code is in a lambda, or the scanner cannot read all the statements. The rules for the statements after the first `;` stay missing, as before this change (F-6.3). T-46 puts 32 forms of statements in 39 forms of a member, in both layers |
 | **Basis** | the Architect's go to continue; brief: "Never guess"; R-6; [DD-18](#dd-18), [DD-45](#dd-45) |
 | **Alternatives** | read such a method to its real end: this gives new rules in all layers, and needs its own change |
 | **Materiality** | not material |
@@ -1389,3 +1389,37 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Crosses** | no — the standard library only |
 | **Outcome** | `does not cross` |
 | **Chosen by** | — |
+
+<a id="dd-50"></a>
+## DD-50 — The block of a lambda is not the body of a method
+
+|     | Info |
+| --- | --- |
+| **Phase** | Implementation (retrospective repair 6) |
+| **When** | 2026-12-25 06:04 UTC |
+| **Question** | What does the scanner do when the first block after a signature is the block of a lambda? |
+| **Interview question** | — (T-46 and the check of the gate) |
+| **Decision** | Decided under delegation (factory): the components scanner takes the first `{` after a signature with a `where` clause or a call of a base constructor as the start of the body. This block belongs to a lambda when it is in an open argument, such as `: base(delegate { … })`, or after the `=>` of the member. The rule then has a gap. A `=>` in brackets, such as `: base(o => o.Now) { … }`, or in the name of a `#region` does not count. Without this, the text said that the statement occurs when the method runs |
+| **Basis** | R-6; [DD-49](#dd-49); [DD-18](#dd-18) |
+| **Alternatives** | find the real body in the components scanner: this changes the facts of all layers, and needs its own change |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-51"></a>
+## DD-51 — `depends on` does not say when the comparison runs
+
+|     | Info |
+| --- | --- |
+| **Phase** | Implementation (retrospective repair 6) |
+| **When** | 2026-12-25 06:04 UTC |
+| **Question** | What does `depends on` say when the comparison is in a lambda or a local function? |
+| **Interview question** | — (check of the gate) |
+| **Decision** | Decided under delegation (factory): the text stays, and the reference says what it does not show: the code of the operation compares the property with these values, and the comparison can be in a lambda or a local function. The STE sentence says the same as before |
+| **Basis** | R-6; [DD-18](#dd-18) |
+| **Alternatives** | a gap for each comparison in a lambda: this removes a text that is true in the usual case, such as a lambda in `ForEach` |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |

@@ -47,7 +47,7 @@ Self-check: done — 0 corrections.
 | 1 | Extensions | pass | no `.speccen/extensions/retrospective/` | n/a — self-check |
 | 2 | Each finding has evidence | pass | [report](./retrospective-6.md): place, input and rule for each of the 5 | n/a — bundle-internal |
 | 3 | Findings sorted by severity | pass | 1 HIGH, 1 MEDIUM, 2 LOW, 1 INFO | n/a — bundle-internal |
-| 4 | The findings that decide the result occur in the code | pass | F-6.1 was run again with own inputs: 28,800 scans of 960 forms of a method give this error and no other one | confirmed (main session) |
+| 4 | The findings that decide the result occur in the code | pass | F-6.1 was run again with own inputs: 28,800 scans of 900 forms of a method give this error and no other one | confirmed (main session) |
 | 5 | Conventions, plan and each ADR assessed | pass | Compliance Assessment | n/a — bundle-internal |
 | 6 | Test adequacy assessed | pass | F-6.4 and Compliance Assessment | n/a — bundle-internal |
 | 7 | Delegated decisions and gate evidence reviewed | pass | Compliance Assessment → Delegation; the materiality remark is in the pull request description | n/a — bundle-internal |

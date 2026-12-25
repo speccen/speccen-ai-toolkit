@@ -253,7 +253,7 @@ Test Plan — kind feature, profile default, level full.
 | T-43 | a deleted row that does not always stay | integration | proof-1 | R-6 | first | — | the inputs of F-5.2: another state later, a state with a condition in its value, `Remove`: a gap; the usual hook, and one with a condition around the block: the exact text |
 | T-44 | a constant with the name of a property | integration | proof-1 | R-6 | first | — | the inputs of F-5.4: a gap; a constant with another name, a property through the lambda and an enum value: the exact text |
 | T-45 | many loops in one method | integration | proof-1 | R-6 | first | — | a method with 120 loops: the scan ends in less than 30 seconds (added during the implementation, Deviation 4) |
-| T-46 | each form of statement in each form of a member | integration | proof-1 | R-6 | first | — | the inputs of F-6.1, and 30 forms of statements in 30 forms of a member, in both layers: the scan ends; and through the complete layer, each rule has a text or a gap, and a statement in a lambda after `=>` has a gap |
+| T-46 | each form of statement in each form of a member | integration | proof-1 | R-6 | first | — | the inputs of F-6.1, and 32 forms of statements in 39 forms of a member, in both layers: the scan ends; and through the complete layer, each rule has a text or a gap, and a statement in a lambda after `=>` has a gap |
 
 Mutant checks: required T-1 to T-46.
 
@@ -446,15 +446,15 @@ Trigger: F-6.1 of [iteration 6](../phase-07-retrospective/retrospective-6.md), o
 
 ### Sixth repair, phase 1 — Failing test
 
-- [ ] Write T-46; it is red for the right reason.
+- [x] Write T-46; it is red for the right reason.
 
 ### Sixth repair, phase 2 — Code
 
-- [ ] The path module.
+- [x] The path module.
 
 ### Sixth repair, phase 3 — Samples and checks
 
-- [ ] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds; a scan of all forms with each kind of type.
+- [x] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds; a scan of all forms with each kind of type.
 
 <a id="outcome"></a>
 ## Outcome
