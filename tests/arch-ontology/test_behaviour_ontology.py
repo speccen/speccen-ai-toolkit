@@ -348,7 +348,7 @@ class OutputTests(unittest.TestCase):
         finally:
             ws.close()
 
-    def test_configuration_value_blocks_writing(self):
+    def test_configuration_value_is_not_written(self):
         tmp = tempfile.TemporaryDirectory()
         try:
             src = pathlib.Path(tmp.name) / "src"
@@ -363,8 +363,10 @@ class OutputTests(unittest.TestCase):
             ws = Workspace(source=src, with_domain=False)
             try:
                 code, _, err = ws.run()
-                self.assertEqual(code, 4, err)
-                self.assertFalse(ws.folder.exists())
+                self.assertEqual(code, 0, err)
+                pages = ws.files()
+                self.assertFalse([name for name, data in pages.items() if secret.encode() in data])
+                self.assertIn(b"configuration_value_left_out", pages["behaviour.json"])
                 self.assertNotIn(secret, err)
             finally:
                 ws.close()

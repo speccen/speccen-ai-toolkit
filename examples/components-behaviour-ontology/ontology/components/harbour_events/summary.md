@@ -12,7 +12,7 @@ description: "Components layer of harbour_events: components by role, operations
 
 Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_events/summary.md).
 
-19 components, 13 operations, 37 calls, 15 data links, 3 API links, 28 models. Provenance: `declared` read from the code; `inferred` by a rule or convention (reason given); `certified` confirmed in `certified.json`.
+21 components, 16 operations, 40 calls, 15 data links, 3 API links, 29 models. Provenance: `declared` read from the code; `inferred` by a rule or convention (reason given); `certified` confirmed in `certified.json`.
 
 ## Components by role
 
@@ -29,9 +29,11 @@ Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_e
 |---|---|---:|---:|---|
 | [`BillingManager`](components/BillingManager.md) | inferred: name ends in Manager | 3 | 3 | `Managers/BillingManager.cs:14` |
 | [`BookingManager`](components/BookingManager.md) | inferred: name ends in Manager | 3 | 3 | `Managers/BookingManager.cs:15` |
-| [`CateringManager`](components/CateringManager.md) | inferred: name ends in Manager | 4 | 4 | `Managers/CateringManager.cs:23` |
+| [`CateringManager`](components/CateringManager.md) | inferred: name ends in Manager | 5 | 5 | `Managers/CateringManager.cs:57` |
 | [`CheckInManager`](components/CheckInManager.md) | inferred: name ends in Manager | 1 | 1 | `Managers/CheckInManager.cs:10` |
 | [`EventManager`](components/EventManager.md) | inferred: name ends in Manager | 2 | 2 | `Managers/EventManager.cs:13` |
+| [`MenuCheck`](components/MenuCheck.md) | inferred: in folder Managers/ | 1 | 1 | `Managers/CateringManager.cs:46` |
+| [`SeasonOrderedHandler`](components/SeasonOrderedHandler.md) | inferred: in folder Managers/ | 1 | 1 | `Managers/CateringManager.cs:30` |
 
 ### Engine
 
@@ -74,9 +76,12 @@ Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_e
 | [`CateringManager.Order`](components/CateringManager.md#order) | [`CateringOrder`](models/CateringOrder.md) | [`Outcome`](models/Outcome.md), [`CateringOrder`](models/CateringOrder.md) | 2 methods | — | CateringAccess, MailAccess |
 | [`CateringManager.ChangeMenu`](components/CateringManager.md#changemenu) | — | [`Outcome`](models/Outcome.md), [`CateringOrder`](models/CateringOrder.md) | 2 methods | — | CateringAccess |
 | [`CateringManager.Repeat`](components/CateringManager.md#repeat) | — | — | 2 methods | — | CateringAccess |
+| [`CateringManager.RepeatForSeason`](components/CateringManager.md#repeatforseason) | — | — | 2 methods | — | CateringAccess |
 | [`CheckInManager.CheckIn`](components/CheckInManager.md#checkin) | — | — | 3 methods | `booking.booking`, `booking.check_in`, `core.person` | — |
 | [`EventManager.ListUpcoming`](components/EventManager.md#listupcoming) | — | [`SessionSummaryDto`](models/SessionSummaryDto.md) | 2 methods | `events.session` | — |
 | [`EventManager.Publish`](components/EventManager.md#publish) | — | — | 1 method | `events.event` | — |
+| [`MenuCheck.EnsureOffered`](components/MenuCheck.md#ensureoffered) | — | — | 0 methods | — | — |
+| [`SeasonOrderedHandler.Handle`](components/SeasonOrderedHandler.md#handle) | [`SeasonOrdered`](models/SeasonOrdered.md) | — | 1 method | — | MailAccess |
 
 ## Data links
 
@@ -157,6 +162,12 @@ Types exchanged between components, those reachable from them through properties
 | [`Outcome`](models/Outcome.md) | record | 3 | `CateringAccess.Find`, `CateringAccess.Save`, `CateringManager.ChangeMenu`, `CateringManager.Order` | — | `Contracts/CateringContracts.cs:13` |
 | [`PaymentReceipt`](models/PaymentReceipt.md) | class | 2 | `BillingAccess.AddPayment`, `BillingManager.RecordPayment`, `PaymentGatewayAccess.Capture` | — | `Contracts/BillingContracts.cs:35` |
 | [`SessionSummaryDto`](models/SessionSummaryDto.md) | record | 4 | `EventAccess.SessionsAfter`, `EventManager.ListUpcoming`, `EventsController.Upcoming` | — | `Contracts/EventContracts.cs:4` |
+
+### unclassified
+
+| Model | Kind | Properties or members | Exchanged by | Entity / table | File |
+|---|---|---:|---|---|---|
+| [`SeasonOrdered`](models/SeasonOrdered.md) | record | 1 | `SeasonOrderedHandler.Handle` | — | `Managers/CateringManager.cs:27` |
 
 ## Needs attention
 

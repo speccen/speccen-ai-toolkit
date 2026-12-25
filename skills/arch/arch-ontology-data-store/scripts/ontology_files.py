@@ -372,9 +372,9 @@ def regenerate(ontology_root):
         (folder / "tables").mkdir(exist_ok=True)
         remove_stale(folder, files)
         for rel, text in files.items():
-            (folder / rel).write_text(text, encoding="utf-8")
+            (folder / rel).write_bytes(text.encode("utf-8"))
         _ossie_export().write_ossie(folder)
-    (root / "index.md").write_text(build_index(root), encoding="utf-8")
+    (root / "index.md").write_bytes(build_index(root).encode("utf-8"))
 
 
 def main(argv=None):

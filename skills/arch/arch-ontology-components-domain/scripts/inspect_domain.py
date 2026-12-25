@@ -85,7 +85,7 @@ def write_layer(onto, model, secrets):
         text = one_line(text)
         for frag in fragments:
             if frag in text:
-                raise Fail(f"{rel} would contain a configuration value; nothing was written", 4)
+                raise Fail(f"{rel} would contain a configuration value; nothing was written. If a name that you gave is also a configuration value, give another `--name`", 4)
     (folder / "entities").mkdir(parents=True, exist_ok=True)
     for page in (folder / "entities").glob("*.md"):
         if f"entities/{page.name}" not in files:
@@ -93,9 +93,9 @@ def write_layer(onto, model, secrets):
     written = []
     for rel, text in files.items():
         path = folder / rel
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))  # the same bytes on each computer
         written.append(path)
-    (onto / "index.md").write_text(index_mod.build_index(onto), encoding="utf-8")
+    (onto / "index.md").write_bytes(index_mod.build_index(onto).encode("utf-8"))
     return written + [onto / "index.md"]
 
 
@@ -121,7 +121,7 @@ def main(argv=None):
         source = pathlib.Path(args[0])
         if not source.is_dir():
             raise Fail(f"{source} is not a folder", 2)
-        scan_mod, model_mod, _, index_mod, _ = _modules()
+        scan_mod, model_mod, _, index_mod, comp_mod = _modules()
         root = pathlib.Path(opts.get("--root") or ".")
         onto = root / ".speccen" / "architecture" / "ontology"
         name = opts.get("--name") or source.resolve().name
@@ -145,10 +145,18 @@ def main(argv=None):
         certified = _read_json(folder / "certified.json", "certified.json")
         proposals = _read_json(folder / "proposals.json", "proposals.json")
         facts = scan_mod.scan(source)
+        secrets = set(facts["config"]["values"])
+        fragments = comp_mod.secret_fragments(secrets)
+        values = _load(ARCH / "config_values.py", "config_values")
+        facts = values.left_out(facts, fragments, keep=("config",))
         model = model_mod.build(facts, components, schema=schema, certified=certified, proposals=proposals,
                                 components_sha256=hashlib.sha256(raw).hexdigest())
+        model = values.left_out(model, fragments, keep=("data_store",))
         model["codebase"] = name
-        written = write_layer(onto, model, set(facts["config"]["values"]))
+        if values.places(model):
+            model["needs_attention"].append(values.note(values.places(model)))
+            model["counts"]["needs_attention"] += 1
+        written = write_layer(onto, model, secrets)
     except Fail as e:
         print(f"error: {e}", file=sys.stderr)
         return e.code

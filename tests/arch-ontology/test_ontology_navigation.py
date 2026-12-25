@@ -37,7 +37,7 @@ def links():
 
 
 class Page(html.parser.HTMLParser):
-    """The ids and hrefs of an HTML page, and its visible text; script and style content is not text."""
+    """The ids and hrefs of an HTML page, and its visible text; script, style and tooltip (`title`) content is not text."""
 
     def __init__(self, text):
         super().__init__(convert_charrefs=True)
@@ -46,7 +46,7 @@ class Page(html.parser.HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag in ("script", "style"):
+        if tag in ("script", "style", "title"):
             self._skip += 1
         if "id" in a:
             self.ids.append(a["id"])
@@ -54,7 +54,7 @@ class Page(html.parser.HTMLParser):
             self.hrefs.append(a["href"])
 
     def handle_endtag(self, tag):
-        if tag in ("script", "style"):
+        if tag in ("script", "style", "title"):
             self._skip -= 1
 
     def handle_data(self, data):

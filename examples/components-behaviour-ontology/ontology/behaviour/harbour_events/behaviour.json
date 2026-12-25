@@ -1,26 +1,915 @@
 {
   "codebase": "harbour_events",
-  "components_sha256": "bed1e6d4d75175484d7b9a074d405674c07c565934e199108352b3c6975af0c4",
+  "components_sha256": "373ed1989dc40cc478fa09c3316448b7e553043b4d4b8b89d343067e499d979e",
   "counts": {
     "derive": 12,
-    "failure": 6,
+    "failure": 7,
     "gate": 1,
-    "needs_attention": 3,
-    "operations": 13,
-    "permission": 3,
-    "reject": 8,
+    "needs_attention": 5,
+    "operations": 16,
+    "permission": 4,
+    "reject": 9,
     "route": 0,
-    "rules": 31,
-    "sequence": 1,
+    "rules": 35,
+    "sequence": 2,
     "stale": 0
   },
   "data_store": "harbour_events",
-  "domain_sha256": "85c868c97bb6a227d901db5d77b8ec87010c0fb6a95633e76033d94ac9a1c7fb",
+  "domain_sha256": "38142694e4a39eb4e7a0985be746100cb8ba839bfbfc68dd25d8280c6e456abd",
+  "flows": {
+    "BillingAccess.AddPayment": {
+      "file": "Access/BillingAccess.cs",
+      "line": 31,
+      "method": "BillingAccess.AddPayment",
+      "steps": []
+    },
+    "BillingAccess.AddRefund": {
+      "file": "Access/BillingAccess.cs",
+      "line": 37,
+      "method": "BillingAccess.AddRefund",
+      "steps": []
+    },
+    "BillingAccess.CreateInvoice": {
+      "file": "Access/BillingAccess.cs",
+      "line": 22,
+      "method": "BillingAccess.CreateInvoice",
+      "steps": []
+    },
+    "BillingManager.Invoice": {
+      "file": "Managers/BillingManager.cs",
+      "line": 29,
+      "method": "BillingManager.Invoice",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 31,
+          "opens": [
+            "InvoicingEngine.Compose"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "InvoicingEngine.Compose",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 32,
+          "opens": [
+            "MailAccess.SendInvoice"
+          ],
+          "record": true,
+          "rules": [
+            "derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice"
+          ],
+          "to": "MailAccess.SendInvoice",
+          "when": []
+        }
+      ]
+    },
+    "BillingManager.RecordPayment": {
+      "file": "Managers/BillingManager.cs",
+      "line": 35,
+      "method": "BillingManager.RecordPayment",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 37,
+          "opens": [
+            "PaymentGatewayAccess.Capture"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "PaymentGatewayAccess.Capture",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 38,
+          "opens": [
+            "BillingAccess.AddPayment"
+          ],
+          "record": true,
+          "rules": [
+            "derive:BillingManager.RecordPayment->BillingAccess.AddPayment.receipt"
+          ],
+          "to": "BillingAccess.AddPayment",
+          "when": []
+        }
+      ]
+    },
+    "BillingManager.Refund": {
+      "file": "Managers/BillingManager.cs",
+      "line": 42,
+      "method": "BillingManager.Refund",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 44,
+          "opens": [
+            "PaymentGatewayAccess.Refund"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "PaymentGatewayAccess.Refund",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 45,
+          "opens": [
+            "BillingAccess.AddRefund"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "BillingAccess.AddRefund",
+          "when": []
+        }
+      ]
+    },
+    "BookingAccess.AddToWaitlist": {
+      "file": "Access/BookingAccess.cs",
+      "line": 42,
+      "method": "BookingAccess.AddToWaitlist",
+      "steps": []
+    },
+    "BookingAccess.AssignSeats": {
+      "file": "Access/BookingAccess.cs",
+      "line": 48,
+      "method": "BookingAccess.AssignSeats",
+      "steps": []
+    },
+    "BookingAccess.Cancel": {
+      "file": "Access/BookingAccess.cs",
+      "line": 35,
+      "method": "BookingAccess.Cancel",
+      "steps": []
+    },
+    "BookingAccess.Create": {
+      "file": "Access/BookingAccess.cs",
+      "line": 26,
+      "method": "BookingAccess.Create",
+      "steps": []
+    },
+    "BookingAccess.Holder": {
+      "file": "Access/BookingAccess.cs",
+      "line": 61,
+      "method": "BookingAccess.Holder",
+      "steps": []
+    },
+    "BookingAccess.Lines": {
+      "file": "Access/BookingAccess.cs",
+      "line": 57,
+      "method": "BookingAccess.Lines",
+      "steps": []
+    },
+    "BookingAccess.RecordCheckIn": {
+      "file": "Access/BookingAccess.cs",
+      "line": 63,
+      "method": "BookingAccess.RecordCheckIn",
+      "steps": []
+    },
+    "BookingManager.Book": {
+      "file": "Managers/BookingManager.cs",
+      "line": 32,
+      "method": "BookingManager.Book",
+      "steps": [
+        {
+          "condition": "request.Quantity > 10",
+          "ends": "throw",
+          "kind": "stop",
+          "line": 34,
+          "rules": [
+            "reject:BookingManager.Book#7f171a30"
+          ],
+          "value": "ArgumentException",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 35,
+          "opens": [
+            "EventAccess.CheapestTicketType"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "EventAccess.CheapestTicketType",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 36,
+          "opens": [
+            "PricingEngine.Price"
+          ],
+          "record": true,
+          "rules": [
+            "derive:BookingManager.Book->PricingEngine.Price.ticketType"
+          ],
+          "to": "PricingEngine.Price",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 37,
+          "opens": [
+            "BookingAccess.Create"
+          ],
+          "record": true,
+          "rules": [
+            "derive:BookingManager.Book->BookingAccess.Create.price",
+            "derive:BookingManager.Book->BookingAccess.Create.ticketType"
+          ],
+          "to": "BookingAccess.Create",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 40,
+          "opens": [
+            "SeatingEngine.Assign"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "SeatingEngine.Assign",
+          "when": []
+        },
+        {
+          "exception": "NoSeatsLeftException",
+          "ignored": false,
+          "kind": "caught",
+          "line": 42,
+          "rules": [
+            "sequence:BookingManager.Book@catch#93feee0a"
+          ],
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 44,
+          "opens": [
+            "BookingAccess.Cancel"
+          ],
+          "record": true,
+          "rules": [
+            "sequence:BookingManager.Book@catch#93feee0a"
+          ],
+          "to": "BookingAccess.Cancel",
+          "when": [
+            {
+              "caught": "NoSeatsLeftException"
+            }
+          ]
+        },
+        {
+          "condition": null,
+          "ends": "again",
+          "kind": "stop",
+          "line": 45,
+          "rules": [
+            "sequence:BookingManager.Book@catch#93feee0a"
+          ],
+          "value": null,
+          "when": [
+            {
+              "caught": "NoSeatsLeftException"
+            }
+          ]
+        },
+        {
+          "kind": "call",
+          "line": 50,
+          "opens": [
+            "BillingManager.Invoice"
+          ],
+          "record": true,
+          "rules": [
+            "gate:BookingManager.Book->BillingManager.Invoice#2425a422"
+          ],
+          "to": "BillingManager.Invoice",
+          "when": [
+            {
+              "is": true,
+              "text": "price > 0"
+            }
+          ]
+        }
+      ]
+    },
+    "BookingManager.Cancel": {
+      "file": "Managers/BookingManager.cs",
+      "line": 55,
+      "method": "BookingManager.Cancel",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 55,
+          "opens": [
+            "BookingAccess.Cancel"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "BookingAccess.Cancel",
+          "when": []
+        }
+      ]
+    },
+    "BookingManager.JoinWaitlist": {
+      "file": "Managers/BookingManager.cs",
+      "line": 57,
+      "method": "BookingManager.JoinWaitlist",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 57,
+          "opens": [
+            "BookingAccess.AddToWaitlist"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "BookingAccess.AddToWaitlist",
+          "when": []
+        }
+      ]
+    },
+    "CateringAccess.Find": {
+      "file": "Access/CateringAccess.cs",
+      "line": 23,
+      "method": "CateringAccess.Find",
+      "steps": []
+    },
+    "CateringAccess.Menus": {
+      "file": "Access/CateringAccess.cs",
+      "line": 35,
+      "method": "CateringAccess.Menus",
+      "steps": []
+    },
+    "CateringAccess.Save": {
+      "file": "Access/CateringAccess.cs",
+      "line": 29,
+      "method": "CateringAccess.Save",
+      "steps": []
+    },
+    "CateringManager.ChangeMenu": {
+      "file": "Managers/CateringManager.cs",
+      "line": 95,
+      "method": "CateringManager.ChangeMenu",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 97,
+          "opens": [
+            "CateringAccess.Find"
+          ],
+          "record": true,
+          "rules": [
+            "failure:CateringManager.ChangeMenu->CateringAccess.Find@fault"
+          ],
+          "to": "CateringAccess.Find",
+          "when": []
+        },
+        {
+          "condition": "found.IsFault",
+          "ends": "return",
+          "kind": "stop",
+          "line": 98,
+          "rules": [
+            "failure:CateringManager.ChangeMenu->CateringAccess.Find@fault",
+            "reject:CateringManager.ChangeMenu#634ceb5c"
+          ],
+          "value": "found.Fault!",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 101,
+          "opens": [
+            "CateringAccess.Save"
+          ],
+          "record": true,
+          "rules": [
+            "derive:CateringManager.ChangeMenu->CateringAccess.Save.order",
+            "failure:CateringManager.ChangeMenu->CateringAccess.Save@fault"
+          ],
+          "to": "CateringAccess.Save",
+          "when": []
+        },
+        {
+          "condition": "saved.IsFault",
+          "ends": "return",
+          "kind": "stop",
+          "line": 102,
+          "rules": [
+            "failure:CateringManager.ChangeMenu->CateringAccess.Save@fault"
+          ],
+          "value": "CateringFault.MenuNotAvailable",
+          "when": []
+        }
+      ]
+    },
+    "CateringManager.Menus": {
+      "file": "Managers/CateringManager.cs",
+      "line": 74,
+      "method": "CateringManager.Menus",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 74,
+          "opens": [
+            "CateringAccess.Menus"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "CateringAccess.Menus",
+          "when": []
+        }
+      ]
+    },
+    "CateringManager.Order": {
+      "file": "Managers/CateringManager.cs",
+      "line": 76,
+      "method": "CateringManager.Order",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 78,
+          "opens": [
+            "CateringAccess.Save"
+          ],
+          "record": true,
+          "rules": [
+            "failure:CateringManager.Order->CateringAccess.Save@fault"
+          ],
+          "to": "CateringAccess.Save",
+          "when": []
+        },
+        {
+          "condition": "saved.IsFault",
+          "ends": "return",
+          "kind": "stop",
+          "line": 79,
+          "rules": [
+            "failure:CateringManager.Order->CateringAccess.Save@fault",
+            "reject:CateringManager.Order#8ed6cac6"
+          ],
+          "value": "saved.Fault!",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 84,
+          "opens": [
+            "MailAccess.SendCateringNotice"
+          ],
+          "record": true,
+          "rules": [
+            "failure:CateringManager.Order->MailAccess.SendCateringNotice@exception#91fe0980"
+          ],
+          "to": "MailAccess.SendCateringNotice",
+          "when": []
+        },
+        {
+          "exception": "HttpRequestException",
+          "ignored": true,
+          "kind": "caught",
+          "line": 86,
+          "rules": [
+            "failure:CateringManager.Order->MailAccess.SendCateringNotice@exception#91fe0980"
+          ],
+          "when": []
+        }
+      ]
+    },
+    "CateringManager.Repeat": {
+      "file": "Managers/CateringManager.cs",
+      "line": 108,
+      "method": "CateringManager.Repeat",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 110,
+          "opens": [
+            "CateringAccess.Find"
+          ],
+          "record": true,
+          "rules": [
+            "failure:CateringManager.Repeat->CateringAccess.Find@fault"
+          ],
+          "to": "CateringAccess.Find",
+          "when": []
+        },
+        {
+          "condition": "found.IsFault",
+          "ends": "throw",
+          "kind": "stop",
+          "line": 111,
+          "rules": [
+            "failure:CateringManager.Repeat->CateringAccess.Find@fault",
+            "reject:CateringManager.Repeat#634ceb5c"
+          ],
+          "value": "InvalidOperationException",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 115,
+          "opens": [
+            "CateringAccess.Save"
+          ],
+          "record": true,
+          "rules": [
+            "derive:CateringManager.Repeat->CateringAccess.Save.order",
+            "failure:CateringManager.Repeat->CateringAccess.Save@fault"
+          ],
+          "to": "CateringAccess.Save",
+          "when": []
+        }
+      ]
+    },
+    "CateringManager.RepeatForSeason": {
+      "file": "Managers/CateringManager.cs",
+      "line": 120,
+      "method": "CateringManager.RepeatForSeason",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 122,
+          "opens": [
+            "EventAccess.FreeSeats"
+          ],
+          "record": false,
+          "rules": [],
+          "to": "EventAccess.FreeSeats",
+          "when": []
+        },
+        {
+          "condition": "seats.Count == 0",
+          "ends": "return",
+          "kind": "stop",
+          "line": 123,
+          "rules": [
+            "reject:CateringManager.RepeatForSeason#0117bc2c"
+          ],
+          "value": null,
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 126,
+          "opens": [
+            "CateringAccess.Find"
+          ],
+          "record": true,
+          "rules": [
+            "failure:CateringManager.RepeatForSeason->CateringAccess.Find@fault"
+          ],
+          "to": "CateringAccess.Find",
+          "when": []
+        },
+        {
+          "condition": "order.IsFault",
+          "ends": "throw",
+          "kind": "stop",
+          "line": 127,
+          "rules": [
+            "failure:CateringManager.RepeatForSeason->CateringAccess.Find@fault"
+          ],
+          "value": "InvalidOperationException",
+          "when": []
+        },
+        {
+          "gives": [
+            "CateringAccess"
+          ],
+          "kind": "other",
+          "line": 130,
+          "method": "MenuCheck.EnsureOffered",
+          "opens": [
+            "MenuCheck.EnsureOffered"
+          ],
+          "when": []
+        },
+        {
+          "kind": "own",
+          "line": 133,
+          "method": "CateringManager.Repeat",
+          "opens": [
+            "CateringManager.Repeat"
+          ],
+          "repeats": [
+            "foreach (var nextEventId in nextEventIds)"
+          ],
+          "when": []
+        },
+        {
+          "event": "SeasonOrdered",
+          "handler": "SeasonOrderedHandler.Handle",
+          "kind": "event",
+          "line": 136,
+          "opens": [
+            "SeasonOrderedHandler.Handle"
+          ],
+          "rules": [
+            "sequence:SeasonOrdered=>SeasonOrderedHandler.Handle"
+          ],
+          "when": [
+            {
+              "is": true,
+              "text": "nextEventIds.Count > 1"
+            }
+          ]
+        }
+      ]
+    },
+    "CheckInManager.CheckIn": {
+      "file": "Managers/CheckInManager.cs",
+      "line": 21,
+      "method": "CheckInManager.CheckIn",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 23,
+          "opens": [
+            "BookingAccess.Holder"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "BookingAccess.Holder",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 24,
+          "opens": [
+            "PersonAccess.Find"
+          ],
+          "record": true,
+          "rules": [
+            "derive:CheckInManager.CheckIn->PersonAccess.Find.personId"
+          ],
+          "to": "PersonAccess.Find",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 25,
+          "opens": [
+            "BookingAccess.RecordCheckIn"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "BookingAccess.RecordCheckIn",
+          "when": []
+        }
+      ]
+    },
+    "ClockUtility.Now": {
+      "file": "Utilities/ClockUtility.cs",
+      "line": 11,
+      "method": "ClockUtility.Now",
+      "steps": []
+    },
+    "ClockUtility.Today": {
+      "file": "Utilities/ClockUtility.cs",
+      "line": 13,
+      "method": "ClockUtility.Today",
+      "steps": []
+    },
+    "EventAccess.CheapestTicketType": {
+      "file": "Access/EventAccess.cs",
+      "line": 23,
+      "method": "EventAccess.CheapestTicketType",
+      "steps": []
+    },
+    "EventAccess.FreeSeats": {
+      "file": "Access/EventAccess.cs",
+      "line": 37,
+      "method": "EventAccess.FreeSeats",
+      "steps": []
+    },
+    "EventAccess.SessionsAfter": {
+      "file": "Access/EventAccess.cs",
+      "line": 26,
+      "method": "EventAccess.SessionsAfter",
+      "steps": []
+    },
+    "EventAccess.SetStatus": {
+      "file": "Access/EventAccess.cs",
+      "line": 30,
+      "method": "EventAccess.SetStatus",
+      "steps": []
+    },
+    "EventManager.ListUpcoming": {
+      "file": "Managers/EventManager.cs",
+      "line": 24,
+      "method": "EventManager.ListUpcoming",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 24,
+          "opens": [
+            "ClockUtility.Now"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "ClockUtility.Now",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 24,
+          "opens": [
+            "EventAccess.SessionsAfter"
+          ],
+          "record": true,
+          "rules": [
+            "derive:EventManager.ListUpcoming->EventAccess.SessionsAfter.moment"
+          ],
+          "to": "EventAccess.SessionsAfter",
+          "when": []
+        }
+      ]
+    },
+    "EventManager.Publish": {
+      "file": "Managers/EventManager.cs",
+      "line": 26,
+      "method": "EventManager.Publish",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 26,
+          "opens": [
+            "EventAccess.SetStatus"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "EventAccess.SetStatus",
+          "when": []
+        }
+      ]
+    },
+    "InvoicingEngine.Compose": {
+      "file": "Engines/InvoicingEngine.cs",
+      "line": 25,
+      "method": "InvoicingEngine.Compose",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 27,
+          "opens": [
+            "BookingAccess.Lines"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "BookingAccess.Lines",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 28,
+          "opens": [
+            "ClockUtility.Today"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "ClockUtility.Today",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 28,
+          "opens": [
+            "BillingAccess.CreateInvoice"
+          ],
+          "record": true,
+          "rules": [
+            "derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn",
+            "derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines"
+          ],
+          "to": "BillingAccess.CreateInvoice",
+          "when": []
+        }
+      ]
+    },
+    "MailAccess.SendCateringNotice": {
+      "file": "Access/MailAccess.cs",
+      "line": 26,
+      "method": "MailAccess.SendCateringNotice",
+      "steps": []
+    },
+    "MailAccess.SendInvoice": {
+      "file": "Access/MailAccess.cs",
+      "line": 21,
+      "method": "MailAccess.SendInvoice",
+      "steps": []
+    },
+    "MenuCheck.EnsureOffered": {
+      "file": "Managers/CateringManager.cs",
+      "line": 48,
+      "method": "MenuCheck.EnsureOffered",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 50,
+          "opens": [
+            "CateringAccess.Menus"
+          ],
+          "record": false,
+          "rules": [],
+          "to": "CateringAccess.Menus",
+          "when": []
+        },
+        {
+          "condition": "!menus.Contains(menu)",
+          "ends": "throw",
+          "kind": "stop",
+          "line": 51,
+          "rules": [],
+          "value": "InvalidOperationException",
+          "when": []
+        }
+      ]
+    },
+    "PaymentGatewayAccess.Capture": {
+      "file": "Access/PaymentGatewayAccess.cs",
+      "line": 21,
+      "method": "PaymentGatewayAccess.Capture",
+      "steps": []
+    },
+    "PaymentGatewayAccess.Refund": {
+      "file": "Access/PaymentGatewayAccess.cs",
+      "line": 27,
+      "method": "PaymentGatewayAccess.Refund",
+      "steps": []
+    },
+    "PersonAccess.Find": {
+      "file": "Access/PersonAccess.cs",
+      "line": 19,
+      "method": "PersonAccess.Find",
+      "steps": []
+    },
+    "PricingEngine.Price": {
+      "file": "Engines/PricingEngine.cs",
+      "line": 10,
+      "method": "PricingEngine.Price",
+      "steps": []
+    },
+    "SeasonOrderedHandler.Handle": {
+      "file": "Managers/CateringManager.cs",
+      "line": 39,
+      "method": "SeasonOrderedHandler.Handle",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 41,
+          "opens": [
+            "MailAccess.SendCateringNotice"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "MailAccess.SendCateringNotice",
+          "when": []
+        }
+      ]
+    },
+    "SeatingEngine.Assign": {
+      "file": "Engines/SeatingEngine.cs",
+      "line": 22,
+      "method": "SeatingEngine.Assign",
+      "steps": [
+        {
+          "kind": "call",
+          "line": 24,
+          "opens": [
+            "EventAccess.FreeSeats"
+          ],
+          "record": true,
+          "rules": [],
+          "to": "EventAccess.FreeSeats",
+          "when": []
+        },
+        {
+          "kind": "call",
+          "line": 25,
+          "opens": [
+            "BookingAccess.AssignSeats"
+          ],
+          "record": true,
+          "rules": [
+            "derive:SeatingEngine.Assign->BookingAccess.AssignSeats.seats"
+          ],
+          "to": "BookingAccess.AssignSeats",
+          "when": []
+        }
+      ]
+    }
+  },
   "format": "speccen.ontology.behaviour/1",
   "needs_attention": [
-    "`CateringManager.Order` at Managers/CateringManager.cs:48: `catch (HttpRequestException)` around `MailAccess.SendCateringNotice` calls no component and does not rethrow.",
-    "`CateringManager.Repeat` at Managers/CateringManager.cs:19 has no authorization attribute; 3 of 4 operations of `ICateringManager` have one.",
-    "`CateringManager.Repeat` at Managers/CateringManager.cs:77: does not look at the result of `CateringAccess.Save`, which can hold a fault."
+    "`CateringManager.Order` at Managers/CateringManager.cs:86: `catch (HttpRequestException)` around `MailAccess.SendCateringNotice` calls no component and does not rethrow.",
+    "`CateringManager.Repeat` at Managers/CateringManager.cs:115: does not look at the result of `CateringAccess.Save`, which can hold a fault.",
+    "`CateringManager.Repeat` at Managers/CateringManager.cs:20 has no authorization attribute; 4 of 5 operations of `ICateringManager` have one.",
+    "`CateringManager`: the components layer has no record of 1 component call of this class (through `Lazy<T>.Value`, or on a component that a method gets as an argument). The sequence diagrams show them; no rule covers them.",
+    "`MenuCheck`: the components layer has no record of 1 component call of this class (through `Lazy<T>.Value`, or on a component that a method gets as an argument). The sequence diagrams show them; no rule covers them."
   ],
   "operations": [
     {
@@ -30,6 +919,9 @@
       "component": "BillingManager",
       "explanation": "`BillingManager.Invoice` reaches 5 component methods. `InvoicingEngine.Compose` passes `_clock.Today()` to `BillingAccess.CreateInvoice` as `issuedOn`. The caller calculates the value. `InvoicingEngine.Compose` passes `lines` to `BillingAccess.CreateInvoice` as `lines`. The value comes from `BookingAccess.Lines`. `BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`. It reaches the tables `billing.invoice`, `billing.invoice_line` and `booking.booking_line`. 4 domain rules and 8 data-store constraints are in play.",
       "file": "Managers/BillingManager.cs",
+      "flow": [
+        "BillingManager.Invoice"
+      ],
       "id": "BillingManager.Invoice",
       "in_play": [
         {
@@ -201,6 +1093,9 @@
       "component": "BillingManager",
       "explanation": "`BillingManager.RecordPayment` reaches 2 component methods. `BillingManager.RecordPayment` passes `receipt` to `BillingAccess.AddPayment` as `receipt`. The value comes from `PaymentGatewayAccess.Capture`. `PaymentRequest.Amount` has the attribute `[Range(0.01, 100000)]`. Model binding can reject a request that breaks it. `PaymentRequest.MethodCode` has the attribute `[MaxLength(20)]`. Model binding can reject a request that breaks it. It reaches the table `billing.payment`. 1 domain rule and 3 data-store constraints are in play.",
       "file": "Managers/BillingManager.cs",
+      "flow": [
+        "BillingManager.RecordPayment"
+      ],
       "id": "BillingManager.RecordPayment",
       "in_play": [
         {
@@ -276,6 +1171,9 @@
       "component": "BillingManager",
       "explanation": "`BillingManager.Refund` reaches 2 component methods. `RefundRequest.Reason` has the attribute `[Required]`. Model binding can reject a request that breaks it. It reaches the table `billing.refund`. 1 domain rule and 2 data-store constraints are in play.",
       "file": "Managers/BillingManager.cs",
+      "flow": [
+        "BillingManager.Refund"
+      ],
       "id": "BillingManager.Refund",
       "in_play": [
         {
@@ -338,6 +1236,9 @@
       "component": "BookingManager",
       "explanation": "`BookingManager.Book` reaches 13 component methods. It sets `Booking.StatusCode` to `cancelled`. `BookingManager.Book` throws `ArgumentException` when `request.Quantity > 10` is true. Then the 6 later component calls do not happen. `BookingManager.Book` passes `ticketType` to `PricingEngine.Price` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. `BookingManager.Book` passes `price` to `BookingAccess.Create` as `price`. The value comes from `PricingEngine.Price`. `BookingManager.Book` passes `ticketType` to `BookingAccess.Create` as `ticketType`. The value comes from `EventAccess.CheapestTicketType`. `SeatingEngine.Assign` passes `seats` to `BookingAccess.AssignSeats` as `seats`. The value comes from `EventAccess.FreeSeats`. When `NoSeatsLeftException` occurs in `SeatingEngine.Assign`, `BookingManager.Book` calls `BookingAccess.Cancel`. Then it throws the error again. `BookingManager.Book` calls `BillingManager.Invoice` only when `price > 0` is true. `InvoicingEngine.Compose` passes `_clock.Today()` to `BillingAccess.CreateInvoice` as `issuedOn`. The caller calculates the value. `InvoicingEngine.Compose` passes `lines` to `BillingAccess.CreateInvoice` as `lines`. The value comes from `BookingAccess.Lines`. `BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`. `BookRequest.Quantity` has the attribute `[Range(1, 10)]`. Model binding can reject a request that breaks it. It reaches the tables `billing.invoice`, `billing.invoice_line`, `booking.booking`, `booking.booking_line`, `booking.seat_assignment`, `core.Speakers`, `events.seat` and `events.ticket_type`. 12 domain rules and 20 data-store constraints are in play.",
       "file": "Managers/BookingManager.cs",
+      "flow": [
+        "BookingManager.Book"
+      ],
       "id": "BookingManager.Book",
       "in_play": [
         {
@@ -779,6 +1680,9 @@
       "component": "BookingManager",
       "explanation": "`BookingManager.Cancel` reaches 1 component method. It sets `Booking.StatusCode` to `cancelled`. It reaches the table `booking.booking`. 4 domain rules and 4 data-store constraints are in play. No integration rule controls it.",
       "file": "Managers/BookingManager.cs",
+      "flow": [
+        "BookingManager.Cancel"
+      ],
       "id": "BookingManager.Cancel",
       "in_play": [
         {
@@ -877,6 +1781,9 @@
       "component": "BookingManager",
       "explanation": "`BookingManager.JoinWaitlist` reaches 1 component method. It reaches the table `booking.waitlist_entry`. 1 domain rule and 3 data-store constraints are in play. No integration rule controls it.",
       "file": "Managers/BookingManager.cs",
+      "flow": [
+        "BookingManager.JoinWaitlist"
+      ],
       "id": "BookingManager.JoinWaitlist",
       "in_play": [
         {
@@ -938,9 +1845,12 @@
       "component": "CateringManager",
       "explanation": "`CateringManager.Menus` reaches 1 component method. Each caller can use `CateringManager.Menus`, also without a sign-in.",
       "file": "Managers/CateringManager.cs",
+      "flow": [
+        "CateringManager.Menus"
+      ],
       "id": "CateringManager.Menus",
       "in_play": [],
-      "line": 36,
+      "line": 74,
       "method": "Menus",
       "rules": [
         "permission:CateringManager.Menus"
@@ -949,7 +1859,7 @@
         {
           "call": "CateringManager.Menus->CateringAccess.Menus",
           "file": "Managers/CateringManager.cs",
-          "line": 36,
+          "line": 74,
           "rules": [],
           "steps": [],
           "to": "CateringAccess.Menus"
@@ -965,9 +1875,12 @@
       "component": "CateringManager",
       "explanation": "`CateringManager.Order` reaches 2 component methods. When `CateringAccess.Save` returns a fault, `CateringManager.Order` returns it to its caller. `CateringManager.Order` returns early when `saved.IsFault` is true. Then it does not call `MailAccess.SendCateringNotice`. When `MailAccess.SendCateringNotice` throws `HttpRequestException`, `CateringManager.Order` ignores it and continues. `CateringManager.Order` runs only when `user.IsAuthenticated` is true. If not, the caller gets `NotAuthorized`.",
       "file": "Managers/CateringManager.cs",
+      "flow": [
+        "CateringManager.Order"
+      ],
       "id": "CateringManager.Order",
       "in_play": [],
-      "line": 38,
+      "line": 76,
       "method": "Order",
       "rules": [
         "failure:CateringManager.Order->CateringAccess.Save@fault",
@@ -979,7 +1892,7 @@
         {
           "call": "CateringManager.Order->CateringAccess.Save",
           "file": "Managers/CateringManager.cs",
-          "line": 40,
+          "line": 78,
           "rules": [
             "failure:CateringManager.Order->CateringAccess.Save@fault"
           ],
@@ -990,7 +1903,7 @@
           "condition": "saved.IsFault",
           "exit": "return",
           "file": "Managers/CateringManager.cs",
-          "line": 41,
+          "line": 79,
           "rules": [
             "reject:CateringManager.Order#8ed6cac6"
           ]
@@ -998,7 +1911,7 @@
         {
           "call": "CateringManager.Order->MailAccess.SendCateringNotice",
           "file": "Managers/CateringManager.cs",
-          "line": 46,
+          "line": 84,
           "rules": [
             "failure:CateringManager.Order->MailAccess.SendCateringNotice@exception#91fe0980"
           ],
@@ -1015,9 +1928,12 @@
       "component": "CateringManager",
       "explanation": "`CateringManager.ChangeMenu` reaches 2 component methods. When `CateringAccess.Find` returns a fault, `CateringManager.ChangeMenu` returns it to its caller. `CateringManager.ChangeMenu` returns early when `found.IsFault` is true. Then it does not call `CateringAccess.Save`. `CateringManager.ChangeMenu` passes `found.Value! with { Menu = menu }` to `CateringAccess.Save` as `order`. The caller calculates the value. When `CateringAccess.Save` returns a fault, `CateringManager.ChangeMenu` returns `CateringFault.MenuNotAvailable`. `CateringManager.ChangeMenu` runs only when `user.Role == \"Planner\"` is true. If not, the caller gets `NotAuthorized`.",
       "file": "Managers/CateringManager.cs",
+      "flow": [
+        "CateringManager.ChangeMenu"
+      ],
       "id": "CateringManager.ChangeMenu",
       "in_play": [],
-      "line": 57,
+      "line": 95,
       "method": "ChangeMenu",
       "rules": [
         "failure:CateringManager.ChangeMenu->CateringAccess.Find@fault",
@@ -1030,7 +1946,7 @@
         {
           "call": "CateringManager.ChangeMenu->CateringAccess.Find",
           "file": "Managers/CateringManager.cs",
-          "line": 59,
+          "line": 97,
           "rules": [
             "failure:CateringManager.ChangeMenu->CateringAccess.Find@fault"
           ],
@@ -1041,7 +1957,7 @@
           "condition": "found.IsFault",
           "exit": "return",
           "file": "Managers/CateringManager.cs",
-          "line": 60,
+          "line": 98,
           "rules": [
             "reject:CateringManager.ChangeMenu#634ceb5c"
           ]
@@ -1049,7 +1965,7 @@
         {
           "call": "CateringManager.ChangeMenu->CateringAccess.Save",
           "file": "Managers/CateringManager.cs",
-          "line": 63,
+          "line": 101,
           "rules": [
             "derive:CateringManager.ChangeMenu->CateringAccess.Save.order",
             "failure:CateringManager.ChangeMenu->CateringAccess.Save@fault"
@@ -1067,9 +1983,12 @@
       "component": "CateringManager",
       "explanation": "`CateringManager.Repeat` reaches 2 component methods. When `CateringAccess.Find` returns a fault, `CateringManager.Repeat` throws `InvalidOperationException`. `CateringManager.Repeat` throws `InvalidOperationException` when `found.IsFault` is true. Then it does not call `CateringAccess.Save`. `CateringManager.Repeat` passes `found.Value! with { EventId = nextEventId }` to `CateringAccess.Save` as `order`. The caller calculates the value. When `CateringAccess.Save` returns a fault, `CateringManager.Repeat` ignores it and continues.",
       "file": "Managers/CateringManager.cs",
+      "flow": [
+        "CateringManager.Repeat"
+      ],
       "id": "CateringManager.Repeat",
       "in_play": [],
-      "line": 70,
+      "line": 108,
       "method": "Repeat",
       "rules": [
         "failure:CateringManager.Repeat->CateringAccess.Find@fault",
@@ -1081,7 +2000,7 @@
         {
           "call": "CateringManager.Repeat->CateringAccess.Find",
           "file": "Managers/CateringManager.cs",
-          "line": 72,
+          "line": 110,
           "rules": [
             "failure:CateringManager.Repeat->CateringAccess.Find@fault"
           ],
@@ -1092,7 +2011,7 @@
           "condition": "found.IsFault",
           "exit": "throw",
           "file": "Managers/CateringManager.cs",
-          "line": 73,
+          "line": 111,
           "rules": [
             "reject:CateringManager.Repeat#634ceb5c"
           ]
@@ -1100,7 +2019,7 @@
         {
           "call": "CateringManager.Repeat->CateringAccess.Save",
           "file": "Managers/CateringManager.cs",
-          "line": 77,
+          "line": 115,
           "rules": [
             "derive:CateringManager.Repeat->CateringAccess.Save.order",
             "failure:CateringManager.Repeat->CateringAccess.Save@fault"
@@ -1112,10 +2031,116 @@
       "tables": []
     },
     {
+      "apis": [
+        "CateringAccess"
+      ],
+      "component": "CateringManager",
+      "explanation": "`CateringManager.RepeatForSeason` reaches 3 component methods. `CateringManager.RepeatForSeason` returns early when `seats.Count == 0` is true. Then it does not call `CateringAccess.Find`. When `CateringAccess.Find` returns a fault, `CateringManager.RepeatForSeason` throws `InvalidOperationException`. When `CateringAccess.Find` returns a fault, `CateringManager.Repeat` throws `InvalidOperationException`. `CateringManager.Repeat` throws `InvalidOperationException` when `found.IsFault` is true. Then it does not call `CateringAccess.Save`. `CateringManager.Repeat` passes `found.Value! with { EventId = nextEventId }` to `CateringAccess.Save` as `order`. The caller calculates the value. When `CateringAccess.Save` returns a fault, `CateringManager.Repeat` ignores it and continues. `CateringManager.RepeatForSeason` publishes `SeasonOrdered`. `SeasonOrderedHandler.Handle` handles it. The handler reaches `MailAccess.SendCateringNotice`. `CateringManager.RepeatForSeason` runs only when `user.Role == \"Planner\"` is true. If not, the caller gets `NotAuthorized`.",
+      "file": "Managers/CateringManager.cs",
+      "flow": [
+        "CateringManager.RepeatForSeason"
+      ],
+      "id": "CateringManager.RepeatForSeason",
+      "in_play": [],
+      "line": 120,
+      "method": "RepeatForSeason",
+      "rules": [
+        "reject:CateringManager.RepeatForSeason#0117bc2c",
+        "failure:CateringManager.RepeatForSeason->CateringAccess.Find@fault",
+        "failure:CateringManager.Repeat->CateringAccess.Find@fault",
+        "reject:CateringManager.Repeat#634ceb5c",
+        "derive:CateringManager.Repeat->CateringAccess.Save.order",
+        "failure:CateringManager.Repeat->CateringAccess.Save@fault",
+        "sequence:SeasonOrdered=>SeasonOrderedHandler.Handle",
+        "permission:CateringManager.RepeatForSeason#97610c68"
+      ],
+      "steps": [
+        {
+          "condition": "seats.Count == 0",
+          "exit": "return",
+          "file": "Managers/CateringManager.cs",
+          "line": 123,
+          "rules": [
+            "reject:CateringManager.RepeatForSeason#0117bc2c"
+          ]
+        },
+        {
+          "call": "CateringManager.RepeatForSeason->CateringAccess.Find",
+          "file": "Managers/CateringManager.cs",
+          "line": 126,
+          "rules": [
+            "failure:CateringManager.RepeatForSeason->CateringAccess.Find@fault"
+          ],
+          "steps": [],
+          "to": "CateringAccess.Find"
+        },
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 133,
+          "method": "CateringManager.Repeat",
+          "steps": [
+            {
+              "call": "CateringManager.Repeat->CateringAccess.Find",
+              "file": "Managers/CateringManager.cs",
+              "line": 110,
+              "rules": [
+                "failure:CateringManager.Repeat->CateringAccess.Find@fault"
+              ],
+              "steps": [],
+              "to": "CateringAccess.Find"
+            },
+            {
+              "condition": "found.IsFault",
+              "exit": "throw",
+              "file": "Managers/CateringManager.cs",
+              "line": 111,
+              "rules": [
+                "reject:CateringManager.Repeat#634ceb5c"
+              ]
+            },
+            {
+              "call": "CateringManager.Repeat->CateringAccess.Save",
+              "file": "Managers/CateringManager.cs",
+              "line": 115,
+              "rules": [
+                "derive:CateringManager.Repeat->CateringAccess.Save.order",
+                "failure:CateringManager.Repeat->CateringAccess.Save@fault"
+              ],
+              "steps": [],
+              "to": "CateringAccess.Save"
+            }
+          ]
+        },
+        {
+          "event": "SeasonOrdered",
+          "file": "Managers/CateringManager.cs",
+          "handler": "SeasonOrderedHandler.Handle",
+          "line": 136,
+          "rules": [
+            "sequence:SeasonOrdered=>SeasonOrderedHandler.Handle"
+          ],
+          "steps": [
+            {
+              "call": "SeasonOrderedHandler.Handle->MailAccess.SendCateringNotice",
+              "file": "Managers/CateringManager.cs",
+              "line": 41,
+              "rules": [],
+              "steps": [],
+              "to": "MailAccess.SendCateringNotice"
+            }
+          ]
+        }
+      ],
+      "tables": []
+    },
+    {
       "apis": [],
       "component": "CheckInManager",
       "explanation": "`CheckInManager.CheckIn` reaches 3 component methods. `CheckInManager.CheckIn` passes `holder` to `PersonAccess.Find` as `personId`. The value comes from `BookingAccess.Holder`. It reaches the tables `booking.booking`, `booking.check_in` and `core.person`. 5 domain rules and 8 data-store constraints are in play.",
       "file": "Managers/CheckInManager.cs",
+      "flow": [
+        "CheckInManager.CheckIn"
+      ],
       "id": "CheckInManager.CheckIn",
       "in_play": [
         {
@@ -1270,6 +2295,9 @@
       "component": "EventManager",
       "explanation": "`EventManager.ListUpcoming` reaches 2 component methods. `EventManager.ListUpcoming` passes `_clock.Now()` to `EventAccess.SessionsAfter` as `moment`. The caller calculates the value. It reaches the table `events.session`. 1 domain rule and 2 data-store constraints are in play.",
       "file": "Managers/EventManager.cs",
+      "flow": [
+        "EventManager.ListUpcoming"
+      ],
       "id": "EventManager.ListUpcoming",
       "in_play": [
         {
@@ -1332,6 +2360,9 @@
       "component": "EventManager",
       "explanation": "`EventManager.Publish` reaches 1 component method. It sets `Event.StatusCode` to `published`. It reaches the table `events.event`. 5 domain rules and 3 data-store constraints are in play. No integration rule controls it.",
       "file": "Managers/EventManager.cs",
+      "flow": [
+        "EventManager.Publish"
+      ],
       "id": "EventManager.Publish",
       "in_play": [
         {
@@ -1422,6 +2453,49 @@
       "tables": [
         "events.event"
       ]
+    },
+    {
+      "apis": [],
+      "component": "MenuCheck",
+      "explanation": "`MenuCheck.EnsureOffered` reaches 0 component methods. No integration rule controls it.",
+      "file": "Managers/CateringManager.cs",
+      "flow": [
+        "MenuCheck.EnsureOffered"
+      ],
+      "id": "MenuCheck.EnsureOffered",
+      "in_play": [],
+      "line": 48,
+      "method": "EnsureOffered",
+      "rules": [],
+      "steps": [],
+      "tables": []
+    },
+    {
+      "apis": [
+        "MailAccess"
+      ],
+      "component": "SeasonOrderedHandler",
+      "explanation": "`SeasonOrderedHandler.Handle` reaches 1 component method. No integration rule controls it.",
+      "file": "Managers/CateringManager.cs",
+      "flow": [
+        "SeasonOrderedHandler.Handle"
+      ],
+      "id": "SeasonOrderedHandler.Handle",
+      "in_play": [],
+      "line": 39,
+      "method": "Handle",
+      "rules": [],
+      "steps": [
+        {
+          "call": "SeasonOrderedHandler.Handle->MailAccess.SendCateringNotice",
+          "file": "Managers/CateringManager.cs",
+          "line": 41,
+          "rules": [],
+          "steps": [],
+          "to": "MailAccess.SendCateringNotice"
+        }
+      ],
+      "tables": []
     }
   ],
   "rule_format": "speccen.ontology.rules/1",
@@ -1639,7 +2713,7 @@
       "enforced_at": [
         {
           "file": "Managers/CateringManager.cs",
-          "line": 63,
+          "line": 101,
           "provenance": "declared",
           "source": "code",
           "text": "found.Value! with { Menu = menu }"
@@ -1679,7 +2753,7 @@
       "enforced_at": [
         {
           "file": "Managers/CateringManager.cs",
-          "line": 77,
+          "line": 115,
           "provenance": "declared",
           "source": "code",
           "text": "found.Value! with { EventId = nextEventId }"
@@ -1693,8 +2767,17 @@
           "type": "operation"
         },
         {
+          "ref": "CateringManager.RepeatForSeason",
+          "type": "operation"
+        },
+        {
           "provenance": "declared",
           "ref": "CateringManager.Repeat->CateringAccess.Save",
+          "type": "call"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.RepeatForSeason->CateringAccess.Save",
           "type": "call"
         },
         {
@@ -1928,7 +3011,7 @@
       "enforced_at": [
         {
           "file": "Managers/CateringManager.cs",
-          "line": 60,
+          "line": 98,
           "provenance": "declared",
           "source": "code",
           "text": "returns the fault"
@@ -1969,7 +3052,7 @@
       "enforced_at": [
         {
           "file": "Managers/CateringManager.cs",
-          "line": 64,
+          "line": 102,
           "provenance": "declared",
           "source": "code",
           "text": "translates the fault"
@@ -2011,7 +3094,7 @@
       "enforced_at": [
         {
           "file": "Managers/CateringManager.cs",
-          "line": 41,
+          "line": 79,
           "provenance": "declared",
           "source": "code",
           "text": "returns the fault"
@@ -2052,7 +3135,7 @@
       "enforced_at": [
         {
           "file": "Managers/CateringManager.cs",
-          "line": 48,
+          "line": 86,
           "provenance": "declared",
           "source": "code",
           "text": "ignores the exception"
@@ -2095,7 +3178,7 @@
       "enforced_at": [
         {
           "file": "Managers/CateringManager.cs",
-          "line": 73,
+          "line": 111,
           "provenance": "declared",
           "source": "code",
           "text": "translates the fault"
@@ -2109,8 +3192,17 @@
           "type": "operation"
         },
         {
+          "ref": "CateringManager.RepeatForSeason",
+          "type": "operation"
+        },
+        {
           "provenance": "declared",
           "ref": "CateringManager.Repeat->CateringAccess.Find",
+          "type": "call"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.RepeatForSeason->CateringAccess.Find",
           "type": "call"
         },
         {
@@ -2138,7 +3230,7 @@
       "enforced_at": [
         {
           "file": "Managers/CateringManager.cs",
-          "line": 77,
+          "line": 115,
           "provenance": "declared",
           "source": "code",
           "text": "ignores the fault"
@@ -2152,8 +3244,17 @@
           "type": "operation"
         },
         {
+          "ref": "CateringManager.RepeatForSeason",
+          "type": "operation"
+        },
+        {
           "provenance": "declared",
           "ref": "CateringManager.Repeat->CateringAccess.Save",
+          "type": "call"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.RepeatForSeason->CateringAccess.Save",
           "type": "call"
         },
         {
@@ -2170,6 +3271,49 @@
       "on": "fault",
       "provenance": "declared",
       "statement": null,
+      "types": []
+    },
+    {
+      "call": "CateringAccess.Find",
+      "does": "translate",
+      "dsl": "on CateringManager.RepeatForSeason\ncall CateringAccess.Find\n  on fault:\n    throw InvalidOperationException",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 127,
+          "provenance": "declared",
+          "source": "code",
+          "text": "translates the fault"
+        }
+      ],
+      "explanation": "When `CateringAccess.Find` returns a fault, `CateringManager.RepeatForSeason` throws `InvalidOperationException`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CateringManager.RepeatForSeason",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.RepeatForSeason->CateringAccess.Find",
+          "type": "call"
+        },
+        {
+          "ref": "CateringAccess",
+          "type": "component"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "failure:CateringManager.RepeatForSeason->CateringAccess.Find@fault",
+      "kind": "failure",
+      "on": "fault",
+      "provenance": "declared",
+      "statement": null,
+      "throws": true,
+      "to": "InvalidOperationException",
       "types": []
     },
     {
@@ -2223,7 +3367,7 @@
       "enforced_at": [
         {
           "file": "Managers/CateringManager.cs",
-          "line": 15,
+          "line": 16,
           "provenance": "declared",
           "source": "code",
           "text": "[Authorize(Roles = \"Planner\")]"
@@ -2256,7 +3400,7 @@
       "enforced_at": [
         {
           "file": "Managers/CateringManager.cs",
-          "line": 9,
+          "line": 10,
           "provenance": "declared",
           "source": "code",
           "text": "[AllowAnonymous]"
@@ -2288,7 +3432,7 @@
       "enforced_at": [
         {
           "file": "Managers/CateringManager.cs",
-          "line": 12,
+          "line": 13,
           "provenance": "declared",
           "source": "code",
           "text": "[Authorize]"
@@ -2311,6 +3455,39 @@
       "id": "permission:CateringManager.Order#64dc0941",
       "kind": "permission",
       "operation": "CateringManager.Order",
+      "outcome": "NotAuthorized",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "condition": "user.Role == \"Planner\"",
+      "dsl": "on CateringManager.RepeatForSeason\nrequire user.Role == \"Planner\" else NotAuthorized",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 22,
+          "provenance": "declared",
+          "source": "code",
+          "text": "[Authorize(Roles = \"Planner\")]"
+        }
+      ],
+      "explanation": "`CateringManager.RepeatForSeason` runs only when `user.Role == \"Planner\"` is true. If not, the caller gets `NotAuthorized`.",
+      "family": "integration",
+      "governs": [
+        {
+          "provenance": "inferred",
+          "reason": "the framework enforces the attribute; the code does not show the check",
+          "ref": "CateringManager.RepeatForSeason",
+          "type": "operation"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "permission:CateringManager.RepeatForSeason#97610c68",
+      "kind": "permission",
+      "operation": "CateringManager.RepeatForSeason",
       "outcome": "NotAuthorized",
       "provenance": "declared",
       "statement": null
@@ -2434,7 +3611,7 @@
       "enforced_at": [
         {
           "file": "Managers/CateringManager.cs",
-          "line": 60,
+          "line": 98,
           "provenance": "declared",
           "source": "code",
           "text": "found.IsFault"
@@ -2474,7 +3651,7 @@
       "enforced_at": [
         {
           "file": "Managers/CateringManager.cs",
-          "line": 41,
+          "line": 79,
           "provenance": "declared",
           "source": "code",
           "text": "saved.IsFault"
@@ -2514,7 +3691,7 @@
       "enforced_at": [
         {
           "file": "Managers/CateringManager.cs",
-          "line": 73,
+          "line": 111,
           "provenance": "declared",
           "source": "code",
           "text": "found.IsFault"
@@ -2528,8 +3705,17 @@
           "type": "operation"
         },
         {
+          "ref": "CateringManager.RepeatForSeason",
+          "type": "operation"
+        },
+        {
           "provenance": "declared",
           "ref": "CateringManager.Repeat->CateringAccess.Save",
+          "type": "call"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.RepeatForSeason->CateringAccess.Save",
           "type": "call"
         },
         {
@@ -2547,6 +3733,46 @@
         "CateringAccess.Save"
       ],
       "throws": "InvalidOperationException"
+    },
+    {
+      "condition": "seats.Count == 0",
+      "dsl": "on CateringManager.RepeatForSeason\nrequire seats.Count != 0 else return",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 123,
+          "provenance": "declared",
+          "source": "code",
+          "text": "seats.Count == 0"
+        }
+      ],
+      "explanation": "`CateringManager.RepeatForSeason` returns early when `seats.Count == 0` is true. Then it does not call `CateringAccess.Find`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CateringManager.RepeatForSeason",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.RepeatForSeason->CateringAccess.Find",
+          "type": "call"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "reject:CateringManager.RepeatForSeason#0117bc2c",
+      "kind": "reject",
+      "links": [],
+      "provenance": "declared",
+      "returns": "nothing",
+      "statement": null,
+      "stops": [
+        "CateringAccess.Find"
+      ],
+      "throws": null
     },
     {
       "attribute": "[Range(0.01, 100000)]",
@@ -2715,6 +3941,57 @@
       "undoes": [
         "BookingAccess.Cancel"
       ]
+    },
+    {
+      "dsl": "// CateringManager.RepeatForSeason publishes SeasonOrdered\non SeasonOrdered\ncall SeasonOrderedHandler.Handle",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 136,
+          "provenance": "declared",
+          "source": "code",
+          "text": "Publish(new SeasonOrdered(…))"
+        },
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 30,
+          "provenance": "declared",
+          "source": "code",
+          "text": "INotificationHandler<SeasonOrdered>"
+        }
+      ],
+      "event": "SeasonOrdered",
+      "explanation": "`CateringManager.RepeatForSeason` publishes `SeasonOrdered`. `SeasonOrderedHandler.Handle` handles it. The handler reaches `MailAccess.SendCateringNotice`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CateringManager.RepeatForSeason",
+          "type": "operation"
+        },
+        {
+          "ref": "SeasonOrderedHandler",
+          "type": "component"
+        },
+        {
+          "ref": "SeasonOrderedHandler.Handle",
+          "type": "method"
+        },
+        {
+          "ref": "CateringManager.RepeatForSeason",
+          "type": "method"
+        }
+      ],
+      "handler": "SeasonOrderedHandler.Handle",
+      "id": "sequence:SeasonOrdered=>SeasonOrderedHandler.Handle",
+      "kind": "sequence",
+      "links": [],
+      "provenance": "declared",
+      "raised_by": "CateringManager.RepeatForSeason",
+      "reaches": [
+        "MailAccess.SendCateringNotice"
+      ],
+      "statement": null,
+      "tables": []
     }
   ],
   "sites": [
@@ -2877,7 +4154,7 @@
       ],
       "file": "Managers/CateringManager.cs",
       "from": "CateringManager.ChangeMenu",
-      "line": 59,
+      "line": 97,
       "to": "CateringAccess.Find"
     },
     {
@@ -2886,7 +4163,7 @@
       ],
       "file": "Managers/CateringManager.cs",
       "from": "CateringManager.ChangeMenu",
-      "line": 63,
+      "line": 101,
       "to": "CateringAccess.Save"
     },
     {
@@ -2895,7 +4172,7 @@
       ],
       "file": "Managers/CateringManager.cs",
       "from": "CateringManager.Menus",
-      "line": 36,
+      "line": 74,
       "to": "CateringAccess.Menus"
     },
     {
@@ -2904,7 +4181,7 @@
       ],
       "file": "Managers/CateringManager.cs",
       "from": "CateringManager.Order",
-      "line": 40,
+      "line": 78,
       "to": "CateringAccess.Save"
     },
     {
@@ -2913,26 +4190,37 @@
       ],
       "file": "Managers/CateringManager.cs",
       "from": "CateringManager.Order",
-      "line": 46,
+      "line": 84,
       "to": "MailAccess.SendCateringNotice"
     },
     {
       "calls": [
-        "call:CateringManager.Repeat->CateringAccess.Find"
+        "call:CateringManager.Repeat->CateringAccess.Find",
+        "call:CateringManager.RepeatForSeason->CateringAccess.Find"
       ],
       "file": "Managers/CateringManager.cs",
       "from": "CateringManager.Repeat",
-      "line": 72,
+      "line": 110,
       "to": "CateringAccess.Find"
     },
     {
       "calls": [
-        "call:CateringManager.Repeat->CateringAccess.Save"
+        "call:CateringManager.Repeat->CateringAccess.Save",
+        "call:CateringManager.RepeatForSeason->CateringAccess.Save"
       ],
       "file": "Managers/CateringManager.cs",
       "from": "CateringManager.Repeat",
-      "line": 77,
+      "line": 115,
       "to": "CateringAccess.Save"
+    },
+    {
+      "calls": [
+        "call:CateringManager.RepeatForSeason->CateringAccess.Find"
+      ],
+      "file": "Managers/CateringManager.cs",
+      "from": "CateringManager.RepeatForSeason",
+      "line": 126,
+      "to": "CateringAccess.Find"
     },
     {
       "calls": [
@@ -3032,6 +4320,15 @@
       "from": "InvoicingEngine.Compose",
       "line": 28,
       "to": "ClockUtility.Today"
+    },
+    {
+      "calls": [
+        "call:SeasonOrderedHandler.Handle->MailAccess.SendCateringNotice"
+      ],
+      "file": "Managers/CateringManager.cs",
+      "from": "SeasonOrderedHandler.Handle",
+      "line": 41,
+      "to": "MailAccess.SendCateringNotice"
     },
     {
       "calls": [

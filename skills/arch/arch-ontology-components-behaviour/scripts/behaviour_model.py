@@ -32,6 +32,7 @@ VALIDATOR_REASON = "the operation takes the model; the code does not show where 
 ACCESS_REASON = "the framework enforces the attribute; the code does not show the check"
 ROLES = re.compile(r'Roles\s*=\s*"([^"]*)"')
 TABLE_REASON = "the chain reaches its table"
+MOST_STEPS = 2000  # of the step tree of an operation; after it, a method that is in the tree already is not opened again
 
 
 def _load(path, name):
@@ -657,17 +658,27 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
         r.update(dsl_of[r["id"]])
 
     # ---- operations
+    size = {"steps": 0, "methods": set()}  # of the tree of one operation
+
     def steps(t, name, path):
+        size["methods"].add((t, name))
         return [i for n, m in enumerate(overloads.get((t, name), [])) for i in steps_of(m, (t, name, n), path)]
+
+    def inner(t, name, path):
+        """The steps of a called method. A tree with many steps shows the steps of a method one time."""
+        if size["steps"] > MOST_STEPS and (t, name) in size["methods"]:
+            return {"steps": [], "repeated": True}
+        return {"steps": steps(t, name, path)}
 
     def steps_of(m, method, path):
         (t, name, _), items = method, []
         for s in m["sites"]:
             key = (*method, s["index"])
+            size["steps"] += 1
             if s["receiver"] is None:
                 own_method = f"{t}.{s['member']}"
                 own = {"method": own_method, "file": m["file"], "line": s["line"],
-                       "steps": [] if own_method in path else steps(t, s["member"], path + [own_method])}
+                       **({"steps": []} if own_method in path else inner(t, s["member"], path + [own_method]))}
                 if state_changes(own_method):
                     own["state_changes"] = state_changes(own_method)
                 items.append((s["line"], own))
@@ -682,7 +693,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                     step["cycle"] = True
                     step["steps"] = []
                 else:
-                    step["steps"] = steps(*to.split(".", 1), path + [to])
+                    step.update(inner(*to.split(".", 1), path + [to]))
                 items.append((s["line"], step))
         for r in rules.values():
             if r["kind"] == "reject" and r.get("exit_line") and r["id"].split(":", 1)[1].split("#")[0] == f"{t}.{name}":
@@ -697,7 +708,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                 handle = f"{h['name']}.Handle"
                 rid = RM.rule_id("sequence", f"{raise_['event']}=>{handle}")
                 items.append((raise_["line"], {"event": raise_["event"], "handler": handle, "file": raise_["file"], "line": raise_["line"],
-                                               "rules": [rid], "steps": [] if handle in path else steps(h["name"], "Handle", path + [handle])}))
+                                               "rules": [rid], **({"steps": []} if handle in path else inner(h["name"], "Handle", path + [handle]))}))
         items.sort(key=lambda x: x[0])
         return [i for _, i in items]
 
@@ -730,6 +741,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
     for op in dict.fromkeys(layer.ops):  # one page for all overloads
         t, name = op.split(".", 1)
         m = methods.get((t, name, 0), {})
+        size.update(steps=0, methods=set())
         tree = steps(t, name, [op])
         ids = rule_ids_in(tree, [])
         ids += sorted(rid for rid, r in rules.items() if rid not in ids and any(g["type"] == "operation" and g["ref"] == op for g in r["governs"]))
@@ -763,7 +775,12 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
         operations.append({"id": op, "component": t, "method": name, "file": m.get("file"), "line": m.get("line"),
                            "steps": tree, "rules": ids, "tables": sorted(tables), "apis": chain.get("apis", []), "in_play": play})
 
-    model = {"format": FORMAT, "rule_format": RM.FORMAT, "codebase": components.get("codebase"),
+    flows = _Flows(facts, layer, contexts, overloads, rules, site_rules, resolved, handlers)
+    for o in operations:
+        o["flow"] = flows.open(*o["id"].split(".", 1))
+    attention += flows.follow()
+
+    model = {"format": FORMAT, "flows": flows.found, "rule_format": RM.FORMAT, "codebase": components.get("codebase"),
              "components_sha256": components_sha256, "domain_sha256": domain_sha256,
              "data_store": components.get("data_store"), "operations": operations,
              "rules": [rules[k] for k in sorted(rules)], "sites": sorted(sites_out, key=lambda s: (s["from"], s["file"], s["line"], s["to"])),
@@ -777,6 +794,114 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                    "stale": len(stale)})
     model["counts"] = counts
     return model
+
+
+# ------------------------------------------------------------------------------------------ the flows of the diagrams
+
+class _Flows:
+    """The steps of each method that an operation reaches, joined to components, rules, events and other classes.
+    A flow has the id `Type.Method`, or `Type.Method#2` for the second overload; a step that runs a method has the ids of
+    the flows in `opens`. A call that the components layer does not have is `"record": false` and has no rule."""
+
+    def __init__(self, facts, layer, contexts, overloads, rules, site_rules, resolved, handlers):
+        self.layer, self.contexts, self.overloads, self.site_rules, self.handlers = layer, contexts, overloads, site_rules, handlers
+        self.found, self.todo, self.missing = {}, [], {}
+        self.recorded = {(overloads[(t, name)][n]["file"], x["site"]["line"], x["to"]) for (t, name, n, _), x in resolved.items()}
+        self.at = {}  # the rules of a method by their place
+        for r in rules.values():
+            subject = re.split(r"[#@]|->", r["id"].split(":", 1)[1])[0]
+            for p in r["enforced_at"]:
+                if p.get("file"):
+                    self.at.setdefault((subject, p["file"], p["line"]), []).append(r["id"])
+        self.classes = {n for n, t in facts["types"].items() if t["kind"] != "interface"}
+        self.by_name = {}
+        for (t, name), same in overloads.items():
+            self.by_name.setdefault(name, []).extend((t, n, m) for n, m in enumerate(same) if t in self.classes)
+
+    @staticmethod
+    def _id(t, name, n):
+        return f"{t}.{name}" + (f"#{n + 1}" if n else "")
+
+    @staticmethod
+    def _fits(m, count):
+        low, high = m["arity"]
+        return low <= count and (high is None or count <= high)
+
+    def open(self, t, name, count=None):
+        """The ids of the flows of a method: all overloads, or the ones that take this number of arguments."""
+        same = self.overloads.get((t, name), [])
+        out = [self._id(t, name, n) for n, m in enumerate(same) if count is None or len(same) == 1 or self._fits(m, count)]
+        self.todo += [(t, name, n) for n in range(len(same)) if self._id(t, name, n) in out]
+        return out
+
+    def _one(self, t, name, count):
+        """The keys of a step that runs a method: `opens` when one overload fits, else `unsure`."""
+        before = len(self.todo)
+        ids = self.open(t, name, count)
+        if len(ids) > 1:
+            del self.todo[before:]
+            return {"opens": [], "unsure": f"the scan cannot tell which of {len(ids)} overloads runs"}
+        return {"opens": ids}
+
+    def follow(self):
+        """Fill `found` with every flow that can be reached; the lines about calls without a record."""
+        while self.todo:
+            t, name, n = self.todo.pop()
+            key = self._id(t, name, n)
+            if key in self.found:
+                continue
+            m = self.overloads[(t, name)][n]
+            self.found[key] = flow = {"method": f"{t}.{name}", "file": m["file"], "line": m["line"], "steps": []}
+            for s in m["flow"]:
+                step = getattr(self, "_" + s["kind"])(s, t, name, m)
+                for x in step if isinstance(step, list) else [step] if step else []:
+                    flow["steps"].append({"kind": s["kind"], "line": s["line"], "when": s["when"], **({"repeats": s["repeats"]} if s.get("repeats") else {}), **x})
+        return [f"`{t}`: the components layer has no record of {len(at)} component {'call' if len(at) == 1 else 'calls'} of this class (through `Lazy<T>.Value`, or on a "
+                "component that a method gets as an argument). The sequence diagrams show them; no rule covers them." for t, at in sorted(self.missing.items())]
+
+    def _call(self, s, t, name, m):
+        target = self.layer.resolve(s["type"])
+        if target is None or target in self.contexts or target == t:
+            return None
+        to = f"{target}.{s['member']}"
+        place = (m["file"], s["line"], to)
+        step = {"to": to, "record": place in self.recorded, "rules": sorted(set(self.site_rules.get(place, []))), **self._one(target, s["member"], s["count"])}
+        if not step["record"]:
+            self.missing.setdefault(t, set()).add((m["file"], s["line"], to))
+        return step
+
+    def _own(self, s, t, name, m):
+        return {"method": f"{t}.{s['member']}", **self._one(t, s["member"], s["count"])}
+
+    def _given(self, s, t, name, m):
+        gives = {int(i): self.layer.resolve(x) for i, x in s["gives"].items()}
+        gives = {i: x for i, x in gives.items() if x and x not in self.contexts}
+        if not gives:
+            return None
+        fits = [(c, n) for c, n, x in self.by_name.get(s["member"], []) if self._fits(x, s["count"]) and (s["class"] not in self.classes or c == s["class"])
+                and all(i < len(x["takes"]) and self.layer.resolve(x["takes"][i]) == g for i, g in gives.items())]
+        out = {"kind": "other", "method": s["member"], "gives": sorted(set(gives.values())), "opens": []}
+        if len(fits) == 1:
+            out.update(method=f"{fits[0][0]}.{s['member']}", opens=[self._id(fits[0][0], s["member"], fits[0][1])])
+            self.todo.append((fits[0][0], s["member"], fits[0][1]))
+        else:
+            out["unsure"] = f"the scan cannot tell which of {len(fits)} methods runs" if fits else "the scan does not find this method in the source"
+        return out
+
+    def _stop(self, s, t, name, m):
+        at = f"{t}.{name}"
+        ids = [r for r in self.at.get((at, m["file"], s["line"]), []) if r.split(":", 1)[0] in ("reject", "failure")]
+        if not ids and any("caught" in w for w in s["when"]):
+            ids = [r for x in m["tries"] for c in x["catches"] if c["line"] <= s["line"] for r in self.at.get((at, m["file"], c["line"]), []) if r.split(":", 1)[0] in ("failure", "sequence")]
+        return {"ends": s["ends"], "value": s["value"], "condition": s["condition"], "rules": sorted(set(ids))}
+
+    def _caught(self, s, t, name, m):
+        ids = [r for r in self.at.get((f"{t}.{name}", m["file"], s["line"]), []) if r.split(":", 1)[0] in ("failure", "sequence")]
+        return {"exception": s["exception"], "ignored": s["ignored"], "rules": sorted(set(ids))}
+
+    def _raise(self, s, t, name, m):
+        return [{"kind": "event", "event": s["event"], "handler": f"{h['name']}.Handle", "rules": [RM.rule_id("sequence", f"{s['event']}=>{h['name']}.Handle")],
+                 **self._one(h["name"], "Handle", None)} for h in self.handlers.get(s["event"], [])]
 
 
 # ------------------------------------------------------------------------------------------ explain
@@ -957,6 +1082,8 @@ def _step_lines(tree, depth, by_id, model=None):
                 lines.append(f"{pad}  - sets `{ch['property']}` to `{ch['value']}` — {rule} ({ch['provenance']})")
             else:
                 lines.append(f"{pad}  - raises `{ch['event']}` when `{ch['property']}` becomes `{ch['value']}` — {rule} ({ch['provenance']})")
+        if s.get("repeated"):
+            lines.append(f"{pad}  - its steps are above")
         lines += _step_lines(s.get("steps", []), depth + 1, by_id, model)
     return lines
 

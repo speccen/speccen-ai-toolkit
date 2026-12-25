@@ -1156,21 +1156,28 @@ class PathTests(unittest.TestCase):
         self.assertEqual(len(found), 1)
         self.assertIn("a part of the method", found[0].get("dsl_gap", ""))  # the method goes on: it does not skip
 
+    def left_out(self, ws, value, found):
+        """Run the command: no file has the value, in any form, and the fixed word is there when the code had the value."""
+        code, _, err = ws.run()
+        self.assertEqual(code, 0, f"{value!r}: {err}")
+        text = "\n".join(" ".join(p.read_text(encoding="utf-8").split()) for p in ws.folder.rglob("*") if p.is_file())
+        once = json.dumps(value)[1:-1]
+        for form in (value, once, json.dumps(once)[1:-1]):
+            self.assertNotIn(" ".join(form.split()), text)
+        self.assertEqual("configuration_value_left_out" in text, found, value)
+
     # 2026-12-24.rule_dsl_column/T-25
     def test_escaped_configuration_value(self):
         for module, file in ((TD, "Access/OrderAccess.cs"), (TB, "Managers/OrderManager.cs")):
             act = "order.Status = OrderStatus.Approved;" if module is TD else "if (order.Paid > 1) { await _mail.Send(order.Id); }"
-            for value, code in (("C:\\exports\\orders-7f3", 4), ("C:\\other\\place-1", 0)):
+            for value, found in (("C:\\exports\\orders-7f3", True), ("C:\\other\\place-1", False)):
                 extra = f'\n    public async Task Export(Order order, string path)\n    {{\n        if (path == @"C:\\exports\\orders-7f3") {{ order.Total = 1; return; }}\n        {act}\n    }}\n'
                 tmp, src = with_extra(module.FIXTURE, file, extra)
                 self.addCleanup(tmp.cleanup)
                 (src / "appsettings.Export.json").write_text(json.dumps({"Export": {"Folder": value}}), encoding="utf-8")
                 ws = module.Workspace(source=src)
                 self.addCleanup(ws.close)
-                got, _, err = ws.run()
-                self.assertEqual(got, code, f"{module.__name__} {value}: {err}")
-                if code:
-                    self.assertIn("configuration value", err)
+                self.left_out(ws, value, found)
 
     # 2026-12-24.rule_dsl_column/T-26
     def test_a_value_from_a_call(self):
@@ -1398,7 +1405,7 @@ public class MoreValidator : AbstractValidator<PlaceOrderRequest>
             (src / "appsettings.Export.json").write_text(json.dumps({"Export": {"Folder": "tab\there-77xyz"}}), encoding="utf-8")
             ws = module.Workspace(source=src)
             self.addCleanup(ws.close)
-            self.assertEqual(ws.run()[0], 4, module.__name__)
+            self.left_out(ws, "tab\there-77xyz", True)
 
     # 2026-12-24.rule_dsl_column/T-31
     def test_facts_that_are_not_certain_in_the_domain_layer(self):
@@ -1719,13 +1726,13 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
         self.assertIn("^A  B$", self.one(model, "reject:PlaceOrderRequest.Code@").get("dsl", ""))
         for module, file in ((TD, "Access/OrderAccess.cs"), (TB, "Managers/OrderManager.cs")):
             act = "order.Status = OrderStatus.Approved;" if module is TD else "await _mail.Send(order.Id);"
-            for value, source, stops in (("s3cret  value-7f3", '"s3cret  value-7f3"', 4), ("s3cret\n   value-7f3", '@"s3cret\n   value-7f3"', 4), ("other  value-1", '"s3cret  value-7f3"', 0)):
+            for value, source, found in (("s3cret  value-7f3", '"s3cret  value-7f3"', True), ("s3cret\n   value-7f3", '@"s3cret\n   value-7f3"', True), ("other  value-1", '"s3cret  value-7f3"', False)):
                 tmp, src = with_extra(module.FIXTURE, file, f"\n    public async Task Export(Order order, string key) {{ if (key == {source}) {{ {act} }} }}\n")
                 self.addCleanup(tmp.cleanup)
                 (src / "appsettings.Export.json").write_text(json.dumps({"Export": {"Key": value}}), encoding="utf-8")
                 ws = module.Workspace(source=src)
                 self.addCleanup(ws.close)
-                self.assertEqual(ws.run()[0], stops, f"{module.__name__} {value!r}")
+                self.left_out(ws, value, found)
 
     # 2026-12-24.rule_dsl_column/T-36
     def test_exits_hidden_calls_and_times(self):

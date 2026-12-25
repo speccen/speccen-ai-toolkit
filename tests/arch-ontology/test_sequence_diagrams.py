@@ -1,0 +1,368 @@
+"""Tests for the sequence diagrams of arch-ontology-components-behaviour, and for the configuration values and line
+endings of the commands that write a layer from code.
+
+Run: python -I -m unittest discover -s tests/arch-ontology -p "test_sequence_diagrams.py"
+
+Each test writes a small invented codebase and runs the commands of the skills on it.
+"""
+
+import contextlib
+import html
+import importlib.util
+import io
+import json
+import pathlib
+import re
+import tempfile
+import unittest
+import urllib.parse
+import xml.etree.ElementTree as ET
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+ARCH = ROOT / "skills" / "arch"
+SAMPLE = ROOT / "examples" / "components-behaviour-ontology" / "ontology"
+BEFORE = pathlib.Path(__file__).resolve().parent / "fixtures" / "sequence-diagrams" / "before.json"
+LEFT_OUT = "configuration_value_left_out"
+
+
+def load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+COMMANDS = {layer: load(ARCH / f"arch-ontology-{folder}" / "scripts" / f"inspect_{layer}.py", f"inspect_{layer}_sd")
+            for layer, folder in (("components", "components"), ("domain", "components-domain"), ("behaviour", "components-behaviour"))}
+
+SHARED = """
+namespace Shop;
+public record Order(long Id, decimal Total, string Code);
+public record Fault(string Code);
+public record Outcome<T>(T? Value, Fault? Fault) { public bool IsFault => Fault is not null; }
+public interface IOrderAccess { Task<Outcome<Order>> Save(Order order); Task<Order> Find(long id); Task Touch(long id); }
+public class OrderAccess : IOrderAccess
+{
+    public Task<Outcome<Order>> Save(Order order) => throw new NotImplementedException();
+    public Task<Order> Find(long id) => throw new NotImplementedException();
+    public Task Touch(long id) => throw new NotImplementedException();
+}
+public interface IMailAccess { Task Send(long id); }
+public class MailAccess : IMailAccess { public Task Send(long id) => throw new NotImplementedException(); }
+public interface IPriceEngine { Task<decimal> Price(Order order); }
+public class PriceEngine : IPriceEngine
+{
+    private readonly IOrderAccess _orders;
+    public PriceEngine(IOrderAccess orders) { _orders = orders; }
+    public async Task<decimal> Price(Order order)
+    {
+        if (order.Total < 0) { throw new BadOrderException(); }
+        await _orders.Touch(order.Id);
+        return 1;
+    }
+}
+"""
+FIELDS = "private readonly IOrderAccess _orders; private readonly IMailAccess _mail; private readonly IPriceEngine _prices; private readonly ILogger<OrderManager> _logger;"
+MAKE = "public OrderManager(IOrderAccess orders, IMailAccess mail, IPriceEngine prices, ILogger<OrderManager> logger) { _orders = orders; _mail = mail; _prices = prices; _logger = logger; }"
+
+
+class Shop:
+    """The layers of a codebase whose OrderManager has these methods: name → (return type, parameters, body)."""
+
+    def __init__(self, methods, extra="", private="", fields=FIELDS, make=MAKE, files=None, layers=("components", "behaviour"), proposals=None, codes=0, codebase="shop"):
+        body = "\n".join(f"    public {r} {n}({p})\n    {{\n        {b}\n    }}" for n, (r, p, b) in methods.items())
+        members = "\n".join(f"    {r.replace('async ', '')} {n}({p});" for n, (r, p, _) in methods.items())
+        self.codes, self.files, self.said = [], {}, ""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            sources = {"Shared.cs": SHARED + extra, "IOrderManager.cs": f"namespace Shop;\npublic interface IOrderManager\n{{\n{members}\n}}\n",
+                       "OrderManager.cs": f"namespace Shop;\npublic class OrderManager : IOrderManager\n{{\n    {fields}\n    {make}\n{body}\n{private}\n}}\n", **(files or {})}
+            for name, text in sources.items():
+                (root / "src" / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / "src" / name).write_text(text, encoding="utf-8")
+            onto = root / ".speccen" / "architecture" / "ontology"
+            if proposals:
+                (onto / "behaviour" / "shop").mkdir(parents=True)
+                (onto / "behaviour" / "shop" / "proposals.json").write_text(json.dumps(proposals), encoding="utf-8")
+            for layer in layers:
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    self.codes.append(COMMANDS[layer].main([str(root / "src"), "--name", codebase, "--root", str(root)]))
+                self.said += out.getvalue() + err.getvalue()
+            self.files = {p.relative_to(onto).as_posix(): p.read_bytes() for p in onto.rglob("*") if p.is_file() and p.name != "proposals.json"} if onto.exists() else {}
+        assert codes is None or set(self.codes) == {codes}, self.said
+        if "behaviour/shop/behaviour.json" in self.files:
+            self.model = json.loads(self.files["behaviour/shop/behaviour.json"])
+            self.view = self.files["behaviour/shop/view.html"].decode("utf-8")
+
+    def rows(self, operation):
+        return diagram(self.view, operation)[1]
+
+    def lanes(self, operation):
+        return diagram(self.view, operation)[0]
+
+
+def diagram(view, operation):
+    """The lanes and the rows of the diagram of an operation, read from the SVG in the page. A row is a dict: its kind,
+    its `data-` values, its text and the targets of its links."""
+    figure = re.search(r'<figure class="seq" data-operation="' + re.escape(operation) + r'">.*?(<svg.*?</svg>)', view, re.S)
+    if not figure:
+        return [], []
+    svg = ET.fromstring(figure[1])
+    named = lambda x: x.tag.split("}")[-1]
+    rows = []
+    for g in svg.iter():
+        kind = (g.get("class") or "").split()
+        if named(g) == "g" and kind and kind[0] == "row":
+            rows.append({"kind": kind[1], "problem": "problem" in kind, "links": [a.get("href") for a in g.iter() if named(a) == "a"],
+                         "text": " ".join(" ".join(t.itertext()) for t in g.iter() if named(t) == "text"),
+                         "titles": " ".join(t.text or "" for t in g.iter() if named(t) == "title"),
+                         **{k[5:]: v for k, v in g.attrib.items() if k.startswith("data-")}})
+    return [g.get("data-name") for g in svg.iter() if g.get("class") == "lane"], rows
+
+
+def anchors(view):
+    """The ids of the elements of a page, as a browser compares them with the decoded end of a link."""
+    return {html.unescape(x) for x in re.findall(r'\bid=["\']([^"\']+)["\']', view)}
+
+
+def arrows(rows):
+    return [(r["from"], r["to"], r["method"]) for r in rows if r["kind"] == "call"]
+
+
+TASK = "async Task"
+
+
+class DiagramTests(unittest.TestCase):
+    # 2026-12-25.operation_sequence_diagrams/T-1
+    def test_calls_in_order(self):
+        events = """
+public record OrderPlaced(long Id) : INotification;
+public class OrderPlacedHandler : INotificationHandler<OrderPlaced>
+{
+    private readonly IMailAccess _mail;
+    public OrderPlacedHandler(IMailAccess mail) { _mail = mail; }
+    public async Task Handle(OrderPlaced e, CancellationToken ct) { await _mail.Send(e.Id); }
+}
+"""
+        shop = Shop({"Place": (TASK, "Order order", "var found = await _orders.Find(order.Id);\n        await Finish(order);\n        await _bus.Publish(new OrderPlaced(order.Id));"),
+                     "Nothing": ("int", "int a", "return a;")},
+                    private="    private async Task Finish(Order order)\n    {\n        var price = await _prices.Price(order);\n        await _orders.Touch(1);\n    }", extra=events,
+                    fields=FIELDS + " private readonly IBus _bus;")
+        self.assertEqual(shop.lanes("OrderManager.Place")[:3], ["OrderManager", "OrderAccess", "PriceEngine"])
+        rows = shop.rows("OrderManager.Place")
+        self.assertEqual(arrows(rows)[:4], [("OrderManager", "OrderAccess", "Find"), ("OrderManager", "PriceEngine", "Price"), ("PriceEngine", "OrderAccess", "Touch"),
+                                            ("OrderManager", "OrderAccess", "Touch")])
+        own = [r["method"] for r in rows if r["kind"] == "own"]
+        self.assertEqual(own, ["OrderManager.Finish"])
+        self.assertEqual([r["kind"] for r in rows if r["kind"] != "stop"][:5], ["call", "own", "call", "call", "call"])
+        event = [r for r in rows if r["kind"] == "event"]
+        self.assertEqual([(r["event"], r["to"]) for r in event], [("OrderPlaced", "OrderPlacedHandler")])
+        self.assertEqual(arrows(rows)[-1], ("OrderPlacedHandler", "MailAccess", "Send"))
+        self.assertEqual(shop.rows("OrderManager.Nothing"), [])
+        self.assertIn("The scan found no step", shop.view)
+
+    # 2026-12-25.operation_sequence_diagrams/T-2
+    def test_conditions_and_loops(self):
+        shop = Shop({"Place": (TASK, "Order order, List<long> ids", """if (order.Total > 0) { await _mail.Send(1); } else { await _mail.Send(2); }
+        switch (order.Code) { case "a": await _orders.Touch(3); break; }
+        foreach (var id in ids) { await _mail.Send(id); }
+        await _orders.Touch(4);"""), "Unsure": (TASK, "Order order", "Later(async () => { await _mail.Send(1); });")})
+        when = [r.get("when", "") for r in shop.rows("OrderManager.Place") if r["kind"] == "call"]
+        self.assertEqual(when, ["only when order.Total > 0", "only when not (order.Total > 0)", 'only when order.Code is "a"', "", ""])
+        loops = [r.get("repeats", "") for r in shop.rows("OrderManager.Place") if r["kind"] == "call"]
+        self.assertEqual(loops, ["", "", "", "foreach (var id in ids)", ""])
+        text = [r["text"] for r in shop.rows("OrderManager.Place") if r["kind"] == "call"]
+        self.assertIn("order.Total > 0", text[0])
+        self.assertIn("foreach", text[3])
+        self.assertIn("not certain", shop.rows("OrderManager.Unsure")[0]["when"])
+
+    # 2026-12-25.operation_sequence_diagrams/T-3
+    def test_stops(self):
+        shop = Shop({"Place": ("async Task<string>", "Order order", """if (order.Id == 0) return "none";
+        if (order.Total > 9)
+        {
+            _logger.LogError("too much");
+            throw new TooMuchException(order.Id);
+        }
+        if (order.Total > 5) { _logger.LogInformation("large"); }
+        OldOrderException.ThrowIfOld(order.Id);
+        await _prices.Price(order);
+        if (order.Id == 7) { return "last"; }
+        return "done";""")}, proposals={"statements": {}})
+        stops = [r for r in shop.rows("OrderManager.Place") if r["kind"] == "stop"]
+        self.assertEqual([(r["in"], r["condition"], r["ends"]) for r in stops], [
+            ("OrderManager.Place", "order.Id == 0", 'returns "none"'), ("OrderManager.Place", "order.Total > 9", "throws TooMuchException"),
+            ("OrderManager.Place", "OldOrderException.ThrowIfOld(order.Id)", "throws OldOrderException"),
+            ("PriceEngine.Price", "order.Total < 0", "throws BadOrderException"), ("OrderManager.Place", "order.Id == 7", 'returns "last"')])
+        self.assertIn("PriceEngine.Price", stops[3]["text"])  # it stops the called method, and not the operation itself
+        rule = next(r["id"] for r in shop.model["rules"] if r["kind"] == "reject" and r["condition"] == "order.Id == 0")
+        self.assertTrue(any("reject" in x for x in stops[0]["links"]))
+        self.assertIn("no rule", stops[4]["text"])
+        self.assertNotIn("no rule", stops[0]["text"])
+        self.assertEqual([r.get("when", "") for r in shop.rows("OrderManager.Place") if r["kind"] == "call"], ["", ""])  # the stops are steps already
+        said = Shop({"Place": ("async Task<string>", "Order order", 'if (order.Id == 0) return "none";\n        await _orders.Touch(1);\n        return "x";')},
+                    proposals={"statements": {rule: "An order must have a number."}}).rows("OrderManager.Place")[0]
+        self.assertIn("An order must have a number.", said["text"])
+        self.assertIn("order.Id == 0", said["titles"])
+
+    # 2026-12-25.operation_sequence_diagrams/T-4
+    def test_problems_and_rules(self):
+        result = "async Task<Outcome<Order>>"
+        shop = Shop({"Lost": (TASK, "Order order", "await _orders.Save(order);\n        await _mail.Send(1);"),
+                     "Kept": (result, "Order order", "var saved = await _orders.Save(order);\n        if (saved.IsFault) return saved.Fault;\n        await _mail.Send(1);\n        return saved;"),
+                     "Undone": (TASK, "Order order", "try { await _orders.Touch(1); }\n        catch (IOException e) { await _mail.Send(2); throw; }\n        await _mail.Send(3);")})
+        lost = shop.rows("OrderManager.Lost")
+        self.assertEqual([r["problem"] for r in lost], [True, False])
+        self.assertIn("ignored", lost[0]["text"])
+        ids = {r["id"] for r in shop.model["rules"]}
+        self.assertIn("failure:OrderManager.Lost->OrderAccess.Save@fault", ids)
+        self.assertTrue(any("failure" in x for x in lost[0]["links"]))
+        kept = shop.rows("OrderManager.Kept")
+        self.assertFalse(any(r["problem"] for r in kept))
+        self.assertEqual([r["kind"] for r in kept], ["call", "stop", "call"])
+        self.assertNotIn("no rule", kept[1]["text"])  # the rule of the call says what happens with its fault
+        undone = shop.rows("OrderManager.Undone")
+        self.assertEqual([(r["kind"], r.get("when", "")) for r in undone], [("call", ""), ("caught", ""), ("call", "when IOException occurs"), ("stop", "when IOException occurs"), ("call", "")])
+        self.assertEqual(undone[3]["ends"], "throws the exception again")
+        targets = anchors(shop.view)
+        for op in ("Lost", "Kept", "Undone"):
+            for link in [x for r in shop.rows(f"OrderManager.{op}") for x in r["links"] if x.startswith("#")]:
+                self.assertIn(urllib.parse.unquote(link[1:]), targets)
+        style = re.search(r"--problem:(#\w+)", shop.view)[1]
+        self.assertGreater(int(style[1:3], 16), 2 * max(int(style[3:5], 16), int(style[5:7], 16)))  # red
+        self.assertNotIn(style, re.findall(r"--k-\w+:(#\w+)", shop.view))
+
+    # 2026-12-25.operation_sequence_diagrams/T-5
+    def test_calls_without_a_record(self):
+        extra = """
+public class OrderDocument
+{
+    public static async Task<Order> Import(Order order, IOrderAccess access)
+    {
+        if (order.Id == 0) { return null; }
+        await access.Save(order);
+        return order;
+    }
+}
+public class OrderBook { public static Task Print(Order order, IOrderAccess access) => access.Touch(1); }
+public class OrderCard { public static Task Print(Order order, IOrderAccess access) => access.Touch(2); }
+"""
+        shop = Shop({"Place": (TASK, "Order order", "await _orders.Value.Touch(order.Id);\n        await OrderDocument.Import(order, _orders.Value);\n        await OrderBook.Print(order, _orders.Value);"),
+                     "Print": (TASK, "Order order", "var made = Pick();\n        await made.Print(order, _orders.Value);")},
+                    extra=extra, fields="private readonly Lazy<IOrderAccess> _orders;", make="public OrderManager(Lazy<IOrderAccess> orders) { _orders = orders; }")
+        rows = shop.rows("OrderManager.Place")
+        self.assertEqual([(r["kind"], r.get("method") or r.get("condition")) for r in rows], [("call", "Touch"), ("other", "OrderDocument.Import"), ("stop", "order.Id == 0"),
+                                                                                             ("call", "Save"), ("other", "OrderBook.Print"), ("call", "Touch")])
+        self.assertEqual(arrows(rows), [("OrderManager", "OrderAccess", "Touch"), ("OrderManager", "OrderAccess", "Save"), ("OrderManager", "OrderAccess", "Touch")])
+        components = json.loads(shop.files["components/shop/components.json"])
+        self.assertFalse(any(c["from"].startswith("OrderManager") for c in components["calls"]))
+        self.assertFalse(any(r["id"].split(":")[1].startswith("OrderManager.Place->") for r in shop.model["rules"]))
+        self.assertEqual(len([x for x in shop.model["needs_attention"] if "OrderManager" in x and "no record" in x]), 1)
+        unsure = shop.rows("OrderManager.Print")
+        self.assertEqual([r["kind"] for r in unsure], ["other"])
+        self.assertIn("cannot tell", unsure[0]["text"])
+
+    # 2026-12-25.operation_sequence_diagrams/T-6
+    def test_large_and_circular_operations(self):
+        many = "\n".join(f"    private async Task Step{n}() {{ await _mail.Send({n}); await Step{n + 1}(); await Step{n + 1}(); }}" for n in range(20))
+        circle = """
+public interface IStockEngine { Task Count(); }
+public class StockEngine : IStockEngine
+{
+    private readonly IShelfEngine _shelves;
+    public StockEngine(IShelfEngine shelves) { _shelves = shelves; }
+    public async Task Count() { await _shelves.Walk(); }
+}
+public interface IShelfEngine { Task Walk(); }
+public class ShelfEngine : IShelfEngine
+{
+    private readonly IStockEngine _stock;
+    public ShelfEngine(IStockEngine stock) { _stock = stock; }
+    public async Task Walk() { await _stock.Count(); }
+}
+"""
+        shop = Shop({"Deep": (TASK, "int a", "await Step0();"), "Count": (TASK, "int a", "await _stock.Count();"),
+                     "Again": (TASK, "Order order", "await _prices.Price(order);\n        await _prices.Price(order);\n        await _prices.Price(order);")},
+                    private=many + "\n    private async Task Step20() { await _mail.Send(20); }", extra=circle,
+                    fields=FIELDS + " private readonly IStockEngine _stock;", make=MAKE.replace("ILogger<OrderManager> logger)", "ILogger<OrderManager> logger, IStockEngine stock)"))
+        rows = shop.rows("OrderManager.Again")
+        self.assertEqual([r.get("method") or r["kind"] for r in rows], ["Price", "stop", "Touch", "Price", "Price"])
+        self.assertEqual(["above" in r["text"] for r in rows], [False, False, False, True, True])
+        deep = shop.rows("OrderManager.Deep")
+        self.assertEqual(sorted({r["method"] for r in deep if r["kind"] == "own"}), sorted(f"OrderManager.Step{n}" for n in range(21)))
+        self.assertLess(len(deep), 21 * 4)
+        self.assertEqual(arrows(shop.rows("OrderManager.Count")), [("OrderManager", "StockEngine", "Count"), ("StockEngine", "ShelfEngine", "Walk"), ("ShelfEngine", "StockEngine", "Count")])
+
+
+class WritingTests(unittest.TestCase):
+    # 2026-12-25.operation_sequence_diagrams/T-7
+    def test_configuration_values_are_left_out(self):
+        folder, plain, escaped, lines = "Harbour.Shop.Parts", "sk-live-0123456789abcdef", "C:\\exports\\orders-7f3", "s3cret\n   value-7f3"
+        settings = {"Queue": folder, "Key": plain, "Folder": escaped, "Two": lines}
+        codes = {"One": f'"{plain}"', "Two": f'@"{escaped}"', "Three": f'@"{lines}"'}
+        body = {n: (TASK, "Order order", f"if (order.Code == {x}) {{ await _orders.Touch(1); }}\n        if (order.Code != {x}) return;\n        await _mail.Send(1);") for n, x in codes.items()}
+        kinds = """
+namespace Shop;
+public enum BoxStatus { Open, Closed }
+public class Box
+{
+    public BoxStatus Status { get; private set; }
+    public string Name { get; set; } = "%s";
+    public void Close() { if (Name == "%s") throw new ArgumentException("x"); Status = BoxStatus.Closed; }
+}
+""" % (plain, plain)
+        shop = Shop(body, files={"appsettings.json": json.dumps(settings), f"{folder}/Box.cs": kinds, f"{folder}/BoxAccess.cs":
+                                 "namespace Shop;\npublic interface IBoxAccess { Task Open(long id); }\npublic class BoxAccess : IBoxAccess { public Task Open(long id) => throw new NotImplementedException(); }\n"},
+                    layers=("components", "domain", "behaviour"))
+        flat = {name: " ".join(data.decode("utf-8").split()) for name, data in shop.files.items()}
+        forms = {" ".join(x.split()) for v in settings.values() for x in (v, json.dumps(v)[1:-1], json.dumps(json.dumps(v)[1:-1])[1:-1])}
+        for name, text in flat.items():
+            for x in forms:
+                self.assertFalse(x in text, f"{name} has the value of {[k for k, v in settings.items() if ' '.join(v.split()) in x or x in ' '.join(v.split())]}")
+        for layer in ("components/shop/components.json", "behaviour/shop/behaviour.json", "behaviour/shop/view.html"):
+            self.assertIn(LEFT_OUT, flat[layer])
+        self.assertIn(f"{LEFT_OUT}/BoxAccess.cs", flat["components/shop/components.json"])
+        for layer in ("components", "behaviour"):
+            self.assertRegex(flat[f"{layer}/shop/summary.md"], r"configuration value.{0,80}`configuration_value_left_out`")
+        self.assertEqual(len(shop.rows("OrderManager.One")), 3)
+        normal = Shop(body, files={"appsettings.json": json.dumps({"Level": "Information", "Key": "another-value-1"})}, layers=("components", "domain", "behaviour"))
+        self.assertFalse(any(LEFT_OUT.encode() in data for data in normal.files.values()))
+        # the net below it: a value that the person gives as the name of the codebase is not replaced, so nothing is written
+        refused = Shop({"Place": (TASK, "Order order", "await _orders.Touch(1);")}, files={"appsettings.json": json.dumps({"Codebase": "shop-7f3-main"})}, layers=("components",), codes=4, codebase="shop-7f3-main")
+        self.assertEqual(refused.files, {})
+        model = json.loads(normal.files["behaviour/shop/behaviour.json"])
+        with tempfile.TemporaryDirectory() as tmp:
+            model["rules"][0]["explanation"] += plain
+            with self.assertRaises(COMMANDS["behaviour"].Fail) as stopped:
+                COMMANDS["behaviour"].write_layer(tmp, model, {plain})
+            self.assertEqual((stopped.exception.code, list(pathlib.Path(tmp).iterdir())), (4, []))
+
+    # 2026-12-25.operation_sequence_diagrams/T-8
+    def test_examples_and_line_endings(self):
+        view = (SAMPLE / "behaviour" / "harbour_events" / "view.html").read_text(encoding="utf-8")
+        model = json.loads((SAMPLE / "behaviour" / "harbour_events" / "behaviour.json").read_text(encoding="utf-8"))
+        rows, targets = [], anchors(view)
+        for o in model["operations"]:
+            found = diagram(view, o["id"])[1]
+            self.assertTrue(found or not o["steps"], o["id"])
+            rows += found
+        for r in rows:
+            self.assertFalse([x for x in r["links"] if x.startswith("#") and urllib.parse.unquote(x[1:]) not in targets], r)
+        self.assertTrue(any(r["problem"] for r in rows))
+        self.assertTrue({"call", "own", "stop", "caught", "event", "other"} <= {r["kind"] for r in rows}, {r["kind"] for r in rows})
+        self.assertTrue(any(r.get("when", "").startswith("only when") for r in rows))
+        self.assertTrue(any(r.get("repeats") for r in rows))
+        self.assertTrue(any("no rule" in r["text"] for r in rows if r["kind"] == "stop"))
+        self.assertTrue(any("no record" in x for x in model["needs_attention"]))
+        before = json.loads(BEFORE.read_text(encoding="utf-8"))
+        now = {r["id"]: [r.get("dsl") or r.get("dsl_gap"), r["explanation"]] for r in model["rules"]}
+        self.assertEqual({k: now.get(k) for k in before["rules"]}, before["rules"])
+        components = json.loads((SAMPLE / "components" / "harbour_events" / "components.json").read_text(encoding="utf-8"))
+        self.assertEqual([x for x in before["calls"] if x not in {c["id"] for c in components["calls"]}], [])
+        shop = Shop({"Place": (TASK, "Order order", "await _orders.Touch(1);")}, layers=("components", "domain", "behaviour"))
+        self.assertEqual([n for n, data in shop.files.items() if b"\r" in data], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

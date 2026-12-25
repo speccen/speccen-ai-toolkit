@@ -8,6 +8,8 @@ known form, or the path is one item that says why the code does not show it.
     body = Body(src, span)
     body.path(offset, covered=(), start=None, exit=None)
     body.settled(first, then)     whether one statement always runs before another one
+    body.leaves(offset)           the `return` or `throw` at the end of the statement at an offset
+    body.repeats(offset)          the heads of the loops around an offset
 
 `covered` has the offsets of exits that another rule states; the path leaves them out. `start` leaves out all that
 is before that offset. `exit` is for an exit, "throw" or "return": in a lambda it does not leave the method, and a
@@ -934,6 +936,29 @@ class Body:
             return self._ends(self._statement(brace))
         except (Unreadable, IndexError):
             return {"throws": None, "unclear": True}
+
+    def leaves(self, at):
+        """The `return` or `throw` at the end of the statement at an offset, as (word, offset, offset after its `;`), or
+        None when the method can go on after the statement."""
+        try:
+            node = self._statement(at)
+        except (Unreadable, IndexError, RecursionError):
+            return None
+        while node.kind in ("block", "with") and node.parts:
+            node = node.parts[-1]
+        return (node.word, node.at, node.end) if node.kind == "leave" and node.word in ("return", "throw") else None
+
+    def repeats(self, offset):
+        """The heads of the loops around an offset, the outer one first."""
+        if self.why:
+            return []
+        if offset not in self.loops:
+            self.path(offset)
+        out = []
+        for x in self.loops[offset]:
+            head = squash(self.src.code[x.head[0]:x.head[1] + 1])
+            out.append(f"do … while {head}" if x.kind == "do" else f"{x.kind} {head}")
+        return out
 
     def _ends(self, block):
         if not self._exits(block, True, True, ()):

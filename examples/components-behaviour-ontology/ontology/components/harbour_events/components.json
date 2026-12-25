@@ -73,23 +73,24 @@
     }
   },
   "counts": {
-    "components": 19,
-    "operations": 13,
-    "calls": 37,
+    "components": 21,
+    "operations": 16,
+    "calls": 40,
     "data_links": 15,
     "api_links": 3,
     "unclassified": 0,
     "disallowed_calls": 1,
-    "models": 28,
+    "models": 29,
     "model_links": 6,
-    "contract_methods": 45
+    "contract_methods": 48
   },
   "model_roles": [
     "Entity",
     "Enumeration",
     "Request",
     "Response",
-    "Contract"
+    "Contract",
+    "unclassified"
   ],
   "components": [
     {
@@ -1108,18 +1109,20 @@
       "role_provenance": "inferred",
       "role_reason": "name ends in Manager",
       "file": "Managers/CateringManager.cs",
-      "line": 23,
+      "line": 57,
       "dependencies": [
         "ICateringAccess",
         "ILogger",
-        "IMailAccess"
+        "IMailAccess",
+        "IPublisher",
+        "Lazy"
       ],
       "contract": [
         {
           "name": "Menus",
           "interface": "ICateringManager",
           "file": "Managers/CateringManager.cs",
-          "line": 10,
+          "line": 11,
           "provenance": "declared",
           "signature": {
             "text": "Task<IReadOnlyList<string>> Menus()",
@@ -1137,7 +1140,7 @@
           "name": "Order",
           "interface": "ICateringManager",
           "file": "Managers/CateringManager.cs",
-          "line": 13,
+          "line": 14,
           "provenance": "declared",
           "signature": {
             "text": "Task<Outcome<CateringOrder>> Order(CateringOrder order)",
@@ -1169,7 +1172,7 @@
           "name": "ChangeMenu",
           "interface": "ICateringManager",
           "file": "Managers/CateringManager.cs",
-          "line": 16,
+          "line": 17,
           "provenance": "declared",
           "signature": {
             "text": "Task<Outcome<CateringOrder>> ChangeMenu(long eventId, string menu)",
@@ -1207,7 +1210,7 @@
           "name": "Repeat",
           "interface": "ICateringManager",
           "file": "Managers/CateringManager.cs",
-          "line": 19,
+          "line": 20,
           "provenance": "declared",
           "signature": {
             "text": "Task Repeat(long eventId, long nextEventId)",
@@ -1237,13 +1240,48 @@
               "models": []
             }
           }
+        },
+        {
+          "name": "RepeatForSeason",
+          "interface": "ICateringManager",
+          "file": "Managers/CateringManager.cs",
+          "line": 23,
+          "provenance": "declared",
+          "signature": {
+            "text": "Task RepeatForSeason(long eventId, IReadOnlyList<long> nextEventIds)",
+            "generics": [],
+            "parameters": [
+              {
+                "name": "eventId",
+                "type": "long",
+                "modifier": null,
+                "nullable": false,
+                "default": null,
+                "models": []
+              },
+              {
+                "name": "nextEventIds",
+                "type": "IReadOnlyList<long>",
+                "modifier": null,
+                "nullable": false,
+                "default": null,
+                "models": []
+              }
+            ],
+            "returns": {
+              "type": "Task",
+              "unwrapped": null,
+              "async": true,
+              "models": []
+            }
+          }
         }
       ],
       "operations": [
         {
           "name": "Menus",
           "file": "Managers/CateringManager.cs",
-          "line": 36,
+          "line": 74,
           "takes": [],
           "returns": [],
           "signature": {
@@ -1262,7 +1300,7 @@
         {
           "name": "Order",
           "file": "Managers/CateringManager.cs",
-          "line": 38,
+          "line": 76,
           "takes": [
             "CateringOrder"
           ],
@@ -1300,7 +1338,7 @@
         {
           "name": "ChangeMenu",
           "file": "Managers/CateringManager.cs",
-          "line": 57,
+          "line": 95,
           "takes": [],
           "returns": [
             "Outcome",
@@ -1342,7 +1380,7 @@
         {
           "name": "Repeat",
           "file": "Managers/CateringManager.cs",
-          "line": 70,
+          "line": 108,
           "takes": [],
           "returns": [],
           "signature": {
@@ -1374,6 +1412,42 @@
             }
           },
           "contract": "ICateringManager.Repeat"
+        },
+        {
+          "name": "RepeatForSeason",
+          "file": "Managers/CateringManager.cs",
+          "line": 120,
+          "takes": [],
+          "returns": [],
+          "signature": {
+            "text": "Task RepeatForSeason(long eventId, IReadOnlyList<long> nextEventIds)",
+            "generics": [],
+            "parameters": [
+              {
+                "name": "eventId",
+                "type": "long",
+                "modifier": null,
+                "nullable": false,
+                "default": null,
+                "models": []
+              },
+              {
+                "name": "nextEventIds",
+                "type": "IReadOnlyList<long>",
+                "modifier": null,
+                "nullable": false,
+                "default": null,
+                "models": []
+              }
+            ],
+            "returns": {
+              "type": "Task",
+              "unwrapped": null,
+              "async": true,
+              "models": []
+            }
+          },
+          "contract": "ICateringManager.RepeatForSeason"
         }
       ]
     },
@@ -1964,6 +2038,93 @@
       "operations": []
     },
     {
+      "name": "MenuCheck",
+      "full_name": "HarbourEvents.Managers.MenuCheck",
+      "kind": "class",
+      "role": "Manager",
+      "role_provenance": "inferred",
+      "role_reason": "in folder Managers/",
+      "file": "Managers/CateringManager.cs",
+      "line": 46,
+      "dependencies": [],
+      "contract": [
+        {
+          "name": "EnsureOffered",
+          "interface": null,
+          "file": "Managers/CateringManager.cs",
+          "line": 48,
+          "provenance": "inferred",
+          "reason": "no codebase interface: public methods",
+          "signature": {
+            "text": "Task EnsureOffered(string menu, ICateringAccess catering)",
+            "generics": [],
+            "parameters": [
+              {
+                "name": "menu",
+                "type": "string",
+                "modifier": null,
+                "nullable": false,
+                "default": null,
+                "models": []
+              },
+              {
+                "name": "catering",
+                "type": "ICateringAccess",
+                "modifier": null,
+                "nullable": false,
+                "default": null,
+                "models": []
+              }
+            ],
+            "returns": {
+              "type": "Task",
+              "unwrapped": null,
+              "async": true,
+              "models": []
+            }
+          }
+        }
+      ],
+      "operations": [
+        {
+          "name": "EnsureOffered",
+          "file": "Managers/CateringManager.cs",
+          "line": 48,
+          "takes": [],
+          "returns": [],
+          "signature": {
+            "text": "Task EnsureOffered(string menu, ICateringAccess catering)",
+            "generics": [],
+            "parameters": [
+              {
+                "name": "menu",
+                "type": "string",
+                "modifier": null,
+                "nullable": false,
+                "default": null,
+                "models": []
+              },
+              {
+                "name": "catering",
+                "type": "ICateringAccess",
+                "modifier": null,
+                "nullable": false,
+                "default": null,
+                "models": []
+              }
+            ],
+            "returns": {
+              "type": "Task",
+              "unwrapped": null,
+              "async": true,
+              "models": []
+            }
+          },
+          "contract": null
+        }
+      ]
+    },
+    {
       "name": "PaymentGatewayAccess",
       "full_name": "HarbourEvents.Access.PaymentGatewayAccess",
       "kind": "class",
@@ -2130,6 +2291,101 @@
         }
       ],
       "operations": []
+    },
+    {
+      "name": "SeasonOrderedHandler",
+      "full_name": "HarbourEvents.Managers.SeasonOrderedHandler",
+      "kind": "class",
+      "role": "Manager",
+      "role_provenance": "inferred",
+      "role_reason": "in folder Managers/",
+      "file": "Managers/CateringManager.cs",
+      "line": 30,
+      "dependencies": [
+        "IMailAccess"
+      ],
+      "contract": [
+        {
+          "name": "Handle",
+          "interface": null,
+          "file": "Managers/CateringManager.cs",
+          "line": 39,
+          "provenance": "inferred",
+          "reason": "no codebase interface: public methods",
+          "signature": {
+            "text": "Task Handle(SeasonOrdered notification, CancellationToken cancellationToken)",
+            "generics": [],
+            "parameters": [
+              {
+                "name": "notification",
+                "type": "SeasonOrdered",
+                "modifier": null,
+                "nullable": false,
+                "default": null,
+                "models": [
+                  "SeasonOrdered"
+                ]
+              },
+              {
+                "name": "cancellationToken",
+                "type": "CancellationToken",
+                "modifier": null,
+                "nullable": false,
+                "default": null,
+                "models": []
+              }
+            ],
+            "returns": {
+              "type": "Task",
+              "unwrapped": null,
+              "async": true,
+              "models": []
+            }
+          }
+        }
+      ],
+      "operations": [
+        {
+          "name": "Handle",
+          "file": "Managers/CateringManager.cs",
+          "line": 39,
+          "takes": [
+            "SeasonOrdered"
+          ],
+          "returns": [],
+          "signature": {
+            "text": "Task Handle(SeasonOrdered notification, CancellationToken cancellationToken)",
+            "generics": [],
+            "parameters": [
+              {
+                "name": "notification",
+                "type": "SeasonOrdered",
+                "modifier": null,
+                "nullable": false,
+                "default": null,
+                "models": [
+                  "SeasonOrdered"
+                ]
+              },
+              {
+                "name": "cancellationToken",
+                "type": "CancellationToken",
+                "modifier": null,
+                "nullable": false,
+                "default": null,
+                "models": []
+              }
+            ],
+            "returns": {
+              "type": "Task",
+              "unwrapped": null,
+              "async": true,
+              "models": []
+            }
+          },
+          "contract": null
+        }
+      ]
     },
     {
       "name": "SeatingEngine",
@@ -4086,6 +4342,48 @@
       "entity": false
     },
     {
+      "name": "SeasonOrdered",
+      "full_name": "HarbourEvents.Managers.SeasonOrdered",
+      "kind": "record",
+      "role": "unclassified",
+      "role_provenance": null,
+      "role_reason": "no model role rule matches",
+      "file": "Managers/CateringManager.cs",
+      "line": 27,
+      "summary": "The meals of a season are ordered.",
+      "bases": [
+        "INotification"
+      ],
+      "generics": [],
+      "properties": [
+        {
+          "name": "EventId",
+          "type": "long",
+          "nullable": false,
+          "required": true,
+          "accessors": [
+            "get",
+            "init"
+          ],
+          "computed": false,
+          "default": null,
+          "attributes": [],
+          "summary": null,
+          "file": "Managers/CateringManager.cs",
+          "line": 27
+        }
+      ],
+      "members": [],
+      "contains": [],
+      "exchanged": [
+        {
+          "method": "SeasonOrderedHandler.Handle",
+          "direction": "takes"
+        }
+      ],
+      "entity": false
+    },
+    {
       "name": "Seat",
       "full_name": "HarbourEvents.Data.Seat",
       "kind": "class",
@@ -5373,7 +5671,7 @@
         }
       },
       "file": "Managers/CateringManager.cs",
-      "line": 59
+      "line": 97
     },
     {
       "id": "call:CateringManager.ChangeMenu->CateringAccess.Save",
@@ -5417,7 +5715,7 @@
         }
       },
       "file": "Managers/CateringManager.cs",
-      "line": 63
+      "line": 101
     },
     {
       "id": "call:CateringManager.Menus->CateringAccess.Menus",
@@ -5442,7 +5740,7 @@
         }
       },
       "file": "Managers/CateringManager.cs",
-      "line": 36
+      "line": 74
     },
     {
       "id": "call:CateringManager.Order->CateringAccess.Save",
@@ -5486,7 +5784,7 @@
         }
       },
       "file": "Managers/CateringManager.cs",
-      "line": 40
+      "line": 78
     },
     {
       "id": "call:CateringManager.Order->MailAccess.SendCateringNotice",
@@ -5520,7 +5818,7 @@
         }
       },
       "file": "Managers/CateringManager.cs",
-      "line": 46
+      "line": 84
     },
     {
       "id": "call:CateringManager.Repeat->CateringAccess.Find",
@@ -5560,7 +5858,7 @@
         }
       },
       "file": "Managers/CateringManager.cs",
-      "line": 72
+      "line": 110
     },
     {
       "id": "call:CateringManager.Repeat->CateringAccess.Save",
@@ -5604,7 +5902,91 @@
         }
       },
       "file": "Managers/CateringManager.cs",
-      "line": 77
+      "line": 115
+    },
+    {
+      "id": "call:CateringManager.RepeatForSeason->CateringAccess.Find",
+      "from": "CateringManager.RepeatForSeason",
+      "to": "CateringAccess.Find",
+      "from_component": "CateringManager",
+      "to_component": "CateringAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:27",
+      "allowed": true,
+      "takes": [],
+      "returns": [
+        "Outcome",
+        "CateringOrder"
+      ],
+      "signature": {
+        "text": "Task<Outcome<CateringOrder>> Find(long eventId)",
+        "generics": [],
+        "parameters": [
+          {
+            "name": "eventId",
+            "type": "long",
+            "modifier": null,
+            "nullable": false,
+            "default": null,
+            "models": []
+          }
+        ],
+        "returns": {
+          "type": "Task<Outcome<CateringOrder>>",
+          "unwrapped": "Outcome<CateringOrder>",
+          "async": true,
+          "models": [
+            "Outcome",
+            "CateringOrder"
+          ]
+        }
+      },
+      "file": "Managers/CateringManager.cs",
+      "line": 126
+    },
+    {
+      "id": "call:CateringManager.RepeatForSeason->CateringAccess.Save",
+      "from": "CateringManager.RepeatForSeason",
+      "to": "CateringAccess.Save",
+      "from_component": "CateringManager",
+      "to_component": "CateringAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:27",
+      "allowed": true,
+      "takes": [
+        "CateringOrder"
+      ],
+      "returns": [
+        "Outcome",
+        "CateringOrder"
+      ],
+      "signature": {
+        "text": "Task<Outcome<CateringOrder>> Save(CateringOrder order)",
+        "generics": [],
+        "parameters": [
+          {
+            "name": "order",
+            "type": "CateringOrder",
+            "modifier": null,
+            "nullable": false,
+            "default": null,
+            "models": [
+              "CateringOrder"
+            ]
+          }
+        ],
+        "returns": {
+          "type": "Task<Outcome<CateringOrder>>",
+          "unwrapped": "Outcome<CateringOrder>",
+          "async": true,
+          "models": [
+            "Outcome",
+            "CateringOrder"
+          ]
+        }
+      },
+      "file": "Managers/CateringManager.cs",
+      "line": 115
     },
     {
       "id": "call:CheckInManager.CheckIn->BookingAccess.Holder",
@@ -6006,6 +6388,40 @@
       "line": 28
     },
     {
+      "id": "call:SeasonOrderedHandler.Handle->MailAccess.SendCateringNotice",
+      "from": "SeasonOrderedHandler.Handle",
+      "to": "MailAccess.SendCateringNotice",
+      "from_component": "SeasonOrderedHandler",
+      "to_component": "MailAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:25",
+      "allowed": true,
+      "takes": [],
+      "returns": [],
+      "signature": {
+        "text": "Task SendCateringNotice(long eventId)",
+        "generics": [],
+        "parameters": [
+          {
+            "name": "eventId",
+            "type": "long",
+            "modifier": null,
+            "nullable": false,
+            "default": null,
+            "models": []
+          }
+        ],
+        "returns": {
+          "type": "Task",
+          "unwrapped": null,
+          "async": true,
+          "models": []
+        }
+      },
+      "file": "Managers/CateringManager.cs",
+      "line": 41
+    },
+    {
       "id": "call:SeatingEngine.Assign->BookingAccess.AssignSeats",
       "from": "SeatingEngine.Assign",
       "to": "BookingAccess.AssignSeats",
@@ -6222,6 +6638,17 @@
         "CateringAccess"
       ]
     },
+    "CateringManager.RepeatForSeason": {
+      "reaches": [
+        "CateringAccess.Find",
+        "CateringAccess.Save"
+      ],
+      "cycle": false,
+      "tables": [],
+      "apis": [
+        "CateringAccess"
+      ]
+    },
     "CheckInManager.CheckIn": {
       "reaches": [
         "BookingAccess.Holder",
@@ -6256,6 +6683,22 @@
         "events.event"
       ],
       "apis": []
+    },
+    "MenuCheck.EnsureOffered": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [],
+      "apis": []
+    },
+    "SeasonOrderedHandler.Handle": {
+      "reaches": [
+        "MailAccess.SendCateringNotice"
+      ],
+      "cycle": false,
+      "tables": [],
+      "apis": [
+        "MailAccess"
+      ]
     }
   },
   "method_chains": {
@@ -6562,6 +7005,17 @@
         "CateringAccess"
       ]
     },
+    "CateringManager.RepeatForSeason": {
+      "reaches": [
+        "CateringAccess.Find",
+        "CateringAccess.Save"
+      ],
+      "cycle": false,
+      "tables": [],
+      "apis": [
+        "CateringAccess"
+      ]
+    },
     "CheckInManager.CheckIn": {
       "reaches": [
         "BookingAccess.Holder",
@@ -6695,6 +7149,12 @@
         "MailAccess"
       ]
     },
+    "MenuCheck.EnsureOffered": {
+      "reaches": [],
+      "cycle": false,
+      "tables": [],
+      "apis": []
+    },
     "PaymentGatewayAccess.Capture": {
       "reaches": [],
       "cycle": false,
@@ -6724,6 +7184,16 @@
       "cycle": false,
       "tables": [],
       "apis": []
+    },
+    "SeasonOrderedHandler.Handle": {
+      "reaches": [
+        "MailAccess.SendCateringNotice"
+      ],
+      "cycle": false,
+      "tables": [],
+      "apis": [
+        "MailAccess"
+      ]
     },
     "SeatingEngine.Assign": {
       "reaches": [
