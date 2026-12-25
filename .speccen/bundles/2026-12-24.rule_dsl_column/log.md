@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-25
 
+- **09:17 — RETROSPECTIVE → SPECIFICATION → IMPLEMENTATION** — "Correct all five (Recommended)" (question R/7) ([summary](./phase-04-specification/summary.md#retrospective-repair-8)); retrospective repair 8 · mode: interactive
+- **09:14 — RETROSPECTIVE PHASE** — question [R/7 | What do I do with the new findings of review 8 before the merge?]; answer: Correct all five (Recommended)
 - **08:54 — RETROSPECTIVE PHASE subagent** — the review and its report (Steps 2–5), iteration 8 · model: premium → opus (project config)
 - **08:53 — IMPLEMENTATION → RETROSPECTIVE** — "yes to all" (question R/1: then one more review follows) ([summary](./phase-05-implementation/summary.md#retrospective-repair-7)); retrospective repair 7 · mode: interactive
 - **08:16 — SPECIFICATION → IMPLEMENTATION** — "yes to all" (question R/1: correct them before the merge, each with a test first) ([summary](./phase-04-specification/summary.md#retrospective-repair-7)); retrospective repair 7 · mode: interactive

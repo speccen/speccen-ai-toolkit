@@ -193,6 +193,18 @@ Each generated rule SHALL have exactly one of `dsl` and `dsl_gap`, and each `dsl
 - WHEN a condition of a branch is only a variable with the name `other` or `unknown`
 - THEN the `route` has a gap
 
+#### Scenario: code that runs without its name and a bracket
+- WHEN a branch or a handler gives an own method or a delegate by its name to another call, or calls a delegate from a list, or a component from a list
+- THEN the rule has a gap
+
+#### Scenario: ordinary code next to a call
+- WHEN the `try` or the handler also uses a `DbContext`, a row, a transaction, a logger, a clock or a property of a component
+- THEN the `sequence` keeps its text
+
+#### Scenario: a lambda parameter with the name of a result
+- WHEN an argument is a lambda parameter with the same name as the result of an earlier call
+- THEN the `derive` has a gap
+
 #### Scenario: a condition inside an expression
 - WHEN a `?`, `??`, `&&` or a query with its own condition stands before the call or the write in one expression, with type arguments, commas or a lambda anywhere between them
 - THEN the rule has a gap, or its text states each condition that controls the call or the write

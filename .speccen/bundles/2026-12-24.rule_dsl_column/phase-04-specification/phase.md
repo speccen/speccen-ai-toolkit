@@ -258,8 +258,12 @@ Test Plan — kind feature, profile default, level full.
 | T-48 | a call in a handler that the record does not hold | integration | proof-1 | R-6 | first | — | the inputs of F-7.2: ten forms of a hidden call in a `catch`, a `finally` and a `try` give a gap; a logger and calls of .NET do not |
 | T-49 | where a branch ends | integration | proof-1 | R-6 | first | — | the inputs of F-7.3, F-7.4 and F-7.6: 21 forms of a statement in four places give the same route with and without braces; lines with `#` and a `default` value change nothing |
 | T-50 | a condition with a word of the DSL | integration | proof-1 | R-6 | first | — | the inputs of F-7.5: `other` and `unknown` alone give a gap; a longer condition with these names has a text |
+| T-51 | code that runs without its name and a bracket | integration | proof-1 | R-6 | first | — | the inputs of F-8.1 and F-8.4: twelve forms in a branch, a `catch` and a `finally` give a gap; seven plain forms keep the exact text |
+| T-52 | ordinary code next to a call | integration | proof-1 | R-6 | first | — | the inputs of F-8.2: seven forms in a `try` and eight in a `catch` keep the exact text; five forms with a possible component call still give a gap |
+| T-53 | a lambda parameter with the name of a result | integration | proof-1 | R-6 | first | — | the inputs of F-8.3: five forms of a lambda and a pair in a `foreach` give a gap; another name keeps the text |
+| T-54 | a long chain of type arguments | integration | proof-1 | R-6 | first | — | the input of F-8.5 with 28 parts: the pattern ends within ten seconds, with the right answer |
 
-Mutant checks: required T-1 to T-50.
+Mutant checks: required T-1 to T-54.
 
 Behaviours to cover: each refusal with its message (T-4), each gap with its reason (T-6, T-7, T-9, T-12), missing values (T-7, T-8), and an older file (T-18). No `safety-net` row: the durable tests of `test_ontology_navigation.py` already compare every rule record with a snapshot, and they stay.
 
@@ -489,10 +493,37 @@ Trigger: F-7.1 to F-7.7 of [iteration 7](../phase-07-retrospective/retrospective
 
 - [x] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds; a scan of all forms with each kind of type.
 
+<a id="retrospective-repair-8"></a>
+## Retrospective repair 8
+
+Trigger: F-8.1 to F-8.5 and F-8.7 of [iteration 8](../phase-07-retrospective/retrospective-8.md). The Architect chose "Correct all five" ([log](../log.md), question R/7), with a check of only this repair and not of the whole change. No requirement, scenario or test becomes weaker; three scenarios and four tests are new. F-8.6 follows in the close-out.
+
+**Files to be modified**
+
+| File | Change |
+|---|---|
+| `skills/arch/arch-ontology-components-behaviour/scripts/scan_behaviour.py`, `behaviour_model.py` | F-8.1: a name of an own method or a delegate without a bracket, and a call of the result of a call; F-8.2: a context, a row and usual classes of .NET are no component, and a `try` takes only the uses of a component; F-8.3: each lambda parameter counts; F-8.4: the type arguments of a `new` |
+| `skills/arch/csharp_path.py` | F-8.5: type arguments with a closed form |
+| `skills/arch/rule-dsl.md` | the reasons for a gap, and what a handler does not show |
+| `tests/arch-ontology/test_rule_dsl.py` | F-8.7: T-51 to T-54 |
+
+### Eighth repair, phase 1 — Failing tests
+
+- [ ] Write T-51 to T-54; each is red for the right reason.
+
+### Eighth repair, phase 2 — Code
+
+- [ ] The path module, the scanner and the model of the behaviour layer.
+- [ ] The reference `rule-dsl.md`.
+
+### Eighth repair, phase 3 — Samples and checks
+
+- [ ] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds; a scan of all forms with each kind of type.
+
 <a id="outcome"></a>
 ## Outcome
 
-Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests. Retrospective repair 1 adds six scenarios and five tests. Retrospective repair 2 adds three scenarios and five tests, and two more tests during its implementation. Retrospective repair 3 adds three scenarios and five tests. Retrospective repair 4 adds two scenarios and four tests. Retrospective repair 5 adds three scenarios and three tests, and one more test during its implementation. Retrospective repair 6 adds one scenario and one test. Retrospective repair 7 adds four scenarios and four tests.
+Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests. Retrospective repair 1 adds six scenarios and five tests. Retrospective repair 2 adds three scenarios and five tests, and two more tests during its implementation. Retrospective repair 3 adds three scenarios and five tests. Retrospective repair 4 adds two scenarios and four tests. Retrospective repair 5 adds three scenarios and three tests, and one more test during its implementation. Retrospective repair 6 adds one scenario and one test. Retrospective repair 7 adds four scenarios and four tests. Retrospective repair 8 adds three scenarios and four tests.
 
 <a id="open-items"></a>
 ## Open Items
