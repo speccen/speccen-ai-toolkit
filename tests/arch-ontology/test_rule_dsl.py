@@ -1984,8 +1984,8 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
 
     # 2026-12-24.rule_dsl_column/T-48
     def test_a_call_in_a_handler_that_the_record_does_not_hold(self):
-        fields = "private readonly IMailAccess _mail; private readonly IOrderAccess _orders; private readonly IPaymentAccess _payments; private readonly ILogger<{0}> _log; private readonly IServiceProvider _sp; private readonly decimal _limit;"
-        hidden = {"This": "await this._orders.Cancel(1);", "Sure": "await this._orders!.Cancel(1);", "Maybe": "_ = this._orders?.Cancel(1);", "Service": "await _sp.GetRequiredService<IOrderAccess>().Cancel(1);", "Given": "await order.CancelAsync(this._orders);",
+        fields = "private readonly IMailAccess _mail; private readonly IOrderAccess _orders; private readonly IPaymentAccess _payments; private readonly ILogger<{0}> _log; private readonly IServiceProvider _sp; private readonly decimal _limit; private readonly Action<int> _undo;"
+        hidden = {"Delegate": "_undo.Invoke(1);", "Maybe1": "_undo?.Invoke(1);", "This": "await this._orders.Cancel(1);", "Sure": "await this._orders!.Cancel(1);", "Maybe": "_ = this._orders?.Cancel(1);", "Service": "await _sp.GetRequiredService<IOrderAccess>().Cancel(1);", "Given": "await order.CancelAsync(this._orders);",
                   "Base": "RollbackOrder(order);", "Undo": "base.Undo(order);", "Bare": "await order.CancelAsync(_orders);", "Work": "await _uow.Orders.Cancel(1);"}
         plain = {"None": "", "Log": '_log.LogError(ex, "no");', "Own": "order.Total = Math.Max(1, 2);", "Text": "var s = string.Join(1, 2);", "Clock": "var n = DateTime.UtcNow.AddDays(1);"}
         def manager(name, first, handler):
