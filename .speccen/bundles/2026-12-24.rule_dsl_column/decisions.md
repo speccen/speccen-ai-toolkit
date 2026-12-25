@@ -1344,3 +1344,48 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Reach** | `local` |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-49"></a>
+## DD-49 — A lambda that the text of a method cuts off ends where the text ends
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 6) |
+| **When** | 2026-12-25 04:56 UTC |
+| **Question** | What does the scanner do with a method with `=>` whose text ends inside a lambda? [F-6.1](./phase-07-retrospective/retrospective-6.md#f-6-1) |
+| **Interview question** | — (finding F-6.1) |
+| **Decision** | Decided under delegation (factory): it reads the lambda to the end of the text that it has. The code is in a lambda, so the rule has a gap that says so. The rules for the statements after the first `;` stay missing, as before this change (F-6.3). T-46 puts 30 forms of statements in 30 forms of a member, in both layers |
+| **Basis** | the Architect's go to continue; brief: "Never guess"; R-6; [DD-18](#dd-18), [DD-45](#dd-45) |
+| **Alternatives** | read such a method to its real end: this gives new rules in all layers, and needs its own change |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="fr-38"></a>
+## FR-38 — format changes stay additive (repair 6)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 6) |
+| **When** | 2026-12-25 04:56 UTC |
+| **Decision** | [DD-49](#dd-49) |
+| **Fence** | `2026-12-14.format_changes_stay_additive` — Every change to `components.json` and to the taxonomy file stays additive: no key is removed or changes meaning. |
+| **Why it stands** | "Extends `2026-12-13.additive_components_format` to the taxonomy file: an additive change keeps every reader and every existing taxonomy working." |
+| **Crosses** | no — no record key changes; the new facts go only to the writer |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-39"></a>
+## FR-39 — code layer stdlib scanner (repair 6)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 6) |
+| **When** | 2026-12-25 04:56 UTC |
+| **Decision** | [DD-49](#dd-49) |
+| **Fence** | `2026-12-13.code_layer_stdlib_scanner` — `scan_csharp.py` reads the C# source as text, without a build. Each fact it finds is `declared` with `file:line`. The agent proposes roles only for what no taxonomy rule matches, in `classification.json`, recorded as `inferred`. Roslyn stays an option for later. |
+| **Why it stands** | "No new dependency (stop condition 3; data-store rule 7); CI has no .NET SDK; the tests are deterministic and standard-library only." |
+| **Crosses** | no — the standard library only |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |

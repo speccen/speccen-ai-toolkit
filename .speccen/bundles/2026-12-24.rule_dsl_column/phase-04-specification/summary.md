@@ -154,3 +154,18 @@ Every requirement and every ADR has a scenario, and every scenario has a test.
 | 5 | Fences | pass | FR-36 and FR-37; none crossed | n/a — bundle-internal |
 | 6 | No new dependency | pass | the plan has none | n/a — bundle-internal |
 | 7 | Markdown and HTML hold the same scenarios | pass | both written from one list | n/a — self-check |
+
+<a id="retrospective-repair-6"></a>
+## Retrospective repair 6
+
+**Work completed:** decision DD-49, fence records FR-38 and FR-39, one new scenario, T-46 → [plan](./phase.md#retrospective-repair-6)
+
+| # | Item | Result | Evidence | Verified |
+|---|---|---|---|---|
+| 1 | The repair is above the budget, with the Architect's go | pass | [log](../log.md) | n/a — bundle-internal |
+| 2 | F-6.1 and F-6.4 are in the plan; F-6.2 and F-6.3 are out of scope, F-6.5 is noticed | pass | DD-49 | n/a — bundle-internal |
+| 3 | Nothing removed or weakened | pass | the changes of `specification.md` and of the Test Plan only add lines | n/a — self-check |
+| 4 | Each new scenario has a test | pass | T-46 | n/a — bundle-internal |
+| 5 | Fences | pass | FR-38 and FR-39; none crossed | n/a — bundle-internal |
+| 6 | No new dependency | pass | the plan has none | n/a — bundle-internal |
+| 7 | Markdown and HTML hold the same scenarios | pass | both written from one list | n/a — self-check |

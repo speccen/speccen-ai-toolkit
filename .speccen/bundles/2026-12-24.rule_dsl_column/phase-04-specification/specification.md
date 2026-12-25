@@ -173,6 +173,10 @@ Each generated rule SHALL have exactly one of `dsl` and `dsl_gap`, and each `dsl
 - WHEN a validator compares a property with its own constant, and the request has a property with the name of the constant
 - THEN the rule has a gap
 
+#### Scenario: each form of a member
+- WHEN a statement is in a member of any form: a body, `=>`, a lambda in it, an accessor, a constructor, an operator or a field
+- THEN the scan ends normally, and each rule has a text or a gap
+
 #### Scenario: a condition inside an expression
 - WHEN a `?`, `??`, `&&` or a query with its own condition stands before the call or the write in one expression, with type arguments, commas or a lambda anywhere between them
 - THEN the rule has a gap, or its text states each condition that controls the call or the write

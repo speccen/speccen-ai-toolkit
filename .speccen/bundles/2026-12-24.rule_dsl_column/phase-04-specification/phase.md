@@ -253,8 +253,9 @@ Test Plan — kind feature, profile default, level full.
 | T-43 | a deleted row that does not always stay | integration | proof-1 | R-6 | first | — | the inputs of F-5.2: another state later, a state with a condition in its value, `Remove`: a gap; the usual hook, and one with a condition around the block: the exact text |
 | T-44 | a constant with the name of a property | integration | proof-1 | R-6 | first | — | the inputs of F-5.4: a gap; a constant with another name, a property through the lambda and an enum value: the exact text |
 | T-45 | many loops in one method | integration | proof-1 | R-6 | first | — | a method with 120 loops: the scan ends in less than 30 seconds (added during the implementation, Deviation 4) |
+| T-46 | each form of statement in each form of a member | integration | proof-1 | R-6 | first | — | the inputs of F-6.1, and 30 forms of statements in 30 forms of a member, in both layers: the scan ends; and through the complete layer, each rule has a text or a gap, and a statement in a lambda after `=>` has a gap |
 
-Mutant checks: required T-1 to T-45.
+Mutant checks: required T-1 to T-46.
 
 Behaviours to cover: each refusal with its message (T-4), each gap with its reason (T-6, T-7, T-9, T-12), missing values (T-7, T-8), and an older file (T-18). No `safety-net` row: the durable tests of `test_ontology_navigation.py` already compare every rule record with a snapshot, and they stay.
 
@@ -431,10 +432,34 @@ Trigger: F-5.1 of [iteration 5](../phase-07-retrospective/retrospective-5.md), o
 
 - [x] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds, the time for a long method.
 
+<a id="retrospective-repair-6"></a>
+## Retrospective repair 6
+
+Trigger: F-6.1 of [iteration 6](../phase-07-retrospective/retrospective-6.md), on the same go of the Architect as repair 4. Decision: [DD-49](../decisions.md#dd-49). No requirement, scenario or test becomes weaker; one scenario and one test are new.
+
+**Files to be modified**
+
+| File | Change |
+|---|---|
+| `skills/arch/csharp_path.py` | F-6.1 |
+| `tests/arch-ontology/test_rule_dsl.py` | F-6.4: T-46 |
+
+### Sixth repair, phase 1 — Failing test
+
+- [ ] Write T-46; it is red for the right reason.
+
+### Sixth repair, phase 2 — Code
+
+- [ ] The path module.
+
+### Sixth repair, phase 3 — Samples and checks
+
+- [ ] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds; a scan of all forms with each kind of type.
+
 <a id="outcome"></a>
 ## Outcome
 
-Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests. Retrospective repair 1 adds six scenarios and five tests. Retrospective repair 2 adds three scenarios and five tests, and two more tests during its implementation. Retrospective repair 3 adds three scenarios and five tests. Retrospective repair 4 adds two scenarios and four tests. Retrospective repair 5 adds three scenarios and three tests, and one more test during its implementation.
+Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests. Retrospective repair 1 adds six scenarios and five tests. Retrospective repair 2 adds three scenarios and five tests, and two more tests during its implementation. Retrospective repair 3 adds three scenarios and five tests. Retrospective repair 4 adds two scenarios and four tests. Retrospective repair 5 adds three scenarios and three tests, and one more test during its implementation. Retrospective repair 6 adds one scenario and one test.
 
 <a id="open-items"></a>
 ## Open Items
