@@ -1805,10 +1805,10 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
             else:
                 self.assertFalse([r["dsl"] for r in rule if "dsl" in r], name)
         hook = "public class {0} : SaveChangesInterceptor\n{{\n    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)\n    {{\n        {1} foreach (var entry in {2}.ChangeTracker.Entries<Order>()) {{ entry.Entity.Paid = 1; }}\n        return result;\n    }}\n}}\n"
-        forms = {"Plain": ("", "eventData.Context!"), "Maybe": ("", "eventData.Context?"), "Cast": ("var context = eventData.Context as AppDbContext;", "context!"), "Is": ("if (eventData.Context is not DbContext context) return result;", "context")}
+        forms = {"Plain": ("", "eventData.Context!"), "Maybe": ("", "eventData.Context?"), "Cast": ("var context = eventData.Context as AppDbContext;", "context!"), "Paren": ("var context = (AppDbContext)eventData.Context!;", "context"), "Given": ("eventData = _saved;", "eventData.Context!"), "Is": ("if (eventData.Context is not DbContext context) return result;", "context")}
         model = self.domain("", lambda text: text + "\n" + "\n".join(hook.format(n, *x) for n, x in forms.items()))
         for name in forms:
-            self.assertEqual(TD.rule(model, f"side-effect:Order.Paid@{name}.SavingChanges").get("dsl", ""), "on Order.save\nset Order.Paid = 1" if name != "Is" else "", name)  # `is not DbContext` has no form
+            self.assertEqual(TD.rule(model, f"side-effect:Order.Paid@{name}.SavingChanges").get("dsl", ""), "on Order.save\nset Order.Paid = 1" if name not in ("Given", "Is") else "", name)  # `is not DbContext` has no form
 
     # 2026-12-24.rule_dsl_column/T-40
     def test_a_throw_in_an_earlier_lambda(self):
