@@ -5,7 +5,8 @@ It uses the design of speccen's specification and reference pages: the same colo
 dark), an eyebrow and a fact strip, numbered sections, panels for diagrams and tables, and provenance
 tags. Per state property, an inline SVG state diagram — the states as boxes in a row, each transition as
 a labelled arrow from its source state (or from `*` when the code does not say) — then the rule tables
-of every kind, each rule with its STE explanation.
+of every kind, each rule in two columns: its STE sentences and its text in the rule DSL. On a narrow
+screen the cells of a rule go below each other.
 """
 
 import html
@@ -51,6 +52,10 @@ tr.group td{background:var(--sunk)}details ul{margin:6px 0 0;padding-left:20px;d
 .tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:4px}.t-new{background:var(--new-soft);color:var(--new)}.t-chg{background:var(--accent-soft);color:var(--accent)}.t-ok{background:var(--ok-soft);color:var(--ok)}.t-bad{background:var(--bad-soft);color:var(--bad)}
 ul.tight{margin:0;padding-left:20px;display:grid;gap:4px}
 a{color:var(--accent)}tr:target,figure:target,div:target,li:target{outline:2px solid var(--accent);outline-offset:2px}
+pre{margin:0;padding:8px 10px;background:var(--sunk);border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5}pre code{background:none;padding:0;font-size:1em}
+td .statement{display:block;margin-top:6px}.nodsl{color:var(--muted)}td.ste{min-width:220px}td.dsl{min-width:390px}td.rule{overflow-wrap:anywhere;min-width:150px}
+@media (max-width:900px){table,tbody,tr,td{display:block;width:100%}thead{display:none}tr+tr{margin-top:14px}td{border-width:0 1px 1px;min-width:0!important;overflow-wrap:anywhere}figure{grid-template-columns:minmax(0,1fr)}tr td:first-child{border-top-width:1px;background:var(--sunk)}
+td[data-label]::before{content:attr(data-label);display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}}
 .entities{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
 .entities div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px}
 .entities ul{margin:4px 0 0;padding-left:18px}
@@ -99,11 +104,24 @@ def _operations(r, targets):
     return "<br>".join(f"<a href=\"{_e(LINKS.href(path, 'o', o))}\"><code>{_e(o)}</code></a>" for o in ops) or "—"
 
 
+def _dsl(r):
+    """The DSL text of a rule, or why it has none. A model from before the DSL has neither."""
+    if r.get("dsl"):
+        return f"<pre><code>{_e(r['dsl'])}</code></pre>"
+    return f"<span class='nodsl'>No DSL text. {_text(r['dsl_gap'])}</span>" if r.get("dsl_gap") else "—"
+
+
+def _two_columns(r):
+    """The two cells that say what a rule means: for people in STE, and formally in the DSL."""
+    st = f"<span class='statement'>{_text(r['statement']['text'])}</span>" if r.get("statement") else ""
+    return (f"<td data-label=\"Simplified Technical English\" class='ste'>{_text(r.get('explanation', ''))}{st}</td>"
+            f"<td data-label=\"DSL\" class='dsl'>{_dsl(r)}</td>")
+
+
 def _row(r, targets=None):
-    st = r["statement"]["text"] if r["statement"] else ""
-    return (f"<tr {_id('r', r['id'])}><td><code>{_e(r['id'])}</code></td><td>{_text(r.get('explanation', ''))}</td>"
-            f"<td class='statement'>{_text(st)}</td><td>{_operations(r, targets)}</td><td>{_tag(r['provenance'])}</td>"
-            f"<td>{_e(_where(r['enforced_at']))}</td></tr>")
+    return (f"<tr {_id('r', r['id'])}><td><code>{_e(r['id'])}</code></td>{_two_columns(r)}"
+            f"<td data-label=\"Operations\">{_operations(r, targets)}</td><td data-label=\"Provenance\">{_tag(r['provenance'])}</td>"
+            f"<td data-label=\"Where\">{_e(_where(r['enforced_at']))}</td></tr>")
 
 
 def _entity_of(rule):
@@ -176,8 +194,8 @@ def render(model, targets=None):
     parts = ["<header class='top'>",
              f"<div class='eyebrow'>speccen · system ontology · domain layer · {_e(model['codebase'])}</div>",
              f"<h1>Domain — {_e(model['codebase'])}</h1>",
-             "<p class='lead'>The state rules of the codebase: facts with provenance, each with an explanation in "
-             "Simplified Technical English. A statement in italics is the agent's sentence about what the rule means.</p>",
+             "<p class='lead'>The state rules of the codebase: facts with provenance, each in Simplified Technical English "
+             "and in the rule DSL. A statement in italics is the agent's sentence about what the rule means.</p>",
              f"<div class='facts'>{''.join(facts)}</div>",
              f"<nav class='toc'>{''.join(toc)}</nav>", "</header>"]
     n = 1
@@ -194,13 +212,15 @@ def render(model, targets=None):
         parts.append(f"<p class='prose'>{_text(lc.get('explanation', ''))}</p>")
         if lc.get("statement"):
             parts.append(f"<p class='prose statement'>{_text(lc['statement']['text'])} {_tag(lc['statement']['provenance'])}</p>")
+        if lc.get("dsl") or lc.get("dsl_gap"):
+            parts.append(_dsl(lc))
         parts.append(_diagram(lc, ts) + "</figure>")
     parts.append("</div></section>")
     for kind, title in kinds:
         n += 1
         rs = [r for r in rules if r["kind"] == kind]
         parts.append(f"<section id='{kind}'><div class='secnum'>{n} · {_e(title.upper())}</div><h2>{title}</h2>"
-                     "<figure><table><thead><tr><th>Rule</th><th>Explanation</th><th>Statement</th><th>Operations</th><th>Provenance</th>"
+                     "<figure><table><thead><tr><th>Rule</th><th>Simplified Technical English</th><th>DSL</th><th>Operations</th><th>Provenance</th>"
                      "<th>Where</th></tr></thead><tbody>")
         groups = _default_groups(rs) if kind == "side-effect" else {}
         grouped = {r["id"] for g in groups.values() for r in g}
@@ -209,7 +229,8 @@ def render(model, targets=None):
                 parts.append(_row(r, targets))
         for name, g in sorted(groups.items()):
             provenance = sorted({r["provenance"] for r in g})
-            items = "".join(f"<li {_id('r', r['id'])}><code>{_e(r['id'])}</code> — {_text(r.get('explanation', ''))}</li>" for r in g)
+            items = "".join(f"<li {_id('r', r['id'])}><code>{_e(r['id'])}</code> — {_text(r.get('explanation', ''))}"
+                            f"{_dsl(r) if r.get('dsl') or r.get('dsl_gap') else ''}</li>" for r in g)
             parts.append(f"<tr class='group'><td colspan='4'><details><summary>database default of <code>{_e(name)}</code> on "
                          f"{len(g)} entities</summary><ul>{items}</ul></details></td><td>{''.join(_tag(p) for p in provenance)}</td>"
                          f"<td>{len(g)} tables</td></tr>")

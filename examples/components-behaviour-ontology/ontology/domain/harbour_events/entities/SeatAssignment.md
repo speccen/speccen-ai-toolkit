@@ -17,6 +17,14 @@ Model: [`SeatAssignment`](../../../components/harbour_events/models/SeatAssignme
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
+- DSL:
+
+  ```text
+  on SeatAssignment.insert
+  when !has(SeatAssignment.created_at)
+  set SeatAssignment.created_at = now()
+  ```
+
 - Effect: database default now()
 - Governs: column `booking.seat_assignment.created_at`
 - Enforced at:

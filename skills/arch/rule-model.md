@@ -1,7 +1,7 @@
 ---
 type: Reference
 kind: rule-model
-description: The shared rule model of the system ontology — one record format (speccen.ontology.rules/1) for business rules of the state and integration families
+description: The shared rule model of the system ontology — one record format (speccen.ontology.rules/1) for business rules of the state, integration and calculation families
 ---
 
 # The shared rule model
@@ -32,6 +32,14 @@ The set is fixed. A new kind comes only with an additive version of the model.
 | integration | `reject` | the rule ends the operation |
 | integration | `sequence` | the rule sets the order of calls, or undoes earlier calls |
 | integration | `derive` | the rule computes what the next call receives |
+| integration | `failure` | what occurs when a call fails: the fault is returned, ignored, translated or retried |
+| integration | `transaction` | which changes succeed or fail together, or that they do not |
+| integration | `permission` | who can call an operation, or which layer can call which layer |
+| calculation | `limit` | a value must stay in a limit; the rule only checks |
+| calculation | `correction` | the rule changes a value or a choice to make it valid |
+
+No scanner finds a `failure`, `transaction`, `permission`, `limit` or `correction` yet. The format, the STE
+sentences and the DSL text are ready for them.
 
 A state rule controls how state changes. An integration rule controls how components call each
 other. Where the two meet, the state side belongs to the domain layer and the component side to
@@ -82,6 +90,34 @@ when `order!.Status != OrderStatus.Draft` is true. The operation `OrderManager.S
 The `statement` is different: it is the agent's sentence about what the rule means, also in STE,
 and stays `inferred` until the person certifies the rule.
 
+**`dsl`** (optional, every rule layer): the rule in the rule DSL ([`rule-dsl.md`](rule-dsl.md)), generated
+from the same facts as `explanation`. The checker accepts every text. **`dsl_gap`**: when the facts have no
+certain text in the DSL, a sentence that says why. A generated rule has one of the two keys, never both. A
+file from before these keys has neither, and it stays valid.
+
+```json
+{"dsl": "on OrderManager.Place\nwhen order.Total > 1000\ncall ReviewAccess.Flag"}
+{"dsl_gap": "`_clock.Now(…)` has no certain form in the DSL."}
+```
+
+Some facts keep a text exact. A rule has them only where they apply: `earlier` (gate: the conditions of the
+branches before this one, which were false), `shared_with` (gate: the other `case` conditions that run the same
+call), `falls_through` (a route branch: the next label, because this one has no code of its own), `filter` (a
+sequence: the `when` of its `catch`), `chained` (a guard of a transition that is an `else if`), `throws_other` (a
+sequence: the exception that its `catch` throws in place of the caught one), `exits` (a side-effect of a save
+hook: the conditions before the write that leave or throw), and `leaves` (a reject: `lambda` or `local function` when
+the exit leaves only that code; `stops` has only the later calls in it).
+
+The keys of the five kinds that no scanner finds yet:
+
+| Kind | Keys |
+|---|---|
+| `failure` | `call`; `on`: `fault` or `exception`; `types`: the names, or an empty list for all; `does`: `return`, `ignore`, `translate` (with `to`) or `retry` (with `times`, `wait` and optional `step`, for example `2s`) |
+| `transaction` | `atomic`: `true` or `false`; `calls` |
+| `permission` | `operation`, `condition` and `outcome` for a caller; `source`, `target` and `allowed` for a layer |
+| `limit` | `condition`; optional `operation`, `when`, `outcome` and `unknown` |
+| `correction` | `property` and `value`, or `does`; optional `operation`, `when` and `unknown` |
+
 ## Ids
 
 `<kind>:<subject>[@<where>][#<hash>]`
@@ -108,7 +144,14 @@ Examples:
   `reject:PlaceOrderRequest.Quantity@Range`;
 - `sequence:OrderManager.Place@catch#b6342118` (the hash of the catch header),
   `sequence:OrderShipped=>OrderShippedHandler.Handle`;
-- `derive:OrderManager.Place->OrderAccess.Create.total` (the callee's parameter).
+- `derive:OrderManager.Place->OrderAccess.Create.total` (the callee's parameter);
+- `failure:OrderManager.Place->PaymentAccess.Charge@exception#31881149` (the hash of the types; no hash for all),
+  `failure:OrderManager.Place->StockAccess.Reserve@fault`;
+- `transaction:OrderManager.Place#96cd691f` (the hash of the calls);
+- `permission:OrderManager.Approve#14056316` (the hash of the condition), `permission:Manager->Engine`;
+- `limit:Order.Discount@PricingEngine.Quote#e56c1e71`;
+- `correction:Order.Quantity@PricingEngine.Quote#7dddaf26` (the hash
+  of the condition; `@` and the operation only when there is one).
 
 Views and pages address a rule by the anchor `r=<rule id>`, with the id exact, and an entity by
 `e=<Entity>`, next to the components layer's `c=`, `o=`, `m=` and the data-store layer's `t=`. A link

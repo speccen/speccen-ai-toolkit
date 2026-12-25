@@ -18,7 +18,8 @@ FORMAT = "speccen.ontology.rules/1"
 PROVENANCE = ("declared", "inferred", "certified")
 FAMILIES = {
     "state": ("lifecycle", "transition", "invariant", "side-effect", "visibility", "state-dependent", "reaction"),
-    "integration": ("gate", "route", "reject", "sequence", "derive"),
+    "integration": ("gate", "route", "reject", "sequence", "derive", "failure", "transaction", "permission"),
+    "calculation": ("limit", "correction"),
 }
 KINDS = {kind: family for family, kinds in FAMILIES.items() for kind in kinds}
 RULE_KEYS = ("id", "family", "kind", "statement", "governs", "enforced_at", "provenance")
@@ -35,7 +36,7 @@ def rule_id(kind, subject, where=None, text=None):
         raise ValueError(f"unknown rule kind {kind!r}")
     if not subject:
         raise ValueError("a rule needs a subject")
-    rid = f"{kind}:{subject}"
+    rid = f"{kind}:{_normalise(subject)}"
     if where:
         rid += f"@{where}"
     if text is not None:

@@ -76,7 +76,13 @@ def write_layer(onto, model, secrets):
     targets.pop("domain", None)
     files = {"domain.json": model_mod.render(model), **model_mod.pages(model, targets), "view.html": view_mod.render(model, targets)}
     fragments = comp_mod.secret_fragments(secrets)
+    # code, a text of the DSL, and JSON around them, write some characters of a value with a backslash
+    for _ in range(2):
+        fragments |= {json.dumps(f, ensure_ascii=False)[1:-1] for f in fragments}
+    one_line = lambda x: " ".join(x.split())  # a rule can write the white space of a value in another way
+    fragments = {f for f in map(one_line, fragments) if f}
     for rel, text in files.items():
+        text = one_line(text)
         for frag in fragments:
             if frag in text:
                 raise Fail(f"{rel} would contain a configuration value; nothing was written", 4)

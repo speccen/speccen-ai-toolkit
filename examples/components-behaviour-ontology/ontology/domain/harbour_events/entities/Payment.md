@@ -17,6 +17,14 @@ Model: [`Payment`](../../../components/harbour_events/models/Payment.md) in the 
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
+- DSL:
+
+  ```text
+  on Payment.insert
+  when !has(Payment.created_at)
+  set Payment.created_at = now()
+  ```
+
 - Effect: database default now()
 - Governs: column `billing.payment.created_at`
 - Enforced at:

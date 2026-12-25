@@ -13,7 +13,7 @@
     "stale": 0
   },
   "data_store": "harbour_events",
-  "domain_sha256": "7a9cd2c809af3650eeb3448858909b983135d28415ba3ee02e66ff8a8380d706",
+  "domain_sha256": "46f119b69d4ff6445816d4906fd41a6d9e1d7219cde0fb46029f281e79bf5777",
   "format": "speccen.ontology.behaviour/1",
   "needs_attention": [],
   "operations": [
@@ -1242,6 +1242,7 @@
   "rules": [
     {
       "argument": "invoice",
+      "dsl": "on BillingManager.Invoice\ncall invoice = InvoicingEngine.Compose\ncall MailAccess.SendInvoice(invoice: invoice)",
       "enforced_at": [
         {
           "file": "Managers/BillingManager.cs",
@@ -1285,6 +1286,7 @@
     },
     {
       "argument": "receipt",
+      "dsl": "on BillingManager.RecordPayment\ncall receipt = PaymentGatewayAccess.Capture\ncall BillingAccess.AddPayment(receipt: receipt)",
       "enforced_at": [
         {
           "file": "Managers/BillingManager.cs",
@@ -1324,6 +1326,7 @@
     },
     {
       "argument": "price",
+      "dsl": "on BookingManager.Book\ncall price = PricingEngine.Price\ncall BookingAccess.Create(price: price)",
       "enforced_at": [
         {
           "file": "Managers/BookingManager.cs",
@@ -1366,6 +1369,7 @@
     },
     {
       "argument": "ticketType",
+      "dsl": "on BookingManager.Book\ncall ticketType = EventAccess.CheapestTicketType\ncall BookingAccess.Create(ticketType: ticketType)",
       "enforced_at": [
         {
           "file": "Managers/BookingManager.cs",
@@ -1405,6 +1409,7 @@
     },
     {
       "argument": "ticketType",
+      "dsl": "on BookingManager.Book\ncall ticketType = EventAccess.CheapestTicketType\ncall PricingEngine.Price(ticketType: ticketType)",
       "enforced_at": [
         {
           "file": "Managers/BookingManager.cs",
@@ -1444,6 +1449,7 @@
     },
     {
       "argument": "holder",
+      "dsl": "on CheckInManager.CheckIn\ncall holder = BookingAccess.Holder\ncall PersonAccess.Find(personId: holder)",
       "enforced_at": [
         {
           "file": "Managers/CheckInManager.cs",
@@ -1483,6 +1489,7 @@
     },
     {
       "argument": "_clock.Now()",
+      "dsl_gap": "`_clock.Now(…)` has no certain form in the DSL.",
       "enforced_at": [
         {
           "file": "Managers/EventManager.cs",
@@ -1522,6 +1529,7 @@
     },
     {
       "argument": "_clock.Today()",
+      "dsl_gap": "`_clock.Today(…)` has no certain form in the DSL.",
       "enforced_at": [
         {
           "file": "Engines/InvoicingEngine.cs",
@@ -1565,6 +1573,7 @@
     },
     {
       "argument": "lines",
+      "dsl": "on InvoicingEngine.Compose\ncall lines = BookingAccess.Lines\ncall BillingAccess.CreateInvoice(lines: lines)",
       "enforced_at": [
         {
           "file": "Engines/InvoicingEngine.cs",
@@ -1608,6 +1617,7 @@
     },
     {
       "argument": "seats",
+      "dsl": "on SeatingEngine.Assign\ncall seats = EventAccess.FreeSeats\ncall BookingAccess.AssignSeats(seats: seats)",
       "enforced_at": [
         {
           "file": "Engines/SeatingEngine.cs",
@@ -1650,6 +1660,7 @@
         "BillingManager.Invoice"
       ],
       "condition": "price > 0",
+      "dsl": "on BookingManager.Book\nwhen price > 0\ncall BillingManager.Invoice",
       "enforced_at": [
         {
           "file": "Managers/BookingManager.cs",
@@ -1691,6 +1702,7 @@
     },
     {
       "attribute": "[Range(1, 10)]",
+      "dsl": "every BookRequest:\n  require Quantity >= 1 && Quantity <= 10 else stop",
       "enforced_at": [
         {
           "file": "Contracts/BookingContracts.cs",
@@ -1730,6 +1742,7 @@
     },
     {
       "condition": "request.Quantity > 10",
+      "dsl": "on BookingManager.Book\nrequire !(request.Quantity > 10) else throw ArgumentException",
       "enforced_at": [
         {
           "file": "Managers/BookingManager.cs",
@@ -1802,6 +1815,7 @@
     },
     {
       "attribute": "[Range(0.01, 100000)]",
+      "dsl": "every PaymentRequest:\n  require Amount >= 0.01 && Amount <= 100000 else stop",
       "enforced_at": [
         {
           "file": "Contracts/BillingContracts.cs",
@@ -1838,6 +1852,7 @@
     },
     {
       "attribute": "[MaxLength(20)]",
+      "dsl": "every PaymentRequest:\n  require MethodCode == null || MethodCode.size() <= 20 else stop",
       "enforced_at": [
         {
           "file": "Contracts/BillingContracts.cs",
@@ -1874,6 +1889,7 @@
     },
     {
       "attribute": "[Required]",
+      "dsl": "every RefundRequest:\n  require Reason != null && Reason.matches(\"\\\\S\") else stop",
       "enforced_at": [
         {
           "file": "Contracts/BillingContracts.cs",
@@ -1910,6 +1926,7 @@
     },
     {
       "catches": "NoSeatsLeftException",
+      "dsl": "on BookingManager.Book\ncall SeatingEngine.Assign\n  on exception NoSeatsLeftException:\n    call BookingAccess.Cancel\n    throw",
       "enforced_at": [
         {
           "file": "Managers/BookingManager.cs",

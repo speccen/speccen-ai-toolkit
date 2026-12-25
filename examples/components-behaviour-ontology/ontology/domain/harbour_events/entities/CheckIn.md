@@ -17,6 +17,14 @@ Model: [`CheckIn`](../../../components/harbour_events/models/CheckIn.md) in the 
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
+- DSL:
+
+  ```text
+  on CheckIn.insert
+  when !has(CheckIn.created_at)
+  set CheckIn.created_at = now()
+  ```
+
 - Effect: database default now()
 - Governs: column `booking.check_in.created_at`
 - Enforced at:
