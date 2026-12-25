@@ -2035,7 +2035,8 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
         for n, x in values.items():
             methods["Section" + n] = section.format(x)
             pairs.append(("Section" + n, "SectionBase"))
-        model = self.behaviour("".join(f"\n    public async Task {n}(Order order, int k, bool z, List<int> xs, IAsyncEnumerable<int> feed)\n    {{\n        {x}\n    }}\n" for n, x in methods.items()))
+        code = "".join(f"\n    public async Task {n}(Order order, int k, bool z, List<int> xs, IAsyncEnumerable<int> feed)\n    {{\n        {x}\n    }}\n" for n, x in methods.items())
+        model = self.behaviour(code)
         def shown(name):
             rules = [r for r in model["rules"] if r["id"].startswith(f"route:OrderManager.{name}#")]
             self.assertLessEqual(len(rules), 1, methods[name])
@@ -2044,6 +2045,11 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
         for name, same in pairs:
             self.assertEqual(shown(name), shown(same), f"{name}: {methods[name]}")
             self.assertNotIn("ReviewAccess", json.dumps(shown(name)), methods[name])
+        tmp, src = with_extra(TB.FIXTURE, "Managers/OrderManager.cs", code)
+        self.addCleanup(tmp.cleanup)
+        load = f"import json, importlib.util as u; s = u.spec_from_file_location('scan', {str(ARCH / 'arch-ontology-components-behaviour/scripts/scan_behaviour.py')!r}); m = u.module_from_spec(s); s.loader.exec_module(m); print(json.dumps([(x['method'], [[b['when'] for b in c['branches']] for c in x['chains']]) for x in m.scan({str(src)!r})['methods']]))"
+        chains = {n: c for n, c in json.loads(subprocess.run([sys.executable, "-c", load], check=True, capture_output=True, text=True).stdout) if n.startswith("Chain")}
+        self.assertEqual(chains, {n: [["k == 1", "k == 2", "else"]] for n in methods if n.startswith("Chain")})
         without = {m[1] for m in (re.fullmatch(r"[A-Z][a-z]+(\d+)Open", n) for n, _ in pairs if not shown(n)) if m}
         self.assertEqual(without, {"18"})  # a branch with only a `switch` has no call of its own
         self.assertEqual(shown("ChainBase")["text"], "on \nroute\n  k == 1: call MailAccess.Send\n  k == 2: call AuditAccess.Log\n  other: call ShippingAccess.Ship")
