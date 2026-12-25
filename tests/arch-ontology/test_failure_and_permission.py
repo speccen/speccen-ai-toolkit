@@ -245,6 +245,47 @@ class PermissionTests(unittest.TestCase):
                     self.assertIn("0 of 3" if "before_class" in where else "2 of 3", n)
 
 
+class OlderDefectTests(unittest.TestCase):
+    """Two defects that are older than these rules, and that hid cases of them."""
+
+    def test_an_attribute_on_the_line_of_its_method(self):
+        def run(gap, attribute="[Authorize]"):
+            shared = SHARED.replace("    Task<Outcome<Order>> Save(Order order);", f"    [OperationContract]{gap}Task<Outcome<Order>> Save(Order order);")
+            members = "\n".join(f"    {a}{gap}public async Task {n}(Order order) {{ {b} }}" for a, n, b in (
+                (attribute, "Read", "await _orders.Touch(1);"), (attribute, "Edit", "await _orders.Save(order);"), ("", "Cancel", "await _orders.Touch(2);")))
+            return Run({}, shared=shared, extra="\npublic class StockManager : IOrderManager\n{\n    private readonly IOrderAccess _orders;\n"
+                       f"    [ActivatorUtilitiesConstructor]{gap}public StockManager(IOrderAccess orders) {{ _orders = orders; }}\n{members}\n}}\n").model
+        for attribute in ("[Authorize]", "[Obsolete] [Authorize]", "[Obsolete, Authorize]", '[Tags(new[] { "a" })][Authorize]', "#region Work\n[Authorize]"):
+            with self.subTest(attribute=attribute):
+                one, own = run(" ", attribute), run("\n    ", attribute)
+                self.assertEqual([r["id"] for r in one["rules"]], ["failure:StockManager.Edit->OrderAccess.Save@fault",
+                                                                  "permission:StockManager.Edit#64dc0941", "permission:StockManager.Read#64dc0941"])
+                self.assertEqual([(r["id"], r["dsl"]) for r in one["rules"]], [(r["id"], r["dsl"]) for r in own["rules"]])
+                self.assertEqual(len([n for n in one["needs_attention"] if "`StockManager.Cancel`" in n and "2 of 3" in n]), 1, one["needs_attention"])
+                self.assertEqual(len(one["needs_attention"]), len(own["needs_attention"]))
+
+    def test_each_overload_of_a_caller_is_read(self):
+        first = "    public async Task Place(Order order) { if (order.Total > 10) { throw new ArgumentException(); }\n await _orders.Save(order); }"
+        second = "    public async Task Place(long id) { if (id > 10) { throw new ArgumentException(); }\n await _orders.Touch(id); }"
+        third = "    public async Task<Outcome<Order>> Place(Order order, bool quick) { return await _orders.Save(order); }"
+
+        def run(*overloads):
+            return Run({}, extra="\npublic class StockManager : IOrderManager\n{\n    private readonly IOrderAccess _orders;\n"
+                       "    public StockManager(IOrderAccess orders) { _orders = orders; }\n" + "\n".join(overloads) + "\n}\n").model
+        for order in ((first, second), (second, first)):
+            with self.subTest(first=order[0]):
+                model = run(*order)
+                self.assertEqual(sorted((r["kind"], r.get("condition") or r["does"]) for r in model["rules"]),
+                                 [("failure", "ignore"), ("reject", "id > 10"), ("reject", "order.Total > 10")])
+                self.assertEqual(len([n for n in model["needs_attention"] if "does not look at the result of `OrderAccess.Save`" in n]), 1)
+                operation = next(o for o in model["operations"] if o["id"] == "StockManager.Place")
+                self.assertEqual([x.get("to") or x["condition"] for x in operation["steps"]],
+                                 [x for o in order for x in (("order.Total > 10", "OrderAccess.Save") if o is first else ("id > 10", "OrderAccess.Touch"))])
+                self.assertEqual([o["id"] for o in model["operations"]].count("StockManager.Place"), 1)
+        # two overloads that treat a fault in another way have a rule each
+        self.assertEqual(sorted((r["does"], r["id"].count("#")) for r in run(first, third)["rules"] if r["kind"] == "failure"), [("ignore", 1), ("return", 1)])
+
+
 class OutputTests(unittest.TestCase):
     # 2026-12-25.behaviour_failure_and_permission_rules/T-8
     def test_pages_show_both_kinds(self):

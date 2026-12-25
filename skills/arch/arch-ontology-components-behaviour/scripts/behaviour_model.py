@@ -119,7 +119,9 @@ def _owners(facts):
     """(type, method) → the public methods of that type whose own calls reach it (itself when public)."""
     by_type = {}
     for m in facts["methods"]:
-        by_type.setdefault(m["type"], {})[m["method"]] = m
+        both = by_type.setdefault(m["type"], {}).setdefault(m["method"], {"public": False, "sites": []})  # all overloads of a name
+        both["public"] = both["public"] or m["public"]
+        both["sites"] = both["sites"] + m["sites"]
     owners = {}
     for t, methods in by_type.items():
         for name, m in methods.items():
@@ -184,7 +186,7 @@ def _state_links(cond, method, facts, domain_rules, state_props):
         return out
     types = {}
     for p in facts["types"].get(method["type"], {}).get("methods", []):
-        if p["name"] == method["method"]:
+        if (p["name"], p["line"]) == (method["method"], method["line"]):
             types.update({x["name"]: (x.get("type") or "").rstrip("?") for x in p["params"]})
     for name, info in (method.get("locals") or {}).items():
         if info.get("type"):
@@ -217,7 +219,17 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
     contexts = _contexts(facts)
     domain_rules = {r["id"]: r for r in (domain or {}).get("rules", [])}
     state_props = {p["key"] for p in (domain or {}).get("state_properties", [])}
-    methods = {(m["type"], m["method"]): m for m in facts["methods"]}
+    methods, overloads = {}, {}  # a method is its type, its name and its place between the overloads
+    for m in facts["methods"]:
+        same = overloads.setdefault((m["type"], m["method"]), [])
+        methods[(m["type"], m["method"], len(same))] = m
+        same.append(m)
+
+    def holds_line(m, file, line):
+        """Whether a line that is in one of the overloads of a method is in this one."""
+        same = overloads[(m["type"], m["method"])]
+        return len(same) == 1 or m is max((x for x in same if x["file"] == file and x["line"] <= line), key=lambda x: x["line"], default=None)
+
     attention, rules, sites_out, site_rules = [], {}, [], {}
     if domain is None:
         attention.append("No domain layer: run `/speccen:arch-ontology-components-domain` to link the rules to state rules.")
@@ -263,6 +275,9 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
             for p in r["enforced_at"]:
                 if p not in old["enforced_at"]:
                     old["enforced_at"].append(p)
+            for k in ("stops", "protects", "undoes", "always"):  # the calls of each place
+                if extra.get(k) and old.get(k) is not None:
+                    old[k] = sorted({*old[k], *extra[k]})
             return old
         r.update(extra)
         rules[r["id"]] = r
@@ -286,7 +301,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
 
     # ---- resolve every site to a component call
     resolved = {}
-    for (t, name), m in methods.items():
+    for (t, name, n), m in methods.items():
         own = owners.get((t, name), [])
         for s in m["sites"]:
             if s["receiver"] is None:
@@ -299,31 +314,32 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
             if not call_ids:
                 attention.append(f"`{t}.{name}` at {m['file']}:{s['line']}: the call to `{to}` matches no call record of the components layer.")
                 continue
-            resolved[(t, name, s["index"])] = {"to": to, "calls": call_ids, "site": s}
+            resolved[(t, name, n, s["index"])] = {"to": to, "calls": call_ids, "site": s}
             sites_out.append({"from": f"{t}.{name}", "to": to, "file": m["file"], "line": s["line"], "calls": call_ids})
 
     # ---- the result types that hold a fault: the declaration shows it, or a test of the code on a result of the type
     holds = {n: None for n in facts["types"] if any(facts["types"][x].get("fault") for x in _family(facts, n))}
-    for (t, name, _), x in sorted(resolved.items()):
+    for (t, name, n, _), x in sorted(resolved.items()):
         tested, kinds = (x["site"].get("use") or {}).get("tests"), _result_types(layer, x)
         kind = next(iter(kinds)) if len(kinds) == 1 else None  # with more overloads, the type that the code tests is not certain
         if tested and kind and kind not in holds:
-            holds[kind] = f"the code reads `{tested}` of a `{kind}` at {methods[(t, name)]['file']}:{x['site']['line']}; its declaration is not in the source"
+            holds[kind] = f"the code reads `{tested}` of a `{kind}` at {methods[(t, name, n)]['file']}:{x['site']['line']}; its declaration is not in the source"
 
-    def comp_sites(t, name):
-        return [resolved[(t, name, s["index"])] for s in methods[(t, name)]["sites"] if (t, name, s["index"]) in resolved]
+    def comp_sites(*key):
+        return [resolved[(*key, s["index"])] for s in methods[key]["sites"] if (*key, s["index"]) in resolved]
 
     # ---- gates, routes, rejects, sequences, derives per method
-    for (t, name), m in sorted(methods.items()):
+    failures = {}  # how each overload of a method handles a failed call
+    for (t, name, n), m in sorted(methods.items(), key=lambda x: x[0]):
         here = f"{t}.{name}"
         own = owners.get((t, name), [here] if m["public"] else [])
-        csites = comp_sites(t, name)
+        csites = comp_sites(t, name, n)
         if not own or not csites and not m["exits"]:
             continue
         ops = op_governs(own)
         file, mine = m["file"], components_of.get(t)
         # a call on a component of the codebase that this layer does not know, for example one with two classes
-        unknown = [s for s in m["sites"] if s["receiver"] in (mine or ()) and (t, name, s["index"]) not in resolved
+        unknown = [s for s in m["sites"] if s["receiver"] in (mine or ()) and (t, name, n, s["index"]) not in resolved
                    and s["receiver_type"].rstrip("?") not in contexts]
 
         def links_for(cond, line):
@@ -468,7 +484,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                          "overloads": layer.overloads(x["to"], i, len(x["site"]["args"])), "components": mine},
                     argument=a["text"], parameter=param, source=source["to"] if source else None)
 
-        # what the method does when a call fails; two ways for one call have the way in the id
+        # what the method does when a call fails
         handled = []
         for x in csites:
             use, kinds = x["site"]["use"], _result_types(layer, x)
@@ -499,10 +515,14 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                         continue
                     skips = next((y["to"] for y in protects if y["site"]["offset"] > x["site"]["close"]), None) if more["does"] == "ignore" else None
                     handled.append((x, "exception", [c["type"]] if c["type"] else [], more, c["line"], {"nested": tr["more"], "skips": skips}, None))
+        failures.setdefault((t, here), []).extend((ops, file, mine, *x) for x in handled)
+
+    # ---- failures: two ways for one call, also in two overloads, have the way in the id
+    for (t, here), handled in failures.items():
         ways = {}
-        for x, on, types, how, *_ in handled:
+        for *_, x, on, types, how, _line, _more, _reason in handled:
             ways.setdefault((x["to"], on, *types), set()).add((how["does"], how.get("to")))
-        for x, on, types, how, line, more, reason in handled:
+        for ops, file, mine, x, on, types, how, line, more, reason in handled:
             several = len(ways[(x["to"], on, *types)]) > 1
             add("failure", f"{here}->{x['to']}", where=on, text=" ".join([*types, *([how["does"], how.get("to") or ""] if several else [])]).strip() or None,
                 governs=ops + call_governs(x["calls"]) + [{"type": "component", "ref": c} for c in sorted({t, x["to"].split(".")[0]})],
@@ -638,12 +658,12 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
 
     # ---- operations
     def steps(t, name, path):
-        m = methods.get((t, name))
-        if m is None:
-            return []
-        out, items = [], []
+        return [i for n, m in enumerate(overloads.get((t, name), [])) for i in steps_of(m, (t, name, n), path)]
+
+    def steps_of(m, method, path):
+        (t, name, _), items = method, []
         for s in m["sites"]:
-            key = (t, name, s["index"])
+            key = (*method, s["index"])
             if s["receiver"] is None:
                 own_method = f"{t}.{s['member']}"
                 own = {"method": own_method, "file": m["file"], "line": s["line"],
@@ -665,11 +685,14 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                     step["steps"] = steps(*to.split(".", 1), path + [to])
                 items.append((s["line"], step))
         for r in rules.values():
-            if r["kind"] == "reject" and r.get("exit_line") and r["enforced_at"][0]["file"] == m["file"] \
-                    and r["id"].split(":", 1)[1].split("#")[0] == f"{t}.{name}":
-                items.append((r["exit_line"], {"exit": "throw" if r.get("throws") else "return", "condition": r["condition"],
-                                               "file": m["file"], "line": r["exit_line"], "rules": [r["id"]]}))
+            if r["kind"] == "reject" and r.get("exit_line") and r["id"].split(":", 1)[1].split("#")[0] == f"{t}.{name}":
+                line = next((p["line"] for p in r["enforced_at"] if p["file"] == m["file"] and holds_line(m, p["file"], p["line"])), None)
+                if line:
+                    items.append((line, {"exit": "throw" if r.get("throws") else "return", "condition": r["condition"],
+                                         "file": m["file"], "line": line, "rules": [r["id"]]}))
         for raise_ in raised_in.get((t, name), []):
+            if not holds_line(m, raise_["file"], raise_["line"]):
+                continue
             for h in handlers.get(raise_["event"], []):
                 handle = f"{h['name']}.Handle"
                 rid = RM.rule_id("sequence", f"{raise_['event']}=>{handle}")
@@ -704,9 +727,9 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
         return out
 
     operations = []
-    for op in layer.ops:
+    for op in dict.fromkeys(layer.ops):  # one page for all overloads
         t, name = op.split(".", 1)
-        m = methods.get((t, name), {})
+        m = methods.get((t, name, 0), {})
         tree = steps(t, name, [op])
         ids = rule_ids_in(tree, [])
         ids += sorted(rid for rid, r in rules.items() if rid not in ids and any(g["type"] == "operation" and g["ref"] == op for g in r["governs"]))

@@ -1959,8 +1959,9 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
             self.assertEqual({i: text for (n, i), text in has.items() if n == "Arrow"}, {i: text and text.replace("SvcWrapped", "SvcArrow") for (n, i), text in has.items() if n == "Wrapped"})
             for (n, i), text in has.items():  # a body is a body, also after a `=>` in a base call or in the name of a region
                 if n == "Block":
-                    for other in ("Region", "RegionEnd", "RegionOpen", *(("Inject",) if layer == "domain" else ())):
+                    for other in ("Region", "RegionEnd", "RegionOpen"):
                         self.assertEqual(text is None, has[other, i] is None, f"{layer} {other} {i}")
+            self.assertNotIn("Inject", {n for n, _ in has})  # `[Inject] public Svc(…)` is a constructor, as it is without the attribute
             if layer == "behaviour":
                 checks = [r for r in model["rules"] if "SvcRules" in json.dumps(r)]
                 self.assertTrue(checks)

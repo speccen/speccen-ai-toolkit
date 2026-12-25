@@ -166,6 +166,7 @@ type: Index
 - [A return type holds a fault when its declaration has a known member, or when the code tests one on it](./decisions/2026-12-25.fault_result_types.md) — active
 - [A failure rule comes only from a closed list of code forms; a second way to handle the same call gets a hash of the handling](./decisions/2026-12-25.failure_rules_from_certain_forms.md) — active
 - [Authorize states user.IsAuthenticated or a role test with the outcome NotAuthorized; AllowAnonymous is allow Anyone; a policy has a gap](./decisions/2026-12-25.authorization_attributes_as_permission.md) — active
+- [The components scanner changes one time, so that it reads an attribute on the line of its method](./decisions/2026-12-25.components_scanner_reads_one_line_attributes.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
