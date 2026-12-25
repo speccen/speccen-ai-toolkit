@@ -501,7 +501,7 @@ class Body:
         starts = [start, *(k + 1 for k in opened)]
         for i in arrows:
             if i and (self._chosen(self._last_part(starts[i - 1], opened[i - 1]) + "(", limit) or
-                      self._chosen(self.s[starts[i]:self.match[opened[i - 1]]].partition("=>")[0], limit)):
+                      self._chosen(self.s[starts[i]:self.match.get(opened[i - 1], self.span[1])].partition("=>")[0], limit)):
                 out.append(self._gap(statement, LISTED))
         if any(QUERY.search("".join(p)) and self._chosen(self.s[a:offset], limit) for a, p in zip(starts, texts)):
             out.append(self._gap(statement, LISTED))
