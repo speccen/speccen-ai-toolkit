@@ -70,6 +70,16 @@ type: Index
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | The rule DSL column built as planned, with one deviation that makes the texts more exact |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | The rule DSL column is built; 46 tests green, each seen red first and each mutant killed; five local deviations; six retrospective repairs |
 
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Working notes of the close-out, the binding check and the graduation proposal |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Each rule of both layers has a formal text or a reason why not; 9 ADRs and the graduation proposal wait for the Architect |
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | Business rules from code and database now have a formal text that a script can check |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | Read a business rule as a sentence and as a formal text, next to each other |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | The rule DSL column — a checker, a writer and a reader of C# statements; two columns in both rule layers |
+
 ### Phase 07 — Retrospective
 
 | File | Type | Status | Description |
