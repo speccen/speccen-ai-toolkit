@@ -4,6 +4,15 @@ type: Index
 
 # Operation sequence diagrams — Analysis Bundle
 
+## Architecture Decision Records
+
+| ADR | Date | Status | Description |
+|---|---|---|---|
+| [2026-12-25.configuration_values_left_out](./adrs/2026-12-25.configuration_values_left_out.md) | 2026-12-25 | PENDING | A configuration value in a fact is replaced by a fixed word, and the check of the outputs stays |
+| [2026-12-25.flow_shows_calls_without_a_record](./adrs/2026-12-25.flow_shows_calls_without_a_record.md) | 2026-12-25 | PENDING | The diagram shows a call through a lazy field and a call inside another class, without a call record |
+| [2026-12-25.layer_files_have_lf](./adrs/2026-12-25.layer_files_have_lf.md) | 2026-12-25 | PENDING | The commands write each file of a layer with LF, on each computer |
+| [2026-12-25.operation_flow_facts](./adrs/2026-12-25.operation_flow_facts.md) | 2026-12-25 | PENDING | Where the steps, the conditions and the stops of an operation are kept |
+
 ## Bundle Control
 
 | File | Type | Description |
@@ -28,6 +37,13 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-02-code-analysis/phase.md) | Phase | COMPLETE | The scanner has most facts of a diagram, the model keeps few of them; two writing styles hide calls from every operation |
 | [summary](./phase-02-code-analysis/summary.md) | Summary | COMPLETE | The facts exist for the most part; calls through lazy fields and through other classes are missed |
+
+### Phase 03 — Compliance & Review
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Six decisions, four of them binding placeholders; one standing decision is bypassed for the diagram that the Architect asked for |
+| [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Six decisions, four binding placeholders, one bypass on the request of the Architect; ready for the specification |
 
 ## Files
 
