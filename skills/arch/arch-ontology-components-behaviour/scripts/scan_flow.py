@@ -6,7 +6,7 @@ Standard library only. scan_behaviour.py loads this file and gives it its own te
 
     call     `<receiver>.<Member>(…)` on a field, a dependency or a parameter; `lazy` for `<receiver>.Value.<Member>(…)`;
              `handed` when the method itself is an argument, as in `ids.Select(_mail.Send)`
-    own      a call of a method of the same class, or of a base class (`type`)
+    own      a call of a method of the same class or of a base class; `base` when the code has `base.`
     given    a call of another method that gets a field, a dependency or a parameter as an argument
     stop     the method ends here: an `if` whose block ends with `return` or `throw`, or `<Type>Exception.ThrowIf…(…)`
     caught   a `catch` clause; the steps of its block follow
@@ -66,13 +66,12 @@ class Flow:
         self.given_types = {k: v for k, v in known.items() if k in self.typed}
         self.known = known
         self.own = own
-        self.inherited = {}  # a method of a base class → the nearest base class that has it
+        self.inherited = set()  # the methods of the base classes
         todo = list(types.get(self.name, {}).get("bases", []))
         for base in todo:
             found = types.get(base)
             if found and found["kind"] != "interface" and base != self.name:
-                for m in found["methods"]:
-                    self.inherited.setdefault(m["name"], base)
+                self.inherited |= {m["name"] for m in found["methods"]}
                 todo += [b for b in found["bases"] if b not in todo]
 
     def _is_the_member(self, name, at, mine):
@@ -84,12 +83,14 @@ class Flow:
         if not self.typed and not self.own and not self.inherited and not raises and not exits and not chains and not THROW_IF.search(s, *self.span):
             return []
         self.hidden = {k: tools.CS.another_object(s, self.span, self.params, k, v) for k, v in self.given_types.items()}
+        names = "|".join(map(re.escape, sorted({*self.own, *self.inherited}))) or "-"
+        self.local = {m[1] for m in re.compile(rf"(?<![\w.])({names})\s*(?:<[^>()]*>)?\s*\(").finditer(s, *self.span) if self._declares(m.start())}  # a local function hides the method
         found, closed = [], set()  # the closing brackets of the calls that are steps already
         for x in tools.sites(self.src, self.span, {k: v for k, v in self.given_types.items() if not self.typed[k][1]}, self.own, self.params):
             closed.add(x["close"])
             if x["receiver"]:
                 found.append((x["close"], x["start"], {"kind": "call", "type": x["receiver_type"], "member": x["member"], "count": len(x["args"]), "line": x["line"]}))
-            else:
+            elif x["member"] not in self.local or s.startswith("this", x["start"]):
                 found.append((x["close"], x["start"], {"kind": "own", "member": x["member"], "count": len(x["args"]), "line": x["line"]}))
         found += self._other_forms(closed) + self._own_calls(closed) + self._given(closed) + self._handed()
         stops = self._stops(exits, chains, tries)
@@ -164,7 +165,7 @@ class Flow:
         out = []
         for m, step in self._components(r"(?=\s*[,)])"):
             before = self.s[self.span[0]:m.start()].rstrip()
-            if before.endswith(("(", ",")) and any(x["name"] == m["member"] for x in self.types.get(step["type"], {}).get("methods", [])):
+            if before.endswith(("(", ",")) and not re.search(r"\bnameof\s*\($", before) and any(x["name"] == m["member"] for x in self.types.get(step["type"], {}).get("methods", [])):
                 out.append((m.end(), m.start(), {**step, "count": None, "handed": True}))
         return out
 
@@ -172,17 +173,23 @@ class Flow:
         """The calls that `sites` does not have: with `this.` or `base.`, and of a method of a base class."""
         out, s = [], self.s
         names = "|".join(map(re.escape, sorted({*self.own, *self.inherited}))) or "-"
+        low, high = self.tools.arity(self.meth["params"])
         for m in re.compile(rf"(?<![\w.])(?:(?P<on>this|base)\s*\.\s*)?(?P<name>{names})\s*(?:<[^>()]*>)?\s*\(").finditer(s, *self.span):
             close, name = self.tools.CS.match_paren(s, m.end() - 1), m["name"]
-            word = re.search(r"([\w>\]?])\s*$", s[self.span[0]:m.start()]) and re.search(r"(\w*)\s*$", s[self.span[0]:m.start()])[1]
-            if close in closed or name == self.meth["name"] and m["on"] != "base" or not m["on"] and word is not None and word not in BEFORE_CALL:
-                continue
-            base = name in self.inherited and (m["on"] == "base" or name not in self.own)
-            if base or m["on"] != "base":
+            count = len(self.tools.DOM._parts(s, m.end(), close))
+            itself = name == self.meth["name"] and m["on"] != "base" and low <= count and (high is None or count <= high)
+            if close not in closed and not itself and (m["on"] or name not in self.local):
                 closed.add(close)
-                out.append((close, m.start(), {"kind": "own", "member": name, "count": len(self.tools.DOM._parts(s, m.end(), close)), "line": self.src.line(m.start("name")),
-                                               **({"type": self.inherited[name]} if base else {})}))
+                out.append((close, m.start(), {"kind": "own", "member": name, "count": count, "line": self.src.line(m.start("name")), **({"base": True} if m["on"] == "base" else {})}))
         return out
+
+    def _declares(self, at):
+        """Whether the text before a name and a bracket is a type: then it is a local function, and no call."""
+        before = self.s[self.span[0]:at]
+        word = re.search(r"(\w+)\s*$", before)
+        if word:
+            return word[1] not in BEFORE_CALL
+        return bool(re.search(r"(?:(?<![=\s])>|(?<![?\s])\?|\])\s*$", before))  # `Task<int> Log(`, `int? Log(`; not `=> Log(`, `?? Log(`, `a ? Log(`
 
     def _given(self, closed):
         """The calls that give a component to another method. The call of a constructor is not one: it only keeps the object."""

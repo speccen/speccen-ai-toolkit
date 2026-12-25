@@ -785,14 +785,21 @@ def _sites(src, span, receivers, own, params):
     return out
 
 
-TOOLS = types.SimpleNamespace(CS=CS, DOM=DOM, sites=_sites, squash=_squash)
-
-
 def _arity(params):
     """How many arguments a method takes: (at least, at most or None). The object of an extension method is no argument."""
     params = [p for p in params if p.get("modifier") != "this"]
     many = any(p.get("modifier") == "params" for p in params)
     return [sum(p.get("default") is None and p.get("modifier") != "params" for p in params), None if many else len(params)]
+
+
+TOOLS = types.SimpleNamespace(CS=CS, DOM=DOM, sites=_sites, squash=_squash, arity=_arity)
+
+
+def _overrides(src, meth):
+    """Whether the declaration of a method has the word `override`."""
+    name = re.compile(rf"\b{re.escape(meth['name'])}\s*(?:<[^>()]*>)?\s*\(").search(src.struct, src.lines[meth["line"] - 1])
+    before = src.struct[:name.start()] if name else ""
+    return bool(re.search(r"\boverride\b", before[max(before.rfind(c) for c in ";{}") + 1:]))
 
 
 def scan(root):
@@ -897,7 +904,7 @@ def scan(root):
                 last = src.line(span[1])
                 flow = FLOW.Flow(src, meth, name, receivers, own, facts["types"], work, TOOLS).steps(
                     exits, chains, tries, [x for x in raises.get((name, meth["name"], src.rel), []) if meth["line"] <= x["line"] <= last])
-                facts["methods"].append({"type": name, "method": meth["name"], "flow": flow, "arity": _arity(meth["params"]),
+                facts["methods"].append({"type": name, "method": meth["name"], "flow": flow, "arity": _arity(meth["params"]), "overrides": _overrides(src, meth),
                                          "takes": [DOM._short((FLOW.inner_type(p.get("type"))[0] or "").rstrip("?")) for p in meth["params"] if p.get("modifier") != "this"], "file": src.rel, "line": meth["line"],
                                          "public": meth.get("public", False), "params": [p["name"] for p in meth["params"]],
                                          "locals": DOM._locals(src, span, meth["params"]),

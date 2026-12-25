@@ -246,7 +246,8 @@ second overload): `method`, `file`, `line` and `steps`. An operation has the ids
   has no rule, and "Needs attention" has a line for each class with such calls. `handed: true` says that the code gives the
   method itself to another method, as in `ids.Select(_mail.Send)`. When more than one class has the interface, `to` names the
   interface.
-- `own`: a call of a method of the same class, also with `this.`, or of a base class in the source.
+- `own`: a call of a method of the same class, also with `this.`, or of a base class in the source. When the class that runs
+  overrides the method, the step has the override. The id of an inherited flow names that class: `ManagerBase.Run@OrderManager`.
 - `other`: a call of a method of another class that gets a component as an argument (`gives`). When the code states the
   type of the object, only a method of that type fits.
 - `stop`: the method ends (`ends` is `return`, `throw`, or `again` for an exception that goes on; `value`; `condition`).

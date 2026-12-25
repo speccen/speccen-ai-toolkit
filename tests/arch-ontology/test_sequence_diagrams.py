@@ -371,6 +371,72 @@ public class Journal { public Task Note(IOrderAccess orders) => orders.Touch(2);
         self.assertEqual(arrows(shop.rows("OrderManager.Inside")), [("OrderManager", "Journal", "Note"), ("Journal", "OrderAccess", "Touch")])
         self.assertIn("place in the order", next(r for r in shop.rows("OrderManager.Later") if r.get("method") == "Send")["when"])
 
+    # 2026-12-25.operation_sequence_diagrams/T-14
+    def test_the_class_that_runs_selects_the_method(self):
+        extra = """
+public interface ITaxEngine { Task Reset(long id); }
+public abstract class EngineBase
+{
+    private readonly IOrderAccess _orders;
+    public async Task Reset(long id) { await OnReset(id); }
+    protected virtual async Task OnReset(long id) { await _orders.Find(id); }
+}
+public class TaxEngine : EngineBase, ITaxEngine
+{
+    private readonly IMailAccess _mail;
+    protected override async Task OnReset(long id) { await _mail.Send(id); }
+}
+public abstract class ManagerBase
+{
+    protected readonly IMailAccess Mail;
+    protected async Task Run(long id) { await After(id); await Core(id); }
+    protected virtual async Task After(long id) { await Mail.Send(99); }
+    protected abstract Task Core(long id);
+    protected async Task Keep(Order order, bool now) { await Mail.Send(5); }
+    protected Task Plain(long id) => Mail.Send(id);
+}
+public abstract class DocumentBase { public static Task Import(Order order, IOrderAccess orders) => orders.Save(order); }
+public class OrderDocument : DocumentBase { }
+"""
+        private = """
+    protected override async Task After(long id) { await base.After(id); await _orders.Touch(id); }
+    protected override async Task Core(long id) { await _orders.Find(id); }
+    private async Task Keep(Order order) { await _orders.Save(order); }
+    private async Task Load(long id) { await this.Load(id, true); }
+    private async Task Load(long id, bool fresh) { await _orders.Touch(id); }"""
+        shop = Shop({"Whole": (TASK, "long id", "await Run(id);"), "Other": (TASK, "long id", "await _tax.Reset(id);"),
+                     "Overload": (TASK, "Order order", "await Keep(order, true);"), "Again": (TASK, "long id", "await Load(id);"),
+                     "Above": (TASK, "Order order", "await OrderDocument.Import(order, _orders);")},
+                    extra=extra, private=private, fields=FIELDS + " private readonly ITaxEngine _tax;", make=MAKE.replace("logger)", "logger, ITaxEngine tax)"), base="ManagerBase, ")
+        steps = lambda op: [r["method"] for r in shop.rows(f"OrderManager.{op}") if r.get("method")]
+        self.assertEqual(steps("Whole"), ["ManagerBase.Run", "OrderManager.After", "ManagerBase.After", "Send", "Touch", "OrderManager.Core", "Find"])
+        self.assertEqual(steps("Other"), ["Reset", "TaxEngine.OnReset", "Send"])
+        self.assertEqual(steps("Overload"), ["ManagerBase.Keep", "Send"])
+        self.assertEqual(steps("Again"), ["OrderManager.Load", "OrderManager.Load", "Touch"])
+        self.assertEqual(steps("Above"), ["DocumentBase.Import", "Save"])
+
+    # 2026-12-25.operation_sequence_diagrams/T-15
+    def test_an_inherited_call_in_an_expression(self):
+        extra = """
+public abstract class ManagerBase { protected readonly IMailAccess Mail; protected Task Log(long id) => Mail.Send(id); }
+public interface INightManager { Task Whole(long id); }
+public class NightManager : ManagerBase, INightManager { public Task Whole(long id) => Log(id); }
+"""
+        shop = Shop({"Retry": (TASK, "long id", "await _retry.ExecuteAsync(() => Log(id));\n        await _orders.Touch(1);"),
+                     "Each": (TASK, "IReadOnlyList<long> ids", "await Task.WhenAll(ids.Select(x => Log(x)));"),
+                     "Cached": (TASK, "Task cached", "var x = cached ?? Log(3);"),
+                     "Either": (TASK, "long id", "var x = id > 0 ? Log(1) : Task.CompletedTask;"),
+                     "Hidden": (TASK, "long id", "async Task<int> Log(long x) { return 1; }\n        object Make() { return null; }\n        await Log(id);\n        Use(Make());\n        await _orders.Touch(1);"),
+                     "Names": (TASK, "long id", 'if (id == 0) throw new ArgumentException("bad", nameof(_orders.Find));\n        _logger.LogError("x {M}", nameof(_mail.Send));\n        await _orders.Touch(1);')},
+                    private="    private object Make(int n = 1) => _mail.Send(n);", extra=extra, base="ManagerBase, ")
+        steps = lambda op: [r["method"] for r in shop.rows(f"OrderManager.{op}") if r.get("method")]
+        for op in ("Each", "Cached", "Either"):
+            self.assertEqual(steps(op), ["ManagerBase.Log", "Send"], op)
+        self.assertEqual([r["method"] for r in shop.rows("NightManager.Whole")], ["ManagerBase.Log", "Send"])
+        self.assertEqual(steps("Retry"), ["ManagerBase.Log", "Send", "Touch"])
+        self.assertEqual(steps("Hidden"), ["Touch"])
+        self.assertEqual(steps("Names"), ["Touch"])
+
 
 class WritingTests(unittest.TestCase):
     # 2026-12-25.operation_sequence_diagrams/T-13
