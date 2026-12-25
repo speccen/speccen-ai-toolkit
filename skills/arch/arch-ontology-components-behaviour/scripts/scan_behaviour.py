@@ -120,6 +120,7 @@ ONE_VALUE = r"(?=(?:[^;?]|\?[.\[])*;)"  # the value has no choice, such as `a ? 
 MAKES_ITS_OWN = re.compile(r"=\s*(?:await\s+)?(Stopwatch|Activity|DateTime|DateTimeOffset|TimeSpan|Guid)\s*\." + ONE_VALUE)  # the value of a `var`
 TRANSACTION = re.compile(r"=\s*(?:await\s+)?[\w.]+\.Database\s*\.\s*BeginTransaction(?:Async)?\s*\(" + ONE_VALUE)
 MADE = re.compile(r"=\s*new\s+([\w.]+)\s*")
+READS_A_LIST = {"Count", "Length", "Add", "Push", "Enqueue", "Clear"}  # of delegates: it runs none of them
 RUNS_LATER = {"Task", "Lazy", "Thread", "Timer"}  # the object keeps a lambda and can run it
 DELEGATES = r"Func|Action|Predicate|Comparison|Converter|\w*EventHandler"
 A_DELEGATE = re.compile(r"\bdelegate\s+[\w.<>,?\[\] ]+?\s(\w+)\s*(?:<[^<>()]*>\s*)?\(")  # a type of the project
@@ -238,7 +239,7 @@ class _Given:
             w, after = self.text[i], self.text[self._after(i)]
             if self._word(i):
                 bare = self.text[i - 1] != "." or self.text[i - 2] == "this"
-                gives = gives or bool(self.names.delegate.fullmatch(w)) or self._gives(i) and not (after == "." and self.text[i + 2] in {"Count", "Length"}) or bare and w in self.makers
+                gives = gives or bool(self.names.delegate.fullmatch(w)) or self._gives(i) or bare and w in self.makers
                 holds = holds or bare and w in self.components and after not in {".", "?", "!"} or self.text[i - 1] == "." and after != "(" and bool(
                     self.names.components & {self._short(t) for t in self._types(i, w)})
             i = self.ends.get(i, i) + 1 if w == "(" and self._word(i - 1) else i + 1  # not the arguments of a call
@@ -312,7 +313,7 @@ class _Given:
                 or self.text[i + 1] == ":" and self.text[i - 1] in {"(", ",", "{", ";", "}"}:
             return False
         if self.text[i - 1] != "." or i < 2:
-            return w in self.code
+            return w in self.code and not (self.text[i + 1] == "." and self.text[i + 2] in READS_A_LIST)
         if self.text[i + 1] == "." or self.text[i + 1] in "!?[" and self.text[i + 1]:
             return False
         k = i
