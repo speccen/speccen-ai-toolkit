@@ -75,12 +75,13 @@ type: Index
 | File | Type | Status | Description |
 |---|---|---|---|
 | [phase](./phase-07-retrospective/phase.md) | Phase | IN PROGRESS | Review of the whole change in a fresh context |
-| [summary](./phase-07-retrospective/summary.md) | Summary | COMPLETE | Iteration 5 — changes requested; all in-scope findings of iterations 1 to 4 are corrected; 1 high, 1 medium, 3 low and 1 info new findings |
+| [summary](./phase-07-retrospective/summary.md) | Summary | COMPLETE | Iteration 6 — changes requested; all in-scope findings of iterations 1 to 5 are corrected; 1 high, 1 low and 1 info new findings in scope, 1 medium and 1 low out of scope |
 | [retrospective-1](./phase-07-retrospective/retrospective-1.md) | Retrospective | COMPLETE | Iteration 1 — 7 high, 8 medium and 4 low findings; ordinary code can still give a DSL text that differs from the code |
 | [retrospective-2](./phase-07-retrospective/retrospective-2.md) | Retrospective | COMPLETE | Iteration 2 — all 19 findings of iteration 1 are corrected; 5 high, 4 medium and 8 low new findings, in other parts of the facts |
 | [retrospective-3](./phase-07-retrospective/retrospective-3.md) | Retrospective | COMPLETE | Iteration 3 — one form of F-1.6 is still there (high); all findings of iteration 2 are corrected or decided; 3 medium, 6 low and 1 info new findings |
 | [retrospective-4](./phase-07-retrospective/retrospective-4.md) | Retrospective | COMPLETE | Iteration 4 — F-3.1 is corrected; one part of F-1.10 is still there and gives a wrong text in a save hook (high); 2 medium and 1 low new findings |
 | [retrospective-5](./phase-07-retrospective/retrospective-5.md) | Retrospective | COMPLETE | Iteration 5 — all in-scope findings of iterations 1 to 4 are corrected; a loop over a list from an index with a point stops the scan (high, there since repair 2); 1 medium, 3 low, 1 info |
+| [retrospective-6](./phase-07-retrospective/retrospective-6.md) | Retrospective | COMPLETE | Iteration 6 — all in-scope findings of iterations 1 to 5 are corrected; a method with `=>` and a lambda with statements stops the scan (high, there since repair 4); 1 low and 1 info in scope, 1 medium and 1 low out of scope |
 
 ## Files
 

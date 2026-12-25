@@ -3,7 +3,7 @@ type: Summary
 phase: "07 — Retrospective"
 status: COMPLETE
 phase_file: ./phase.md
-description: Iteration 5 — changes requested; all in-scope findings of iterations 1 to 4 are corrected; 1 high, 1 medium, 3 low and 1 info new findings
+description: Iteration 6 — changes requested; all in-scope findings of iterations 1 to 5 are corrected; 1 high, 1 low and 1 info new findings in scope, 1 medium and 1 low out of scope
 ---
 
 # Phase 07 Summary — Retrospective
@@ -12,40 +12,45 @@ description: Iteration 5 — changes requested; all in-scope findings of iterati
 
 ---
 
-**Assessment:** CHANGES REQUESTED (iteration 5)
+**Assessment:** CHANGES REQUESTED (iteration 6)
 
-**Findings:** 0 critical, 1 high, 1 medium, 3 low, 1 info → [full report](./retrospective-5.md)
+**Findings:** 0 critical, 1 high, 1 medium, 2 low, 1 info → [full report](./retrospective-6.md)
 
-- **[F-5.1](./retrospective-5.md#f-5-1) (HIGH):** `foreach (var order in orders[customer.Id])` with a write to `order` stops both scanners, and no file is written. The code before this change reads it. The defect is there since repair 2.
-- **[F-5.2](./retrospective-5.md#f-5-2) (MEDIUM):** a save hook that first keeps a row and then deletes it after all still has `keepRow`.
-- **[F-5.3](./retrospective-5.md#f-5-3) to [F-5.5](./retrospective-5.md#f-5-5) (LOW):** three rare ways to take a part of a list, a constant of a validator with the name of a property, and tests without these inputs. [F-5.6](./retrospective-5.md#f-5-6) is for information.
+- **[F-6.1](./retrospective-6.md#f-6-1) (HIGH):** a method with `=>` whose lambda starts with a component call or a write, such as `=> _strategy.ExecuteAsync(async () => { await _mail.Send(1); … })`, stops the scan, and no file is written. The code before this change reads it. The defect is there since repair 4.
+- **[F-6.2](./retrospective-6.md#f-6-2) (MEDIUM, out of scope):** a quote in an interpolated text, in the last method of a file with `=>`, makes the scan endless. It was so before this change.
+- **[F-6.3](./retrospective-6.md#f-6-3) (LOW, out of scope):** the later statements of a lambda in a method with `=>` have no rules. It was so before this change.
+- **[F-6.4](./retrospective-6.md#f-6-4) (LOW):** the tests have no method with `=>` that has a lambda with statements.
+- **[F-6.5](./retrospective-6.md#f-6-5) (INFO):** in two unusual cases, the event of a save hook is wider or narrower than the code.
 
-**Iteration 4:** 1 high, 2 medium, 1 low → [report](./retrospective-4.md). All are corrected → [status](./retrospective-5.md#status-of-iteration-4)
+**Iteration 5:** 1 high, 1 medium, 3 low, 1 info → [report](./retrospective-5.md). F-5.1 to F-5.5 are corrected; F-5.6 is for information → [status](./retrospective-6.md#status-of-iteration-5)
 
-**Iteration 3:** 1 high, 3 medium, 6 low, 1 info → [report](./retrospective-3.md). F-3.1 to F-3.10 are corrected (F-3.9 for the larger part); F-3.11 is out of scope → [status](./retrospective-5.md#status-of-iteration-3)
+**Iteration 4:** 1 high, 2 medium, 1 low → [report](./retrospective-4.md). All are corrected → [status](./retrospective-6.md#status-of-iteration-4)
 
-**Iteration 2:** 5 high, 4 medium, 8 low → [report](./retrospective-2.md). All are corrected, except F-2.17, which stays as a documented limit → [status](./retrospective-5.md#status-of-iteration-2)
+**Iteration 3:** 1 high, 3 medium, 6 low, 1 info → [report](./retrospective-3.md). F-3.1 to F-3.10 are corrected (F-3.9 for the larger part); F-3.11 is out of scope → [status](./retrospective-6.md#status-of-iteration-3)
 
-**Iteration 1:** 7 high, 8 medium, 4 low → [report](./retrospective-1.md). All are corrected → [status](./retrospective-5.md#status-of-iteration-1)
+**Iteration 2:** 5 high, 4 medium, 8 low → [report](./retrospective-2.md). All are corrected, except F-2.17, which stays as a documented limit → [status](./retrospective-6.md#status-of-iteration-2)
 
-**Recommendation:** Correct F-5.1: the change is small and has one place. A correction of F-5.2 in the same change is useful, because it also concerns a save hook. No wrong text was found in ordinary code.
+**Iteration 1:** 7 high, 8 medium, 4 low → [report](./retrospective-1.md). All are corrected → [status](./retrospective-6.md#status-of-iteration-1)
 
-**Result for the run:** F-5.1 is an in-scope HIGH finding, so the work goes on with retrospective repair 5. It is above the budget of the configuration; the Architect asked to continue the work until it is finished.
+**Recommendation:** Correct F-6.1 together with F-6.4: the change is one line and has one place. No wrong text was found in ordinary code.
 
-## Delegate gate check — iteration 5
+**Result for the run:** F-6.1 is an in-scope HIGH finding, so the result of this iteration is CHANGES REQUESTED.
+
+**Result for the run:** F-6.1 is an in-scope HIGH finding, so the work goes on with retrospective repair 6. It is above the budget of the configuration; the Architect asked to continue the work until it is finished.
+
+## Delegate gate check — iteration 6
 
 Self-check: done — 0 corrections.
 
 | # | Item | Result | Evidence | Verified |
 |---|---|---|---|---|
 | 1 | Extensions | pass | no `.speccen/extensions/retrospective/` | n/a — self-check |
-| 2 | Each finding has evidence | pass | [report](./retrospective-5.md): place, input and rule for each of the 6 | n/a — bundle-internal |
-| 3 | Findings sorted by severity | pass | 1 HIGH, 1 MEDIUM, 3 LOW, 1 INFO | n/a — bundle-internal |
-| 4 | The findings that decide the result occur in the code | pass | F-5.1, F-5.2 and F-5.3 were run again with own inputs; each gives the result of the report | confirmed (main session) |
+| 2 | Each finding has evidence | pass | [report](./retrospective-6.md): place, input and rule for each of the 5 | n/a — bundle-internal |
+| 3 | Findings sorted by severity | pass | 1 HIGH, 1 MEDIUM, 2 LOW, 1 INFO | n/a — bundle-internal |
+| 4 | The findings that decide the result occur in the code | pass | F-6.1 was run again with own inputs: 28,800 scans of 960 forms of a method give this error and no other one | confirmed (main session) |
 | 5 | Conventions, plan and each ADR assessed | pass | Compliance Assessment | n/a — bundle-internal |
-| 6 | Test adequacy assessed | pass | F-5.5 and Compliance Assessment | n/a — bundle-internal |
+| 6 | Test adequacy assessed | pass | F-6.4 and Compliance Assessment | n/a — bundle-internal |
 | 7 | Delegated decisions and gate evidence reviewed | pass | Compliance Assessment → Delegation; the materiality remark is in the pull request description | n/a — bundle-internal |
 | 8 | Change delta | pass | table in the report | n/a — bundle-internal |
 | 9 | State of the earlier findings | pass | status sections in the report: no in-scope finding came back | n/a — bundle-internal |
-| 10 | No code changed after the review | pass | `git diff 8c2a1df -- skills tests examples` is empty | n/a — self-check |
-| noticed-1 | An own input for F-5.2 gave one more wrong form: a state that is `Deleted` or `Modified` by a condition in the value | in the plan of repair 5 | [plan](../phase-04-specification/phase.md#retrospective-repair-5) | — |
+| 10 | No code changed after the review | pass | `git diff daa3eee -- skills tests examples` is empty | n/a — self-check |
