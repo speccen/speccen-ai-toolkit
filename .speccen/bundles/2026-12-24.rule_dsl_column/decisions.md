@@ -1423,3 +1423,20 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Reach** | `local` |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-52"></a>
+## DD-52 — Scope of the technical reference
+
+|     | Info |
+| --- | --- |
+| **Phase** | Reference |
+| **When** | 2026-12-25 06:28 UTC |
+| **Question** | What does the reference cover, and is the code read directly? |
+| **Interview question** | — (Step 2 of the phase) |
+| **Decision** | Decided under delegation (factory): everything that this change touched: the rule model, the checker, the writer, the reader of C# statements, both rule layers with their views and pages, and the examples. The code is read directly. The page shows the known wrong forms of review 7. The data-store layer and the Ossie export are out of scope |
+| **Basis** | factory rule for Step 2; brief |
+| **Alternatives** | only the new modules: the page would not show how a rule gets its text |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |

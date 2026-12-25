@@ -52,6 +52,8 @@ type: Log
 
 ## 2026-12-25
 
+- **06:37 — REFERENCE PHASE → end of run** — delegate gate check passed ([summary](./phase-08-reference/summary.md#delegate-gate-check)) · finished · mode: factory (--mode factory; settings from the project config)
+- **06:28 — REFERENCE PHASE subagent** — the technical reference (Steps 3 to 7) · model: balanced → sonnet (project config)
 - **06:28 — CLOSE-OUT → REFERENCE** — delegate gate check passed ([summary](./phase-06-close-out/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **06:27 — RETROSPECTIVE → CLOSE-OUT** — delegate gate check passed ([summary](./phase-07-retrospective/summary.md#delegate-gate-check--iteration-7)) · mode: factory (--mode factory)
 - **06:27 — RETROSPECTIVE PHASE subagent** — iteration 7 returned: APPROVED; 3 MEDIUM, 4 LOW · model: premium → opus (project config)

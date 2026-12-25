@@ -5,13 +5,14 @@ work-kind: feature
 status: active
 evidence: confirmed
 created: 2026-12-25T06:28:16Z
-updated: 2026-12-25T06:28:16Z
+updated: 2026-12-25T06:37:21Z
 date: 2026-12-25T06:28:16Z
 touches: [system-ontology, arch-ontology-components-domain, arch-ontology-components-behaviour, arch-ontology-components, governing-workflow, readme]
 produced: []
 builds-on: [2026-12-19.components_domain, 2026-12-20.components_behaviour, 2026-12-20.behaviour_ontology_navigation]
 specification: ./specification.html
 tests: ./test-register.md
+reference: ./reference.html
 ---
 
 # Rule DSL column
@@ -31,6 +32,7 @@ tests: ./test-register.md
 | Related | |
 | --- | --- |
 | **Specification** | [specification.html](./specification.html) — intent |
+| **Reference** | [reference.html](./reference.html) — outcome |
 | **Tests** | [test-register.md](./test-register.md) — every test, its class and its runs |
 | **Builds on** | [2026-12-19.components_domain](../2026-12-19.components_domain/node.md) — the shared rule model and the domain layer |
 | **Builds on** | [2026-12-20.components_behaviour](../2026-12-20.components_behaviour/node.md) — the behaviour layer and its operation pages |

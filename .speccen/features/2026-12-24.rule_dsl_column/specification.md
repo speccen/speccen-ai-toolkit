@@ -7,7 +7,7 @@ description: The complete specification — a formal text next to the STE senten
 
 # Rule DSL column — Specification
 
-[Index](../index.md) · [State](../STATE.md) · [Log](../log.md)
+[Node](./node.md) · [Reference (what was built)](./reference.html)
 
 ---
 

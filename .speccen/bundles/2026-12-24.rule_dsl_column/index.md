@@ -27,7 +27,7 @@ type: Index
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
 | [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
-| [pr-description](./pr-description.md) | PullRequest | Rule DSL column — unfinished factory run; one HIGH finding is open (F-3.1), and the Architect decides how to continue |
+| [pr-description](./pr-description.md) | PullRequest | Rule DSL column — finished; the seventh review approved it with 3 medium and 4 low findings; 8 material decisions and 9 ADRs wait for the Architect |
 
 ## Phases
 
@@ -93,6 +93,15 @@ type: Index
 | [retrospective-5](./phase-07-retrospective/retrospective-5.md) | Retrospective | COMPLETE | Iteration 5 — all in-scope findings of iterations 1 to 4 are corrected; a loop over a list from an index with a point stops the scan (high, there since repair 2); 1 medium, 3 low, 1 info |
 | [retrospective-6](./phase-07-retrospective/retrospective-6.md) | Retrospective | COMPLETE | Iteration 6 — all in-scope findings of iterations 1 to 5 are corrected; a method with `=>` and a lambda with statements stops the scan (high, there since repair 4); 1 low and 1 info in scope, 1 medium and 1 low out of scope |
 | [retrospective-7](./phase-07-retrospective/retrospective-7.md) | Retrospective | COMPLETE | Iteration 7 — all in-scope findings of iterations 1 to 6 are corrected and none came back; no critical or high finding; 3 medium and 4 low findings in scope, in less usual forms of code |
+
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Working notes of the technical reference |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Technical reference with six diagrams, the reasons, the seven reviews and the known limits; a reduced markdown form |
+| [reference.html](./phase-08-reference/reference.html) | ? (HTML) | — | — |
+| [reference](./phase-08-reference/reference.md) | Reference | COMPLETE | Technical reference of the rule DSL column: a formal text next to the STE sentence of each business rule, with its limits |
 
 ## Files
 

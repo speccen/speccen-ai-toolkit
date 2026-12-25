@@ -8,7 +8,7 @@ type: State
 |---|---|
 | Current Phase | REFERENCE PHASE |
 | Current Phase Folder | phase-08-reference |
-| Phase Status | IN PROGRESS |
+| Phase Status | COMPLETE |
 | Last Updated | 2026-12-25 |
-| Pending Architect Action | none |
+| Pending Architect Action | Review the draft PR: decide the binding ADRs, review the delegated decisions and the graduation proposal |
 | Brief | ../brief-rule-dsl.md |
