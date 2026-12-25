@@ -47,8 +47,8 @@ reason) or `certified` (confirmed by a person).
   an agent's sentence (`inferred`) until the person certifies the rule. The rule format is
   `speccen.ontology.rules/1` (`skills/arch/rule-model.md`).
 - **Behaviour:** a codebase's behaviour `summary.md` lists its integration rules — gates, routes,
-  rejects, sequences and derived arguments: the rules that control how one component calls the
-  next — and what needs attention; `operations/<Component>.<Operation>.md` explains one operation:
+  rejects, sequences, derived arguments, failures and permissions: the rules that control how one
+  component calls the next — and what needs attention; `operations/<Component>.<Operation>.md` explains one operation:
   its steps, the rules that trigger them, the conditions and constraints, and the domain rules and
   data-store constraints in play, each with its provenance.
 - **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`), `components.json`
@@ -137,12 +137,13 @@ def _behaviour_section(units):
     lines = ["## Behaviour", ""]
     if not units:
         return lines + ["None yet.", ""]
-    lines += ["| Codebase | Operations | Rules | Gates | Routes | Rejects | Sequences | Derived | Needs attention | Files |",
-              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+    lines += ["| Codebase | Operations | Rules | Gates | Routes | Rejects | Sequences | Derived | Failures | Permissions | Needs attention | Files |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     for folder, doc in units:
         c = doc.get("counts", {})
         lines.append(f"| [`{_cell(doc.get('codebase', folder))}`](behaviour/{folder}/summary.md) | {c.get('operations', 0)} | {c.get('rules', 0)} "
                      f"| {c.get('gate', 0)} | {c.get('route', 0)} | {c.get('reject', 0)} | {c.get('sequence', 0)} | {c.get('derive', 0)} "
+                     f"| {c.get('failure', 0)} | {c.get('permission', 0)} "
                      f"| {c.get('needs_attention', 0)} | [summary](behaviour/{folder}/summary.md) · [operations](behaviour/{folder}/operations/) · "
                      f"[behaviour.json](behaviour/{folder}/behaviour.json) · [view](behaviour/{folder}/view.html) |")
     return lines + [""]

@@ -170,7 +170,7 @@ def main(argv=None):
         return e.code
     c = model["counts"]
     print(f"{name}: {c['operations']} operations, {c['rules']} rules ({c['gate']} gates, {c['route']} routes, {c['reject']} rejects, "
-          f"{c['sequence']} sequences, {c['derive']} derived arguments), {c['needs_attention']} need attention, {c['stale']} stale")
+          f"{c['sequence']} sequences, {c['derive']} derived arguments, {c['failure']} failures, {c['permission']} permissions), {c['needs_attention']} need attention, {c['stale']} stale")
     for path in written:
         print(path)
     print(index_mod.store_line(onto))

@@ -31,8 +31,8 @@ reason) or `certified` (confirmed by a person).
   an agent's sentence (`inferred`) until the person certifies the rule. The rule format is
   `speccen.ontology.rules/1` (`skills/arch/rule-model.md`).
 - **Behaviour:** a codebase's behaviour `summary.md` lists its integration rules — gates, routes,
-  rejects, sequences and derived arguments: the rules that control how one component calls the
-  next — and what needs attention; `operations/<Component>.<Operation>.md` explains one operation:
+  rejects, sequences, derived arguments, failures and permissions: the rules that control how one
+  component calls the next — and what needs attention; `operations/<Component>.<Operation>.md` explains one operation:
   its steps, the rules that trigger them, the conditions and constraints, and the domain rules and
   data-store constraints in play, each with its provenance.
 - **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`), `components.json`

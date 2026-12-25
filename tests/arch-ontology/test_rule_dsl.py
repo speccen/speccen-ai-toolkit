@@ -1988,8 +1988,9 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
     # 2026-12-24.rule_dsl_column/T-48
     def test_a_call_in_a_handler_that_the_record_does_not_hold(self):
         fields = "private readonly IMailAccess _mail; private readonly IOrderAccess _orders; private readonly IPaymentAccess _payments; private readonly ILogger<{0}> _log; private readonly IServiceProvider _sp; private readonly decimal _limit; private readonly Action<int> _undo;"
-        hidden = {"Delegate": "_undo.Invoke(1);", "Maybe1": "_undo?.Invoke(1);", "This": "await this._orders.Cancel(1);", "Sure": "await this._orders!.Cancel(1);", "Maybe": "_ = this._orders?.Cancel(1);", "Service": "await _sp.GetRequiredService<IOrderAccess>().Cancel(1);", "Given": "await order.CancelAsync(this._orders);",
+        hidden = {"Delegate": "_undo.Invoke(1);", "Maybe1": "_undo?.Invoke(1);", "Sure": "await this._orders!.Cancel(1);", "Maybe": "_ = this._orders?.Cancel(1);", "Service": "await _sp.GetRequiredService<IOrderAccess>().Cancel(1);", "Given": "await order.CancelAsync(this._orders);",
                   "Base": "RollbackOrder(order);", "Undo": "base.Undo(order);", "Bare": "await order.CancelAsync(_orders);", "Work": "await _uow.Orders.Cancel(1);"}
+        held = {"This": "await this._orders.Cancel(1);"}  # the scan reads this call, so the record holds it
         plain = {"None": "", "Log": '_log.LogError(ex, "no");', "LogThis": 'this._log.LogError(ex, "no");', "Own": "order.Total = Math.Max(1, 2);", "Text": "var s = string.Join(1, 2);", "Clock": "var n = DateTime.UtcNow.AddDays(1);"}
         def manager(name, first, handler):
             return (f"public class {name}Manager : ManagerBase\n{{\n    {fields.format(name + 'Manager')}\n    public {name}Manager(IMailAccess mail, IOrderAccess orders, IPaymentAccess payments) {{ _mail = mail; _orders = orders; _payments = payments; }}\n"
@@ -1998,7 +1999,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                  "Always": ("", "finally {{ await _mail.Send(1); {0} }}", "call PaymentAccess.Charge\n  always:\n    call MailAccess.Send"), "Tried": ("{0}", "catch (PaymentFailedException ex) {{ await _mail.Send(1); throw; }}", None)}
         code, names = "using Shop.Access;\nusing Shop.Data;\nnamespace Shop.Managers;\n", {}
         for f, (first, handler, text) in forms.items():
-            for n, x in {**hidden, **plain}.items():
+            for n, x in {**hidden, **plain, **held}.items():
                 if f != "Tried" or n in ("This", "Sure", "Maybe", "Given", "Bare", "None", "Own"):  # another call in the `try` can be of a library
                     code += manager(f + n, first.format(x), handler.format(x.replace("ex, ", "") if f == "Always" else x))
                     names[f + n] = (n in hidden, text)
@@ -2009,7 +2010,9 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                 self.assertIn("does more than the record holds", rule.get("dsl_gap", ""), f"{name}: {rule.get('dsl')}")
             else:
                 self.assertIn("dsl", rule, f"{name}: {rule.get('dsl_gap')}")
-                if text:
+                if name in {f + n for f in forms for n in held}:
+                    self.assertIn("call OrderAccess.Cancel", rule["dsl"], name)
+                elif text:
                     self.assertEqual(rule["dsl"], f"on {name}Manager.Run\n{text}")
 
     # 2026-12-24.rule_dsl_column/T-49

@@ -23,6 +23,11 @@ builder.Services.AddHttpClient("PaymentGateway", client =>
     client.BaseAddress = new Uri("https://api.payments.example/v1/");
 });
 builder.Services.AddHttpClient<IMailAccess, MailAccess>();
+builder.Services.AddScoped<ICateringManager, CateringManager>();
+builder.Services.AddHttpClient<ICateringAccess, CateringAccess>(client =>
+{
+    client.BaseAddress = new Uri("https://api.caterer.example/v1/");
+});
 
 var app = builder.Build();
 app.MapControllers();
