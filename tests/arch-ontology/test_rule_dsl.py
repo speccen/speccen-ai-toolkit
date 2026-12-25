@@ -1761,7 +1761,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                 "Either": "var late = new List<Order>(); if (all) { late = LoadAll(); } foreach (Order order in late) { ACT }", "Grown": "var n = 0; if (all) { n += 3; } for (var i = 0; i < n; i++) { Order order = orders[i]; ACT }", "Step": "for (var i = 0; i < 9; i += all ? 1 : 9) { Order order = orders[i]; ACT }",
                 "Ref": "var late = orders.ToArray(); Array.Resize(ref late, 2); foreach (Order order in late) { ACT }", "Sql": 'var late = _db.Orders.FromSqlRaw("select * from o where paid < 1"); foreach (Order order in late) { ACT }', "Many": "var late = orders.SelectMany(o => o.Paid < 1 ? new[] { o } : other.ToArray()); foreach (Order order in late) { ACT }",
                 "Copy": f"var late = new List<Order>({late}); var copy = late; foreach (Order order in copy) {{ ACT }}", "Alias": "var own = customer.Orders; own.RemoveAll(o => o.Paid < 1); foreach (Order order in customer.Orders) { ACT }",
-                "Span": "foreach (Order order in orders.ToArray().AsSpan(0, 3)) { ACT }", "Memory": "var late = orders.ToArray().AsMemory(1); foreach (Order order in late.ToArray()) { ACT }", "Segment": "foreach (Order order in new ArraySegment<Order>(orders.ToArray(), 0, 3)) { ACT }",
+                "Span": "foreach (Order order in orders.ToArray().AsSpan(0, 3)) { ACT }", "Memory": "var late = orders.ToArray().AsMemory(1); foreach (Order order in late.ToArray()) { ACT }", "NewSpan": "foreach (Order order in new Span<Order>(orders.ToArray(), 0, 3)) { ACT }", "Read": "var late = new ReadOnlyMemory<Order>(orders.ToArray(), 0, 3).ToArray(); foreach (Order order in late) { ACT }", "Segment": "foreach (Order order in new ArraySegment<Order>(orders.ToArray(), 0, 3)) { ACT }",
                 "Second": "for (var i = 1; i < orders.Count; i++) { Order order = orders[i]; ACT }", "Size": f"var late = {late}.ToList(); var n = late.Count; for (var i = 0; i < n; i++) {{ Order order = late[i]; ACT }}",
                 "Is": f"if ({late}.ToList() is List<Order> late) {{ foreach (Order order in late) {{ ACT }} }}", "Pair": f"var (late, n) = ({late}.ToList(), 1); foreach (Order order in late) {{ ACT }}", "Key": "var by = orders.ToLookup(o => o.Paid); foreach (Order order in by[3]) { ACT }", "Part": f"var late = {late}.ToList(); foreach (Order order in late.ToArray()) {{ ACT }}"}
         free = {"Given": "foreach (Order order in orders) { ACT }", "Loaded": "var found = LoadAll(); foreach (Order order in found) { ACT }", "Property": "foreach (Order order in customer.Orders) { ACT }",
@@ -1887,6 +1887,17 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
             if r["kind"] == "side-effect" and name in hooks:
                 self.assertNotIn("dsl", r, f"{hooks[name]}: {r.get('dsl')}")
 
+    # 2026-12-24.rule_dsl_column/T-45
+    def test_many_loops_in_one_method(self):
+        lines = "".join(f"        foreach (Order order in orders) {{ if (order.Total > {i}) {{ order.Status = OrderStatus.Approved; order.Total = {i}; }} }}\n" for i in range(120))
+        tmp, src = with_extra(TD.FIXTURE, "Access/OrderAccess.cs", f"\n    public void Many(List<Order> orders)\n    {{\n{lines}    }}\n")
+        self.addCleanup(tmp.cleanup)
+        load = f"import importlib.util as u; s = u.spec_from_file_location('scan', {str(ARCH / 'arch-ontology-components-domain/scripts/scan_domain.py')!r}); m = u.module_from_spec(s); s.loader.exec_module(m); m.scan({str(src)!r})"
+        try:
+            subprocess.run([sys.executable, "-c", load], check=True, capture_output=True, timeout=15)
+        except subprocess.TimeoutExpired:
+            self.fail("the scan of a method with 120 loops takes more than 15 seconds")
+
     # 2026-12-24.rule_dsl_column/T-43
     def test_a_deleted_row_that_does_not_always_stay(self):
         hook = "public class {0} : SaveChangesInterceptor\n{{\n    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)\n    {{\n        foreach (var e in eventData.Context!.ChangeTracker.Entries<Order>()) {{ {1} }}\n        return result;\n    }}\n}}\n"
@@ -1894,9 +1905,13 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
         gone = {"Again": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} if (e.Entity.Paid > 5) {{ e.State = EntityState.Deleted; }} }}", "After": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} }} if (_hard) e.State = EntityState.Deleted;",
                 "Remove": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} if (_hard) {{ eventData.Context.Remove(e.Entity); }} }}", "Range": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} if (_hard) {{ eventData.Context.Set<Order>().RemoveRange(e.Entity); }} }}",
                 "Value": f"if (e.State == EntityState.Deleted) {{ e.State = _hard ? EntityState.Deleted : EntityState.Modified; {flag} }}", "Free": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} e.State = _next; }}",
-                "Entry": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} if (_hard) {{ eventData.Context.Entry(e.Entity).State = EntityState.Deleted; }} }}", "Detached": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} if (_hard) e.State = EntityState.Detached; }}"}
+                "Entry": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} if (_hard) {{ eventData.Context.Entry(e.Entity).State = EntityState.Deleted; }} }}", "Pair": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} if (_hard) {{ (e.State, _n) = (EntityState.Deleted, 1); }} }}",
+                "Related": f"if (e.State == EntityState.Deleted) {{ {flag} var c = eventData.Context.Entry(e.Entity.Customer); c.State = EntityState.Modified; }}", "Lines": f"if (e.State == EntityState.Deleted) {{ {flag} foreach (var line in eventData.Context.ChangeTracker.Entries<OrderLine>()) {{ line.State = EntityState.Modified; }} }}",
+                "Helper": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} Purge(e); }}", "Reload": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} e.Reload(); }}", "Sql": f'if (e.State == EntityState.Deleted) {{ {keep} {flag} }} eventData.Context.Database.ExecuteSqlRaw("delete from Orders where IsDeleted = 1");',
+                "Detached": f"if (e.State == EntityState.Deleted) {{ {keep} {flag} if (_hard) e.State = EntityState.Detached; }}"}
         stays = {"Usual": (f"if (e.State == EntityState.Deleted) {{ {keep} {flag} }}", ""), "Order": (f"if (e.State == EntityState.Deleted) {{ {flag} {keep} }}", ""), "Twice": (f"if (e.State == EntityState.Deleted) {{ {keep} {flag} e.State = EntityState.Modified; }}", ""),
-                 "Case": (f"switch (e.State) {{ case EntityState.Added: e.Entity.Paid = 1; break; case EntityState.Deleted: {keep} {flag} break; }}", "when e.State == EntityState.Deleted\n"), "Checked": (f"if (e.State == EntityState.Deleted && !_hard) {{ {keep} {flag} }}", "when e.State == EntityState.Deleted && !_hard\n")}
+                 "Case": (f"switch (e.State) {{ case EntityState.Added: e.Entity.Paid = 1; break; case EntityState.Deleted: {keep} {flag} break; }}", "when e.State == EntityState.Deleted\n"), "Entity": (f"if (e.State == EntityState.Deleted) {{ var order = e.Entity; {keep} order.IsDeleted = true; }}", ""), "Seen": (f"if (e.State == EntityState.Deleted) {{ {keep} {flag} _seen.Remove(e.Entity.Id); }}", ""),
+                 "Checked": (f"if (e.State == EntityState.Deleted && !_hard) {{ {keep} {flag} }}", "when e.State == EntityState.Deleted && !_hard\n")}
         model = self.domain("", lambda text: text + "\n" + "\n".join(hook.format(n, x) for n, x in {**gone, **{n: x for n, (x, _) in stays.items()}}.items()))
         for name in gone:
             rule = TD.rule(model, f"side-effect:Order.IsDeleted@{name}.SavingChanges")
@@ -1908,16 +1923,18 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
     # 2026-12-24.rule_dsl_column/T-44
     def test_a_constant_with_the_name_of_a_property(self):
         def rules(check, own=""):
-            files = {"Contracts/PlaceOrderRequest.cs": "namespace Shop.Contracts;\npublic class PlaceOrderRequest\n{\n    public long CustomerId { get; set; }\n    public int Quantity { get; set; }\n    public int MaxItems { get; set; }\n    public int Items { get; set; }\n    public OrderStatus OrderStatus { get; set; }\n}\n",
+            files = {"Contracts/PlaceOrderRequest.cs": "namespace Shop.Contracts;\npublic class RequestBase\n{\n    public int Inherited { get; set; }\n}\npublic class PlaceOrderRequest : RequestBase\n{\n    public Limits Limits { get; set; }\n    public long CustomerId { get; set; }\n    public int Quantity { get; set; }\n    public int MaxItems { get; set; }\n    public int Items { get; set; }\n    public OrderStatus OrderStatus { get; set; }\n}\n",
                      "Validators/PlaceOrderValidator.cs": f"using FluentValidation;\nusing Shop.Contracts;\nnamespace Shop.Validators;\npublic class PlaceOrderValidator : AbstractValidator<PlaceOrderRequest>\n{{\n    public PlaceOrderValidator()\n    {{\n        {check}\n    }}\n    {own}\n}}\n"}
             return self.one(self.behaviour("", files), "reject:PlaceOrderRequest@PlaceOrderValidator")
         const, prop = "private const int MaxItems = 50;", "private int MaxItems { get; } = 50;"
         for check, own in (("RuleFor(x => x.Items).LessThanOrEqualTo(MaxItems);", const), ("RuleFor(x => x.MaxItems).LessThanOrEqualTo(MaxItems);", const), ("RuleFor(x => x.Items).InclusiveBetween(1, MaxItems);", prop),
-                           ("RuleFor(x => x.Items).GreaterThan(0).Equal(MaxItems);", const), ("RuleFor(x => x.Items).LessThan(this.MaxItems);", prop)):
+                           ("RuleFor(x => x.Items).GreaterThan(0).Equal(MaxItems);", const), ("RuleFor(x => x.Items).LessThan(this.MaxItems);", prop), ("RuleFor(x => x.Items).LessThan(Inherited);", "private const int Inherited = 50;"),
+                           ("RuleFor(x => x.Items).GreaterThan(-MaxItems);", const), ("RuleFor(x => x.Items).LessThan((MaxItems));", const), ("RuleFor(x => x.Items).LessThan(Limits.MaxItems);", "")):
             rule = rules(check, own)
             self.assertNotIn("dsl", rule, f"{check} {rule.get('dsl')}")
         for check, own, text in (("RuleFor(x => x.Items).LessThanOrEqualTo(MaxCount);", "private const int MaxCount = 50;", "Items <= MaxCount"), ("RuleFor(x => x.Items).LessThanOrEqualTo(50);", "", "Items <= 50"),
-                                 ("RuleFor(x => x.Items).LessThan(Limits.MaxItems);", "", "Items < Limits.MaxItems")):
+                                 ("RuleFor(x => x.Items).LessThan(Sizes.MaxItems);", "", "Items < Sizes.MaxItems"),
+                                 ("RuleFor(x => x.OrderStatus).Equal(OrderStatus.Draft);", "", "OrderStatus == OrderStatus.Draft")):
             rule = rules(check, own)
             self.assertEqual(rule.get("dsl"), f"every PlaceOrderRequest:\n  require {text} else stop", rule.get("dsl_gap"))
 
