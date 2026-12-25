@@ -1,7 +1,7 @@
 ---
 type: Phase
 phase: "07 — Retrospective"
-status: IN PROGRESS
+status: COMPLETE
 description: Review of the whole change in a fresh context
 ---
 
@@ -32,6 +32,7 @@ The review runs as a subagent on the tier `premium`. It did not take part in the
 | 4 | CHANGES REQUESTED | 1 HIGH, 2 MEDIUM, 1 LOW → [report](./retrospective-4.md); one part of F-1.10 is still there | retrospective repair 4: the Architect asked to continue until the work is finished |
 | 5 | CHANGES REQUESTED | 1 HIGH, 1 MEDIUM, 3 LOW, 1 INFO → [report](./retrospective-5.md); no in-scope finding came back | retrospective repair 5, on the same go |
 | 6 | CHANGES REQUESTED | 1 HIGH, 1 MEDIUM and 1 LOW out of scope, 1 LOW, 1 INFO → [report](./retrospective-6.md); no in-scope finding came back | retrospective repair 6, on the same go |
+| 7 | APPROVED | 3 MEDIUM, 4 LOW → [report](./retrospective-7.md); no in-scope finding came back | no repair: the close-out follows |
 
 <a id="open-items"></a>
 ## Open Items
@@ -47,6 +48,8 @@ The review runs as a subagent on the tier `premium`. It did not take part in the
 | [07/7 \| F-5.1: a value from an index with a point stops the scan] | done in repair 5 | 04 |
 | [07/8 \| F-5.2 to F-5.5] | done in repair 5 | 04 |
 | [07/9 \| F-5.6: three very unusual inputs give a text that is not exact] | noticed, no change | pull request description |
-| [07/10 \| F-6.1 and F-6.4: a method with `=>` and a lambda with statements stops the scan] | repair 6 | 04 |
+| [07/10 \| F-6.1 and F-6.4: a method with `=>` and a lambda with statements stops the scan] | done in repair 6 | 04 |
 | [07/11 \| F-6.2 and F-6.3: older defects of the components scanner] | out of scope | pull request description |
 | [07/12 \| F-6.5: the event of a save hook in two unusual cases] | noticed, no change | pull request description |
+| [07/13 \| F-7.1 to F-7.3: three less usual forms of code still give a wrong text] | open, MEDIUM | pull request description |
+| [07/14 \| F-7.4 to F-7.7: three rare forms give a wrong text, and no test has these inputs] | open, LOW | pull request description |
