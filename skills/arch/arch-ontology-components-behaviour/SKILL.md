@@ -239,6 +239,10 @@ record per caller and callee.
 - **Overloads of one method in a class:** the scan reads only the last one. A rule or an ignored fault in an earlier
   overload is missing, without a line. For a call, the number of arguments selects the overload. When that is not
   enough, the call is listed as "cannot tell".
+- **An attribute without arguments on the line of its method:** the components scanner does not read
+  `[Authorize] public Task Read()` as a public method. The method is no operation, and its class can look as if no
+  operation had authorization. An attribute on a line of its own, or with arguments, is read.
+- **Inherited operations:** an open operation that a class inherits from a base class is not listed.
 - **Authorization on a controller:** the layer reads the attributes of operations. The actions of a controller are no
   operations, so their attributes give no rule and no line.
 - **What happens after a `catch`:** "ignores it and continues" is about the block only. The code after the `try`, or a
