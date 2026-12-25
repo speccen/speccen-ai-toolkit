@@ -454,7 +454,7 @@ class _Objects:
         if steps[-1:] == ["ChangeTracker"] and not (len(steps) == 1 and declared(self.s, self.span, steps[0])):
             steps = steps[:-1]
         if len(steps) == 2 and steps[1] == "Context":
-            return self.params.get(steps[0], "").rstrip("?").endswith("EventData")
+            return self.params.get(steps[0], "").rstrip("?").endswith("EventData") and not re.compile(gets_another_value(steps[0])).search(self.s, *self.span)
         if len(steps) == 1:
             places = declared(self.s, self.span, steps[0])
             values = [self._given(t, end) for t, end in places]
@@ -466,7 +466,7 @@ class _Objects:
         s = self.s
         before = type_text and re.search(r"([\w.!?]+)\s+is\s+(?:not\s+)?$", s[self.span[0]:s.rfind(type_text, self.span[0], end)])
         value = before[1] if before else s[end + 1:_statement_end(s, end + 1, self.span[1])] if type_text and s[end:end + 1] == "=" else "_._._"
-        return re.sub(r"\s|[!?]", "", re.sub(r"\s+as\s+[\w.]+\s*$", "", value)).split(".")
+        return re.sub(r"\s|[!?]", "", re.sub(r"^\s*\([\w.]+\)\s*(?=\w)|\s+as\s+[\w.]+\s*$", "", value)).split(".")
 
     def _is_context(self, name):
         if name in self.params:
