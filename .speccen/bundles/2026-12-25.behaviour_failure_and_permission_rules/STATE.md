@@ -10,5 +10,5 @@ type: State
 | Current Phase Folder | phase-08-reference |
 | Phase Status | COMPLETE |
 | Last Updated | 2026-12-25 |
-| Pending Architect Action | Review the draft PR: decide the binding ADRs, review the delegated decisions and the graduation proposal |
+| Pending Architect Action | none |
 | Brief | ../brief-behaviour-failure-permission.md |

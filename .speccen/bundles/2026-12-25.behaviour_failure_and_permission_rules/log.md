@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-25
 
+- **18:54 — REVIEW ROUND** — answered: R/1 the 3 ADRs are decided as proposed; R/2 DD-1 to DD-11 are adopted; R/3 the components scanner may change, as a separate change, with an exception to the ADR in FR-2; R/4 all overloads of a caller are read, in the same separate change; R/5 06/1 to 06/5 are promoted · mode: interactive
+- **18:54 — REVIEW ROUND** — all: yes
 - **17:16 — CLOSE-OUT → REFERENCE** — delegate gate check passed ([summary](./phase-06-close-out/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **17:15 — RETROSPECTIVE → CLOSE-OUT** — delegate gate check passed ([summary](./phase-07-retrospective/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **17:10 — RETROSPECTIVE PHASE** — retry now

@@ -1,7 +1,7 @@
 ---
 type: PullRequest
 status: DRAFT
-description: Behaviour failure and permission rules — finished; 3 ADRs, 11 delegated decisions and the graduation proposal wait for the review round
+description: Behaviour failure and permission rules — finished; the Architect answered the review round: 3 ADRs decided, 11 decisions adopted
 ---
 
 # Behaviour failure and permission rules
@@ -20,42 +20,42 @@ description: Behaviour failure and permission rules — finished; 3 ADRs, 11 del
 | Tests that fail, also without this change | `test_layout_sizes_per_level`, and 5 errors in `tests/sdd-implementation` on Windows |
 | Reviews | 2; the last one approved the change |
 
-**Two known gaps in older code hide real cases.** Please decide on them: R/3 and R/4 below.
+**Two known gaps in older code hide real cases** (F-1.2 and F-2.1). The Architect chose to correct both in a separate change.
 
 ## Decisions
 
-These three are **MATERIAL — unconfirmed**. The run took its own proposal.
+These three are material. The run took its own proposal, and the Architect adopted all three.
 
 | Decision | What was decided | Status |
 |---|---|---|
-| [[DD-2 \| When does a return type hold a fault]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-2) | A result type holds a fault when its declaration has a member such as `IsFault`, `IsSuccess` or `Error`, or when the code tests such a member on it. | MATERIAL — unconfirmed |
-| [[DD-3 \| Which handling gives a failure rule]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-3) | Only a closed list of code forms gives a rule. Every other use is listed as "cannot tell". | MATERIAL — unconfirmed |
-| [[DD-4 \| What does an authorization attribute state]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-4) | `[Authorize]` needs a signed-in user or a role. `[AllowAnonymous]` lets each caller in. A policy has no formal text. | MATERIAL — unconfirmed |
+| [[DD-2 \| When does a return type hold a fault]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-2) | A result type holds a fault when its declaration has a member such as `IsFault`, `IsSuccess` or `Error`, or when the code tests such a member on it. | ADOPTED |
+| [[DD-3 \| Which handling gives a failure rule]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-3) | Only a closed list of code forms gives a rule. Every other use is listed as "cannot tell". | ADOPTED |
+| [[DD-4 \| What does an authorization attribute state]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-4) | `[Authorize]` needs a signed-in user or a role. `[AllowAnonymous]` lets each caller in. A policy has no formal text. | ADOPTED |
 
 <details><summary>The other delegated decisions</summary>
 
 | Decision | Status |
 |---|---|
-| [[DD-1 \| When this step is done]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-1) | DELEGATED |
-| [[DD-5 \| Is the correction of calls with `this.` part of this step]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-5) | DELEGATED |
-| [[DD-6 \| Which colours do the two kinds get]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-6) | DELEGATED |
-| [[DD-7 \| Four older expectations change]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-7) | DELEGATED |
-| [[DD-8 \| The number of arguments selects the overload]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-8) | DELEGATED |
-| [[DD-9 \| Each implementation of a contract is counted by itself]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-9) | DELEGATED |
-| [[DD-10 \| Three limits are written in the skill, not repaired]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-10) | DELEGATED |
-| [[DD-11 \| Two defects of older code are written in the skill, not repaired]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-11) | DELEGATED |
+| [[DD-1 \| When this step is done]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-1) | ADOPTED |
+| [[DD-5 \| Is the correction of calls with `this.` part of this step]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-5) | ADOPTED |
+| [[DD-6 \| Which colours do the two kinds get]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-6) | ADOPTED |
+| [[DD-7 \| Four older expectations change]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-7) | ADOPTED |
+| [[DD-8 \| The number of arguments selects the overload]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-8) | ADOPTED |
+| [[DD-9 \| Each implementation of a contract is counted by itself]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-9) | ADOPTED |
+| [[DD-10 \| Three limits are written in the skill, not repaired]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-10) | ADOPTED |
+| [[DD-11 \| Two defects of older code are written in the skill, not repaired]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/decisions.md#dd-11) | ADOPTED |
 
 </details>
 
-## Placeholder ADRs
+## ADRs
 
-Binding decisions: 3 · ADRs: 3 (decided 0, pending 3)
+Binding decisions: 3 · ADRs: 3 (decided 3, pending 0)
 
 | ADR | Decision | Status |
 |---|---|---|
-| [[ADR 2026-12-25.authorization_attributes_as_permission \| What does an authorization attribute state?]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/adrs/2026-12-25.authorization_attributes_as_permission.md) | DD-4 | PENDING |
-| [[ADR 2026-12-25.failure_rules_from_certain_forms \| Which handling gives a failure rule?]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/adrs/2026-12-25.failure_rules_from_certain_forms.md) | DD-3 | PENDING |
-| [[ADR 2026-12-25.fault_result_types \| When does a return type hold a fault?]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/adrs/2026-12-25.fault_result_types.md) | DD-2 | PENDING |
+| [[ADR 2026-12-25.authorization_attributes_as_permission \| What does an authorization attribute state?]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/adrs/2026-12-25.authorization_attributes_as_permission.md) | DD-4 | DECIDED |
+| [[ADR 2026-12-25.failure_rules_from_certain_forms \| Which handling gives a failure rule?]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/adrs/2026-12-25.failure_rules_from_certain_forms.md) | DD-3 | DECIDED |
+| [[ADR 2026-12-25.fault_result_types \| When does a return type hold a fault?]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/adrs/2026-12-25.fault_result_types.md) | DD-2 | DECIDED |
 
 ## Fence records
 
@@ -105,10 +105,12 @@ The [technical reference](https://github.com/speccen/speccen-ai-toolkit/blob/spe
 
 ## Review round
 
-| Question | Proposed answer |
+All questions have an answer. This is the record.
+
+| Question | Answer |
 |---|---|
 | [R/1 \| Do the three pending ADRs become decisions?] | Yes, as proposed |
-| [R/2 \| Do we adopt the 11 delegated decisions DD-1 to DD-11?] | Yes |
-| [R/3 \| F-2.1: may the components scanner change, so that it reads `[Authorize] public …` on one line?] | Yes, as a separate change. It needs a bypass of the ADR in FR-2 |
+| [R/2 \| Do we adopt the 11 delegated decisions?] | Yes |
+| [R/3 \| F-2.1: may the components scanner change?] | Yes, as a separate change, with an exception to the ADR in FR-2 |
 | [R/4 \| F-1.2: do we read all overloads of a caller?] | Yes, in the same separate change |
-| [R/5 \| Which decisions and lessons go to the durable store?] | The three ADRs and two lessons ([proposal](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.behaviour_failure_and_permission_rules/.speccen/bundles/2026-12-25.behaviour_failure_and_permission_rules/phase-06-close-out/phase.md#graduation-proposal)) |
+| [R/5 \| Which decisions and lessons go to the durable store?] | Three decisions and two lessons |

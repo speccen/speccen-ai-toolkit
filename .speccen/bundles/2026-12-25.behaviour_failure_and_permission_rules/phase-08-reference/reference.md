@@ -87,16 +87,16 @@ There is no service contract: this is a toolkit of scripts. The person runs `/sp
 
 ## Decisions, and why
 
-The status is the status at the end of the run. **No decision here is settled:** the Architect decides in the review round.
+The Architect decided the three ADRs and adopted all decisions in the review round.
 
 | Decision | Status | Why | Rejected |
 |---|---|---|---|
-| DD-2: which types hold a fault | DELEGATED, material; ADR pending | works for project types and for library types that the code tests | a list of library names; each type with `Result` in its name |
-| DD-3: which handling gives a rule | DELEGATED, material; ADR pending | a closed list does not guess | follow the value through the method |
-| DD-4: what an attribute says | DELEGATED, material; ADR pending | roles are in the source, a policy is not | a text for a policy |
-| DD-8: the number of arguments selects the overload | DELEGATED | the scan does not know the type of each argument | compare the types |
-| DD-9: each implementation is counted by itself | DELEGATED | a second class must not hide an open operation | compare only inside one class |
-| DD-10: three limits are documented, not repaired | DELEGATED | one is older than this change; two are MEDIUM | a larger change without a decision of the Architect |
+| DD-2: which types hold a fault | ADOPTED; ADR decided | works for project types and for library types that the code tests | a list of library names; each type with `Result` in its name |
+| DD-3: which handling gives a rule | ADOPTED; ADR decided | a closed list does not guess | follow the value through the method |
+| DD-4: what an attribute says | ADOPTED; ADR decided | roles are in the source, a policy is not | a text for a policy |
+| DD-8: the number of arguments selects the overload | ADOPTED | the scan does not know the type of each argument | compare the types |
+| DD-9: each implementation is counted by itself | ADOPTED | a second class must not hide an open operation | compare only inside one class |
+| DD-10: three limits are documented, not repaired | ADOPTED | one is older than this change; two are MEDIUM | a larger change without a decision of the Architect |
 
 ## Deviations
 

@@ -24,7 +24,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 18:54) |
 
 <a id="dd-2"></a>
 ## DD-2 — When does a return type hold a fault
@@ -41,7 +41,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed |
 | **Reach** | `binding (B-1)` — B-1 — a later scanner must use the same list, or two layers differ |
 | **ADR** | [2026-12-25.fault_result_types](./adrs/2026-12-25.fault_result_types.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 18:54) |
 
 <a id="dd-3"></a>
 ## DD-3 — Which handling gives a failure rule
@@ -58,7 +58,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed |
 | **Reach** | `binding (B-1, B-6)` — B-1 — certifications use these ids <br/> B-6 — extends `2026-12-24.five_new_rule_kinds`, whose id has a hash of the types |
 | **ADR** | [2026-12-25.failure_rules_from_certain_forms](./adrs/2026-12-25.failure_rules_from_certain_forms.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 18:54) |
 
 <a id="dd-4"></a>
 ## DD-4 — What does an authorization attribute state
@@ -75,7 +75,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed |
 | **Reach** | `binding (B-1, B-6)` — B-1 — readers and later scanners use this form <br/> B-6 — adds the key `anonymous` to the facts of `2026-12-24.five_new_rule_kinds` |
 | **ADR** | [2026-12-25.authorization_attributes_as_permission](./adrs/2026-12-25.authorization_attributes_as_permission.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 18:54) |
 
 <a id="dd-5"></a>
 ## DD-5 — Is the correction of calls with `this.` part of this step
@@ -92,7 +92,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 18:54) |
 
 <a id="dd-6"></a>
 ## DD-6 — Which colours do the two kinds get
@@ -109,7 +109,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 18:54) |
 
 <a id="dd-7"></a>
 ## DD-7 — Four older expectations change
@@ -126,7 +126,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 18:54) |
 
 <a id="dd-8"></a>
 ## DD-8 — The number of arguments selects the overload
@@ -143,7 +143,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 18:54) |
 
 <a id="dd-9"></a>
 ## DD-9 — Each implementation of a contract is counted by itself
@@ -160,7 +160,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 18:54) |
 
 <a id="dd-10"></a>
 ## DD-10 — Three limits are written in the skill, not repaired
@@ -177,7 +177,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 18:54) |
 
 <a id="dd-11"></a>
 ## DD-11 — Two defects of older code are written in the skill, not repaired
@@ -194,7 +194,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 18:54) |
 
 <a id="fr-1"></a>
 ## FR-1 — five new rule kinds

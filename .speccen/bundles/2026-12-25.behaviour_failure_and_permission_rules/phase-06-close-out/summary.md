@@ -3,7 +3,7 @@ type: Summary
 phase: "06 — Close-out"
 status: COMPLETE
 phase_file: ./phase.md
-description: Two more kinds of rule in the behaviour layer; 3 ADRs and the graduation proposal wait for the Architect
+description: Two more kinds of rule in the behaviour layer; 3 ADRs decided; 3 decisions and 2 lessons in the durable store
 ---
 
 # Phase 06 Summary — Close-out
@@ -26,13 +26,15 @@ description: Two more kinds of rule in the behaviour layer; 3 ADRs and the gradu
 
 **Delegated decisions:** 11 → [decisions.md](../decisions.md)
 
-**Binding decisions:** 3 · ADRs: 3 (decided 0, pending 3): `fault_result_types`, `failure_rules_from_certain_forms`, `authorization_attributes_as_permission`
+**Binding decisions:** 3 · ADRs: 3 (decided 3, pending 0): `fault_result_types`, `failure_rules_from_certain_forms`, `authorization_attributes_as_permission`
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided — 06/1 to 06/5 promoted → [detail](./phase.md#graduation-proposal)
 
-**Graduated to durable store:** the feature node, the specification and the test register → [.speccen/](../../../index.md)
+**Graduated to durable store:** 3 decisions, 2 lessons; also the feature node, the specification and the test register → [.speccen/](../../../index.md)
 
 ## Delegate gate check
+
+This check is of the end of the factory run, before the review round.
 
 Self-check: done — 0 corrections.
 

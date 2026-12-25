@@ -8,9 +8,9 @@ type: Index
 
 | ADR | Date | Status | Description |
 |---|---|---|---|
-| [2026-12-25.authorization_attributes_as_permission](./adrs/2026-12-25.authorization_attributes_as_permission.md) | 2026-12-25 | PENDING | Authorize states user.IsAuthenticated or a role test with the outcome NotAuthorized; AllowAnonymous is allow Anyone; a policy has a gap |
-| [2026-12-25.failure_rules_from_certain_forms](./adrs/2026-12-25.failure_rules_from_certain_forms.md) | 2026-12-25 | PENDING | A failure rule comes only from a closed list of code forms; a second way to handle the same call gets a hash of the handling |
-| [2026-12-25.fault_result_types](./adrs/2026-12-25.fault_result_types.md) | 2026-12-25 | PENDING | A return type holds a fault when its declaration has a known member, or when the code tests one on it |
+| [2026-12-25.authorization_attributes_as_permission](./adrs/2026-12-25.authorization_attributes_as_permission.md) | 2026-12-25 | DECIDED | Authorize states user.IsAuthenticated or a role test with the outcome NotAuthorized; AllowAnonymous is allow Anyone; a policy has a gap |
+| [2026-12-25.failure_rules_from_certain_forms](./adrs/2026-12-25.failure_rules_from_certain_forms.md) | 2026-12-25 | DECIDED | A failure rule comes only from a closed list of code forms; a second way to handle the same call gets a hash of the handling |
+| [2026-12-25.fault_result_types](./adrs/2026-12-25.fault_result_types.md) | 2026-12-25 | DECIDED | A return type holds a fault when its declaration has a known member, or when the code tests one on it |
 
 ## Bundle Control
 
@@ -21,7 +21,7 @@ type: Index
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
 | [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
-| [pr-description](./pr-description.md) | PullRequest | Behaviour failure and permission rules — finished; 3 ADRs, 11 delegated decisions and the graduation proposal wait for the review round |
+| [pr-description](./pr-description.md) | PullRequest | Behaviour failure and permission rules — finished; the Architect answered the review round: 3 ADRs decided, 11 decisions adopted |
 
 ## Phases
 
@@ -69,7 +69,7 @@ type: Index
 | File | Type | Status | Description |
 |---|---|---|---|
 | [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Working notes of the close-out, the binding check and the graduation proposal |
-| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Two more kinds of rule in the behaviour layer; 3 ADRs and the graduation proposal wait for the Architect |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Two more kinds of rule in the behaviour layer; 3 ADRs decided; 3 decisions and 2 lessons in the durable store |
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | The toolkit shows which failures nobody handles and which operations have no authorization |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | See what happens when a step fails, and who can start an operation |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Failure and permission rules in the behaviour layer — scanner facts, rules, texts, pages |

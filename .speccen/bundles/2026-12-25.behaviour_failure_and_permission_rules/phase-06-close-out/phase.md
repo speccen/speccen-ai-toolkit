@@ -29,12 +29,12 @@ description: Working notes of the close-out, the binding check and the graduatio
 <a id="outcome"></a>
 ## Outcome
 
-Binding decisions: 3 · ADRs: 3 (decided 0, pending 3)
+Binding decisions: 3 · ADRs: 3 (decided 3, pending 0)
 
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
 
-Pending. The Architect decides it in the review round. Nothing is promoted yet. No candidate contradicts an active decision → [FR-1 to FR-4](../decisions.md#fr-1).
+Decided in the review round (question R/5, log.md 2026-12-25 18:54): 06/1 to 06/5 promoted. The table shows the proposal. No candidate contradicts an active decision → [FR-1 to FR-4](../decisions.md#fr-1).
 
 | # | Candidate | Kind | Proposed | Evidence |
 |---|---|---|---|---|

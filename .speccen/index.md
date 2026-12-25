@@ -163,6 +163,9 @@ type: Index
 - [A closed list of C# and SQL forms becomes CEL; every other form leaves the rule without a text and names the form](./decisions/2026-12-24.conversion_never_guesses.md) — active
 - [Additive facts (earlier, chained, filter, falls_through, shared_with) keep a DSL text exact; without them the rule has a gap](./decisions/2026-12-24.facts_that_keep_a_text_exact.md) — active
 - [One trigger on the first line, two places for a handler, throw without a name, bare names in every and index, and a list of functions](./decisions/2026-12-24.grammar_details_of_the_rule_dsl.md) — active
+- [A return type holds a fault when its declaration has a known member, or when the code tests one on it](./decisions/2026-12-25.fault_result_types.md) — active
+- [A failure rule comes only from a closed list of code forms; a second way to handle the same call gets a hash of the handling](./decisions/2026-12-25.failure_rules_from_certain_forms.md) — active
+- [Authorize states user.IsAuthenticated or a role test with the outcome NotAuthorized; AllowAnonymous is allow Anyone; a policy has a gap](./decisions/2026-12-25.authorization_attributes_as_permission.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -203,5 +206,7 @@ type: Index
 - [A test that checks only an absence passes before the behaviour exists: pair it with the presence case](./lessons/2026-12-20.pair_absence_test_with_presence.md) — active
 - [A list of uncertain forms is never complete: list the certain forms and refuse all others](./lessons/2026-12-24.list_the_certain_forms.md) — active
 - [Keep how certain a fact is next to the fact](./lessons/2026-12-24.keep_certainty_next_to_the_fact.md) — active
+- [A name of a method is not one method: examine overloads and second implementations for each new fact](./lessons/2026-12-25.a_method_name_is_not_one_method.md) — active
+- [A scan that misses a writing style must not be silent](./lessons/2026-12-25.a_missed_writing_style_must_not_be_silent.md) — active
 
 ## Notes
