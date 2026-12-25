@@ -1963,6 +1963,104 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                 self.assertTrue(checks)
                 self.assertEqual([r.get("dsl_gap") for r in checks], [None] * len(checks))
 
+    # 2026-12-24.rule_dsl_column/T-47
+    def test_a_check_of_the_value_of_a_variable(self):
+        stop = "?? throw new InvalidOperationException();"
+        other = {"Lambda": f"Func<string, string> get = n => _cfg[n] {stop}", "Static": f"Func<string, string> get = static n => _cfg[n] {stop}", "Pair": f"Func<int, int, string> get = (n, m) => _cfg[n] {stop}", "Query": f"var q = from o in os select o.Name {stop}",
+                 "Second": f"string x = order.Name?.Trim(), y = b {stop}", "Third": f"string x = a, y = c?.Trim(), z = b {stop}", "Calls": f"string x = Of(a, b), y = Of(b) {stop}", "Field": f"_get = n => _cfg[n] {stop}", "Sum": f"var x = a + b {stop}", "Test": f"var x = a is null {stop}"}
+        first = {"Plain": ("var name = order.Name " + stop, "name != null"), "Waits": ("var name = await Load(order.Id, 1) " + stop, "name != null"), "Types": ("Dictionary<int, string> map = Map<int, List<string>>(order, 1) " + stop, "map != null"),
+                 "Last": ("string x, y = b " + stop, "y != null"), "Parts": ("_name = order.Name?.Trim().Replace(a, b)!.Split(c)[0] " + stop, "_name != null"), "Cast": ("var x = (string?)order.Tag " + stop, "x != null"), "As": ("var c = order.Tag as Customer " + stop, "c != null"),
+                 "New": ("var c = new Reader(a, b).Next() " + stop, "c != null"), "Drop": ("_ = order.Name " + stop, "order.Name != null"), "Cell": ("var x = order?.Lines?[0] " + stop, "x != null"), "Inside": ("var x = (from o in os select o).First() " + stop, "x != null")}
+        code = {**other, **{n: x for n, (x, _) in first.items()}}
+        domain = self.domain("".join(f"\n    public async Task {n}(Order order, string? a, string? b, string? c) {{ {x} order.Status = OrderStatus.Approved; }}\n" for n, x in code.items()))
+        behaviour = self.behaviour("".join(f"\n    public async Task {n}(Order order, string? a, string? b, string? c, bool z) {{ {x} if (z) {{ await _mail.Send(order.Id); }} }}\n" for n, x in code.items()))
+        for n in code:
+            for rule, start, end in ((TD.rule(domain, f"transition:Order.Status->Approved@OrderAccess.{n}"), f"on OrderAccess.{n}\n", "\nset Order.Status = OrderStatus.Approved"),
+                                     (self.one(behaviour, f"gate:OrderManager.{n}->MailAccess.Send"), f"on OrderManager.{n}\n", "\nwhen z\ncall MailAccess.Send")):
+                if n in other:
+                    self.assertIn("can leave before", rule.get("dsl_gap", ""), f"{n}: {rule.get('dsl')}")
+                else:
+                    self.assertEqual(rule.get("dsl"), f"{start}require {first[n][1]} else throw InvalidOperationException{end}", f"{n}: {rule.get('dsl_gap')}")
+
+    # 2026-12-24.rule_dsl_column/T-48
+    def test_a_call_in_a_handler_that_the_record_does_not_hold(self):
+        fields = "private readonly IMailAccess _mail; private readonly IOrderAccess _orders; private readonly IPaymentAccess _payments; private readonly ILogger<{0}> _log; private readonly IServiceProvider _sp; private readonly decimal _limit;"
+        hidden = {"This": "await this._orders.Cancel(1);", "Wide": "await this . _orders . Cancel(1);", "Sure": "await this._orders!.Cancel(1);", "Maybe": "_ = this._orders?.Cancel(1);", "Service": "await _sp.GetRequiredService<IOrderAccess>().Cancel(1);", "Given": "await order.CancelAsync(this._orders);",
+                  "Base": "RollbackOrder(order);", "Undo": "base.Undo(order);", "Bare": "await order.CancelAsync(_orders);", "Work": "await _uow.Orders.Cancel(1);"}
+        plain = {"None": "", "Log": '_log.LogError(ex, "no");', "Own": "order.Total = Math.Max(1, 2);", "Text": "var s = string.Join(1, 2);", "Clock": "var n = DateTime.UtcNow.AddDays(1);"}
+        def manager(name, first, handler):
+            return (f"public class {name}Manager : ManagerBase\n{{\n    {fields.format(name + 'Manager')}\n    public {name}Manager(IMailAccess mail, IOrderAccess orders, IPaymentAccess payments) {{ _mail = mail; _orders = orders; _payments = payments; }}\n"
+                    f"    public async Task Run(Order order)\n    {{\n        try {{ await _payments.Charge(1, 2); {first} }}\n        {handler}\n    }}\n}}\n")
+        forms = {"Caught": ("", "catch (PaymentFailedException ex) {{ await _mail.Send(1); {0} throw; }}", "call PaymentAccess.Charge\n  on exception PaymentFailedException:\n    call MailAccess.Send\n    throw"), "Before": ("", "catch (PaymentFailedException ex) {{ {0} await _mail.Send(1); throw; }}", None),
+                 "Always": ("", "finally {{ await _mail.Send(1); {0} }}", "call PaymentAccess.Charge\n  always:\n    call MailAccess.Send"), "Tried": ("{0}", "catch (PaymentFailedException ex) {{ await _mail.Send(1); throw; }}", None)}
+        code, names = "using Shop.Access;\nusing Shop.Data;\nnamespace Shop.Managers;\n", {}
+        for f, (first, handler, text) in forms.items():
+            for n, x in {**hidden, **plain}.items():
+                if f != "Tried" or n in ("This", "Wide", "Sure", "Maybe", "Given", "Bare", "None", "Own"):  # another call in the `try` can be of a library
+                    code += manager(f + n, first.format(x), handler.format(x.replace("ex, ", "") if f == "Always" else x))
+                    names[f + n] = (n in hidden, text)
+        model = self.behaviour("", {"Managers/Handlers.cs": code})
+        for name, (gap, text) in names.items():
+            rule = self.one(model, f"sequence:{name}Manager.Run@")
+            if gap:
+                self.assertIn("does more than the record holds", rule.get("dsl_gap", ""), f"{name}: {rule.get('dsl')}")
+            else:
+                self.assertIn("dsl", rule, f"{name}: {rule.get('dsl_gap')}")
+                if text:
+                    self.assertEqual(rule["dsl"], f"on {name}Manager.Run\n{text}")
+
+    # 2026-12-24.rule_dsl_column/T-49
+    def test_where_a_branch_ends(self):
+        call = "await _audit.Log(1);"
+        forms = ["CALL", "foreach (var x in xs) { CALL }", "foreach (var x in xs) CALL", "await foreach (var x in feed) { CALL }", "await foreach (var x in feed) CALL", "try { CALL } catch (Exception) { order.Total = 1; }", "try { CALL } finally { order.Total = 1; }",
+                 "try { order.Total = 2; } catch (FormatException) { order.Total = 1; } catch (Exception e) when (e.HResult == 1) { order.Total = 3; } finally { CALL }", "checked { CALL }", "unchecked { CALL }", "unsafe { CALL }", "lock (_l) { CALL }", "using (var t = new Scope()) { CALL }",
+                 "await using (var t = new Scope()) { CALL }", "fixed (int* p = order.Data) { CALL }", "while (z) CALL", "do { CALL } while (z);", "for (var i = 0; i < 3; i++) { CALL }", "switch (order.Total) { case 1: CALL break; default: break; }", "await Run(async () => { CALL });", "{ CALL }"]
+        places = {"Else": "if (k == 1) await _mail.Send(1); else {0} await _reviews.Flag(1);", "Middle": "if (k == 1) await _mail.Send(1); else if (k == 2) {0} else await _shipping.Ship(1); await _reviews.Flag(1);",
+                  "First": "if (k == 1) {0} else await _mail.Send(1); await _reviews.Flag(1);", "Inner": "if (z) {{ if (k == 1) await _mail.Send(1); else {0} await _reviews.Flag(1); }}"}
+        chain = "if (k == 1){0} {{ await _mail.Send(1); }}{1} else{2} if (k == 2){0} {{ await _audit.Log(1); }}{1} else{2} {{ await _shipping.Ship(1); }} await _reviews.Flag(1);"
+        lines = {"Region": "\n#region rest\n", "EndRegion": "\n#endregion\n", "Pragma": "\n    #pragma warning disable CS0168\n", "Two": "\n#endregion\n\n  #region b { else\n"}
+        section = "switch (k) {{ case 1: var v = {0}; await _mail.Send(v); break; case 2: await _audit.Log(1); break; }} await _reviews.Flag(1);"
+        values = {"Default": "z ? default : order.Id", "Inner": "z ? k == 1 ? 1 : default : order.Id", "Typed": "z ? default(long) : order.Id", "Case": "z ? @default : order.Id"}
+        methods, pairs = {}, []
+        for p, text in places.items():
+            for i, form in enumerate(forms):
+                form = form.replace("CALL", call)
+                methods[f"{p}{i}Open"], methods[f"{p}{i}Block"] = text.format(form), text.format("{ " + form + " }")
+                pairs.append((f"{p}{i}Open", f"{p}{i}Block"))
+        methods["ChainBase"], methods["SectionBase"] = chain.format("", "", ""), section.format("order.Id")
+        for n, x in lines.items():
+            for i in range(3):
+                methods[f"Chain{n}{i}"] = chain.format(*(x if i == j else "" for j in range(3)))
+                pairs.append((f"Chain{n}{i}", "ChainBase"))
+        for n, x in values.items():
+            methods["Section" + n] = section.format(x)
+            pairs.append(("Section" + n, "SectionBase"))
+        model = self.behaviour("".join(f"\n    public async Task {n}(Order order, int k, bool z, List<int> xs, IAsyncEnumerable<int> feed)\n    {{\n        {x}\n    }}\n" for n, x in methods.items()))
+        def shown(name):
+            rule = self.one(model, f"route:OrderManager.{name}#")
+            return {"text": (rule.get("dsl") or "").replace(f"OrderManager.{name}\n", "\n"), "gap": re.sub(r"\d+", "N", rule.get("dsl_gap", "")), "calls": [(b["when"], b["calls"]) for b in rule["branches"]]}
+        for name, same in pairs:
+            self.assertEqual(shown(name), shown(same), f"{name}: {methods[name]}")
+            self.assertNotIn("ReviewAccess", json.dumps(shown(name)), methods[name])
+        self.assertEqual(shown("ChainBase")["text"], "on \nroute\n  k == 1: call MailAccess.Send\n  k == 2: call AuditAccess.Log\n  other: call ShippingAccess.Ship")
+        self.assertEqual(shown("SectionBase")["text"], "on \nroute k\n  1: call MailAccess.Send\n  2: call AuditAccess.Log")
+        self.assertEqual(shown("Else5Open")["text"], "on \nroute\n  k == 1: call MailAccess.Send\n  other: call AuditAccess.Log")
+
+    # 2026-12-24.rule_dsl_column/T-50
+    def test_a_condition_with_a_word_of_the_dsl(self):
+        chain, section = "if (phone) await _mail.Send(1); else if ({0}) await _audit.Log(1); else if (post) await _reviews.Flag(1);", "switch (k) {{ case 1: await _mail.Send(1); break; case {0}: await _audit.Log(1); break; }}"
+        code = {"Last": "if (phone) await _mail.Send(1); else if (other) await _audit.Log(1);"}
+        code |= {f"{p}{i}": text.format(x) for p, text in (("Chain", chain), ("Section", section)) for i, x in enumerate(("other", "unknown", "(other)", "others", "other2"))}
+        code["Part"] = chain.format("other && unknown")
+        model = self.behaviour("".join(f"\n    public async Task {n}(int k, bool phone, bool other, bool unknown, bool post, bool others, bool other2) {{ {x} }}\n" for n, x in code.items()))
+        for n in code:
+            rule = self.one(model, f"route:OrderManager.{n}#")
+            if n == "Last" or n[-1] in "012" and n != "Part":
+                self.assertIn("a word of the DSL", rule.get("dsl_gap", ""), f"{n}: {rule.get('dsl')}")
+            else:
+                self.assertIn("dsl", rule, f"{n}: {rule.get('dsl_gap')}")
+        self.assertIn("\n  other && unknown: call AuditAccess.Log\n", TD.rule(model, self.one(model, "route:OrderManager.Part#")["id"])["dsl"])
+
     # 2026-12-24.rule_dsl_column/T-43
     def test_a_deleted_row_that_does_not_always_stay(self):
         hook = "public class {0} : SaveChangesInterceptor\n{{\n    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)\n    {{\n        foreach (var e in eventData.Context!.ChangeTracker.Entries<Order>()) {{ {1} }}\n        return result;\n    }}\n}}\n"
