@@ -895,7 +895,7 @@ def scan(root):
                         use, this, b["other"] = hidden(b["start"], b["end"])
                         b["hidden"] = min((line for line in (use, this) if line), default=None)
                 last = src.line(span[1])
-                flow = FLOW.Flow(src, meth, receivers, own, facts["types"], work, TOOLS).steps(
+                flow = FLOW.Flow(src, meth, name, receivers, own, facts["types"], work, TOOLS).steps(
                     exits, chains, tries, [x for x in raises.get((name, meth["name"], src.rel), []) if meth["line"] <= x["line"] <= last])
                 facts["methods"].append({"type": name, "method": meth["name"], "flow": flow, "arity": _arity(meth["params"]),
                                          "takes": [DOM._short((FLOW.inner_type(p.get("type"))[0] or "").rstrip("?")) for p in meth["params"] if p.get("modifier") != "this"], "file": src.rel, "line": meth["line"],

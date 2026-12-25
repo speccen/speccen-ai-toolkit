@@ -4,14 +4,15 @@
 Standard library only. scan_behaviour.py loads this file and gives it its own text helpers. A step has `line`, `when`
 (the conditions around and before it) and, in a loop, `repeats`. The kinds:
 
-    call     `<receiver>.<Member>(…)` on a field, a dependency or a parameter; `lazy` for `<receiver>.Value.<Member>(…)`
-    own      a call of a method of the same class
+    call     `<receiver>.<Member>(…)` on a field, a dependency or a parameter; `lazy` for `<receiver>.Value.<Member>(…)`;
+             `handed` when the method itself is an argument, as in `ids.Select(_mail.Send)`
+    own      a call of a method of the same class, or of a base class (`type`)
     given    a call of another method that gets a field, a dependency or a parameter as an argument
     stop     the method ends here: an `if` whose block ends with `return` or `throw`, or `<Type>Exception.ThrowIf…(…)`
     caught   a `catch` clause; the steps of its block follow
     raise    `Publish(new <Event>(…))` and the like, as scan_domain.py reads them
 
-A condition is {"text", "is": true or false}, {"text", "values": […]} for a `switch`, {"caught": <type>}, or
+A condition is {"text", "is": true or false}, {"text", "values": […]} for a `switch`, {"caught": <type>, "filter"}, or
 {"unsure": <why the code does not show it>}. The model (behaviour_model.py) decides which steps are about components.
 """
 
@@ -21,6 +22,7 @@ LAZY = re.compile(r"^\s*Lazy\s*<\s*(.+?)\s*>\s*\??\s*$", re.S)
 THROW_IF = re.compile(r"(?<![\w.])(?:\w+\s*\.\s*)*(?P<type>\w*Exception)\s*\.\s*ThrowIf\w*\s*(?:<[^>()]*>)?\s*\(")
 GIVEN = re.compile(r"^\s*(?:\w+\s*:(?!:)\s*)?(?:this\s*\.\s*)?(?P<name>[A-Za-z_]\w*)(?P<lazy>\s*\.\s*Value)?\s*!?\s*$")
 INVOKED = re.compile(r"(?P<name>[A-Za-z_]\w*)\s*(?:<[^<>();{}]*(?:<[^<>();{}]*>)?[^<>();{}]*>)?\s*\(")
+BEFORE_CALL = {"return", "await", "throw", "in", "else", "do", "and", "or", "not", "is", "when", "case"}  # another word makes it a declaration
 CLASS_OF = re.compile(r"(?:^|[^\w.])(?:\w+\s*\.\s*)*(?P<class>[A-Za-z_]\w*)\s*\.\s*$")
 
 
@@ -35,7 +37,8 @@ def conditions(path):
     out = []
     for x in path:
         if x.get("gap"):
-            return [{"unsure": x["gap"]}]
+            moved = "lambda" in x["gap"] or "local function" in x["gap"]  # then the code can run at another moment
+            return [{"unsure": x["gap"], **({"place": True} if moved else {})}]
         if "terms" in x:
             out += [{"text": text, "is": not negated} for negated, text in x["terms"]]
         elif "switch" in x:
@@ -48,7 +51,8 @@ def conditions(path):
 class Flow:
     """The steps of one method. `tools` has the helpers of scan_behaviour.py: CS, DOM, sites, squash."""
 
-    def __init__(self, src, meth, receivers, own, types, work, tools):
+    def __init__(self, src, meth, name, receivers, own, types, work, tools):
+        self.name, self.types = name, types
         self.src, self.s, self.span, self.tools, self.meth = src, src.struct, meth["span"], tools, meth
         self.params = {p["name"]: p.get("type") or "" for p in meth["params"]}
         self.body = tools.DOM.Body(src, self.span, work)
@@ -60,7 +64,16 @@ class Flow:
             if tools.DOM._short((inside or "").rstrip("?")) in types:
                 self.typed[name] = (tools.DOM._short(inside.rstrip("?")), lazy)
         self.given_types = {k: v for k, v in known.items() if k in self.typed}
+        self.known = known
         self.own = own
+        self.inherited = {}  # a method of a base class → the nearest base class that has it
+        todo = list(types.get(self.name, {}).get("bases", []))
+        for base in todo:
+            found = types.get(base)
+            if found and found["kind"] != "interface" and base != self.name:
+                for m in found["methods"]:
+                    self.inherited.setdefault(m["name"], base)
+                todo += [b for b in found["bases"] if b not in todo]
 
     def _is_the_member(self, name, at, mine):
         """Whether a name at an offset is the field, dependency or parameter, and not a variable that hides it."""
@@ -68,7 +81,7 @@ class Flow:
 
     def steps(self, exits, chains, tries, raises):
         tools, s, code = self.tools, self.s, self.src.code
-        if not self.typed and not self.own and not raises and not exits and not chains and not THROW_IF.search(s, *self.span):
+        if not self.typed and not self.own and not self.inherited and not raises and not exits and not chains and not THROW_IF.search(s, *self.span):
             return []
         self.hidden = {k: tools.CS.another_object(s, self.span, self.params, k, v) for k, v in self.given_types.items()}
         found, closed = [], set()  # the closing brackets of the calls that are steps already
@@ -78,14 +91,17 @@ class Flow:
                 found.append((x["close"], x["start"], {"kind": "call", "type": x["receiver_type"], "member": x["member"], "count": len(x["args"]), "line": x["line"]}))
             else:
                 found.append((x["close"], x["start"], {"kind": "own", "member": x["member"], "count": len(x["args"]), "line": x["line"]}))
-        found += self._lazy(closed) + self._given(closed)
+        found += self._other_forms(closed) + self._own_calls(closed) + self._given(closed) + self._handed()
         stops = self._stops(exits, chains, tries)
         covered = {x["leaves"] for x in stops}
-        found += [(x["leaves"], x["at"], {k: v for k, v in x.items() if k in ("kind", "ends", "value", "condition", "line")}) for x in stops]
+        for x in stops:
+            clause = self._clause(x["leaves"], tries)
+            found.append((x["end"], x["at"], {**{k: v for k, v in x.items() if k in ("kind", "ends", "value", "condition", "line")}, **({"clause": clause[1]["line"]} if clause else {})}))
         for t in tries:
             for c in t["catches"]:
                 does = c["does"] or {}
-                found.append((c["start"], t["try"][0], {"kind": "caught", "exception": c["type"], "ignored": does.get("does") == "ignore", "line": c["line"]}))
+                found.append((c["start"], t["try"][0], {"kind": "caught", "exception": c["type"], "ignored": does.get("does") == "ignore", "line": c["line"],
+                                                                 **({"filter": c["filter"]} if c.get("filter") else {})}))
         for r in raises:
             at = re.compile(rf"\bnew\s+(?:\w+\s*\.\s*)*{re.escape(r['event'])}\b").search(s, max(self.src.lines[r["line"] - 1], self.span[0]), self.span[1])
             if at:
@@ -93,7 +109,10 @@ class Flow:
         out = []
         for _, at, step in sorted(found, key=lambda x: (x[0], x[1])):
             step["when"] = self._when(at, covered, tries)
-            loops = self.body.repeats(at)
+            maybe = step.pop("maybe", None)
+            if maybe and not any(x.get("unsure") for x in step["when"]):
+                step["when"].append({"text": f"{maybe} != null", "is": True})
+            loops = self.body.repeats(at) + self._head_of_a_loop(at)
             if loops:
                 step["repeats"] = loops
             out.append(step)
@@ -101,22 +120,68 @@ class Flow:
 
     def _when(self, at, covered, tries):
         """The conditions of a place. In a `catch` block: those of the `try`, the exception, and those in the block."""
-        inside = max(((c["start"], c, t) for t in tries for c in t["catches"] if c["start"] <= at < c["end"]), key=lambda x: x[0], default=None)
+        inside = self._clause(at, tries)
         if not inside:
             return conditions(self.body.path(at, covered))
         start, c, t = inside
         around = self._when(t["try"][0], covered, [x for x in tries if x is not t])
-        return [*around, {"caught": c["type"] or "an exception"}, *conditions(self.body.path(at, covered, start + 1))]
+        return [*around, {"caught": c["type"] or "an exception", **({"filter": c["filter"]} if c.get("filter") else {})}, *conditions(self.body.path(at, covered, start + 1))]
 
-    def _lazy(self, closed):
-        out, s, code = [], self.s, self.src.code
-        names = "|".join(re.escape(k) for k, (_, lazy) in self.typed.items() if lazy)
-        for m in re.compile(rf"(?<![\w.])(?P<this>this\s*\.\s*)?(?P<recv>{names})\s*\.\s*Value\s*!?\s*\.\s*(?P<member>[A-Za-z_]\w*)\s*(?:<[^>()]*>)?\s*\(").finditer(s, *self.span) if names else ():
-            if self._is_the_member(m["recv"], m.start(), m["this"]):
-                close = self.tools.CS.match_paren(s, m.end() - 1)
+    @staticmethod
+    def _clause(at, tries):
+        """(offset, `catch` clause, `try`) of the innermost `catch` block around a place, or None."""
+        return max(((c["start"], c, t) for t in tries for c in t["catches"] if c["start"] <= at < c["end"]), key=lambda x: x[0], default=None)
+
+    def _head_of_a_loop(self, at):
+        """The loop whose test has the place: `while (await _x.More())` runs the call again and again."""
+        for m in re.compile(r"\bwhile\s*\(").finditer(self.s, *self.span):
+            close = self.tools.CS.match_paren(self.s, m.end() - 1)
+            if m.end() <= at < close:
+                return ["while " + self.tools.squash(self.src.code[m.end() - 1:close + 1])]
+        return []
+
+    def _components(self, call):
+        """The uses of a component, with a `!`, a `?` and a `.Value` where the code can have them; `call` ends the pattern."""
+        names = "|".join(map(re.escape, self.typed)) or "-"
+        for m in re.compile(rf"(?<![\w.])(?P<this>this\s*\.\s*)?(?P<recv>{names})(?P<q1>\s*[?!])?(?P<value>\s*\.\s*Value\b(?P<q2>\s*[?!])?)?\s*\.\s*(?P<member>[A-Za-z_]\w*){call}").finditer(self.s, *self.span):
+            if bool(m["value"]) == self.typed[m["recv"]][1] and self._is_the_member(m["recv"], m.start(), m["this"]):
+                nulls = m["recv"] if "?" in (m["q1"] or "") else m["recv"] + ".Value" if "?" in (m["q2"] or "") else None
+                yield m, {"kind": "call", "type": self.typed[m["recv"]][0], "member": m["member"], "line": self.src.line(m.start("member")),
+                          **({"lazy": True} if m["value"] else {}), **({"maybe": nulls} if nulls else {})}
+
+    def _other_forms(self, closed):
+        """The calls that `sites` does not have: through `Lazy<T>.Value`, and with `?.`."""
+        out = []
+        for m, step in self._components(r"\s*(?:<[^>()]*>)?\s*\("):
+            close = self.tools.CS.match_paren(self.s, m.end() - 1)
+            if close not in closed:
                 closed.add(close)
-                out.append((close, m.start(), {"kind": "call", "type": self.typed[m["recv"]][0], "member": m["member"], "lazy": True,
-                                               "count": len(self.tools.DOM._parts(s, m.end(), close)), "line": self.src.line(m.start("member"))}))
+                out.append((close, m.start(), {**step, "count": len(self.tools.DOM._parts(self.s, m.end(), close))}))
+        return out
+
+    def _handed(self):
+        """A method of a component as an argument: `ids.Select(_mail.Send)`. Another method runs it."""
+        out = []
+        for m, step in self._components(r"(?=\s*[,)])"):
+            before = self.s[self.span[0]:m.start()].rstrip()
+            if before.endswith(("(", ",")) and any(x["name"] == m["member"] for x in self.types.get(step["type"], {}).get("methods", [])):
+                out.append((m.end(), m.start(), {**step, "count": None, "handed": True}))
+        return out
+
+    def _own_calls(self, closed):
+        """The calls that `sites` does not have: with `this.` or `base.`, and of a method of a base class."""
+        out, s = [], self.s
+        names = "|".join(map(re.escape, sorted({*self.own, *self.inherited}))) or "-"
+        for m in re.compile(rf"(?<![\w.])(?:(?P<on>this|base)\s*\.\s*)?(?P<name>{names})\s*(?:<[^>()]*>)?\s*\(").finditer(s, *self.span):
+            close, name = self.tools.CS.match_paren(s, m.end() - 1), m["name"]
+            word = re.search(r"([\w>\]?])\s*$", s[self.span[0]:m.start()]) and re.search(r"(\w*)\s*$", s[self.span[0]:m.start()])[1]
+            if close in closed or name == self.meth["name"] and m["on"] != "base" or not m["on"] and word is not None and word not in BEFORE_CALL:
+                continue
+            base = name in self.inherited and (m["on"] == "base" or name not in self.own)
+            if base or m["on"] != "base":
+                closed.add(close)
+                out.append((close, m.start(), {"kind": "own", "member": name, "count": len(self.tools.DOM._parts(s, m.end(), close)), "line": self.src.line(m.start("name")),
+                                               **({"type": self.inherited[name]} if base else {})}))
         return out
 
     def _given(self, closed):
@@ -140,7 +205,9 @@ class Flow:
                 continue
             owner = CLASS_OF.search(before)
             start = m.start() - (len(before) - owner.start("class")) if owner else m.start()
+            typed = self.known.get(owner["class"]) if owner else None
             out.append((close, start, {"kind": "given", "class": owner["class"] if owner else None, "member": m["name"], "gives": gives, "count": len(parts),
+                                       **({"on": self.tools.DOM._short((inner_type(typed)[0] or "").rstrip("?"))} if typed else {}),
                                        "line": self.src.line(m.start("name"))}))
         return out
 
@@ -157,10 +224,12 @@ class Flow:
         """`leaves` is the offset of the statement that ends the method, `at` the place with the conditions of the test."""
         out, seen, s = [], set(), self.s
 
-        def add(ends, value, condition, line, leaves, at):
+        def add(ends, value, condition, line, leaves, at, end=None):
+            end = end or (self.body.leaves(leaves) or (0, 0, leaves))[2]  # a call in the value runs before the method ends
+            value = None if ends == "return" and value == "break" else value  # `yield break`
             if leaves not in seen and not self.body.inner(leaves):  # a `return` in a lambda does not end the method
                 seen.add(leaves)
-                out.append({"kind": "stop", "ends": ends, "value": value, "condition": condition, "line": line, "leaves": leaves, "at": at})
+                out.append({"kind": "stop", "ends": ends, "value": value, "condition": condition, "line": line, "leaves": leaves, "at": at, "end": end})
         for x in exits:
             add(x["kind"], x["throws"] or (None if x["returns"] == "nothing" else x["returns"]), x["condition"], x["line"], x["leaves"], x["offset"])
         for c in chains:
@@ -181,5 +250,5 @@ class Flow:
                     add(word, value, None, self.src.line(leaves[1]), leaves[1], leaves[1])
         for m in THROW_IF.finditer(s, *self.span):
             close = self.tools.CS.match_paren(s, m.end() - 1)
-            add("throw", m["type"], self.tools.squash(self.src.code[m.start():close + 1]), self.src.line(m.start()), m.start(), m.start())
+            add("throw", m["type"], self.tools.squash(self.src.code[m.start():close + 1]), self.src.line(m.start()), m.start(), m.start(), close)
         return out

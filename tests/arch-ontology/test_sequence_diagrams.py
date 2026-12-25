@@ -69,14 +69,14 @@ MAKE = "public OrderManager(IOrderAccess orders, IMailAccess mail, IPriceEngine 
 class Shop:
     """The layers of a codebase whose OrderManager has these methods: name → (return type, parameters, body)."""
 
-    def __init__(self, methods, extra="", private="", fields=FIELDS, make=MAKE, files=None, layers=("components", "behaviour"), proposals=None, codes=0, codebase="shop"):
+    def __init__(self, methods, extra="", private="", fields=FIELDS, make=MAKE, files=None, layers=("components", "behaviour"), proposals=None, codes=0, codebase="shop", base=""):
         body = "\n".join(f"    public {r} {n}({p})\n    {{\n        {b}\n    }}" for n, (r, p, b) in methods.items())
         members = "\n".join(f"    {r.replace('async ', '')} {n}({p});" for n, (r, p, _) in methods.items())
         self.codes, self.files, self.said = [], {}, ""
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             sources = {"Shared.cs": SHARED + extra, "IOrderManager.cs": f"namespace Shop;\npublic interface IOrderManager\n{{\n{members}\n}}\n",
-                       "OrderManager.cs": f"namespace Shop;\npublic class OrderManager : IOrderManager\n{{\n    {fields}\n    {make}\n{body}\n{private}\n}}\n", **(files or {})}
+                       "OrderManager.cs": f"namespace Shop;\npublic class OrderManager : {base}IOrderManager\n{{\n    {fields}\n    {make}\n{body}\n{private}\n}}\n", **(files or {})}
             for name, text in sources.items():
                 (root / "src" / name).parent.mkdir(parents=True, exist_ok=True)
                 (root / "src" / name).write_text(text, encoding="utf-8")
@@ -294,8 +294,91 @@ public class ShelfEngine : IShelfEngine
         self.assertLess(len(deep), 21 * 4)
         self.assertEqual(arrows(shop.rows("OrderManager.Count")), [("OrderManager", "StockEngine", "Count"), ("StockEngine", "ShelfEngine", "Walk"), ("ShelfEngine", "StockEngine", "Count")])
 
+    # 2026-12-25.operation_sequence_diagrams/T-9
+    def test_a_call_in_a_return_comes_before_the_stop(self):
+        shop = Shop({"Inline": ("async Task<Order>", "Order order, bool on", "if (!on) return await _orders.Find(order.Id);\n        await _mail.Send(1);\n        return order;"),
+                     "Block": ("async Task<Order>", "Order order, bool on", "if (on) { return await _orders.Find(order.Id); }\n        await _mail.Send(1);\n        return order;"),
+                     "Thrown": (TASK, "Order order", "if (order.Id == 0) throw new BadOrderException(await _orders.Find(1));\n        await _mail.Send(1);"),
+                     "Caught": ("async Task<Order>", "Order order", "try { await _mail.Send(1); return order; }\n        catch (IOException) { return await _orders.Find(2); }")})
+        for op in ("Inline", "Block", "Thrown"):
+            rows = shop.rows(f"OrderManager.{op}")
+            self.assertEqual([r.get("method") or r["kind"] for r in rows], ["Find", "stop", "Send"], op)
+        self.assertEqual([r.get("method") or r["kind"] for r in shop.rows("OrderManager.Caught")], ["Send", "caught", "Find", "stop"])
+
+    # 2026-12-25.operation_sequence_diagrams/T-10
+    def test_calls_in_other_forms_are_not_lost(self):
+        extra = """
+public interface INotifyEngine { Task Notify(long id); }
+public class LetterEngine : INotifyEngine { public Task Notify(long id) => Task.CompletedTask; }
+public class PhoneEngine : INotifyEngine { public Task Notify(long id) => Task.CompletedTask; }
+public abstract class ManagerBase
+{
+    protected readonly IMailAccess Mail;
+    protected async Task Log(Order order) { if (order.Id == 0) throw new BadOrderException(); await Mail.Send(9); }
+}
+"""
+        shop = Shop({"Either": (TASK, "Order order", "await _notify.Notify(order.Id);"),
+                     "Each": (TASK, "IReadOnlyList<long> ids", "await Task.WhenAll(ids.Select(_mail.Send));"),
+                     "Maybe": (TASK, "Order order", "await _mail?.Send(order.Id);"),
+                     "Mine": (TASK, "Order order", "await this.Check(order);\n        await _orders.Touch(1);"),
+                     "Base": (TASK, "Order order", "await Log(order);\n        await _orders.Touch(1);"),
+                     "Nothing": (TASK, "Order order", "await Task.CompletedTask;")},
+                    private="    private async Task Check(Order order) { if (order.Total < 0) throw new BadOrderException(); await _mail.Send(1); }", extra=extra,
+                    fields=FIELDS + " private readonly INotifyEngine _notify;", make=MAKE.replace("logger)", "logger, INotifyEngine notify)"), base="ManagerBase, ")
+        either = shop.rows("OrderManager.Either")
+        self.assertEqual(arrows(either), [("OrderManager", "INotifyEngine", "Notify")])
+        self.assertIn("cannot tell which of 2 classes", either[0]["text"])
+        each = shop.rows("OrderManager.Each")
+        self.assertEqual(arrows(each), [("OrderManager", "MailAccess", "Send")])
+        self.assertIn("another method runs it", each[0]["text"])
+        maybe = shop.rows("OrderManager.Maybe")
+        self.assertEqual((arrows(maybe), maybe[0]["when"]), ([("OrderManager", "MailAccess", "Send")], "only when _mail != null"))
+        for op, name in (("Mine", "OrderManager.Check"), ("Base", "ManagerBase.Log")):
+            rows = shop.rows(f"OrderManager.{op}")
+            self.assertEqual([(r["kind"], r.get("method")) for r in rows], [("own", name), ("stop", None), ("call", "Send"), ("call", "Touch")], op)
+        self.assertNotIn("no component call", shop.view)
+
+    # 2026-12-25.operation_sequence_diagrams/T-11
+    def test_a_catch_says_its_filter_and_has_its_own_rules(self):
+        shop = Shop({"Narrow": (TASK, "Order order", "try { await _orders.Touch(1); }\n        catch (HttpRequestException e) when (e.StatusCode == HttpStatusCode.NotFound) { }\n        await _mail.Send(1);"),
+                     "Two": (TASK, "Order order", "try { await _orders.Touch(1); }\n        catch (TimeoutException) { await _mail.Send(2); }\n        catch (Exception)\n        {\n            await _mail.Send(3);\n            throw new BadOrderException();\n        }")})
+        caught = next(r for r in shop.rows("OrderManager.Narrow") if r["kind"] == "caught")
+        self.assertIn("e.StatusCode == HttpStatusCode.NotFound", caught["text"])
+        two = shop.rows("OrderManager.Two")
+        stop = next(r for r in two if r["kind"] == "stop")
+        self.assertEqual(stop["links"], [r for r in two if r["kind"] == "caught"][1]["links"])
+        self.assertEqual(len(stop["links"]), 1)
+
+    # 2026-12-25.operation_sequence_diagrams/T-12
+    def test_the_type_of_the_object_selects_the_class(self):
+        extra = """
+public class Ledger { public Task Register(IOrderAccess orders) => orders.Touch(1); }
+public class Journal { public Task Note(IOrderAccess orders) => orders.Touch(2); }
+"""
+        shop = Shop({"Outside": (TASK, "IHealthRegistry registry", "await registry.Register(_orders);"),
+                     "Inside": (TASK, "Journal journal", "await journal.Note(_orders);"),
+                     "Later": (TASK, "Order order", "async Task Undo() { await _mail.Send(1); }\n        await _orders.Touch(1);\n        await Undo();")}, extra=extra)
+        outside = shop.rows("OrderManager.Outside")
+        self.assertEqual([r["kind"] for r in outside], ["other"])
+        self.assertIn("does not find", outside[0]["text"])
+        self.assertEqual(arrows(shop.rows("OrderManager.Inside")), [("OrderManager", "Journal", "Note"), ("Journal", "OrderAccess", "Touch")])
+        self.assertIn("place in the order", next(r for r in shop.rows("OrderManager.Later") if r.get("method") == "Send")["when"])
+
 
 class WritingTests(unittest.TestCase):
+    # 2026-12-25.operation_sequence_diagrams/T-13
+    def test_a_configuration_value_with_a_quote(self):
+        value = 'ab"cd{12345}-zz'
+        shop = Shop({"Keys": (TASK, "Order order", 'if (order.Code == @"ab""cd{12345}-zz") return;\n        if (order.Code == "ab\\"cd{12345}-zz") return;\n        if (order.Code == $@"ab""cd{{12345}}-zz") return;\n        await _mail.Send(1);')},
+                    files={"appsettings.json": json.dumps({"Key": value})}, layers=("components", "domain", "behaviour"))
+        for name, data in shop.files.items():
+            self.assertNotRegex(data.decode("utf-8"), r"cd\{+12345", name)
+        self.assertIn(LEFT_OUT, shop.view)
+        values = load(ARCH / "config_values.py", "config_values_sd")
+        for form in ('ab""cd{12345}-zz', 'ab\\"cd{12345}-zz', "ab&quot;cd{12345}-zz", 'ab""cd{{12345}}-zz'):
+            self.assertTrue(values.found(f"x {form} y", {value}), form)
+        self.assertFalse(values.found("x abcd12345 y", {value}))
+
     # 2026-12-25.operation_sequence_diagrams/T-7
     def test_configuration_values_are_left_out(self):
         folder, plain, escaped, lines = "Harbour.Shop.Parts", "sk-live-0123456789abcdef", "C:\\exports\\orders-7f3", "s3cret\n   value-7f3"

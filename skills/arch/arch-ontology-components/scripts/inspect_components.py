@@ -92,11 +92,10 @@ def write_layer(onto, model, secrets):
     onto = pathlib.Path(onto)
     folder = onto / "components" / _slug(model["codebase"])
     files = {"components.json": model_mod.render(model), **model_mod.pages(model), "view.html": view_mod.render(model)}
-    fragments = secret_fragments(secrets)
+    values, fragments = _load(HERE.parent.parent / "config_values.py", "config_values"), secret_fragments(secrets)
     for rel, text in files.items():
-        for frag in fragments:
-            if frag in text:
-                raise Fail(f"{rel} would contain a configuration value; nothing was written. If a name that you gave is also a configuration value, give another `--name`", 4)
+        if values.found(text, fragments):
+            raise Fail(f"{rel} would contain a configuration value; nothing was written. If a name that you gave is also a configuration value, give another `--name`", 4)
     for sub in ("components", "models"):
         (folder / sub).mkdir(parents=True, exist_ok=True)
         for page in (folder / sub).glob("*.md"):

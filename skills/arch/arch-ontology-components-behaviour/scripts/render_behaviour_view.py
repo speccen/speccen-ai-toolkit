@@ -198,7 +198,7 @@ def _diagram(ctx, o):
 
     svg = SEQUENCE.diagram(ctx.model, o, mark, lambda rid: ((ctx.by_id.get(rid) or {}).get("statement") or {}).get("text"))
     if not svg:
-        return "<h4>Sequence</h4><p class='reach'>The scan found no step for this operation: no component call and no stop.</p>"
+        return "<h4>Sequence</h4><p class='reach'>The scan found no step for this operation. The code can have a call in a form that the scan does not read.</p>"
     return f"<h4>Sequence</h4><figure class=\"seq\" data-operation=\"{_e(o['id'])}\">{svg}</figure>"
 
 

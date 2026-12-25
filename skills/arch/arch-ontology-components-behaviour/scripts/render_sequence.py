@@ -64,8 +64,8 @@ def when_text(conditions):
     """The conditions of a step in words."""
     if not conditions:
         return ""
-    unsure = next((x["unsure"] for x in conditions if x.get("unsure")), None)
-    caught = [f"when {x['caught']} occurs" for x in conditions if x.get("caught")]
+    unsure = next((x for x in conditions if x.get("unsure")), None)
+    caught = [f"when {x['caught']} occurs" + (f" and {x['filter']}" if x.get("filter") else "") for x in conditions if x.get("caught")]
     parts = []
     for x in conditions:
         if x.get("values"):
@@ -73,7 +73,8 @@ def when_text(conditions):
         elif "is" in x:
             parts.append(x["text"] if x["is"] else f"not ({x['text']})")
     if unsure:
-        return ", and ".join([*caught, f"the condition is not certain: {unsure}"])
+        what = "the place in the order and the condition are" if unsure.get("place") else "the condition is"
+        return ", and ".join([*caught, f"{what} not certain: {unsure['unsure']}"])
     return ", and ".join([*caught, *(["only when " + " and ".join(parts)] if parts else [])])
 
 
@@ -188,6 +189,8 @@ class _Drawing:
         y = self.y + 13 + LINE * (len(lines) - 1)
         body += self._text(left, self.y + 13, lines, "code")
         at = left + len(lines[-1]) * MONO + 10
+        if step.get("handed"):
+            note = "; ".join(x for x in ("another method runs it", note) if x)
         if step.get("record") is False:
             note = "; ".join(x for x in (note, "not in the components layer") if x)
         pills, w = self._pills(at, y, step["rules"])
@@ -215,7 +218,7 @@ class _Drawing:
         self._row(step, kind, body, flow["file"], **data)
 
     def _own(self, step, lane, x, shift, flow):
-        self._tag(step, "own", x, f"runs {step['method'].split('.', 1)[1]}", self._note(step), flow, method=step["method"])
+        self._tag(step, "own", x, f"runs {step['method'].split('.', 1)[1] if step['method'].split('.', 1)[0] == flow['method'].split('.', 1)[0] else step['method']}", self._note(step), flow, method=step["method"])
         self._inside(step, lane, shift + 12)
 
     def _other(self, step, lane, x, shift, flow):
@@ -225,11 +228,12 @@ class _Drawing:
     def _caught(self, step, lane, x, shift, flow):
         body = self._above(x + 12, step)
         text = f"{step['exception'] or 'any exception'} is caught" + (" and ignored" if step["ignored"] else "")
-        w = len(text) * SANS + 26
-        body += (f'<g class="in"><rect class="{"alarm" if step["ignored"] else "tag"}" x="{x + 10:g}" y="{self.y:g}" width="{w:g}" height="24" rx="12"/>'
-                 + self._text(x + 22, self.y + 16, [text], "alarm-text" if step["ignored"] else "") + "</g>")
+        lines = _wrap(text + (f", only when {step['filter']}" if step.get("filter") else ""), 70)
+        w = max(map(len, lines)) * SANS + 26
+        body += (f'<g class="in"><rect class="{"alarm" if step["ignored"] else "tag"}" x="{x + 10:g}" y="{self.y:g}" width="{w:g}" height="{LINE * len(lines) + 7:g}" rx="12"/>'
+                 + self._text(x + 22, self.y + 16, lines, "alarm-text" if step["ignored"] else "") + "</g>")
         body += self._pills(x + w + 18, self.y + 16, step["rules"])[0]
-        self.y += 36
+        self.y += LINE * len(lines) + 19
         self._row(step, "caught", body, flow["file"], step["ignored"], exception=step["exception"] or "")
 
     def _stop(self, step, lane, x, shift, flow):

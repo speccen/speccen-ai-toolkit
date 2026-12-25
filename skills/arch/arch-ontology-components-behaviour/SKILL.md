@@ -242,12 +242,15 @@ second overload): `method`, `file`, `line` and `steps`. An operation has the ids
 `opens`; when the scan cannot tell which method runs, `opens` is empty and `unsure` says why. The kinds:
 
 - `call`: a call of a component (`to`), with its `rules`. `record: false` says that the components layer has no record of
-  the call: it goes through `Lazy<T>.Value`, or through a component that a method got as an argument. Such a call has no
-  rule, and "Needs attention" has a line for each class with such calls.
-- `own`: a call of a method of the same class.
-- `other`: a call of a method of another class that gets a component as an argument (`gives`).
+  the call: it goes through `Lazy<T>.Value` or `?.`, or through a component that a method got as an argument. Such a call
+  has no rule, and "Needs attention" has a line for each class with such calls. `handed: true` says that the code gives the
+  method itself to another method, as in `ids.Select(_mail.Send)`. When more than one class has the interface, `to` names the
+  interface.
+- `own`: a call of a method of the same class, also with `this.`, or of a base class in the source.
+- `other`: a call of a method of another class that gets a component as an argument (`gives`). When the code states the
+  type of the object, only a method of that type fits.
 - `stop`: the method ends (`ends` is `return`, `throw`, or `again` for an exception that goes on; `value`; `condition`).
-- `caught`: a `catch` clause (`exception`, `ignored`).
+- `caught`: a `catch` clause (`exception`, `filter`, `ignored`).
 - `event`: a raised event (`event`, `handler`).
 
 A diagram shows the steps of a method one time. A later call of the method says that its steps are above. The step tree
@@ -255,6 +258,9 @@ A diagram shows the steps of a method one time. A later call of the method says 
 
 ## What it cannot see
 
+- **In a diagram:** the call of a local function, a stop in a `switch` section, and that a lambda in `Select` or `ForEach` runs
+  more than once. For code in a lambda or a local function, the step says that its place in the order is not certain.
+  Two different configuration values in the conditions of one method give the same text, and then one rule.
 - **Events from data:** an event that the code takes from a list or makes in a mapper is not in a flow. Only an event with
   `new <Event>(…)` in the call is.
 

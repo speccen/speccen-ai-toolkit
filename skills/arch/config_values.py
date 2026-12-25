@@ -4,12 +4,14 @@
     left_out(data, values, keep) -> the same data, with `configuration_value_left_out` in the place of each value
     places(model)                -> how many times that word is in a model
     note(count)                  -> the line for "Needs attention", or None when no value was left out
+    found(text, values)          -> whether a text of an output has a value, in any of its forms
 
 `values` are the fragments that a command must not write (inspect_components.secret_fragments). A fragment is also found
 in the form that code, a text of the DSL or JSON gives it, and with other white space. The check of each output by the
 commands stays behind this: when a value is still there, nothing is written. Standard library only.
 """
 
+import html
 import json
 import re
 
@@ -17,8 +19,11 @@ WORD = "configuration_value_left_out"
 
 
 def variants(values):
-    """The fragments, also with the backslashes that a text of code and JSON around it have."""
+    """The fragments, also in the forms of code: a quote as `""` (a verbatim text), a brace as `{{` (a text with parts),
+    and with the backslashes that a text of code and JSON around it have."""
     out = set(values)
+    out |= {v.replace('"', '""') for v in out}
+    out |= {v.replace("{", "{{").replace("}", "}}") for v in out}
     for _ in range(2):
         out |= {json.dumps(v, ensure_ascii=False)[1:-1] for v in out}
     return {v for v in out if v.strip()}
@@ -41,6 +46,12 @@ def left_out(data, values, keep=()):
         return x
 
     return {**clean({k: v for k, v in data.items() if k not in keep}), **{k: data[k] for k in keep if k in data}}
+
+
+def found(text, values):
+    text = " ".join(text.split())
+    forms = {" ".join(v.split()) for v in variants(values)}
+    return any(v in text for v in forms | {html.escape(v) for v in forms})
 
 
 def places(model):

@@ -805,7 +805,7 @@ class _Flows:
 
     def __init__(self, facts, layer, contexts, overloads, rules, site_rules, resolved, handlers):
         self.layer, self.contexts, self.overloads, self.site_rules, self.handlers = layer, contexts, overloads, site_rules, handlers
-        self.found, self.todo, self.missing = {}, [], {}
+        self.facts, self.found, self.todo, self.missing = facts, {}, [], {}
         self.recorded = {(overloads[(t, name)][n]["file"], x["site"]["line"], x["to"]) for (t, name, n, _), x in resolved.items()}
         self.at = {}  # the rules of a method by their place
         for r in rules.values():
@@ -841,6 +841,8 @@ class _Flows:
         if len(ids) > 1:
             del self.todo[before:]
             return {"opens": [], "unsure": f"the scan cannot tell which of {len(ids)} overloads runs"}
+        if not ids:
+            return {"opens": [], "unsure": f"the scan does not find this method in {t}"}
         return {"opens": ids}
 
     def follow(self):
@@ -859,27 +861,37 @@ class _Flows:
         return [f"`{t}`: the components layer has no record of {len(at)} component {'call' if len(at) == 1 else 'calls'} of this class (through `Lazy<T>.Value`, or on a "
                 "component that a method gets as an argument). The sequence diagrams show them; no rule covers them." for t, at in sorted(self.missing.items())]
 
+    def _component(self, type_name):
+        """The component of a type; the type itself when more than one class has it."""
+        return self.layer.resolve(type_name) or (type_name if len(self.layer.iface.get(type_name, ())) > 1 else None)
+
     def _call(self, s, t, name, m):
-        target = self.layer.resolve(s["type"])
+        target = self._component(s["type"])
         if target is None or target in self.contexts or target == t:
             return None
         to = f"{target}.{s['member']}"
+        if self.layer.resolve(s["type"]) is None:
+            return {"to": to, "rules": [], "opens": [], "unsure": f"the scan cannot tell which of {len(self.layer.iface[s['type']])} classes runs"}
+        if s["type"] not in self.layer.iface and (target, s["member"]) not in self.overloads:
+            return None  # an extension method on a data object, such as `query.ToModel()`: not a call of a component
         place = (m["file"], s["line"], to)
-        step = {"to": to, "record": place in self.recorded, "rules": sorted(set(self.site_rules.get(place, []))), **self._one(target, s["member"], s["count"])}
+        step = {"to": to, **({"handed": True} if s.get("handed") else {}), "record": place in self.recorded, "rules": sorted(set(self.site_rules.get(place, []))), **self._one(target, s["member"], s["count"])}
         if not step["record"]:
             self.missing.setdefault(t, set()).add((m["file"], s["line"], to))
         return step
 
     def _own(self, s, t, name, m):
-        return {"method": f"{t}.{s['member']}", **self._one(t, s["member"], s["count"])}
+        owner = s.get("type", t)
+        return {"method": f"{owner}.{s['member']}", **self._one(owner, s["member"], s["count"])}
 
     def _given(self, s, t, name, m):
-        gives = {int(i): self.layer.resolve(x) for i, x in s["gives"].items()}
+        gives = {int(i): self._component(x) for i, x in s["gives"].items()}
         gives = {i: x for i, x in gives.items() if x and x not in self.contexts}
         if not gives:
             return None
-        fits = [(c, n) for c, n, x in self.by_name.get(s["member"], []) if self._fits(x, s["count"]) and (s["class"] not in self.classes or c == s["class"])
-                and all(i < len(x["takes"]) and self.layer.resolve(x["takes"][i]) == g for i, g in gives.items())]
+        on = s.get("on") or (s["class"] if s["class"] in self.classes else None)  # the type of the object, or the class
+        fits = [(c, n) for c, n, x in self.by_name.get(s["member"], []) if self._fits(x, s["count"]) and (not on or on in _family(self.facts, c))
+                and all(i < len(x["takes"]) and self._component(x["takes"][i]) == g for i, g in gives.items())]
         out = {"kind": "other", "method": s["member"], "gives": sorted(set(gives.values())), "opens": []}
         if len(fits) == 1:
             out.update(method=f"{fits[0][0]}.{s['member']}", opens=[self._id(fits[0][0], s["member"], fits[0][1])])
@@ -891,13 +903,13 @@ class _Flows:
     def _stop(self, s, t, name, m):
         at = f"{t}.{name}"
         ids = [r for r in self.at.get((at, m["file"], s["line"]), []) if r.split(":", 1)[0] in ("reject", "failure")]
-        if not ids and any("caught" in w for w in s["when"]):
-            ids = [r for x in m["tries"] for c in x["catches"] if c["line"] <= s["line"] for r in self.at.get((at, m["file"], c["line"]), []) if r.split(":", 1)[0] in ("failure", "sequence")]
+        if not ids and s.get("clause"):
+            ids = [r for r in self.at.get((at, m["file"], s["clause"]), []) if r.split(":", 1)[0] in ("failure", "sequence")]
         return {"ends": s["ends"], "value": s["value"], "condition": s["condition"], "rules": sorted(set(ids))}
 
     def _caught(self, s, t, name, m):
         ids = [r for r in self.at.get((f"{t}.{name}", m["file"], s["line"]), []) if r.split(":", 1)[0] in ("failure", "sequence")]
-        return {"exception": s["exception"], "ignored": s["ignored"], "rules": sorted(set(ids))}
+        return {"exception": s["exception"], "ignored": s["ignored"], **({"filter": s["filter"]} if s.get("filter") else {}), "rules": sorted(set(ids))}
 
     def _raise(self, s, t, name, m):
         return [{"kind": "event", "event": s["event"], "handler": f"{h['name']}.Handle", "rules": [RM.rule_id("sequence", f"{s['event']}=>{h['name']}.Handle")],
