@@ -123,6 +123,9 @@ with their samples' own builders, and the behaviour layer with the skill's own c
     `BookingAccess.Create`, traced one call level.
   - **Invariants in play.** The operation page lists the domain rules of the booking tables the chain
     reaches, with their link provenance.
+  - **Faults and permissions**, on `CateringManager`. `Order` returns a fault to its caller, and ignores the exception of
+    a mail. `ChangeMenu` translates a fault. `Repeat` ignores one, and it is the only operation without an
+    authorization attribute: both are under "Needs attention".
   - **A rule without a DSL text.** Two derived arguments read the time from `_clock`. The DSL has no certain form for
     this, so the rule says why it has no text.
 

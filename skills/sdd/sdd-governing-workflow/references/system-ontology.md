@@ -132,7 +132,8 @@ For the domain layer:
 For the behaviour layer:
 
 1. The codebase's behaviour `summary.md`: every operation with its rule count, the rule catalogue by
-   kind (gates, routes, rejects, sequences, derived arguments), and "Needs attention".
+   kind (gates, routes, rejects, sequences, derived arguments, failures, permissions), and "Needs
+   attention", which also lists ignored faults and operations without an authorization attribute.
 2. Only the operation pages the work touches: `operations/<Component>.<Operation>.md`. A page explains
    the operation in STE, then lists its steps as a call tree, the rules on each step with their
    conditions and enforcement points, the conditions and constraints (validators, attributes,

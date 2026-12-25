@@ -321,6 +321,10 @@ require user.Role == "manager" else Forbidden
 ```
 
 ```text
+allow Anyone -> OrderManager.Menu
+```
+
+```text
 deny Engine -> Manager
 ```
 

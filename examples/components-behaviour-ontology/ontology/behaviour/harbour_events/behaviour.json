@@ -1,21 +1,27 @@
 {
   "codebase": "harbour_events",
-  "components_sha256": "a189be4b2ef67f5fdb3e5227348750217ffb8efe3be5b1394216342f38651cf3",
+  "components_sha256": "54fc7c16178e135c4044069684a1a5b1746856bb93a8919e136336e5b68ba342",
   "counts": {
-    "derive": 10,
+    "derive": 12,
+    "failure": 6,
     "gate": 1,
-    "needs_attention": 0,
-    "operations": 9,
-    "reject": 5,
+    "needs_attention": 3,
+    "operations": 13,
+    "permission": 3,
+    "reject": 8,
     "route": 0,
-    "rules": 17,
+    "rules": 31,
     "sequence": 1,
     "stale": 0
   },
   "data_store": "harbour_events",
-  "domain_sha256": "46f119b69d4ff6445816d4906fd41a6d9e1d7219cde0fb46029f281e79bf5777",
+  "domain_sha256": "a84337cb25a4850741948b716900f4869e18aea6c7db7ee98c8ace96e07ba93c",
   "format": "speccen.ontology.behaviour/1",
-  "needs_attention": [],
+  "needs_attention": [
+    "`CateringManager.Order` at Managers/CateringManager.cs:48: `catch (HttpRequestException)` around `MailAccess.SendCateringNotice` calls no component and does not rethrow.",
+    "`CateringManager.Repeat` at Managers/CateringManager.cs:19 has no authorization attribute; 3 of 4 operations of `ICateringManager` have one.",
+    "`CateringManager.Repeat` at Managers/CateringManager.cs:77: does not look at the result of `CateringAccess.Save`, which can hold a fault."
+  ],
   "operations": [
     {
       "apis": [
@@ -926,6 +932,186 @@
       ]
     },
     {
+      "apis": [
+        "CateringAccess"
+      ],
+      "component": "CateringManager",
+      "explanation": "`CateringManager.Menus` reaches 1 component method. Each caller can use `CateringManager.Menus`, also without a sign-in.",
+      "file": "Managers/CateringManager.cs",
+      "id": "CateringManager.Menus",
+      "in_play": [],
+      "line": 36,
+      "method": "Menus",
+      "rules": [
+        "permission:CateringManager.Menus"
+      ],
+      "steps": [
+        {
+          "call": "CateringManager.Menus->CateringAccess.Menus",
+          "file": "Managers/CateringManager.cs",
+          "line": 36,
+          "rules": [],
+          "steps": [],
+          "to": "CateringAccess.Menus"
+        }
+      ],
+      "tables": []
+    },
+    {
+      "apis": [
+        "CateringAccess",
+        "MailAccess"
+      ],
+      "component": "CateringManager",
+      "explanation": "`CateringManager.Order` reaches 2 component methods. When `CateringAccess.Save` returns a fault, `CateringManager.Order` returns it to its caller. `CateringManager.Order` returns early when `saved.IsFault` is true. Then it does not call `MailAccess.SendCateringNotice`. When `MailAccess.SendCateringNotice` throws `HttpRequestException`, `CateringManager.Order` ignores it and continues. `CateringManager.Order` runs only when `user.IsAuthenticated` is true. If not, the caller gets `NotAuthorized`.",
+      "file": "Managers/CateringManager.cs",
+      "id": "CateringManager.Order",
+      "in_play": [],
+      "line": 38,
+      "method": "Order",
+      "rules": [
+        "failure:CateringManager.Order->CateringAccess.Save@fault",
+        "reject:CateringManager.Order#8ed6cac6",
+        "failure:CateringManager.Order->MailAccess.SendCateringNotice@exception#91fe0980",
+        "permission:CateringManager.Order#64dc0941"
+      ],
+      "steps": [
+        {
+          "call": "CateringManager.Order->CateringAccess.Save",
+          "file": "Managers/CateringManager.cs",
+          "line": 40,
+          "rules": [
+            "failure:CateringManager.Order->CateringAccess.Save@fault"
+          ],
+          "steps": [],
+          "to": "CateringAccess.Save"
+        },
+        {
+          "condition": "saved.IsFault",
+          "exit": "return",
+          "file": "Managers/CateringManager.cs",
+          "line": 41,
+          "rules": [
+            "reject:CateringManager.Order#8ed6cac6"
+          ]
+        },
+        {
+          "call": "CateringManager.Order->MailAccess.SendCateringNotice",
+          "file": "Managers/CateringManager.cs",
+          "line": 46,
+          "rules": [
+            "failure:CateringManager.Order->MailAccess.SendCateringNotice@exception#91fe0980"
+          ],
+          "steps": [],
+          "to": "MailAccess.SendCateringNotice"
+        }
+      ],
+      "tables": []
+    },
+    {
+      "apis": [
+        "CateringAccess"
+      ],
+      "component": "CateringManager",
+      "explanation": "`CateringManager.ChangeMenu` reaches 2 component methods. When `CateringAccess.Find` returns a fault, `CateringManager.ChangeMenu` returns it to its caller. `CateringManager.ChangeMenu` returns early when `found.IsFault` is true. Then it does not call `CateringAccess.Save`. `CateringManager.ChangeMenu` passes `found.Value! with { Menu = menu }` to `CateringAccess.Save` as `order`. The caller calculates the value. When `CateringAccess.Save` returns a fault, `CateringManager.ChangeMenu` returns `CateringFault.MenuNotAvailable`. `CateringManager.ChangeMenu` runs only when `user.Role == \"Planner\"` is true. If not, the caller gets `NotAuthorized`.",
+      "file": "Managers/CateringManager.cs",
+      "id": "CateringManager.ChangeMenu",
+      "in_play": [],
+      "line": 57,
+      "method": "ChangeMenu",
+      "rules": [
+        "failure:CateringManager.ChangeMenu->CateringAccess.Find@fault",
+        "reject:CateringManager.ChangeMenu#634ceb5c",
+        "derive:CateringManager.ChangeMenu->CateringAccess.Save.order",
+        "failure:CateringManager.ChangeMenu->CateringAccess.Save@fault",
+        "permission:CateringManager.ChangeMenu#97610c68"
+      ],
+      "steps": [
+        {
+          "call": "CateringManager.ChangeMenu->CateringAccess.Find",
+          "file": "Managers/CateringManager.cs",
+          "line": 59,
+          "rules": [
+            "failure:CateringManager.ChangeMenu->CateringAccess.Find@fault"
+          ],
+          "steps": [],
+          "to": "CateringAccess.Find"
+        },
+        {
+          "condition": "found.IsFault",
+          "exit": "return",
+          "file": "Managers/CateringManager.cs",
+          "line": 60,
+          "rules": [
+            "reject:CateringManager.ChangeMenu#634ceb5c"
+          ]
+        },
+        {
+          "call": "CateringManager.ChangeMenu->CateringAccess.Save",
+          "file": "Managers/CateringManager.cs",
+          "line": 63,
+          "rules": [
+            "derive:CateringManager.ChangeMenu->CateringAccess.Save.order",
+            "failure:CateringManager.ChangeMenu->CateringAccess.Save@fault"
+          ],
+          "steps": [],
+          "to": "CateringAccess.Save"
+        }
+      ],
+      "tables": []
+    },
+    {
+      "apis": [
+        "CateringAccess"
+      ],
+      "component": "CateringManager",
+      "explanation": "`CateringManager.Repeat` reaches 2 component methods. When `CateringAccess.Find` returns a fault, `CateringManager.Repeat` throws `InvalidOperationException`. `CateringManager.Repeat` throws `InvalidOperationException` when `found.IsFault` is true. Then it does not call `CateringAccess.Save`. `CateringManager.Repeat` passes `found.Value! with { EventId = nextEventId }` to `CateringAccess.Save` as `order`. The caller calculates the value. When `CateringAccess.Save` returns a fault, `CateringManager.Repeat` ignores it and continues.",
+      "file": "Managers/CateringManager.cs",
+      "id": "CateringManager.Repeat",
+      "in_play": [],
+      "line": 70,
+      "method": "Repeat",
+      "rules": [
+        "failure:CateringManager.Repeat->CateringAccess.Find@fault",
+        "reject:CateringManager.Repeat#634ceb5c",
+        "derive:CateringManager.Repeat->CateringAccess.Save.order",
+        "failure:CateringManager.Repeat->CateringAccess.Save@fault"
+      ],
+      "steps": [
+        {
+          "call": "CateringManager.Repeat->CateringAccess.Find",
+          "file": "Managers/CateringManager.cs",
+          "line": 72,
+          "rules": [
+            "failure:CateringManager.Repeat->CateringAccess.Find@fault"
+          ],
+          "steps": [],
+          "to": "CateringAccess.Find"
+        },
+        {
+          "condition": "found.IsFault",
+          "exit": "throw",
+          "file": "Managers/CateringManager.cs",
+          "line": 73,
+          "rules": [
+            "reject:CateringManager.Repeat#634ceb5c"
+          ]
+        },
+        {
+          "call": "CateringManager.Repeat->CateringAccess.Save",
+          "file": "Managers/CateringManager.cs",
+          "line": 77,
+          "rules": [
+            "derive:CateringManager.Repeat->CateringAccess.Save.order",
+            "failure:CateringManager.Repeat->CateringAccess.Save@fault"
+          ],
+          "steps": [],
+          "to": "CateringAccess.Save"
+        }
+      ],
+      "tables": []
+    },
+    {
       "apis": [],
       "component": "CheckInManager",
       "explanation": "`CheckInManager.CheckIn` reaches 3 component methods. `CheckInManager.CheckIn` passes `holder` to `PersonAccess.Find` as `personId`. The value comes from `BookingAccess.Holder`. It reaches the tables `booking.booking`, `booking.check_in` and `core.person`. 5 domain rules and 8 data-store constraints are in play.",
@@ -1448,6 +1634,86 @@
       "statement": null
     },
     {
+      "argument": "found.Value! with { Menu = menu }",
+      "dsl_gap": "`with` has no certain form in the DSL.",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 63,
+          "provenance": "declared",
+          "source": "code",
+          "text": "found.Value! with { Menu = menu }"
+        }
+      ],
+      "explanation": "`CateringManager.ChangeMenu` passes `found.Value! with { Menu = menu }` to `CateringAccess.Save` as `order`. The caller calculates the value.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CateringManager.ChangeMenu",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.ChangeMenu->CateringAccess.Save",
+          "type": "call"
+        },
+        {
+          "ref": "CateringAccess",
+          "type": "component"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "derive:CateringManager.ChangeMenu->CateringAccess.Save.order",
+      "kind": "derive",
+      "parameter": "order",
+      "provenance": "declared",
+      "source": null,
+      "statement": null
+    },
+    {
+      "argument": "found.Value! with { EventId = nextEventId }",
+      "dsl_gap": "`with` has no certain form in the DSL.",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 77,
+          "provenance": "declared",
+          "source": "code",
+          "text": "found.Value! with { EventId = nextEventId }"
+        }
+      ],
+      "explanation": "`CateringManager.Repeat` passes `found.Value! with { EventId = nextEventId }` to `CateringAccess.Save` as `order`. The caller calculates the value.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CateringManager.Repeat",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.Repeat->CateringAccess.Save",
+          "type": "call"
+        },
+        {
+          "ref": "CateringAccess",
+          "type": "component"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "derive:CateringManager.Repeat->CateringAccess.Save.order",
+      "kind": "derive",
+      "parameter": "order",
+      "provenance": "declared",
+      "source": null,
+      "statement": null
+    },
+    {
       "argument": "holder",
       "dsl": "on CheckInManager.CheckIn\ncall holder = BookingAccess.Holder\ncall PersonAccess.Find(personId: holder)",
       "enforced_at": [
@@ -1656,6 +1922,257 @@
       "statement": null
     },
     {
+      "call": "CateringAccess.Find",
+      "does": "return",
+      "dsl": "on CateringManager.ChangeMenu\ncall CateringAccess.Find\n  on fault:\n    return fault",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 60,
+          "provenance": "declared",
+          "source": "code",
+          "text": "returns the fault"
+        }
+      ],
+      "explanation": "When `CateringAccess.Find` returns a fault, `CateringManager.ChangeMenu` returns it to its caller.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CateringManager.ChangeMenu",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.ChangeMenu->CateringAccess.Find",
+          "type": "call"
+        },
+        {
+          "ref": "CateringAccess",
+          "type": "component"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "failure:CateringManager.ChangeMenu->CateringAccess.Find@fault",
+      "kind": "failure",
+      "on": "fault",
+      "provenance": "declared",
+      "statement": null,
+      "types": []
+    },
+    {
+      "call": "CateringAccess.Save",
+      "does": "translate",
+      "dsl": "on CateringManager.ChangeMenu\ncall CateringAccess.Save\n  on fault:\n    return CateringFault.MenuNotAvailable",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 64,
+          "provenance": "declared",
+          "source": "code",
+          "text": "translates the fault"
+        }
+      ],
+      "explanation": "When `CateringAccess.Save` returns a fault, `CateringManager.ChangeMenu` returns `CateringFault.MenuNotAvailable`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CateringManager.ChangeMenu",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.ChangeMenu->CateringAccess.Save",
+          "type": "call"
+        },
+        {
+          "ref": "CateringAccess",
+          "type": "component"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "failure:CateringManager.ChangeMenu->CateringAccess.Save@fault",
+      "kind": "failure",
+      "on": "fault",
+      "provenance": "declared",
+      "statement": null,
+      "to": "CateringFault.MenuNotAvailable",
+      "types": []
+    },
+    {
+      "call": "CateringAccess.Save",
+      "does": "return",
+      "dsl": "on CateringManager.Order\ncall CateringAccess.Save\n  on fault:\n    return fault",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 41,
+          "provenance": "declared",
+          "source": "code",
+          "text": "returns the fault"
+        }
+      ],
+      "explanation": "When `CateringAccess.Save` returns a fault, `CateringManager.Order` returns it to its caller.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CateringManager.Order",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.Order->CateringAccess.Save",
+          "type": "call"
+        },
+        {
+          "ref": "CateringAccess",
+          "type": "component"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "failure:CateringManager.Order->CateringAccess.Save@fault",
+      "kind": "failure",
+      "on": "fault",
+      "provenance": "declared",
+      "statement": null,
+      "types": []
+    },
+    {
+      "call": "MailAccess.SendCateringNotice",
+      "does": "ignore",
+      "dsl": "on CateringManager.Order\ncall MailAccess.SendCateringNotice\n  on exception HttpRequestException:\n    ignore",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 48,
+          "provenance": "declared",
+          "source": "code",
+          "text": "ignores the exception"
+        }
+      ],
+      "explanation": "When `MailAccess.SendCateringNotice` throws `HttpRequestException`, `CateringManager.Order` ignores it and continues.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CateringManager.Order",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.Order->MailAccess.SendCateringNotice",
+          "type": "call"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        },
+        {
+          "ref": "MailAccess",
+          "type": "component"
+        }
+      ],
+      "id": "failure:CateringManager.Order->MailAccess.SendCateringNotice@exception#91fe0980",
+      "kind": "failure",
+      "on": "exception",
+      "provenance": "declared",
+      "statement": null,
+      "types": [
+        "HttpRequestException"
+      ]
+    },
+    {
+      "call": "CateringAccess.Find",
+      "does": "translate",
+      "dsl": "on CateringManager.Repeat\ncall CateringAccess.Find\n  on fault:\n    throw InvalidOperationException",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 73,
+          "provenance": "declared",
+          "source": "code",
+          "text": "translates the fault"
+        }
+      ],
+      "explanation": "When `CateringAccess.Find` returns a fault, `CateringManager.Repeat` throws `InvalidOperationException`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CateringManager.Repeat",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.Repeat->CateringAccess.Find",
+          "type": "call"
+        },
+        {
+          "ref": "CateringAccess",
+          "type": "component"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "failure:CateringManager.Repeat->CateringAccess.Find@fault",
+      "kind": "failure",
+      "on": "fault",
+      "provenance": "declared",
+      "statement": null,
+      "throws": true,
+      "to": "InvalidOperationException",
+      "types": []
+    },
+    {
+      "call": "CateringAccess.Save",
+      "does": "ignore",
+      "dsl": "on CateringManager.Repeat\ncall CateringAccess.Save\n  on fault:\n    ignore",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 77,
+          "provenance": "declared",
+          "source": "code",
+          "text": "ignores the fault"
+        }
+      ],
+      "explanation": "When `CateringAccess.Save` returns a fault, `CateringManager.Repeat` ignores it and continues.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CateringManager.Repeat",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.Repeat->CateringAccess.Save",
+          "type": "call"
+        },
+        {
+          "ref": "CateringAccess",
+          "type": "component"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "failure:CateringManager.Repeat->CateringAccess.Save@fault",
+      "kind": "failure",
+      "on": "fault",
+      "provenance": "declared",
+      "statement": null,
+      "types": []
+    },
+    {
       "calls": [
         "BillingManager.Invoice"
       ],
@@ -1699,6 +2216,104 @@
         "provenance": "inferred",
         "text": "A free booking gets no invoice."
       }
+    },
+    {
+      "condition": "user.Role == \"Planner\"",
+      "dsl": "on CateringManager.ChangeMenu\nrequire user.Role == \"Planner\" else NotAuthorized",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 15,
+          "provenance": "declared",
+          "source": "code",
+          "text": "[Authorize(Roles = \"Planner\")]"
+        }
+      ],
+      "explanation": "`CateringManager.ChangeMenu` runs only when `user.Role == \"Planner\"` is true. If not, the caller gets `NotAuthorized`.",
+      "family": "integration",
+      "governs": [
+        {
+          "provenance": "inferred",
+          "reason": "the framework enforces the attribute; the code does not show the check",
+          "ref": "CateringManager.ChangeMenu",
+          "type": "operation"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "permission:CateringManager.ChangeMenu#97610c68",
+      "kind": "permission",
+      "operation": "CateringManager.ChangeMenu",
+      "outcome": "NotAuthorized",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "anonymous": true,
+      "dsl": "allow Anyone -> CateringManager.Menus",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 9,
+          "provenance": "declared",
+          "source": "code",
+          "text": "[AllowAnonymous]"
+        }
+      ],
+      "explanation": "Each caller can use `CateringManager.Menus`, also without a sign-in.",
+      "family": "integration",
+      "governs": [
+        {
+          "provenance": "inferred",
+          "reason": "the framework enforces the attribute; the code does not show the check",
+          "ref": "CateringManager.Menus",
+          "type": "operation"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "permission:CateringManager.Menus",
+      "kind": "permission",
+      "operation": "CateringManager.Menus",
+      "provenance": "declared",
+      "statement": null
+    },
+    {
+      "condition": "user.IsAuthenticated",
+      "dsl": "on CateringManager.Order\nrequire user.IsAuthenticated else NotAuthorized",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 12,
+          "provenance": "declared",
+          "source": "code",
+          "text": "[Authorize]"
+        }
+      ],
+      "explanation": "`CateringManager.Order` runs only when `user.IsAuthenticated` is true. If not, the caller gets `NotAuthorized`.",
+      "family": "integration",
+      "governs": [
+        {
+          "provenance": "inferred",
+          "reason": "the framework enforces the attribute; the code does not show the check",
+          "ref": "CateringManager.Order",
+          "type": "operation"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "permission:CateringManager.Order#64dc0941",
+      "kind": "permission",
+      "operation": "CateringManager.Order",
+      "outcome": "NotAuthorized",
+      "provenance": "declared",
+      "statement": null
     },
     {
       "attribute": "[Range(1, 10)]",
@@ -1812,6 +2427,126 @@
         "SeatingEngine.Assign"
       ],
       "throws": "ArgumentException"
+    },
+    {
+      "condition": "found.IsFault",
+      "dsl": "on CateringManager.ChangeMenu\nrequire !found.IsFault else return found.Fault",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 60,
+          "provenance": "declared",
+          "source": "code",
+          "text": "found.IsFault"
+        }
+      ],
+      "explanation": "`CateringManager.ChangeMenu` returns early when `found.IsFault` is true. Then it does not call `CateringAccess.Save`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CateringManager.ChangeMenu",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.ChangeMenu->CateringAccess.Save",
+          "type": "call"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "reject:CateringManager.ChangeMenu#634ceb5c",
+      "kind": "reject",
+      "links": [],
+      "provenance": "declared",
+      "returns": "found.Fault!",
+      "statement": null,
+      "stops": [
+        "CateringAccess.Save"
+      ],
+      "throws": null
+    },
+    {
+      "condition": "saved.IsFault",
+      "dsl": "on CateringManager.Order\nrequire !saved.IsFault else return saved.Fault",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 41,
+          "provenance": "declared",
+          "source": "code",
+          "text": "saved.IsFault"
+        }
+      ],
+      "explanation": "`CateringManager.Order` returns early when `saved.IsFault` is true. Then it does not call `MailAccess.SendCateringNotice`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CateringManager.Order",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.Order->MailAccess.SendCateringNotice",
+          "type": "call"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "reject:CateringManager.Order#8ed6cac6",
+      "kind": "reject",
+      "links": [],
+      "provenance": "declared",
+      "returns": "saved.Fault!",
+      "statement": null,
+      "stops": [
+        "MailAccess.SendCateringNotice"
+      ],
+      "throws": null
+    },
+    {
+      "condition": "found.IsFault",
+      "dsl": "on CateringManager.Repeat\nrequire !found.IsFault else throw InvalidOperationException",
+      "enforced_at": [
+        {
+          "file": "Managers/CateringManager.cs",
+          "line": 73,
+          "provenance": "declared",
+          "source": "code",
+          "text": "found.IsFault"
+        }
+      ],
+      "explanation": "`CateringManager.Repeat` throws `InvalidOperationException` when `found.IsFault` is true. Then it does not call `CateringAccess.Save`.",
+      "family": "integration",
+      "governs": [
+        {
+          "ref": "CateringManager.Repeat",
+          "type": "operation"
+        },
+        {
+          "provenance": "declared",
+          "ref": "CateringManager.Repeat->CateringAccess.Save",
+          "type": "call"
+        },
+        {
+          "ref": "CateringManager",
+          "type": "component"
+        }
+      ],
+      "id": "reject:CateringManager.Repeat#634ceb5c",
+      "kind": "reject",
+      "links": [],
+      "provenance": "declared",
+      "returns": null,
+      "statement": null,
+      "stops": [
+        "CateringAccess.Save"
+      ],
+      "throws": "InvalidOperationException"
     },
     {
       "attribute": "[Range(0.01, 100000)]",
@@ -2135,6 +2870,69 @@
       "from": "BookingsController.Post",
       "line": 21,
       "to": "BookingManager.Book"
+    },
+    {
+      "calls": [
+        "call:CateringManager.ChangeMenu->CateringAccess.Find"
+      ],
+      "file": "Managers/CateringManager.cs",
+      "from": "CateringManager.ChangeMenu",
+      "line": 59,
+      "to": "CateringAccess.Find"
+    },
+    {
+      "calls": [
+        "call:CateringManager.ChangeMenu->CateringAccess.Save"
+      ],
+      "file": "Managers/CateringManager.cs",
+      "from": "CateringManager.ChangeMenu",
+      "line": 63,
+      "to": "CateringAccess.Save"
+    },
+    {
+      "calls": [
+        "call:CateringManager.Menus->CateringAccess.Menus"
+      ],
+      "file": "Managers/CateringManager.cs",
+      "from": "CateringManager.Menus",
+      "line": 36,
+      "to": "CateringAccess.Menus"
+    },
+    {
+      "calls": [
+        "call:CateringManager.Order->CateringAccess.Save"
+      ],
+      "file": "Managers/CateringManager.cs",
+      "from": "CateringManager.Order",
+      "line": 40,
+      "to": "CateringAccess.Save"
+    },
+    {
+      "calls": [
+        "call:CateringManager.Order->MailAccess.SendCateringNotice"
+      ],
+      "file": "Managers/CateringManager.cs",
+      "from": "CateringManager.Order",
+      "line": 46,
+      "to": "MailAccess.SendCateringNotice"
+    },
+    {
+      "calls": [
+        "call:CateringManager.Repeat->CateringAccess.Find"
+      ],
+      "file": "Managers/CateringManager.cs",
+      "from": "CateringManager.Repeat",
+      "line": 72,
+      "to": "CateringAccess.Find"
+    },
+    {
+      "calls": [
+        "call:CateringManager.Repeat->CateringAccess.Save"
+      ],
+      "file": "Managers/CateringManager.cs",
+      "from": "CateringManager.Repeat",
+      "line": 77,
+      "to": "CateringAccess.Save"
     },
     {
       "calls": [

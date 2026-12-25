@@ -650,7 +650,7 @@ console.log(JSON.stringify({ ids, boxes, placed: Layout.place(graph, boxes), mar
                          "Task Cancel(long bookingId)")
         declared = [c["name"] for c in sample["components"]
                     if c.get("contract") and {x.get("provenance") for x in c["contract"]} == {"declared"}]
-        self.assertEqual(len(declared), 14, declared)
+        self.assertEqual(len(declared), 16, declared)
         ctrl = contract(sample, "BookingsController")
         self.assertEqual(sorted(x.get("name") for x in ctrl), ["CheckIn", "Delete", "Post"])
         self.assertEqual({x.get("provenance") for x in ctrl}, {"inferred"})
@@ -1038,7 +1038,7 @@ console.log(JSON.stringify(out));""")
         self.assertNotIn("Click an operation", page)
         sample = json.loads(SAMPLE_JSON.read_text(encoding="utf-8"))
         mc = sample.get("method_chains") or {}
-        self.assertEqual(len(mc), 37)
+        self.assertEqual(len(mc), 45)
         self.assertLessEqual({"BookingAccess.AssignSeats", "EventAccess.FreeSeats"},
                              set((mc.get("SeatingEngine.Assign") or {}).get("reaches", [])))
         maker = load(SAMPLE / "make_sample.py", "components_make_sample_sidebar")

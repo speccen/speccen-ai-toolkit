@@ -12,7 +12,7 @@ description: "Components layer of harbour_events: components by role, operations
 
 Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_events/summary.md).
 
-17 components, 9 operations, 30 calls, 15 data links, 2 API links, 25 models. Provenance: `declared` read from the code; `inferred` by a rule or convention (reason given); `certified` confirmed in `certified.json`.
+19 components, 13 operations, 37 calls, 15 data links, 3 API links, 28 models. Provenance: `declared` read from the code; `inferred` by a rule or convention (reason given); `certified` confirmed in `certified.json`.
 
 ## Components by role
 
@@ -29,6 +29,7 @@ Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_e
 |---|---|---:|---:|---|
 | [`BillingManager`](components/BillingManager.md) | inferred: name ends in Manager | 3 | 3 | `Managers/BillingManager.cs:14` |
 | [`BookingManager`](components/BookingManager.md) | inferred: name ends in Manager | 3 | 3 | `Managers/BookingManager.cs:15` |
+| [`CateringManager`](components/CateringManager.md) | inferred: name ends in Manager | 4 | 4 | `Managers/CateringManager.cs:23` |
 | [`CheckInManager`](components/CheckInManager.md) | inferred: name ends in Manager | 1 | 1 | `Managers/CheckInManager.cs:10` |
 | [`EventManager`](components/EventManager.md) | inferred: name ends in Manager | 2 | 2 | `Managers/EventManager.cs:13` |
 
@@ -46,9 +47,10 @@ Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_e
 |---|---|---:|---:|---|
 | [`BillingAccess`](components/BillingAccess.md) | inferred: name ends in Access | 0 | 3 | `Access/BillingAccess.cs:13` |
 | [`BookingAccess`](components/BookingAccess.md) | inferred: name ends in Access | 0 | 7 | `Access/BookingAccess.cs:17` |
+| [`CateringAccess`](components/CateringAccess.md) | inferred: name ends in Access | 0 | 3 | `Access/CateringAccess.cs:14` |
 | [`EventAccess`](components/EventAccess.md) | inferred: name ends in Access | 0 | 4 | `Access/EventAccess.cs:14` |
 | [`HarbourDbContext`](components/HarbourDbContext.md) | declared: derives from DbContext | 0 | 0 | `Data/HarbourDbContext.cs:5` |
-| [`MailAccess`](components/MailAccess.md) | inferred: name ends in Access | 0 | 1 | `Access/MailAccess.cs:11` |
+| [`MailAccess`](components/MailAccess.md) | inferred: name ends in Access | 0 | 2 | `Access/MailAccess.cs:12` |
 | [`PaymentGatewayAccess`](components/PaymentGatewayAccess.md) | inferred: name ends in Access | 0 | 2 | `Access/PaymentGatewayAccess.cs:12` |
 | [`PersonAccess`](components/PersonAccess.md) | inferred: name ends in Access | 0 | 1 | `Access/PersonAccess.cs:10` |
 
@@ -68,6 +70,10 @@ Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_e
 | [`BookingManager.Book`](components/BookingManager.md#book) | [`BookRequest`](models/BookRequest.md) | [`BookingDto`](models/BookingDto.md) | 13 methods | `billing.invoice`, `billing.invoice_line`, `booking.booking`, `booking.booking_line`, `booking.seat_assignment`, `core.Speakers`, `events.seat`, `events.ticket_type` | MailAccess |
 | [`BookingManager.Cancel`](components/BookingManager.md#cancel) | — | — | 1 method | `booking.booking` | — |
 | [`BookingManager.JoinWaitlist`](components/BookingManager.md#joinwaitlist) | — | — | 1 method | `booking.waitlist_entry` | — |
+| [`CateringManager.Menus`](components/CateringManager.md#menus) | — | — | 1 method | — | CateringAccess |
+| [`CateringManager.Order`](components/CateringManager.md#order) | [`CateringOrder`](models/CateringOrder.md) | [`Outcome`](models/Outcome.md), [`CateringOrder`](models/CateringOrder.md) | 2 methods | — | CateringAccess, MailAccess |
+| [`CateringManager.ChangeMenu`](components/CateringManager.md#changemenu) | — | [`Outcome`](models/Outcome.md), [`CateringOrder`](models/CateringOrder.md) | 2 methods | — | CateringAccess |
+| [`CateringManager.Repeat`](components/CateringManager.md#repeat) | — | — | 2 methods | — | CateringAccess |
 | [`CheckInManager.CheckIn`](components/CheckInManager.md#checkin) | — | — | 3 methods | `booking.booking`, `booking.check_in`, `core.person` | — |
 | [`EventManager.ListUpcoming`](components/EventManager.md#listupcoming) | — | [`SessionSummaryDto`](models/SessionSummaryDto.md) | 2 methods | `events.session` | — |
 | [`EventManager.Publish`](components/EventManager.md#publish) | — | — | 1 method | `events.event` | — |
@@ -96,6 +102,7 @@ Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_e
 
 | Component | API | Host | Provenance |
 |---|---|---|---|
+| [`CateringAccess`](components/CateringAccess.md) | `CateringAccess` | api.caterer.example | declared: typed client registered at Program.cs:27 |
 | [`MailAccess`](components/MailAccess.md) | `MailAccess` | — | declared: typed client registered at Program.cs:25; base address not a literal in code |
 | [`PaymentGatewayAccess`](components/PaymentGatewayAccess.md) | `PaymentGateway` | api.payments.example | declared: CreateClient("PaymentGateway") at Access/PaymentGatewayAccess.cs:18 |
 
@@ -143,8 +150,11 @@ Types exchanged between components, those reachable from them through properties
 |---|---|---:|---|---|---|
 | [`BookingDto`](models/BookingDto.md) | class | 6 | `BookingAccess.Create`, `BookingManager.Book`, `BookingsController.Post` | [`Booking`](models/Booking.md) (declared) | `Contracts/BookingContracts.cs:10` |
 | [`BookingLineDto`](models/BookingLineDto.md) | class | 3 | `BillingAccess.CreateInvoice`, `BookingAccess.Lines` | [`BookingLine`](models/BookingLine.md) (inferred) | `Contracts/BookingContracts.cs:29` |
+| [`CateringFault`](models/CateringFault.md) | record | 1 | — | — | `Contracts/CateringContracts.cs:7` |
+| [`CateringOrder`](models/CateringOrder.md) | record | 3 | `CateringAccess.Find`, `CateringAccess.Save`, `CateringManager.ChangeMenu`, `CateringManager.Order` | — | `Contracts/CateringContracts.cs:4` |
 | [`InvoiceDto`](models/InvoiceDto.md) | class | 5 | `BillingAccess.CreateInvoice`, `InvoicingEngine.Compose`, `MailAccess.SendInvoice` | [`Invoice`](models/Invoice.md) (declared) | `Contracts/BillingContracts.cs:5` |
 | [`InvoiceLineDto`](models/InvoiceLineDto.md) | class | 3 | — | [`InvoiceLine`](models/InvoiceLine.md) (inferred) | `Contracts/BillingContracts.cs:20` |
+| [`Outcome`](models/Outcome.md) | record | 3 | `CateringAccess.Find`, `CateringAccess.Save`, `CateringManager.ChangeMenu`, `CateringManager.Order` | — | `Contracts/CateringContracts.cs:13` |
 | [`PaymentReceipt`](models/PaymentReceipt.md) | class | 2 | `BillingAccess.AddPayment`, `BillingManager.RecordPayment`, `PaymentGatewayAccess.Capture` | — | `Contracts/BillingContracts.cs:35` |
 | [`SessionSummaryDto`](models/SessionSummaryDto.md) | record | 4 | `EventAccess.SessionsAfter`, `EventManager.ListUpcoming`, `EventsController.Upcoming` | — | `Contracts/EventContracts.cs:4` |
 

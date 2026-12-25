@@ -100,6 +100,15 @@ def without_dsl(rules):
 
 
 def behaviour_snapshot(model):
+    """The records of the five kinds that existed when the snapshot was made."""
+    later = {r["id"] for r in model["rules"] if r["kind"] in ("failure", "permission")}
+
+    def earlier(x):
+        if isinstance(x, dict):
+            return {k: [i for i in v if i not in later] if k == "rules" else earlier(v) for k, v in x.items()}
+        return [earlier(i) for i in x] if isinstance(x, list) else x
+
+    model = dict(model, rules=[r for r in model["rules"] if r["id"] not in later], operations=earlier(model["operations"]))
     return {"rules": without_dsl(model["rules"]),
             "operations": [{"id": o["id"], "rules": o["rules"], "tables": o["tables"], "apis": o["apis"], "in_play": o["in_play"],
                             "steps": strip_state(o["steps"])} for o in model["operations"]]}

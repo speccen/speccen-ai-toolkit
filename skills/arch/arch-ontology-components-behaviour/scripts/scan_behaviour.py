@@ -9,16 +9,19 @@ _members, Source, TYPE_DECL, _locals, _parts, …), so every layer reads C# the 
 changed. A fact is reported only where a pattern states it with certainty, at its file:line. Facts:
 
   types       per type: kind, file, line, bases, receivers (field and constructor-dependency names →
-              type), methods (name, line, public, parameters)
+              type), methods (name, line, public, parameters); `fault` is the member that shows a fault in a
+              result; `access` has the authorization attributes of the type, and `access` of a method its own
   methods     per method with a body:
                 sites    every `<receiver>.<Member>(…)` on a field or dependency, and every call of an
                          own method, with its arguments (literal, parameter, local-from-call,
                          expression, other), the innermost if / else / switch branch around it, and
-                         the try / catch / finally part it sits in
+                         the try / catch / finally part it sits in; `use` says what the method does with
+                         the result: ignored, returned, translated or other
                 chains   if / else if / else chains and switch statements, with each branch's condition;
                          `falls_through` on a case label that runs the code of the next label
                 exits    guard clauses `if (…) throw new X(…);` and `if (…) return …;`
-                tries    try statements with their catch clauses (type, filter, rethrow) and finally block
+                tries    try statements with their catch clauses (type, filter, rethrow) and finally block;
+                         `does` on a catch says how a block with only log calls ends
                 a site, an exit, a try and a chain have a `path`: the conditions around and before
                          them (../../csharp_path.py), without the exits above, which have their own rule;
                          `more` on a try is the line of a `throw` or a `try` in its try block, and on a catch
@@ -41,6 +44,14 @@ RETURN = re.compile(r"\s*\{?\s*return\b")
 VALIDATOR = re.compile(r"\bAbstractValidator\s*<\s*(?P<model>[\w.]+)\s*>")
 RULE_FOR = re.compile(r"\bRuleFor\s*\(")
 CONFIGURE_AWAIT = re.compile(r"\.\s*ConfigureAwait\s*\(\s*(?:true|false)\s*\)$")
+SHOWS_A_FAULT = "IsFault|IsFaulted|HasFault|IsFailure|IsFailed|IsError|HasError"
+SHOWS_SUCCESS = "IsSuccess|IsOk|Succeeded"
+A_FAULT = "Fault|Faults|Error|Errors"  # the property that holds the fault itself
+FAULT_TEST = re.compile(rf"(?P<not>!\s*)?(?P<name>\w+)\s*\.\s*(?:(?P<bad>{SHOWS_A_FAULT})|(?P<good>{SHOWS_SUCCESS})|(?:{A_FAULT})\s*(?:!=|is\s+not)\s*null)"
+                        r"(?:\s*(?:==|is)\s*(?P<value>true|false))?")
+ACCESS = {"Authorize", "AllowAnonymous"}
+LOG_CALL = re.compile(r"(?:await\s+)?(?:(?:this\s*\.\s*)?\w*(?:log|logger)\s*\.\s*\w+|(?:Console(?:\s*\.\s*(?:Error|Out))?|Debug|Trace)\s*\.\s*Write\w*)\s*\(", re.I)
+CONTROL = re.compile(r"\b(?:return|throw|break|continue|goto|yield)\b")
 LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?[mMdDfFlL]?|true|false|null')
 
 
@@ -53,6 +64,7 @@ def _load_domain():
 
 DOM = _load_domain()
 CS = DOM.CS
+INVOKE = re.compile(DOM.INVOKE.pattern.replace("(?P<recv>", r"(?:this\s*\.\s*)?(?P<recv>", 1))  # also `this._orders.Save(…)`
 _skip_ws, _word_at, _chains, _squash = DOM._skip_ws, DOM._word_at, DOM._chains, DOM._squash
 
 
@@ -106,13 +118,13 @@ def _is_call(s, start, stop, site):
         elif s[stop - 1:stop] == "!":
             stop -= 1
         else:
-            return start == site["offset"] and stop == site["close"] + 1
+            return start == site["start"] and stop == site["close"] + 1
 
 
 def _waits(s, span, site, stop):
     """Whether the method waits for the result of a call before the offset `stop`."""
-    start = DOM._header(s, site["offset"], span[0])
-    before = s[start:site["offset"]]
+    start = DOM._header(s, site["start"], span[0])
+    before = s[start:site["start"]]
     if re.search(r"\bawait\b", before) or re.match(r"\s*\.\s*(?:Wait|Result|GetAwaiter)\b", s[site["close"] + 1:stop]):
         return True
     m = re.search(r"([A-Za-z_]\w*)\s*=\s*$", before)
@@ -408,7 +420,7 @@ def _hidden(src, part, span, params, receivers, sites, names, given):
         tail = DOM.PATH.window(s, part[0], m.start(), 400).split(";")[-1]
         chain = ROOT.search(tail)
         if chain and m.start() - len(tail) + chain.start(1) in known and (chain[1] in mine or m["name"] not in RUNS_A_DELEGATE) and (
-                re.fullmatch(r"@?\w+\s*\.\s*", chain[0]) or m["name"] in ON_A_RESULT):
+                re.fullmatch(r"(?:this\s*\.\s*)?@?\w+\s*\.\s*", chain[0]) or m["name"] in ON_A_RESULT):
             continue  # the call of the site itself, or a call of .NET on its result
         if not re.search(r"\.\s*$", before):
             other = m.start()  # a method of the class or of a base class
@@ -581,17 +593,173 @@ def _conditional(src, brace, close, name, offset):
     return bool(DOM.Body(src, (around[1], CS.match_brace(s, around[1]))).path(offset))
 
 
+def _next(s, k):
+    return _skip_ws(s, k, len(s))
+
+
+def _statements(s, start):
+    """The statements of a block, or the one statement, from an offset on: (start, end) of each, without the `;`. None
+    when one has a block of its own."""
+    k = _next(s, start)
+    if s[k:k + 1] != "{":
+        end = DOM._statement_end(s, k, len(s))
+        return None if "{" in s[k:end] or s[end:end + 1] != ";" else [(k, end)]
+    out, stop = [], CS.match_brace(s, k)
+    k = _next(s, k + 1)
+    while k < stop:
+        end = DOM._statement_end(s, k, stop)
+        if s[end:end + 1] != ";" or re.match(r"(?:if|for|foreach|while|do|switch|try|using|lock|else|fixed|unsafe|checked)\b|\{", s[k:end]):
+            return None
+        out.append((k, end))
+        k = _next(s, end + 1)
+    return out
+
+
+def _only_logs(s, statements, sites):
+    """Whether each of some statements only writes to a log."""
+    for a, b in statements:
+        m = LOG_CALL.match(s, a, b)
+        if not m or CS.match_paren(s, m.end() - 1) != b - 1 or any(a <= x["offset"] < b and not re.match(r"\w*Log(?:ger)?\b", x["receiver_type"] or "") for x in sites):
+            return False
+    return True
+
+
+def _caught(src, start, end, sites):
+    """How a catch block with only log calls ends: {"does": ignore, return or translate, "to"}, or None when it does more."""
+    s = src.struct
+    found = _statements(s, start)
+    if found is None:
+        return None
+    last = s[slice(*found[-1])] if found else ""
+    thrown = re.fullmatch(r"throw(?:\s+(?P<new>new\s+)?(?P<what>[\w.]+)\s*(?P<args>\(.*)?)?\s*", last, re.S)
+    if not _only_logs(s, found[:-1] if thrown else found, sites):
+        return None
+    if not thrown:
+        return {"does": "ignore"}
+    if not thrown["new"]:
+        caught = re.search(r"\bcatch\s*\(\s*[\w.<>]+\s+(\w+)\s*\)\s*(?:when\s*\(.*\)\s*)?$", s[max(0, start - 400):start], re.S)
+        return {"does": "return"} if not thrown["what"] or caught and caught[1] == thrown["what"] and not thrown["args"] else None
+    return {"does": "translate", "to": DOM._short(thrown["what"])}
+
+
+def _use(src, span, site, whole, returns, sites):
+    """What the method does with the result of a call: {"does": ignore, return, translate or other}, with `to`, `throws`,
+    `line` and `more` where they apply. `tests` is the member that the code reads to find a fault. Only certain forms get
+    another word than `other`."""
+    s, a, b = src.struct, site["start"], site["close"] + 1
+    while True:  # the full expression: `await`, brackets, `!` and `ConfigureAwait` do not change the result
+        before, after = s[:a].rstrip(), re.compile(r"\s*(?:\.\s*ConfigureAwait\s*\(\s*(?:true|false)\s*\)|\.\s*GetAwaiter\s*\(\s*\)\s*\.\s*GetResult\s*\(\s*\)|\.\s*Result\b|!(?!=))").match(s, b, span[1])
+        if after:
+            b = after.end()
+        elif re.search(r"(?<![\w.])await$", before):
+            a = len(before) - 5
+        elif before.endswith("(") and s.startswith(")", _next(s, b)) and not re.search(r"(?<!\breturn)(?<!\bawait)(?<=[\w>\])])\s*\($", before):
+            a, b = len(before) - 1, _next(s, b) + 1
+        else:
+            break
+    floor, stop = span[0], _next(s, b)
+    head, other = s[floor:a].rstrip(), {"does": "other"}
+    direct = re.compile(rf"\s*\??\.\s*({SHOWS_A_FAULT}|{SHOWS_SUCCESS})\b").match(s, b)
+    if direct:
+        return dict(other, tests=direct[1])
+    result = CS.short(re.sub(r"^\s*(?:\w+\.)*(?:Value)?Task\s*<(.*)>\s*$", r"\1", returns or "", flags=re.S).strip()) if returns else ""
+    none = result in ("", "void", "Task", "ValueTask")  # the caller gets no result
+    if s[stop:stop + 1] != ";":
+        return other
+    if head == "=>":  # the method is this one expression
+        return {"does": "ignore" if none else "return"}
+    if re.search(r"(?:^|[;{}]|\belse|\bdo)$", head) or re.search(r"\bcase\b[^;{}?]*:$|\bdefault\s*:$", head):
+        return {"does": "ignore"}
+    if head.endswith(")"):  # `if (…) await Save();`
+        k, depth = len(head) - 1, 0
+        while k >= 0:
+            depth += {")": 1, "(": -1}.get(head[k], 0)
+            if not depth:
+                break
+            k -= 1
+        return {"does": "ignore"} if re.search(r"\b(?:if|for|foreach|while|using|lock)\s*$", head[:max(k, 0)]) else other
+    if re.search(r"(?:^|[;{})]|\belse)\s*_\s*=$", head):
+        return {"does": "ignore"}
+    if re.search(r"(?<![\w.@])return$", head):
+        return other if whole.inner(site["offset"]) else {"does": "ignore" if none else "return"}
+    m = re.search(r"(?:^|[;{}])\s*(?:(?:var|[\w.]+(?:\s*<[^;{}=]*>)?\??)\s+)?(\w+)\s*=$", head)
+    if not m or not DOM.declared(s, span, m[1]):
+        return other
+    name = m[1]
+    read = re.compile(rf"(?<![\w.]){name}\s*[?!]?\.\s*({SHOWS_A_FAULT}|{SHOWS_SUCCESS})\b").search(s, stop, span[1])
+    other = dict(other, tests=read[1]) if read else other
+    following = re.compile(rf"(?<![\w.@]){name}\b").search(s, stop, span[1])
+    if not following or _names_again(s, span, name):
+        return other
+    test = next((x for x in re.compile(r"\bif\s*\(").finditer(s, stop, following.start())
+                 if x.end() <= following.start() < CS.match_paren(s, x.end() - 1)), None)
+    if not test or DOM._enclosing(s, span, test.start()) != DOM._enclosing(s, span, a) or CONTROL.search(s, stop, test.start()) \
+            or s[:test.start()].rstrip()[-1] not in ";}" or whole.inner(test.start()) != whole.inner(site["offset"]):
+        return other
+    close = CS.match_paren(s, test.end() - 1)
+    condition = FAULT_TEST.fullmatch(s[test.end():close].strip())
+    if not condition or condition["name"] != name:
+        return other
+    turned = bool(condition["not"]) != (condition["value"] == "false")
+    if turned != bool(condition["good"]):
+        return other  # the block is for a result without a fault
+    found = _statements(s, close + 1)
+    if not found or CONTROL.search(s, found[0][0], found[-1][0]):
+        return other
+    a, b = found[-1]
+    leaves = re.fullmatch(r"(return|throw)\s+(.+)", s[a:b], re.S)
+    if not leaves or whole.inner(test.start()):
+        return other
+    more = {} if _only_logs(s, found[:-1], sites) else {"more": src.line(found[0][0])}
+    more.update(tests=other.get("tests"), line=src.line(test.start()))
+    value = _squash(src.code[a + len(leaves[1]):b])
+    if leaves[1] == "throw":
+        made = re.match(r"new\s+([\w.]+)", value)
+        return dict(more, does="translate", to=DOM._short(made[1]), throws=True) if made else other
+    if re.fullmatch(rf"{name}(?:\s*[!?]?\.\s*(?:{A_FAULT}))?!?", value):
+        return dict(more, does="return")
+    return dict(more, does="translate", to=value)
+
+
+def _access(src, offset, floor):
+    """The authorization attributes in front of a declaration whose name is at an offset."""
+    s, k, depth = src.struct, offset - 1, 0
+    while k > floor:
+        c = s[k]
+        if c in ")]":
+            depth += 1
+        elif c in "([":
+            depth -= 1
+        elif c in ";{}" and depth <= 0:
+            break
+        k -= 1
+    out = []
+    for m in CS.ATTRIBUTE_BLOCK.finditer(s, k + 1, offset):
+        for a in CS.attributes(src.code[m.start():m.end()]):
+            name = DOM._short(a["name"]).removesuffix("Attribute")
+            if name in ACCESS:
+                out.append({"name": name, "arguments": a["arguments"], "line": src.line(m.start())})
+    return out
+
+
+def _shows_a_fault(t):
+    """The member of a type that shows a fault, or None."""
+    members = {**{p["name"]: p.get("type") or "" for p in t.get("properties", [])}, **t.get("fields", {})}
+    return next((n for n in sorted(members) if re.fullmatch(f"{SHOWS_A_FAULT}|{SHOWS_SUCCESS}", n)), None) or \
+        next((n for n, x in sorted(members.items()) if DOM._short(x.rstrip("?")).endswith("Fault")), None)
+
+
 def _sites(src, span, receivers, own, params):
     s, code, out = src.struct, src.code, []
     hidden = {k: CS.another_object(s, span, params, k, v) for k, v in receivers.items()}
-    for m in DOM.INVOKE.finditer(s, span[0], span[1]):
-        recv = m.group("recv")
-        if recv not in receivers or any(a <= m.start() < b for a, b in hidden[recv]):
+    for m in INVOKE.finditer(s, span[0], span[1]):
+        recv, mine = m.group("recv"), m.start() < m.start("recv")  # `this.` gives the member, also when a variable has its name
+        if recv not in receivers or not mine and any(a <= m.start() < b for a, b in hidden[recv]):
             continue
         close = CS.match_paren(s, m.end() - 1)
         args = [_squash(code[b:b + len(p)]) for b, p in DOM._parts(s, m.end(), close)]
         out.append({"receiver": recv, "receiver_type": DOM._short(receivers[recv]), "member": m.group("member"),
-                    "line": src.line(m.start("member")), "offset": m.start(), "close": close, "args": args})
+                    "line": src.line(m.start("member")), "offset": m.start("recv"), "start": m.start(), "close": close, "args": args})
     for m in CS.LOCAL_CALL.finditer(s, span[0], span[1]):
         name = m.group("member")
         before = s[max(span[0], m.start() - 1):m.start()]
@@ -599,7 +767,7 @@ def _sites(src, span, receivers, own, params):
             close = CS.match_paren(s, m.end() - 1)
             args = [_squash(code[b:b + len(p)]) for b, p in DOM._parts(s, m.end(), close)]
             out.append({"receiver": None, "receiver_type": None, "member": name, "line": src.line(m.start("member")),
-                        "offset": m.start(), "close": close, "args": args})
+                        "offset": m.start(), "start": m.start(), "close": close, "args": args})
     out.sort(key=lambda x: x["offset"])
     for i, x in enumerate(out):
         x["index"] = i
@@ -618,6 +786,7 @@ def scan(root):
         receivers_of.setdefault(t["name"], receivers)
         facts["types"][t["name"]] = {
             "name": t["name"], "kind": t["kind"], "file": t["file"], "line": t["line"], "bases": [DOM._short(b) for b in t["bases"]],
+            "fault": _shows_a_fault(t), "access": [],
             "receivers": {k: DOM._short(v) for k, v in sorted(receivers.items())},
             "methods": [{"name": m["name"], "line": m["line"], "public": m["public"],
                          "params": [{"name": p["name"], "type": p.get("type")} for p in m.get("params", [])]}
@@ -641,6 +810,17 @@ def scan(root):
                 facts["validators"].append({"name": name, "model": DOM._short(v.group("model")), "file": src.rel,
                                             "line": src.line(m.start("name")), "rules": stmts})
             methods, _, _ = CS._members(src, m.end() - 1, close, name, m.group("kind"))
+            known = facts["types"].get(name, {})
+            if known:
+                known["access"] += _access(src, m.start("name"), 0)
+                for meth in methods:
+                    at = re.compile(rf"\b{meth['name']}\s*(?:<[^>()]*>)?\s*\(").search(src.struct, src.lines[meth["line"] - 1])
+                    for x in known["methods"]:
+                        if (x["name"], x["line"]) == (meth["name"], meth["line"]) and "access" not in x:
+                            x["access"] = _access(src, at.start(), m.end() - 1)
+                if m.group("kind") == "interface" and not known["fault"]:
+                    shown = [x[1] for x in ACCESSORS.finditer(src.struct, m.end(), close) if re.fullmatch(f"{SHOWS_A_FAULT}|{SHOWS_SUCCESS}", x[1])]
+                    known["fault"] = min(shown, default=None)
             own = {x["name"] for x in methods}
             receivers = receivers_of.get(name, {})
             for meth in methods:
@@ -676,7 +856,11 @@ def scan(root):
                     x["deeper"] = {part: bool(start is not None and whole.path(x["offset"], stated, start)) for part, start in (
                         ("branch", chains[x["branch"][0]]["branches"][x["branch"][1]]["start"] if x["branch"] else None),
                         ("block", _block_start(tries, x["block"])))}
+                    if x["receiver"]:
+                        x["use"] = _use(src, span, x, whole, meth.get("returns"), sites)
                 for x in tries:
+                    for c in x["catches"]:
+                        c["does"] = _caught(src, c["start"], c["end"], sites)
                     x["path"] = whole.path(x["try"][0], stated)
                     x["hidden"] = hidden(*x["try"])[0]
                     for part in [*x["catches"], *([x["finally"]] if x["finally"] else [])]:
