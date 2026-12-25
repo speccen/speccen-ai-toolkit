@@ -4,6 +4,37 @@ type: Log
 
 # Workflow History
 
+## 2026-12-25
+
+- **08:54 — RETROSPECTIVE PHASE subagent** — the review and its report (Steps 2–5), iteration 8 · model: premium → opus (project config)
+- **08:53 — IMPLEMENTATION → RETROSPECTIVE** — "yes to all" (question R/1: then one more review follows) ([summary](./phase-05-implementation/summary.md#retrospective-repair-7)); retrospective repair 7 · mode: interactive
+- **08:16 — SPECIFICATION → IMPLEMENTATION** — "yes to all" (question R/1: correct them before the merge, each with a test first) ([summary](./phase-04-specification/summary.md#retrospective-repair-7)); retrospective repair 7 · mode: interactive
+- **08:13 — REVIEW ROUND** — answered: R/1 correct F-7.1 to F-7.7 before the merge, each with a test first, then one more review; R/2 the 9 ADRs are decided as proposed; R/3 the 8 material decisions are adopted; R/4 DD-17 to DD-51 are adopted; R/5 06/1 to 06/11 are promoted and 06/12 stays local; R/6 the older defects O-1 to O-14 are planned as a separate change, O-13 first. The answer to R/1 is the go for retrospective repair 7 (Phases 04, 05 and 07) · mode: interactive (the bundle is open without `--mode factory`)
+- **08:12 — REVIEW ROUND** — yes to all
+- **06:37 — REFERENCE PHASE → end of run** — delegate gate check passed ([summary](./phase-08-reference/summary.md#delegate-gate-check)) · finished · mode: factory (--mode factory; settings from the project config)
+- **06:28 — REFERENCE PHASE subagent** — the technical reference (Steps 3 to 7) · model: balanced → sonnet (project config)
+- **06:28 — CLOSE-OUT → REFERENCE** — delegate gate check passed ([summary](./phase-06-close-out/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
+- **06:27 — RETROSPECTIVE → CLOSE-OUT** — delegate gate check passed ([summary](./phase-07-retrospective/summary.md#delegate-gate-check--iteration-7)) · mode: factory (--mode factory)
+- **06:27 — RETROSPECTIVE PHASE subagent** — iteration 7 returned: APPROVED; 3 MEDIUM, 4 LOW · model: premium → opus (project config)
+- **06:04 — RETROSPECTIVE PHASE subagent** — review of the whole change, iteration 7 · model: premium → opus (project config)
+- **06:04 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#retrospective-repair-6)); retrospective repair 6, with the Architect's go · mode: factory (--mode factory)
+- **06:04 — IMPLEMENTATION PHASE subagent** — gate-check verifier, run 7: three passes; M-6 was not confirmed in the first two, and the forms are corrected; in the third, two very rare forms give a gap · model: inherit → session model
+- **04:56 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#retrospective-repair-6)); retrospective repair 6, with the Architect's go · mode: factory (--mode factory)
+- **04:55 — RETROSPECTIVE → SPECIFICATION** — in-scope HIGH finding F-6.1; the Architect's "continue the work until it is finished" is the go for repair 6, above the budget of the configuration, which does not change. The material decisions and the pending ADRs stay open · mode: factory (--mode factory)
+- **04:55 — RETROSPECTIVE PHASE subagent** — iteration 6 returned: 1 HIGH, 1 MEDIUM (out of scope), 2 LOW (1 out of scope), 1 INFO · model: premium → opus (project config)
+- **04:07 — RETROSPECTIVE PHASE subagent** — review of the whole change, iteration 6 · model: premium → opus (project config)
+- **04:07 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#retrospective-repair-5)); retrospective repair 5, with the Architect's go · mode: factory (--mode factory)
+- **04:07 — IMPLEMENTATION PHASE subagent** — gate-check verifier, run 6: three passes: 9 of 11 confirmed, then all; the forms that were not confirmed are corrected · model: inherit → session model
+- **02:30 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#retrospective-repair-5)); retrospective repair 5, with the Architect's go · mode: factory (--mode factory)
+- **02:30 — RETROSPECTIVE → SPECIFICATION** — in-scope HIGH finding F-5.1; the Architect's "continue the work until it is finished" is the go for repair 5, above the budget of the configuration, which does not change. The material decisions and the pending ADRs stay open · mode: factory (--mode factory)
+- **02:30 — RETROSPECTIVE PHASE subagent** — iteration 5 returned: 1 HIGH, 1 MEDIUM, 3 LOW, 1 INFO · model: premium → opus (project config)
+- **01:54 — RETROSPECTIVE PHASE subagent** — review of the whole change, iteration 5 · model: premium → opus (project config)
+- **01:54 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#retrospective-repair-4)); retrospective repair 4, with the Architect's go · mode: factory (--mode factory)
+- **01:54 — IMPLEMENTATION PHASE subagent** — gate-check verifier, run 5, three passes: 12 confirmed, 5 wrong texts noticed and corrected · model: inherit → session model
+- **00:28 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#retrospective-repair-4)); retrospective repair 4, with the Architect's go · mode: factory (--mode factory)
+- **00:28 — RETROSPECTIVE → SPECIFICATION** — in-scope HIGH finding F-4.1; the Architect's "continue the work until it is finished" is the go for repair 4, above the budget of the configuration, which does not change. The material decisions and the pending ADRs stay open · mode: factory (--mode factory)
+- **00:28 — RETROSPECTIVE PHASE subagent** — iteration 4 returned: 1 HIGH, 2 MEDIUM, 1 LOW · model: premium → opus (project config)
+
 ## 2026-12-24
 
 - **23:45 — RETROSPECTIVE PHASE subagent** — review of the whole change, iteration 4 · model: premium → opus (project config)
@@ -49,33 +80,3 @@ type: Log
 - **14:47 — FEATURE ANALYSIS PHASE** — /speccen:start --mode factory --brief ../brief-rule-dsl.md 'Rule DSL column'
 - **14:47 — FEATURE ANALYSIS PHASE** — also re-generate the example ontology pages;
 - **14:47 — FEATURE ANALYSIS PHASE** — can you implement this with a speccen factory flow?
-
-## 2026-12-25
-
-- **08:53 — IMPLEMENTATION → RETROSPECTIVE** — "yes to all" (question R/1: then one more review follows) ([summary](./phase-05-implementation/summary.md#retrospective-repair-7)); retrospective repair 7 · mode: interactive
-- **08:16 — SPECIFICATION → IMPLEMENTATION** — "yes to all" (question R/1: correct them before the merge, each with a test first) ([summary](./phase-04-specification/summary.md#retrospective-repair-7)); retrospective repair 7 · mode: interactive
-- **08:13 — REVIEW ROUND** — answered: R/1 correct F-7.1 to F-7.7 before the merge, each with a test first, then one more review; R/2 the 9 ADRs are decided as proposed; R/3 the 8 material decisions are adopted; R/4 DD-17 to DD-51 are adopted; R/5 06/1 to 06/11 are promoted and 06/12 stays local; R/6 the older defects O-1 to O-14 are planned as a separate change, O-13 first. The answer to R/1 is the go for retrospective repair 7 (Phases 04, 05 and 07) · mode: interactive (the bundle is open without `--mode factory`)
-- **08:12 — REVIEW ROUND** — yes to all
-- **06:37 — REFERENCE PHASE → end of run** — delegate gate check passed ([summary](./phase-08-reference/summary.md#delegate-gate-check)) · finished · mode: factory (--mode factory; settings from the project config)
-- **06:28 — REFERENCE PHASE subagent** — the technical reference (Steps 3 to 7) · model: balanced → sonnet (project config)
-- **06:28 — CLOSE-OUT → REFERENCE** — delegate gate check passed ([summary](./phase-06-close-out/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
-- **06:27 — RETROSPECTIVE → CLOSE-OUT** — delegate gate check passed ([summary](./phase-07-retrospective/summary.md#delegate-gate-check--iteration-7)) · mode: factory (--mode factory)
-- **06:27 — RETROSPECTIVE PHASE subagent** — iteration 7 returned: APPROVED; 3 MEDIUM, 4 LOW · model: premium → opus (project config)
-- **06:04 — RETROSPECTIVE PHASE subagent** — review of the whole change, iteration 7 · model: premium → opus (project config)
-- **06:04 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#retrospective-repair-6)); retrospective repair 6, with the Architect's go · mode: factory (--mode factory)
-- **06:04 — IMPLEMENTATION PHASE subagent** — gate-check verifier, run 7: three passes; M-6 was not confirmed in the first two, and the forms are corrected; in the third, two very rare forms give a gap · model: inherit → session model
-- **04:56 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#retrospective-repair-6)); retrospective repair 6, with the Architect's go · mode: factory (--mode factory)
-- **04:55 — RETROSPECTIVE → SPECIFICATION** — in-scope HIGH finding F-6.1; the Architect's "continue the work until it is finished" is the go for repair 6, above the budget of the configuration, which does not change. The material decisions and the pending ADRs stay open · mode: factory (--mode factory)
-- **04:55 — RETROSPECTIVE PHASE subagent** — iteration 6 returned: 1 HIGH, 1 MEDIUM (out of scope), 2 LOW (1 out of scope), 1 INFO · model: premium → opus (project config)
-- **04:07 — RETROSPECTIVE PHASE subagent** — review of the whole change, iteration 6 · model: premium → opus (project config)
-- **04:07 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#retrospective-repair-5)); retrospective repair 5, with the Architect's go · mode: factory (--mode factory)
-- **04:07 — IMPLEMENTATION PHASE subagent** — gate-check verifier, run 6: three passes: 9 of 11 confirmed, then all; the forms that were not confirmed are corrected · model: inherit → session model
-- **02:30 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#retrospective-repair-5)); retrospective repair 5, with the Architect's go · mode: factory (--mode factory)
-- **02:30 — RETROSPECTIVE → SPECIFICATION** — in-scope HIGH finding F-5.1; the Architect's "continue the work until it is finished" is the go for repair 5, above the budget of the configuration, which does not change. The material decisions and the pending ADRs stay open · mode: factory (--mode factory)
-- **02:30 — RETROSPECTIVE PHASE subagent** — iteration 5 returned: 1 HIGH, 1 MEDIUM, 3 LOW, 1 INFO · model: premium → opus (project config)
-- **01:54 — RETROSPECTIVE PHASE subagent** — review of the whole change, iteration 5 · model: premium → opus (project config)
-- **01:54 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#retrospective-repair-4)); retrospective repair 4, with the Architect's go · mode: factory (--mode factory)
-- **01:54 — IMPLEMENTATION PHASE subagent** — gate-check verifier, run 5, three passes: 12 confirmed, 5 wrong texts noticed and corrected · model: inherit → session model
-- **00:28 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#retrospective-repair-4)); retrospective repair 4, with the Architect's go · mode: factory (--mode factory)
-- **00:28 — RETROSPECTIVE → SPECIFICATION** — in-scope HIGH finding F-4.1; the Architect's "continue the work until it is finished" is the go for repair 4, above the budget of the configuration, which does not change. The material decisions and the pending ADRs stay open · mode: factory (--mode factory)
-- **00:28 — RETROSPECTIVE PHASE subagent** — iteration 4 returned: 1 HIGH, 2 MEDIUM, 1 LOW · model: premium → opus (project config)
