@@ -22,6 +22,7 @@ Git (see [durable-store-entries.md](durable-store-entries.md) → Timestamps).
 │   └── ontology/         # ONTOLOGY · derived system facts, written only by arch-ontology-* skills — not store entries (system-ontology.md)
 ├── diagnostics/          # DIAGNOSTICS · data-probe records, written only by arch-data-probe — not store entries
 │   └── <YYYY-MM-DD>.<name_snake_case>/probe.md
+├── factory/              # GENERATED · the published software factory dashboard, written only by its publish step — not store entries
 ├── index.md              # DURABLE · regenerable root index, groups all kinds, links each entry
 ├── timeline.md           # DURABLE · regenerable oldest-first projection of the feature nodes
 ├── decisions/            # DURABLE · ADRs — deliberate forks (prescriptive: "do this")
@@ -82,6 +83,8 @@ bundle-relative links, one-file-per-entry, never-deleted. It does **not** adopt 
   the system ontology (one line linking its own index), the data-probe records in
   `diagnostics/`, and any reconciliation records. If an artifact exists at the store root, the
   index lists it.
+  The `factory/` folder is not part of the store: it holds the published software factory dashboard,
+  generated data that every publish replaces. Leave it out of the index and do not read it as store content.
   No per-kind index files.
 - **Section order is fixed: Timeline → Features → Decisions → Lessons learned → Notes →
   Documentation → System ontology → Diagnostics → Reconciliation records.** The order follows how

@@ -33,7 +33,8 @@ Two settings belong to the chart "Time spent per issue type and mode":
 - Connectors only read. The only writes are the publish steps below, and only to the targets named in
   the config.
 - Never push to an integration branch, never force-push, never change files outside the dashboard folder
-  (`publish.gitFolder`), never change the shared working copy of the repository.
+  (`publish.gitFolder`; the one exception is the clean-up in "The dashboard folder" below), never change the
+  shared working copy of the repository.
 - Never override or bypass a branch policy — not through a tool (`bypassPolicy` stays `false`), not in a
   browser.
 - Never set or change Jira labels; read them only.
@@ -81,10 +82,30 @@ An Atlassian failure is reported and does not stop the git publish.
 It works in its own sparse clone next to the config, copies the data sets, snapshot, page, config and a
 README into `publish.gitFolder`, commits `factory: dashboard <stamp> [skip ci]` on a new branch
 `<publish.runBranchPrefix><stamp>` and pushes that branch. On the first run it also creates
-`publish.auditBranch` from `main`. Guards in code: the diff may only touch `.factory/`; the only refs it
+`publish.auditBranch` from `main`. Guards in code: `publish.gitFolder` must lie below `.speccen/factory/` (or
+`.factory/`, see below); the diff may only touch that folder, apart from the clean-up below; the only refs it
 pushes are the new run branch and, once, the audit branch; never `--force` or a `+` refspec.
 - `branch: None` → nothing changed since the last publish: skip step 5.
 - `GUARD STOP` (exit 3) → stop, publish nothing more, report it.
+
+### The dashboard folder
+
+The dashboard is published in `.speccen/factory/dashboard`. **Why there:** speccen keeps what it writes in a
+repository together in `.speccen/`, and the dashboard is speccen output that people read. Only
+`.speccen/factory/` belongs to the software factory. The rest of `.speccen/` (bundles, decisions, configuration)
+is the team's work, and the guard refuses it. The allowed folders are fixed in the script; the config cannot
+widen them.
+
+Before this, the folder was `.factory/dashboard`. A config that still says so keeps working and publishes there
+as before. To switch, first update the plugin, then set `publish.gitFolder` to `.speccen/factory/dashboard` (an
+older plugin cannot publish there). When `publish.dashboardUrl` points to the old path, change it too.
+
+The first run after the switch also deletes the old copy, in the same commit, so through the same run branch and
+pull requests. It deletes only the files the dashboard published itself (**the old dashboard files**):
+`README.md`, `config.json`, `index.html`, `snapshot.json` and `data/{jira,git,speccen,azdo}.json` in
+`.factory/dashboard/`, and only when the README there is the dashboard's own. Everything else under `.factory/`
+stays. `removedOldFiles` in the output is the number of deleted files. Until that run's pull request is merged,
+the next run does the same again.
 
 ## 5. Pull requests (Azure DevOps tool)
 
@@ -101,8 +122,13 @@ supplied"); that is not a policy, so add the reviewer and vote again once.
    `mergeStrategy: Squash`, `deleteSourceBranch: true`, `bypassPolicy: false`.
 2. **Rolling PR into main:** find the active PR from `publish.auditBranch` into `main`
    (`repo_pull_request` `list`); create it when there is none. New commits land in it by themselves.
-3. Check its changed files (`repo_pull_request` `get` with `includeChangedFiles: true`): every path must
-   start with `/.factory/`. Anything else → do not approve; report it.
+3. Check its changed files (`repo_pull_request` `get` with `includeChangedFiles: true`). Every path must start
+   with `/<publish.gitFolder>/`. When `publish.gitFolder` lies below `.speccen/factory/`, one other change is
+   fine: the deletion (`changeType` delete, 16) of an old dashboard file (step 4). Azure DevOps can show a moved
+   file as a rename (8), with the old path in `originalPath`: then the new path must be in the dashboard folder
+   and the old path must be an old dashboard file. Anything else → do not approve; report it. An old dashboard
+   file that is added or edited instead of deleted comes from a run before the switch: do not approve yet, and
+   check again at the next run, when the run pull request with the deletions is merged.
 4. `vote` `Approved` as the signed-in user through the tool. Only when the tool call fails for a
    non-policy reason (auth, tool unavailable), approve in the browser with the owner's signed-in session.
 5. `update` with `autoComplete: true`, `mergeStrategy: NoFastForward`, `bypassPolicy: false`.

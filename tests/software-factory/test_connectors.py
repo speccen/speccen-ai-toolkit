@@ -129,11 +129,14 @@ class SpeccenConnectorTests(unittest.TestCase):
                 ".speccen/bundles/acme-7.do_a_thing/STATE.md": STATE,
                 ".speccen/bundles/acme-7.do_a_thing/log.md": LOG,
                 ".speccen/bundles/acme-7.do_a_thing/speccen-config.yaml": "version: 6\nmode: supervised   # x\n",
+                ".speccen/factory/dashboard/data/speccen.json": "{}",  # the published dashboard is not a bundle
+                ".speccen/factory/acme-9.x/STATE.md": STATE,
             })
             out = speccen_connector.collect(r.path, CFG, "2026-01-01T00:00:00Z", "2000-01-01T00:00:00Z",
                                             namespace="refs/heads", fetch=False)
         self.assertEqual(schema.validate_connector(out, "speccen"), [])
         item = out["items"][0]
+        self.assertEqual((len(out["items"]), len(out["unkeyed"])), (1, 0))
         self.assertEqual((item["key"], item["phase"], item["mode"]), ("ACME-7", 5, "supervised"))
         self.assertEqual(item["branches"], ["main"])
 

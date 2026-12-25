@@ -25,7 +25,7 @@ The skills are grouped by workflow: the spec-driven development (SDD) skills in 
 the maturity audit in `skills/audit/`, the code documentation and review skills in `skills/code/`,
 the early system-ontology skills in `skills/arch/`, and the software factory dashboard in
 `skills/factory/`. All their output lives under `.speccen/`, except the software factory's, which
-lives next to its own config file.
+lives next to its own config file; the copy it can publish in the repository is in `.speccen/factory/`.
 
 ### Spec-driven development (`skills/sdd/`)
 
@@ -128,11 +128,16 @@ environments, pipelines, stage names, publish targets — lives in one config fi
 
 | Folder | Skill | Purpose | Output |
 |---|---|---|---|
-| `software-factory-dashboard/` | Software Factory Dashboard | Governs the run: gather, validate, combine, render, publish; read-only connectors, guarded git publish, never a branch-policy override | `dashboard/snapshot.json` and `dashboard/index.html` next to the config; optionally an Atlassian Artifact, a Confluence page and `.factory/dashboard/` in the repository |
+| `software-factory-dashboard/` | Software Factory Dashboard | Governs the run: gather, validate, combine, render, publish; read-only connectors, guarded git publish, never a branch-policy override | `dashboard/snapshot.json` and `dashboard/index.html` next to the config; optionally an Atlassian Artifact, a Confluence page and `.speccen/factory/dashboard/` in the repository |
 | `software-factory-jira-connector/` | Jira connector | Issues of the configured projects (no sub-tasks), labels, statuses, release tasks, via `orca jira search` | `data/jira.json` |
 | `software-factory-git-connector/` | git connector | Commit graph of the tracked branches with Jira keys and the Claude co-author trailer, allow-listed read commands only | `data/git.json` |
 | `software-factory-speccen-connector/` | speccen connector | speccen bundles per Jira key — phase, mode, phase timestamps, active time — read from the branches, never the working tree; also the bundles removed after a merge | `data/speccen.json` |
 | `software-factory-azdo-connector/` | Azure DevOps connector | Pull requests, release and data pipeline runs with per-environment stage results and pending approvals, via the Azure CLI (GET only) | `data/azdo.json` |
+
+The copy in the repository is in `.speccen/factory/dashboard/` because speccen keeps what it writes in a
+repository together in `.speccen/`. The publish step never changes the rest of `.speccen/`. A config that still
+names the older folder, `.factory/dashboard`, keeps working; how to switch is in the dashboard skill, under "The
+dashboard folder".
 
 It needs Python 3 (standard library only), git, the Orca CLI with a connected Jira site, and the Azure
 CLI with the `azure-devops` extension.
@@ -743,6 +748,7 @@ store at the repo root:
 ├── audits/        # KEPT · maturity audit runs (<date>.baseline first) + history.md scoreboard
 ├── documentation/ # KEPT · code-documentation output, one folder per feature, listed in index.md
 ├── reviews/       # KEPT · code-review runs, one folder per review, one run-<UTC>/ per run
+├── factory/       # GENERATED · the published software factory dashboard, replaced at every publish
 └── bundles/       # DISPOSABLE · one folder per workflow run, perishes after merge
     └── <id>/      # a bundle (STATE.md, log.md, speccen-config.yaml, phase-NN-.../, adrs/)
 ```

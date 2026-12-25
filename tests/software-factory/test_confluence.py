@@ -44,6 +44,10 @@ class ConfluenceSummaryTests(unittest.TestCase):
                               "?path=%2F.factory%2Fdashboard%2Findex.html&version=GBfactory%2Fdashboard")
         self.assertIn("repository", text)
 
+    def test_fallback_without_a_folder_uses_the_default(self):
+        url, _ = cs.fallback_link({"remoteUrl": "https://dev.azure.com/acme/Shop/_git/Shop"})
+        self.assertIn("path=%2F.speccen%2Ffactory%2Fdashboard%2Findex.html", url)
+
     def test_fallback_unknown_remote(self):
         self.assertEqual(cs.fallback_link({"remoteUrl": "git@example.com:x.git"}), (None, None))
 
