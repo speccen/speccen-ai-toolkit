@@ -509,16 +509,16 @@ Trigger: F-8.1 to F-8.5 and F-8.7 of [iteration 8](../phase-07-retrospective/ret
 
 ### Eighth repair, phase 1 — Failing tests
 
-- [ ] Write T-51 to T-54; each is red for the right reason.
+- [x] Write T-51 to T-54; each is red for the right reason.
 
 ### Eighth repair, phase 2 — Code
 
-- [ ] The path module, the scanner and the model of the behaviour layer.
-- [ ] The reference `rule-dsl.md`.
+- [x] The path module, the scanner and the model of the behaviour layer.
+- [x] The reference `rule-dsl.md`.
 
 ### Eighth repair, phase 3 — Samples and checks
 
-- [ ] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds; a scan of all forms with each kind of type.
+- [x] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds; a scan of all forms with each kind of type.
 
 <a id="outcome"></a>
 ## Outcome

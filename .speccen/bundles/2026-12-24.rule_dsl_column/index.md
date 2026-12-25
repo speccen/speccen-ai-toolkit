@@ -68,7 +68,7 @@ type: Index
 | File | Type | Status | Description |
 |---|---|---|---|
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | The rule DSL column built as planned, with one deviation that makes the texts more exact |
-| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | The rule DSL column is built; 50 tests green, each seen red first and each mutant killed; five local deviations; seven retrospective repairs |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | The rule DSL column is built; 54 tests green, each seen red first and each mutant killed; five local deviations; eight retrospective repairs |
 
 ### Phase 06 — Close-out
 
