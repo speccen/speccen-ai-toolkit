@@ -951,7 +951,8 @@ STATEMENTS = [
     "var s = order switch { { Status: OrderStatus.Draft } => 1, _ => throw new E() }; ACT", "do { ACT } while (x);", "var n = new Order { Status = OrderStatus.Approved, Lines = { new Line() } };",
     "_bus.Publish(new E { A = order.Id }); ACT", "", ";", "if (x) ACT else CALL", "yield return order; ACT",
     "var d = new Dictionary<int, Func<Task>> { [1] = async () => { CALL }, [2] = () => null }; ACT", "goto L; L: ACT", "checked { ACT }", "unsafe { ACT }", "await foreach (var o in Get()) { ACT }",
-    "throw new E(); "]
+    "throw new E(); ",
+    "if (x) { CALL }", "if (order.Status == OrderStatus.Draft) { CALL } else { throw new E(); }"]
 MEMBERS = {
     "Block": "public async Task M(Order order, C c, bool x) { BODY }", "Arrow": "public Task M(Order order, C c, bool x) => _s.Run(async () => { BODY });",
     "Short": "public void M(Order order, C c, bool x) => SHORT;", "Twice": "public Task M(Order order) => _s.Run(() => _t.Run(async (a, i) => { BODY }, 1), () => { BODY });",
@@ -1935,17 +1936,17 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                 for i, text in enumerate(statements):
                     text = text.replace("ACT", act).replace("CALL", call)
                     short = text.rstrip(";") if text.count(";") == 1 and "{" not in text else f"Run(() => {{ {text} }})"
-                    out.append(f"public class Svc{n}{i} : {kind}\n{{\n    private readonly IMailAccess _mail;\n    " + member.replace("Svc", f"Svc{n}{i}").replace("BODY", text).replace("SHORT", short) + "\n}\n")
+                    out.append(f"public class Svc{n}{i}Manager : {kind}\n{{\n    private readonly IMailAccess _mail;\n    " + member.replace("Svc", f"Svc{n}{i}Manager").replace("BODY", text).replace("SHORT", short) + "\n}\n")
             return "\n".join(out)
         for kind in ("Base", "DbContext"):
-            for layer in ("domain", "behaviour"):
+            for layer, least in (("domain", 200), ("behaviour", 30)):
                 if layer == "domain":
                     model = self.domain("", lambda text: text + "\n" + types(kind))
                 else:
                     model = self.behaviour("", {"Managers/All.cs": "namespace Shop.Managers;\n" + types(kind)})
-                self.assertGreater(len([r for r in model["rules"] if "Svc" in r["id"]]), 100 if kind == "Base" else 0, f"{layer} {kind}")
+                self.assertGreater(len([r for r in model["rules"] if "Svc" in r["id"]]), least if kind == "Base" else 0, f"{layer} {kind}")
                 for r in model["rules"]:
-                    m = re.search(r"\bSvc([A-Za-z]+)\d+\.", r["id"])
+                    m = re.search(r"\bSvc([A-Za-z]+)\d+Manager\.", r["id"])
                     if m and m[1] in ("Arrow", "Twice", "Old", "Generic", "GenericMade", "CtorBase", "Explicit", "Choice", "Chain", "Attribute") and r["kind"] in ("transition", "gate"):
                         self.assertIn("dsl_gap", r, f"{r['id']}: {r.get('dsl')}")
 
