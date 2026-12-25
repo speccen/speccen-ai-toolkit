@@ -125,6 +125,9 @@ class Body:
             if re.search(r"\bgoto\b", self.s[span[0]:span[1]]):
                 raise Unreadable("The method has a `goto`.")
             at = self._skip(span[0])
+            head = max(self.s.rfind(c, 0, span[0]) for c in ";{}") + 1
+            if self.s[at] == "{" and "=>" in self.s[head:span[0]]:  # `where T : class => Run(() => { … })`: the block of a lambda
+                raise Unreadable
             if self.s[at] == "{":
                 self.root = self._statement(at)
             else:
