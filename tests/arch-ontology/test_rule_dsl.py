@@ -2139,7 +2139,7 @@ public class OrderStore { private readonly IPaymentAccess _p; public OrderStore(
         first, last = "foreach (var x in xs) {{ var id = await _orders.Create(x, 1); await _mail.Send(id); }} ", {"Bare": "id => _reviews.Flag(id)", "Brackets": "(id) => _reviews.Flag(id)", "Second": "(n, id) => _reviews.Flag(id)", "Async": "async id => await _reviews.Flag(id)", "Typed": "(int id) => _reviews.Flag(id)"}
         code = {n: first.format() + f"await Task.WhenAll(xs.Select({x}));" for n, x in last.items()}
         code["Pair"] = first.format() + "foreach (var (n, id) in order.Pairs) { await _reviews.Flag(id); }"
-        code.update({n: first.format() + x for n, x in {"Query": "var q = from id in xs select _reviews.Flag(id);", "Into": "var q = from x in xs group x by x into id select _reviews.Flag(id);", "Let": "var q = from x in xs let id = x + 1 select _reviews.Flag(id);", "Nested": "foreach (var ((a, b), id) in order.Pairs) { await _reviews.Flag(id); }",
+        code.update({n: first.format() + x for n, x in {"Query": "var q = from id in xs select _reviews.Flag(id);", "Into": "var q = from x in xs group x by x into id select _reviews.Flag(id);", "Let": "var q = from x in xs let id = x + 1 select _reviews.Flag(id);", "Pattern": "if (order.Next is { } id) await _reviews.Flag(id);", "Nested": "foreach (var ((a, b), id) in order.Pairs) { await _reviews.Flag(id); }",
                                                          "Tuple": "await Task.WhenAll(order.Pairs.Select(((int A, int B) id) => _reviews.Flag(id)));"}.items()})
         code["Other"] = first.format() + "await Task.WhenAll(xs.Select(n => _reviews.Flag(n)));"
         model = self.managers(code)
