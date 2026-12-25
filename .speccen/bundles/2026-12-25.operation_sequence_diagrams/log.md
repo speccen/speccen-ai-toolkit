@@ -6,6 +6,10 @@ type: Log
 
 ## 2026-12-25
 
+- **20:16 — IMPLEMENTATION → RETROSPECTIVE** — retrospective repair 1: delegate gate check passed ([summary](./phase-05-implementation/summary.md)) · mode: factory (--mode factory)
+- **20:16 — SPECIFICATION → IMPLEMENTATION** — retrospective repair 1: delegate gate check passed ([summary](./phase-04-specification/summary.md)) · mode: factory (--mode factory)
+- **20:16 — RETROSPECTIVE → SPECIFICATION** — retrospective repair 1 of 2: F-1.1, F-1.2 and F-1.3 ([report](./phase-07-retrospective/retrospective-1.md)) · mode: factory (--mode factory)
+- **20:03 — RETROSPECTIVE PHASE** — open the generated import diagram in the browser
 - **19:56 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **19:27 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **19:27 — SPECIFICATION PHASE** — the delegate approves the Implementation Plan and the Test Plan (basis: the brief, the confirmed scope, DD-1 to DD-8)

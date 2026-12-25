@@ -50,7 +50,7 @@ type: Index
 
 | File | Type | Status | Description |
 |---|---|---|---|
-| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Four-phase plan — tests, facts, model and configuration values, view with examples and documents; 8 requirements, 8 proof-1 tests at level standard |
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Four-phase plan — tests, facts, model and configuration values, view with examples and documents; 8 requirements, 13 proof-1 tests at level standard, one retrospective repair |
 | [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Four-phase plan, 8 requirements, 8 proof-1 tests at level standard; no new placeholder |
 | [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — people see how an operation works from a diagram that the toolkit makes |
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — read the steps of an operation in a diagram, with its rules |
@@ -62,7 +62,13 @@ type: Index
 | File | Type | Status | Description |
 |---|---|---|---|
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Sequence diagrams generated for each operation; configuration values left out; four local deviations |
-| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | The diagrams are built; 8 planned tests green, each seen red first; four local deviations |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | The diagrams are built; 13 planned tests green, each seen red first; four local deviations |
+
+### Phase 07 — Retrospective
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [retrospective-1](./phase-07-retrospective/retrospective-1.md) | Retrospective | COMPLETE | Iteration 1 — 3 high, 4 medium, 4 low; the order at a stop, calls that disappear, and a value with a quote |
 
 ## Files
 

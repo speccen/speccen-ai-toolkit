@@ -55,6 +55,8 @@ body{font-family:system-ui,sans-serif;margin:24px;line-height:1.5;color:var(--fg
 <ul><li>WHEN the operation calls a method of its own class and raises an event that has a handler</li><li>THEN the own method is a step on the same lane with its calls below it, and the event is an arrow to the handler</li></ul>
 <h4>Scenario: operation without a call</h4>
 <ul><li>WHEN an operation calls no component and has no check</li><li>THEN the page says that the scan found no step, and shows no empty diagram</li></ul>
+<h4>Scenario: other forms of a call</h4>
+<ul><li>WHEN the code calls a component with <code>?.</code>, gives a method of a component to another method, or calls its own method with <code>this.</code> or a method of a base class</li><li>THEN each one is a step; the first has the condition that the object is not null, the second says that another method runs it, and the last two have their steps below them</li></ul>
 <h3>Requirement R-2: Conditions and repetition</h3>
 <p>The system SHALL show the condition of a step when the step does not always happen, and say that a step repeats when it is in a loop.</p>
 <h4>Scenario: condition</h4>
@@ -71,12 +73,16 @@ body{font-family:system-ui,sans-serif;margin:24px;line-height:1.5;color:var(--fg
 <ul><li>WHEN a stop that no rule states</li><li>THEN the step says "no rule"</li></ul>
 <h4>Scenario: statement</h4>
 <ul><li>WHEN a rule of the stop has a statement</li><li>THEN the step shows the statement, and the condition is in its tooltip</li></ul>
+<h4>Scenario: a call in the statement of the stop</h4>
+<ul><li>WHEN <code>if (a) return await _orders.Find(id);</code></li><li>THEN the call comes first, and then the stop</li></ul>
 <h3>Requirement R-4: Problems and rules</h3>
 <p>The system SHALL link each step to its rules on the page; show an ignored fault as a problem in a red colour that no rule kind has; show what happens with a caught exception.</p>
 <h4>Scenario: ignored fault</h4>
 <ul><li>WHEN a rule <code>failure</code> with <code>does: ignore</code> on a call</li><li>THEN the step has a red box "The fault is ignored" and a link to the rule</li></ul>
 <h4>Scenario: caught exception</h4>
 <ul><li>WHEN a <code>catch</code> block that calls a component and throws again</li><li>THEN the step names the exception, the call in the block shows it as its condition, and the end is a stop</li></ul>
+<h4>Scenario: more than one <code>catch</code>, and a filter</h4>
+<ul><li>WHEN a <code>try</code> has two <code>catch</code> clauses, or a clause with <code>when (…)</code></li><li>THEN the step shows the filter, and a stop in a clause has only the rules of that clause</li></ul>
 <h3>Requirement R-5: Calls without a call record</h3>
 <p>The system SHALL show, as a step without a rule, a call through <code>Lazy&lt;T&gt;.Value</code> on a component, and the steps of a method of another class that gets a component as an argument, when exactly one method fits; list under "Needs attention" that the components layer has no record of these calls.</p>
 <h4>Scenario: lazy field</h4>
@@ -85,6 +91,12 @@ body{font-family:system-ui,sans-serif;margin:24px;line-height:1.5;color:var(--fg
 <ul><li>WHEN <code>OrderDocument.Import(order, _orders)</code>, and <code>Import</code> calls <code>Save</code> on its parameter</li><li>THEN a step <code>OrderDocument.Import</code> on the lane of the caller, with the arrow <code>Save</code> below it</li></ul>
 <h4>Scenario: more than one method fits</h4>
 <ul><li>WHEN two classes have a method <code>Import</code> that fits</li><li>THEN the step says that the scan cannot tell which method runs, and shows no inner step</li></ul>
+<h4>Scenario: more than one class has the interface</h4>
+<ul><li>WHEN two classes have <code>INotifyEngine</code>, and the operation calls <code>Notify</code> on it</li><li>THEN an arrow to <code>INotifyEngine</code> that says that the scan cannot tell which of 2 classes runs, and no inner step</li></ul>
+<h4>Scenario: the type of the object</h4>
+<ul><li>WHEN the code gives a component to a method of an object whose type is outside the source</li><li>THEN the step says that the scan does not find the method; a method with the same name in another class is not shown</li></ul>
+<h4>Scenario: a local function</h4>
+<ul><li>WHEN a call is in a local function or in a stored lambda</li><li>THEN the step says that its place in the order is not certain</li></ul>
 <h3>Requirement R-6: Large and circular operations</h3>
 <p>The system SHALL show all steps, open each called method at its first place only, and refer to that place when it is called again.</p>
 <h4>Scenario: the same method again</h4>
@@ -97,6 +109,8 @@ body{font-family:system-ui,sans-serif;margin:24px;line-height:1.5;color:var(--fg
 <ul><li>WHEN a value of <code>appsettings.json</code> is a text in a condition, with or without a backslash or a line end, and is the name of a source folder</li><li>THEN the three commands end with 0, no file holds the value in any of its forms, and the pages have the fixed word</li></ul>
 <h4>Scenario: value that is still there</h4>
 <ul><li>WHEN a value is in a fact that the commands do not replace</li><li>THEN code 4, and no file</li></ul>
+<h4>Scenario: value with a quote</h4>
+<ul><li>WHEN a value has a quote or a brace, and the code has it as a verbatim text or as a text with parts</li><li>THEN no file holds the value in any of these forms</li></ul>
 <h3>Requirement R-8: Examples, stable ids and line endings</h3>
 <p>The system SHALL show the diagrams in the example ontology for each operation, keep each earlier rule id, rule text and call record of the examples, and write each file of a layer with LF.</p>
 <h4>Scenario: examples</h4>

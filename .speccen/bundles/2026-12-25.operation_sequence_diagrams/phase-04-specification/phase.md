@@ -2,7 +2,7 @@
 type: Phase
 phase: "04 — Specification"
 status: COMPLETE
-description: Four-phase plan — tests, facts, model and configuration values, view with examples and documents; 8 requirements, 8 proof-1 tests at level standard
+description: Four-phase plan — tests, facts, model and configuration values, view with examples and documents; 8 requirements, 13 proof-1 tests at level standard, one retrospective repair
 ---
 
 <a id="phase-top"></a>
@@ -129,12 +129,27 @@ Test Plan — kind feature, profile default, level standard.
 | T-6 | large and circular operations | integration | proof-1 | R-6 | first | — | repeated, circular and deep call chains — catches: the command never ends, or the page has millions of steps |
 | T-7 | configuration values | integration | proof-1 | R-7 | first | — | three commands on a source with the value as text, as an escaped text and as a folder name; and a value that stays — catches: a value is written in one of its forms, or a normal codebase is refused |
 | T-8 | examples | integration | proof-1 | R-8 | first | — | the committed examples against the version before this change, and the bytes of the written files — catches: a diagram without a target for its links, a changed rule id, or a hash that differs between computers |
+| T-9 | place of a stop | integration | proof-1 | R-3 | first | — | a call in a `return`, in a block, in a `throw` and in a `catch` — catches: the diagram shows a call after the end of the method |
+| T-10 | other forms of a call | integration | proof-1 | R-1 | first | — | two classes with one interface, a method as an argument, `?.`, `this.`, a base class — catches: a call is not in the diagram, and nobody knows |
+| T-11 | `catch` clauses | integration | proof-1 | R-4 | first | — | a filter, and a stop in the second of two clauses — catches: a handled exception looks wider than it is, or a stop has the rule of another clause |
+| T-12 | type of the object, local function | integration | proof-1 | R-5 | first | — | a type outside the source, a type in the source, a local function — catches: the diagram shows the steps of a class that does not run |
+| T-13 | value with a quote | integration | proof-1 | R-7 | first | — | three commands on a value with a quote and braces — catches: a password with a quote is in a page |
 
-Mutant checks: required none; not required T-1, T-2, T-3, T-4, T-5, T-6, T-7, T-8 (each runs the commands on source files, so its type is not fast).
+Mutant checks: required none; not required T-1, T-2, T-3, T-4, T-5, T-6, T-7, T-8, T-9, T-10, T-11, T-12, T-13 (each runs the commands on source files, so its type is not fast).
 
 Three earlier tests expect code 4 for a text in the code that is also a configuration value. The scope that the Architect
 confirmed changes this result. The tests keep their assertion that no value is written, and get the check for the fixed word.
 The two earlier tests that put a value in the facts by hand do not change.
+
+## Retrospective repair 1
+
+Trigger: [F-1.1](../phase-07-retrospective/retrospective-1.md#f-1-1), [F-1.2](../phase-07-retrospective/retrospective-1.md#f-1-2) and [F-1.3](../phase-07-retrospective/retrospective-1.md#f-1-3). Decisions: DD-9 to DD-12 in [decisions](../decisions.md#dd-9). No requirement, scenario or test becomes weaker; seven scenarios and five tests are new. Fence check: DD-9 complies with [FR-6](../decisions.md#fr-6), and DD-11 with [FR-2](../decisions.md#fr-2). No rule id and no rule text changes.
+
+- [x] Write T-9 to T-13; each is red for the right reason
+- [x] `scan_flow.py`: the place of a stop, the other forms of a call, the clause of a stop, the type of the object
+- [x] `behaviour_model.py` and the drawing: a call with no certain target, the filter
+- [x] `config_values.py`: one list of forms for the replacement and the check
+- [x] The limits in the skill; samples; full suite on Windows and with LF; the real codebase again
 
 <a id="not-covered"></a>
 **Not covered:**

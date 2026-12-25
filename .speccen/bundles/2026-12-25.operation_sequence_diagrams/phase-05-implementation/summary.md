@@ -3,7 +3,7 @@ type: Summary
 phase: "05 — Implementation"
 status: COMPLETE
 phase_file: ./phase.md
-description: The diagrams are built; 8 planned tests green, each seen red first; four local deviations
+description: The diagrams are built; 13 planned tests green, each seen red first; four local deviations
 ---
 
 <a id="phase-top"></a>
@@ -17,7 +17,7 @@ description: The diagrams are built; 8 planned tests green, each seen red first;
 
 **Outcome:** a generated sequence diagram for each operation, compared with the mock-up → [full detail](./phase.md#implementation-summary)
 
-**Tests:** 8 planned, 8 green, none waived → [test-register.md](../test-register.md)
+**Tests:** 13 planned, 13 green, none waived → [test-register.md](../test-register.md)
 
 **Deviations:** 4, decided by the delegate → [detail](./phase.md#deviations)
 
@@ -50,3 +50,7 @@ Self-check: done — 0 corrections.
 - I-5 (row 5) · five earlier tests now demand code 0, no value in any file, and the fixed word · `git diff a8fd4fb -- tests/arch-ontology/test_rule_dsl.py tests/arch-ontology/test_behaviour_ontology.py tests/arch-ontology/test_domain_ontology.py` · as said
 - I-6 (row 6) · `scan_csharp.py` did not change · `git diff --stat a8fd4fb -- skills/arch/arch-ontology-components/scripts/scan_csharp.py` · no output
 - I-7 (row 9) · the new and changed scripts import the standard library or their own files only · `git diff a8fd4fb -- skills | grep '^+import\|^+from'` · standard library modules only
+
+## Retrospective repair 1
+
+T-9 to T-13 were red before the repair and are green after it (commits f9d921f and 0b364c1); T-1 to T-8 stay green, and no assertion of them changed. No new deviation. Gate check: pass; `test_register.py sync --final` is `ok`.

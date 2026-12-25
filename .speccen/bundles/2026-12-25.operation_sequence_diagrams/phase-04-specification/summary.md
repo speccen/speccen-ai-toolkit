@@ -56,3 +56,7 @@ Sources: R-1, R-2, R-3: brief 1 · R-4: brief 2 · R-5: DD-4 · R-6: DD-7 · R-7
 
 - K-6 (row 2) · `Body.path` takes the offsets of exits that are stated elsewhere and leaves them out · read `path` in `skills/arch/csharp_path.py` · parameter `covered` → confirmed (run 1)
 - K-7 (row 3) · three tests expect code 4 for a text in the C# source that equals a configuration value: one in `test_behaviour_ontology.py`, two in `test_rule_dsl.py` · read them · code 4 → confirmed (run 1)
+
+## Retrospective repair 1
+
+Seven scenarios and T-9 to T-13 added → [plan](./phase.md#not-covered). Gate check of the addition: each new scenario has a planned test; no scenario is weaker; DD-9 to DD-12 have a basis and a reach; no fence is crossed.

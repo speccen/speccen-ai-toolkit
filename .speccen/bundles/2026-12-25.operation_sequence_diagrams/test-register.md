@@ -1,6 +1,6 @@
 ---
 type: TestRegister
-description: 8 planned tests (8 proof-1); 0 open divergences
+description: 13 planned tests (13 proof-1); 0 open divergences
 ---
 
 # 2026-12-25.operation_sequence_diagrams — Test register
@@ -19,8 +19,13 @@ description: 8 planned tests (8 proof-1); 0 open divergences
 | T-4 | proof-1 | integration | R-4 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:209` | — | red | pass | mutant not required at level standard |
 | T-5 | proof-1 | integration | R-5 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:236` | — | red | pass | mutant not required at level standard |
 | T-6 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:266` | — | red | pass | mutant not required at level standard |
-| T-7 | proof-1 | integration | R-7 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:299` | — | red | pass | mutant not required at level standard |
-| T-8 | proof-1 | integration | R-8 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:341` | — | red | pass | mutant not required at level standard |
+| T-7 | proof-1 | integration | R-7 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:389` | — | red | pass | mutant not required at level standard |
+| T-8 | proof-1 | integration | R-8 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:431` | — | red | pass | mutant not required at level standard |
+| T-9 | proof-1 | integration | R-3 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:297` | — | red | pass | mutant not required at level standard |
+| T-10 | proof-1 | integration | R-1 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:308` | — | red | pass | mutant not required at level standard |
+| T-11 | proof-1 | integration | R-4 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:348` | — | red | pass | mutant not required at level standard |
+| T-12 | proof-1 | integration | R-5 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:359` | — | red | pass | mutant not required at level standard |
+| T-13 | proof-1 | integration | R-7 | first | — | `tests/arch-ontology/test_sequence_diagrams.py:376` | — | red | pass | mutant not required at level standard |
 
 ## Mutant not required
 
@@ -32,6 +37,11 @@ description: 8 planned tests (8 proof-1); 0 open divergences
 - T-6 (integration, proof-1) — mutant not required at level standard; fast types: unit
 - T-7 (integration, proof-1) — mutant not required at level standard; fast types: unit
 - T-8 (integration, proof-1) — mutant not required at level standard; fast types: unit
+- T-9 (integration, proof-1) — mutant not required at level standard; fast types: unit
+- T-10 (integration, proof-1) — mutant not required at level standard; fast types: unit
+- T-11 (integration, proof-1) — mutant not required at level standard; fast types: unit
+- T-12 (integration, proof-1) — mutant not required at level standard; fast types: unit
+- T-13 (integration, proof-1) — mutant not required at level standard; fast types: unit
 
 ## Divergences
 

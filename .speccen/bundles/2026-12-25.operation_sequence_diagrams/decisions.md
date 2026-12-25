@@ -244,3 +244,71 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Crosses** | no — a call without a record gets no rule |
 | **Outcome** | `does not cross` |
 | **Chosen by** | — |
+
+<a id="dd-9"></a>
+## DD-9 — A call that has no certain target stays in the diagram
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-25 20:16 UTC |
+| **Question** | What does the diagram show when the scan cannot tell which class runs, or when another method runs the call? [F-1.3](./phase-07-retrospective/retrospective-1.md#f-1-3) |
+| **Interview question** | — (finding F-1.3) |
+| **Decision** | Decided under delegation (factory): an arrow with the reason in words, and nothing opened below it. This holds for an interface with more than one class, a method that is given as an argument, and code in a lambda or a local function. New scenarios in R-1 and R-5; T-10, T-12 |
+| **Basis** | brief, "What to deliver" 1 to 4; FR-6: a call that fits more than one method is named and not opened |
+| **Alternatives** | leave the call out, which made the page say that there is no call |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-10"></a>
+## DD-10 — A stop comes after the calls in its own statement
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-25 20:16 UTC |
+| **Question** | Where is a stop when its `return` or `throw` contains a call? [F-1.2](./phase-07-retrospective/retrospective-1.md#f-1-2) |
+| **Interview question** | — (finding F-1.2) |
+| **Decision** | Decided under delegation (factory): after that call: the place of a stop is the end of its statement. New scenario in R-3; T-9 |
+| **Basis** | R-1: the calls are in the order of the code |
+| **Alternatives** | keep the start of the statement as the place, which shows the call after the end of the method |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-11"></a>
+## DD-11 — One function knows the forms of a configuration value
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-25 20:16 UTC |
+| **Question** | In which forms can a value be in the code? [F-1.1](./phase-07-retrospective/retrospective-1.md#f-1-1) |
+| **Interview question** | — (finding F-1.1) |
+| **Decision** | Decided under delegation (factory): also a quote as `""` and a brace as `{{`. The replacement and the check of each output use the same list. New scenario in R-7; T-13 |
+| **Basis** | DD-5; FR-2 |
+| **Alternatives** | a list for each command, which let the three commands differ |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-12"></a>
+## DD-12 — Findings that stay as limits
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 1) |
+| **When** | 2026-12-25 20:16 UTC |
+| **Question** | What happens with the MEDIUM and LOW findings? |
+| **Interview question** | — (findings F-1.4 to F-1.11) |
+| **Decision** | Decided under delegation (factory): the MEDIUM ones and F-1.9 and F-1.11 are repaired, because they are in the same functions. F-1.10, and F-1.8 for a lambda over items, are written in the skill as limits |
+| **Basis** | governing skill → Factory: MEDIUM and below start no repair, and go into the pull request |
+| **Alternatives** | repair all; F-1.10 needs a code for each value, which would show that two values differ |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |

@@ -97,6 +97,10 @@ The system SHALL show in `view.html` one sequence diagram for each operation of 
 - WHEN an operation calls no component and has no check
 - THEN the page says that the scan found no step, and shows no empty diagram
 
+#### Scenario: other forms of a call
+- WHEN the code calls a component with `?.`, gives a method of a component to another method, or calls its own method with `this.` or a method of a base class
+- THEN each one is a step; the first has the condition that the object is not null, the second says that another method runs it, and the last two have their steps below them
+
 ### Requirement R-2: Conditions and repetition
 The system SHALL show the condition of a step when the step does not always happen, and say that a step repeats when it is in a loop.
 
@@ -127,6 +131,10 @@ The system SHALL show each place where a method stops before its last step: an `
 - WHEN a rule of the stop has a statement
 - THEN the step shows the statement, and the condition is in its tooltip
 
+#### Scenario: a call in the statement of the stop
+- WHEN `if (a) return await _orders.Find(id);`
+- THEN the call comes first, and then the stop
+
 ### Requirement R-4: Problems and rules
 The system SHALL link each step to its rules on the page; show an ignored fault as a problem in a red colour that no rule kind has; show what happens with a caught exception.
 
@@ -137,6 +145,10 @@ The system SHALL link each step to its rules on the page; show an ignored fault 
 #### Scenario: caught exception
 - WHEN a `catch` block that calls a component and throws again
 - THEN the step names the exception, the call in the block shows it as its condition, and the end is a stop
+
+#### Scenario: more than one `catch`, and a filter
+- WHEN a `try` has two `catch` clauses, or a clause with `when (…)`
+- THEN the step shows the filter, and a stop in a clause has only the rules of that clause
 
 ### Requirement R-5: Calls without a call record
 The system SHALL show, as a step without a rule, a call through `Lazy<T>.Value` on a component, and the steps of a method of another class that gets a component as an argument, when exactly one method fits; list under "Needs attention" that the components layer has no record of these calls.
@@ -152,6 +164,18 @@ The system SHALL show, as a step without a rule, a call through `Lazy<T>.Value` 
 #### Scenario: more than one method fits
 - WHEN two classes have a method `Import` that fits
 - THEN the step says that the scan cannot tell which method runs, and shows no inner step
+
+#### Scenario: more than one class has the interface
+- WHEN two classes have `INotifyEngine`, and the operation calls `Notify` on it
+- THEN an arrow to `INotifyEngine` that says that the scan cannot tell which of 2 classes runs, and no inner step
+
+#### Scenario: the type of the object
+- WHEN the code gives a component to a method of an object whose type is outside the source
+- THEN the step says that the scan does not find the method; a method with the same name in another class is not shown
+
+#### Scenario: a local function
+- WHEN a call is in a local function or in a stored lambda
+- THEN the step says that its place in the order is not certain
 
 ### Requirement R-6: Large and circular operations
 The system SHALL show all steps, open each called method at its first place only, and refer to that place when it is called again.
@@ -174,6 +198,10 @@ The system SHALL replace each configuration value in the facts of the components
 #### Scenario: value that is still there
 - WHEN a value is in a fact that the commands do not replace
 - THEN code 4, and no file
+
+#### Scenario: value with a quote
+- WHEN a value has a quote or a brace, and the code has it as a verbatim text or as a text with parts
+- THEN no file holds the value in any of these forms
 
 ### Requirement R-8: Examples, stable ids and line endings
 The system SHALL show the diagrams in the example ontology for each operation, keep each earlier rule id, rule text and call record of the examples, and write each file of a layer with LF.
