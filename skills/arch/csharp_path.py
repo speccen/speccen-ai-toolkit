@@ -139,7 +139,14 @@ class Body:
     def _in_lambda(self, start):
         """Whether the first block after a signature is the block of a lambda: it is in an argument
         (`: base(delegate { … })`), or after the `=>` of the member (`where T : class => Run(() => { … })`)."""
-        head = re.sub(r"(?m)^[ \t]*#.*$", "", self.s[max(self.s.rfind(c, 0, start) for c in ";{}") + 1:start])
+        at = start
+        while at >= 0:  # back to the end of the member before this one; the name of a `#region` is not code
+            at = max(self.s.rfind(c, 0, at) for c in ";{}")
+            line = self.s.rfind("\n", 0, max(at, 0)) + 1
+            if not self.s[line:at + 1].lstrip().startswith("#"):
+                break
+            at = line
+        head = re.sub(r"(?m)^[ \t]*#.*$", "", self.s[at + 1:start])
         level = 0
         for m in re.finditer(r"=>|[()\[\]]", head):
             if m[0] == "=>" and level == 0:
