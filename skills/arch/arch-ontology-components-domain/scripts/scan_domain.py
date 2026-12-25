@@ -438,7 +438,7 @@ class _Objects:
         return bool(m and m[1] != name and self._each(m[1], depth + 1))
 
     def _rows_of_save(self, text, depth):
-        text = re.sub(r"\s*([.()<>,!])\s*", r"\1", " ".join(text.split())).replace("!", "")
+        text = re.sub(r"\s*([.()<>,!])\s*", r"\1", " ".join(text.split())).replace("!", "").replace("?.", ".")
         steps = _without_arguments(re.sub(r"\.Select\((\w+)\s*=>\s*\1\.Entity\)", "", text)).split(".")
         at = next((i for i, x in enumerate(steps) if re.fullmatch(r"Entries(?:<[\w.]+>)?\(\)", x)), None)
         if at is None and re.fullmatch(IDENT, steps[0]) and depth < 5:
@@ -457,9 +457,16 @@ class _Objects:
             return self.params.get(steps[0], "").rstrip("?").endswith("EventData")
         if len(steps) == 1:
             places = declared(self.s, self.span, steps[0])
-            values = [re.sub(r"\s|[!?]", "", self.s[end + 1:_statement_end(self.s, end + 1, self.span[1])]).split(".") if t and self.s[end:end + 1] == "=" else ["_", "_", "_"] for t, end in places]
-            return depth < 5 and (all(self._own_context(x, depth + 1) for x in values) if values else self.params.get(steps[0], "").rstrip("?").endswith(("Context", "ChangeTracker")))
+            values = [self._given(t, end) for t, end in places]
+            return depth < 5 and not re.compile(gets_another_value(steps[0])).search(self.s, max((end + 1 for _, end in places), default=self.span[0]), self.span[1]) and (all(self._own_context(x, depth + 1) for x in values) if values else self.params.get(steps[0], "").rstrip("?").endswith(("Context", "ChangeTracker")))
         return not steps
+
+    def _given(self, type_text, end):
+        """The steps of the value that a declaration gives to a variable, also with a cast or in a pattern."""
+        s = self.s
+        before = type_text and re.search(r"([\w.!?]+)\s+is\s+(?:not\s+)?$", s[self.span[0]:s.rfind(type_text, self.span[0], end)])
+        value = before[1] if before else s[end + 1:_statement_end(s, end + 1, self.span[1])] if type_text and s[end:end + 1] == "=" else "_._._"
+        return re.sub(r"\s|[!?]", "", re.sub(r"\s+as\s+[\w.]+\s*$", "", value)).split(".")
 
     def _is_context(self, name):
         if name in self.params:

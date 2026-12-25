@@ -813,8 +813,9 @@ class Body:
         return next(([x] for x in items if x.get("gap")), items)
 
     def stops(self, offset):
-        """Whether a loop around an offset, whose path was read, can end before its last item and not by an exception."""
-        return any(not re.compile(r"throw\b").match(self.s, x) for node in self.loops.get(offset, ()) for x in self._exits(node.parts[0], False, True, ()))
+        """Whether a loop around an offset, whose path was read, can end before its last item while the method goes on."""
+        caught = re.compile(r"\bcatch\b").search(self.s, *self.span)
+        return any(caught or not re.compile(r"throw\b").match(self.s, x) for node in self.loops.get(offset, ()) for x in self._exits(node.parts[0], False, True, ()))
 
     def ending(self, brace):
         """How the block at a brace ends: {"throws": None} when it does not leave, "" for `throw;`, the type of
