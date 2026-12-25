@@ -2073,6 +2073,76 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                 self.assertIn("dsl", rule, f"{n}: {rule.get('dsl_gap')}")
         self.assertIn("\n  other && unknown: call AuditAccess.Log\n", TD.rule(model, self.one(model, "route:OrderManager.Part#")["id"])["dsl"])
 
+    def managers(self, bodies, types=""):
+        """The behaviour model of one manager for each body of `Run`; `types` is more code of the same file."""
+        fields = "private readonly IMailAccess _mail; private readonly IOrderAccess _orders; private readonly IPaymentAccess _payments; private readonly IReviewAccess _reviews; private readonly IShippingAccess _shipping; private readonly AppDbContext _db; private readonly RateEngine _pricing; private readonly Dictionary<string, Func<Task>> _steps;"
+        code = "using Shop.Access;\nusing Shop.Data;\nusing Shop.Engines;\nnamespace Shop.Managers;\npublic class BaseManager { protected async Task Restore(int id) { } }\npublic class RateEngine { public decimal Rate { get; } public decimal Quote(int id) => id; }\n" + types
+        for name, body in bodies.items():
+            code += (f"public class {name}Manager : BaseManager\n{{\n    {fields}\n    public {name}Manager(IMailAccess mail) {{ _mail = mail; }}\n    private async Task RefundAsync(int id) {{ await _payments.Charge(id, 1); }}\n    private void Validate(Order order) {{ }}\n"
+                     f"    public async Task Run(Order order, int k, List<int> xs)\n    {{\n        {body}\n    }}\n}}\n")
+        return self.behaviour("", {"Managers/More.cs": code})
+
+    # 2026-12-24.rule_dsl_column/T-51
+    def test_code_that_runs_without_its_name_and_a_bracket(self):
+        tools = "public static class OrderTools { public static Task Undo(int id) => Task.CompletedTask; }\n"
+        hidden = {"Name": "await Task.WhenAll(xs.Select(RefundAsync));", "This": "xs.ForEach(this.RefundAsync);", "Base": "xs.ForEach(Restore);", "Tool": "xs.ForEach(OrderTools.Undo);", "Local": "xs.ForEach(Back); void Back(int id) { }", "Variable": "await Task.Run(back);",
+                  "Pop": "while (undo.Count > 0) await undo.Pop()();", "Index": "await undo.ToArray()[0]();", "Field": "await _steps[order.Tier]();", "Ships": "await ships[0].Ship(1);", "First": "await ships.First().Ship(1);", "Map": "await map[k].Ship(1);"}
+        plain = {"None": "", "NameOf": "var n = nameof(RefundAsync);", "Method": "var h = HttpMethod.Get;", "Cast": "var c = (decimal)(k + 1);", "Status": "order.Status = OrderStatus.Placed;", "Ids": "ids.Add(1);", "Test": "if (k == 3) (order.Total, k) = (1, 2);"}
+        before = "var undo = new Stack<Func<Task>>(); Func<Task> back = () => Task.CompletedTask; var ships = new List<IShippingAccess> { _shipping }; var map = new Dictionary<int, IShippingAccess>(); var ids = new List<int>(); "
+        forms = {"Branch": "if (k == 1) {{ await _mail.Send(1); }} else if (k == 2) {{ await _reviews.Flag(1); }} else {{ {0} }}", "Caught": "try {{ await _payments.Charge(1, 2); }} catch (PaymentFailedException) {{ {0} await _mail.Send(1); throw; }}",
+                 "Always": "try {{ await _payments.Charge(1, 2); }} finally {{ await _mail.Send(1); {0} }}"}
+        texts = {"Branch": "route\n  k == 1: call MailAccess.Send\n  k == 2: call ReviewAccess.Flag\n  other: skip", "Caught": "call PaymentAccess.Charge\n  on exception PaymentFailedException:\n    call MailAccess.Send\n    throw", "Always": "call PaymentAccess.Charge\n  always:\n    call MailAccess.Send"}
+        code = {f + n: before + form.format(x) for f, form in forms.items() for n, x in {**hidden, **plain}.items()}
+        model = self.managers(code, tools)
+        for f in forms:
+            for n in {**hidden, **plain}:
+                rule = self.one(model, f"{'route' if f == 'Branch' else 'sequence'}:{f}{n}Manager.Run")
+                if n in hidden:
+                    self.assertIn("does more than the record holds", rule.get("dsl_gap", ""), f"{f}{n}: {rule.get('dsl')}")
+                else:
+                    self.assertEqual(rule.get("dsl"), f"on {f}{n}Manager.Run\n{texts[f]}", f"{f}{n}: {rule.get('dsl_gap')}")
+
+    # 2026-12-24.rule_dsl_column/T-52
+    def test_ordinary_code_next_to_a_call(self):
+        tried = {"Add": "_db.Orders.Add(order);", "Save": "await _db.SaveChangesAsync();", "Find": "var o = await _db.Orders.FindAsync(order.Id);", "This": "this.Validate(order);", "Own": "Validate(order);", "Begin": "await using var t = await _db.Database.BeginTransactionAsync();", "Rate": "order.Total = _pricing.Rate;"}
+        caught = {"Rollback": "await tx.RollbackAsync();", "Log": 'Log.Error(ex, "x");', "Activity": "Activity.Current?.SetStatus(ActivityStatusCode.Error);", "Watch": "sw.Stop();", "Mark": 'order.MarkFailed("x");', "Lines": "var l = order.Lines.First();", "Remove": "_db.Orders.Remove(order); await _db.SaveChangesAsync();", "Rate": "order.Total = _pricing.Rate;"}
+        before = "var sw = Stopwatch.StartNew(); await using var tx = await _db.Database.BeginTransactionAsync(); "
+        form = before + "try {{ {0} await _payments.Charge(1, 2); }} catch (PaymentFailedException ex) {{ {1} await _mail.Send(1); throw; }}"
+        still = {"Method": ("await Task.WhenAll(xs.Select(_orders.Cancel));", ""), "Given": ("order.Use(_orders);", ""), "Inside": ("", "tx.Use(_orders);"), "Unknown": ("", "await job.Undo();"), "BaseCall": ("", "this.Validate(order);")}
+        code = {**{"Tried" + n: form.format(x, "") for n, x in tried.items()}, **{"Caught" + n: form.format("", x) for n, x in caught.items()}, **{"Still" + n: form.format(*x) for n, x in still.items()}}
+        model = self.managers(code, "")
+        for name in code:
+            rule = self.one(model, f"sequence:{name}Manager.Run")
+            if name.startswith("Still"):
+                self.assertIn("does more than the record holds", rule.get("dsl_gap", ""), f"{name}: {rule.get('dsl')}")
+            else:
+                self.assertEqual(rule.get("dsl"), f"on {name}Manager.Run\ncall PaymentAccess.Charge\n  on exception PaymentFailedException:\n    call MailAccess.Send\n    throw", f"{name}: {rule.get('dsl_gap')}")
+
+    # 2026-12-24.rule_dsl_column/T-53
+    def test_a_lambda_parameter_with_the_name_of_a_result(self):
+        first, last = "foreach (var x in xs) {{ var id = await _orders.Create(x, 1); await _mail.Send(id); }} ", {"Bare": "id => _reviews.Flag(id)", "Brackets": "(id) => _reviews.Flag(id)", "Second": "(n, id) => _reviews.Flag(id)", "Async": "async id => await _reviews.Flag(id)", "Typed": "(int id) => _reviews.Flag(id)"}
+        code = {n: first.format() + f"await Task.WhenAll(xs.Select({x}));" for n, x in last.items()}
+        code["Pair"] = first.format() + "foreach (var (n, id) in order.Pairs) { await _reviews.Flag(id); }"
+        code["Other"] = first.format() + "await Task.WhenAll(xs.Select(n => _reviews.Flag(n)));"
+        model = self.managers(code)
+        for name in code:
+            hits = [r for r in model["rules"] if r["id"].startswith(f"derive:{name}Manager.Run->ReviewAccess.Flag")]
+            for rule in hits:
+                self.assertIn("dsl_gap", rule, f"{name}: {rule.get('dsl')}")
+            self.assertEqual(len(hits), 0 if name == "Other" else 1, name)
+        rule = self.one(model, "derive:OtherManager.Run->MailAccess.Send")
+        self.assertEqual(rule.get("dsl"), "on OtherManager.Run\ncall id = OrderAccess.Create\ncall MailAccess.Send(orderId: id)", rule.get("dsl_gap"))
+
+    # 2026-12-24.rule_dsl_column/T-54
+    def test_a_long_chain_of_type_arguments(self):
+        chain = "A<B>" + "".join(f".C{i}<D, List<E>>" for i in range(28))
+        load = f"import sys; sys.path.insert(0, {str(ARCH)!r}); import csharp_path as p; print([bool(p.OR_THROW.fullmatch(f'var x = {chain}{{end}} ?? throw new E()')) for end in (' + 1', '.F()')])"
+        try:
+            done = subprocess.run([sys.executable, "-c", load], check=True, capture_output=True, text=True, timeout=10)
+        except subprocess.TimeoutExpired:
+            self.fail("a value with 28 type arguments takes more than ten seconds")
+        self.assertEqual(done.stdout.strip(), "[False, True]")
+
     # 2026-12-24.rule_dsl_column/T-43
     def test_a_deleted_row_that_does_not_always_stay(self):
         hook = "public class {0} : SaveChangesInterceptor\n{{\n    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)\n    {{\n        foreach (var e in eventData.Context!.ChangeTracker.Entries<Order>()) {{ {1} }}\n        return result;\n    }}\n}}\n"
