@@ -151,7 +151,7 @@ Self-check: done — 0 corrections.
 
 ## Delegate gate check — repair 3
 
-Self-check: done — 0 corrections.
+Self-check: done — 1 corrections.
 
 | # | Item | Result | Evidence | Verified |
 |---|---|---|---|---|

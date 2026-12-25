@@ -6,9 +6,9 @@ type: State
 
 | Field | Value |
 |---|---|
-| Current Phase | RETROSPECTIVE PHASE |
-| Current Phase Folder | phase-07-retrospective |
+| Current Phase | SPECIFICATION PHASE |
+| Current Phase Folder | phase-04-specification |
 | Phase Status | IN PROGRESS |
-| Last Updated | 2026-12-24 |
+| Last Updated | 2026-12-25 |
 | Pending Architect Action | none |
 | Brief | ../brief-rule-dsl.md |

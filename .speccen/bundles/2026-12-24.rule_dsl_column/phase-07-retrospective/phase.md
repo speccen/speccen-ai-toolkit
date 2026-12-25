@@ -29,6 +29,7 @@ The review runs as a subagent on the tier `premium`. It did not take part in the
 | 1 | CHANGES REQUESTED | 7 HIGH, 8 MEDIUM, 4 LOW → [report](./retrospective-1.md) | retrospective repair 1 of 2 |
 | 2 | CHANGES REQUESTED | 5 HIGH, 4 MEDIUM, 8 LOW → [report](./retrospective-2.md); all 19 findings of iteration 1 corrected | retrospective repair 2 of 2, the last one |
 | 3 | CHANGES REQUESTED | 1 HIGH, 3 MEDIUM, 6 LOW, 1 INFO → [report](./retrospective-3.md); one form of F-1.6 is still there | the budget is used: the run ended unfinished. The Architect then let the work go on → retrospective repair 3 |
+| 4 | CHANGES REQUESTED | 1 HIGH, 2 MEDIUM, 1 LOW → [report](./retrospective-4.md); one part of F-1.10 is still there | retrospective repair 4: the Architect asked to continue until the work is finished |
 
 <a id="open-items"></a>
 ## Open Items
@@ -37,5 +38,7 @@ The review runs as a subagent on the tier `premium`. It did not take part in the
 |---|---|---|
 | [07/1 \| F-1.1 to F-1.7 give a wrong text] | done in repair 1 | 04 |
 | [07/2 \| F-2.1 to F-2.5 give a wrong text] | done in repair 2 | 04 |
-| [07/3 \| F-3.1: a comma hides a condition, and the text is wrong] | repair 3 | 04 |
-| [07/4 \| F-3.2 to F-3.10] | repair 3 | 04 |
+| [07/3 \| F-3.1: a comma hides a condition, and the text is wrong] | done in repair 3 | 04 |
+| [07/4 \| F-3.2 to F-3.10] | done in repair 3 | 04 |
+| [07/5 \| F-4.1: a filtered list in a variable, and the text of a save hook is wrong] | repair 4 | 04 |
+| [07/6 \| F-4.2 to F-4.4] | repair 4 | 04 |
