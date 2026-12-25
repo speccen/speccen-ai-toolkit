@@ -38,7 +38,9 @@ description: Iteration 8 — approved; F-7.1 to F-7.7 are corrected and no in-sc
 
 **Iteration 1:** 7 high, 8 medium, 4 low → [report](./retrospective-1.md). All are corrected → [status](./retrospective-8.md#status-of-iteration-1)
 
-**Recommendation:** Correct F-8.1 to F-8.3 with a test for each input, or name them in the pull request. Make the documents of F-8.6 again before the merge. Until F-8.1, F-8.3 and F-8.4 are corrected, "a DSL text is never wrong" is not true for these forms.
+**After the report:** F-8.1 to F-8.5 and F-8.7 are corrected in repair 8, and F-8.6 in the new close-out → [check of repair 8](#check-of-repair-8)
+
+**Recommendation of the report:** Correct F-8.1 to F-8.3 with a test for each input, or name them in the pull request. Make the documents of F-8.6 again before the merge. Until F-8.1, F-8.3 and F-8.4 are corrected, "a DSL text is never wrong" is not true for these forms.
 
 ## Self-check — iteration 8
 
@@ -52,3 +54,17 @@ Self-check: done — 0 corrections.
 | 4 | Delegation audit and fences | pass | in the report; no fence crossed | n/a — bundle-internal |
 | 5 | No code changed by the review | pass | `git status` shows only the two files of this phase | n/a — self-check |
 | 6 | State and index | pass | updated with this commit | n/a — bundle-internal |
+
+<a id="check-of-repair-8"></a>
+## Check of repair 8
+
+The Architect chose a check of only this repair, not a ninth review of the whole change. A subagent that did not write the code did it, in two rounds. The main session ran the inputs again.
+
+| Round | Code | What it found | What followed |
+|---|---|---|---|
+| 1 | 63426b6 | The speed, the pattern of F-8.5 and the older tests are right. The text left out a call on a property that is a component, such as `_unit.Shipping`; before the repair this gave a gap. More forms of F-8.1, F-8.3 and F-8.4 gave a wrong text. A list with `Count`, and a cast after `>`, gave a gap that is not necessary. | corrected, each form with a test first |
+| 2 | c14181e | A type that is not in the codebase counted as harmless: a generic member or a mediator of a base class. An event, `nameof`, and a property with the name of a method gave a gap that is not necessary. | corrected, each form with a test first |
+
+After the second correction there was no third round by the subagent. The main session compared all inputs of both rounds with the code before repair 8. No rule lost a right text.
+
+**Known, and in the reference:** a text does not show a call of an own method of a `DbContext`, or a call on a field with a type that is not in the codebase, such as `_bus.Send(…)`.

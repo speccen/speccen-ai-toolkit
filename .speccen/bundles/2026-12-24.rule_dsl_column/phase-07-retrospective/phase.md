@@ -32,7 +32,8 @@ The review runs as a subagent on the tier `premium`. It did not take part in the
 | 4 | CHANGES REQUESTED | 1 HIGH, 2 MEDIUM, 1 LOW → [report](./retrospective-4.md); one part of F-1.10 is still there | retrospective repair 4: the Architect asked to continue until the work is finished |
 | 5 | CHANGES REQUESTED | 1 HIGH, 1 MEDIUM, 3 LOW, 1 INFO → [report](./retrospective-5.md); no in-scope finding came back | retrospective repair 5, on the same go |
 | 6 | CHANGES REQUESTED | 1 HIGH, 1 MEDIUM and 1 LOW out of scope, 1 LOW, 1 INFO → [report](./retrospective-6.md); no in-scope finding came back | retrospective repair 6, on the same go |
-| 7 | APPROVED | 3 MEDIUM, 4 LOW → [report](./retrospective-7.md); no in-scope finding came back | no repair: the close-out follows |
+| 7 | APPROVED | 3 MEDIUM, 4 LOW → [report](./retrospective-7.md); no in-scope finding came back | retrospective repair 7: the Architect's choice in the review round |
+| 8 | APPROVED | 3 MEDIUM, 4 LOW → [report](./retrospective-8.md); no in-scope finding came back | retrospective repair 8: the Architect's choice, with a check of only this repair |
 
 <a id="open-items"></a>
 ## Open Items
@@ -53,7 +54,7 @@ The review runs as a subagent on the tier `premium`. It did not take part in the
 | [07/12 \| F-6.5: the event of a save hook in two unusual cases] | noticed, no change | pull request description |
 | [07/13 \| F-7.1 to F-7.3: three less usual forms of code still give a wrong text] | done in repair 7 | 04 |
 | [07/14 \| F-7.4 to F-7.7: three rare forms give a wrong text, and no test has these inputs] | done in repair 7 | 04 |
-| [07/15 \| F-8.1, F-8.3 and F-8.4: three less usual or rare forms of code still give a wrong text] | repair 8, the Architect's choice | 04 |
-| [07/16 \| F-8.2: repair 7 takes away right texts of ordinary code] | repair 8, the Architect's choice | 04 |
-| [07/17 \| F-8.5 and F-8.7: a slow pattern, and no test has these inputs] | repair 8, the Architect's choice | 04 |
-| [07/18 \| F-8.6: the closing documents describe the state before repair 7] | open, LOW | made again after the choice |
+| [07/15 \| F-8.1, F-8.3 and F-8.4: three less usual or rare forms of code still give a wrong text] | done in repair 8 | 04 |
+| [07/16 \| F-8.2: repair 7 takes away right texts of ordinary code] | done in repair 8 | 04 |
+| [07/17 \| F-8.5 and F-8.7: a slow pattern, and no test has these inputs] | done in repair 8 | 04 |
+| [07/18 \| F-8.6: the closing documents describe the state before repair 7] | done with the close-out after repair 8 | 06, 08 |

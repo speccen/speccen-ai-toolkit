@@ -6,6 +6,7 @@ type: Log
 
 ## 2026-12-25
 
+- **11:40 — RETROSPECTIVE → CLOSE-OUT** — "Correct all five (Recommended)" (question R/7: then the documents and the draft pull request) ([summary](./phase-07-retrospective/summary.md#check-of-repair-8)) · mode: interactive
 - **11:40 — IMPLEMENTATION → RETROSPECTIVE** — "Correct all five (Recommended)" (question R/7: a check of only this repair) ([summary](./phase-05-implementation/summary.md#retrospective-repair-8)); retrospective repair 8 · mode: interactive
 - **11:37 — [IMPLEMENTATION PHASE]** — draft a specification to avoid the test writing strategy that went completely wrong, so I can improve this in another speccen flow; when done copy the specification to the clipboard;
 - **11:29 — [IMPLEMENTATION PHASE]** — What I was trying to prove: that a DSL text is never wrong. --> that is impossible ... you can only prove that somethin IS wrong, not that it IS NEVER wrong;
