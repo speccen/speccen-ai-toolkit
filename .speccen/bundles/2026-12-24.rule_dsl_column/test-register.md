@@ -1,6 +1,6 @@
 ---
 type: TestRegister
-description: 37 planned tests (34 proof-1, 3 proof-2); 0 open divergences
+description: 41 planned tests (38 proof-1, 3 proof-2); 0 open divergences
 ---
 
 # 2026-12-24.rule_dsl_column — Test register
@@ -27,29 +27,33 @@ description: 37 planned tests (34 proof-1, 3 proof-2); 0 open divergences
 | T-12 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:577` | — | red | pass | killed |
 | T-13 | proof-2 | property | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:635` | — | red | pass | killed |
 | T-14 | proof-1 | unit | R-7 | first | — | `tests/arch-ontology/test_rule_dsl.py:650` | — | red | pass | killed |
-| T-15 | proof-1 | integration | R-8 | first | — | `tests/arch-ontology/test_rule_dsl.py:1775` | — | red | pass | killed |
-| T-16 | proof-1 | integration | R-8 | first | — | `tests/arch-ontology/test_rule_dsl.py:1789` | — | red | pass | killed |
-| T-17 | proof-1 | integration | R-9 | first | — | `tests/arch-ontology/test_rule_dsl.py:1799` | — | red | pass | killed |
-| T-18 | proof-1 | integration | R-10 | first | — | `tests/arch-ontology/test_rule_dsl.py:1817` | — | red | pass | killed |
-| T-19 | proof-1 | integration | R-11 | first | — | `tests/arch-ontology/test_rule_dsl.py:1835` | — | red | pass | killed |
-| T-20 | proof-1 | unit | R-12 | first | — | `tests/arch-ontology/test_rule_dsl.py:1848` | — | red | pass | killed |
-| T-21 | proof-1 | integration | R-6, witness of T-23 | first | — | `tests/arch-ontology/test_rule_dsl.py:965` | — | red | pass | killed |
-| T-22 | proof-1 | integration | R-4, R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:998` | — | red | pass | killed |
-| T-23 | proof-2 | property | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1013` | — | red | pass | killed |
-| T-24 | proof-1 | integration | R-5, R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1071` | — | red | pass | killed |
-| T-25 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1110` | — | red | pass | killed |
-| T-26 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1126` | — | red | pass | killed |
-| T-27 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1163` | — | red | pass | killed |
-| T-28 | proof-1 | integration | R-4 | first | — | `tests/arch-ontology/test_rule_dsl.py:1207` | — | red | pass | killed |
-| T-29 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1239` | — | red | pass | killed |
-| T-30 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1297` | — | red | pass | killed |
-| T-31 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1352` | — | red | pass | killed |
-| T-32 | proof-1 | integration | R-4, R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1489` | — | red | pass | killed |
-| T-33 | proof-1 | integration | R-6, witness of T-34 | first | — | `tests/arch-ontology/test_rule_dsl.py:1573` | — | red | pass | killed |
-| T-34 | proof-2 | property | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1615` | — | red | pass | killed |
-| T-35 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1644` | — | red | pass | killed |
-| T-36 | proof-1 | integration | R-4, R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1680` | — | red | pass | killed |
-| T-37 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1714` | — | red | pass | killed |
+| T-15 | proof-1 | integration | R-8 | first | — | `tests/arch-ontology/test_rule_dsl.py:1896` | — | red | pass | killed |
+| T-16 | proof-1 | integration | R-8 | first | — | `tests/arch-ontology/test_rule_dsl.py:1910` | — | red | pass | killed |
+| T-17 | proof-1 | integration | R-9 | first | — | `tests/arch-ontology/test_rule_dsl.py:1920` | — | red | pass | killed |
+| T-18 | proof-1 | integration | R-10 | first | — | `tests/arch-ontology/test_rule_dsl.py:1938` | — | red | pass | killed |
+| T-19 | proof-1 | integration | R-11 | first | — | `tests/arch-ontology/test_rule_dsl.py:1956` | — | red | pass | killed |
+| T-20 | proof-1 | unit | R-12 | first | — | `tests/arch-ontology/test_rule_dsl.py:1969` | — | red | pass | killed |
+| T-21 | proof-1 | integration | R-6, witness of T-23 | first | — | `tests/arch-ontology/test_rule_dsl.py:980` | — | red | pass | killed |
+| T-22 | proof-1 | integration | R-4, R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1013` | — | red | pass | killed |
+| T-23 | proof-2 | property | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1028` | — | red | pass | killed |
+| T-24 | proof-1 | integration | R-5, R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1086` | — | red | pass | killed |
+| T-25 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1125` | — | red | pass | killed |
+| T-26 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1141` | — | red | pass | killed |
+| T-27 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1178` | — | red | pass | killed |
+| T-28 | proof-1 | integration | R-4 | first | — | `tests/arch-ontology/test_rule_dsl.py:1222` | — | red | pass | killed |
+| T-29 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1254` | — | red | pass | killed |
+| T-30 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1312` | — | red | pass | killed |
+| T-31 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1367` | — | red | pass | killed |
+| T-32 | proof-1 | integration | R-4, R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1504` | — | red | pass | killed |
+| T-33 | proof-1 | integration | R-6, witness of T-34 | first | — | `tests/arch-ontology/test_rule_dsl.py:1588` | — | red | pass | killed |
+| T-34 | proof-2 | property | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1630` | — | red | pass | killed |
+| T-35 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1659` | — | red | pass | killed |
+| T-36 | proof-1 | integration | R-4, R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1695` | — | red | pass | killed |
+| T-37 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1729` | — | red | pass | killed |
+| T-38 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1750` | — | red | pass | killed |
+| T-39 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1782` | — | red | pass | killed |
+| T-40 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1813` | — | red | pass | killed |
+| T-41 | proof-1 | integration | R-6 | first | — | `tests/arch-ontology/test_rule_dsl.py:1828` | — | red | pass | killed |
 
 ## Mutant not required
 

@@ -387,17 +387,17 @@ Trigger: F-4.1 of [iteration 4](../phase-07-retrospective/retrospective-4.md). T
 
 ### Fourth repair, phase 1 — Failing tests
 
-- [ ] Write T-38 to T-41 and the new statements of T-23; each is red for the right reason.
+- [x] Write T-38 to T-41 and the new statements of T-23; each is red for the right reason.
 
 ### Fourth repair, phase 2 — Code
 
-- [ ] The path module, the scanners, the model, the writer.
-- [ ] Each input of the four reports gives a right text or a gap.
+- [x] The path module, the scanners, the model, the writer.
+- [x] Each input of the four reports gives a right text or a gap.
 
 ### Fourth repair, phase 3 — Documents, samples and checks
 
-- [ ] `rule-dsl.md`; all four `make_sample.py`.
-- [ ] All suites, the guardrail check, all mutant checks, random methods and expressions with other seeds, the time for a long method.
+- [x] `rule-dsl.md`; all four `make_sample.py`.
+- [x] All suites, the guardrail check, all mutant checks, random methods and expressions with other seeds, the time for a long method.
 
 <a id="outcome"></a>
 ## Outcome

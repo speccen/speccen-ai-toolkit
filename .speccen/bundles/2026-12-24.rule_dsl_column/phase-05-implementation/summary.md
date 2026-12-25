@@ -3,7 +3,7 @@ type: Summary
 phase: "05 — Implementation"
 status: COMPLETE
 phase_file: ./phase.md
-description: The rule DSL column is built; 37 tests green, each seen red first and each mutant killed; three local deviations; three retrospective repairs
+description: The rule DSL column is built; 41 tests green, each seen red first and each mutant killed; three local deviations; four retrospective repairs
 ---
 
 # Phase 05 Summary — Implementation
@@ -16,7 +16,7 @@ description: The rule DSL column is built; 37 tests green, each seen red first a
 
 **Outcome:** each rule of both layers has a DSL text that the checker accepts, or a sentence that says why it has none → [full detail](./phase.md#implementation-summary)
 
-**Tests:** 37 planned, 37 green, none waived; each was red first, and each has a killed mutant → [test-register.md](../test-register.md)
+**Tests:** 41 planned, 41 green, none waived; each was red first, and each has a killed mutant → [test-register.md](../test-register.md)
 
 **Deviations:** 3, decided by the delegate → [detail](./phase.md#deviations)
 
@@ -184,3 +184,46 @@ Self-check: done — 1 corrections.
 - L-9 (row 3) · both leak checks ignore white space · read · yes → confirmed (run 4)
 - L-10 (row 13) · an id shortens the white space of its subject · read · yes → confirmed (run 4)
 - L-11 (row 12) · 0 wrong texts in the samples · `rule_dsl.py <file>` · yes → confirmed (run 4)
+
+<a id="retrospective-repair-4"></a>
+# Retrospective repair 4
+
+**Work completed:** a list that the method selected before, a save hook for some rows and a `throw` in a lambda can no longer make a text wrong; four new tests → [full detail](./phase.md#retrospective-repair-4)
+
+## Delegate gate check — repair 4
+
+Self-check: done — 0 corrections.
+
+| # | Item | Result | Evidence | Verified |
+|---|---|---|---|---|
+| 1 | Extensions | pass | no `.speccen/extensions/implementation/` | n/a — self-check |
+| 2 | Repair plan items ticked | pass | [plan](../phase-04-specification/phase.md#retrospective-repair-4) | n/a — bundle-internal |
+| 3 | F-4.1 to F-4.3 corrected; F-4.4 answered with T-38 to T-41 | pass | [Retrospective repair 4](./phase.md#retrospective-repair-4) | confirmed (run 5) |
+| 4 | Deviations | pass | no new one: each changed file is in the plan | confirmed (run 5) |
+| 5 | Planned tests written and passing | pass | [test runs](./phase.md#test-runs) | confirmed (run 5) |
+| 6 | No assertion, class, scenario or requirement weakened | pass | no assertion of T-1 to T-37 changed; T-23 compares more methods with an event (140, not 90), with the same limits → [notes](./phase.md#retrospective-repair-4) | confirmed (run 5) |
+| 7 | Each `first` test red for the right reason; each mutant killed | pass | 154 mutants for 41 tests, all killed; two inputs of T-38 were not seen red → [notes](./phase.md#retrospective-repair-4) | n/a — self-check |
+| 8 | `test_register.py sync --final` at level full | pass | `ok`, exit 0, 0 divergences | n/a — self-check |
+| 9 | No new dependency | pass | standard library only | confirmed (run 5) |
+| 10 | No waiver | pass | none | n/a — bundle-internal |
+| 11 | All suites and the guardrail check | pass | at 8c2a1df: no unexpected failure; exception stated in [test runs](./phase.md#test-runs) | n/a — self-check |
+| 12 | Samples | pass | regenerated; no file changed; 0 wrong texts | confirmed (run 5) |
+| 13 | Fences | pass | FR-34 and FR-35; none crossed | n/a — bundle-internal |
+| 14 | State and index | pass | updated with this commit | n/a — bundle-internal |
+| noticed-1 | Five save hook forms with a wrong text | corrected, with a test first; the verifier checked the first four again | [notes](./phase.md#retrospective-repair-4) | — |
+| noticed-2 | `ArgumentNullException.ThrowIfNull(…)` gives no gap | no change: the reference says that a text does not show an exception of another call | `skills/arch/rule-dsl.md` | — |
+
+**Claims**
+
+- L-1 (row 5) · 41 markers, T-1 to T-41 · grep · 41 → confirmed (run 5)
+- L-2 (row 5) · T-23 and T-38 to T-41 pass · single runs · OK → confirmed (run 5)
+- L-3 (row 5) · `test_samples_show_the_dsl` and `test_documents` pass · single runs · OK → confirmed (run 5)
+- L-4 (row 6) · no assertion of T-1 to T-37 removed or weaker since a9b539a · git diff · yes; T-23 needs more methods for the same limit → confirmed (run 5)
+- L-5 (row 12) · no sample changed since a9b539a · git diff --stat · yes → confirmed (run 5)
+- L-6 (row 9) · only the standard library, or files of this repository · read the imports · yes → confirmed (run 5)
+- L-7 (row 3) · no key of a record is new or removed · compare two models · yes → confirmed (run 5)
+- L-8 (row 3) · the reference and the code agree about the list of a loop · 22 forms · yes → confirmed (run 5)
+- L-9 (row 3) · `on X.save` alone only for a loop over each row · probes · yes → confirmed (run 5)
+- L-10 (row 3) · a `throw` in an earlier lambda gives a gap · 9 forms · yes → confirmed (run 5)
+- L-11 (row 12) · 0 wrong texts in the samples · `rule_dsl.py <file>` · yes → confirmed (run 5)
+- L-12 (row 4) · each changed file is in the plan · git diff --stat · yes → confirmed (run 5)
