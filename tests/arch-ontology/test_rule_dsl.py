@@ -958,6 +958,8 @@ MEMBERS = {
     "Short": "public void M(Order order, C c, bool x) => SHORT;", "Twice": "public Task M(Order order) => _s.Run(() => _t.Run(async (a, i) => { BODY }, 1), () => { BODY });",
     "Old": "public Task M(Order order) => _s.Run(delegate { BODY });", "Made": "public object M(Order order) => new X { F = () => { BODY }, G = 1 };",
     "Cases": "public Task M(Order order, int k) => k switch { 1 => A(() => { BODY }), _ => B(async () => { BODY }) };", "Ctor": "public Svc(Order order, C c) : base(c) { BODY }",
+    "RegionEnd": "#region Orders; Draft => Approved\n    public async Task M(Order order, C c, bool x) { BODY }\n    #endregion", "RegionOpen": "#region {Orders} => (x\n    public async Task M(Order order, C c, bool x) { BODY }\n    #endregion",
+    "DelegateRegion": "[Inject] public Svc(Order order, C c, bool x) : base(\n#region a } b\n        delegate { BODY }) { }",
     "Region": "#region Orders => Mail\n    public async Task M(Order order, C c, bool x) { BODY }\n    #endregion", "Inject": "[Inject] public Svc(Order order, C c, bool x) : base(o => o.UseIt(), Of(() => c)) { BODY }",
     "Delegate": "[Inject] public Svc(Order order, C c, bool x) : base(delegate { BODY }) { }", "DelegateArg": "[Inject] public Svc(Order order, C c, bool x) : base(c, delegate (int i) { BODY }) { }",
     "CtorBase": "public Svc(Order order) : base(order) => Run(() => { BODY });", "GenericMade": "public Task<T> M<T>(Order order) where T : class => Add(new Order { Status = OrderStatus.Approved }, () => { BODY });",
@@ -1950,11 +1952,11 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                 m = re.search(r"\bSvc([A-Za-z]+)(\d+)Manager\.", r["id"])
                 if m and r["kind"] in ("transition", "gate"):
                     has[m[1], int(m[2])] = r.get("dsl")
-                    if m[1] in ("Arrow", "Twice", "Old", "Generic", "GenericMade", "CtorBase", "Explicit", "Choice", "Chain", "Attribute", "Delegate", "DelegateArg"):
+                    if m[1] in ("Arrow", "Twice", "Old", "Generic", "GenericMade", "CtorBase", "Explicit", "Choice", "Chain", "Attribute", "Delegate", "DelegateArg", "DelegateRegion"):
                         self.assertIn("dsl_gap", r, f"{r['id']}: {r.get('dsl')}")
             for (n, i), text in has.items():  # a body is a body, also after a `=>` in a base call or in the name of a region
                 if n == "Block":
-                    for other in ("Region", "Inject") if layer == "domain" else ("Region",):
+                    for other in ("Region", "RegionEnd", "RegionOpen", *(("Inject",) if layer == "domain" else ())):
                         self.assertEqual(text is None, has[other, i] is None, f"{layer} {other} {i}")
             if layer == "behaviour":
                 checks = [r for r in model["rules"] if "SvcRules" in json.dumps(r)]
