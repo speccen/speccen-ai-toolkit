@@ -1,0 +1,13 @@
+---
+type: Log
+---
+
+# Workflow History
+
+## 2026-12-25
+
+- **16:05 — FEATURE ANALYSIS → CODE ANALYSIS** — delegate gate check passed ([summary](./phase-01-feature-analysis/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
+- **16:05 — FEATURE ANALYSIS PHASE** — delegate answers: 01/1 yes (DD-1)
+- **16:05 — FEATURE ANALYSIS PHASE** — check out that feature branch
+- **16:00 — FACTORY START** — bundle `2026-12-25.behaviour_failure_and_permission_rules`, branch `speccen/factory/2026-12-25.behaviour_failure_and_permission_rules`, base branch `main` (a336dba) · mode: factory (--mode factory) · skipped: the bundle file and both local files (settings come from the project file only) · workflow rules: the skills of this repository at a336dba
+- **16:00 — FEATURE ANALYSIS PHASE** — create a branch for it, then start a speccen factory flow;
