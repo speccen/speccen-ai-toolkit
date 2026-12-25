@@ -3,7 +3,7 @@ type: Summary
 phase: "05 — Implementation"
 status: COMPLETE
 phase_file: ./phase.md
-description: The diagrams are built; 13 planned tests green, each seen red first; four local deviations
+description: The diagrams are built; 15 planned tests green, each seen red first; four local deviations
 ---
 
 <a id="phase-top"></a>
@@ -17,7 +17,7 @@ description: The diagrams are built; 13 planned tests green, each seen red first
 
 **Outcome:** a generated sequence diagram for each operation, compared with the mock-up → [full detail](./phase.md#implementation-summary)
 
-**Tests:** 13 planned, 13 green, none waived → [test-register.md](../test-register.md)
+**Tests:** 15 planned, 15 green, none waived → [test-register.md](../test-register.md)
 
 **Deviations:** 4, decided by the delegate → [detail](./phase.md#deviations)
 
@@ -54,3 +54,7 @@ Self-check: done — 0 corrections.
 ## Retrospective repair 1
 
 T-9 to T-13 were red before the repair and are green after it (commits f9d921f and 0b364c1); T-1 to T-8 stay green, and no assertion of them changed. No new deviation. Gate check: pass; `test_register.py sync --final` is `ok`.
+
+## Retrospective repair 2
+
+T-14 and T-15 were red before the repair and are green after it (commit 572987c); T-1 to T-13 stay green, and no assertion of them changed. No new deviation. Gate check: pass; `test_register.py sync --final` is `ok`.

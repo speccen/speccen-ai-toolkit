@@ -60,3 +60,7 @@ Sources: R-1, R-2, R-3: brief 1 · R-4: brief 2 · R-5: DD-4 · R-6: DD-7 · R-7
 ## Retrospective repair 1
 
 Seven scenarios and T-9 to T-13 added → [plan](./phase.md#not-covered). Gate check of the addition: each new scenario has a planned test; no scenario is weaker; DD-9 to DD-12 have a basis and a reach; no fence is crossed.
+
+## Retrospective repair 2
+
+Two scenarios in R-1, T-14 and T-15 added → [plan](./phase.md#not-covered). Gate check of the addition: each new scenario has a planned test; no scenario is weaker; DD-13 and DD-14 have a basis and a reach; no fence is crossed.

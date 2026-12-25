@@ -2,7 +2,7 @@
 type: Phase
 phase: "04 — Specification"
 status: COMPLETE
-description: Four-phase plan — tests, facts, model and configuration values, view with examples and documents; 8 requirements, 13 proof-1 tests at level standard, one retrospective repair
+description: Four-phase plan — tests, facts, model and configuration values, view with examples and documents; 8 requirements, 15 proof-1 tests at level standard, two retrospective repairs
 ---
 
 <a id="phase-top"></a>
@@ -134,8 +134,10 @@ Test Plan — kind feature, profile default, level standard.
 | T-11 | `catch` clauses | integration | proof-1 | R-4 | first | — | a filter, and a stop in the second of two clauses — catches: a handled exception looks wider than it is, or a stop has the rule of another clause |
 | T-12 | type of the object, local function | integration | proof-1 | R-5 | first | — | a type outside the source, a type in the source, a local function — catches: the diagram shows the steps of a class that does not run |
 | T-13 | value with a quote | integration | proof-1 | R-7 | first | — | three commands on a value with a quote and braces — catches: a password with a quote is in a page |
+| T-14 | class that runs | integration | proof-1 | R-1 | first | — | a virtual and an abstract step of a base class, in a manager and in an engine; an overload in the base class — catches: the diagram shows a call that does not run |
+| T-15 | inherited call in an expression | integration | proof-1 | R-1 | first | — | after `=>`, `??` and `?`; a local function; `nameof` — catches: an operation with `=>` has an empty diagram, or a name is shown as a call |
 
-Mutant checks: required none; not required T-1, T-2, T-3, T-4, T-5, T-6, T-7, T-8, T-9, T-10, T-11, T-12, T-13 (each runs the commands on source files, so its type is not fast).
+Mutant checks: required none; not required T-1, T-2, T-3, T-4, T-5, T-6, T-7, T-8, T-9, T-10, T-11, T-12, T-13, T-14, T-15 (each runs the commands on source files, so its type is not fast).
 
 Three earlier tests expect code 4 for a text in the code that is also a configuration value. The scope that the Architect
 confirmed changes this result. The tests keep their assertion that no value is written, and get the check for the fixed word.
@@ -150,6 +152,15 @@ Trigger: [F-1.1](../phase-07-retrospective/retrospective-1.md#f-1-1), [F-1.2](..
 - [x] `behaviour_model.py` and the drawing: a call with no certain target, the filter
 - [x] `config_values.py`: one list of forms for the replacement and the check
 - [x] The limits in the skill; samples; full suite on Windows and with LF; the real codebase again
+
+## Retrospective repair 2
+
+Trigger: [F-2.1](../phase-07-retrospective/retrospective-2.md#f-2-1) and [F-2.2](../phase-07-retrospective/retrospective-2.md#f-2-2). Decisions: [DD-13](../decisions.md#dd-13), [DD-14](../decisions.md#dd-14). No requirement, scenario or test becomes weaker; two scenarios and two tests are new. Fence check: DD-13 complies with [FR-6](../decisions.md#fr-6).
+
+- [x] Write T-14 and T-15; each is red for the right reason
+- [x] The class that runs, the overload that fits, the place of an inherited call
+- [x] F-2.3 to F-2.6 in the same functions
+- [x] The skill; samples; full suite on Windows and with LF; the real codebase again
 
 <a id="not-covered"></a>
 **Not covered:**

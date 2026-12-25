@@ -101,6 +101,14 @@ The system SHALL show in `view.html` one sequence diagram for each operation of 
 - WHEN the code calls a component with `?.`, gives a method of a component to another method, or calls its own method with `this.` or a method of a base class
 - THEN each one is a step; the first has the condition that the object is not null, the second says that another method runs it, and the last two have their steps below them
 
+#### Scenario: a base class with a step that a class overrides
+- WHEN `OrderManager` calls `Run` of its base class, `Run` calls the virtual method `After`, and `OrderManager` overrides `After`
+- THEN the steps of the override are below `Run`, and not the steps of the base version; `base.After()` shows the base version
+
+#### Scenario: an inherited method in an expression
+- WHEN a method of a base class is called after `=>`, `??` or `?`
+- THEN it is a step; the name in `nameof(…)` and a local function with the same name are no step
+
 ### Requirement R-2: Conditions and repetition
 The system SHALL show the condition of a step when the step does not always happen, and say that a step repeats when it is in a loop.
 

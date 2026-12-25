@@ -61,6 +61,10 @@ configuration value. `tests/arch-ontology` has 242 tests now: on Windows and wit
 codebase the flows have more steps (own methods with `this.`, and an interface with three classes); no component call or stop that was there before is lost. The first version also
 showed methods that extend a data object as calls of a component; that is corrected. The import flow still has the same 15 steps of the mock-up, in the same order.
 
+**Retrospective repair 2** (commit 572987c). The class that runs selects the method; an overload opens only when it takes the number of arguments; an
+inherited call after `=>`, `?` or `??` is a step; `nameof` and a local function are not. All six findings of the second review are repaired. `tests/arch-ontology` has 244 tests now, with the
+same one failure as before, on Windows and with LF. On the checked codebase no step was lost, and seven more methods are open below an operation.
+
 <a id="deviations"></a>
 ## Deviations
 
@@ -152,6 +156,23 @@ None.
 | T-11 | green | pass | 0b364c1 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
 | T-12 | green | pass | 0b364c1 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
 | T-13 | green | pass | 0b364c1 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-14 | red-first | red | fa9e243 | the base version of `After` was shown — seen before the repair, in the working tree |
+| T-15 | red-first | red | fa9e243 | no step for `Log` after `=>` — seen before the repair, in the working tree |
+| T-1 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-2 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-3 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-4 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-5 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-6 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-7 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-8 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-9 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-10 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-11 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-12 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-13 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-14 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-15 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
 
 <a id="outcome"></a>
 ## Outcome

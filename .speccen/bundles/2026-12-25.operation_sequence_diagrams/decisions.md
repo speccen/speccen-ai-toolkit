@@ -312,3 +312,37 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Reach** | `local` |
 | **ADR** | none — local |
 | **Status** | DELEGATED |
+
+<a id="dd-13"></a>
+## DD-13 — The class that runs selects the method
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 2) |
+| **When** | 2026-12-25 20:36 UTC |
+| **Question** | Which method opens when a class overrides a method of its base class? [F-2.1](./phase-07-retrospective/retrospective-2.md#f-2-1) |
+| **Interview question** | — (finding F-2.1) |
+| **Decision** | Decided under delegation (factory): the override in the class that runs. A flow of an inherited method carries that class in its id: `ManagerBase.Run@OrderManager`. An overload that does not take the number of arguments never opens. New scenario in R-1; T-14 |
+| **Basis** | R-1; FR-6: no guess; the source shows the class and the word `override` |
+| **Alternatives** | open nothing when a class overrides the method, which hides steps that the source does show |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-14"></a>
+## DD-14 — F-2.2 counts as an open part of F-1.3, not as a finding that comes back
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 2) |
+| **When** | 2026-12-25 20:36 UTC |
+| **Question** | Does the repair loop end here? [F-2.2](./phase-07-retrospective/retrospective-2.md#f-2-2) |
+| **Interview question** | — (finding F-2.2) |
+| **Decision** | Decided under delegation (factory): no. The second review says that F-1.3 was repaired in part. F-2.2 is about forms of a call (`=>`, `?`, `??`) that repair 1 did not handle, in a function that did not exist at the first review. Budget is left: this is repair 2 of 2 |
+| **Basis** | factory.md → Retrospective repair, step 3: the loop ends when a finding that was fixed before comes back |
+| **Alternatives** | end the run unfinished, with a known fault that has a small repair |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |

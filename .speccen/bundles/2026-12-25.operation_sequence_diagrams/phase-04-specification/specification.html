@@ -57,6 +57,10 @@ body{font-family:system-ui,sans-serif;margin:24px;line-height:1.5;color:var(--fg
 <ul><li>WHEN an operation calls no component and has no check</li><li>THEN the page says that the scan found no step, and shows no empty diagram</li></ul>
 <h4>Scenario: other forms of a call</h4>
 <ul><li>WHEN the code calls a component with <code>?.</code>, gives a method of a component to another method, or calls its own method with <code>this.</code> or a method of a base class</li><li>THEN each one is a step; the first has the condition that the object is not null, the second says that another method runs it, and the last two have their steps below them</li></ul>
+<h4>Scenario: a base class with a step that a class overrides</h4>
+<ul><li>WHEN <code>OrderManager</code> calls <code>Run</code> of its base class, <code>Run</code> calls the virtual method <code>After</code>, and <code>OrderManager</code> overrides <code>After</code></li><li>THEN the steps of the override are below <code>Run</code>, and not the steps of the base version; <code>base.After()</code> shows the base version</li></ul>
+<h4>Scenario: an inherited method in an expression</h4>
+<ul><li>WHEN a method of a base class is called after <code>=&gt;</code>, <code>??</code> or <code>?</code></li><li>THEN it is a step; the name in <code>nameof(…)</code> and a local function with the same name are no step</li></ul>
 <h3>Requirement R-2: Conditions and repetition</h3>
 <p>The system SHALL show the condition of a step when the step does not always happen, and say that a step repeats when it is in a loop.</p>
 <h4>Scenario: condition</h4>
