@@ -52,6 +52,7 @@ type: Log
 
 ## 2026-12-25
 
+- **08:53 — IMPLEMENTATION → RETROSPECTIVE** — "yes to all" (question R/1: then one more review follows) ([summary](./phase-05-implementation/summary.md#retrospective-repair-7)); retrospective repair 7 · mode: interactive
 - **08:16 — SPECIFICATION → IMPLEMENTATION** — "yes to all" (question R/1: correct them before the merge, each with a test first) ([summary](./phase-04-specification/summary.md#retrospective-repair-7)); retrospective repair 7 · mode: interactive
 - **08:13 — REVIEW ROUND** — answered: R/1 correct F-7.1 to F-7.7 before the merge, each with a test first, then one more review; R/2 the 9 ADRs are decided as proposed; R/3 the 8 material decisions are adopted; R/4 DD-17 to DD-51 are adopted; R/5 06/1 to 06/11 are promoted and 06/12 stays local; R/6 the older defects O-1 to O-14 are planned as a separate change, O-13 first. The answer to R/1 is the go for retrospective repair 7 (Phases 04, 05 and 07) · mode: interactive (the bundle is open without `--mode factory`)
 - **08:12 — REVIEW ROUND** — yes to all

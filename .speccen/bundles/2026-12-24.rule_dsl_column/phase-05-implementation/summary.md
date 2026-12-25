@@ -3,7 +3,7 @@ type: Summary
 phase: "05 — Implementation"
 status: COMPLETE
 phase_file: ./phase.md
-description: The rule DSL column is built; 46 tests green, each seen red first and each mutant killed; five local deviations; six retrospective repairs
+description: The rule DSL column is built; 50 tests green, each seen red first and each mutant killed; five local deviations; seven retrospective repairs
 ---
 
 # Phase 05 Summary — Implementation
@@ -16,7 +16,7 @@ description: The rule DSL column is built; 46 tests green, each seen red first a
 
 **Outcome:** each rule of both layers has a DSL text that the checker accepts, or a sentence that says why it has none → [full detail](./phase.md#implementation-summary)
 
-**Tests:** 46 planned, 46 green, none waived; each was red first, and each has a killed mutant → [test-register.md](../test-register.md)
+**Tests:** 50 planned, 50 green, none waived; each was red first, and each has a killed mutant → [test-register.md](../test-register.md)
 
 **Deviations:** 5, decided by the delegate → [detail](./phase.md#deviations)
 
@@ -310,3 +310,29 @@ Self-check: done — 0 corrections.
 - M-6 (row 3) · a normal body keeps the text that it had at 444d340 · the same inputs on both versions · yes; two forms give a gap (noticed-1) → confirmed (run 7)
 - M-7 (row 4) · each changed file is in the plan or in Deviation 5 · git diff --stat · yes → confirmed (run 7)
 - M-8 (row 3) · the reference says what `depends on` does not show · inputs against the document · yes → confirmed (run 7)
+
+<a id="retrospective-repair-7"></a>
+# Retrospective repair 7
+
+**Work completed:** the six forms of code of review 7 that gave a wrong text now give a right text or a gap; four new tests → [full detail](./phase.md#retrospective-repair-7)
+
+## Self-check — repair 7
+
+Self-check: done — 0 corrections.
+
+| # | Item | Result | Evidence | Verified |
+|---|---|---|---|---|
+| 1 | Extensions | pass | no `.speccen/extensions/implementation/` | n/a — self-check |
+| 2 | Repair plan items ticked | pass | [plan](../phase-04-specification/phase.md#retrospective-repair-7) | n/a — bundle-internal |
+| 3 | F-7.1 to F-7.7 corrected | pass | T-47 to T-50; [Retrospective repair 7](./phase.md#retrospective-repair-7) | n/a — self-check |
+| 4 | Deviations | pass | none new; each changed file is in the plan | n/a — self-check |
+| 5 | Planned tests written and passing | pass | [test runs](./phase.md#test-runs) | n/a — self-check |
+| 6 | No assertion, class, scenario or requirement weakened | pass | the changes of the test file only add tests | n/a — self-check |
+| 7 | Each `first` test red for the right reason; each mutant killed | pass | 204 mutants for 50 tests, all killed | n/a — self-check |
+| 8 | `test_register.py sync --final` at level full | pass | `ok`, exit 0, 0 divergences | n/a — self-check |
+| 9 | No new dependency | pass | standard library only | n/a — self-check |
+| 10 | No waiver | pass | none | n/a — bundle-internal |
+| 11 | All suites and the guardrail check | pass | at e218a13: no unexpected failure; exception stated in [test runs](./phase.md#test-runs) | n/a — self-check |
+| 12 | Samples | pass | regenerated; no file changed | n/a — self-check |
+| 13 | Fences | pass | FR-40 to FR-43; none crossed | n/a — bundle-internal |
+| 14 | State and index | pass | updated with this commit | n/a — bundle-internal |

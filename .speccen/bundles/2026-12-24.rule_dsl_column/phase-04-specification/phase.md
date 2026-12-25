@@ -478,16 +478,16 @@ Trigger: F-7.1 to F-7.7 of [iteration 7](../phase-07-retrospective/retrospective
 
 ### Seventh repair, phase 1 — Failing tests
 
-- [ ] Write T-47 to T-50; each is red for the right reason.
+- [x] Write T-47 to T-50; each is red for the right reason.
 
 ### Seventh repair, phase 2 — Code
 
-- [ ] The path module, the two scanners, the behaviour model and the writer.
-- [ ] The reference `rule-dsl.md`.
+- [x] The path module, the two scanners, the behaviour model and the writer.
+- [x] The reference `rule-dsl.md`.
 
 ### Seventh repair, phase 3 — Samples and checks
 
-- [ ] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds; a scan of all forms with each kind of type.
+- [x] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds; a scan of all forms with each kind of type.
 
 <a id="outcome"></a>
 ## Outcome
