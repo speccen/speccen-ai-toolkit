@@ -20,6 +20,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -55,6 +56,13 @@ type: Index
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — read the steps of an operation in a diagram, with its rules |
 | [specification.html](./phase-04-specification/specification.html) | HTML | — | — |
 | [specification](./phase-04-specification/specification.md) | Phase | COMPLETE | The complete specification — a sequence diagram for each operation, 8 requirements |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Sequence diagrams generated for each operation; configuration values left out; four local deviations |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | The diagrams are built; 8 planned tests green, each seen red first; four local deviations |
 
 ## Files
 

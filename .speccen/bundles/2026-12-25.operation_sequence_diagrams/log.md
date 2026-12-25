@@ -6,6 +6,7 @@ type: Log
 
 ## 2026-12-25
 
+- **19:56 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **19:27 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **19:27 — SPECIFICATION PHASE** — the delegate approves the Implementation Plan and the Test Plan (basis: the brief, the confirmed scope, DD-1 to DD-8)
 - **19:26 — COMPLIANCE & REVIEW → SPECIFICATION** — delegate gate check passed ([summary](./phase-03-compliance-review/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
