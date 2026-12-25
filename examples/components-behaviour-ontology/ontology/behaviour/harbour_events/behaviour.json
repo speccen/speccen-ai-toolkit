@@ -1,6 +1,6 @@
 {
   "codebase": "harbour_events",
-  "components_sha256": "54fc7c16178e135c4044069684a1a5b1746856bb93a8919e136336e5b68ba342",
+  "components_sha256": "bed1e6d4d75175484d7b9a074d405674c07c565934e199108352b3c6975af0c4",
   "counts": {
     "derive": 12,
     "failure": 6,
@@ -15,7 +15,7 @@
     "stale": 0
   },
   "data_store": "harbour_events",
-  "domain_sha256": "a84337cb25a4850741948b716900f4869e18aea6c7db7ee98c8ace96e07ba93c",
+  "domain_sha256": "85c868c97bb6a227d901db5d77b8ec87010c0fb6a95633e76033d94ac9a1c7fb",
   "format": "speccen.ontology.behaviour/1",
   "needs_attention": [
     "`CateringManager.Order` at Managers/CateringManager.cs:48: `catch (HttpRequestException)` around `MailAccess.SendCateringNotice` calls no component and does not rethrow.",
