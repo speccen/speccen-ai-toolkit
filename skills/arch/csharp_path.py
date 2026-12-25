@@ -125,9 +125,8 @@ class Body:
             if re.search(r"\bgoto\b", self.s[span[0]:span[1]]):
                 raise Unreadable("The method has a `goto`.")
             at = self._skip(span[0])
-            head = max(self.s.rfind(c, 0, span[0]) for c in ";{}") + 1
-            if self.s[at] == "{" and "=>" in self.s[head:span[0]]:  # `where T : class => Run(() => { … })`: the block of a lambda
-                raise Unreadable
+            if self.s[at] == "{" and self._in_lambda(span[0]):
+                raise Unreadable("The code is in a lambda, and the method does not show when it runs.")
             if self.s[at] == "{":
                 self.root = self._statement(at)
             else:
@@ -136,6 +135,17 @@ class Body:
             self.why = str(e) if isinstance(e, Unreadable) and str(e) else "The scanner cannot read all the statements of the method."
 
     # ---------------------------------------------------------------------------------- reading the statements
+
+    def _in_lambda(self, start):
+        """Whether the first block after a signature is the block of a lambda: it is in an argument
+        (`: base(delegate { … })`), or after the `=>` of the member (`where T : class => Run(() => { … })`)."""
+        head = re.sub(r"(?m)^[ \t]*#.*$", "", self.s[max(self.s.rfind(c, 0, start) for c in ";{}") + 1:start])
+        level = 0
+        for m in re.finditer(r"=>|[()\[\]]", head):
+            if m[0] == "=>" and level == 0:
+                return True
+            level = max(0, level + {"(": 1, "[": 1, ")": -1, "]": -1}.get(m[0], 0))
+        return level > 0
 
     def _brackets(self):
         """The offset of the bracket that closes each bracket of the body."""
