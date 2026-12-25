@@ -174,18 +174,18 @@ class Flow:
         return out
 
     def _is_a_value(self, m):
-        """Whether a name without a bracket is at a place for a value: an argument, or after `=`, `=>`, `?` or `:`."""
+        """Whether a name without a bracket is at a place for a value: an argument, in a list, or after `return`, `=`, `=>`, `?` or `:`."""
         before = self.s[self.span[0]:m.start()].rstrip()
         if self.s[m.end():].lstrip().startswith(":"):  # the first part of `a ? b : c`, and not the name of an argument
             return before.endswith("?")
-        return before.endswith(("(", ",", "=", "=>", "?", ":", "[")) and not before.endswith(("==", "!=")) and not re.search(r"\bnameof\s*\($", before)
+        return bool(re.search(r"(?:[(,=?:\[{]|=>|\breturn)$", before)) and not re.search(r"(?:[=!-]=|\b(?:nameof|typeof|default)\s*\()$", before)
 
     def _handed(self):
         """A method of a component, or of the class itself, as a value: `ids.Select(_mail.Send)`. Another method runs it."""
         out = []
         names = "|".join(map(re.escape, sorted({*self.own, *self.inherited} - self.local - set(self.known)))) or "-"
         for m in re.compile(rf"(?<![\w.])(?:this\s*\.\s*)?(?P<name>{names}){AS_VALUE}").finditer(self.s, *self.span):
-            if self._is_a_value(m) and not re.search(rf"[\w>\]?]\s+{m['name']}\s*(?:=(?!=)|[;,)]|\bin\b)", self.s[slice(*self.span)]):  # a variable with the name
+            if self._is_a_value(m) and not re.search(rf"(?:(?!\breturn\b)\b\w+|(?<!=)>|\]|(?<!\?)\?)\s+{m['name']}\s*(?:=(?!=)|[;,)]|\bin\b)", self.s[slice(*self.span)]):  # a variable with the name
                 out.append((m.end() - 1, m.start("name"), {"kind": "own", "member": m["name"], "count": None, "line": self.src.line(m.start("name")), "handed": True}))
         for m, step in self._components(AS_VALUE):
             if self._is_a_value(m) and any(x["name"] == m["member"] for x in self.types.get(step["type"], {}).get("methods", [])):

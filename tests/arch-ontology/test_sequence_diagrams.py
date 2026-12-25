@@ -194,6 +194,12 @@ FORMS = {  # name: (parameters, body, the methods in the diagram, in order)
     'Argument': ('long id', 'await _stock.Note("a", b: Handle);', 'OrderManager.Handle Send Note'),
     'ArgumentName': ('long id', 'await _stock.Note(a: "x", b: null);\n        var t = (Handle: 1, 2);', 'Note'),
     'Equal': ('Func<long, Task> f', 'if (f == Handle) return;\n        await _mail.Send(1);', 'Send'),
+    'SwitchValue': ('int k', 'Func<long, Task> f = k switch { 1 => Handle, _ => _orders.Touch };\n        await f(1);', 'OrderManager.Handle Send Touch'),
+    'Otherwise': ('Func<long, Task> g', 'var f = g ?? Handle;\n        await f(1);', 'OrderManager.Handle Send'),
+    'List': ('long id', 'var l = new List<Func<long, Task>> { _mail.Send, _orders.Touch };\n        await l[0](id);', 'Send Touch'),
+    'Returned': ('long id', 'Func<long, Task> Pick() { return _mail.Send; }\n        await Pick()(id);', 'Send'),
+    'Removed': ('Button b', 'b.Click -= Handle;\n        await _orders.Touch(1);', 'Touch'),
+    'TypeName': ('object o', 'if (o.GetType() == typeof(Fault)) return;\n        await _orders.Touch(1);', 'Touch'),
     'Bracket': ('string s', """await Note2($"n {s.TrimStart('(')}");\n        await _mail.Send(1);""", 'OrderManager.Note2 Send'),
 }
 
