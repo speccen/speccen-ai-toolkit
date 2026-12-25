@@ -32,8 +32,8 @@ NULLABLE_LOCAL = re.compile(r"^[^=?]*\?\s+[A-Za-z_]\w*\s*=(?![=>])")
 NULLABLE_TYPE = re.compile(r"\?(?=\s*[>)\],])")
 DEPENDS = re.compile(r"\?\?|\?\.|\?\[|&&|\|\||\?|\bwhere\b")
 OR_THROW = re.compile(r"(?:[\w.<>\[\],?\s]*?[\s>\]?])?(?P<name>[A-Za-z_][\w.]*)\s*=(?![=>])(?P<value>[^?]*(?:\?\.[^?]*)*)\?\?\s*throw\s+new\s+(?P<type>[\w.]+)\s*\(\s*\)\s*$")
-FILTER = re.compile(r"\b(?:[wW]here\w*|join)\b|\b(?:FindAll|Find|FindLast|Take\w*|Skip\w*|OfType|Except(?:By)?|Intersect(?:By)?|DistinctBy|Join|LeftJoin|RightJoin|GroupJoin|Zip|"
-                    r"GetRange|Slice|ToLookup|FromSql\w*|SqlQuery\w*|(?:First|Last|Single|ElementAt)(?:OrDefault)?(?:Async)?|M(?:in|ax)By)\s*(?:<[^;(){}]*>)?\s*\(")
+FILTER = re.compile(r"\b(?:[wW]here\w*|join)\b|(?<!CollectionsMarshal\.)\bAs(?:Span|Memory)\s*(?:<[^;(){}]*>)?\s*\((?!\s*\))|\b(?:FindAll|Find|FindLast|Take\w*|Skip\w*|OfType|Except(?:By)?|Intersect(?:By)?|DistinctBy|Join|LeftJoin|RightJoin|GroupJoin|Zip|"
+                    r"GetRange|Slice|ArraySegment|ToLookup|FromSql\w*|SqlQuery\w*|(?:First|Last|Single|ElementAt)(?:OrDefault)?(?:Async)?|M(?:in|ax)By)\s*(?:<[^;(){}]*>)?\s*\(")
 ONE_ITEM = re.compile(r"\b(?:Find|FindLast|(?:First|Last|Single|ElementAt)(?:OrDefault)?|M(?:in|ax)By)(?:Async)?\s*(?:<[^;(){}]*>)?\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*!?\s*(?:\.\s*ConfigureAwait\s*\([^()]*\)\s*)?$")
 KEEPS_ITEMS = re.compile(r"\.\s*(?:Select|SelectMany|Order(?:By)?(?:Descending)?|ThenBy(?:Descending)?|Include|ThenInclude|GroupBy)\s*(?:<[^;(){}]*>)?\s*\(")
 OR_EMPTY = re.compile(r"\?\?=?\s*(?:throw\b.*|new\b[^?]*|\[\s*\]|[\w.]*\bEmpty\s*(?:<[^;(){}]*>)?\s*\(\s*\))\s*$", re.S)

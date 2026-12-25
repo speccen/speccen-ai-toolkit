@@ -63,6 +63,7 @@ CASE_LABEL = re.compile(r"\b(?:case\s+(?P<val>[^:]+?)|(?P<default>default))\s*:"
 SAME_ROWS = re.compile(r"Include|ThenInclude|Where|OrderBy(?:Descending)?|ThenBy(?:Descending)?|Skip|Take|Distinct|Reverse|As(?:NoTracking\w*|Tracking|SplitQuery|"
                        r"SingleQuery|Queryable|Enumerable|AsyncEnumerable)|IgnoreQueryFilters|TagWith\w*|FromSql\w*|ConfigureAwait|"
                        r"(?:First|Single|Last|ElementAt)(?:OrDefault)?(?:Async)?|Find(?:Async)?|To(?:List|Array|HashSet)(?:Async)?")
+STATE_AGAIN = re.compile(r"\.\s*State\s*=(?!=)(?!\s*(?:\w+\s*\.\s*)*EntityState\s*\.\s*Modified\s*;)|\b(?:Remove(?:Range)?|ExecuteDelete(?:Async)?)\s*(?:<[^;(){}]*>)?\s*\(")
 EVERY_ROW = re.compile(r"(?:ToList|ToArray|AsEnumerable|Reverse|Order(?:By)?(?:Descending)?|ThenBy(?:Descending)?)\(\)")
 LIST_TYPE = re.compile(r"(?:[\w.]+\.)?(?:I?(?:ReadOnly)?(?:List|Collection|Set)|I(?:Async)?Enumerable|IQueryable|HashSet|DbSet)<\s*([\w.]+)\??\s*>|([\w.]+)\??\[\]")
 NOT_A_TYPE = {"not", "and", "or", "when", "select", "from", "by", "on", "equals", "orderby", "let", "join", "into", "with"}
@@ -303,7 +304,7 @@ LAMBDA_AFTER = re.compile(r"\s*=>|\s*\)\s*=>|\s*,[^()]*\)\s*=>")
 @functools.lru_cache(maxsize=4096)
 def _declared(s, start, end, name):
     out = []
-    for m in re.compile(rf"(?<![\w.]){name}\b").finditer(s, start, end):
+    for m in re.compile(rf"(?<![\w.]){re.escape(name)}\b").finditer(s, start, end):
         if LAMBDA_AFTER.match(s, m.end(), end):
             out.append((None, m.end()))
         after = AFTER_NAME.match(s, m.end(), end)
@@ -397,7 +398,7 @@ class _Objects:
             m = re.fullmatch(r"Entries<([\w.]+)>\(\)", step)
             if m:
                 return self._rows({"entry_of": _short(m[1])}, steps[i + 1:])
-        if len(steps) > 1 and self._is_context(steps[0]):
+        if len(steps) > 1 and re.fullmatch(IDENT, steps[0]) and self._is_context(steps[0]):
             m = re.fullmatch(r"Set<([\w.]+)>\(\)", steps[1])
             if m or re.fullmatch(IDENT, steps[1]):
                 return self._rows({"type": _short(m[1])} if m else {"dbset": steps[1]}, steps[2:])
@@ -492,6 +493,7 @@ def _without_arguments(text):
 
 def gets_another_value(name):
     """A pattern for each form that changes a variable, except its declaration."""
+    name = re.escape(name)
     return (rf"(?<![\w.]){name}\s*(?:(?:[-+*/%&|^]|\?\?|<<|>>)?=(?![=>])|\+\+|--)|(?:\+\+|--|\b(?:ref|out)\s+){name}\b"
             rf"|\([^()]*\b{name}\b[^()]*\)\s*=(?![=>])")
 
@@ -757,6 +759,7 @@ def scan(root):
                     code = src.struct[span[0]:span[1]]
                     saved = SAVES.search(code)
                     for w in writes:
+                        w["gone"] = bool(w["property"] == "State" and STATE_AGAIN.search(src.struct, w["at"], span[1]))
                         if meth["name"] not in ("SaveChanges", "SaveChangesAsync", "SavingChanges", "SavingChangesAsync"):
                             w["late"] = "The code does not show that this write is always before the save." if not re.match(r"Save", meth["name"]) else \
                                 "The write is after the save."

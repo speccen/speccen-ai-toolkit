@@ -79,7 +79,7 @@ statement: `throw`, `return`, `skip`, `stop`, `ignore`.
    above it. In a handler, `throw` without a name throws the same exception again. A handler without
    `throw` stops the exception.
 7. In `every`, in `index` and in a value that the database calculates, a name without a prefix is a property or a
-   column of the entity.
+   column of the entity. In the rule of a validator, a name that the request does not have is a member of the validator.
 8. `stored` is the row as the database holds it now.
 9. Each function and each action needs a definition. The ones that the ontology uses are below.
 

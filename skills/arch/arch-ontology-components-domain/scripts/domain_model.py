@@ -477,7 +477,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         where = f"{hook['type']}.{hook['method']}"
         soft = any(w["receiver"].split(".")[-1] != "Entity" and w["property"] == "State" and w["value_text"].endswith("Modified")
                    and any("EntityState.Deleted" in g["text"] for g in w["guards"]) for w in hook["writes"])
-        keeps = [w["path"] for w in hook["writes"] if w["property"] == "State" and w["value_text"].endswith("EntityState.Modified")]
+        keeps = [w["path"] for w in hook["writes"] if w["property"] == "State" and re.fullmatch(r"(?:\w+\.)*EntityState\.Modified", w["value_text"]) and not w.get("gone")]
         for w in hook["writes"]:
             hit = _write_entity(w, entities, dbsets, prop_owners)
             targets = [hit[0]] if hit else []

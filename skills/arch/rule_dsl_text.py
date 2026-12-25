@@ -904,6 +904,10 @@ def _validator(rule, types, nested=None):
                 raise _no_form(_source(tokens[k:k + 2]))
             name = tokens[k + 1][1]
             args, k = _arguments(tokens, k + 2)
+            for arg in args if name not in IGNORED_CHECKS else ():
+                own = arg[2:] if arg[:2] == [("name", "this"), ("operator", ".")] else arg
+                if len(own) == 1 and own[0][0] == "name" and f"{model}.{own[0][1]}" in types:
+                    raise Gap(f"The validator and the request each have a member with the name `{own[0][1]}`.")
             if name not in IGNORED_CHECKS:
                 conditions.append(_with_missing(*_condition(name, args, ptype)))
         if not conditions:
