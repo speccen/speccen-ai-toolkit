@@ -1790,7 +1790,8 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                 "OtherOne": "var entry = ChangeTracker.Entries().First(); if (entry.Entity is Order order) { order.Paid = 1; }", "OfType": "foreach (var order in ChangeTracker.Entries().Select(e => e.Entity).OfType<Order>().Skip(1)) { order.Paid = 1; }"}
         some.update({"Break": f"foreach (var entry in {rows}) {{ {mark} break; }}", "Return": f"foreach (var entry in {rows}) {{ {mark} if (entry.Entity.Total > 5) {{ return 0; }} }}",
                      "Context": f"foreach (var entry in _other.{rows}) {{ {mark} }}", "Helper": f"foreach (var entry in Recent({rows.split('.')[0]}).{rows.split('.')[1]}) {{ {mark} }}",
-                     "ContextVar": f"var tracker = _other.ChangeTracker; foreach (var entry in tracker.Entries<Order>()) {{ {mark} }}"})
+                     "Caught": f"try {{ foreach (var entry in {rows}) {{ {mark} if (entry.Entity.Total > 5) throw new InvalidOperationException(); }} }} catch (InvalidOperationException) {{ }}",
+                     "Second": f"DbContext context = this; context = _other; foreach (var entry in context.ChangeTracker.Entries<Order>()) {{ {mark} }}", "ContextVar": f"var tracker = _other.ChangeTracker; foreach (var entry in tracker.Entries<Order>()) {{ {mark} }}"})
         every = {"Tracker": f"var tracker = this.ChangeTracker; foreach (var entry in tracker.Entries<Order>()) {{ {mark} }}", "Next": f"foreach (var entry in {rows}) {{ {mark} switch (entry.State) {{ case EntityState.Added: break; default: continue; }} }}",
                  "All": f"foreach (var entry in {rows}) {{ {mark} }}", "List": f"foreach (var entry in {rows}.ToList()) {{ {mark} }}", "InVar": f"var x = {rows}.ToList(); foreach (var entry in x) {{ {mark} }}",
                  "Entities": f"foreach (var order in {rows}.Select(e => e.Entity)) {{ order.Paid = 1; }}"}
@@ -1803,6 +1804,11 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                 self.assertEqual([r.get("dsl") for r in rule], ["on Order.save\nset Order.Paid = 1"], f"{name}: {rule}")
             else:
                 self.assertFalse([r["dsl"] for r in rule if "dsl" in r], name)
+        hook = "public class {0} : SaveChangesInterceptor\n{{\n    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)\n    {{\n        {1} foreach (var entry in {2}.ChangeTracker.Entries<Order>()) {{ entry.Entity.Paid = 1; }}\n        return result;\n    }}\n}}\n"
+        forms = {"Plain": ("", "eventData.Context!"), "Maybe": ("", "eventData.Context?"), "Cast": ("var context = eventData.Context as AppDbContext;", "context!"), "Is": ("if (eventData.Context is not DbContext context) return result;", "context")}
+        model = self.domain("", lambda text: text + "\n" + "\n".join(hook.format(n, *x) for n, x in forms.items()))
+        for name in forms:
+            self.assertEqual(TD.rule(model, f"side-effect:Order.Paid@{name}.SavingChanges").get("dsl", ""), "on Order.save\nset Order.Paid = 1" if name != "Is" else "", name)  # `is not DbContext` has no form
 
     # 2026-12-24.rule_dsl_column/T-40
     def test_a_throw_in_an_earlier_lambda(self):
