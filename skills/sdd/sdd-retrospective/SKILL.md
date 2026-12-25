@@ -137,6 +137,8 @@ Evaluate the current codebase against the checklist below. Every finding must ci
   behaviour certifies a possible prior-driven divergence instead of catching it — flag it.
 - Are the error/failure paths, side effects, and edge/boundary cases from the Test Plan
   actually covered, not just the happy path?
+- "More tests could be written" is not a finding. Name the likely bug that every test would let
+  through, and who it hurts; without both, leave it out.
 
 **Delegation (only if the bundle ran in a delegated mode)**
 - Check each `DELEGATED` decision against the code: does the delivered code do what the decision
@@ -158,7 +160,21 @@ Evaluate the current codebase against the checklist below. Every finding must ci
 - What changed between the implementation commit and current HEAD?
 - Do any post-implementation human changes introduce issues?
 
-Severity scale for every finding: **CRITICAL · HIGH · MEDIUM · LOW · INFO**.
+**Severity.** Every finding states its **harm** — who is hurt, and how — and how often the case
+occurs. The two together give the severity:
+
+| Harm | Seen in real code or data, or certain in normal use | Plausible, not seen | Invented or rare |
+|---|---|---|---|
+| Data loss, a security hole, a crash, or a wrong result that a user acts on | HIGH; CRITICAL when it cannot be undone | MEDIUM | LOW |
+| A missing result that says why it is missing | MEDIUM | LOW | INFO |
+| Style, wording, structure | LOW | INFO | INFO |
+
+- For security and data loss, "not seen" does not lower the severity.
+- An acceptance scenario that is not met, a decided ADR that is broken, and a fence that is crossed
+  without a record are HIGH.
+- A finding about a missing or weak test gets the severity of the bug it lets through. Any other
+  broken rule gets the severity of its harm, not of the rule's own label.
+- Findings with one cause are one finding, with a list of places.
 
 ### Step 4 — Write the Retrospective Report
 
@@ -199,6 +215,7 @@ REJECTED>`, one-line `description`) and the navigation bar under the H1. Body:
 | **File** | `path/to/file.cs:line` |
 | **Scope** | `in` — the change introduced it · `out` — it was there before, in code the change touched |
 | **Description** | [what the issue is] |
+| **Harm** | [who is hurt and how] · [seen at … / certain in normal use / plausible / invented or rare] |
 | **Evidence** | [code reference or snippet] |
 | **Recommendation** | [how to fix] |
 | **Reference** | [ADR, convention rule, or plan section violated] |
@@ -265,8 +282,11 @@ description: <one-line review outcome>
 
 **Findings:** [N critical, N high, N medium, N low] → [full report](./retrospective.md)
 
-**Recommendation:** [one line]
+**Recommendation:** [stop · or one repair round for F-<n>, with what it is expected to give]
 ```
+
+With no in-scope HIGH or CRITICAL finding, the recommendation is to stop (governing skill → **Tests**,
+*The rounds stop*). MEDIUM and below are known limits: do not recommend a repair of all findings.
 
 ### Step 6 — GitHub Issues (optional)
 
@@ -314,7 +334,8 @@ Then regenerate `index.md` so the Phase 07 files appear.
 ### Step 8 — Notify the Architect
 
 > "Retrospective Phase is complete. The report is at `phase-07-retrospective/retrospective.md`
-> — assessment: [APPROVED / CHANGES REQUESTED / REJECTED], [N] findings. [If issues were
+> — assessment: [APPROVED / CHANGES REQUESTED / REJECTED], [N] findings. My recommendation: [stop / one
+> repair round for F-<n>, because …]. [If issues were
 > created: N GitHub Issues filed.] The Reference Phase is still available as a
 > separate optional pass if you want it."
 
@@ -351,7 +372,8 @@ Retrospective Phase is complete when:
 
 - [ ] Extensions: every file in `.speccen/extensions/retrospective/` is in the Extensions table; every active one was applied, each applicable requirement met or marked "not applicable, because…"
 - [ ] Every finding cites evidence (file:line, or a convention/ADR/plan reference)
-- [ ] Findings are categorised by severity (CRITICAL → INFO)
+- [ ] Findings are categorised by severity (CRITICAL → INFO) from the severity table, each with its harm
+- [ ] The summary recommends to stop, or names the HIGH and CRITICAL findings one more round is for
 - [ ] Compliance against conventions, the plan, and every ADR is assessed
 - [ ] Test adequacy assessed: planned tests present, classes fit (register read), meaningful (behaviour not internals), assertions trace to the contract not the code, error/edge/side-effect cases covered
 - [ ] If the bundle ran in a delegated mode, delegated decisions and gate-check evidence were reviewed

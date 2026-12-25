@@ -104,9 +104,9 @@ class LevelTests(unittest.TestCase):
         self.assertIn("[T-2 | not seen red first]", out)
         self.assertIn("[T-2 | not passing]", out)
 
-    def test_absent_key_is_full(self):
+    def test_absent_key_is_standard(self):
         _, b = self.make(project="mode: gated\n")
-        self.assertEqual(self.sync(b)[0], 1)
+        self.assertEqual(self.sync(b)[0], 0)
 
     def test_invalid_value_is_full(self):
         _, b = self.make(project="tests: lite\n")

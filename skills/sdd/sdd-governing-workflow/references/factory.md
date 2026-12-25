@@ -70,7 +70,8 @@ iterations; with `0`, or when the budget is used, a trigger ends the run unfinis
 
 1. For each triggering finding, record one delegated decision that names the finding and adds or
    corrects a requirement, an acceptance scenario or a test. It never removes or weakens one. Run
-   the fence check on it.
+   the fence check on it. The finding gets one regression test; findings with one cause share that
+   test, with a table of inputs.
 2. Re-enter Phase 04 and extend the plan (Step 2) in a section `## Retrospective repair <N>`;
    re-enter Phase 03 instead when the fix needs a new ADR question. Then run Phase 05 and Phase 07
    again; Phase 07 reviews the whole change.
@@ -78,8 +79,8 @@ iterations; with `0`, or when the budget is used, a trigger ends the run unfinis
    rule at the same file and symbol as a finding fixed before —, when no fix complies with a fence,
    or when a fix would weaken a requirement. A loop that gives up ends the run unfinished.
 
-Out-of-scope findings, and findings of MEDIUM and below, start no repair: they go into the pull
-request description. The repair runs in the same bundle and on the same branch; every phase it
+Out-of-scope findings, and findings of MEDIUM and below, start no repair and no test: they go into
+the pull request description as known limits. The repair runs in the same bundle and on the same branch; every phase it
 re-enters keeps its earlier content and appends.
 
 ## The end of a run

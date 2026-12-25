@@ -160,7 +160,7 @@ def effective_level(bundle_dir, repo):
     in bundle local -> bundle -> project local -> project. A project lock (top level, or on the
     implementation phase) skips every file below it; a bundle lock skips the bundle's local
     file; a local file's lock is ignored. A value that is present but invalid counts as full.
-    Nothing set anywhere is full — what a project without the key always did."""
+    Nothing set anywhere is standard."""
     bundle_dir, repo = pathlib.Path(bundle_dir), pathlib.Path(repo)
     files = [("bundle local", bundle_dir / "speccen-config.local.yaml"),
              ("bundle", bundle_dir / "speccen-config.yaml"),
@@ -188,7 +188,7 @@ def effective_level(bundle_dir, repo):
                 continue
             where = f"{name} file, {'phases.' + PHASE_KEY + '.tests' if scope == 'phase' else 'tests'}"
             return (value, where) if value in LEVELS else ("full", f"{where} — '{value}' is invalid, counted as full")
-    return "full", "no tests key set — full"
+    return "standard", "no tests key set — standard"
 
 
 class Bundle:

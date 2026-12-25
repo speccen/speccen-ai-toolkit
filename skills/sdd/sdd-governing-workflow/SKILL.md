@@ -325,7 +325,7 @@ project file's level.** There is no other setting that skips the question. The f
 (or as a follow-up question in the same turn): header `Tests`, options `none`, `light`,
 `standard`, `full`, with the configured level first and marked `(Recommended)`. The configured
 level is the bundle's `tests` value when the bundle already has one, otherwise the project's
-`tests` value (`full` if the project has none), read from the config files as the **Effective
+`tests` value (`standard` if the project has none), read from the config files as the **Effective
 settings** say. Leave `none` out when the Work kind answer is `refactoring`.
 - `none` — "No new tests; the Test Plan says why; the existing suite still runs"
 - `light` — "Red-first and green for every test; no mutant checks"
@@ -590,7 +590,7 @@ The full key reference and the file templates are in
 | `repairs.gate` | `1` – `10` (`5`) — delegated modes and `guided`'s Phase 01 | — (top level) |
 | `repairs.tests` | `1` – `5` (`2`) — delegated modes | — (top level) |
 | `repairs.retrospective` | `0` – `5` (`2`) — `factory` only | — (top level) |
-| `tests` | `none` · `light` · `standard` · `full` (`full`) | `specification`, `implementation`, `retrospective` |
+| `tests` | `none` · `light` · `standard` · `full` (`standard`) | `specification`, `implementation`, `retrospective` |
 | `model` | `inherit` · `economy` · `balanced` · `premium` (`inherit`) | `code-analysis`, `compliance-review`, `specification`, `implementation`, `close-out`, `retrospective`, `reference` |
 | `prototypes` | `0` or more (`0`) — delegated modes only | `compliance-review` |
 | `lock` | `true` · `false` (`false`) — committed files only | any of the eight |
@@ -973,17 +973,31 @@ is written and how long it lives. Phase 04 assigns the class in the Test Plan; P
 tests in the class order; Phase 06 graduates the register; `sdd-remove-bundle` retires the
 Safety-net tests after the merge.
 
-| Class | Proves | Written | Lives |
+**What a test is for.** A test can show that a bug is there, or that a known bug has not come back.
+It cannot show that there are no bugs. The name *Proof* stays because bundles and the register
+script use it; it means: this test turns red when its requirement is missing or broken. Never use
+more tests, mutants or review rounds to show that something is always right, and never give their
+number as evidence of quality.
+
+| Class | Catches | Written | Lives |
 |---|---|---|---|
-| `safety-net` | that a refactor keeps today's behaviour — it pins the current code | before the code changes, against the unchanged code; it must pass there | until its **Retire when** condition holds; then `sdd-remove-bundle` removes it |
-| `proof-1` | a requirement, by example, at a boundary (endpoint, handler, repository) with real collaborators where feasible | first — before the behaviour, which it must fail for the right reason | durable |
-| `proof-2` | an invariant of a requirement, for generated inputs or sequences (property-based or stateful) | first, like `proof-1` | durable |
-| `proof-3` | an invariant, for every path of a model (model checking) — only on an explicit Architect request | first, like `proof-1` | durable, with the files and commit its model covers |
-| `logic` | dense, branching pure logic (calculation, parsing, state machine), with no mock of the project's own types | `first` or `after`, as the plan says | durable |
-| `regression` | that one known defect stays fixed | `first` — it fails before the fix | durable |
+| `safety-net` | a refactor that changes today's behaviour — it pins the current code | before the code changes, against the unchanged code; it must pass there | until its **Retire when** condition holds; then `sdd-remove-bundle` removes it |
+| `proof-1` | a requirement that is missing or broken, by example, at a boundary (endpoint, handler, repository) with real collaborators where feasible | first — before the behaviour, which it must fail for the right reason | durable |
+| `proof-2` | a broken invariant of a requirement, for generated inputs or sequences (property-based or stateful) | first, like `proof-1` | durable |
+| `proof-3` | a broken invariant, on any path of a model (model checking) — only on an explicit Architect request | first, like `proof-1` | durable, with the files and commit its model covers |
+| `logic` | an error in dense, branching pure logic (calculation, parsing, state machine), with no mock of the project's own types | `first` or `after`, as the plan says | durable |
+| `regression` | the return of one known defect | `first` — it fails before the fix | durable |
 | `none` | nothing — a recorded, approved "none, because …" | never | — |
 
-- **A test that cannot name its class and what it proves is not written.**
+- **A test that cannot name its class and the bug it would catch is not written.** The bug is
+  likely and it hurts someone: name both. A second test for the same requirement needs a different
+  bug; inputs that show the same bug share one test with a table of inputs.
+- **The rounds stop.** A review with no in-scope HIGH or CRITICAL finding ends the test and review
+  rounds: recommend to stop. The other findings are listed as known limits, with no new test and no
+  repair, unless the Architect chooses one. After that, or when a repair budget is used, "continue"
+  from the Architect means one more round: say first what that round is expected to find and what
+  it costs, and ask again after it. "Until it is finished" is not a check: first agree with the
+  Architect on a check that can be done.
 - A unit test is Proof only when it asserts observable behaviour and mocks nothing the project
   owns. Otherwise it is `logic`, or it is not written.
 - Every `proof-2` and `proof-3` test has a **reachability witness**: a `proof-1` test that shows
@@ -993,7 +1007,7 @@ Safety-net tests after the merge.
   the right reason (an assertion or "not implemented" — never a build or setup error), at every
   test level. Where the **test level** asks for it, a Proof test is seen red a second time after
   the implementation, against a mutant of that behaviour. A Proof test whose mutant check is
-  required and that a mutant does not turn red is not proof.
+  required and that a mutant does not turn red is not proof. One mutant for each test is enough.
 - **Test level.** The effective `tests` value (`none`, `light`, `standard` or `full`; see
   **Configuration**) decides which Proof tests need a mutant check: none at `none` and `light`,
   those of a fast type at `standard`, all at `full`. At `none` no requirement needs a Proof
