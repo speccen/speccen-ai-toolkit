@@ -1152,3 +1152,99 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Crosses** | no — the id of a value with two spaces is the same as before this repair |
 | **Outcome** | `does not cross` |
 | **Chosen by** | — |
+
+<a id="dd-41"></a>
+## DD-41 — A list in a variable has the conditions of its value
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 4) |
+| **When** | 2026-12-25 00:28 UTC |
+| **Question** | What does a text say about a loop over a list that the method filtered, or filled, before the loop? [F-4.1](./phase-07-retrospective/retrospective-4.md#f-4-1) |
+| **Interview question** | — (finding F-4.1) |
+| **Decision** | Decided under delegation (factory): a gap, in each kind of rule. The reader follows the variable to each value that the method gives it, and to each call that adds or removes items. A list from another method, a parameter or a property without such a call stays free. `Include` and `OrderBy` with a lambda drop no item. The limit in `rule-dsl.md` then names only a list that another method makes. T-38 |
+| **Basis** | the Architect's go to continue; brief: "Never guess"; R-6; [DD-17](#dd-17), [DD-35](#dd-35) |
+| **Alternatives** | a gap only in a save hook, and a weaker scenario: the text of the other rules would then be incomplete without a sign for the reader |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-42"></a>
+## DD-42 — A save hook has a text only when the code takes every row
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 4) |
+| **When** | 2026-12-25 00:28 UTC |
+| **Question** | When is `on X.save` true for a write in a save hook? [F-4.1](./phase-07-retrospective/retrospective-4.md#f-4-1) |
+| **Interview question** | — (finding F-4.1) |
+| **Decision** | Decided under delegation (factory): only when the row comes from `Entries<X>()` or `Entries()` through steps of a closed list that keep every row: `ToList`, `ToArray`, `AsEnumerable`, `OrderBy`, `Reverse` and `Select` of the entity. Each other step, such as `Where`, `Take`, `First` or `Single`, gives a gap. T-39 |
+| **Basis** | the Architect's go to continue; brief: "Never guess"; R-6; [DD-17](#dd-17), [DD-35](#dd-35) |
+| **Alternatives** | a list of the steps that drop rows: the same kind of list that failed before |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-43"></a>
+## DD-43 — A `throw` in an earlier lambda can leave the method
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 4) |
+| **When** | 2026-12-25 00:28 UTC |
+| **Question** | Does a `throw` in a lambda of an earlier statement count as an exit? [F-4.3](./phase-07-retrospective/retrospective-4.md#f-4-3) |
+| **Interview question** | — (finding F-4.3) |
+| **Decision** | Decided under delegation (factory): yes: a gap, whatever the method does with the lambda. T-40, and lambdas with a `throw` and filtered lists in the random methods of T-23 |
+| **Basis** | the Architect's go to continue; brief: "Never guess"; R-6; [DD-17](#dd-17), [DD-35](#dd-35) |
+| **Alternatives** | a gap only for the known methods of DD-35: a method that is not known can run the lambda too |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-44"></a>
+## DD-44 — A name in a pattern has white space at one place only
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 4) |
+| **When** | 2026-12-25 00:28 UTC |
+| **Question** | How does the scan of a chain on many lines stay fast? [F-4.2](./phase-07-retrospective/retrospective-4.md#f-4-2) |
+| **Interview question** | — (finding F-4.2) |
+| **Decision** | Decided under delegation (factory): the patterns for a chain of names permit white space at one place for each point. T-41 puts line breaks and comments between all parts of a method that uses these patterns |
+| **Basis** | the Architect's go to continue; brief: "Never guess"; R-6; [DD-17](#dd-17), [DD-35](#dd-35) |
+| **Alternatives** | make the white space short before the search: then the places in the code must be calculated again |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="fr-34"></a>
+## FR-34 — format changes stay additive (repair 4)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 4) |
+| **When** | 2026-12-25 00:28 UTC |
+| **Decision** | [DD-41](#dd-41) to [DD-44](#dd-44) |
+| **Fence** | `2026-12-14.format_changes_stay_additive` — Every change to `components.json` and to the taxonomy file stays additive: no key is removed or changes meaning. |
+| **Why it stands** | "Extends `2026-12-13.additive_components_format` to the taxonomy file: an additive change keeps every reader and every existing taxonomy working." |
+| **Crosses** | no — no record key changes; the new facts go only to the writer |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-35"></a>
+## FR-35 — code layer stdlib scanner (repair 4)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 4) |
+| **When** | 2026-12-25 00:28 UTC |
+| **Decision** | [DD-41](#dd-41) to [DD-44](#dd-44) |
+| **Fence** | `2026-12-13.code_layer_stdlib_scanner` — `scan_csharp.py` reads the C# source as text, without a build. Each fact it finds is `declared` with `file:line`. The agent proposes roles only for what no taxonomy rule matches, in `classification.json`, recorded as `inferred`. Roslyn stays an option for later. |
+| **Why it stands** | "No new dependency (stop condition 3; data-store rule 7); CI has no .NET SDK; the tests are deterministic and standard-library only." |
+| **Crosses** | no — the standard library only |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |

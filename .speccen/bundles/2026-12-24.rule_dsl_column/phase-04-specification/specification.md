@@ -153,6 +153,14 @@ Each generated rule SHALL have exactly one of `dsl` and `dsl_gap`, and each `dsl
 - WHEN the code has an early exit, a loop, a `case`, a condition inside an expression or a list with its own condition around or before a statement
 - THEN the text states the conditions that the code has for that statement and no other one, or the rule has a gap; an exit that has its own rule is stated only there
 
+#### Scenario: a list from an earlier statement
+- WHEN a loop, or a lambda for each item, uses a list that the method filtered, replaced, filled or emptied in another statement
+- THEN the rule has a gap
+
+#### Scenario: a save hook for some rows
+- WHEN a save hook changes only rows that it selected with a filter, a number of rows or one row
+- THEN the rule has a gap, or its text states the condition; `on X.save` alone stands only for a change of every row
+
 #### Scenario: a condition inside an expression
 - WHEN a `?`, `??`, `&&` or a query with its own condition stands before the call or the write in one expression, with type arguments, commas or a lambda anywhere between them
 - THEN the rule has a gap, or its text states each condition that controls the call or the write

@@ -245,8 +245,12 @@ Test Plan — kind feature, profile default, level full.
 | T-35 | white space in a text | integration | proof-1 | R-6 | first | — | the inputs of F-3.3: two spaces stay two spaces in a condition, a value and a pattern; a text of two lines gives a gap; the ids do not change; a configuration value with two spaces or a line break stops the run |
 | T-36 | exits, hidden calls and times | integration | proof-1 | R-4, R-6 | first | — | the inputs of F-3.4 to F-3.7: a gap that names the reason |
 | T-37 | a long comment | integration | proof-1 | R-6 | first | — | the input of F-3.2 with twenty lines of comment, at each place of a statement: the same rules, and the scan stays below ten seconds |
+| T-38 | a list from an earlier statement | integration | proof-1 | R-6 | first | — | the inputs of F-4.1 outside a save hook, in both layers: a list that is filtered, replaced, filled or emptied before a `foreach`, a `for` or a `ForEach`: a gap; a list that another method, a parameter or a property gives, and one with `Include` or `OrderBy`: the exact text |
+| T-39 | a save hook for some rows | integration | proof-1 | R-6 | first | — | the inputs of F-4.1 and of the own checks: `Where`, `Take`, `First`, `SingleOrDefault`, a list with removals: a gap; every row, directly and through a variable: the exact text |
+| T-40 | a throw in an earlier lambda | integration | proof-1 | R-6 | first | — | the inputs of F-4.3 in both layers: a gap that names the reason |
+| T-41 | a method with a line break and a comment at each place | integration | proof-1 | R-6 | first | — | the input of F-4.2 and the methods of the test codebase, with line breaks and comments between all parts: the same rules, and the scan stays below ten seconds |
 
-Mutant checks: required T-1 to T-37.
+Mutant checks: required T-1 to T-41.
 
 Behaviours to cover: each refusal with its message (T-4), each gap with its reason (T-6, T-7, T-9, T-12), missing values (T-7, T-8), and an older file (T-18). No `safety-net` row: the durable tests of `test_ontology_navigation.py` already compare every rule record with a snapshot, and they stay.
 
@@ -365,10 +369,40 @@ The three reviews found the same kind of defect: a list of the forms that are no
 - [x] `rule-dsl.md`; all four `make_sample.py`.
 - [x] All suites, the guardrail check, all mutant checks, random methods and expressions with other seeds, the time for a long method.
 
+<a id="retrospective-repair-4"></a>
+## Retrospective repair 4
+
+Trigger: F-4.1 of [iteration 4](../phase-07-retrospective/retrospective-4.md). The Architect asked to continue the work until it is finished; the repair is above the two of the configuration. Decisions: [DD-41](../decisions.md#dd-41) to [DD-44](../decisions.md#dd-44). No requirement, scenario or test becomes weaker; two scenarios and four tests are new, and T-23 gets more kinds of statement.
+
+**Files to be modified**
+
+| File | Change |
+|---|---|
+| `skills/arch/csharp_path.py` | F-4.1 (the list of a loop and of a lambda), F-4.3 |
+| `…-domain/scripts/scan_domain.py`, `domain_model.py` | F-4.1 (rows of a save hook), F-4.2 |
+| `…-behaviour/scripts/scan_behaviour.py` | F-4.2 |
+| `skills/arch/rule_dsl_text.py` | the gap for a save hook |
+| `skills/arch/rule-dsl.md`, samples | the limit about a list, the known steps |
+| `tests/arch-ontology/test_rule_dsl.py` | T-38 to T-41, more statements in T-23 |
+
+### Fourth repair, phase 1 — Failing tests
+
+- [ ] Write T-38 to T-41 and the new statements of T-23; each is red for the right reason.
+
+### Fourth repair, phase 2 — Code
+
+- [ ] The path module, the scanners, the model, the writer.
+- [ ] Each input of the four reports gives a right text or a gap.
+
+### Fourth repair, phase 3 — Documents, samples and checks
+
+- [ ] `rule-dsl.md`; all four `make_sample.py`.
+- [ ] All suites, the guardrail check, all mutant checks, random methods and expressions with other seeds, the time for a long method.
+
 <a id="outcome"></a>
 ## Outcome
 
-Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests. Retrospective repair 1 adds six scenarios and five tests. Retrospective repair 2 adds three scenarios and five tests, and two more tests during its implementation. Retrospective repair 3 adds three scenarios and five tests.
+Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests. Retrospective repair 1 adds six scenarios and five tests. Retrospective repair 2 adds three scenarios and five tests, and two more tests during its implementation. Retrospective repair 3 adds three scenarios and five tests. Retrospective repair 4 adds two scenarios and four tests.
 
 <a id="open-items"></a>
 ## Open Items
