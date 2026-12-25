@@ -6,6 +6,9 @@ type: Log
 
 ## 2026-12-25
 
+- **11:37 — [IMPLEMENTATION PHASE]** — draft a specification to avoid the test writing strategy that went completely wrong, so I can improve this in another speccen flow; when done copy the specification to the clipboard;
+- **11:29 — [IMPLEMENTATION PHASE]** — What I was trying to prove: that a DSL text is never wrong. --> that is impossible ... you can only prove that somethin IS wrong, not that it IS NEVER wrong;
+- **11:29 — [IMPLEMENTATION PHASE]** — what are you actually still trying to prove? iteration after iteration, with what of value? explain to me;
 - **11:20 — [IMPLEMENTATION PHASE]** — retry now
 - **09:28 — IMPLEMENTATION PHASE subagent** — gate-check verifier, repair 8 (only the changes since 2e9023b) · model: inherit → session model
 - **09:17 — RETROSPECTIVE → SPECIFICATION → IMPLEMENTATION** — "Correct all five (Recommended)" (question R/7) ([summary](./phase-04-specification/summary.md#retrospective-repair-8)); retrospective repair 8 · mode: interactive

@@ -11,7 +11,9 @@ The second is the rule DSL. It says the same formally, so that a person or a scr
 and search rules. The key `dsl` of a rule holds this text ([`rule-model.md`](rule-model.md)).
 
 - `rule_dsl.py` is the parser. It accepts or refuses a text, and each message names the line.
-- `rule_dsl_text.py` makes the text from the facts of a rule. It never guesses.
+- `rule_dsl_text.py` makes the text from the facts of a rule. It never guesses: a form that it does not know gives a
+  gap. The scanner reads C# as text and is not a compiler, so a text can still be wrong. The rule names its place in the
+  code. Compare the text with that code before an important decision.
 - `csharp_path.py` reads which conditions a C# method has around and before a statement.
 
 To check a text file, a `domain.json` or a `behaviour.json`:
