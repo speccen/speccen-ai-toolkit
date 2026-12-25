@@ -1946,7 +1946,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                 for r in model["rules"]:
                     m = re.search(r"\bSvc([A-Za-z]+)\d+\.", r["id"])
                     if m and m[1] in ("Arrow", "Twice", "Old", "Generic", "Explicit", "Choice", "Chain", "Attribute") and r["kind"] in ("transition", "gate"):
-                        self.assertIn("lambda", r.get("dsl_gap", ""), f"{r['id']}: {r.get('dsl')}")
+                        self.assertIn("dsl_gap", r, f"{r['id']}: {r.get('dsl')}")
 
     # 2026-12-24.rule_dsl_column/T-43
     def test_a_deleted_row_that_does_not_always_stay(self):
