@@ -1248,3 +1248,82 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Crosses** | no — the standard library only |
 | **Outcome** | `does not cross` |
 | **Chosen by** | — |
+
+<a id="dd-45"></a>
+## DD-45 — A part of an expression is a name only when it is a complete name
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 5) |
+| **When** | 2026-12-25 02:30 UTC |
+| **Question** | What does the scanner do with a value from an index or a range, such as `orders[customer.Id]`? [F-5.1](./phase-07-retrospective/retrospective-5.md#f-5-1) |
+| **Interview question** | — (finding F-5.1) |
+| **Decision** | Decided under delegation (factory): it knows no object for it, so the rule has a gap or no entity, and the scan goes on. Each name goes into a search pattern as literal text. T-42 puts many forms of an expression at each place of a method, in both layers |
+| **Basis** | the Architect's go to continue; brief: "Never guess"; R-6; [DD-17](#dd-17), [DD-42](#dd-42) |
+| **Alternatives** | read the type of the items of a dictionary: a new ability, not a correction |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-46"></a>
+## DD-46 — `keepRow` needs a hook that keeps the row in each case
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 5) |
+| **When** | 2026-12-25 02:30 UTC |
+| **Question** | When may a text say that a deleted row stays in the table? [F-5.2](./phase-07-retrospective/retrospective-5.md#f-5-2) |
+| **Interview question** | — (finding F-5.2) |
+| **Decision** | Decided under delegation (factory): only when the value of the state is exactly `EntityState.Modified`, and the hook has no other value for a state after it and no `Remove`. Otherwise the rule has the known gap. T-43 |
+| **Basis** | the Architect's go to continue; brief: "Never guess"; R-6; [DD-17](#dd-17), [DD-42](#dd-42) |
+| **Alternatives** | follow the later statement and its conditions: more code for a rare form |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-47"></a>
+## DD-47 — A name of a validator that is also a property of the request has no text
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 5) |
+| **When** | 2026-12-25 02:30 UTC |
+| **Question** | How does a text show a constant of a validator? [F-5.4](./phase-07-retrospective/retrospective-5.md#f-5-4) |
+| **Interview question** | — (finding F-5.4) |
+| **Decision** | Decided under delegation (factory): as the code writes it; rule 7 of the reference now names this case. When the request has a property with the same name, the rule has a gap. T-44 |
+| **Basis** | the Architect's go to continue; brief: "Never guess"; R-6; [DD-17](#dd-17), [DD-42](#dd-42) |
+| **Alternatives** | write the name of the validator before each constant: that is not what the code says, and existing texts change |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="fr-36"></a>
+## FR-36 — format changes stay additive (repair 5)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 5) |
+| **When** | 2026-12-25 02:30 UTC |
+| **Decision** | [DD-45](#dd-45) to [DD-47](#dd-47) |
+| **Fence** | `2026-12-14.format_changes_stay_additive` — Every change to `components.json` and to the taxonomy file stays additive: no key is removed or changes meaning. |
+| **Why it stands** | "Extends `2026-12-13.additive_components_format` to the taxonomy file: an additive change keeps every reader and every existing taxonomy working." |
+| **Crosses** | no — no record key changes; the new facts go only to the writer |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |
+
+<a id="fr-37"></a>
+## FR-37 — code layer stdlib scanner (repair 5)
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 5) |
+| **When** | 2026-12-25 02:30 UTC |
+| **Decision** | [DD-45](#dd-45) to [DD-47](#dd-47) |
+| **Fence** | `2026-12-13.code_layer_stdlib_scanner` — `scan_csharp.py` reads the C# source as text, without a build. Each fact it finds is `declared` with `file:line`. The agent proposes roles only for what no taxonomy rule matches, in `classification.json`, recorded as `inferred`. Roslyn stays an option for later. |
+| **Why it stands** | "No new dependency (stop condition 3; data-store rule 7); CI has no .NET SDK; the tests are deterministic and standard-library only." |
+| **Crosses** | no — the standard library only |
+| **Outcome** | `does not cross` |
+| **Chosen by** | — |

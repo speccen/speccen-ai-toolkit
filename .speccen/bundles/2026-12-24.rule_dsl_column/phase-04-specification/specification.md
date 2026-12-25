@@ -161,6 +161,18 @@ Each generated rule SHALL have exactly one of `dsl` and `dsl_gap`, and each `dsl
 - WHEN a save hook changes only rows that it selected with a filter, a number of rows or one row
 - THEN the rule has a gap, or its text states the condition; `on X.save` alone stands only for a change of every row
 
+#### Scenario: a value from an index or a range
+- WHEN a variable or a loop gets its value from an index or a range, with any expression in it
+- THEN the scan ends normally, and each rule has a text or a gap
+
+#### Scenario: a deleted row that does not always stay
+- WHEN a save hook keeps a deleted row, but can give it another state after that, or remove it
+- THEN the rule has a gap
+
+#### Scenario: a constant with the name of a property
+- WHEN a validator compares a property with its own constant, and the request has a property with the name of the constant
+- THEN the rule has a gap
+
 #### Scenario: a condition inside an expression
 - WHEN a `?`, `??`, `&&` or a query with its own condition stands before the call or the write in one expression, with type arguments, commas or a lambda anywhere between them
 - THEN the rule has a gap, or its text states each condition that controls the call or the write

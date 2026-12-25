@@ -249,8 +249,11 @@ Test Plan — kind feature, profile default, level full.
 | T-39 | a save hook for some rows | integration | proof-1 | R-6 | first | — | the inputs of F-4.1 and of the own checks: `Where`, `Take`, `First`, `SingleOrDefault`, a list with removals: a gap; every row, directly and through a variable: the exact text |
 | T-40 | a throw in an earlier lambda | integration | proof-1 | R-6 | first | — | the inputs of F-4.3 in both layers: a gap that names the reason |
 | T-41 | a method with a line break and a comment at each place | integration | proof-1 | R-6 | first | — | the input of F-4.2 and the methods of the test codebase, with line breaks and comments between all parts: the same rules, and the scan stays below ten seconds |
+| T-42 | many forms of an expression at each place | integration | proof-1 | R-6 | first | — | the inputs of F-5.1, and other expressions with an index, a range, a call, a cast, a pattern or a lambda, as the list of a loop, the value of a variable and the receiver, in both layers and in a save hook: the scan ends, and each rule has a text or a gap |
+| T-43 | a deleted row that does not always stay | integration | proof-1 | R-6 | first | — | the inputs of F-5.2: another state later, a state with a condition in its value, `Remove`: a gap; the usual hook, and one with a condition around the block: the exact text |
+| T-44 | a constant with the name of a property | integration | proof-1 | R-6 | first | — | the inputs of F-5.4: a gap; a constant with another name, a property through the lambda and an enum value: the exact text |
 
-Mutant checks: required T-1 to T-41.
+Mutant checks: required T-1 to T-44.
 
 Behaviours to cover: each refusal with its message (T-4), each gap with its reason (T-6, T-7, T-9, T-12), missing values (T-7, T-8), and an older file (T-18). No `safety-net` row: the durable tests of `test_ontology_navigation.py` already compare every rule record with a snapshot, and they stay.
 
@@ -399,10 +402,38 @@ Trigger: F-4.1 of [iteration 4](../phase-07-retrospective/retrospective-4.md). T
 - [x] `rule-dsl.md`; all four `make_sample.py`.
 - [x] All suites, the guardrail check, all mutant checks, random methods and expressions with other seeds, the time for a long method.
 
+<a id="retrospective-repair-5"></a>
+## Retrospective repair 5
+
+Trigger: F-5.1 of [iteration 5](../phase-07-retrospective/retrospective-5.md), on the same go of the Architect as repair 4. Decisions: [DD-45](../decisions.md#dd-45) to [DD-47](../decisions.md#dd-47). F-5.3 is one more input for [DD-41](../decisions.md#dd-41). No requirement, scenario or test becomes weaker; three scenarios and three tests are new, and T-38 gets three more inputs.
+
+**Files to be modified**
+
+| File | Change |
+|---|---|
+| `…-domain/scripts/scan_domain.py` | F-5.1 (names in patterns), F-5.2 (a later state, `Remove`) |
+| `…-domain/scripts/domain_model.py` | F-5.2 (the exact value) |
+| `skills/arch/csharp_path.py` | F-5.3 |
+| `skills/arch/rule_dsl_text.py`, `skills/arch/rule-dsl.md` | F-5.4 |
+| `tests/arch-ontology/test_rule_dsl.py` | T-42 to T-44, more inputs in T-38 |
+
+### Fifth repair, phase 1 — Failing tests
+
+- [ ] Write T-42 to T-44 and the new inputs of T-38; each is red for the right reason.
+
+### Fifth repair, phase 2 — Code
+
+- [ ] The scanner, the model, the path module, the writer and the reference.
+- [ ] Each input of the five reports gives a right text or a gap.
+
+### Fifth repair, phase 3 — Samples and checks
+
+- [ ] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds, the time for a long method.
+
 <a id="outcome"></a>
 ## Outcome
 
-Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests. Retrospective repair 1 adds six scenarios and five tests. Retrospective repair 2 adds three scenarios and five tests, and two more tests during its implementation. Retrospective repair 3 adds three scenarios and five tests. Retrospective repair 4 adds two scenarios and four tests.
+Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests. Retrospective repair 1 adds six scenarios and five tests. Retrospective repair 2 adds three scenarios and five tests, and two more tests during its implementation. Retrospective repair 3 adds three scenarios and five tests. Retrospective repair 4 adds two scenarios and four tests. Retrospective repair 5 adds three scenarios and three tests.
 
 <a id="open-items"></a>
 ## Open Items
