@@ -311,6 +311,9 @@ public class ShelfEngine : IShelfEngine
 public interface INotifyEngine { Task Notify(long id); }
 public class LetterEngine : INotifyEngine { public Task Notify(long id) => Task.CompletedTask; }
 public class PhoneEngine : INotifyEngine { public Task Notify(long id) => Task.CompletedTask; }
+public abstract class ReportBase { public Task Print(IMailAccess mail) => mail.Send(7); }
+public interface IReportEngine { Task Make(); Task Print(IMailAccess mail); }
+public class ReportEngine : ReportBase, IReportEngine { public Task Make() => Task.CompletedTask; }
 public abstract class ManagerBase
 {
     protected readonly IMailAccess Mail;
@@ -322,9 +325,10 @@ public abstract class ManagerBase
                      "Maybe": (TASK, "Order order", "await _mail?.Send(order.Id);"),
                      "Mine": (TASK, "Order order", "await this.Check(order);\n        await _orders.Touch(1);"),
                      "Base": (TASK, "Order order", "await Log(order);\n        await _orders.Touch(1);"),
+                     "Above": (TASK, "Order order", "await _report.Print(_mail);\n        await _report.Absent(1);"),
                      "Nothing": (TASK, "Order order", "await Task.CompletedTask;")},
                     private="    private async Task Check(Order order) { if (order.Total < 0) throw new BadOrderException(); await _mail.Send(1); }", extra=extra,
-                    fields=FIELDS + " private readonly INotifyEngine _notify;", make=MAKE.replace("logger)", "logger, INotifyEngine notify)"), base="ManagerBase, ")
+                    fields=FIELDS + " private readonly INotifyEngine _notify; private readonly IReportEngine _report;", make=MAKE.replace("logger)", "logger, INotifyEngine notify, IReportEngine report)"), base="ManagerBase, ")
         either = shop.rows("OrderManager.Either")
         self.assertEqual(arrows(either), [("OrderManager", "INotifyEngine", "Notify")])
         self.assertIn("cannot tell which of 2 classes", either[0]["text"])
@@ -336,6 +340,9 @@ public abstract class ManagerBase
         for op, name in (("Mine", "OrderManager.Check"), ("Base", "ManagerBase.Log")):
             rows = shop.rows(f"OrderManager.{op}")
             self.assertEqual([(r["kind"], r.get("method")) for r in rows], [("own", name), ("stop", None), ("call", "Send"), ("call", "Touch")], op)
+        above = [r for r in shop.rows("OrderManager.Above") if r["kind"] == "call"]
+        self.assertEqual([r["method"] for r in above], ["Print", "Send", "Absent"])
+        self.assertIn("does not find this method", above[2]["text"])
         self.assertNotIn("no component call", shop.view)
 
     # 2026-12-25.operation_sequence_diagrams/T-11

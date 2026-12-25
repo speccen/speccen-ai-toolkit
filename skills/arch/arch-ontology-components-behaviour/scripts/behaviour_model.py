@@ -872,10 +872,11 @@ class _Flows:
         to = f"{target}.{s['member']}"
         if self.layer.resolve(s["type"]) is None:
             return {"to": to, "rules": [], "opens": [], "unsure": f"the scan cannot tell which of {len(self.layer.iface[s['type']])} classes runs"}
-        if s["type"] not in self.layer.iface and (target, s["member"]) not in self.overloads:
+        owner = next((x for x in _family(self.facts, target) if (x, s["member"]) in self.overloads), None)
+        if owner is None and self.layer.comps[target].get("role") == "unclassified":
             return None  # an extension method on a data object, such as `query.ToModel()`: not a call of a component
         place = (m["file"], s["line"], to)
-        step = {"to": to, **({"handed": True} if s.get("handed") else {}), "record": place in self.recorded, "rules": sorted(set(self.site_rules.get(place, []))), **self._one(target, s["member"], s["count"])}
+        step = {"to": to, **({"handed": True} if s.get("handed") else {}), "record": place in self.recorded, "rules": sorted(set(self.site_rules.get(place, []))), **self._one(owner or target, s["member"], s["count"])}
         if not step["record"]:
             self.missing.setdefault(t, set()).add((m["file"], s["line"], to))
         return step
