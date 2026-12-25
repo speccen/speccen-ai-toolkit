@@ -477,7 +477,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
         where = f"{hook['type']}.{hook['method']}"
         soft = any(w["receiver"].split(".")[-1] != "Entity" and w["property"] == "State" and w["value_text"].endswith("Modified")
                    and any("EntityState.Deleted" in g["text"] for g in w["guards"]) for w in hook["writes"])
-        keeps = [w["path"] for w in hook["writes"] if w["property"] == "State" and re.fullmatch(r"(?:\w+\.)*EntityState\.Modified", w["value_text"]) and not w.get("gone")]
+        keeps = [(w["path"], w.get("row"), w.get("held", set())) for w in hook["writes"] if w["property"] == "State" and re.fullmatch(r"(?:\w+\.)*EntityState\.Modified", w["value_text"]) and not w.get("gone")]
         for w in hook["writes"]:
             hit = _write_entity(w, entities, dbsets, prop_owners)
             targets = [hit[0]] if hit else []
@@ -493,7 +493,7 @@ def build(facts, components, schema=None, certified=None, proposals=None, compon
                           governs=[{"type": "property", "ref": f"{ename}.{w['property']}"}, {"type": "method", "ref": where}],
                           enforced_at=[_code(w["file"], w["line"], w["text"])], effect=effect, when=when,
                           dsl={"path": w["path"], "value": w["value_text"], "object": certain(w, ename, saved=True), "late": w.get("late"),
-                               "kept": any(all(i in w["path"] for i in k) for k in keeps), "components": calls_on.get(w["type"])},
+                               "kept": any(row == w.get("row") and held <= w.get("held", set()) and all(i in w["path"] for i in k) for k, row, held in keeps), "components": calls_on.get(w["type"])},
                           hook=hook["kind"])
     for ename, e in sorted(entities.items()):
         tkey, table = _find_table(tables, e)

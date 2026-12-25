@@ -32,7 +32,7 @@ NULLABLE_LOCAL = re.compile(r"^[^=?]*\?\s+[A-Za-z_]\w*\s*=(?![=>])")
 NULLABLE_TYPE = re.compile(r"\?(?=\s*[>)\],])")
 DEPENDS = re.compile(r"\?\?|\?\.|\?\[|&&|\|\||\?|\bwhere\b")
 OR_THROW = re.compile(r"(?:[\w.<>\[\],?\s]*?[\s>\]?])?(?P<name>[A-Za-z_][\w.]*)\s*=(?![=>])(?P<value>[^?]*(?:\?\.[^?]*)*)\?\?\s*throw\s+new\s+(?P<type>[\w.]+)\s*\(\s*\)\s*$")
-FILTER = re.compile(r"\b(?:[wW]here\w*|join)\b|(?<!CollectionsMarshal\.)\bAs(?:Span|Memory)\s*(?:<[^;(){}]*>)?\s*\((?!\s*\))|\b(?:FindAll|Find|FindLast|Take\w*|Skip\w*|OfType|Except(?:By)?|Intersect(?:By)?|DistinctBy|Join|LeftJoin|RightJoin|GroupJoin|Zip|"
+FILTER = re.compile(r"\b(?:[wW]here\w*|join)\b|(?<!CollectionsMarshal\.)\bAs(?:Span|Memory)\s*(?:<[^;(){}]*>)?\s*\((?!\s*\))|\b(?:ReadOnly)?(?:Span|Memory)\s*<[^;(){}]*>\s*\(|\b(?:FindAll|Find|FindLast|Take\w*|Skip\w*|OfType|Except(?:By)?|Intersect(?:By)?|DistinctBy|Join|LeftJoin|RightJoin|GroupJoin|Zip|"
                     r"GetRange|Slice|ArraySegment|ToLookup|FromSql\w*|SqlQuery\w*|(?:First|Last|Single|ElementAt)(?:OrDefault)?(?:Async)?|M(?:in|ax)By)\s*(?:<[^;(){}]*>)?\s*\(")
 ONE_ITEM = re.compile(r"\b(?:Find|FindLast|(?:First|Last|Single|ElementAt)(?:OrDefault)?|M(?:in|ax)By)(?:Async)?\s*(?:<[^;(){}]*>)?\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*!?\s*(?:\.\s*ConfigureAwait\s*\([^()]*\)\s*)?$")
 KEEPS_ITEMS = re.compile(r"\.\s*(?:Select|SelectMany|Order(?:By)?(?:Descending)?|ThenBy(?:Descending)?|Include|ThenInclude|GroupBy)\s*(?:<[^;(){}]*>)?\s*\(")
@@ -118,7 +118,7 @@ class Body:
     def __init__(self, src, span, own=()):
         self.src, self.s, self.span, self.why, self.own = src, src.struct, span, None, own
         self.match = self._brackets()
-        self.cache, self.blocks, self.lists, self.places, self.loops, self.words = {}, {}, {}, {}, {}, None
+        self.cache, self.blocks, self.lists, self.places, self.loops, self.held, self.words = {}, {}, {}, {}, {}, {}, None
         try:
             if DIRECTIVE.search(self.s, span[0], span[1]):
                 raise Unreadable("The method has a part that only some builds have (`#if`).")
@@ -676,6 +676,7 @@ class Body:
                 out.append(self._gap(node.at, why))
             if inside(node.parts[0]):
                 state["loops"].append(node)
+                state["held"].add(node.at)
                 self._walk(node.parts[0], offset, covered, out, state)
         elif kind == "if":
             terms = []
@@ -709,6 +710,7 @@ class Body:
         elif kind == "try":
             if inside(node.body):
                 first = len(out)
+                state["held"].update([node.at] if node.catches else [])
                 self._walk(node.body, offset, covered, out, state)
                 if any(self._ends(body).get("throws") != "" for _, body in node.catches):
                     # what the block throws can stay in the method
@@ -801,8 +803,8 @@ class Body:
     def path(self, offset, covered=(), start=None, exit=None):
         if self.why:
             return [{"line": self.src.line(offset), "gap": self.why}]
-        out, state = [], {"exit": exit, "loops": []}
-        self.loops[offset] = state["loops"]
+        out, state = [], {"exit": exit, "loops": [], "held": set()}
+        self.loops[offset], self.held[offset] = state["loops"], state["held"]
         try:
             self._walk(self.root, offset, covered, out, state)
         except (Unreadable, IndexError):

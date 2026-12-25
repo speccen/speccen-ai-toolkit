@@ -884,7 +884,7 @@ def _fixed(condition):
     return condition
 
 
-def _validator(rule, types, nested=None):
+def _validator(rule, types, enums=(), nested=None):
     if nested:
         raise Gap(f"The check at line {nested} is in a block that has its own condition.")
     model, out = rule["id"].split(":", 1)[1].split("@")[0], []
@@ -905,9 +905,10 @@ def _validator(rule, types, nested=None):
             name = tokens[k + 1][1]
             args, k = _arguments(tokens, k + 2)
             for arg in args if name not in IGNORED_CHECKS else ():
-                own = arg[2:] if arg[:2] == [("name", "this"), ("operator", ".")] else arg
-                if len(own) == 1 and own[0][0] == "name" and f"{model}.{own[0][1]}" in types:
-                    raise Gap(f"The validator and the request each have a member with the name `{own[0][1]}`.")
+                for i, (kind, word) in enumerate(arg):
+                    first = arg[i - 1:i] != [("operator", ".")] or arg[max(i - 2, 0):i - 1] == [("name", "this")]
+                    if kind == "name" and first and f"{model}.{word}" in types and not (word in enums and arg[i + 1:i + 2] == [("operator", ".")]):
+                        raise Gap(f"The request has a property with the name `{word}`, and the validator uses this name for something else.")
             if name not in IGNORED_CHECKS:
                 conditions.append(_with_missing(*_condition(name, args, ptype)))
         if not conditions:
@@ -1160,7 +1161,7 @@ def _reject(rule, f):
     if rule.get("attribute"):
         return [f"every {rule['model']}:"] + _indent(_attribute(rule, f.get("types") or {}))
     if rule.get("validator"):
-        return [f"every {_subject(rule)[0]}:"] + _indent(_validator(rule, f.get("types") or {}, f.get("nested")))
+        return [f"every {_subject(rule)[0]}:"] + _indent(_validator(rule, f.get("types") or {}, f["enums"], f.get("nested")))
     if rule.get("throws"):
         outcome = f"throw {rule['throws']}"
     else:

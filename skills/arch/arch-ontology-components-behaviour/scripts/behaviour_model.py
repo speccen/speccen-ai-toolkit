@@ -134,6 +134,12 @@ def _owners(facts):
     return {k: sorted(v) for k, v in owners.items()}
 
 
+def _all_properties(facts, models, name, seen=()):
+    """The properties of a model, with the ones of its base classes."""
+    bases = facts["types"].get(name, {}).get("bases", []) if name not in seen else []
+    return [p for b in bases for p in _all_properties(facts, models, b, (*seen, name))] + models.get(name, {}).get("properties", [])
+
+
 def _contexts(facts):
     return {n for n, t in facts["types"].items() if any(b == "DbContext" or b.endswith("DbContext") for b in t["bases"])}
 
@@ -211,7 +217,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
     shadow = lambda xs: next((x["site"]["receiver"] for x in xs if x["site"]["shadow"]), None)
     known = {"enums": enums, "classes": set(facts["types"]) - enums, "own": facts.get("own_members"),
              "types": {f"{x['name']}.{p['name']}": (p.get("type") or "") + "?" * bool(p.get("nullable") and not (p.get("type") or "?").endswith("?"))
-                       for x in layer.models.values() for p in x.get("properties", [])}}
+                       for x in layer.models.values() for p in _all_properties(facts, layer.models, x["name"])}}
 
     def add(kind, subject, where=None, text=None, governs=(), enforced_at=(), site_keys=(), dsl=None, **extra):
         r = RM.make_rule(kind, subject, where=where, text=text, governs=governs, enforced_at=enforced_at)

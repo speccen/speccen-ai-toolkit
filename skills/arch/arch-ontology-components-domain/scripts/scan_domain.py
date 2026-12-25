@@ -63,7 +63,8 @@ CASE_LABEL = re.compile(r"\b(?:case\s+(?P<val>[^:]+?)|(?P<default>default))\s*:"
 SAME_ROWS = re.compile(r"Include|ThenInclude|Where|OrderBy(?:Descending)?|ThenBy(?:Descending)?|Skip|Take|Distinct|Reverse|As(?:NoTracking\w*|Tracking|SplitQuery|"
                        r"SingleQuery|Queryable|Enumerable|AsyncEnumerable)|IgnoreQueryFilters|TagWith\w*|FromSql\w*|ConfigureAwait|"
                        r"(?:First|Single|Last|ElementAt)(?:OrDefault)?(?:Async)?|Find(?:Async)?|To(?:List|Array|HashSet)(?:Async)?")
-STATE_AGAIN = re.compile(r"\.\s*State\s*=(?!=)(?!\s*(?:\w+\s*\.\s*)*EntityState\s*\.\s*Modified\s*;)|\b(?:Remove(?:Range)?|ExecuteDelete(?:Async)?)\s*(?:<[^;(){}]*>)?\s*\(")
+STATE_AGAIN = re.compile(r"\.\s*State\s*[|&^]?=(?!=)(?!\s*(?:\w+\s*\.\s*)*EntityState\s*\.\s*Modified\s*;)|\([^()]*\.\s*State\b[^()]*\)\s*=(?![=>])"
+                         r"|\bRemove(?:Range)?\s*(?:<[^;(){}]*>)?\s*\((?![\w.!\s]*\.\s*Entity\s*!?\s*\.\s*\w+\s*\))|\b(?:\w*Delete\w*|ExecuteSql\w*|Reload)(?:Async)?\s*(?:<[^;(){}]*>)?\s*\(")
 EVERY_ROW = re.compile(r"(?:ToList|ToArray|AsEnumerable|Reverse|Order(?:By)?(?:Descending)?|ThenBy(?:Descending)?)\(\)")
 LIST_TYPE = re.compile(r"(?:[\w.]+\.)?(?:I?(?:ReadOnly)?(?:List|Collection|Set)|I(?:Async)?Enumerable|IQueryable|HashSet|DbSet)<\s*([\w.]+)\??\s*>|([\w.]+)\??\[\]")
 NOT_A_TYPE = {"not", "and", "or", "when", "select", "from", "by", "on", "equals", "orderby", "let", "join", "into", "with"}
@@ -367,8 +368,8 @@ class _Objects:
             return None
         inside = re.compile(r"in\b").match(s, end)
         if type_text != "var":
-            before = re.search(r"(?P<of>[\w.!]+)\s+is\s+(?:not\s+)?$", s[self.span[0]:s.rfind(type_text, self.span[0], end)])
-            return dict(self._of_type(type_text), **({"entry": True} if before and re.search(r"\.\s*Entity!?$", before["of"]) else {}))
+            before = self._tested(type_text, end)
+            return dict(self._of_type(type_text), **({"entry": True} if before and re.search(r"\.\s*Entity!?$", before) else {}))
         if inside:
             depth_, stop = 0, inside.end()
             while stop < self.span[1] and (depth_ or s[stop] != ")"):
@@ -433,8 +434,8 @@ class _Objects:
         inside = re.compile(r"in\b").match(s, end)
         if inside:
             return self._rows_of_save(s[inside.end():_statement_end(s, inside.end(), self.span[1])], depth)
-        before = re.search(r"([\w.!]+)\s+is\s+(?:not\s+)?$", s[self.span[0]:s.rfind(type_text, self.span[0], end)])
-        value = before[1] if before else s[end + 1:_statement_end(s, end + 1, self.span[1])] if s[end:end + 1] == "=" else ""
+        before = self._tested(type_text, end)
+        value = before if before else s[end + 1:_statement_end(s, end + 1, self.span[1])] if s[end:end + 1] == "=" else ""
         m = re.fullmatch(rf"\s*(?:\([\w.]+\)\s*)?({IDENT})!?(?:\.Entity!?)?(?:\s+as\s+[\w.]+)?\s*", value)
         return bool(m and m[1] != name and self._each(m[1], depth + 1))
 
@@ -462,11 +463,29 @@ class _Objects:
             return depth < 5 and not re.compile(gets_another_value(steps[0])).search(self.s, max((end + 1 for _, end in places), default=self.span[0]), self.span[1]) and (all(self._own_context(x, depth + 1) for x in values) if values else self.params.get(steps[0], "").rstrip("?").endswith(("Context", "ChangeTracker")))
         return not steps
 
+    def _tested(self, type_text, end):
+        """The object that a pattern such as `entry.Entity is Order order` tests, or None."""
+        m = re.search(r"([\w.!?]+)\s+is\s+(?:not\s+)?$", PATH.window(self.s, self.span[0], self.s.rfind(type_text, self.span[0], end), 200))
+        return m and m[1]
+
+    def row(self, receiver, at, depth=0):
+        """The row of the save that an object is: the same value for `e`, `e.Entity` and a variable with one of them."""
+        name, _, rest = re.sub(r"\s|[!?]", "", receiver).removeprefix("this.").partition(".")
+        if rest not in ("", "Entity"):
+            return receiver
+        places = [x for x in declared(self.s, self.span, name) if x[1] <= at]
+        if places and depth < 5:
+            value = ".".join(self._given(*places[-1]))
+            m = re.fullmatch(rf"(?:[\w.]+\.)?Entry\(({IDENT}(?:\.Entity)?)\)|({IDENT}(?:\.Entity)?)", value)
+            if m and value not in KEYWORDS:
+                return self.row(m[1] or m[2], places[-1][1] - 1, depth + 1)
+        return name, places[-1][1] if places else 0
+
     def _given(self, type_text, end):
         """The steps of the value that a declaration gives to a variable, also with a cast or in a pattern."""
         s = self.s
-        before = type_text and re.search(r"([\w.!?]+)\s+is\s+(?:not\s+)?$", s[self.span[0]:s.rfind(type_text, self.span[0], end)])
-        value = before[1] if before else s[end + 1:_statement_end(s, end + 1, self.span[1])] if type_text and s[end:end + 1] == "=" else "_._._"
+        before = type_text and self._tested(type_text, end)
+        value = before if before else s[end + 1:_statement_end(s, end + 1, self.span[1])] if type_text and s[end:end + 1] == "=" else "_._._"
         return re.sub(r"\s|[!?]", "", re.sub(r"^\s*\([\w.]+\)\s*(?=\w)|\s+as\s+[\w.]+\s*$", "", value)).split(".")
 
     def _is_context(self, name):
@@ -759,7 +778,10 @@ def scan(root):
                     code = src.struct[span[0]:span[1]]
                     saved = SAVES.search(code)
                     for w in writes:
-                        w["gone"] = bool(w["property"] == "State" and STATE_AGAIN.search(src.struct, w["at"], span[1]))
+                        w["held"] = body.held.get(w["at"], set())  # the loops and the `try` blocks around it
+                        w["row"] = objects.row(w["receiver"], w["at"])
+                        given = re.compile(rf"[(,]\s*{re.escape(re.split(r'[^A-Za-z0-9_]', w['receiver'])[0])}\s*[,)]")  # another method can give it another state
+                        w["gone"] = bool(w["property"] == "State" and (STATE_AGAIN.search(src.struct, w["at"], span[1]) or given.search(src.struct, w["at"], span[1])))
                         if meth["name"] not in ("SaveChanges", "SaveChangesAsync", "SavingChanges", "SavingChangesAsync"):
                             w["late"] = "The code does not show that this write is always before the save." if not re.match(r"Save", meth["name"]) else \
                                 "The write is after the save."
