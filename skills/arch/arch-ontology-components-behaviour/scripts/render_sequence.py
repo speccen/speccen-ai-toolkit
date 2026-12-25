@@ -167,9 +167,8 @@ class _Drawing:
 
     def _note(self, step):
         """What the diagram says about the steps of the called method."""
-        if step.get("unsure"):
-            return step["unsure"]
-        return "its steps are above" if any(k in self.opened and self.flows.get(k, {}).get("steps") for k in step["opens"]) else ""
+        note = step.get("unsure") or ("its steps are above" if any(k in self.opened and self.flows.get(k, {}).get("steps") for k in step["opens"]) else "")
+        return "; ".join(x for x in ("another method runs it" if step.get("handed") else "", note) if x)
 
     def _call(self, step, lane, x, shift, flow):
         target, member = step["to"].split(".", 1)
@@ -189,8 +188,6 @@ class _Drawing:
         y = self.y + 13 + LINE * (len(lines) - 1)
         body += self._text(left, self.y + 13, lines, "code")
         at = left + len(lines[-1]) * MONO + 10
-        if step.get("handed"):
-            note = "; ".join(x for x in ("another method runs it", note) if x)
         if step.get("record") is False:
             note = "; ".join(x for x in (note, "not in the components layer") if x)
         pills, w = self._pills(at, y, step["rules"])

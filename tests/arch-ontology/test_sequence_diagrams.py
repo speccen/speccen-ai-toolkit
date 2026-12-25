@@ -142,7 +142,8 @@ FORMS_PRIVATE = """    private async Task Handle(long id) { await _mail.Send(id)
     private bool Ok(long id) => id > 0;
     private int Next(int id) => id + 1;
     private void Fault(int id) { _mail.Send(id); }
-    private IDisposable Open() => null;"""
+    private IDisposable Open() => null;
+    private Task Note2(string text) => null;"""
 FORMS = {  # name: (parameters, body, the methods in the diagram, in order)
     'Conf': ('long id', 'await _mail.Send(id).ConfigureAwait(false);', 'Send'),
     'Paren': ('long id', '(await _orders.Find(id)).ToString();', 'Find'),
@@ -187,6 +188,13 @@ FORMS = {  # name: (parameters, body, the methods in the diagram, in order)
     'LocalTuple': ('long id', '(int a, int b) Handle(long n) { return (1, 2); }\n        var x = Handle(1);\n        await _mail.Send(1);', 'Send'),
     'Method': ('IReadOnlyList<long> ids', 'await Task.WhenAll(ids.Select(Handle));', 'OrderManager.Handle Send'),
     'Is': ('object o', 'if (o is Fault(var m)) return;\n        await _mail.Send(1);', 'Send'),
+    'Table': ('string s', 'var map = new Dictionary<string, Func<long, Task>> { ["a"] = _mail.Send, ["b"] = _orders.Touch };\n        await map[s](1);\n        await _orders.Find(1);', 'Send Touch Find'),
+    'Variable': ('long id', 'Func<long, Task> send = _mail.Send;\n        await _orders.Touch(id);\n        await send(id);', 'Send Touch'),
+    'Choice': ('long id', 'Func<long, Task> send = id > 1 ? _mail.Send : _orders.Touch;\n        await send(id);', 'Send Touch'),
+    'Argument': ('long id', 'await _stock.Note("a", b: Handle);', 'OrderManager.Handle Send Note'),
+    'ArgumentName': ('long id', 'await _stock.Note(a: "x", b: null);\n        var t = (Handle: 1, 2);', 'Note'),
+    'Equal': ('Func<long, Task> f', 'if (f == Handle) return;\n        await _mail.Send(1);', 'Send'),
+    'Bracket': ('string s', """await Note2($"n {s.TrimStart('(')}");\n        await _mail.Send(1);""", 'OrderManager.Note2 Send'),
 }
 
 
@@ -501,6 +509,8 @@ public class NightManager : ManagerBase, INightManager { public Task Whole(long 
         for name, (_, body, methods) in FORMS.items():
             with self.subTest(form=name, code=body):
                 self.assertEqual([r["method"] for r in shop.rows(f"OrderManager.{name}") if r.get("method")], methods.split())
+        for name in ("Method", "Argument"):
+            self.assertIn("another method runs it", shop.rows(f"OrderManager.{name}")[0]["text"])
 
     # 2026-12-25.operation_sequence_diagrams/T-17
     def test_an_abstract_class_as_a_dependency(self):

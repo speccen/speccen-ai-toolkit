@@ -264,6 +264,9 @@ A diagram shows the steps of a method one time. A later call of the method says 
 - **In a diagram:** the call of a local function, a stop in a `switch` section, and that a lambda in `Select` or `ForEach` runs
   more than once. For code in a lambda or a local function, the step says that its place in the order is not certain.
   Two different configuration values in the conditions of one method give the same text, and then one rule.
+- **Some calls:** a call on a local variable that holds a component (`var q = _orders;`); a call inside a raw text
+  (`$"""…"""`), or inside a part of a text that has quotes. An extension method of a component, and a method that
+  implements an interface by its full name, have a step, but their own steps are not shown.
 - **Handlers:** a handler that gets its handler interface from a generic base class (`PlacedHandler : HandlerBase<Placed>`).
 - **Events from data:** an event that the code takes from a list or makes in a mapper is not in a flow. Only an event with
   `new <Event>(…)` in the call is.

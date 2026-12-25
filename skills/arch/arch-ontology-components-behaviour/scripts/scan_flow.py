@@ -25,6 +25,7 @@ INVOKED = re.compile(r"(?P<name>[A-Za-z_]\w*)\s*(?:<[^<>();{}]*(?:<[^<>();{}]*>)
 BEFORE_CALL = {"return", "await", "throw", "in", "else", "do", "when", "select", "where", "orderby", "by", "on", "equals"}  # another word can be a type
 NO_CALL = re.compile(r"\b(?:new|is|not|case|and|or)\s+(?:\w+\s*\.\s*)*$")  # `new Order(`, and the pattern `is Order(var id)`
 TYPED = r"(?:<[^>()]*>|<[^<>()]*(?:<[^<>()]*(?:<[^<>()]*>[^<>()]*)*>[^<>()]*)*>)?"  # type arguments, three levels
+AS_VALUE = r"(?=\s*[,);}\]:])"  # after the name of a method that is a value, and no call
 CLASS_OF = re.compile(r"(?:^|[^\w.])(?:\w+\s*\.\s*)*(?P<class>[A-Za-z_]\w*)\s*\.\s*$")
 
 
@@ -33,7 +34,8 @@ def with_parts(struct, code, span):
     out = list(struct[slice(*span)])
     for text in re.compile(r'(?:\$@?|@\$)"((?:[^"\\]|\\.)*)"').finditer(code, *span):
         for part in re.compile(r"(?<!\{)\{([^{}]+)\}(?!\})").finditer(code, *text.span(1)):
-            out[part.start(1) - span[0]:part.end(1) - span[0]] = part[1]
+            seen = re.sub(r"'(?:\\[^']+|[^'\\])'", lambda x: "'" + " " * (len(x[0]) - 2) + "'", part[1])  # a bracket as a character
+            out[part.start(1) - span[0]:part.end(1) - span[0]] = seen
     return struct[:span[0]] + "".join(out) + struct[span[1]:]
 
 
@@ -171,17 +173,23 @@ class Flow:
                 out.append((close, m.start(), {**step, "count": len(self.tools.DOM._parts(self.s, m.end(), close))}))
         return out
 
+    def _is_a_value(self, m):
+        """Whether a name without a bracket is at a place for a value: an argument, or after `=`, `=>`, `?` or `:`."""
+        before = self.s[self.span[0]:m.start()].rstrip()
+        if self.s[m.end():].lstrip().startswith(":"):  # the first part of `a ? b : c`, and not the name of an argument
+            return before.endswith("?")
+        return before.endswith(("(", ",", "=", "=>", "?", ":", "[")) and not before.endswith(("==", "!=")) and not re.search(r"\bnameof\s*\($", before)
+
     def _handed(self):
-        """A method of a component, or of the class itself, as an argument: `ids.Select(_mail.Send)`. Another method runs it."""
+        """A method of a component, or of the class itself, as a value: `ids.Select(_mail.Send)`. Another method runs it."""
         out = []
         names = "|".join(map(re.escape, sorted({*self.own, *self.inherited} - self.local - set(self.known)))) or "-"
-        for m in re.compile(rf"(?<=[(,])\s*(?:this\s*\.\s*)?(?P<name>{names})(?=\s*[,)])").finditer(self.s, *self.span):
-            if not re.search(r"\bnameof\s*\($", self.s[self.span[0]:m.start()]) and not re.search(rf"[\w>\]?]\s+{m['name']}\s*(?:=(?!=)|[;,)]|\bin\b)", self.s[slice(*self.span)]):  # a variable with the name
-                out.append((m.end(), m.start("name"), {"kind": "own", "member": m["name"], "count": None, "line": self.src.line(m.start("name")), "handed": True}))
-        for m, step in self._components(r"(?=\s*[,)])"):
-            before = self.s[self.span[0]:m.start()].rstrip()
-            if before.endswith(("(", ",")) and not re.search(r"\bnameof\s*\($", before) and any(x["name"] == m["member"] for x in self.types.get(step["type"], {}).get("methods", [])):
-                out.append((m.end(), m.start(), {**step, "count": None, "handed": True}))
+        for m in re.compile(rf"(?<![\w.])(?:this\s*\.\s*)?(?P<name>{names}){AS_VALUE}").finditer(self.s, *self.span):
+            if self._is_a_value(m) and not re.search(rf"[\w>\]?]\s+{m['name']}\s*(?:=(?!=)|[;,)]|\bin\b)", self.s[slice(*self.span)]):  # a variable with the name
+                out.append((m.end() - 1, m.start("name"), {"kind": "own", "member": m["name"], "count": None, "line": self.src.line(m.start("name")), "handed": True}))
+        for m, step in self._components(AS_VALUE):
+            if self._is_a_value(m) and any(x["name"] == m["member"] for x in self.types.get(step["type"], {}).get("methods", [])):
+                out.append((m.end() - 1, m.start(), {**step, "count": None, "handed": True}))
         return out
 
     def _own_calls(self, closed):
