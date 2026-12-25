@@ -333,6 +333,33 @@ def _namespace_at(spans, offset):
     return best
 
 
+def _without_attributes(s, depths, start, end):
+    """The text up to `end`, with spaces in place of the attributes in front of the members of the body at `start`. Without
+    this, `[Authorize] public Task Read()` has the return type `Authorize] public Task`."""
+    out, k, first = None, start + 1, True  # `first`: a member can start here
+    while k < end:
+        c = s[k]
+        if depths[k - start] != 1 or c in "{};":
+            first = c in "};"
+        elif c == "[" and first:
+            depth, stop = 0, k
+            while stop < end:
+                depth += {"[": 1, "]": -1}.get(s[stop], 0)
+                if not depth:
+                    break
+                stop += 1
+            out = out or list(s[:end])
+            out[k:stop + 1] = [x if x == "\n" else " " for x in s[k:stop + 1]]
+            k = stop
+        elif c == "#" and first:  # `#region`, `#if`
+            while k < end and s[k] != "\n":
+                k += 1
+        elif not c.isspace():
+            first = False
+        k += 1
+    return "".join(out) if out else s
+
+
 def _members(src, body_start, body_end, type_name, kind="class"):
     """Methods and constructors at depth 1 of a type body, fields, and the calls in each method.
     A member without a body is kept when the type is an interface or the member is abstract."""
@@ -342,9 +369,9 @@ def _members(src, body_start, body_end, type_name, kind="class"):
     for m in FIELD.finditer(s, body_start + 1, body_end):
         if depths[m.start() - body_start] == 1 and "(" not in m.group("type"):
             fields[m.group("name")] = m.group("type")
-    pos = body_start + 1
+    pos, plain = body_start + 1, _without_attributes(s, depths, body_start, body_end)
     while True:
-        m = MEMBER.search(s, pos, body_end)
+        m = MEMBER.search(plain, pos, body_end)
         if not m:
             break
         pos = m.end()
