@@ -1327,3 +1327,20 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Crosses** | no — the standard library only |
 | **Outcome** | `does not cross` |
 | **Chosen by** | — |
+
+<a id="dd-48"></a>
+## DD-48 — A kept row is the same row, in the same loop and `try` block
+
+|     | Info |
+| --- | --- |
+| **Phase** | Implementation (retrospective repair 5) |
+| **When** | 2026-12-25 04:07 UTC |
+| **Question** | When is a write of `State` the one that keeps the row? [F-5.2](./phase-07-retrospective/retrospective-5.md#f-5-2) |
+| **Interview question** | — (check of the gate) |
+| **Decision** | Decided under delegation (factory): when it is on the same row as the flag, in no loop or `try` block that is not also around the flag, and when no later statement can give the row another state: another value, `Remove`, a method with `Delete` in its name, `Reload`, an SQL command, or another method that gets the row. The reference says what a text does not show about a called method. The scan of a method with many loops reads only the text before a pattern |
+| **Basis** | R-6; [DD-46](#dd-46) |
+| **Alternatives** | a limit in the reference: the forms with a related row are ordinary code |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |

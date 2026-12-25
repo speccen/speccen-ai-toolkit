@@ -252,8 +252,9 @@ Test Plan — kind feature, profile default, level full.
 | T-42 | many forms of an expression at each place | integration | proof-1 | R-6 | first | — | the inputs of F-5.1, and other expressions with an index, a range, a call, a cast, a pattern or a lambda, as the list of a loop, the value of a variable and the receiver, in both layers and in a save hook: the scan ends, and each rule has a text or a gap |
 | T-43 | a deleted row that does not always stay | integration | proof-1 | R-6 | first | — | the inputs of F-5.2: another state later, a state with a condition in its value, `Remove`: a gap; the usual hook, and one with a condition around the block: the exact text |
 | T-44 | a constant with the name of a property | integration | proof-1 | R-6 | first | — | the inputs of F-5.4: a gap; a constant with another name, a property through the lambda and an enum value: the exact text |
+| T-45 | many loops in one method | integration | proof-1 | R-6 | first | — | a method with 120 loops: the scan ends in less than 30 seconds (added during the implementation, Deviation 4) |
 
-Mutant checks: required T-1 to T-44.
+Mutant checks: required T-1 to T-45.
 
 Behaviours to cover: each refusal with its message (T-4), each gap with its reason (T-6, T-7, T-9, T-12), missing values (T-7, T-8), and an older file (T-18). No `safety-net` row: the durable tests of `test_ontology_navigation.py` already compare every rule record with a snapshot, and they stay.
 
@@ -419,21 +420,21 @@ Trigger: F-5.1 of [iteration 5](../phase-07-retrospective/retrospective-5.md), o
 
 ### Fifth repair, phase 1 — Failing tests
 
-- [ ] Write T-42 to T-44 and the new inputs of T-38; each is red for the right reason.
+- [x] Write T-42 to T-44 and the new inputs of T-38; each is red for the right reason.
 
 ### Fifth repair, phase 2 — Code
 
-- [ ] The scanner, the model, the path module, the writer and the reference.
-- [ ] Each input of the five reports gives a right text or a gap.
+- [x] The scanner, the model, the path module, the writer and the reference.
+- [x] Each input of the five reports gives a right text or a gap.
 
 ### Fifth repair, phase 3 — Samples and checks
 
-- [ ] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds, the time for a long method.
+- [x] All four `make_sample.py`; all suites, the guardrail check, all mutant checks, random methods with other seeds, the time for a long method.
 
 <a id="outcome"></a>
 ## Outcome
 
-Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests. Retrospective repair 1 adds six scenarios and five tests. Retrospective repair 2 adds three scenarios and five tests, and two more tests during its implementation. Retrospective repair 3 adds three scenarios and five tests. Retrospective repair 4 adds two scenarios and four tests. Retrospective repair 5 adds three scenarios and three tests.
+Selected approach: two parsers write CEL from the C# or SQL condition, one checker accepts or refuses every text, and a rule without a certain text says why. Six plan phases, 12 requirements, 20 tests. Retrospective repair 1 adds six scenarios and five tests. Retrospective repair 2 adds three scenarios and five tests, and two more tests during its implementation. Retrospective repair 3 adds three scenarios and five tests. Retrospective repair 4 adds two scenarios and four tests. Retrospective repair 5 adds three scenarios and three tests, and one more test during its implementation.
 
 <a id="open-items"></a>
 ## Open Items

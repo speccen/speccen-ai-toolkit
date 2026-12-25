@@ -3,7 +3,7 @@ type: Summary
 phase: "05 — Implementation"
 status: COMPLETE
 phase_file: ./phase.md
-description: The rule DSL column is built; 41 tests green, each seen red first and each mutant killed; three local deviations; four retrospective repairs
+description: The rule DSL column is built; 45 tests green, each seen red first and each mutant killed; four local deviations; five retrospective repairs
 ---
 
 # Phase 05 Summary — Implementation
@@ -16,7 +16,7 @@ description: The rule DSL column is built; 41 tests green, each seen red first a
 
 **Outcome:** each rule of both layers has a DSL text that the checker accepts, or a sentence that says why it has none → [full detail](./phase.md#implementation-summary)
 
-**Tests:** 41 planned, 41 green, none waived; each was red first, and each has a killed mutant → [test-register.md](../test-register.md)
+**Tests:** 45 planned, 45 green, none waived; each was red first, and each has a killed mutant → [test-register.md](../test-register.md)
 
 **Deviations:** 3, decided by the delegate → [detail](./phase.md#deviations)
 
@@ -227,3 +227,46 @@ Self-check: done — 0 corrections.
 - L-10 (row 3) · a `throw` in an earlier lambda gives a gap · 9 forms · yes → confirmed (run 5)
 - L-11 (row 12) · 0 wrong texts in the samples · `rule_dsl.py <file>` · yes → confirmed (run 5)
 - L-12 (row 4) · each changed file is in the plan · git diff --stat · yes → confirmed (run 5)
+
+<a id="retrospective-repair-5"></a>
+# Retrospective repair 5
+
+**Work completed:** an index or a range does not stop the scan; `keepRow`, a part of a list and a constant of a validator give no wrong text; four new tests → [full detail](./phase.md#retrospective-repair-5)
+
+## Delegate gate check — repair 5
+
+Self-check: done — 0 corrections.
+
+| # | Item | Result | Evidence | Verified |
+|---|---|---|---|---|
+| 1 | Extensions | pass | no `.speccen/extensions/implementation/` | n/a — self-check |
+| 2 | Repair plan items ticked | pass | [plan](../phase-04-specification/phase.md#retrospective-repair-5) | n/a — bundle-internal |
+| 3 | F-5.1 to F-5.4 corrected; F-5.5 answered with T-42 to T-45 | pass | [Retrospective repair 5](./phase.md#retrospective-repair-5) | confirmed (run 6) |
+| 4 | Deviations | pass | one new, local: [Deviation 4](./phase.md#deviations) | n/a — bundle-internal |
+| 5 | Planned tests written and passing | pass | [test runs](./phase.md#test-runs) | confirmed (run 6) |
+| 6 | No assertion, class, scenario or requirement weakened | pass | the changes of the test file only add inputs and tests | confirmed (run 6) |
+| 7 | Each `first` test red for the right reason; each mutant killed | pass | 177 mutants for 45 tests, all killed; one input of T-42 was not seen red → [notes](./phase.md#retrospective-repair-5) | n/a — self-check |
+| 8 | `test_register.py sync --final` at level full | pass | `ok`, exit 0, 0 divergences | n/a — self-check |
+| 9 | No new dependency | pass | standard library only | confirmed (run 6) |
+| 10 | No waiver | pass | none | n/a — bundle-internal |
+| 11 | All suites and the guardrail check | pass | at 96942c5: no unexpected failure; exception stated in [test runs](./phase.md#test-runs) | n/a — self-check |
+| 12 | Samples | pass | regenerated; no file changed | confirmed (run 6) |
+| 13 | Fences | pass | FR-36 and FR-37; none crossed | n/a — bundle-internal |
+| 14 | State and index | pass | updated with this commit | n/a — bundle-internal |
+| noticed-1 | Some rare ways to give a kept row to another method have a text, such as `Purge(_h ? e : other)` | no change: the reference says that a text does not show what a called method changes | `skills/arch/rule-dsl.md` | — |
+| noticed-2 | A save hook with 40 loops needs 15 s for a scan (9 s before this repair, 0.9 s at a3074a8) | no change: a hook has one or two loops; in the pull request description | [notes](./phase.md#retrospective-repair-5) | — |
+| noticed-3 | A new row with `State = Added` after the kept row gives a gap | no change: a gap is safe | T-43 | — |
+
+**Claims**
+
+- M-1 (row 5) · 45 markers, T-1 to T-45 · grep · 45 → confirmed (run 6)
+- M-2 (row 5) · T-38 and T-42 to T-45 pass · single runs · OK → confirmed (run 6)
+- M-3 (row 6) · no assertion of T-1 to T-41 removed or weaker since 8c2a1df · git diff · yes → confirmed (run 6)
+- M-4 (row 12) · no sample changed since 8c2a1df · git diff --stat · yes → confirmed (run 6)
+- M-5 (row 9) · only the standard library, or files of this repository · read the imports · yes → confirmed (run 6)
+- M-6 (row 3) · no key of a record is new or removed · compare two models · yes → confirmed (run 6)
+- M-7 (row 3) · an index, a range or a pointer does not stop the scan · probes in both layers · yes → confirmed (run 6)
+- M-8 (row 3) · `keepRow` only when the hook always keeps the row · probes · yes → confirmed (run 6)
+- M-9 (row 3) · a part of a list gives a gap · probes · yes → confirmed (run 6)
+- M-10 (row 3) · a constant with the name of a property gives a gap; rule 7 agrees · probes · yes → confirmed (run 6)
+- M-11 (row 4) · each changed file is in the plan or in Deviation 4 · git diff --stat · yes → confirmed (run 6)
