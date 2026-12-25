@@ -19,6 +19,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -54,6 +55,13 @@ type: Index
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — see what an operation does when a step fails, and who can start it |
 | [specification.html](./phase-04-specification/specification.html) | HTML | — | — |
 | [specification](./phase-04-specification/specification.md) | Phase | COMPLETE | The complete specification — failure and permission rules in the behaviour layer, 9 requirements |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Failure and permission rules built as planned; one deviation: four older expectations changed |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | Both kinds of rule are built; 9 planned tests green, each seen red first; one local deviation |
 
 ## Files
 

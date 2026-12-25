@@ -85,37 +85,37 @@ Changed: the parts below the join are new. Compare the [current-state flow](../p
 
 **Why:** The tests must fail on an assertion before the behaviour exists. — source: brief, "Limits"
 
-- [ ] Write T-1 to T-9 against the commands, which exist already, so no new seam is needed
-- [ ] Run them and record that each one fails on an assertion
+- [x] Write T-1 to T-9 against the commands, which exist already, so no new seam is needed
+- [x] Run them and record that each one fails on an assertion
 
 #### Phase 2: Scanner facts
 
 **Why:** Every rule rests on a fact of the scanner, and P02-1 hides all calls with `this.`. — source: Phase 02 P02-1, DD-5
 
-- [ ] `_sites`: accept `this.`; keep `offset` on the receiver and add the start of the full call
-- [ ] `_use`: ignored, returned, tested (with what the test does), or other
-- [ ] `_tries`: the first line of a `catch` block that is not a log call or a `throw`
-- [ ] the authorization attributes of types and members, with file and line; the member that shows a fault
-- [ ] Build and validate: T-7 is green; the existing behaviour tests stay green
+- [x] `_sites`: accept `this.`; keep `offset` on the receiver and add the start of the full call
+- [x] `_use`: ignored, returned, tested (with what the test does), or other
+- [x] `_tries`: the first line of a `catch` block that is not a log call or a `throw`
+- [x] the authorization attributes of types and members, with file and line; the member that shows a fault
+- [x] Build and validate: T-7 is green; the existing behaviour tests stay green
 
 #### Phase 3: Rules and texts
 
 **Why:** The model joins the facts to the call records and makes the rules. — source: DD-2, DD-3, DD-4
 
-- [ ] fault types from the declaration or from the use; `failure` rules; the two kinds of lines
-- [ ] `failure` rules from `catch` blocks
-- [ ] `permission` rules and the missing authorization
-- [ ] `_failure` and `_permission` in the DSL writer
-- [ ] Build and validate: T-1 to T-6 are green
+- [x] fault types from the declaration or from the use; `failure` rules; the two kinds of lines
+- [x] `failure` rules from `catch` blocks
+- [x] `permission` rules and the missing authorization
+- [x] `_failure` and `_permission` in the DSL writer
+- [x] Build and validate: T-1 to T-6 are green
 
 #### Phase 4: Pages, sample and documents
 
 **Why:** A rule that no page shows does not help a reader. — source: brief, "What to deliver" 6 to 8
 
-- [ ] view, summary, count line, index
-- [ ] sample codebase, then all example ontologies with their `make_sample.py`
-- [ ] documents
-- [ ] Build and validate: T-8 and T-9 are green, and the full suite passes
+- [x] view, summary, count line, index
+- [x] sample codebase, then all example ontologies with their `make_sample.py`
+- [x] documents
+- [x] Build and validate: T-8 and T-9 are green, and the full suite passes
 
 #### Risk Mitigation
 
