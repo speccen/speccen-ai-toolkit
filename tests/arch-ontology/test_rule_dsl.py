@@ -2085,7 +2085,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
     # 2026-12-24.rule_dsl_column/T-51
     def test_code_that_runs_without_its_name_and_a_bracket(self):
         tools = "public static class OrderTools { public static Task Undo(int id) => Task.CompletedTask; }\n"
-        hidden = {"Name": "await Task.WhenAll(xs.Select(RefundAsync));", "This": "xs.ForEach(this.RefundAsync);", "Base": "xs.ForEach(Restore);", "Tool": "xs.ForEach(OrderTools.Undo);", "Local": "xs.ForEach(Back); void Back(int id) { }", "Variable": "await Task.Run(back);",
+        hidden = {"Name": "await Task.WhenAll(xs.Select(RefundAsync));", "This": "xs.ForEach(this.RefundAsync);", "Base": "xs.ForEach(Restore);", "Tool": "xs.ForEach(OrderTools.Undo);", "Choice": "Task.Run(k == 3 ? RefundAsync : null);", "Local": "xs.ForEach(Back); void Back(int id) { }", "Variable": "await Task.Run(back);",
                   "Pop": "while (undo.Count > 0) await undo.Pop()();", "Index": "await undo.ToArray()[0]();", "Field": "await _steps[order.Tier]();", "Ships": "await ships[0].Ship(1);", "First": "await ships.First().Ship(1);", "Map": "await map[k].Ship(1);"}
         plain = {"None": "", "NameOf": "var n = nameof(RefundAsync);", "Method": "var h = HttpMethod.Get;", "Cast": "var c = (decimal)(k + 1);", "Status": "order.Status = OrderStatus.Placed;", "Ids": "ids.Add(1);", "Test": "if (k == 3) (order.Total, k) = (1, 2);"}
         before = "var undo = new Stack<Func<Task>>(); Func<Task> back = () => Task.CompletedTask; var ships = new List<IShippingAccess> { _shipping }; var map = new Dictionary<int, IShippingAccess>(); var ids = new List<int>(); "
@@ -2098,7 +2098,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
             for n in {**hidden, **plain}:
                 rule = self.one(model, f"{'route' if f == 'Branch' else 'sequence'}:{f}{n}Manager.Run")
                 if n in hidden:
-                    self.assertIn("does more than the record holds", rule.get("dsl_gap", ""), f"{f}{n}: {rule.get('dsl')}")
+                    self.assertRegex(rule.get("dsl_gap", ""), "does more than the record holds|does not show which component it uses", f"{f}{n}: {rule.get('dsl')}")
                 else:
                     self.assertEqual(rule.get("dsl"), f"on {f}{n}Manager.Run\n{texts[f]}", f"{f}{n}: {rule.get('dsl_gap')}")
 

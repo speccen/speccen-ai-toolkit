@@ -31,7 +31,8 @@ LOCAL_FUNCTION = re.compile(r"(?:(?:static|async|unsafe|extern)\s+)*(?!(?:return
 NULLABLE_LOCAL = re.compile(r"^[^=?]*\?\s+[A-Za-z_]\w*\s*=(?![=>])")
 NULLABLE_TYPE = re.compile(r"\?(?=\s*[>)\],])")
 DEPENDS = re.compile(r"\?\?|\?\.|\?\[|&&|\|\||\?|\bwhere\b")
-TYPES = r"(?:\s*<[\w\s.,?<>\[\]]*>)?"
+_T = r"[\w\s.,?\[\]]*"
+TYPES = rf"(?:\s*<{_T}(?:<{_T}(?:<{_T}>{_T})*>{_T})*>)?"  # three levels; the `>` that closes the first `<` is the end
 ONE_VALUE = (r"\s*(?:(?:\(\s*\)|await\b)\s*)*(?!delegate\b)(?:(?:new\s+)?@?[A-Za-z_][\w.]*" + TYPES + r"|\(\s*\))"  # brackets are empty here
              r"(?:\s*(?:!|\?(?=\s*[.\[])|\.\s*@?\w+" + TYPES + r"|\(\s*\)|\[\s*\]|\{\s*\}))*(?:\s+as\s+[\w.]+" + TYPES + r")?\s*")
 OR_THROW = re.compile(r"(?:[\w.<>\[\],?\s]*?[\s>\]?])?(?P<name>[A-Za-z_][\w.]*)\s*=(?![=>])(?P<value>" + ONE_VALUE + r")\?\?\s*throw\s+new\s+(?P<type>[\w.]+)\s*\(\s*\)\s*$")
