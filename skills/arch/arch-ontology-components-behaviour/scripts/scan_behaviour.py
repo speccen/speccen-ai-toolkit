@@ -116,7 +116,7 @@ LIBRARY = {"string", "int", "long", "decimal", "double", "bool", "char", "object
            "DateOnly", "TimeOnly", "TimeSpan", "Enum", "Array", "Enumerable", "Task", "Regex", "JsonSerializer", "Path", "Environment", "Debug", "Trace", "Encoding",
            "CultureInfo", "ArgumentNullException", "ArgumentException", "ArgumentOutOfRangeException", "ObjectDisposedException"}
 ON_A_RESULT = {"ConfigureAwait", "GetAwaiter", "GetResult", "AsTask", "Wait", "ToList", "ToArray", "ToString"}
-ROOT = re.compile(r"(?<![\w.])(@?[A-Za-z_]\w*)(?:\s*[!?]?\s*(?:\.\s*\w+|\((?:[^()]|\([^()]*\))*\)|\[[^\[\]]*\]))*\s*[!?]?\s*\.\s*$")
+ROOT = re.compile(r"(?<![\w.])(@?[A-Za-z_]\w*)(?:\s*(?:[!?]\s*)?(?:\.\s*\w+|\((?:[^()]|\([^()]*\))*\)|\[[^\[\]]*\]))*\s*(?:[!?]\s*)?\.\s*$")
 CALL = re.compile(r"(?P<name>[A-Za-z_]\w*)\s*(?:<[^<>();{}]*(?:<[^<>();{}]*>)?[^<>();{}]*>)?\s*\(")
 
 
@@ -136,7 +136,7 @@ def _hidden(src, part, span, params, receivers, sites, types):
         before = s[part[0]:m.start()]
         if re.search(r"\bnew\s+(?:[\w]+\s*\.\s*)*$", before) or m.start() in known:
             continue
-        tail = before[max(0, len(before) - 400):].split(";")[-1]
+        tail = DOM.PATH.window(s, part[0], m.start(), 400).split(";")[-1]
         chain = ROOT.search(tail)
         if chain and m.start() - len(tail) + chain.start(1) in known and (
                 re.fullmatch(r"@?\w+\s*\.\s*", chain[0]) or m["name"] in ON_A_RESULT):

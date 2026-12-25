@@ -63,6 +63,7 @@ CASE_LABEL = re.compile(r"\b(?:case\s+(?P<val>[^:]+?)|(?P<default>default))\s*:"
 SAME_ROWS = re.compile(r"Include|ThenInclude|Where|OrderBy(?:Descending)?|ThenBy(?:Descending)?|Skip|Take|Distinct|Reverse|As(?:NoTracking\w*|Tracking|SplitQuery|"
                        r"SingleQuery|Queryable|Enumerable|AsyncEnumerable)|IgnoreQueryFilters|TagWith\w*|FromSql\w*|ConfigureAwait|"
                        r"(?:First|Single|Last|ElementAt)(?:OrDefault)?(?:Async)?|Find(?:Async)?|To(?:List|Array|HashSet)(?:Async)?")
+EVERY_ROW = re.compile(r"(?:ToList|ToArray|AsEnumerable|Reverse|Order(?:By)?(?:Descending)?|ThenBy(?:Descending)?)\(\)")
 LIST_TYPE = re.compile(r"(?:[\w.]+\.)?(?:I?(?:ReadOnly)?(?:List|Collection|Set)|I(?:Async)?Enumerable|IQueryable|HashSet|DbSet)<\s*([\w.]+)\??\s*>|([\w.]+)\??\[\]")
 NOT_A_TYPE = {"not", "and", "or", "when", "select", "from", "by", "on", "equals", "orderby", "let", "join", "into", "with"}
 SAVES = re.compile(r"\bbase\s*\.\s*SaveChanges(?:Async)?\s*\(")
@@ -306,7 +307,7 @@ def _declared(s, start, end, name):
         if LAMBDA_AFTER.match(s, m.end(), end):
             out.append((None, m.end()))
         after = AFTER_NAME.match(s, m.end(), end)
-        before = after and TYPE_BEFORE.search(s[max(start, m.start() - 200):m.start()])
+        before = after and TYPE_BEFORE.search(PATH.window(s, start, m.start(), 200))
         if before and before[1].rstrip("?") not in KEYWORDS - {"var"} | NOT_A_TYPE:
             out.append((before[1], after.end()))
     return tuple(out)
@@ -415,6 +416,36 @@ class _Objects:
             elif not (step.endswith("()") and SAME_ROWS.fullmatch(step[:-2])):
                 return None
         return found
+
+    def every_row(self, receiver):
+        """Whether an object of a save hook is, one after the other, each row of its type that the save changes."""
+        return self._each(re.sub(r"^this\.", "", receiver).split(".")[0])
+
+    def _each(self, name, depth=0):
+        places = declared(self.s, self.span, name)
+        return bool(places) and depth < 5 and all(self._is_each(name, t, end, depth) for t, end in places)
+
+    def _is_each(self, name, type_text, end, depth):
+        s = self.s
+        if type_text is None:
+            return False
+        inside = re.compile(r"in\b").match(s, end)
+        if inside:
+            return self._rows_of_save(s[inside.end():_statement_end(s, inside.end(), self.span[1])], depth)
+        before = re.search(r"([\w.!]+)\s+is\s+(?:not\s+)?$", s[self.span[0]:s.rfind(type_text, self.span[0], end)])
+        value = before[1] if before else s[end + 1:_statement_end(s, end + 1, self.span[1])] if s[end:end + 1] == "=" else ""
+        m = re.fullmatch(rf"\s*(?:\([\w.]+\)\s*)?({IDENT})!?(?:\.Entity!?)?(?:\s+as\s+[\w.]+)?\s*", value)
+        return bool(m and m[1] != name and self._each(m[1], depth + 1))
+
+    def _rows_of_save(self, text, depth):
+        text = re.sub(r"\s*([.()<>,!])\s*", r"\1", " ".join(text.split())).replace("!", "")
+        steps = _without_arguments(re.sub(r"\.Select\((\w+)\s*=>\s*\1\.Entity\)", "", text)).split(".")
+        at = next((i for i, x in enumerate(steps) if re.fullmatch(r"Entries(?:<[\w.]+>)?\(\)", x)), None)
+        if at is None and re.fullmatch(IDENT, steps[0]) and depth < 5:
+            places = declared(self.s, self.span, steps[0])
+            at = 0 if places and all(t is not None and self.s[end:end + 1] == "=" and self._rows_of_save(self.s[end + 1:_statement_end(self.s, end + 1, self.span[1])], depth + 1)
+                                     for t, end in places) else None
+        return at is not None and all(EVERY_ROW.fullmatch(x) for x in steps[at + 1:])
 
     def _is_context(self, name):
         if name in self.params:
@@ -566,7 +597,7 @@ def _conditions(src, span, owner, method, objects):
         places.setdefault(m[0], {})[(stops[k - 1] + 1, stops[k])] = True
     for prop in {c["property"] for c in out}:
         parts = places.get(prop, {})
-        name = rf"(?<![\w.]){IDENT}(?:\s*[!?]?\s*\.\s*{IDENT})*?\s*[!?]?\s*\.\s*{prop}\b(?!\s*\()"
+        name = rf"(?<![\w.]){IDENT}(?:\s*(?:[!?]\s*)?\.\s*{IDENT})*?\s*(?:[!?]\s*)?\.\s*{prop}\b(?!\s*\()"
         other = any(m.start() not in read for a, b in heads if prop in s[a:b] for m in re.compile(name).finditer(s, a, b))
         other = other or any(s[a - 1:a] == "{" and re.search(rf"^[^()]*(?<![\w.]){prop}\s*:(?!:)", s[a:b])
                              or re.search(rf"\b{IDENT}\s+{IDENT}\s*=\s*{name}\s*[;,]", s[a:b + 1]) for a, b in parts)
@@ -594,7 +625,7 @@ def _ef(src, bodies):
             depth += (s[k] in ")]}") - (s[k] in "([{")
             if depth < 0:
                 depth = 0
-                m = re.search(r"([A-Za-z_]\w*)\s*(?:<[^<>()]*>)?\s*$", s[max(0, k - 200):k]) if s[k] == "(" else None
+                m = re.search(r"([A-Za-z_]\w*)\s*(?:<[^<>()]*>)?\s*$", PATH.window(s, 0, k, 200)) if s[k] == "(" else None
                 out += [m[1]] if m else []
         return out
 
@@ -710,6 +741,8 @@ def scan(root):
                                 "The write is after the save."
                         elif saved and span[0] + saved.start() < w["at"]:
                             w["late"] = "The write is after the save."
+                        elif (w["object"] or {}).get("entry") and not any(i.get("gap") for i in w["path"]) and not objects.every_row(w["receiver"]):
+                            w["late"] = "The code does not show that it takes every row that the save changes."
                     facts["save_hooks"].append({"type": name, "method": meth["name"], "file": src.rel, "line": meth["line"],
                                                 "kind": "interceptor" if is_interceptor else "override",
                                                 "entities": sorted({e.group("type") for e in ENTRIES.finditer(code)} |

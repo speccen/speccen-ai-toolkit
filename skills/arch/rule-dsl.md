@@ -170,7 +170,13 @@ argument of a method that is known to run it, because the method then does not s
 `SingleOrDefault`, `Sum`, `Min`, `Max`, `Average`, `OrderBy`, `OrderByDescending`, `GroupBy`, `ToDictionary`, `Run`, `StartNew`, `Invoke`,
 `Execute`, `ExecuteAsync`, `ExecuteInTransaction` and `ExecuteInTransactionAsync`, when the codebase has no own method with
 that name and a parameter. A `throw` in the head of a loop, an `if`, a
-`switch` or a `using` gives a gap for the code after it, and so does a call of a method with the name `Throw`.
+`switch` or a `using` gives a gap for the code after it, and so does a call of a method with the name `Throw`. A `throw`
+in a lambda also gives a gap for the code after it, because the method that gets the lambda can run it.
+
+A loop, or a lambda for each item, has a gap when the method itself decides which items the list has: with a filter
+such as `Where`, `Take`, `First` or `Except`, an index, a choice between two lists, a second value for the variable, or
+a call such as `Add` or `RemoveAll`. This is also true when that code is in an earlier statement. `Select`, `OrderBy`,
+`Include` and `GroupBy` keep each item. A `for` has a text when it counts to a number, or takes each item of a list.
 
 Some kinds have more reasons for a gap:
 
@@ -181,7 +187,7 @@ Some kinds have more reasons for a gap:
 | all kinds with a condition from C# | the codebase declares its own `HasValue`, `Any()`, `All()`, `Count()`, `StartsWith()` or `EndsWith()`, and the condition uses that name; a text between quotes has more than one line |
 | `lifecycle` | none; the text leaves out a state that only an uncertain write or a check that refuses it shows |
 | `transition` | the method gives the parameter another value |
-| `side-effect`, `visibility` | an `if` around the EF Core configuration, or a configuration of an owned type; a C# default that EF Core calculates one time; in a save hook: a write after the save, on a new object, or a soft delete that does not always keep the row |
+| `side-effect`, `visibility` | an `if` around the EF Core configuration, or a configuration of an owned type; a C# default that EF Core calculates one time; in a save hook: a write after the save, on a new object, on rows that do not certainly come one by one from all `Entries()`, or a soft delete that does not always keep the row |
 | `state-dependent` | the method also compares the state in a form that the scanner does not read |
 | `reaction` | the state change does not always occur before the event, or another change of the state is between them |
 | `sequence` | an earlier `catch` of the same `try` can take the exception; a `throw` or a `try` in the `try`; a call in the handler that the record does not hold; a `try` that does not wait for the call |
@@ -197,7 +203,7 @@ Some kinds have more reasons for a gap:
 - A `reaction` does not repeat the exits of its state change.
 
 A text does not show a condition in a method that this method calls, a loop around the statement (also when a
-`break` stops it for the next items), or how the list of the loop was made. It does not show an exception that another call throws, and in a handler it shows only the
+`break` stops it for the next items), or how another method made the list of the loop. It does not show an exception that another call throws, and in a handler it shows only the
 calls to components and the last `throw`. The text of a validator has only the checks of `RuleFor`. In a pattern, `\w` and `\d`
 have the meaning of .NET, with the letters and digits of all languages. `HasValue`, `Any()`, `All()`, `Count()`, `StartsWith()`
 and `EndsWith()` have the meaning of .NET too: a type of another library can give them a different one. A name has the value that it has at that

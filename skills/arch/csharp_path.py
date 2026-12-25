@@ -32,7 +32,18 @@ NULLABLE_LOCAL = re.compile(r"^[^=?]*\?\s+[A-Za-z_]\w*\s*=(?![=>])")
 NULLABLE_TYPE = re.compile(r"\?(?=\s*[>)\],])")
 DEPENDS = re.compile(r"\?\?|\?\.|\?\[|&&|\|\||\?|\bwhere\b")
 OR_THROW = re.compile(r"(?:[\w.<>\[\],?\s]*?[\s>\]?])?(?P<name>[A-Za-z_][\w.]*)\s*=(?![=>])(?P<value>[^?]*(?:\?\.[^?]*)*)\?\?\s*throw\s+new\s+(?P<type>[\w.]+)\s*\(\s*\)\s*$")
-FILTER = re.compile(r"\b(?:[wW]here\w*|FindAll|TakeWhile|SkipWhile|OfType|Except(?:By)?|Intersect(?:By)?)\b")
+FILTER = re.compile(r"\b(?:[wW]here\w*|join)\b|\b(?:FindAll|Find|FindLast|Take\w*|Skip\w*|OfType|Except(?:By)?|Intersect(?:By)?|DistinctBy|Join|LeftJoin|RightJoin|GroupJoin|Zip|"
+                    r"GetRange|Slice|ToLookup|FromSql\w*|SqlQuery\w*|(?:First|Last|Single|ElementAt)(?:OrDefault)?(?:Async)?|M(?:in|ax)By)\s*(?:<[^;(){}]*>)?\s*\(")
+ONE_ITEM = re.compile(r"\b(?:Find|FindLast|(?:First|Last|Single|ElementAt)(?:OrDefault)?|M(?:in|ax)By)(?:Async)?\s*(?:<[^;(){}]*>)?\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*!?\s*(?:\.\s*ConfigureAwait\s*\([^()]*\)\s*)?$")
+KEEPS_ITEMS = re.compile(r"\.\s*(?:Select|SelectMany|Order(?:By)?(?:Descending)?|ThenBy(?:Descending)?|Include|ThenInclude|GroupBy)\s*(?:<[^;(){}]*>)?\s*\(")
+OR_EMPTY = re.compile(r"\?\?=?\s*(?:throw\b.*|new\b[^?]*|\[\s*\]|[\w.]*\bEmpty\s*(?:<[^;(){}]*>)?\s*\(\s*\))\s*$", re.S)
+OF_A_LIST = {"Count", "Length", "Keys", "Values", "Value", "Result"}
+CHANGES = (r"(?:Add\w*|TryAdd|Insert\w*|Remove\w*|Clear|Enqueue\w*|Dequeue|Push\w*|Pop|Try(?:Take|Pop|Dequeue)|(?:Union|Except|Intersect|SymmetricExcept)With)"
+           r"\s*(?:<[^;(){}]*>)?\s*\(")
+NAME = re.compile(r"(?<![\w@])(@?[A-Za-z_]\w*)((?:\s*(?:[!?]\s*)?\.\s*\w+\b(?!\s*[<(]))*)")
+NOT_A_TYPE = {"return", "await", "new", "throw", "yield", "in", "is", "not", "and", "or", "as", "out", "ref", "case", "else", "from", "select", "by", "when", "into"}
+LOOPED = "The code is in a loop over a list that has its own condition."
+LISTED = "The code runs for the items of a list that has its own condition."
 RUNS_LAMBDA = {"Select", "SelectMany", "ForEach", "ForEachAsync", "Where", "Any", "All", "First", "FirstOrDefault", "Single", "SingleOrDefault", "Count",
                "Sum", "Min", "Max", "Average", "OrderBy", "OrderByDescending", "GroupBy", "ToDictionary",
                "Run", "StartNew", "Invoke", "Execute", "ExecuteAsync", "ExecuteInTransaction", "ExecuteInTransactionAsync"}
@@ -62,6 +73,14 @@ def squash(code):
     return PIECE.sub(lambda m: " " if m[0].isspace() else re.sub(r"\s*\n\s*", LINE_BREAK, m[0]), code).strip()
 
 
+def window(s, start, at, size):
+    """The text before an offset, long enough for `size` characters of code: a comment is white space here."""
+    n = size
+    while at - n > start and len("".join(s[at - n:at].split())) < size // 2:
+        n *= 2
+    return s[max(start, at - n):at]
+
+
 def _angle_open(text):
     """Whether a `<` before the end of the text has no `>` yet: a comma after it can be in type arguments."""
     depth = 0
@@ -73,7 +92,7 @@ def _angle_open(text):
 def after_types(s, k, end):
     """The offset after the type arguments that open with the `<` at k, or None when it is a comparison. The language
     has the same rule: the character after the `>` decides."""
-    if not re.search(r"\w\s*$", s[max(0, k - 80):k]):
+    if not re.search(r"\w\s*$", window(s, 0, k, 80)):
         return None
     depth = 0
     for j in range(k, end):
@@ -93,7 +112,7 @@ class Body:
     def __init__(self, src, span, own=()):
         self.src, self.s, self.span, self.why, self.own = src, src.struct, span, None, own
         self.match = self._brackets()
-        self.cache, self.blocks = {}, {}
+        self.cache, self.blocks, self.lists = {}, {}, {}
         try:
             if DIRECTIVE.search(self.s, span[0], span[1]):
                 raise Unreadable("The method has a part that only some builds have (`#if`).")
@@ -201,7 +220,7 @@ class Body:
 
     def _simple(self, k):
         node = _Node("simple", k, self._simple_end(k))
-        if STATEMENT_WORD.search(self._outer(k, node.end)):
+        if STATEMENT_WORD.search(self.s, k, node.end) and STATEMENT_WORD.search(self._outer(k, node.end)):
             raise Unreadable()
         return node
 
@@ -308,11 +327,12 @@ class Body:
         return False
 
     def _thrown(self, node):
-        """How many `throw` expressions, or calls of a `Throw`, a simple statement has outside its lambdas."""
+        """How many `throw` expressions, or calls of a `Throw`, a simple statement has. One in a lambda counts: the
+        method that gets the lambda can run it."""
         return self._throws(node.at, node.end)
 
     def _throws(self, start, end):
-        return len(THROWS.findall(re.sub(r"=>\s*throw\b", "", self._outer(start, end))))
+        return len(THROWS.findall(self.s, start, end))
 
     def _in_head(self, node):
         """The offset of the first head of a statement that can leave, or None."""
@@ -433,7 +453,7 @@ class Body:
         m = re.search(r"([A-Za-z_]\w*) ?(?:<[^;(){}]*>)?$", before)
         return not m or m[1] not in RUNS_LAMBDA or m[1] in self.own or bool(re.search(r"\bnew (?:\w+ ?\. ?)*$", before[:m.start()]))
 
-    def _expression(self, start, offset, statement):
+    def _expression(self, start, offset, statement, limit):
         """The conditions inside an expression before the offset, and the lambda body that holds the offset."""
         out, texts, opened, k, lambda_at = [], [[]], [], start, None
         while k < offset:
@@ -442,7 +462,7 @@ class Body:
                 stop = self.match.get(k)
                 if stop is not None and stop < offset:
                     inside = self.s[k:stop + 1]
-                    texts[-1].append("(=>)" if "=>" in inside or FILTER.search("".join(texts[-1])) else c + self.s[stop])
+                    texts[-1].append("(=>)" if "=>" in inside or FILTER.search("".join(texts[-1]) + c) else c + self.s[stop])
                     k = stop + 1
                     continue
                 before = "".join(texts[-1]).rstrip()
@@ -466,15 +486,119 @@ class Body:
             if m:
                 out.append(self._gap(statement, f"The code depends on a condition with `{m[0]}` inside an expression."))
             if "(=>)" in text and (lambda_at is not None or "=>" in text.split("(=>)")[-1] or i < len(texts) - 1):
-                out.append(self._gap(statement, "The code runs for the items of a list that has its own condition."))
+                out.append(self._gap(statement, LISTED))
         arrows = [i for i, p in enumerate(texts) if "=>" in "".join(p).replace("(=>)", "")]
         if lambda_at is not None and len(texts) - 1 not in arrows:  # `delegate { … }`
             arrows.append(len(texts) - 1)
         if any(self._kept(opened[i - 1] if i else None, statement) for i in arrows):
             out.append(self._gap(statement, "The code is in a lambda, and the method does not show when it runs."))
+        starts = [start, *(k + 1 for k in opened)]
+        for i in arrows:
+            if i and (self._chosen(self._last_part(starts[i - 1], opened[i - 1]) + "(", limit) or
+                      self._chosen(self.s[starts[i]:self.match[opened[i - 1]]].partition("=>")[0], limit)):
+                out.append(self._gap(statement, LISTED))
+        if any(QUERY.search("".join(p)) and self._chosen(self.s[a:offset], limit) for a, p in zip(starts, texts)):
+            out.append(self._gap(statement, LISTED))
         return out, lambda_at, bool(arrows)
 
-    def _loop(self, node):
+    # ------------------------------------------------------------------------------------- the list of a loop
+
+    def _last_part(self, start, end):
+        """The last expression between two offsets: what is after a comma, a `=` or a `=>` at the same level."""
+        k = at = start
+        while k < end:
+            if self.s[k] in "([{" and self.match.get(k, end) < end:
+                k = self.match[k]
+            elif self.s[k] in ",;" or self.s[k] == "=" and self.s[k - 1] not in "=!<>" and self.s[k + 1] != "=":
+                at = k + 1 + (self.s[k + 1] == ">")
+            k += 1
+        return self.s[at:end]
+
+    def _chosen(self, text, limit, depth=0):
+        """Whether an expression gives a list that the method itself filtered, filled, emptied or selected before an
+        offset. A list that another method, a parameter or a property gives is not one."""
+        text = OR_EMPTY.sub("", text)
+        if depth > 5 or FILTER.search(text):
+            return True
+        plain, k = "", 0
+        for m in KEEPS_ITEMS.finditer(text):
+            if m.start() >= k:
+                plain, k, open_ = plain + text[k:m.end()], m.end(), 1
+                while k < len(text) and open_:
+                    open_ += (text[k] in "([{") - (text[k] in ")]}")
+                    k += 1
+                k -= 1
+                if "SelectMany" in m[0] and re.search(r"\?(?!\s*\.)|\{", text[m.end():k]):  # it can give no item
+                    return True
+        plain = NULLABLE_TYPE.sub("", re.sub(r"\bnew\b[\w\s.<>,]*\[[^\]]*\]", "new", plain + text[k:]))
+        if "=>" in plain or re.search(r"\?(?!\s*\.)|[\w)\]>]\s*\[|\.\.", plain):
+            return True
+        for m in NAME.finditer(text):
+            before, after = text[:m.start()].rstrip(), text[m.end():].lstrip()[:1]
+            if before.endswith(".") and not re.search(r"\bthis\s*\.$", before) or not m[2] and after == "(" or m[1] in NOT_A_TYPE:
+                continue
+            names = [m[1], *re.findall(r"\w+", m[2])]
+            names = names[1:] if names[0] == "this" else names
+            if names and self._made_here(names, limit, depth + 1):
+                return True
+        return False
+
+    def _made_here(self, names, limit, depth):
+        while len(names) > 1 and names[-1] in OF_A_LIST:
+            names = names[:-1]
+        key = (*names, limit)
+        if key not in self.lists:
+            self.lists[key] = True  # a list that its own value names
+            self.lists[key] = self._find_made(names, limit, depth)
+        return self.lists[key]
+
+    def _find_made(self, names, limit, depth):
+        path = lambda parts: r"(?:(?<=this\.)|(?<![\w.@]))" + r"\s*(?:[!?]\s*)?\.\s*".join(map(re.escape, parts))
+        first, name = self.span[0], path(names)
+        changed = lambda x: re.compile(x + r"\s*(?:[!?]\s*)?\.\s*" + CHANGES).search(self.s, first, limit)
+        if changed(name) or any(m[1] != names[-1] and changed(path([m[1]])) for m in re.compile(rf"([A-Za-z_]\w*)\s*=\s*{name}\s*;").finditer(self.s, first, limit)):
+            return True
+        values = self._values(name, limit)
+        local = len(names) == 1 and any(m[1].strip() not in NOT_A_TYPE for m in re.compile(rf"([\w>\]?]+\s|,)\s*{names[0]}\s*(?:=(?![=>])|[;,)]|in\b)").finditer(self.s, first, limit))
+        if len(values) > 1 or values and not local and not self._first_level(values[0][0]):
+            return True
+        if any(self._chosen(text, limit, depth) for _, text in values):
+            return True
+        if len(names) == 1:
+            taken = re.compile(rf"\bis\b[^;()=]*?[\s}}]{names[0]}\b").search(self.s, first, limit)
+            return bool(taken and FILTER.search(self.s, max(self.s.rfind(";", first, taken.start()), first), taken.start()))
+        # a property of an object: which object it is, is no condition of the list
+        return any(FILTER.search(text) and (re.match(r"\s*(?:new\b|\()", text) or not ONE_ITEM.search(OR_EMPTY.sub("", text)))
+                   for _, text in self._values(path(names[:1]), limit))
+
+    def _values(self, name, limit):
+        """(offset, text) of each value that the method gives to a variable or a property before an offset."""
+        out = []
+        for m in re.compile(rf"{name}\s*(\?\?)?=(?![=>])|\((?:[^()]*[\s,])?{name}\s*(?:,[^()]*)?\)\s*=(?![=>])").finditer(self.s, self.span[0], limit):
+            k = m.end()
+            while k < self.span[1] and self.s[k] not in ";,)]}":
+                k = self.match.get(k, k) + 1 if self.s[k] in "([{" else self.s[k] == "<" and after_types(self.s, k, self.span[1]) or k + 1
+            text = self.s[m.end():k]
+            if not m[1] or not OR_EMPTY.fullmatch("??" + text):
+                out.append((m.start(), text))
+        return out
+
+    def _first_level(self, at):
+        """Whether a statement is directly in the block of the method."""
+        return self.s[self.span[0]:at].rstrip()[-1:] in ("{", "}", ";") and sum(self.s[a] == "{" and a < at < b for a, b in self.match.items()) == 1
+
+    def _all_items(self, head, parts):
+        """Whether a `for` that counts to the size of a list takes each item."""
+        if not re.search(r"\b(?:Count|Length)\b", head):
+            return True
+        first, test, step = (" ".join(x.split()) for x in parts)
+        size = r"[\w.!?]+ ?\. ?(?:Count|Length) ?(?:\( ?\))?"
+        i = re.escape(COUNTS.match(parts[1])["name"])
+        up = re.search(rf"\b{i} = 0(?: ?,.*)?$", first) and re.fullmatch(rf"{i} ?(?:<|!=) ?{size}|{i} ?<= ?{size} ?- ?1|{i} ?< ?\w+", test) and re.fullmatch(rf"{i} ?\+\+|\+\+ ?{i}", step)
+        down = re.search(rf"\b{i} = {size} ?- ?1$", first) and re.fullmatch(rf"{i} ?>= ?0|{i} ?> ?-1", test) and re.fullmatch(rf"{i} ?--|-- ?{i}", step)
+        return bool(up or down)
+
+    def _loop(self, node, limit):
         """Why a loop has a condition that the text cannot state, or None."""
         head = self.s[node.head[0] + 1:node.head[1]]
         if node.kind == "while":
@@ -483,8 +607,13 @@ class Body:
             parts = self._blank(node.head[0] + 1, node.head[1]).split(";")
             m = COUNTS.match(parts[1]) if len(parts) == 3 else None
             free = len(parts) == 3 and (not parts[1].strip() or bool(m and re.search(rf"\b{m['name']}\s*=(?![=>])", parts[0])))
+            if free and m and (not self._all_items(head, parts) or any(self._chosen(self._last_part(node.head[0] + 1 + a, node.head[0] + 1 + b), limit)
+                                                                       for a, b in ((0, len(parts[0])), (len(parts[0]) + 1 + m.end("name"), len(parts[0]) + 1 + len(parts[1]))))):
+                return LOOPED
         else:
-            free = "=>" not in head and not FILTER.search(head)
+            if self._chosen(re.sub(r"^.*?\bin\b", "", head, count=1, flags=re.S), limit):
+                return LOOPED
+            free = True
         return None if free else "The code is in a loop that has its own condition."
 
     def _walk(self, node, offset, covered, out, state):
@@ -504,14 +633,15 @@ class Body:
             exits = self._exits(node.parts[0], False, True, covered) if again else []
             if exits:
                 out.append(self._gap(node.at, f"The code at line {self.src.line(exits[0])} can leave before this statement."))
-            if again and kind == "for" and self._loop(node):
-                out.append(self._gap(node.at, self._loop(node)))
+            if again and kind == "for" and (why := self._loop(node, max(offset, state.get("limit", 0)))):
+                out.append(self._gap(node.at, why))
             return self._in_expression(node.head[0] + 1, offset, node.at, covered, out, state)
         if kind == "with":
             if inside(node.parts[0]):
                 self._walk(node.parts[0], offset, covered, out, state)
         elif kind in ("for", "foreach", "while", "do"):
-            why = self._loop(node) if kind != "do" else None
+            state["limit"] = max(node.end, state.get("limit", 0))  # what a loop changes holds the next time
+            why = self._loop(node, max(offset, state["limit"]) if state["limit"] > node.end else node.at) if kind != "do" else None
             if why and inside(node.parts[0]):
                 out.append(self._gap(node.at, why))
             if inside(node.parts[0]):
@@ -577,7 +707,7 @@ class Body:
         return not (have and all(x and bool(x["name"]) == bool(have["name"]) and (x["name"] or x[0]) != (have["name"] or have[0]) for x in wanted))
 
     def _in_expression(self, start, offset, statement, covered, out, state):
-        found, brace, arrow = self._expression(start, offset, statement)
+        found, brace, arrow = self._expression(start, offset, statement, state.get("limit", offset))
         out.extend(found)
         if arrow or brace is not None:
             state["lambda"] = statement
@@ -605,7 +735,7 @@ class Body:
             return [[x] for x in [node.body, *(body for _, body in node.catches), node.last] if x]
         if node.kind == "local function":
             return []
-        brace = self._expression(node.at, offset, node.at)[1]
+        brace = self._expression(node.at, offset, node.at, offset)[1]
         if brace is not None and brace not in self.blocks:
             self.blocks[brace] = self._block(brace)
         return [] if brace is None else [self.blocks[brace]]
@@ -616,7 +746,7 @@ class Body:
             return any(x.at <= offset < x.end and self._always(x, offset) for x in node.parts)
         if node.kind != "simple":
             return False
-        found, brace, arrow = self._expression(node.at, offset, node.at)
+        found, brace, arrow = self._expression(node.at, offset, node.at, offset)
         return not found and brace is None and not arrow
 
     def settled(self, first, then):
