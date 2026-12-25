@@ -2075,20 +2075,23 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
 
     def managers(self, bodies, types=""):
         """The behaviour model of one manager for each body of `Run`; `types` is more code of the same file."""
-        fields = "private readonly IMailAccess _mail; private readonly IOrderAccess _orders; private readonly IPaymentAccess _payments; private readonly IReviewAccess _reviews; private readonly IShippingAccess _shipping; private readonly AppDbContext _db; private readonly RateEngine _pricing; private readonly Dictionary<string, Func<Task>> _steps; private readonly Func<int, Task> _two; private readonly IUnitOfWork _unit; private readonly OrderStore _store;"
-        code = "using Shop.Access;\nusing Shop.Data;\nusing Shop.Engines;\nusing static Shop.Managers.StaticTools;\nnamespace Shop.Managers;\npublic class BaseManager { protected async Task Restore(int id) { } protected Func<int, Task> Hook { get; } protected ToolBox Tools { get; } protected HttpClient Client { get; } protected IShippingAccess Thread { get; } }\npublic class RateEngine { public decimal Rate { get; } public decimal Quote(int id) => id; }\n" + types
+        fields = "private readonly IMailAccess _mail; private readonly IOrderAccess _orders; private readonly IPaymentAccess _payments; private readonly IReviewAccess _reviews; private readonly IShippingAccess _shipping; private readonly AppDbContext _db; private readonly RateEngine _pricing; private readonly Dictionary<string, Func<Task>> _steps; private readonly Func<int, Task> _two; private readonly IUnitOfWork _unit; private readonly OrderStore _store; private readonly Holder<IShippingAccess> _holder;"
+        code = "using Shop.Access;\nusing Shop.Data;\nusing Shop.Engines;\nusing static Shop.Managers.StaticTools;\nnamespace Shop.Managers;\npublic class CrudBase<TAccess> { protected TAccess Access { get; } }\npublic class BaseManager : CrudBase<IShippingAccess> { protected ISender Mediator { get; } protected readonly IShippingAccess Debug; protected Options Settings { get; } protected async Task Restore(int id) { } protected Func<int, Task> Hook { get; } protected ToolBox Tools { get; } protected HttpClient Client { get; } protected IShippingAccess Thread { get; } }\npublic class RateEngine { public decimal Rate { get; } public decimal Quote(int id) => id; }\n" + types
         code += """public static class StaticTools { public static Task Wipe(int id) => Task.CompletedTask; }
 public class ToolBox { public Task Clean(int id) => Task.CompletedTask; }
 public delegate Task UndoStep();
-public interface IStockAccess { Task<int> Count(); }
-public class StockAccess : IStockAccess { public async Task<int> Count() => 1; }
-public interface IUnitOfWork { IShippingAccess Shipping { get; } int Count { get; } }
-public class UnitOfWork : IUnitOfWork { public IShippingAccess Shipping { get; } public int Count { get; } }
+public class Options { public Options Sub { get; } public decimal Total { get; } }
+public interface ITenant { string Name { get; } }
+public class Holder<T> { public T Inner { get; } }
+public interface IStockAccess { Task<int> Count(); decimal Total(); }
+public class StockAccess : IStockAccess { public async Task<int> Count() => 1; public decimal Total() => 1; }
+public interface IUnitOfWork { ISender Bus { get; } IShippingAccess Shipping { get; } int Count { get; } }
+public class UnitOfWork : IUnitOfWork { public ISender Bus { get; } public IShippingAccess Shipping { get; } public int Count { get; } }
 public class OrderStore { private readonly IPaymentAccess _p; public OrderStore(IPaymentAccess p) { _p = p; } public DbSet<Order> Rows { get; set; } public async Task Revert(int id) { await _p.Charge(id, 1); } }
 """
         for name, body in bodies.items():
             code += (f"public class {name}Manager : BaseManager\n{{\n    {fields}\n    public {name}Manager(IMailAccess mail) {{ _mail = mail; }}\n    private async Task RefundAsync(int id) {{ await _payments.Charge(id, 1); }}\n    private void Validate(Order order) {{ }}\n    private Func<Task> MakeUndo(Order order) => null;\n    private int Double(int x) => x * 2;\n"
-                     f"    public async Task Run(Order order, int k, List<int> xs)\n    {{\n        {body}\n    }}\n}}\n")
+                     f"    public async Task Run(Order order, int k, List<int> xs, ITenant tenant)\n    {{\n        {body}\n    }}\n}}\n")
         return self.behaviour("", {"Managers/More.cs": code})
 
     # 2026-12-24.rule_dsl_column/T-51
@@ -2099,10 +2102,11 @@ public class OrderStore { private readonly IPaymentAccess _p; public OrderStore(
                   "Two": "xs.ForEach(_two);", "TwoThis": "xs.ForEach(this._two);", "Property": "xs.ForEach(Hook);", "BaseTool": "xs.ForEach(Tools.Clean);", "Imported": "xs.ForEach(Wipe);", "Group": "xs.ForEach(group);", "Made": "await Task.Run(made);", "Step": "await Task.Run(step);", "Popped": "await Task.Run(popped);",
                   "Around": "await (order.NextStep())();", "Returned": "await order.NextStep()();", "Item": "await order.Steps[0]();", "Invoked": "await order.NextStep().Invoke();", "Pair": "await pair.Undo();", "Type": "await Task.Run(last);", "Old": "xs.ForEach(old);", "Fixed": "xs.ForEach(one);", "Named": "await pairs.Pop().Undo();", "Later": "later.Start();", "Legs": "await legs[0].Leg.Ship(1);", "Keys": "await keys[(1, 2)].Ship(1);"}
         plain = {"None": "", "NameOf": "var n = nameof(RefundAsync);", "Method": "var h = HttpMethod.Get;", "Cast": "var c = (decimal)(k + 1);", "Status": "order.Status = OrderStatus.Placed;", "Ids": "ids.Add(1);", "Test": "if (k == 3) (order.Total, k) = (1, 2);",
-                 "Count": "order.Total = xs.Count;", "Listed": "k = ids.Count;", "Size": "k = undo.Count;", "Push": "undo.Push(() => Task.CompletedTask);", "Compare": "if (order.Total > (decimal)(k * 2)) { k = 1; }", "Results": "ids.AddRange(done);", "Result": "k = total;"}
+                 "Count": "order.Total = xs.Count;", "Listed": "k = ids.Count;", "Size": "k = undo.Count;", "Push": "undo.Push(() => Task.CompletedTask);",
+                 "Event": "order.Changed -= Validate;", "NameOfOther": "var n = nameof(IShippingAccess.Ship);", "Line": "order.Total += order.Lines[0].Total;", "Each": "foreach (var l in xs) { order.Total += l.Total; }", "Action": "k = action;", "Settings": "order.Total = Settings.Sub.Total;", "Tenant": "order.Use(tenant);", "Compare": "if (order.Total > (decimal)(k * 2)) { k = 1; }", "Results": "ids.AddRange(done);", "Result": "k = total;"}
         before = "void Back(int id) { } var undo = new Stack<Func<Task>>(); Func<Task> back = () => Task.CompletedTask; var ships = new List<IShippingAccess> { _shipping }; var map = new Dictionary<int, IShippingAccess>(); var ids = new List<int>(); "
         before += "var group = RefundAsync; var made = MakeUndo(order); var step = _steps[\"a\"]; var popped = undo.Peek(); UndoStep last = null; var old = delegate (int id) { }; var one = static async (int id) => { }; Stack<(string Name, Func<Task> Undo)> pairs = new(); (string Name, Func<Task> Undo) pair = default; "
-        before += "var later = new Task(() => { }); var legs = new List<(int Id, IShippingAccess Leg)>(); var keys = new Dictionary<(int, int), IShippingAccess>(); var done = xs.Select(Double).ToList(); var total = Double(k); "
+        before += "var later = new Task(() => { }); var legs = new List<(int Id, IShippingAccess Leg)>(); var keys = new Dictionary<(int, int), IShippingAccess>(); var done = xs.Select(Double).ToList(); var total = Double(k); var action = order.Action; "
         forms = {"Branch": "if (k == 1) {{ await _mail.Send(1); }} else if (k == 2) {{ await _reviews.Flag(1); }} else {{ {0} }}", "Caught": "try {{ await _payments.Charge(1, 2); }} catch (PaymentFailedException) {{ {0} await _mail.Send(1); throw; }}",
                  "Always": "try {{ await _payments.Charge(1, 2); }} finally {{ await _mail.Send(1); {0} }}"}
         texts = {"Branch": "route\n  k == 1: call MailAccess.Send\n  k == 2: call ReviewAccess.Flag\n  other: skip", "Caught": "call PaymentAccess.Charge\n  on exception PaymentFailedException:\n    call MailAccess.Send\n    throw", "Always": "call PaymentAccess.Charge\n  always:\n    call MailAccess.Send"}
@@ -2119,12 +2123,13 @@ public class OrderStore { private readonly IPaymentAccess _p; public OrderStore(
     # 2026-12-24.rule_dsl_column/T-52
     def test_ordinary_code_next_to_a_call(self):
         tried = {"Add": "_db.Orders.Add(order);", "Save": "await _db.SaveChangesAsync();", "Find": "var o = await _db.Orders.FindAsync(order.Id);", "This": "this.Validate(order);", "Own": "Validate(order);", "Begin": "await using var t = await _db.Database.BeginTransactionAsync();", "Rate": "order.Total = _pricing.Rate;", "Count": "order.Total = _unit.Count;"}
-        caught = {"Rollback": "await tx.RollbackAsync();", "Log": 'Log.Error(ex, "x");', "Activity": "Activity.Current?.SetStatus(ActivityStatusCode.Error);", "Watch": "sw.Stop();", "Client": "Client.CancelPendingRequests();", "Mark": 'order.MarkFailed("x");', "Lines": "var l = order.Lines.First();", "Remove": "_db.Orders.Remove(order); await _db.SaveChangesAsync();", "Rate": "order.Total = _pricing.Rate;"}
-        before = "var sw = Stopwatch.StartNew(); await using var tx = await _db.Database.BeginTransactionAsync(); var late = DateTime.UtcNow.Hour < 12 ? _shipping : null; var other = DateTime.UtcNow.Hour < 12 ? order.Carrier(1) : null; var ship = _shipping; var part = _unit.Shipping; "
+        caught = {"Rollback": "await tx.RollbackAsync();", "Log": 'Log.Error(ex, "x");', "Activity": "Activity.Current?.SetStatus(ActivityStatusCode.Error);", "Watch": "sw.Stop();", "Mark": 'order.MarkFailed("x");', "Lines": "var l = order.Lines.First();", "Remove": "_db.Orders.Remove(order); await _db.SaveChangesAsync();", "Rate": "order.Total = _pricing.Rate;"}
+        before = "var sw = Stopwatch.StartNew(); await using var tx = await _db.Database.BeginTransactionAsync(); var late = DateTime.UtcNow.Hour < 12 ? _shipping : null; var other = DateTime.UtcNow.Hour < 12 ? order.Carrier(1) : null; var fast = DateTime.UtcNow.Hour switch {{ 1 => order.Carrier(1), _ => null }}; var ship = _shipping; var part = _unit.Shipping; "
         form = before + "try {{ {0} await _payments.Charge(1, 2); }} catch (PaymentFailedException ex) {{ {1} await _mail.Send(1); throw; }}"
         still = {"Method": ("await Task.WhenAll(xs.Select(_orders.Cancel));", ""), "Given": ("order.Use(_orders);", ""), "Inside": ("", "tx.Use(_orders);"), "Unknown": ("", "await job.Undo();"), "BaseCall": ("", "this.Validate(order);"),
                  "Unit": ("var p = _unit.Shipping; await p.Ship(1);", ""), "UnitGiven": ("order.Use(_unit.Shipping);", ""), "UnitCaught": ("", "order.Use(_unit.Shipping);"), "Store": ("order.Use(_store);", ""), "StoreCaught": ("", "xs.ForEach(_store.Revert);"),
-                 "Thread": ("", "await Thread.Ship(1);"), "Late": ("", "await late.Ship(1);"), "LateMade": ("", "await other.Ship(1);"), "Alias": ("await ship.Ship(1);", ""), "AliasUnit": ("await part.Ship(1);", "")}
+                 "Thread": ("", "await Thread.Ship(1);"), "Access": ("", "await Access.Ship(1);"), "Mediator": ("", "await Mediator.Send(1);"), "Client": ("", "await Client.GetAsync(url);"), "Debug": ("", "await Debug.Ship(1);"), "Bus": ("var m = _unit.Bus; await m.Send(1);", ""),
+                 "Holder": ("var s = _holder.Inner; await s.Ship(1);", ""), "HolderGiven": ("", "order.Use(_holder.Inner);"), "Context": ("", "await _db.Shipping.Ship(1);"), "Switch": ("", "await fast.Ship(1);"), "Late": ("", "await late.Ship(1);"), "LateMade": ("", "await other.Ship(1);"), "Alias": ("await ship.Ship(1);", ""), "AliasUnit": ("await part.Ship(1);", "")}
         code = {**{"Tried" + n: form.format(x, "") for n, x in tried.items()}, **{"Caught" + n: form.format("", x) for n, x in caught.items()}, **{"Still" + n: form.format(*x) for n, x in still.items()}}
         model = self.managers(code, "")
         for name in code:
