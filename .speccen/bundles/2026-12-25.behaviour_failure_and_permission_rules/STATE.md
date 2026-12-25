@@ -6,8 +6,8 @@ type: State
 
 | Field | Value |
 |---|---|
-| Current Phase | RETROSPECTIVE PHASE |
-| Current Phase Folder | phase-07-retrospective |
+| Current Phase | CLOSE-OUT PHASE |
+| Current Phase Folder | phase-06-close-out |
 | Phase Status | IN PROGRESS |
 | Last Updated | 2026-12-25 |
 | Pending Architect Action | none |

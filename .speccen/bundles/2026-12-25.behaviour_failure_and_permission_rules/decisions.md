@@ -179,6 +179,23 @@ description: Delegated decisions and fence records — review, adopt or override
 | **ADR** | none — local |
 | **Status** | DELEGATED |
 
+<a id="dd-11"></a>
+## DD-11 — Two defects of older code are written in the skill, not repaired
+
+|     | Info |
+| --- | --- |
+| **Phase** | Retrospective (iteration 2) |
+| **When** | 2026-12-25 17:15 UTC |
+| **Question** | What happens with [F-2.1](./phase-07-retrospective/retrospective-2.md#f-2-1) and [F-2.2](./phase-07-retrospective/retrospective-2.md#f-2-2)? |
+| **Interview question** | — (findings F-2.1, F-2.2) |
+| **Decision** | Decided under delegation (factory): "What it cannot see" names them, and the pull request asks the Architect. F-2.1 needs a change in `scan_csharp.py`, which every layer reads |
+| **Basis** | [FR-2](#fr-2): that file stays unchanged, and the delegate never bypasses a fence; governing skill → Factory: out-of-scope findings start no repair |
+| **Alternatives** | repair the scanner now, which needs a bypass that only the Architect can give |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
 <a id="fr-1"></a>
 ## FR-1 — five new rule kinds
 

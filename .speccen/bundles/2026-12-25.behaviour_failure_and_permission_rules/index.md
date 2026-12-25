@@ -67,7 +67,10 @@ type: Index
 
 | File | Type | Status | Description |
 |---|---|---|---|
+| [phase](./phase-07-retrospective/phase.md) | Phase | COMPLETE | Two reviews of the whole change, each in a fresh context |
+| [summary](./phase-07-retrospective/summary.md) | Summary | COMPLETE | Approved in iteration 2; two repairs hold; two high defects of older code wait for the Architect |
 | [retrospective-1](./phase-07-retrospective/retrospective-1.md) | Retrospective | COMPLETE | Iteration 1 — 3 high, 4 medium, 2 low; overloads and second implementations are the weak point |
+| [retrospective-2](./phase-07-retrospective/retrospective-2.md) | Retrospective | COMPLETE | Iteration 2 — approved; both repairs hold; nothing high in scope; one high in older code |
 
 ## Files
 
