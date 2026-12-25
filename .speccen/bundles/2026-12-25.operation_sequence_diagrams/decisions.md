@@ -159,7 +159,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Why it stands** | "Phase 01 interview 01/2. Basis: files/analysis-report.md ("Linking keeps one source and is my recommendation"); the request text given to `/speccen:start` (log.md 09:03). The Architect did not answer the report's question in their own words. Alternatives: (a) embed a small chain diagram in each operation card; (b) both. Reach: B-1 — sets that a layer's view links to the layer that owns a fact instead of drawing it again; later layer views follow it. Decided by the Architect in the review round (question [R/1 \| ADR 2026-12-20.view_links_to_the_owning_layer], log.md 20:01), accepting the delegate's proposal (DD-2)." |
 | **Crosses** | yes — the behaviour view gets a diagram of its own that also shows the calls. It still links to the components view for the call chain, the components and the models |
 | **Outcome** | `bypass` — scope: the sequence diagram of an operation in the behaviour view; the parent stays valid elsewhere |
-| **Chosen by** | the Architect: "yes, start the factory run for the sequence diagram" (log.md 19:17), to this scope: "`view.html` of the behaviour layer shows a generated diagram for each operation". The question did not name this older decision; the pull request says so |
+| **Chosen by** | the Architect: "yes, start the factory run for the sequence diagram" (log.md 19:17), to this scope: "`view.html` of the behaviour layer shows a generated diagram for each operation". The question did not name this older decision. The pull request put it to the Architect as R/1, and the Architect confirmed the exception: "yes to both" (log.md) |
 
 <a id="fr-2"></a>
 ## FR-2 — configuration values never recorded
@@ -342,6 +342,57 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Decision** | Decided under delegation (factory): no. The second review says that F-1.3 was repaired in part. F-2.2 is about forms of a call (`=>`, `?`, `??`) that repair 1 did not handle, in a function that did not exist at the first review. Budget is left: this is repair 2 of 2 |
 | **Basis** | factory.md → Retrospective repair, step 3: the loop ends when a finding that was fixed before comes back |
 | **Alternatives** | end the run unfinished, with a known fault that has a small repair |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-15"></a>
+## DD-15 — The fields of a base class count as fields of the class
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 3) |
+| **When** | 2026-12-25 20:53 UTC |
+| **Question** | Does the diagram show a call on a field, a property or a dependency that a class inherits? [F-3.1](./phase-07-retrospective/retrospective-3.md#f-3-1) |
+| **Interview question** | — (finding F-3.1) |
+| **Decision** | Decided under delegation (factory): yes, as a step without a rule: the components layer has no record of it. The nearest class wins when two have the same name. New scenario in R-5; T-16 |
+| **Basis** | R-1; DD-4 |
+| **Alternatives** | change the components scanner, which changes the calls and rules of each layer |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-16"></a>
+## DD-16 — A local function needs a body, and a type before its name
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 3) |
+| **When** | 2026-12-25 20:53 UTC |
+| **Question** | When is a name with brackets a declaration and not a call? [F-3.2](./phase-07-retrospective/retrospective-3.md#f-3-2) |
+| **Interview question** | — (finding F-3.2) |
+| **Decision** | Decided under delegation (factory): only when `{`, `=>` or `where T :` follows the parameters and a type is before the name. A table of 43 ordinary forms of code is a test now. New scenario in R-1; T-16 |
+| **Basis** | R-1; a missing call misleads (DD-9) |
+| **Alternatives** | a longer list of words that are no type |
+| **Materiality** | not material |
+| **Reach** | `local` |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
+
+<a id="dd-17"></a>
+## DD-17 — An abstract class opens the only class below it
+
+|     | Info |
+| --- | --- |
+| **Phase** | Specification (retrospective repair 3) |
+| **When** | 2026-12-25 20:53 UTC |
+| **Question** | What opens when the dependency is an abstract class, or when a class below the called class overrides the method? [F-3.3](./phase-07-retrospective/retrospective-3.md#f-3-3) |
+| **Interview question** | — (finding F-3.3) |
+| **Decision** | Decided under delegation (factory): with one class below an abstract class: that class. In other cases, when a class below overrides the method: nothing opens, and the step names the classes. New scenario in R-5; T-17 |
+| **Basis** | DD-9; DD-13; FR-6 |
+| **Alternatives** | open the base version with a remark |
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |

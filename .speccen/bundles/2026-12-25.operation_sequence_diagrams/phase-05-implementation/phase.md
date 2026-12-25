@@ -65,6 +65,10 @@ showed methods that extend a data object as calls of a component; that is correc
 inherited call after `=>`, `?` or `??` is a step; `nameof` and a local function are not. All six findings of the second review are repaired. `tests/arch-ontology` has 244 tests now, with the
 same one failure as before, on Windows and with LF. On the checked codebase no step was lost, and seven more methods are open below an operation.
 
+**Retrospective repair 3** (commit d4aa670). Fields and properties of a base class; one rule for a local function; type arguments of three levels; an own
+method as an argument; code in an interpolated text; the class that runs for an abstract class. `tests/arch-ontology` has 246 tests now, with the same one failure as before, on Windows
+and with LF. On the checked codebase no step was lost, and one call in an interpolated text is new.
+
 <a id="deviations"></a>
 ## Deviations
 
@@ -173,6 +177,25 @@ None.
 | T-13 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
 | T-14 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
 | T-15 | green | pass | 572987c | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-16 | red-first | red | 572987c | 11 of the 43 forms were wrong — the new tests on the code before the repair |
+| T-17 | red-first | red | 572987c | the base version of `Notify` was open — the new tests on the code before the repair |
+| T-1 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-2 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-3 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-4 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-5 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-6 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-7 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-8 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-9 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-10 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-11 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-12 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-13 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-14 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-15 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-16 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
+| T-17 | green | pass | d4aa670 | `python -I -m unittest discover -s tests/arch-ontology -p test_sequence_diagrams.py`; Windows and LF |
 
 <a id="outcome"></a>
 ## Outcome

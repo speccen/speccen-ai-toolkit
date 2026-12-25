@@ -64,3 +64,7 @@ Seven scenarios and T-9 to T-13 added → [plan](./phase.md#not-covered). Gate c
 ## Retrospective repair 2
 
 Two scenarios in R-1, T-14 and T-15 added → [plan](./phase.md#not-covered). Gate check of the addition: each new scenario has a planned test; no scenario is weaker; DD-13 and DD-14 have a basis and a reach; no fence is crossed.
+
+## Retrospective repair 3
+
+Three scenarios, T-16 and T-17 added → [plan](./phase.md#not-covered). Gate check of the addition: each new scenario has a planned test; no scenario is weaker; DD-15 to DD-17 have a basis and a reach; no fence is crossed.

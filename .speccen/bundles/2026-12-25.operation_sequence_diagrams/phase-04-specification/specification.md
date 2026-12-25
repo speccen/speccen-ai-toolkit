@@ -109,6 +109,10 @@ The system SHALL show in `view.html` one sequence diagram for each operation of 
 - WHEN a method of a base class is called after `=>`, `??` or `?`
 - THEN it is a step; the name in `nameof(…)` and a local function with the same name are no step
 
+#### Scenario: ordinary forms of code
+- WHEN a call is in a LINQ query, in a `switch` expression, in a list, in an interpolated text, on a second line, or has type arguments, and when an own method is given as an argument
+- THEN each call is a step, in the order of the code; `new Fault(…)`, the pattern `is Fault(…)` and a local function are no step
+
 ### Requirement R-2: Conditions and repetition
 The system SHALL show the condition of a step when the step does not always happen, and say that a step repeats when it is in a loop.
 
@@ -184,6 +188,14 @@ The system SHALL show, as a step without a rule, a call through `Lazy<T>.Value` 
 #### Scenario: a local function
 - WHEN a call is in a local function or in a stored lambda
 - THEN the step says that its place in the order is not certain
+
+#### Scenario: a component of a base class
+- WHEN `ManagerBase` has the field or the property `Orders`, and `OrderManager` calls `Orders.Touch(id)`, also with `this.` or `base.`
+- THEN an arrow `Touch` that says that the components layer has no record of the call
+
+#### Scenario: an abstract class as a dependency
+- WHEN the type of a field is an abstract class
+- THEN the steps of the only class below it are shown; when more than one class is below it, and one overrides the method, the step names that class and opens nothing
 
 ### Requirement R-6: Large and circular operations
 The system SHALL show all steps, open each called method at its first place only, and refer to that place when it is called again.

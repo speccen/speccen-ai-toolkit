@@ -6,6 +6,10 @@ type: Log
 
 ## 2026-12-25
 
+- **20:53 — IMPLEMENTATION → RETROSPECTIVE** — retrospective repair 3: delegate gate check passed ([summary](./phase-05-implementation/summary.md)) · mode: factory (--mode factory)
+- **20:53 — SPECIFICATION → IMPLEMENTATION** — retrospective repair 3: delegate gate check passed ([summary](./phase-04-specification/summary.md)) · mode: factory (--mode factory)
+- **20:53 — RETROSPECTIVE → SPECIFICATION** — retrospective repair 3: F-3.1 and F-3.2 ([report](./phase-07-retrospective/retrospective-3.md)); the Architect lifted the limit of two repairs for this run: "no limit on rounds" · mode: factory (--mode factory)
+- **20:46 — RETROSPECTIVE PHASE** — yes to both, do the third repair and run until it works, no limit on rounds<br>it needs to be implemented
 - **20:40 — FACTORY END** — unfinished: `repairs.retrospective` (2) is used; F-3.1 and F-3.2 (HIGH) are open ([report](./phase-07-retrospective/retrospective-3.md)) · mode: factory (--mode factory)
 - **20:36 — IMPLEMENTATION → RETROSPECTIVE** — retrospective repair 2: delegate gate check passed ([summary](./phase-05-implementation/summary.md)) · mode: factory (--mode factory)
 - **20:36 — SPECIFICATION → IMPLEMENTATION** — retrospective repair 2: delegate gate check passed ([summary](./phase-04-specification/summary.md)) · mode: factory (--mode factory)
