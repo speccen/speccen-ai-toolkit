@@ -1059,7 +1059,7 @@ class PathTests(unittest.TestCase):
 
         # a check between other statements, and an event after state changes
         checks = {f"Made{i}": Body(rnd, f'if (order.Paid > order.Total + {i + 1000}) throw new ArgumentException("x"); order.Total = 3;') for i in range(60)}
-        events = {f"Sent{i}": Body(rnd, f"_mediator.Publish(new Sent{i}Event(1));", (), ("set", "set")) for i in range(90)}
+        events = {f"Sent{i}": Body(rnd, f"_mediator.Publish(new Sent{i}Event(1));", (), ("set", "set")) for i in range(140)}
         model = self.domain("".join(f"\n    public void {n}{SIGNATURE}\n    {{\n{b.source()}\n    }}\n" for n, b in {**checks, **events}.items()))
         found, sent = 0, 0
         for r in model["rules"]:
@@ -1757,11 +1757,16 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                 "Emptied": "orders.RemoveAll(o => o.Paid < o.Total); foreach (Order order in orders) { ACT }", "Filled": "var late = new List<Order>(); foreach (var o in orders) { if (o.Paid < o.Total) late.Add(o); } foreach (Order order in late) { ACT }",
                 "Counted": f"var late = {late}.ToList(); for (var i = 0; i < late.Count; i++) {{ Order order = late[i]; ACT }}", "Each": f"var late = {late}.ToList(); late.ForEach(x => {{ Order order = x; ACT }});",
                 "Static": f"var late = {late}.ToList(); Parallel.ForEach(late, x => {{ Order order = x; ACT }});", "Member": "customer.Orders.RemoveAll(o => o.Paid < o.Total); foreach (Order order in customer.Orders) { ACT }",
-                "Maybe": f"if (all) {{ orders = {late}.ToList(); }} foreach (Order order in orders) {{ ACT }}", "Head": "foreach (Order order in orders.Skip(1)) { ACT }", "Part": f"var late = {late}.ToList(); foreach (Order order in late.ToArray()) {{ ACT }}"}
+                "Maybe": f"if (all) {{ orders = {late}.ToList(); }} foreach (Order order in orders) {{ ACT }}", "Head": "foreach (Order order in orders.Skip(1)) { ACT }",
+                "Sql": 'var late = _db.Orders.FromSqlRaw("select * from o where paid < 1"); foreach (Order order in late) { ACT }', "Many": "var late = orders.SelectMany(o => o.Paid < 1 ? new[] { o } : other.ToArray()); foreach (Order order in late) { ACT }",
+                "Copy": f"var late = new List<Order>({late}); var copy = late; foreach (Order order in copy) {{ ACT }}", "Alias": "var own = customer.Orders; own.RemoveAll(o => o.Paid < 1); foreach (Order order in customer.Orders) { ACT }",
+                "Second": "for (var i = 1; i < orders.Count; i++) { Order order = orders[i]; ACT }", "Size": f"var late = {late}.ToList(); var n = late.Count; for (var i = 0; i < n; i++) {{ Order order = late[i]; ACT }}",
+                "Is": f"if ({late}.ToList() is List<Order> late) {{ foreach (Order order in late) {{ ACT }} }}", "Pair": f"var (late, n) = ({late}.ToList(), 1); foreach (Order order in late) {{ ACT }}", "Key": "var by = orders.ToLookup(o => o.Paid); foreach (Order order in by[3]) { ACT }", "Part": f"var late = {late}.ToList(); foreach (Order order in late.ToArray()) {{ ACT }}"}
         free = {"Given": "foreach (Order order in orders) { ACT }", "Loaded": "var found = LoadAll(); foreach (Order order in found) { ACT }", "Property": "foreach (Order order in customer.Orders) { ACT }",
                 "Copied": "var found = orders.ToList(); foreach (Order order in found) { ACT }", "Sorted": "var found = orders.OrderBy(o => o.Total).ToList(); foreach (Order order in found) { ACT }",
                 "Wider": "var found = _db.Orders.Include(o => o.Lines).ToList(); foreach (Order order in found) { ACT }", "One": "var parent = customers.First(x => x.Id == 1); foreach (Order order in parent.Orders) { ACT }",
-                "Beside": "var other2 = orders.Where(o => o.Paid > 1).ToList(); other.Add(other2[0]); foreach (Order order in orders) { ACT }"}
+                "Empty": "foreach (Order order in orders ?? new List<Order>()) { ACT }", "Down": "for (var i = orders.Count - 1; i >= 0; i--) { Order order = orders[i]; ACT }",
+                "Later": "foreach (Order order in orders) { ACT } orders.Clear();", "Beside": "var other2 = orders.Where(o => o.Paid > 1).ToList(); other.Add(other2[0]); foreach (Order order in orders) { ACT }"}
         head = "(List<Order> orders, List<Order> other, Customer customer, List<Customer> customers, bool all)"
         for layer, act, rid, done in ((self.domain, "order.Status = OrderStatus.Cancelled;", "transition:Order.Status->Cancelled@OrderAccess.{}", "set Order.Status = OrderStatus.Cancelled"),
                                       (self.behaviour, "if (all) { await _mail.Send(order.Id); }", "gate:OrderManager.{}->MailAccess.Send", "when all\ncall MailAccess.Send")):
@@ -1820,8 +1825,10 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                 tmp, src = with_extra(module.FIXTURE, file, chain)
                 self.addCleanup(tmp.cleanup)
                 text = (src / file).read_text(encoding="utf-8")
-                at = text.index("{", text.index(" class "))
-                (src / file).write_text(text[:at] + between.join(m[0] for m in token.finditer(text, at)) + "\n", encoding="utf-8")
+                body = lambda m: "    {" + between + between.join(x[0] for x in token.finditer(m[1])) + "\n    }\n"
+                changed = re.sub(r"(?ms)^    \{\n(.*?)^    \}\n", body, text.replace(chain, chain.replace("{ if", "\n    {\n if").replace("; }\n", ";\n    }\n")))
+                self.assertGreater(changed.count(between), 100)
+                (src / file).write_text(changed, encoding="utf-8")
                 scan = "arch-ontology-components-domain/scripts/scan_domain.py" if module is TD else "arch-ontology-components-behaviour/scripts/scan_behaviour.py"
                 load = f"import importlib.util as u; s = u.spec_from_file_location('scan', {str(ARCH / scan)!r}); m = u.module_from_spec(s); s.loader.exec_module(m); m.scan({str(src)!r})"
                 try:
