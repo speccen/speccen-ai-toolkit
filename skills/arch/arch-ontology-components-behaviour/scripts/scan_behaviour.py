@@ -116,10 +116,16 @@ LIBRARY = {"string", "int", "long", "decimal", "double", "bool", "char", "object
            "DateOnly", "TimeOnly", "TimeSpan", "Enum", "Array", "Enumerable", "Task", "Regex", "JsonSerializer", "Path", "Environment", "Debug", "Trace", "Encoding",
            "CultureInfo", "Stopwatch", "Activity", "Log", "Interlocked", "File", "Directory", "Thread", "StringComparer", "ArgumentNullException", "ArgumentException", "ArgumentOutOfRangeException", "ObjectDisposedException"}
 ON_A_RESULT = {"ConfigureAwait", "GetAwaiter", "GetResult", "AsTask", "Wait", "ToList", "ToArray", "ToString"}
-MAKES_ITS_OWN = re.compile(r"=\s*(?:await\s+)?(Stopwatch|Activity|DateTime|DateTimeOffset|TimeSpan|Guid)\s*\.")  # the value of a `var`
-TRANSACTION = re.compile(r"=\s*(?:await\s+)?[\w.]+\.Database\s*\.\s*BeginTransaction(?:Async)?\s*\(")
-MADE = re.compile(r"=\s*new\s+([\w.]+(?:\s*<[^;(){}]*>)?)")
-DELEGATE = re.compile(r"\b(?:Func|Action|Predicate|Comparison|Converter|\w*EventHandler)\b")
+ONE_VALUE = r"(?=(?:[^;?]|\?[.\[])*;)"  # the value has no choice, such as `a ? b : c` or `a ?? b`
+MAKES_ITS_OWN = re.compile(r"=\s*(?:await\s+)?(Stopwatch|Activity|DateTime|DateTimeOffset|TimeSpan|Guid)\s*\." + ONE_VALUE)  # the value of a `var`
+TRANSACTION = re.compile(r"=\s*(?:await\s+)?[\w.]+\.Database\s*\.\s*BeginTransaction(?:Async)?\s*\(" + ONE_VALUE)
+MADE = re.compile(r"=\s*new\s+([\w.]+)\s*")
+RUNS_LATER = {"Task", "Lazy", "Thread", "Timer"}  # the object keeps a lambda and can run it
+DELEGATES = r"Func|Action|Predicate|Comparison|Converter|\w*EventHandler"
+A_DELEGATE = re.compile(r"\bdelegate\s+[\w.<>,?\[\] ]+?\s(\w+)\s*(?:<[^<>()]*>\s*)?\(")  # a type of the project
+ACCESSORS = re.compile(r"\b(\w+)\s*\{\s*(?:get|set|init)\b")
+IMPORTED = re.compile(r"\busing\s+static\s+([\w.]+)\s*;")
+LAMBDA = re.compile(r"(?:(?<![\w>)\]\s])|(?<![\w>)\]\s])\s+|\b(?:async|static|return)\s*)(\((?:[^()]|\([^()]*\))*\))\s*=>")
 TOKEN = re.compile(r"\w+|=>|==|[^\w\s]")
 RUNS_A_DELEGATE = {"Invoke", "InvokeAsync", "BeginInvoke", "DynamicInvoke"}  # it can be a method of the project
 ROOT = re.compile(r"(?<![\w.])(?:this\s*\.\s*)?(@?[A-Za-z_]\w*)(?:\s*(?:[!?]\s*)?(?:\.\s*\w+|\((?:[^()]|\([^()]*\))*\)|\[[^\[\]]*\]))*\s*(?:[!?]\s*)?\.\s*$")
@@ -128,32 +134,68 @@ CALL = re.compile(r"(?P<name>[A-Za-z_]\w*)\s*(?:<[^<>();{}]*(?:<[^<>();{}]*>)?[^
 
 class _Names:
     """What the names of the codebase stand for: `types` that can be or use a component (not a `DbContext`, and not a
-    row), their `methods` with those of the base classes, and the `values`: properties that are not a delegate."""
+    row), their `methods` and the types of their `properties`, both with those of the base classes, the `delegates` that
+    a class holds or gives, and the `values`: properties that are no delegate and no component."""
 
-    def __init__(self, base, data):
+    def __init__(self, base, dbsets, sources):
         own = {}
         for x in base["types"].values():
             own.setdefault(x["name"], []).append(x)
-        bases = {name: {DOM._short(b) for x in found for b in x["bases"]} for name, found in own.items()}
-        self.types = {name for name in own if name not in data and not any(b.endswith("DbContext") for b in bases[name])}
-        self.methods = {}
-        for name in own:
-            todo, seen = [name], set()
-            while todo:
-                x = todo.pop()
-                if x in own and x not in seen:
-                    seen.add(x)
-                    todo += bases[x]
-            self.methods[name] = {m["name"] for x in seen for y in own[x] for m in y.get("methods", [])}
+        kin = {name: self._kin(name, own) for name in own}
+        rows, contexts = {x["entity"] for x in dbsets}, {x["context"] for x in dbsets}
+        self.kin = {name: seen & set(own) for name, seen in kin.items()}
+        self.types = {name for name in own if name not in rows and not any(b.endswith("DbContext") for b in kin[name] - ({name} - contexts))
+                      and not (name in contexts and any(b.endswith("Context") for b in kin[name]))}
+        self.components = {name for name in self.types if any(x["kind"] == "interface" for x in own[name])}
+        self.methods = {name: {m["name"] for x in seen for y in own[x] for m in y.get("methods", [])} for name, seen in self.kin.items()}
         self.all_methods = set().union(*(self.methods[x] for x in self.types)) if self.types else set()
-        self.values = {p["name"] for found in own.values() for t in found for p in t.get("properties", []) if not DELEGATE.search(p.get("type") or "")} - self.all_methods
+        self.delegate = re.compile(rf"\b(?:{'|'.join([DELEGATES, *sorted({m[1] for s in sources for m in A_DELEGATE.finditer(s.struct)})])})\b")
+        self.delegates, self.makers, held = {}, {}, {}
+        field = re.compile(rf"(?:\b(?:public|internal|private|protected|static|readonly|virtual|override|abstract|required|new)\s+)+(?:{self.delegate.pattern}|\w+\s*<[^;(){{}}=]*{self.delegate.pattern})(?:\s*<[^;{{}}=]*>)?[\s?>\[\]]*?\s(\w+)\s*([;={{(])")
+        for src in sources:
+            for m in CS.TYPE_DECL.finditer(src.struct):
+                if m.group("open") != "{":
+                    continue
+                body, name = (m.end(), CS.match_brace(src.struct, m.end() - 1)), m.group("name")
+                for x in field.finditer(src.struct, *body):
+                    (self.makers if x[2] == "(" else self.delegates).setdefault(name, set()).add(x[1])
+                for x in CS.PROPERTY.finditer(src.struct, *body):
+                    held.setdefault(name, []).append((x.group("name"), x.group("type")))
+                for x in ACCESSORS.finditer(src.struct, *body) if m.group("kind") == "interface" else ():
+                    held.setdefault(name, []).append((x[1], re.split(r"[;{}]", DOM.PATH.window(src.struct, body[0], x.start(), 200))[-1].strip()))
+        self.properties, plain, other = {}, set(), set()
+        for name, seen in self.kin.items():
+            found = self.properties[name] = {}
+            for prop, text in [(p["name"], p.get("type")) for x in seen for y in own[x] for p in y.get("properties", [])] + [p for x in seen for p in held.get(x, [])]:
+                found.setdefault(prop, text or "")
+                (other if self.uses_a_component(text or "object") else plain).add(prop)
+        self.values = plain - other
+
+    @staticmethod
+    def _kin(name, own):
+        """The type and all its base types."""
+        todo, seen = [name], set()
+        while todo:
+            x = todo.pop()
+            if x not in seen:
+                seen.add(x)
+                todo += [DOM._short(b) for y in own.get(x, []) for b in y["bases"]]
+        return seen
+
+    def uses_a_component(self, text):
+        """Whether a type can be or hold a component or a delegate."""
+        return bool(self.delegate.search(text)) or bool({DOM._short(x) for x in re.findall(r"[\w.]+", text)} & (self.types | {"object", "dynamic"}))
+
+    def of(self, found, owner):
+        """The names that a class has in `methods`, `delegates` or `makers`, also from its base classes."""
+        return set().union(*(found.get(x, set()) for x in self.kin.get(owner, {owner})))
 
 
 class _Given:
     """The places of a method that give code of the project to another call, or run it without its name and a bracket:
     `Select(Refund)`, `ForEach(Tools.Undo)`, `undo.Pop()()` or `steps[0]()`."""
 
-    def __init__(self, s, span, params, receivers, owner, names):
+    def __init__(self, s, span, params, receivers, owner, names, imported):
         self.words = words = [(m[0], m.start()) for m in TOKEN.finditer(s, *span)]
         self.text = [w for w, _ in words] + [""] * 3
         self.names, self.match, stack = names, {}, []
@@ -163,19 +205,68 @@ class _Given:
             elif w == ")" and stack:
                 self.match[i] = stack.pop()
         self.ends = {i: k for k, i in self.match.items()}
-        self.known = set(params) | set(receivers)
-        code = names.methods.get(owner, set()) - {owner} | {k for k, v in {**receivers, **params}.items() if DELEGATE.search(v or "")}
+        self.s, self.span, self.params, self.makers = s, span, params, names.of(names.makers, owner)
+        self.members = {**names.properties.get(owner, {}), **receivers}
+        self.delegates = names.of(names.delegates, owner) | {k for k, v in {**self.members, **params}.items() if names.delegate.search(v or "")}
         for i, w in enumerate(self.text):
-            if DELEGATE.fullmatch(w):
-                code.add(self._variable(i))
-            elif self._word(i) and (self._local_function(i) or self._holds_a_lambda(i)):
-                code.add(w)
-        self.code = code - {None}
+            if names.delegate.fullmatch(w):
+                self.delegates.add(self._variable(i))
+            elif self._word(i) and self._holds_a_lambda(i):
+                self.delegates.add(w)
+        self.delegates.discard(None)
+        self.code = names.methods.get(owner, set()) - {owner} | self.delegates | set().union(*(names.methods.get(x, set()) for x in imported))
+        self.code |= {w for i, w in enumerate(self.text) if self._word(i) and self._local_function(i)}
+        self.components = {k for k, v in {**self.members, **params}.items() if self._short(v) in (names.types if k in self.members and k not in params else names.components)}
+        for i, w in enumerate(self.text):  # in the order of the method: a variable can take the value of an earlier one
+            if self._word(i) and i and self.text[i + 1] in {"=", "in"} and (self.text[i - 1] == "var" or self._short(self.text[i - 1]) in names.components):
+                gives, holds = self._value(i + 2)
+                if gives:
+                    self.delegates.add(w)
+                    self.code.add(w)
+                if holds or self.text[i - 1] != "var":
+                    self.components.add(w)
         self.places = [words[i][1] for i in range(len(words)) if self._gives(i) or self._runs(i)]
+
+    @staticmethod
+    def _short(text):
+        return DOM._short((text or "").rstrip("?"))
+
+    def _value(self, i):
+        """Whether the value from a sign on can be a delegate, and whether it can be a component."""
+        gives = holds = False
+        while self.text[i] not in {"", ";", ")", "{", "=>"}:
+            w, after = self.text[i], self.text[self._after(i)]
+            if self._word(i):
+                bare = self.text[i - 1] != "." or self.text[i - 2] == "this"
+                gives = gives or bool(self.names.delegate.fullmatch(w)) or self._gives(i) and not (after == "." and self.text[i + 2] in {"Count", "Length"}) or bare and w in self.makers
+                holds = holds or bare and w in self.components and after not in {".", "?", "!"} or self.text[i - 1] == "." and after != "(" and bool(
+                    self.names.components & {self._short(t) for t in self._types(i, w)})
+            i = self.ends.get(i, i) + 1 if w == "(" and self._word(i - 1) else i + 1  # not the arguments of a call
+        return gives, holds
+
+    def _types(self, i, name):
+        """The type of a property at this place, when the type of the object before it is known; else of each property
+        with the name."""
+        found = self._type(self.text[i - 2]) if i > 1 else None
+        kinds = [self.names.properties[found]] if found in self.names.properties else self.names.properties.values()
+        return [x[name] for x in kinds if name in x]
+
+    def _type(self, root):
+        """The type of a variable, a parameter or a member; `var` when the code does not show it, None when there is none."""
+        if root in self.params:
+            return self._short(self.params[root])
+        found = {self._short(t) if t else "var" for t, _ in DOM.declared(self.s, self.span, root)} if re.fullmatch(r"\w+", root) else set()
+        if found:
+            return found.pop() if len(found) == 1 else "var"
+        return self._short(self.members[root]) if self.members.get(root) else None
 
     def first(self, start, end):
         """The offset of the first of these places in a part of the method, or None."""
         return next((x for x in self.places if start <= x < end), None)
+
+    def is_a_value(self, root, name):
+        """Whether a property of a component is no delegate, no component and no method."""
+        return name in self.names.values and (name not in self.names.all_methods or self._type(root) in self.names.methods and name not in self.names.methods[self._type(root)])
 
     def _word(self, i):
         return re.match(r"[^\W\d]", self.text[i]) and self.text[i] not in DOM.KEYWORDS | CS.KEYWORDS
@@ -210,8 +301,10 @@ class _Given:
     def _holds_a_lambda(self, i):
         if self.text[i + 1] != "=":
             return False
-        k = i + 2 + (self.text[i + 2] == "async")
-        return self.text[(self.ends.get(k, k) if self.text[k] == "(" else k) + 1] == "=>"
+        k = i + 2
+        while self.text[k] in {"async", "static"}:
+            k += 1
+        return self.text[k] == "delegate" or self.text[k] == "new" and self.text[k + 1] in RUNS_LATER or self.text[(self.ends.get(k, k) if self.text[k] == "(" else k) + 1] == "=>"
 
     def _gives(self, i):
         w, names = self.text[i], self.names
@@ -230,9 +323,12 @@ class _Given:
             return w in self.code
         if w not in names.all_methods:
             return False
-        if root in names.methods:
-            return w in names.methods[root]
-        return root in self.known or not root[:1].isupper()
+        kind = self._type(root) if k < 3 or self.text[k - 2] != "." or self.text[k - 3] == "this" else "var"
+        if kind is None and root in names.methods:
+            kind = root
+        if kind == "var":
+            return w not in {"Count", "Length"} or root in self.components
+        return kind in names.types and w in names.methods[kind] if kind else not root[:1].isupper()
 
     def _runs(self, i):
         if self.text[i] != "(" or not i:
@@ -240,8 +336,23 @@ class _Given:
         k = i - 1 - (self.text[i - 1] == "!")
         if self.text[k] == "]":
             return True
-        before = self.match.get(k, 0) - 1  # the sign before the `(` of the brackets that end here
-        return self.text[k] == ")" and before >= 0 and bool(self._word(before) or self.text[before] in {">", ")", "]"})
+        start = self.match.get(k, 0)  # the `(` of the brackets that end here
+        if self.text[k] != ")" or not start or self.text[start - 1] in {"if", "while", "for", "foreach", "switch", "lock", "using", "fixed", "catch", "when"}:
+            return False
+        if self._word(start - 1) or self.text[start - 1] in {")", "]"} or self.text[start - 1] == ">" and self._type_arguments(start - 1):
+            return True
+        inside = self.text[start + 1:k]
+        return any(w in self.code for w in inside) or not all(re.fullmatch(r"\w+|[<>,.?\[\]]", w) for w in inside)  # else a cast
+
+    def _type_arguments(self, i):
+        """Whether a `>` ends the type arguments of a name, and is not a comparison."""
+        depth = 0
+        while i > 0 and re.fullmatch(r"\w+|[<>,.?\[\]]", self.text[i]):
+            depth += {">": 1, "<": -1}.get(self.text[i], 0)
+            i -= 1
+            if not depth:
+                return bool(self._word(i))
+        return False
 
 
 def _hidden(src, part, span, params, receivers, sites, names, given):
@@ -250,9 +361,9 @@ def _hidden(src, part, span, params, receivers, sites, names, given):
     component. A call on an object from a library, on a `DbContext` or on a row cannot."""
     s, types = src.struct, names.types
     known = {x["offset"] for x in sites}
-    mine = {k for k, v in receivers.items() if DOM._short(v).rstrip("?") in types}
+    mine = {k for k, v in receivers.items() if DOM._short(v).rstrip("?") in types} | given.components
     use = next((m.start("name") for m in re.compile(rf"(?<![\w.])(?:this\s*\.\s*)?(?P<name>{'|'.join(map(re.escape, sorted(mine))) or '-'})\b(?!\s*[=:](?!=))(?:\s*(?:[!?]\s*)?\.\s*(?P<value>\w+)\b(?!\s*(?:[!?]\s*)?[.(<\[]))?").finditer(s, *part)
-                if m.start("name") not in known and m["value"] not in names.values), None)
+                if m.start("name") not in known and not (m["value"] and given.is_a_value(m["name"], m["value"]))), None)
     own = next((m.start() for m in re.compile(r"\b(?:this|base)\s*\.\s*\w+\s*\(").finditer(s, *part)), None)
     other = None
     for m in CALL.finditer(s, *part):
@@ -268,7 +379,7 @@ def _hidden(src, part, span, params, receivers, sites, names, given):
             continue  # the call of the site itself, or a call of .NET on its result
         if not re.search(r"\.\s*$", before):
             other = m.start()  # a method of the class or of a base class
-        elif not chain or m["name"] in RUNS_A_DELEGATE or not _of_a_library(s, span, params, receivers, types, chain[1]):
+        elif not chain or m["name"] in RUNS_A_DELEGATE or m["name"] in given.delegates or not _of_a_library(s, span, params, given.members, types, chain[1]):
             text = before.rstrip()[:-1].rstrip()
             other = None if text.endswith('"') else m.start()
         if other is not None:
@@ -283,16 +394,33 @@ def _of_a_library(s, span, params, receivers, types, root):
     come from a base class."""
     found = [params[root]] if root in params else []
     for t, end in DOM.declared(s, span, root):
-        made = (MADE.match(s, end) or MAKES_ITS_OWN.match(s, end)) if t == "var" else None
-        found.append(made[1] if made else t if t != "var" else "IDbContextTransaction" if TRANSACTION.match(s, end) else None)
+        made = (_made(s, end) or (MAKES_ITS_OWN.match(s, end) or [None, None])[1]) if t == "var" else None
+        found.append(None if made in RUNS_LATER else made if made else t if t != "var" else "IDbContextTransaction" if TRANSACTION.match(s, end) else None)
     if not found:
         found = [receivers.get(root) or (root if root in LIBRARY and root not in types else None)]
     return all(t and not {DOM._short(x) for x in re.findall(r"[\w.]+", re.sub(r"\bILogger<.*>", "", t))} & types for t in found)
 
 
+def _made(s, end):
+    """The type of `= new Type<…>` with its type arguments, or None."""
+    m = MADE.match(s, end)
+    if not m:
+        return None
+    stop, depth = m.end(), 0
+    while s[stop:stop + 1] == "<" or depth and s[stop:stop + 1] not in {"", ";", "{"}:
+        depth += {"<": 1, ">": -1}.get(s[stop], 0)
+        stop += 1
+        if not depth:
+            break
+    return m[1] + s[m.end():stop]
+
+
 def _names_again(s, span, name):
     """Whether a method has more than one variable with a name, for example in two loops, or in a lambda."""
-    if re.search(rf"(?<![\w.]){name}\s*=>|\((?:[^()]*,)?\s*{name}\s*(?:,[^()]*)?\)\s*=>|\bvar\s*\([^()]*\b{name}\b", s[span[0]:span[1]]):
+    body = s[span[0]:span[1]]
+    if re.search(rf"(?<![\w.]){name}\s*=>|\bvar\s*\((?:[^()]|\([^()]*\))*\b{name}\b|\b(?:from|join|let|into)\s+(?:[\w.]+\s+)?{name}\b|\bis\s*(?:[\w.]+\s*)?\{{[^{{}}]*\}}\s*{name}\b", body):
+        return True
+    if any(re.search(rf"\b{name}\s*[,)]", m[1]) for m in LAMBDA.finditer(body)):
         return True
     found = re.findall(rf"(?<![\w.])([\w>\]?]+)\s+{name}\s*(?=[=;,)]|in\b|:)", s[span[0]:span[1]])
     return sum(x.rstrip("?") not in DOM.KEYWORDS - {"var"} | {"not", "and", "or", "when", "select", "from", "by", "on", "equals"} for x in found) > 1
@@ -448,7 +576,6 @@ def scan(root):
     dom = DOM.scan(root)
     facts = {"root": root.name, "types": {}, "methods": [], "validators": [], "events": dom["events"], "config": base["config"], "own_members": DOM.own_members(base)}
     receivers_of, work = {}, DOM.takes_work(base)
-    names = _Names(base, {x[k] for x in dom["dbsets"] for k in ("context", "entity")})
     for full, t in sorted(base["types"].items()):
         receivers = {k: v for k, v in t.get("receivers", {}).items() if v}
         receivers_of.setdefault(t["name"], receivers)
@@ -459,7 +586,9 @@ def scan(root):
                          "params": [{"name": p["name"], "type": p.get("type")} for p in m.get("params", [])]}
                         for m in t.get("methods", [])]}
     sources = [CS.Source(root, p) for p in sorted(root.rglob("*.cs")) if not CS.SKIP & set(p.relative_to(root).parts)]
+    names = _Names(base, dom["dbsets"], sources)
     for src in sources:
+        imported = [DOM._short(m[1]) for m in IMPORTED.finditer(src.struct)]
         for m in CS.TYPE_DECL.finditer(src.struct):
             if m.group("open") != "{":
                 continue
@@ -493,7 +622,7 @@ def scan(root):
                         stated.add(x["leaves"])
                 sites = _sites(src, span, receivers, own - {meth["name"]})
                 inits = _initializers(src, span)
-                hidden = lambda *part, given=_Given(src.struct, span, params, receivers, name, names) if tries or chains else None: _hidden(src, part, span, params, receivers, sites, names, given)
+                hidden = lambda *part, given=_Given(src.struct, span, params, receivers, name, names, imported) if tries or chains else None: _hidden(src, part, span, params, receivers, sites, names, given)
                 for x in sites:
                     x["args"] = [_argument(src.struct, a, params, inits, [y for y in sites if y["offset"] < x["offset"]]) for a in x["args"]]
                     for a in x["args"]:

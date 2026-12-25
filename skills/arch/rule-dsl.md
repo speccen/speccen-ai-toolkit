@@ -197,9 +197,18 @@ Some kinds have more reasons for a gap:
 | `derive` | two operations with one name have different parameters; the value is more than the result of the call, or the name gets another value in the method |
 | `reject` | a request check in a `When`, an `Unless`, a `RuleSet` or an `if`; a `throw` that a `catch` of the method can take; `[Range(1, 5)]` on a `decimal` or a `double`, because .NET rounds the value first; a pattern that .NET can stop before the end; `Now`, `Today` or `UtcNow` in a validator; a name in a validator that is also a property of the request |
 
-In a branch and in a handler, these forms count as a call that can use a component: an own method or a delegate without a
-bracket, such as `Select(Refund)`, and a delegate from a list, such as `undo.Pop()()`. A call on a `DbContext`, on a row, on a
-transaction of the context, or on a usual class of .NET cannot use one, so the rule keeps its text. The text does not show that call.
+In a branch and in a handler, these forms also count as a call that can use a component:
+
+- an own method or a delegate without a bracket, such as `Select(Refund)`, also when a variable holds it
+- a delegate from a list, such as `undo.Pop()()`
+- a property that is a component, such as `_unit.Shipping`
+
+Other code does not count, and the rule keeps its text. The text does not show that code:
+
+- a call on a `DbContext`, also of its own method, on a row, or on a transaction of the context
+- a call on a usual class of .NET
+- a property of a component that is a plain value, such as `_pricing.Rate`
+- in a `try`: each call that does not use a component by its name
 
 **What a text does not say.** A text is one rule. Another rule of the same operation can stop it before:
 
