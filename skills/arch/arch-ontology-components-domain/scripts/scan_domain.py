@@ -63,8 +63,8 @@ CASE_LABEL = re.compile(r"\b(?:case\s+(?P<val>[^:]+?)|(?P<default>default))\s*:"
 SAME_ROWS = re.compile(r"Include|ThenInclude|Where|OrderBy(?:Descending)?|ThenBy(?:Descending)?|Skip|Take|Distinct|Reverse|As(?:NoTracking\w*|Tracking|SplitQuery|"
                        r"SingleQuery|Queryable|Enumerable|AsyncEnumerable)|IgnoreQueryFilters|TagWith\w*|FromSql\w*|ConfigureAwait|"
                        r"(?:First|Single|Last|ElementAt)(?:OrDefault)?(?:Async)?|Find(?:Async)?|To(?:List|Array|HashSet)(?:Async)?")
-STATE_AGAIN = re.compile(r"\.\s*State\s*[|&^]?=(?!=)(?!\s*(?:\w+\s*\.\s*)*EntityState\s*\.\s*Modified\s*;)|\([^()]*\.\s*State\b[^()]*\)\s*=(?![=>])"
-                         r"|\bRemove(?:Range)?\s*(?:<[^;(){}]*>)?\s*\((?![\w.!\s]*\.\s*Entity\s*!?\s*\.\s*\w+\s*\))|\b(?:\w*Delete\w*|ExecuteSql\w*|Reload)(?:Async)?\s*(?:<[^;(){}]*>)?\s*\(")
+STATE_AGAIN = re.compile(r"\.\s*State\s*[|&^]?=(?!=)(?!\s*(?:\w+\s*\.\s*)*EntityState\s*\.\s*Modified\s*;)|\([^;{}]*\.\s*State\b[^;{}]*\)\s*=(?![=>])"
+                         r"|\bRemove(?:Range)?\s*(?:<[^;(){}]*>)?\s*\((?![\w.!\s]*\.\s*Entity\s*!?\s*\.\s*\w+\s*\))|\b(?:\w*Delete(?!d)\w*|ExecuteSql\w*|Reload)(?:Async)?\s*(?:<[^;(){}]*>)?\s*\(")
 EVERY_ROW = re.compile(r"(?:ToList|ToArray|AsEnumerable|Reverse|Order(?:By)?(?:Descending)?|ThenBy(?:Descending)?)\(\)")
 LIST_TYPE = re.compile(r"(?:[\w.]+\.)?(?:I?(?:ReadOnly)?(?:List|Collection|Set)|I(?:Async)?Enumerable|IQueryable|HashSet|DbSet)<\s*([\w.]+)\??\s*>|([\w.]+)\??\[\]")
 NOT_A_TYPE = {"not", "and", "or", "when", "select", "from", "by", "on", "equals", "orderby", "let", "join", "into", "with"}
@@ -474,12 +474,23 @@ class _Objects:
         if rest not in ("", "Entity"):
             return receiver
         places = [x for x in declared(self.s, self.span, name) if x[1] <= at]
+        if re.compile(gets_another_value(name)).search(self.s, places[-1][1] + 1 if places else self.span[0], at):
+            return receiver, at
         if places and depth < 5:
             value = ".".join(self._given(*places[-1]))
             m = re.fullmatch(rf"(?:[\w.]+\.)?Entry\(({IDENT}(?:\.Entity)?)\)|({IDENT}(?:\.Entity)?)", value)
             if m and value not in KEYWORDS:
                 return self.row(m[1] or m[2], places[-1][1] - 1, depth + 1)
         return name, places[-1][1] if places else 0
+
+    def given_away(self, row, at):
+        """Whether the method uses a row after an offset in a way that can give it another state: as an argument, as a
+        value, or with a method of its own."""
+        for name in {m[0] for m in re.compile(rf"(?<![\w.]){IDENT}").finditer(self.s, at, self.span[1])} - KEYWORDS:
+            for m in re.compile(rf"(?<![\w.]){name}\s*!?\s*(?:\.\s*Entity\s*!?\s*)?(?=[,;)\]}}])|(?<![\w.]){name}\s*[!?]?\s*\.\s*(?!(?:Property|Reference|Collection)\b)\w+\s*\(").finditer(self.s, at, self.span[1]):
+                if self.row(name, m.start()) == row:
+                    return True
+        return False
 
     def _given(self, type_text, end):
         """The steps of the value that a declaration gives to a variable, also with a cast or in a pattern."""
@@ -780,8 +791,7 @@ def scan(root):
                     for w in writes:
                         w["held"] = body.held.get(w["at"], set())  # the loops and the `try` blocks around it
                         w["row"] = objects.row(w["receiver"], w["at"])
-                        given = re.compile(rf"[(,]\s*{re.escape(re.split(r'[^A-Za-z0-9_]', w['receiver'])[0])}\s*[,)]")  # another method can give it another state
-                        w["gone"] = bool(w["property"] == "State" and (STATE_AGAIN.search(src.struct, w["at"], span[1]) or given.search(src.struct, w["at"], span[1])))
+                        w["gone"] = bool(w["property"] == "State" and (STATE_AGAIN.search(src.struct, w["at"], span[1]) or objects.given_away(w["row"], w["at"])))
                         if meth["name"] not in ("SaveChanges", "SaveChangesAsync", "SavingChanges", "SavingChangesAsync"):
                             w["late"] = "The code does not show that this write is always before the save." if not re.match(r"Save", meth["name"]) else \
                                 "The write is after the save."
