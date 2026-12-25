@@ -45,6 +45,17 @@ type: Index
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Six decisions, four of them binding placeholders; one standing decision is bypassed for the diagram that the Architect asked for |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Six decisions, four binding placeholders, one bypass on the request of the Architect; ready for the specification |
 
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Four-phase plan — tests, facts, model and configuration values, view with examples and documents; 8 requirements, 8 proof-1 tests at level standard |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Four-phase plan, 8 requirements, 8 proof-1 tests at level standard; no new placeholder |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — people see how an operation works from a diagram that the toolkit makes |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — read the steps of an operation in a diagram, with its rules |
+| [specification.html](./phase-04-specification/specification.html) | HTML | — | — |
+| [specification](./phase-04-specification/specification.md) | Phase | COMPLETE | The complete specification — a sequence diagram for each operation, 8 requirements |
+
 ## Files
 
 - [brief-operation-sequence-diagrams.md](./files/brief-operation-sequence-diagrams.md)
