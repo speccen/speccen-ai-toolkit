@@ -236,6 +236,13 @@ record per caller and callee.
 - **Other authorization:** endpoint set-up code, a gateway, the configuration, a check in the method, and an
   attribute of the project that inherits from `Authorize`. A listed operation can have such a protection.
 - **Calls of an own method with `this.`:** the calls in `this.Helper()` are not on the chain of its caller.
+- **Overloads of one method in a class:** the scan reads only the last one. A rule or an ignored fault in an earlier
+  overload is missing, without a line. For a call, the number of arguments selects the overload. When that is not
+  enough, the call is listed as "cannot tell".
+- **Authorization on a controller:** the layer reads the attributes of operations. The actions of a controller are no
+  operations, so their attributes give no rule and no line.
+- **What happens after a `catch`:** "ignores it and continues" is about the block only. The code after the `try`, or a
+  loop around it, can still report the failure or try again. Read the code before you call it a defect.
 - **Values traced further than one call:** an argument whose value comes from further away is no derived rule.
 - **Events raised through other methods:** methods other than `Publish`, `Send`, `AddDomainEvent` and `Raise`;
   delegates and C# events.

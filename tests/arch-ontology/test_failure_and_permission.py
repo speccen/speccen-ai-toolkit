@@ -66,15 +66,15 @@ public class OrderManager : IOrderManager
 class Run:
     """The behaviour layer of a codebase with an OrderManager that has these methods."""
 
-    def __init__(self, methods, contract=None, before_class="", before_contract="", on_method=None):
-        """`methods` has name → (return type, parameters, body); `contract` and `on_method` have name → its attributes."""
+    def __init__(self, methods, contract=None, before_class="", before_contract="", on_method=None, shared=SHARED, extra=""):
+        """`methods` has name → (return type, parameters, body); `contract` and `on_method` have name → its attributes; `extra` is more source."""
         body = "\n".join(f"    {(on_method or {}).get(n, '')}\n    public {r} {n}({p})\n    {b}" for n, (r, p, b) in methods.items())
         members = "\n".join(f"    {(contract or {}).get(n, '')}\n    {r.replace('async ', '')} {n}({p});" for n, (r, p, _) in methods.items())
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             source = root / "src"
             source.mkdir()
-            (source / "Shared.cs").write_text(SHARED, encoding="utf-8")
+            (source / "Shared.cs").write_text(shared + extra, encoding="utf-8")
             (source / "OrderManager.cs").write_text((CLASS % body).replace("public class", f"{before_class}\npublic class"), encoding="utf-8")
             (source / "IOrderManager.cs").write_text(f"namespace Shop;\n{before_contract}\npublic interface IOrderManager\n{{\n{members}\n}}\n", encoding="utf-8")
             self.contract = (source / "IOrderManager.cs").read_text(encoding="utf-8").splitlines()
@@ -178,6 +178,28 @@ class FailureTests(unittest.TestCase):
         self.assertEqual(texts(this), texts(plain))
 
 
+    # 2026-12-25.behaviour_failure_and_permission_rules/T-10
+    def test_overloads_with_different_results(self):
+        def overloads(*members):
+            """The access component with these members in place of `Save`, in this order."""
+            return SHARED.replace("    Task<Outcome<Order>> Save(Order order);\n", "".join(f"    {m};\n" for m in members)).replace(
+                "    public Task<Outcome<Order>> Save(Order order) =>", "".join(f"    public {m} => throw new NotImplementedException();\n" for m in members[1:]) + f"    public {members[0]} =>")
+        checked, quick, by_id = "Task<Outcome<Order>> Save(Order order)", "Task Save(Order order, bool quick)", "Task Save(long id)"
+        waits = "Task<Outcome<Order>> Save(Order order, CancellationToken token = default)"
+        rule = [("failure:OrderManager.Place->OrderAccess.Save@fault", "ignore")]
+        # the overloads, the call, its rules, and the words of its one line
+        cases = [((checked, quick), "_orders.Save(order, true)", [], None), ((quick, checked), "_orders.Save(order, true)", [], None),
+                 ((checked, quick), "_orders.Save(order)", rule, "does not look"), ((quick, checked), "_orders.Save(order)", rule, "does not look"),
+                 ((by_id, waits), "_orders.Save(order, token)", rule, "does not look"),
+                 ((by_id, waits), "_orders.Save(order)", [], "cannot tell"), ((checked, by_id), "_orders.Save(order.Id)", [], "cannot tell")]
+        for members, call, rules, words in cases:
+            with self.subTest(members=members, call=call):
+                run = Run({"Place": method(f"await {call};", params="Order order, CancellationToken token")}, shared=overloads(*members))
+                self.assertEqual([(r["id"], r["does"]) for r in run.rules("failure")], rules)
+                lines = run.attention("OrderManager.Place", "OrderAccess.Save")
+                self.assertEqual([words in n for n in lines], [True] if words else [], lines)
+
+
 class PermissionTests(unittest.TestCase):
     # 2026-12-25.behaviour_failure_and_permission_rules/T-4
     def test_authorization_attributes(self):
@@ -204,6 +226,23 @@ class PermissionTests(unittest.TestCase):
             self.assertIn(word, found[0])
         self.assertEqual(Run(methods).attention("no authorization"), [])
         self.assertEqual(Run(methods, contract={"Read": "[Authorize]", "Edit": "[Authorize]", "Cancel": "[AllowAnonymous]"}).attention("no authorization"), [])
+
+
+    # 2026-12-25.behaviour_failure_and_permission_rules/T-11
+    def test_missing_authorization_with_two_implementations(self):
+        methods = {n: method("await _orders.Touch(1);", params="") for n in ("Read", "Edit", "Cancel")}
+        second = ("\npublic class ArchiveManager : IOrderManager\n{\n    private readonly IOrderAccess _orders;\n    public ArchiveManager(IOrderAccess orders) { _orders = orders; }\n"
+                  + "".join(f"    public async Task {n}() {{ await _orders.Touch(2); }}\n" for n in methods) + "}\n")
+        some = {"Read": "[Authorize]", "Edit": "[Authorize]"}
+        cases = [({"contract": some, "on_method": {"Cancel": "[Authorize]"}}, ["ArchiveManager.Cancel"]),
+                 ({"contract": some}, ["ArchiveManager.Cancel", "OrderManager.Cancel"]),
+                 ({"before_class": "[Authorize]"}, ["ArchiveManager.Cancel", "ArchiveManager.Edit", "ArchiveManager.Read"]), ({}, [])]
+        for where, names in cases:
+            with self.subTest(where=where):
+                found = Run(methods, extra=second, **where).attention("no authorization")
+                self.assertEqual(sorted(n.split("`")[1] for n in found), names)
+                for n in found:
+                    self.assertIn("0 of 3" if "before_class" in where else "2 of 3", n)
 
 
 class OutputTests(unittest.TestCase):

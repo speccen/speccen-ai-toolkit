@@ -153,14 +153,23 @@ def _family(facts, name, seen=()):
     return out
 
 
-def _result_type(layer, call_ids):
-    """The name of the type that a call returns, without `Task`, its type arguments and `?`; None for a list or a tuple."""
-    for cid in call_ids:
-        text = (((layer.calls[cid].get("signature") or {}).get("returns") or {}).get("unwrapped") or "").strip()
-        m = re.fullmatch(r"([\w.]+)\s*(?:<.*>)?\s*\??", text, re.S)
-        if m:
-            return m[1].split(".")[-1]
-    return None
+def _result_types(layer, x):
+    """The names of the types that a call can return, without `Task`, type arguments and `?`: one for each result of the
+    overloads that take its number of arguments; None stands for a list or a tuple."""
+    comp, member = x["to"].split(".", 1)
+    found, count = layer.comps.get(comp, {}), len(x["site"]["args"])
+    signatures = []
+    for e in found.get("contract", []) + found.get("operations", []):
+        params = (e.get("signature") or {}).get("parameters") or []
+        many = any(p.get("modifier") == "params" for p in params)
+        needed = sum(p.get("default") is None and p.get("modifier") != "params" for p in params)
+        if e["name"] == member and needed <= count and (many or count <= len(params)):
+            signatures.append(e["signature"])
+    out = set()
+    for sig in signatures or [layer.calls[cid].get("signature") or {} for cid in x["calls"]]:
+        m = re.fullmatch(r"([\w.]+)\s*(?:<.*>)?\s*\??", ((sig.get("returns") or {}).get("unwrapped") or "").strip(), re.S)
+        out.add(m[1].split(".")[-1] if m else None)
+    return out
 
 
 def _contexts(facts):
@@ -296,7 +305,8 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
     # ---- the result types that hold a fault: the declaration shows it, or a test of the code on a result of the type
     holds = {n: None for n in facts["types"] if any(facts["types"][x].get("fault") for x in _family(facts, n))}
     for (t, name, _), x in sorted(resolved.items()):
-        tested, kind = (x["site"].get("use") or {}).get("tests"), _result_type(layer, x["calls"])
+        tested, kinds = (x["site"].get("use") or {}).get("tests"), _result_types(layer, x)
+        kind = next(iter(kinds)) if len(kinds) == 1 else None  # with more overloads, the type that the code tests is not certain
         if tested and kind and kind not in holds:
             holds[kind] = f"the code reads `{tested}` of a `{kind}` at {methods[(t, name)]['file']}:{x['site']['line']}; its declaration is not in the source"
 
@@ -461,10 +471,14 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
         # what the method does when a call fails; two ways for one call have the way in the id
         handled = []
         for x in csites:
-            use, kind = x["site"]["use"], _result_type(layer, x["calls"])
-            if kind not in holds:
+            use, kinds = x["site"]["use"], _result_types(layer, x)
+            kind = next((k for k in sorted(kinds - {None}) if k in holds), None)
+            if not kind:
                 continue
             at = f"`{here}` at {file}:{x['site']['line']}"
+            if not kinds <= set(holds):
+                attention.append(f"{at}: the scan cannot tell which overload of `{x['to']}` it calls; only some of them return a result that can hold a fault.")
+                continue
             if use["does"] == "other":
                 attention.append(f"{at}: the scan cannot tell what it does with a fault of `{x['to']}`.")
                 continue
@@ -555,7 +569,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
             stated = [{(a["name"], a["arguments"]) for a, _ in form["access"]} for form in forms.values()]
             for form in forms.values():
                 found = {a["name"] for a, _ in form["access"]}
-                contracts.setdefault(contract["name"], {})[form["at"]] = (op, found)
+                contracts.setdefault(contract["name"], {}).setdefault(comp["name"], {})[form["at"]] = (op, found)
                 for a, file in form["access"]:
                     if a["name"] != "AllowAnonymous" and "AllowAnonymous" in found:
                         continue  # the framework lets each caller in
@@ -572,12 +586,14 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                     add("permission", op, text=key,
                         governs=[{"type": "operation", "ref": op, "provenance": "inferred", "reason": ACCESS_REASON}, {"type": "component", "ref": comp["name"]}],
                         enforced_at=[_code(file, a["line"], text)], dsl={"overloads": any(x != stated[0] for x in stated)}, operation=op, **says)
-    for contract, members in contracts.items():
-        if any("Authorize" in found for _, found in members.values()):
-            count = sum(bool(found) for _, found in members.values())
-            for at, (op, found) in members.items():
-                if not found:
-                    attention.append(f"`{op}` at {at} has no authorization attribute; {count} of {len(members)} operations of `{contract}` have one.")
+    for contract, classes in contracts.items():
+        if any("Authorize" in found for members in classes.values() for _, found in members.values()):
+            for name, members in classes.items():
+                count = sum(bool(found) for _, found in members.values())
+                within = f" in `{name}`" if len(classes) > 1 else ""
+                for at, (op, found) in members.items():
+                    if not found:
+                        attention.append(f"`{op}` at {at} has no authorization attribute; {count} of {len(members)} operations of `{contract}`{within} have one.")
 
     # ---- event handler chains
     handlers = {}
