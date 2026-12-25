@@ -687,9 +687,9 @@ def write_outputs(root, doc, secrets):
     if ossie is None:
         (folder / ossie_mod.OSSIE_FILE).unlink(missing_ok=True)
     for path, text in files.items():
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))  # the same bytes on each computer
     index = ontology / "index.md"
-    index.write_text(files_mod.build_index(ontology), encoding="utf-8")
+    index.write_bytes(files_mod.build_index(ontology).encode("utf-8"))
     summaries = sorted(folder / rel for rel in markdown if not rel.startswith("tables/"))
     exported = [folder / ossie_mod.OSSIE_FILE] if ossie is not None else []
     return folder, [folder / "schema.json", *summaries, folder / "view.html", *exported, folder / "tables", index]

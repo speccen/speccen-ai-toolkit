@@ -14,18 +14,18 @@ description: "How CateringManager.Repeat behaves: 4 integration rules, 0 rules a
 
 ## Steps
 
-- calls [`CateringAccess.Find`](../../../components/harbour_events/components/CateringAccess.md) at `Managers/CateringManager.cs:72` · `failure:CateringManager.Repeat->CateringAccess.Find@fault`
-- throws when `found.IsFault` is true, at `Managers/CateringManager.cs:73` · `reject:CateringManager.Repeat#634ceb5c`
-- calls [`CateringAccess.Save`](../../../components/harbour_events/components/CateringAccess.md) at `Managers/CateringManager.cs:77` · `derive:CateringManager.Repeat->CateringAccess.Save.order` · `failure:CateringManager.Repeat->CateringAccess.Save@fault`
+- calls [`CateringAccess.Find`](../../../components/harbour_events/components/CateringAccess.md) at `Managers/CateringManager.cs:110` · `failure:CateringManager.Repeat->CateringAccess.Find@fault`
+- throws when `found.IsFault` is true, at `Managers/CateringManager.cs:111` · `reject:CateringManager.Repeat#634ceb5c`
+- calls [`CateringAccess.Save`](../../../components/harbour_events/components/CateringAccess.md) at `Managers/CateringManager.cs:115` · `derive:CateringManager.Repeat->CateringAccess.Save.order` · `failure:CateringManager.Repeat->CateringAccess.Save@fault`
 
 ## Rules triggering the behaviour
 
 | Rule | Kind | Explanation | Where | Provenance | Depends on | Statement |
 |---|---|---|---|---|---|---|
-| `failure:CateringManager.Repeat->CateringAccess.Find@fault` | failure | When `CateringAccess.Find` returns a fault, `CateringManager.Repeat` throws `InvalidOperationException`. | `Managers/CateringManager.cs:73` (declared) | declared | — | — |
-| `reject:CateringManager.Repeat#634ceb5c` | reject | `CateringManager.Repeat` throws `InvalidOperationException` when `found.IsFault` is true. Then it does not call `CateringAccess.Save`. | `Managers/CateringManager.cs:73` (declared) | declared | — | — |
-| `derive:CateringManager.Repeat->CateringAccess.Save.order` | derive | `CateringManager.Repeat` passes `found.Value! with { EventId = nextEventId }` to `CateringAccess.Save` as `order`. The caller calculates the value. | `Managers/CateringManager.cs:77` (declared) | declared | — | — |
-| `failure:CateringManager.Repeat->CateringAccess.Save@fault` | failure | When `CateringAccess.Save` returns a fault, `CateringManager.Repeat` ignores it and continues. | `Managers/CateringManager.cs:77` (declared) | declared | — | — |
+| `failure:CateringManager.Repeat->CateringAccess.Find@fault` | failure | When `CateringAccess.Find` returns a fault, `CateringManager.Repeat` throws `InvalidOperationException`. | `Managers/CateringManager.cs:111` (declared) | declared | — | — |
+| `reject:CateringManager.Repeat#634ceb5c` | reject | `CateringManager.Repeat` throws `InvalidOperationException` when `found.IsFault` is true. Then it does not call `CateringAccess.Save`. | `Managers/CateringManager.cs:111` (declared) | declared | — | — |
+| `derive:CateringManager.Repeat->CateringAccess.Save.order` | derive | `CateringManager.Repeat` passes `found.Value! with { EventId = nextEventId }` to `CateringAccess.Save` as `order`. The caller calculates the value. | `Managers/CateringManager.cs:115` (declared) | declared | — | — |
+| `failure:CateringManager.Repeat->CateringAccess.Save@fault` | failure | When `CateringAccess.Save` returns a fault, `CateringManager.Repeat` ignores it and continues. | `Managers/CateringManager.cs:115` (declared) | declared | — | — |
 
 ## Rules in the DSL
 
@@ -55,7 +55,7 @@ Rules with no DSL text:
 
 | Source | Condition or constraint | Where | Provenance |
 |---|---|---|---|
-| `reject:CateringManager.Repeat#634ceb5c` | `found.IsFault` | `Managers/CateringManager.cs:73` (declared) | declared |
+| `reject:CateringManager.Repeat#634ceb5c` | `found.IsFault` | `Managers/CateringManager.cs:111` (declared) | declared |
 
 ## Invariants in play
 

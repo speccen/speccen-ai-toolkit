@@ -49,7 +49,7 @@ def render(model):
 def write_view(folder):
     folder = pathlib.Path(folder)
     model = json.loads((folder / "components.json").read_text(encoding="utf-8"))
-    (folder / "view.html").write_text(render(model), encoding="utf-8")
+    (folder / "view.html").write_bytes(render(model).encode("utf-8"))
     return folder / "view.html"
 
 

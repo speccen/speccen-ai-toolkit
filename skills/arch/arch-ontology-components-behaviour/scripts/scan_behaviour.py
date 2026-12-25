@@ -26,6 +26,8 @@ changed. A fact is reported only where a pattern states it with certainty, at it
                          them (../../csharp_path.py), without the exits above, which have their own rule;
                          `more` on a try is the line of a `throw` or a `try` in its try block, and on a catch
                          or finally block the line of a `try` in it
+                flow     the steps of the method for a sequence diagram (scan_flow.py), with `arity`: how many
+                         arguments the method takes, at least and at most
   validators  classes based on FluentValidation's AbstractValidator<T>, with their RuleFor statements
   events      event types, handlers and raises, as scan_domain.py reads them
 """
@@ -35,6 +37,7 @@ import json
 import pathlib
 import re
 import sys
+import types
 
 HERE = pathlib.Path(__file__).resolve().parent
 SCAN_DOMAIN = HERE.parent.parent / "arch-ontology-components-domain" / "scripts" / "scan_domain.py"
@@ -62,7 +65,15 @@ def _load_domain():
     return module
 
 
+def _load_flow():
+    spec = importlib.util.spec_from_file_location("scan_flow_for_behaviour", HERE / "scan_flow.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 DOM = _load_domain()
+FLOW = _load_flow()
 CS = DOM.CS
 INVOKE = re.compile(DOM.INVOKE.pattern.replace("(?P<recv>", r"(?:this\s*\.\s*)?(?P<recv>", 1))  # also `this._orders.Save(…)`
 _skip_ws, _word_at, _chains, _squash = DOM._skip_ws, DOM._word_at, DOM._chains, DOM._squash
@@ -774,6 +785,34 @@ def _sites(src, span, receivers, own, params):
     return out
 
 
+def _arity(params):
+    """How many arguments a method takes: (at least, at most or None). The object of an extension method is no argument."""
+    params = [p for p in params if p.get("modifier") != "this"]
+    many = any(p.get("modifier") == "params" for p in params)
+    return [sum(p.get("default") is None and p.get("modifier") != "params" for p in params), None if many else len(params)]
+
+
+TOOLS = types.SimpleNamespace(CS=CS, DOM=DOM, sites=_sites, squash=_squash, arity=_arity)
+
+
+def _inherited(receivers_of, types):
+    """The fields and dependencies that a method of a class can use: also those of its base classes. The nearest one wins."""
+    def seen_by(name, below=()):
+        out = {}
+        for base in reversed(types.get(name, {}).get("bases", [])):
+            if types.get(base, {}).get("kind") not in (None, "interface") and base not in (name, *below):
+                out.update(seen_by(base, (name, *below)))
+        return {**out, **receivers_of.get(name, {})}
+    return seen_by
+
+
+def _overrides(src, meth):
+    """Whether the declaration of a method has the word `override`."""
+    name = re.compile(rf"\b{re.escape(meth['name'])}\s*(?:<[^>()]*>)?\s*\(").search(src.struct, src.lines[meth["line"] - 1])
+    before = src.struct[:name.start()] if name else ""
+    return bool(re.search(r"\boverride\b", before[max(before.rfind(c) for c in ";{}") + 1:]))
+
+
 def scan(root):
     """Every behaviour fact of the *.cs files under root."""
     root = pathlib.Path(root)
@@ -793,9 +832,15 @@ def scan(root):
                         for m in t.get("methods", [])]}
     sources = [CS.Source(root, p) for p in sorted(root.rglob("*.cs")) if not CS.SKIP & set(p.relative_to(root).parts)]
     names = _Names(base, dom["dbsets"], sources)
+    seen_by = _inherited(receivers_of, facts["types"])
+    raises = {}
+    for x in dom["events"]["raises"]:
+        raises.setdefault((x["type"], x["method"], x["file"]), []).append(x)
     for src in sources:
         imported = [DOM._short(m[1]) for m in IMPORTED.finditer(src.struct)]
         for m in CS.TYPE_DECL.finditer(src.struct):
+            if m.group("name") in facts["types"] and "abstract" in m.group("mods").split():
+                facts["types"][m.group("name")]["abstract"] = True
             if m.group("open") != "{":
                 continue
             name = m.group("name")
@@ -870,7 +915,11 @@ def scan(root):
                     for b in x["branches"]:
                         use, this, b["other"] = hidden(b["start"], b["end"])
                         b["hidden"] = min((line for line in (use, this) if line), default=None)
-                facts["methods"].append({"type": name, "method": meth["name"], "file": src.rel, "line": meth["line"],
+                last = src.line(span[1])
+                flow = FLOW.Flow(src, meth, name, seen_by(name), own, facts["types"], work, TOOLS).steps(
+                    exits, chains, tries, [x for x in raises.get((name, meth["name"], src.rel), []) if meth["line"] <= x["line"] <= last])
+                facts["methods"].append({"type": name, "method": meth["name"], "flow": flow, "arity": _arity(meth["params"]), "overrides": _overrides(src, meth),
+                                         "takes": [DOM._short((FLOW.inner_type(p.get("type"))[0] or "").rstrip("?")) for p in meth["params"] if p.get("modifier") != "this"], "file": src.rel, "line": meth["line"],
                                          "public": meth.get("public", False), "params": [p["name"] for p in meth["params"]],
                                          "locals": DOM._locals(src, span, meth["params"]),
                                          "sites": sites, "chains": chains, "exits": exits, "tries": tries})

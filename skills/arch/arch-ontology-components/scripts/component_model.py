@@ -721,6 +721,8 @@ def summary_page(model):
             notes.append(f"- Entity without a table: [`{m['name']}`]({_model_href(model, m['name'], 0)}) → `{m.get('schema')}.{m.get('table')}` is not in `schema.json`.")
     for s in model["stale_certifications"]:
         notes.append(f"- Stale certification: `{s}` is in `certified.json` but no longer in the code.")
+    if model.get("configuration_values_left_out"):
+        notes.append(f"- {model['configuration_values_left_out']}")
     lines += (notes or ["Nothing."]) + [""]
     if model["config_keys"]:
         lines += ["## Configuration keys", "", "Key names only; values are never recorded.", "",

@@ -92,11 +92,10 @@ def write_layer(onto, model, secrets):
     onto = pathlib.Path(onto)
     folder = onto / "components" / _slug(model["codebase"])
     files = {"components.json": model_mod.render(model), **model_mod.pages(model), "view.html": view_mod.render(model)}
-    fragments = secret_fragments(secrets)
+    values, fragments = _load(HERE.parent.parent / "config_values.py", "config_values"), secret_fragments(secrets)
     for rel, text in files.items():
-        for frag in fragments:
-            if frag in text:
-                raise Fail(f"{rel} would contain a configuration value; nothing was written", 4)
+        if values.found(text, fragments):
+            raise Fail(f"{rel} would contain a configuration value; nothing was written. If a name that you gave is also a configuration value, give another `--name`", 4)
     for sub in ("components", "models"):
         (folder / sub).mkdir(parents=True, exist_ok=True)
         for page in (folder / sub).glob("*.md"):
@@ -105,9 +104,9 @@ def write_layer(onto, model, secrets):
     written = []
     for rel, text in files.items():
         path = folder / rel
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))  # the same bytes on each computer
         written.append(path)
-    (onto / "index.md").write_text(index_mod.build_index(onto), encoding="utf-8")
+    (onto / "index.md").write_bytes(index_mod.build_index(onto).encode("utf-8"))
     return written + [onto / "index.md"]
 
 
@@ -167,7 +166,12 @@ def main(argv=None):
             raise Fail(f"no C# types found under {source}", 2)
         model = model_mod.build(facts, taxonomy, name, schema=schema, certified=certified,
                                 classification=classification, data_store=store)
-        written = write_outputs(root, model, set(facts["config"]["values"]))
+        secrets = set(facts["config"]["values"])
+        values = _load(HERE.parent.parent / "config_values.py", "config_values")
+        model = values.left_out(model, secret_fragments(secrets), keep=("codebase", "data_store"))
+        if values.places(model):
+            model["configuration_values_left_out"] = values.note(values.places(model))
+        written = write_outputs(root, model, secrets)
     except Fail as e:
         print(f"error: {e}", file=sys.stderr)
         return e.code

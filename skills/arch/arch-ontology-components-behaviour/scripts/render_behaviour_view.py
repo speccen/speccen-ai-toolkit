@@ -2,8 +2,8 @@
 """The behaviour layer's view.html: one self-contained page rendered in Python (no JavaScript, no network).
 
 It uses the design tokens of the domain view (render_domain_view.py, loaded by path), at the full width of the
-window. An operation index, then one card per operation: the business sentences of its rules, the state changes
-of its steps, one line per rule, the entry checks, the steps as a call tree, and the rules and constraints in
+window. An operation index, then one card per operation: its sequence diagram (render_sequence.py), the business
+sentences of its rules, the state changes of its steps, one line per rule, the entry checks, the steps as a call tree, and the rules and constraints in
 play. Then the rule tables by kind, each rule in two columns: STE and the rule DSL. Every name links to the view of the layer that owns it (ontology_links.py),
 but only when that view exists: `targets` maps a layer to the relative path of its view.
 """
@@ -28,7 +28,8 @@ def _load(path, name):
 
 DOMAIN_VIEW = _load(HERE.parent.parent / "arch-ontology-components-domain" / "scripts" / "render_domain_view.py", "render_domain_view_for_behaviour")
 LINKS = _load(HERE.parent.parent / "ontology_links.py", "ontology_links_for_behaviour_view")
-STYLE = DOMAIN_VIEW.STYLE + """
+SEQUENCE = _load(HERE / "render_sequence.py", "render_sequence_for_behaviour_view")
+STYLE = DOMAIN_VIEW.STYLE + SEQUENCE.STYLE + "".join(f".seq .k-{k} rect{{fill:var(--k-{k}-soft)}}.seq .k-{k} text{{fill:var(--k-{k})}}" for k in KIND_TITLES) + """
 :root{--k-gate:#1f5fbf;--k-gate-soft:#e0eafa;--k-route:#7340b0;--k-route-soft:#eee4f8;--k-reject:#b1281f;--k-reject-soft:#f8e1df;
 --k-sequence:#0b7a75;--k-sequence-soft:#dcf1ef;--k-derive:#9a6100;--k-derive-soft:#fbeed8;--k-failure:#b8146b;--k-failure-soft:#fbe0ee;--k-permission:#4a5768;--k-permission-soft:#e4e8ee;--k-state:#2c7a4b;--k-state-soft:#e1f1e7}
 @media (prefers-color-scheme:dark){:root{--k-gate:#7fb0f5;--k-gate-soft:#15263d;--k-route:#c39cf0;--k-route-soft:#271a38;--k-reject:#f07c72;--k-reject-soft:#321816;
@@ -48,8 +49,8 @@ a{color:var(--accent)}a.plain{color:inherit;text-decoration:none}a.plain:hover{t
 .index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .index div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px}
 .index ul{margin:4px 0 0;padding-left:18px}
-.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,620px),1fr));gap:16px;align-items:start}
-.op{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:8px;scroll-margin-top:12px}
+.ops{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.op{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;scroll-margin-top:12px}
 .op:target,tr:target,figure:target,div:target{outline:2px solid var(--accent);outline-offset:2px}
 .op h3{margin:0}.op h4{margin:6px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .oplinks{font-size:13px;color:var(--muted)}.oplinks a{margin-right:10px}
@@ -154,7 +155,7 @@ def _tree(ctx, steps):
                          + "".join(f"<li>{ctx.method(x)}</li>" for x in stops) + "</ul></details>")
         else:
             head = f"publishes <code>{_e(s['event'])}</code> → {ctx.method(s['handler'])}"
-        items.append(f"<li>{head} {marks}{_changes(ctx, s)}{src}{extra}{_tree(ctx, s.get('steps', []))}</li>")
+        items.append(f"<li>{head} {marks}{_changes(ctx, s)}{src}{extra}{' (its steps are above)' if s.get('repeated') else ''}{_tree(ctx, s.get('steps', []))}</li>")
     return "<ul class='tree'>" + "".join(items) + "</ul>"
 
 
@@ -189,6 +190,18 @@ def _in_play(ctx, o):
     return "".join(parts)
 
 
+def _diagram(ctx, o):
+    """The sequence diagram of an operation, or a sentence when the scan found no step."""
+    def mark(rid):
+        kind = rid.split(":", 1)[0]
+        return LINKS.href("", "r", rid), KIND_MARK.get(kind, kind), f"k-{kind}"
+
+    svg = SEQUENCE.diagram(ctx.model, o, mark, lambda rid: ((ctx.by_id.get(rid) or {}).get("statement") or {}).get("text"))
+    if not svg:
+        return "<h4>Sequence</h4><p class='reach'>The scan found no step for this operation. The code can have a call in a form that the scan does not read.</p>"
+    return f"<h4>Sequence</h4><figure class=\"seq\" data-operation=\"{_e(o['id'])}\">{svg}</figure>"
+
+
 def _card(ctx, o):
     rules = [ctx.by_id[i] for i in o["rules"] if i in ctx.by_id]
     entry = [r for r in rules if _is_entry(r)]
@@ -201,6 +214,7 @@ def _card(ctx, o):
     statements = [r["statement"]["text"] for r in rules if r.get("statement")]
     if statements:
         parts.append(f"<p class='prose statement'>{' '.join(_text(s) for s in statements)}</p>")
+    parts.append(_diagram(ctx, o))
     changes, seen = [], set()
     for s in _all_steps(o["steps"]):
         for ch in s.get("state_changes", []):
@@ -272,7 +286,8 @@ def render(model, targets=None):
              f"<div class='eyebrow'>speccen · system ontology · behaviour layer · {_e(model['codebase'])}</div>",
              f"<h1>Behaviour — {_e(model['codebase'])}</h1>",
              "<p class='lead'>How each operation behaves: the business rules that control how one component calls the next, "
-             "and the states that the calls change. The tables give each rule in Simplified Technical English and in the rule DSL. Select a name to open it in the view of its own layer.</p>",
+             "and the states that the calls change. The diagram of an operation reads from top to bottom: an arrow is a call, a box with a point on each side is a test, "
+             "and the column on the right shows where a method stops. A red box is a problem: a fault that nobody looks at. The tables give each rule in Simplified Technical English and in the rule DSL. Select a name to open it in the view of its own layer.</p>",
              f"<div class='facts'>{''.join(facts)}</div>", f"<div class=\"legend\">{''.join(legend)}</div>",
              f"<nav class='toc'>{''.join(toc)}{other}</nav>", "</header>"]
     n = 1

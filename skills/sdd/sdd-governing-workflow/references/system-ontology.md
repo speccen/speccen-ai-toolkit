@@ -52,7 +52,7 @@ behaviour layer, the integration rules that drive how components call each other
     │                                     that trigger them, the conditions and constraints, the
     │                                     domain rules and data-store constraints in play
     ├── behaviour.json                    the full model, for scripts (rules in speccen.ontology.rules/1)
-    ├── view.html                         operation cards for people — never read by a phase
+    ├── view.html                         operation cards with sequence diagrams, for people — never read by a phase
     └── certified.json, proposals.json    the person's confirmations and the agent's proposals
 ```
 

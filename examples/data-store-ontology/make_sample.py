@@ -167,7 +167,7 @@ def build(out):
     doc = ins.build_document("postgresql", "PostgreSQL 17.2", "harbour_events", ins.normalise(objs), [])
     folder = pathlib.Path(out) / "data-stores" / files.snake(doc["database"])
     (folder / "tables").mkdir(parents=True, exist_ok=True)
-    (folder / "schema.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (folder / "schema.json").write_bytes((json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     files.regenerate(out)          # summary, table pages and index, from schema.json
     view.write_view(folder)        # view.html
     return folder

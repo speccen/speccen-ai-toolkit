@@ -7,7 +7,7 @@ description: "State rules of harbour_events: lifecycles, transitions, invariants
 
 # Domain — `harbour_events`
 
-2 entities with state · 2 state properties · 23 rules · 2 need attention. Rule format `speccen.ontology.rules/1` (see `skills/arch/rule-model.md`). Read from `components.json` with SHA-256 `bed1e6d4d75175484d7b9a074d405674c07c565934e199108352b3c6975af0c4`.
+2 entities with state · 2 state properties · 23 rules · 2 need attention. Rule format `speccen.ontology.rules/1` (see `skills/arch/rule-model.md`). Read from `components.json` with SHA-256 `373ed1989dc40cc478fa09c3316448b7e553043b4d4b8b89d343067e499d979e`.
 
 Facts, not verdicts: every rule lists where it is enforced and how that is known (`declared`, `inferred`, `certified`). A statement is the agent's sentence and stays `inferred` until the person certifies the rule. The fenced blocks give the same rules in the rule DSL (see `skills/arch/rule-dsl.md`).
 

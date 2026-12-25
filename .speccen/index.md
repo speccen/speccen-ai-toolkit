@@ -29,6 +29,7 @@ type: Index
 - [behaviour-ontology-navigation](./features/2026-12-20.behaviour_ontology_navigation/node.md) — active
 - [Rule DSL column](./features/2026-12-24.rule_dsl_column/node.md) — active
 - [Behaviour failure and permission rules](./features/2026-12-25.behaviour_failure_and_permission_rules/node.md) — active
+- [Operation sequence diagrams](./features/2026-12-25.operation_sequence_diagrams/node.md) — active
 
 ## Decisions
 - [Searches share the phase's `model` tier — no separate search key](./decisions/2026-11-05.code_search_tier.md) — active
@@ -167,6 +168,7 @@ type: Index
 - [A failure rule comes only from a closed list of code forms; a second way to handle the same call gets a hash of the handling](./decisions/2026-12-25.failure_rules_from_certain_forms.md) — active
 - [Authorize states user.IsAuthenticated or a role test with the outcome NotAuthorized; AllowAnonymous is allow Anyone; a policy has a gap](./decisions/2026-12-25.authorization_attributes_as_permission.md) — active
 - [The components scanner changes one time, so that it reads an attribute on the line of its method](./decisions/2026-12-25.components_scanner_reads_one_line_attributes.md) — active
+- [The behaviour view draws the sequence diagram of an operation itself](./decisions/2026-12-25.behaviour_view_draws_the_sequence.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active

@@ -1038,7 +1038,7 @@ console.log(JSON.stringify(out));""")
         self.assertNotIn("Click an operation", page)
         sample = json.loads(SAMPLE_JSON.read_text(encoding="utf-8"))
         mc = sample.get("method_chains") or {}
-        self.assertEqual(len(mc), 45)
+        self.assertEqual(len(mc), 48)
         self.assertLessEqual({"BookingAccess.AssignSeats", "EventAccess.FreeSeats"},
                              set((mc.get("SeatingEngine.Assign") or {}).get("reaches", [])))
         maker = load(SAMPLE / "make_sample.py", "components_make_sample_sidebar")
