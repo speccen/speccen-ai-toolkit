@@ -18,7 +18,7 @@ The intent is in the [Phase 04 seed](../phase-04-specification/doc-executive.md)
 - Risk closed: a rule text can have more than one meaning.
 - Risk closed: there is no common form to compare two rules. The comparison itself is a later step.
 - Risk accepted: some conditions have no formal text. The rule says why.
-- Risk accepted: seven reviews found and closed many wrong texts. Six less usual forms are still open. They are in the pull request.
+- Risk accepted: eight reviews found many wrong texts, and all of them are corrected. A rare form of code can still give a wrong text.
 
 ## What It Unblocks
 - A comparison of the rules that the system has with the rules that the business wants.

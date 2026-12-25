@@ -15,9 +15,9 @@ description: "Technical reference of the rule DSL column: a formal text next to 
 
 Each business rule of the system ontology now has a formal text next to its plain sentence. When the toolkit is not sure, the rule says why it has no formal text.
 
-**Facts:** 46 planned tests, all pass; 184 mutants, all killed; 38 / 40 example rules with a DSL text; 7 reviews; the last: approved, with open findings; commit range of code and tests a3074a8..072ed15.
+**Facts:** 54 planned tests, all pass; 257 mutants, all killed; 38 / 40 example rules with a DSL text; 8 reviews; the last: approved; commit range of code and tests a3074a8..0d55847.
 
-**Not yet true for all code:** six less usual or rare forms give a wrong text. The decisions are not reviewed. See Known limits.
+**Status:** A DSL text can be wrong. The toolkit reads C# as text and is not a compiler. Tests and reviews can find wrong texts, but they cannot prove that there are none. The known wrong forms are corrected, except two very unusual ones. Compare a text with the code before an important decision. See Known limits.
 
 Specification: [specification.html](./specification.html)
 
@@ -43,7 +43,7 @@ call BillingManager.Invoice
 
 Conditions and values are CEL (Common Expression Language), a public standard. Only the statements are our own.
 
-The promise is: a DSL text is never wrong. **The promise does not hold for six less usual or rare forms of C#.** [Known limits](#what-is-wrong-missing-or-slow) shows each one.
+The rule is: a form that the toolkit does not know gives a gap. A text can still be wrong. [Known limits](#what-is-wrong-missing-or-slow) shows what is known.
 
 ## Where the change lives
 
@@ -295,15 +295,15 @@ The layers load the shared modules by path and call the functions below. These a
 
 ## Key decisions and rejected alternatives
 
-No decision here is settled. A delegate made all of them. All 52 delegated decisions are `DELEGATED`. All 9 ADRs are `PENDING`. The Architect can adopt or override each one.
+The Architect reviewed these decisions. All 9 ADRs are decided, and 44 delegated decisions are adopted. Eight small decisions are still `DELEGATED`: DD-1, DD-2, DD-10, DD-11, DD-12, DD-15, DD-16 and DD-52.
 
 The records name each alternative. Where a record gives no reason against it, the second column is the reading of this reference.
 
 ### A rule has `dsl` or `dsl_gap`
 
-Delegated decision DD-4: **DELEGATED**, not reviewed (material, unconfirmed). ADR dsl_or_dsl_gap: **PENDING**.
+Delegated decision DD-4: **ADOPTED**. ADR dsl_or_dsl_gap: **DECIDED**.
 
-Proposed: two optional keys. A generated rule has exactly one of the two.
+Decided: two optional keys. A generated rule has exactly one of the two.
 
 | Alternative that was not taken | Why not (reading of this reference) |
 |---|---|
@@ -314,9 +314,9 @@ Proposed: two optional keys. A generated rule has exactly one of the two.
 
 ### Four statements for the state kinds
 
-Delegated decision DD-5: **DELEGATED**, not reviewed (material, unconfirmed). ADR statements_for_state_kinds: **PENDING**.
+Delegated decision DD-5: **ADOPTED**. ADR statements_for_state_kinds: **DECIDED**.
 
-Proposed: `states`, `show`, `index` and `depends on`. The brief permits an additive extension of the grammar.
+Decided: `states`, `show`, `index` and `depends on`. The brief permits an additive extension of the grammar.
 
 | Alternative that was not taken | Why not (reading of this reference) |
 |---|---|
@@ -327,9 +327,9 @@ Proposed: `states`, `show`, `index` and `depends on`. The brief permits an addit
 
 ### An own checker for a part of CEL
 
-Delegated decision DD-7: **DELEGATED**, not reviewed (material, unconfirmed). ADR own_cel_checker: **PENDING**.
+Delegated decision DD-7: **ADOPTED**. ADR own_cel_checker: **DECIDED**.
 
-Proposed: an own parser in `rule_dsl.py`. Recorded results of the official parser are a test fixture.
+Decided: an own parser in `rule_dsl.py`. Recorded results of the official parser are a test fixture.
 
 | Alternative that was not taken | Why not (reading of this reference) |
 |---|---|
@@ -340,9 +340,9 @@ Proposed: an own parser in `rule_dsl.py`. Recorded results of the official parse
 
 ### Missing values
 
-Delegated decision DD-8: **DELEGATED**, not reviewed (material, unconfirmed). ADR missing_values_in_the_dsl: **PENDING**.
+Delegated decision DD-8: **ADOPTED**. ADR missing_values_in_the_dsl: **DECIDED**.
 
-Proposed: a text from a SQL check ends with `unknown: skip` when a column can be missing. A C# text has no such line.
+Decided: a text from a SQL check ends with `unknown: skip` when a column can be missing. A C# text has no such line.
 
 | Alternative that was not taken | Why not (reading of this reference) |
 |---|---|
@@ -353,22 +353,22 @@ Proposed: a text from a SQL check ends with `unknown: skip` when a column can be
 
 ### The conversion never guesses
 
-Delegated decision DD-9: **DELEGATED**, not reviewed (material, unconfirmed). ADR conversion_never_guesses: **PENDING**.
+Delegated decision DD-9: **ADOPTED**. ADR conversion_never_guesses: **DECIDED**.
 
-Proposed: a closed list of forms. All other forms give a gap that names the form. Only `!x`, `==` and `!=` are turned around.
+Decided: a closed list of forms. All other forms give a gap that names the form. Only `!x`, `==` and `!=` are turned around.
 
 | Alternative that was not taken | Why not (reading of this reference) |
 |---|---|
 | Convert by the most likely meaning | A wrong text looks the same as a right text. |
 | Keep the raw text inside the DSL | The checker and a comparison could not read it. |
 
-**Verdict:** Required for correctness. The aim is not fully reached: F-7.1 to F-7.6 give wrong texts.
+**Verdict:** Required for correctness. The reviews found forms that broke it; they are corrected.
 
 ### Facts that keep a text exact
 
-Delegated decision DD-13: **DELEGATED**, not reviewed (material, unconfirmed). ADR facts_that_keep_a_text_exact: **PENDING**.
+Delegated decision DD-13: **ADOPTED**. ADR facts_that_keep_a_text_exact: **DECIDED**.
 
-Proposed: additive keys, only where they apply. No id changes. Where the facts still do not hold the full condition, the rule has a gap.
+Decided: additive keys, only where they apply. No id changes. Where the facts still do not hold the full condition, the rule has a gap.
 
 | Alternative that was not taken | Why not (reading of this reference) |
 |---|---|
@@ -379,9 +379,9 @@ Proposed: additive keys, only where they apply. No id changes. Where the facts s
 
 ### Read the statements of a method
 
-Delegated decision DD-18: **DELEGATED**, not reviewed (marked not material). No ADR: local.
+Delegated decision DD-18: **ADOPTED**. No ADR: local.
 
-Proposed: a small parser reads the statements of the method body. A `case` section sees only its own statements.
+Decided: a small parser reads the statements of the method body. A `case` section sees only its own statements.
 
 | Alternative that was not taken | Why not (reading of this reference) |
 |---|---|
@@ -391,7 +391,7 @@ Proposed: a small parser reads the statements of the method body. A `case` secti
 
 ## Deviations from the plan
 
-There are five deviations. All have the reach `local`. The delegate approved all of them; the Architect did not review them. The full records are in the implementation phase.
+There are five deviations. All have the reach `local`. The delegate approved them, and the Architect adopted the decisions behind them. The full records are in the implementation phase.
 
 | # | Planned | What was done, and why | Decision |
 |---|---|---|---|
@@ -403,11 +403,11 @@ There are five deviations. All have the reach `local`. The delegate approved all
 
 ## How it was proven, and what the reviews found
 
-The plan has 46 tests, T-1 to T-46, in `tests/arch-ontology/test_rule_dsl.py`. All 46 pass. The record shows 184 of 184 mutants killed. Review 7 ran all 197 tests of `tests/arch-ontology`: all passed.
+The plan has 54 tests, T-1 to T-54, in `tests/arch-ontology/test_rule_dsl.py`. All 54 pass. The record shows 257 of 257 mutants killed. All 205 tests of `tests/arch-ontology` pass.
 
 Each planned test was red first. Some inputs that came later in a test were not seen red first. The implementation record names them.
 
-### The seven reviews
+### The eight reviews
 
 | Review | High | Medium | Low | Info | What the repair after it did | Tests |
 |---|---|---|---|---|---|---|
@@ -417,26 +417,23 @@ Each planned test was red first. Some inputs that came later in a test were not 
 | 4 | 1 | 2 | 1 | 0 | filtered lists and save hooks | T-38 to T-41 |
 | 5 | 1 | 1 | 3 | 1 | an index no longer stops the scan; kept rows | T-42 to T-45 |
 | 6 | 1 | 1 | 2 | 1 | a lambda after `=>` no longer stops the scan | T-46 |
-| 7 | 0 | 3 | 4 | 0 | no repair: APPROVED | — |
+| 7 | 0 | 3 | 4 | 0 | the end of a branch, calls in a handler, a check of the value of a variable | T-47 to T-50 |
+| 8 | 0 | 3 | 4 | 0 | names of own code without a bracket, usual code next to a call, lambda parameters | T-51 to T-54 |
 
 The counts are the findings of each review report. No review found a CRITICAL finding. The full reports are in the retrospective.
 
-The Architect did not review the draft pull request yet.
+The Architect asked for the repairs after the reviews 7 and 8. After the last repair, a separate check looked at only that repair. The Architect then ended the search: more rounds cannot prove that no text is wrong. The pull request is still a draft.
 
 ## What is wrong, missing or slow
 
-**A DSL text can be wrong for the six forms below.** They are open. All six are older than the last repair. Review 7 reproduced each one.
+**Two notes stay open.** They are about very unusual inputs, and the reviews ask for no change.
 
-| Finding | One-line example | What the text says | Truth in the code |
+| Finding | Example | What the text says | Truth in the code |
 |---|---|---|---|
-| F-7.1 (medium) | `string x = order.Name?.Trim(), y = b ?? throw new InvalidOperationException();` | `require x != null` | `x` can be null; `y` has the check |
-| F-7.2 (medium) | `catch (PaymentFailedException) { await _mail.Send(1); await this._orders.Cancel(1); throw; }` | the handler has no cancel | the order is cancelled |
-| F-7.3 (medium) | `else try { await _audit.Log(1); } catch (Exception) { order.Total = 1; } await _reviews.Flag(1);` | `ReviewAccess.Flag` is in the `other` branch | the call always occurs |
-| F-7.4 (low) | `case 1: var v = a ? default : order.Id; await _mail.Send(v); break;` | `other:` sends the mail | `case 1` sends the mail |
-| F-7.5 (low) | `else if (other) await _reviews.Flag(1);` | `other: call ReviewAccess.Flag`, which reads as “all other cases” | only when the variable `other` is true |
-| F-7.6 (low) | `} #region rest` (on its own line) before `else { await _shipping.Ship(1); }` | a route without `other` | shipping occurs in the other cases |
+| F-5.6 (information) | two checks with the same text and a new value between them, on one line; a SQL column with the name `"true"`; a cast of a number in SQL | the event has no second condition; `true == 1`; the cast is not in the text | the code has them |
+| F-6.5 (information) | a class that overrides only `SaveChanges()`; a condition such as `e.State == EntityState.Deleted \|\| _force` | `on Order.save`; `on Order.delete` | the other save method does not run this code; a normal update can also set the flag |
 
-Full inputs and places are in review 7. Review 7 also records F-7.7: the tests do not have these inputs.
+The findings F-7.1 to F-7.7 and F-8.1 to F-8.5 are corrected. The inputs are now in the tests T-47 to T-54. See review 7 and review 8.
 
 ### What a text does not say
 
@@ -472,13 +469,13 @@ The first figure is for a whole codebase. The second is for single large files. 
 |---|---|
 | [specification.html](./specification.html) | what the change set out to build: 12 requirements and their scenarios |
 | decisions.md | 52 delegated decisions and the fence records |
-| adrs/ | 9 ADRs, all pending |
-| phase-05 | what was built, six repairs, deviations, test runs |
-| phase-07 | seven reviews |
+| adrs/ | 9 ADRs, all decided |
+| phase-05 | what was built, eight repairs, deviations, test runs |
+| phase-07 | eight reviews |
 | phase-06 | audience documents and results |
-| [test-register.md](./test-register.md) | the 46 tests and their state |
+| [test-register.md](./test-register.md) | the 54 tests and their state |
 | `skills/arch/rule-dsl.md`, `rule-model.md` | the grammar, the conversion, the limits and the record format |
 | `skills/arch/rule_dsl.py`, `rule_dsl_text.py`, `csharp_path.py` | the checker, the writer, the statement reader |
 | `examples/components-domain-ontology/`, `components-behaviour-ontology/` | the example output with two columns |
 
-Commits: base `a3074a8`; the last commit with a change to code or tests is `072ed15`.
+Commits: base `a3074a8`; the last commit with a change to code or tests is `0d55847`.

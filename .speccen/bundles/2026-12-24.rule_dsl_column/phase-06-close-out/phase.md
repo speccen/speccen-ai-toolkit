@@ -31,7 +31,7 @@ description: Working notes of the close-out, the binding check and the graduatio
 
 Binding decisions: 9 · ADRs: 9 (decided 9, pending 0)
 
-Every binding decision has a placeholder ADR. The Architect did not decide one yet.
+Every binding decision has an ADR. The Architect decided all nine in the review round.
 
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
@@ -58,5 +58,5 @@ Decided in the review round (question R/5, log.md 2026-12-25 08:12): 06/1 to 06/
 
 | # | Item |
 |---|---|
-| 06/13 | [F-7.1 to F-7.7 \| Six less usual forms of code give a text that is not exact, and no test has them] → [report](../phase-07-retrospective/retrospective-7.md) |
-| 06/14 | [O-1 to O-14 \| Defects that are older than this change] → pull request description |
+| 06/13 | [F-7.1 to F-8.7 \| The findings of the reviews 7 and 8] → corrected in the repairs 7 and 8 → [reviews](../phase-07-retrospective/summary.md) |
+| 06/14 | [O-1 to O-14 \| Defects that are older than this change] → planned as a separate change; O-13 first → pull request description |

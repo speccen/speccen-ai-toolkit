@@ -36,4 +36,4 @@ The intent is in the [Phase 04 seed](../phase-04-specification/doc-business.md).
 - The toolkit does not find the five new kinds of rule yet. It only has a format for them.
 - The toolkit does not hold rules that a person wants. It holds only rules that the code has.
 - There is no diagram of a rule yet.
-- In six less usual forms of code the formal text can still be wrong. The pull request lists them.
+- The formal text comes from reading the code as text. It can be wrong. Compare it with the code before an important decision.

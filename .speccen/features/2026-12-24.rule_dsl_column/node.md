@@ -5,7 +5,7 @@ work-kind: feature
 status: active
 evidence: confirmed
 created: 2026-12-25T06:28:16Z
-updated: 2026-12-25T08:13:11Z
+updated: 2026-12-25T11:41:01Z
 date: 2026-12-25T06:28:16Z
 touches: [system-ontology, arch-ontology-components-domain, arch-ontology-components-behaviour, arch-ontology-components, governing-workflow, readme]
 produced: [2026-12-24.rule_dsl_modules, 2026-12-24.dsl_or_dsl_gap, 2026-12-24.statements_for_state_kinds, 2026-12-24.five_new_rule_kinds, 2026-12-24.own_cel_checker, 2026-12-24.missing_values_in_the_dsl, 2026-12-24.conversion_never_guesses, 2026-12-24.facts_that_keep_a_text_exact, 2026-12-24.grammar_details_of_the_rule_dsl, 2026-12-24.list_the_certain_forms, 2026-12-24.keep_certainty_next_to_the_fact]
@@ -24,7 +24,7 @@ reference: ./reference.html
 |     | Info |
 | --- | --- |
 | **What** | Each rule of the domain layer and the behaviour layer has a second text next to its STE sentence: a text in the rule DSL with conditions in a part of CEL, or a sentence that says why there is none. The rule model has five new kinds: `failure`, `transaction`, `permission`, `limit` and `correction`; the scanners do not find them yet |
-| **Outcome** | 46 tests green, 184 mutants killed; 38 of the 40 example rules have a text. The seventh review approved the change with 3 medium and 4 low findings: six less usual forms of C# still give a text that is not exact |
+| **Outcome** | 54 tests green, 257 mutants killed; 38 of the 40 example rules have a text. Eight reviews: the last one found no critical or high finding, and all findings that needed work are corrected. A text can still be wrong: the scanner is not a compiler |
 | **Decided** | review round 2026-12-25 ("yes to all"): 9 ADRs decided as proposed, 44 delegated decisions adopted; 9 decisions and 2 lessons graduated, 1 lesson kept local |
 | **Touches** | system-ontology, arch-ontology-components-domain, arch-ontology-components-behaviour, arch-ontology-components, governing-workflow, readme |
 | **Origin bundle** | bundles/2026-12-24.rule_dsl_column (disposable; this node is the durable residue) |

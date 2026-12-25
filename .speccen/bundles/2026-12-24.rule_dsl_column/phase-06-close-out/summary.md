@@ -3,7 +3,7 @@ type: Summary
 phase: "06 — Close-out"
 status: COMPLETE
 phase_file: ./phase.md
-description: Each rule of both layers has a formal text or a reason why not; 9 ADRs and the graduation proposal wait for the Architect
+description: Each rule of both layers has a formal text or a reason why not; 9 ADRs decided; 9 decisions and 2 lessons in the durable store
 ---
 
 # Phase 06 Summary — Close-out
@@ -14,7 +14,7 @@ description: Each rule of both layers has a formal text or a reason why not; 9 A
 
 **Work completed:** the rule model has five new kinds, and each rule of the domain and behaviour layers has a DSL text next to its STE sentence.
 
-**Outcome:** 38 of the 40 example rules have a text, the other 2 say why not; 46 tests pass and 184 mutants are killed. Six less usual forms of C# still give a text that is not exact → [review 7](../phase-07-retrospective/retrospective-7.md)
+**Outcome:** 38 of the 40 example rules have a text, the other 2 say why not; 54 tests pass and 257 mutants are killed; eight reviews, and all findings that needed work are corrected → [reviews](../phase-07-retrospective/summary.md)
 
 **Audience documents (expansion seeds — not for verbatim external sharing):**
 - Executive → [doc-executive.md](./doc-executive.md)
@@ -23,7 +23,7 @@ description: Each rule of both layers has a formal text or a reason why not; 9 A
 
 **Deviations:** 5, all local → [detail](../phase-05-implementation/phase.md#deviations)
 
-**Delegated decisions:** 51 → [decisions.md](../decisions.md)
+**Delegated decisions:** 52, of which 44 adopted → [decisions.md](../decisions.md)
 
 **Binding decisions:** 9 · ADRs: 9 (decided 9, pending 0) → [ADRs](../index.md)
 
@@ -49,3 +49,14 @@ Self-check: done — 0 corrections.
 | 10 | Feature node, index and timeline | pass | [node](../../../features/2026-12-24.rule_dsl_column/node.md) | n/a — bundle-internal |
 | 11 | Test register | pass | `sync --final`: `ok`, exit 0; copied to the feature folder | n/a — self-check |
 | 12 | No code changed | pass | `git diff 072ed15 -- skills tests examples` is empty | n/a — self-check |
+
+## Self-check — after the review round
+
+The gate check above is of the end of the factory run. After the review round and the repairs 7 and 8:
+
+| # | Item | Result | Evidence |
+|---|---|---|---|
+| 1 | ADRs and graduation | pass | 9 decided; 9 decisions and 2 lessons promoted |
+| 2 | Audience documents say the present state | pass | [technical](./doc-technical.md), [business](./doc-business.md), [executive](./doc-executive.md) |
+| 3 | Stored copies are the same as the bundle | pass | specification, test register and reference in the [feature folder](../../../features/2026-12-24.rule_dsl_column/node.md) |
+| 4 | No code changed after 0d55847 | pass | `git diff 0d55847 -- skills tests examples` shows only one paragraph of text in `rule-dsl.md` |

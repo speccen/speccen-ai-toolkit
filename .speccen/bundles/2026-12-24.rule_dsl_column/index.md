@@ -75,7 +75,7 @@ type: Index
 | File | Type | Status | Description |
 |---|---|---|---|
 | [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Working notes of the close-out, the binding check and the graduation proposal |
-| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Each rule of both layers has a formal text or a reason why not; 9 ADRs and the graduation proposal wait for the Architect |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Each rule of both layers has a formal text or a reason why not; 9 ADRs decided; 9 decisions and 2 lessons in the durable store |
 | [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | Business rules from code and database now have a formal text that a script can check |
 | [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | Read a business rule as a sentence and as a formal text, next to each other |
 | [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | The rule DSL column — a checker, a writer and a reader of C# statements; two columns in both rule layers |
@@ -100,7 +100,7 @@ type: Index
 | File | Type | Status | Description |
 |---|---|---|---|
 | [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Working notes of the technical reference |
-| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Technical reference with six diagrams, the reasons, the seven reviews and the known limits; a reduced markdown form |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Technical reference with six diagrams, the reasons, the eight reviews and the known limits; a reduced markdown form |
 | [reference.html](./phase-08-reference/reference.html) | ? (HTML) | — | — |
 | [reference](./phase-08-reference/reference.md) | Reference | COMPLETE | Technical reference of the rule DSL column: a formal text next to the STE sentence of each business rule, with its limits |
 
