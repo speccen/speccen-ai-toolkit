@@ -3,7 +3,7 @@ type: Summary
 phase: "08 — Reference"
 status: COMPLETE
 phase_file: ./phase.md
-description: Technical reference with six diagrams, the reasons, the seven reviews and the known limits; a reduced markdown form
+description: Technical reference with six diagrams, the reasons, the eight reviews and the known limits; a reduced markdown form
 ---
 
 # Phase 08 Summary — Reference
@@ -14,9 +14,9 @@ description: Technical reference with six diagrams, the reasons, the seven revie
 
 **Reference:** [reference.html](./reference.html) — full, authoritative (reduced view: [reference.md](./reference.md))
 
-**Covers:** context, parts, components and one run (L1 to L4), two argument diagrams, the DSL with examples, the interfaces, seven decisions with their alternatives, five deviations, seven reviews, and the known limits.
+**Covers:** context, parts, components and one run (L1 to L4), two argument diagrams, the DSL with examples, the interfaces, seven decisions with their alternatives, five deviations, eight reviews, and the known limits.
 
-**Open items carried forward:** the findings F-7.1 to F-7.7, the 8 material decisions and the 9 pending ADRs → [pull request description](../pr-description.md)
+**Open items carried forward:** the older defects O-1 to O-14, planned as a separate change → [pull request description](../pr-description.md)
 
 ## Delegate gate check
 
@@ -38,3 +38,7 @@ Self-check: done — 2 corrections.
 | 12 | Facts | pass | 9 of 9 example texts are in the example files; 23 of 23 and 15 of 17 rules by the checker; sizes 585, 1189 and 788; 6 wrong forms and 7 reviews as in the retrospective | self-check by script |
 | 13 | Feature folder, node and timeline | pass | [node](../../../features/2026-12-24.rule_dsl_column/node.md): copies, the `reference` edge, the cross-links and the timeline row | n/a — bundle-internal |
 | 14 | No code changed | pass | `git diff 072ed15 -- skills tests examples` is empty | n/a — self-check |
+
+## Self-check — after the review round
+
+The gate check above is of the end of the factory run. The page now shows the decided ADRs, the adopted decisions, eight reviews, 54 tests and 257 mutants. The code is that of 0d55847. No diagram changed.
