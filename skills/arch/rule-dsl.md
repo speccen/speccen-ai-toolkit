@@ -194,7 +194,7 @@ Some kinds have more reasons for a gap:
 | `gate`, `route`, `sequence`, `derive` | the method has its own variable with the name of the component |
 | `route` | a branch has a call that can use a component and that the record does not hold |
 | `derive` | two operations with one name have different parameters; the value is more than the result of the call, or the name gets another value in the method |
-| `reject` | a request check in a `When`, an `Unless`, a `RuleSet` or an `if`; a `throw` that a `catch` of the method can take; `[Range(1, 5)]` on a `decimal` or a `double`, because .NET rounds the value first; a pattern that .NET can stop before the end; `Now`, `Today` or `UtcNow` in a validator |
+| `reject` | a request check in a `When`, an `Unless`, a `RuleSet` or an `if`; a `throw` that a `catch` of the method can take; `[Range(1, 5)]` on a `decimal` or a `double`, because .NET rounds the value first; a pattern that .NET can stop before the end; `Now`, `Today` or `UtcNow` in a validator; a name in a validator that is also a property of the request |
 
 **What a text does not say.** A text is one rule. Another rule of the same operation can stop it before:
 
