@@ -112,7 +112,8 @@ with their samples' own builders, and the behaviour layer with the skill's own c
 
 - [`ontology/behaviour/harbour_events/summary.md`](components-behaviour-ontology/ontology/behaviour/harbour_events/summary.md)
   → `operations/<Component>.<Operation>.md` — the path an agent follows; [`view.html`](components-behaviour-ontology/ontology/behaviour/harbour_events/view.html)
-  shows one card per operation with its call tree.
+  shows one card per operation with its sequence diagram and its call tree. `CateringManager.RepeatForSeason` has each
+  kind of step.
 - What the sample shows on purpose, on `BookingManager.Book`:
   - **A reject.** The operation throws `ArgumentException` when a booking asks for more than 10 seats; the
     `[Range(1, 10)]` attribute on `BookRequest.Quantity` is a second, `inferred` reject.

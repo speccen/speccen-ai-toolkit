@@ -189,7 +189,7 @@ def main(argv=None):
         print(__doc__.strip().split("\n\n")[1].strip(), file=sys.stderr)
         return 2
     root = pathlib.Path(argv[0])
-    (root / "index.md").write_text(build_index(root), encoding="utf-8")
+    (root / "index.md").write_bytes(build_index(root).encode("utf-8"))
     print(store_line(root))
     return 0
 

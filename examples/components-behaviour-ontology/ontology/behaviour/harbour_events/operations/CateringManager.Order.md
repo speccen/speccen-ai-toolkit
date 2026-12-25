@@ -14,18 +14,18 @@ description: "How CateringManager.Order behaves: 4 integration rules, 0 rules an
 
 ## Steps
 
-- calls [`CateringAccess.Save`](../../../components/harbour_events/components/CateringAccess.md) at `Managers/CateringManager.cs:40` · `failure:CateringManager.Order->CateringAccess.Save@fault`
-- returns when `saved.IsFault` is true, at `Managers/CateringManager.cs:41` · `reject:CateringManager.Order#8ed6cac6`
-- calls [`MailAccess.SendCateringNotice`](../../../components/harbour_events/components/MailAccess.md) at `Managers/CateringManager.cs:46` · `failure:CateringManager.Order->MailAccess.SendCateringNotice@exception#91fe0980`
+- calls [`CateringAccess.Save`](../../../components/harbour_events/components/CateringAccess.md) at `Managers/CateringManager.cs:78` · `failure:CateringManager.Order->CateringAccess.Save@fault`
+- returns when `saved.IsFault` is true, at `Managers/CateringManager.cs:79` · `reject:CateringManager.Order#8ed6cac6`
+- calls [`MailAccess.SendCateringNotice`](../../../components/harbour_events/components/MailAccess.md) at `Managers/CateringManager.cs:84` · `failure:CateringManager.Order->MailAccess.SendCateringNotice@exception#91fe0980`
 
 ## Rules triggering the behaviour
 
 | Rule | Kind | Explanation | Where | Provenance | Depends on | Statement |
 |---|---|---|---|---|---|---|
-| `failure:CateringManager.Order->CateringAccess.Save@fault` | failure | When `CateringAccess.Save` returns a fault, `CateringManager.Order` returns it to its caller. | `Managers/CateringManager.cs:41` (declared) | declared | — | — |
-| `reject:CateringManager.Order#8ed6cac6` | reject | `CateringManager.Order` returns early when `saved.IsFault` is true. Then it does not call `MailAccess.SendCateringNotice`. | `Managers/CateringManager.cs:41` (declared) | declared | — | — |
-| `failure:CateringManager.Order->MailAccess.SendCateringNotice@exception#91fe0980` | failure | When `MailAccess.SendCateringNotice` throws `HttpRequestException`, `CateringManager.Order` ignores it and continues. | `Managers/CateringManager.cs:48` (declared) | declared | — | — |
-| `permission:CateringManager.Order#64dc0941` | permission | `CateringManager.Order` runs only when `user.IsAuthenticated` is true. If not, the caller gets `NotAuthorized`. | `Managers/CateringManager.cs:12` (declared) | declared | — | — |
+| `failure:CateringManager.Order->CateringAccess.Save@fault` | failure | When `CateringAccess.Save` returns a fault, `CateringManager.Order` returns it to its caller. | `Managers/CateringManager.cs:79` (declared) | declared | — | — |
+| `reject:CateringManager.Order#8ed6cac6` | reject | `CateringManager.Order` returns early when `saved.IsFault` is true. Then it does not call `MailAccess.SendCateringNotice`. | `Managers/CateringManager.cs:79` (declared) | declared | — | — |
+| `failure:CateringManager.Order->MailAccess.SendCateringNotice@exception#91fe0980` | failure | When `MailAccess.SendCateringNotice` throws `HttpRequestException`, `CateringManager.Order` ignores it and continues. | `Managers/CateringManager.cs:86` (declared) | declared | — | — |
+| `permission:CateringManager.Order#64dc0941` | permission | `CateringManager.Order` runs only when `user.IsAuthenticated` is true. If not, the caller gets `NotAuthorized`. | `Managers/CateringManager.cs:13` (declared) | declared | — | — |
 
 ## Rules in the DSL
 
@@ -55,8 +55,8 @@ require user.IsAuthenticated else NotAuthorized
 
 | Source | Condition or constraint | Where | Provenance |
 |---|---|---|---|
-| `reject:CateringManager.Order#8ed6cac6` | `saved.IsFault` | `Managers/CateringManager.cs:41` (declared) | declared |
-| `permission:CateringManager.Order#64dc0941` | `user.IsAuthenticated` | `Managers/CateringManager.cs:12` (declared) | declared |
+| `reject:CateringManager.Order#8ed6cac6` | `saved.IsFault` | `Managers/CateringManager.cs:79` (declared) | declared |
+| `permission:CateringManager.Order#64dc0941` | `user.IsAuthenticated` | `Managers/CateringManager.cs:13` (declared) | declared |
 
 ## Invariants in play
 

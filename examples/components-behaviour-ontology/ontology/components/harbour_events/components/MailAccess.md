@@ -29,7 +29,8 @@ None.
 | From | To | Provenance | Allowed | At | Id |
 |---|---|---|---|---|---|
 | `BillingManager.Invoice` | `MailAccess.SendInvoice` | declared: registered at Program.cs:25 | yes | `Managers/BillingManager.cs:32` | `call:BillingManager.Invoice->MailAccess.SendInvoice` |
-| `CateringManager.Order` | `MailAccess.SendCateringNotice` | declared: registered at Program.cs:25 | yes | `Managers/CateringManager.cs:46` | `call:CateringManager.Order->MailAccess.SendCateringNotice` |
+| `CateringManager.Order` | `MailAccess.SendCateringNotice` | declared: registered at Program.cs:25 | yes | `Managers/CateringManager.cs:84` | `call:CateringManager.Order->MailAccess.SendCateringNotice` |
+| `SeasonOrderedHandler.Handle` | `MailAccess.SendCateringNotice` | declared: registered at Program.cs:25 | yes | `Managers/CateringManager.cs:41` | `call:SeasonOrderedHandler.Handle->MailAccess.SendCateringNotice` |
 
 ## External APIs
 

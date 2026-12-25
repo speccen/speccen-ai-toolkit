@@ -59,7 +59,7 @@ reason) or `certified` (confirmed by a person).
 
 | Codebase | Taxonomy | Data store | Components | Operations | Models | Data links | API links | Files |
 |---|---|---|---:|---:|---:|---:|---:|---|
-| [`harbour_events`](components/harbour_events/summary.md) | idesign | [`harbour_events`](data-stores/harbour_events/summary.md) | 19 | 13 | 28 | 15 | 3 | [summary](components/harbour_events/summary.md) · [components](components/harbour_events/components/) · [models](components/harbour_events/models/) · [components.json](components/harbour_events/components.json) · [view](components/harbour_events/view.html) |
+| [`harbour_events`](components/harbour_events/summary.md) | idesign | [`harbour_events`](data-stores/harbour_events/summary.md) | 21 | 16 | 29 | 15 | 3 | [summary](components/harbour_events/summary.md) · [components](components/harbour_events/components/) · [models](components/harbour_events/models/) · [components.json](components/harbour_events/components.json) · [view](components/harbour_events/view.html) |
 
 ## Domain
 
@@ -71,4 +71,4 @@ reason) or `certified` (confirmed by a person).
 
 | Codebase | Operations | Rules | Gates | Routes | Rejects | Sequences | Derived | Failures | Permissions | Needs attention | Files |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| [`harbour_events`](behaviour/harbour_events/summary.md) | 13 | 31 | 1 | 0 | 8 | 1 | 12 | 6 | 3 | 3 | [summary](behaviour/harbour_events/summary.md) · [operations](behaviour/harbour_events/operations/) · [behaviour.json](behaviour/harbour_events/behaviour.json) · [view](behaviour/harbour_events/view.html) |
+| [`harbour_events`](behaviour/harbour_events/summary.md) | 16 | 35 | 1 | 0 | 9 | 2 | 12 | 7 | 4 | 5 | [summary](behaviour/harbour_events/summary.md) · [operations](behaviour/harbour_events/operations/) · [behaviour.json](behaviour/harbour_events/behaviour.json) · [view](behaviour/harbour_events/view.html) |

@@ -46,7 +46,7 @@ def write_view(folder):
     folder = pathlib.Path(folder)
     doc = json.loads((folder / "schema.json").read_text(encoding="utf-8"))
     path = folder / "view.html"
-    path.write_text(render(doc), encoding="utf-8")
+    path.write_bytes(render(doc).encode("utf-8"))
     return path
 
 

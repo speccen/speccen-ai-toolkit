@@ -29,12 +29,14 @@ None.
 
 | From | To | Provenance | Allowed | At | Id |
 |---|---|---|---|---|---|
-| `CateringManager.ChangeMenu` | `CateringAccess.Find` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:59` | `call:CateringManager.ChangeMenu->CateringAccess.Find` |
-| `CateringManager.ChangeMenu` | `CateringAccess.Save` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:63` | `call:CateringManager.ChangeMenu->CateringAccess.Save` |
-| `CateringManager.Menus` | `CateringAccess.Menus` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:36` | `call:CateringManager.Menus->CateringAccess.Menus` |
-| `CateringManager.Order` | `CateringAccess.Save` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:40` | `call:CateringManager.Order->CateringAccess.Save` |
-| `CateringManager.Repeat` | `CateringAccess.Find` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:72` | `call:CateringManager.Repeat->CateringAccess.Find` |
-| `CateringManager.Repeat` | `CateringAccess.Save` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:77` | `call:CateringManager.Repeat->CateringAccess.Save` |
+| `CateringManager.ChangeMenu` | `CateringAccess.Find` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:97` | `call:CateringManager.ChangeMenu->CateringAccess.Find` |
+| `CateringManager.ChangeMenu` | `CateringAccess.Save` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:101` | `call:CateringManager.ChangeMenu->CateringAccess.Save` |
+| `CateringManager.Menus` | `CateringAccess.Menus` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:74` | `call:CateringManager.Menus->CateringAccess.Menus` |
+| `CateringManager.Order` | `CateringAccess.Save` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:78` | `call:CateringManager.Order->CateringAccess.Save` |
+| `CateringManager.Repeat` | `CateringAccess.Find` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:110` | `call:CateringManager.Repeat->CateringAccess.Find` |
+| `CateringManager.Repeat` | `CateringAccess.Save` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:115` | `call:CateringManager.Repeat->CateringAccess.Save` |
+| `CateringManager.RepeatForSeason` | `CateringAccess.Find` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:126` | `call:CateringManager.RepeatForSeason->CateringAccess.Find` |
+| `CateringManager.RepeatForSeason` | `CateringAccess.Save` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:115` | `call:CateringManager.RepeatForSeason->CateringAccess.Save` |
 
 ## External APIs
 

@@ -201,7 +201,7 @@ def write_ossie(folder):
     if text is None:
         path.unlink(missing_ok=True)
         return None
-    path.write_text(text, encoding="utf-8")
+    path.write_bytes(text.encode("utf-8"))
     return path
 
 

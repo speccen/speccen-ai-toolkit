@@ -303,8 +303,10 @@ class OutputTests(unittest.TestCase):
             ws = Workspace(source=src)
             try:
                 code, _, err = ws.run()
-                self.assertEqual(code, 4, err)
-                self.assertFalse((ws.folder / "domain.json").exists())
+                self.assertEqual(code, 0, err)
+                pages = {p.name: p.read_bytes() for p in ws.folder.rglob("*") if p.is_file()}
+                self.assertFalse([name for name, data in pages.items() if b"tok-98765432" in data])
+                self.assertIn(b"configuration_value_left_out", pages["domain.json"])
             finally:
                 ws.close()
         finally:

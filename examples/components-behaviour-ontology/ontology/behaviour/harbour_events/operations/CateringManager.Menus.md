@@ -14,13 +14,13 @@ description: "How CateringManager.Menus behaves: 1 integration rules, 0 rules an
 
 ## Steps
 
-- calls [`CateringAccess.Menus`](../../../components/harbour_events/components/CateringAccess.md) at `Managers/CateringManager.cs:36`
+- calls [`CateringAccess.Menus`](../../../components/harbour_events/components/CateringAccess.md) at `Managers/CateringManager.cs:74`
 
 ## Rules triggering the behaviour
 
 | Rule | Kind | Explanation | Where | Provenance | Depends on | Statement |
 |---|---|---|---|---|---|---|
-| `permission:CateringManager.Menus` | permission | Each caller can use `CateringManager.Menus`, also without a sign-in. | `Managers/CateringManager.cs:9` (declared) | declared | — | — |
+| `permission:CateringManager.Menus` | permission | Each caller can use `CateringManager.Menus`, also without a sign-in. | `Managers/CateringManager.cs:10` (declared) | declared | — | — |
 
 ## Rules in the DSL
 
