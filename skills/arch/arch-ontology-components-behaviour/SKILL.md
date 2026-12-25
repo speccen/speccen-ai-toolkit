@@ -242,10 +242,12 @@ second overload): `method`, `file`, `line` and `steps`. An operation has the ids
 `opens`; when the scan cannot tell which method runs, `opens` is empty and `unsure` says why. The kinds:
 
 - `call`: a call of a component (`to`), with its `rules`. `record: false` says that the components layer has no record of
-  the call: it goes through `Lazy<T>.Value` or `?.`, or through a component that a method got as an argument. Such a call
+  the call: it goes through `Lazy<T>.Value` or `?.`, through a field
+  of a base class, or through a component that a method got as an argument. Such a call
   has no rule, and "Needs attention" has a line for each class with such calls. `handed: true` says that the code gives the
   method itself to another method, as in `ids.Select(_mail.Send)`. When more than one class has the interface, `to` names the
-  interface.
+  interface. When a class below the called class overrides the method, the step says so and opens nothing; for an abstract
+  class with one class below it, the step opens that class.
 - `own`: a call of a method of the same class, also with `this.`, or of a base class in the source. When the class that runs
   overrides the method, the step has the override. The id of an inherited flow names that class: `ManagerBase.Run@OrderManager`.
 - `other`: a call of a method of another class that gets a component as an argument (`gives`). When the code states the
@@ -262,6 +264,7 @@ A diagram shows the steps of a method one time. A later call of the method says 
 - **In a diagram:** the call of a local function, a stop in a `switch` section, and that a lambda in `Select` or `ForEach` runs
   more than once. For code in a lambda or a local function, the step says that its place in the order is not certain.
   Two different configuration values in the conditions of one method give the same text, and then one rule.
+- **Handlers:** a handler that gets its handler interface from a generic base class (`PlacedHandler : HandlerBase<Placed>`).
 - **Events from data:** an event that the code takes from a list or makes in a mapper is not in a flow. Only an event with
   `new <Event>(…)` in the call is.
 

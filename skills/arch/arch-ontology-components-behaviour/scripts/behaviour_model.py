@@ -823,6 +823,18 @@ class _Flows:
     def _id(t, name, n, run):
         return f"{t}.{name}" + (f"#{n + 1}" if n else "") + (f"@{run}" if run != t else "")
 
+    def _running(self, t):
+        """The class of the object: for an abstract class, the only class below it that is not abstract."""
+        if self.facts["types"].get(t, {}).get("abstract"):
+            below = [x for x in self.classes if x != t and t in _family(self.facts, x) and not self.facts["types"][x].get("abstract")]
+            return below[0] if len(below) == 1 else t
+        return t
+
+    def _overridden(self, t, name, count):
+        """The classes below a class that have another version of its method."""
+        return sorted(x for x in self.classes if x != t and t in _family(self.facts, x)
+                      and any(m["overrides"] and (count is None or self._fits(m, count)) for m in self.overloads.get((x, name), [])))
+
     @staticmethod
     def _fits(m, count):
         low, high = m["arity"]
@@ -852,12 +864,16 @@ class _Flows:
 
     def open(self, t, name):
         """The ids of the flows of an operation: all its overloads."""
-        owner, places = self._find(t, t, name, None)
-        return self._open(owner, name, places, t)
+        run = self._running(t)
+        owner, places = self._find(run, t, name, None)
+        return self._open(owner, name, places, run)
 
-    def _one(self, run, t, name, count, base=False):
+    def _one(self, run, t, name, count, base=False, may_be_below=False):
         """(the class that has the method, the keys of a step that runs it): `opens` when one overload fits, else `unsure`."""
         owner, places = self._find(run, t, name, count, base)
+        other = [] if base or not may_be_below else self._overridden(run, name, count)
+        if other:
+            return owner or t, {"opens": [], "unsure": f"the scan cannot tell which class runs: {' and '.join(other[:3])}{' and more' if len(other) > 3 else ''} can override this method"}
         if len(places) > 1:
             return owner, {"opens": [], "unsure": f"the scan cannot tell which of {len(places)} overloads runs"}
         if not places:
@@ -877,8 +893,8 @@ class _Flows:
                 step = getattr(self, "_" + s["kind"])(s, t, name, m, run)
                 for x in step if isinstance(step, list) else [step] if step else []:
                     flow["steps"].append({"kind": s["kind"], "line": s["line"], "when": s["when"], **({"repeats": s["repeats"]} if s.get("repeats") else {}), **x})
-        return [f"`{t}`: the components layer has no record of {len(at)} component {'call' if len(at) == 1 else 'calls'} of this class (through `Lazy<T>.Value`, or on a "
-                "component that a method gets as an argument). The sequence diagrams show them; no rule covers them." for t, at in sorted(self.missing.items())]
+        return [f"`{t}`: the components layer has no record of {len(at)} component {'call' if len(at) == 1 else 'calls'} of this class (through `Lazy<T>.Value`, on a "
+                "component of a base class, or on a component that a method gets as an argument). The sequence diagrams show them; no rule covers them." for t, at in sorted(self.missing.items())]
 
     def _component(self, type_name):
         """The component of a type; the type itself when more than one class has it."""
@@ -891,18 +907,19 @@ class _Flows:
         to = f"{target}.{s['member']}"
         if self.layer.resolve(s["type"]) is None:
             return {"to": to, "rules": [], "opens": [], "unsure": f"the scan cannot tell which of {len(self.layer.iface[s['type']])} classes runs"}
-        known = any((x, s["member"]) in self.overloads for x in self._lines(target))
+        run = self._running(target)
+        known = any((x, s["member"]) in self.overloads for x in self._lines(run)) or self._overridden(target, s["member"], None)
         if not known and self.layer.comps[target].get("role") == "unclassified":
             return None  # an extension method on a data object, such as `query.ToModel()`: not a call of a component
         place = (m["file"], s["line"], to)
-        step = {"to": to, **({"handed": True} if s.get("handed") else {}), "record": place in self.recorded, "rules": sorted(set(self.site_rules.get(place, []))), **self._one(target, target, s["member"], s["count"])[1]}
+        step = {"to": to, **({"handed": True} if s.get("handed") else {}), "record": place in self.recorded, "rules": sorted(set(self.site_rules.get(place, []))), **self._one(run, target, s["member"], s["count"], may_be_below=True)[1]}
         if not step["record"]:
             self.missing.setdefault(t, set()).add((m["file"], s["line"], to))
         return step
 
     def _own(self, s, t, name, m, run):
-        owner, step = self._one(run, t, s["member"], s["count"], bool(s.get("base")))
-        return {"method": f"{owner}.{s['member']}", **step}
+        owner, step = self._one(run, t, s["member"], s["count"], bool(s.get("base")), may_be_below=bool(self.facts["types"].get(run, {}).get("abstract")))
+        return {"method": f"{owner}.{s['member']}", **({"handed": True} if s.get("handed") else {}), **step}
 
     def _given(self, s, t, name, m, run):
         gives = {int(i): self._component(x) for i, x in s["gives"].items()}

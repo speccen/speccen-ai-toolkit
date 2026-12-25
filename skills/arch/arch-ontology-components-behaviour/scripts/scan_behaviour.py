@@ -795,6 +795,17 @@ def _arity(params):
 TOOLS = types.SimpleNamespace(CS=CS, DOM=DOM, sites=_sites, squash=_squash, arity=_arity)
 
 
+def _inherited(receivers_of, types):
+    """The fields and dependencies that a method of a class can use: also those of its base classes. The nearest one wins."""
+    def seen_by(name, below=()):
+        out = {}
+        for base in reversed(types.get(name, {}).get("bases", [])):
+            if types.get(base, {}).get("kind") not in (None, "interface") and base not in (name, *below):
+                out.update(seen_by(base, (name, *below)))
+        return {**out, **receivers_of.get(name, {})}
+    return seen_by
+
+
 def _overrides(src, meth):
     """Whether the declaration of a method has the word `override`."""
     name = re.compile(rf"\b{re.escape(meth['name'])}\s*(?:<[^>()]*>)?\s*\(").search(src.struct, src.lines[meth["line"] - 1])
@@ -821,12 +832,15 @@ def scan(root):
                         for m in t.get("methods", [])]}
     sources = [CS.Source(root, p) for p in sorted(root.rglob("*.cs")) if not CS.SKIP & set(p.relative_to(root).parts)]
     names = _Names(base, dom["dbsets"], sources)
+    seen_by = _inherited(receivers_of, facts["types"])
     raises = {}
     for x in dom["events"]["raises"]:
         raises.setdefault((x["type"], x["method"], x["file"]), []).append(x)
     for src in sources:
         imported = [DOM._short(m[1]) for m in IMPORTED.finditer(src.struct)]
         for m in CS.TYPE_DECL.finditer(src.struct):
+            if m.group("name") in facts["types"] and "abstract" in m.group("mods").split():
+                facts["types"][m.group("name")]["abstract"] = True
             if m.group("open") != "{":
                 continue
             name = m.group("name")
@@ -902,7 +916,7 @@ def scan(root):
                         use, this, b["other"] = hidden(b["start"], b["end"])
                         b["hidden"] = min((line for line in (use, this) if line), default=None)
                 last = src.line(span[1])
-                flow = FLOW.Flow(src, meth, name, receivers, own, facts["types"], work, TOOLS).steps(
+                flow = FLOW.Flow(src, meth, name, seen_by(name), own, facts["types"], work, TOOLS).steps(
                     exits, chains, tries, [x for x in raises.get((name, meth["name"], src.rel), []) if meth["line"] <= x["line"] <= last])
                 facts["methods"].append({"type": name, "method": meth["name"], "flow": flow, "arity": _arity(meth["params"]), "overrides": _overrides(src, meth),
                                          "takes": [DOM._short((FLOW.inner_type(p.get("type"))[0] or "").rstrip("?")) for p in meth["params"] if p.get("modifier") != "this"], "file": src.rel, "line": meth["line"],

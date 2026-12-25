@@ -22,8 +22,19 @@ LAZY = re.compile(r"^\s*Lazy\s*<\s*(.+?)\s*>\s*\??\s*$", re.S)
 THROW_IF = re.compile(r"(?<![\w.])(?:\w+\s*\.\s*)*(?P<type>\w*Exception)\s*\.\s*ThrowIf\w*\s*(?:<[^>()]*>)?\s*\(")
 GIVEN = re.compile(r"^\s*(?:\w+\s*:(?!:)\s*)?(?:this\s*\.\s*)?(?P<name>[A-Za-z_]\w*)(?P<lazy>\s*\.\s*Value)?\s*!?\s*$")
 INVOKED = re.compile(r"(?P<name>[A-Za-z_]\w*)\s*(?:<[^<>();{}]*(?:<[^<>();{}]*>)?[^<>();{}]*>)?\s*\(")
-BEFORE_CALL = {"return", "await", "throw", "in", "else", "do", "and", "or", "not", "is", "when", "case"}  # another word makes it a declaration
+BEFORE_CALL = {"return", "await", "throw", "in", "else", "do", "when", "select", "where", "orderby", "by", "on", "equals"}  # another word can be a type
+NO_CALL = re.compile(r"\b(?:new|is|not|case|and|or)\s+(?:\w+\s*\.\s*)*$")  # `new Order(`, and the pattern `is Order(var id)`
+TYPED = r"(?:<[^>()]*>|<[^<>()]*(?:<[^<>()]*(?:<[^<>()]*>[^<>()]*)*>[^<>()]*)*>)?"  # type arguments, three levels
 CLASS_OF = re.compile(r"(?:^|[^\w.])(?:\w+\s*\.\s*)*(?P<class>[A-Za-z_]\w*)\s*\.\s*$")
+
+
+def with_parts(struct, code, span):
+    """The structure of a method in which the code inside `$"…{code}…"` is visible too; each offset stays."""
+    out = list(struct[slice(*span)])
+    for text in re.compile(r'(?:\$@?|@\$)"((?:[^"\\]|\\.)*)"').finditer(code, *span):
+        for part in re.compile(r"(?<!\{)\{([^{}]+)\}(?!\})").finditer(code, *text.span(1)):
+            out[part.start(1) - span[0]:part.end(1) - span[0]] = part[1]
+    return struct[:span[0]] + "".join(out) + struct[span[1]:]
 
 
 def inner_type(text):
@@ -53,7 +64,7 @@ class Flow:
 
     def __init__(self, src, meth, name, receivers, own, types, work, tools):
         self.name, self.types = name, types
-        self.src, self.s, self.span, self.tools, self.meth = src, src.struct, meth["span"], tools, meth
+        self.src, self.s, self.span, self.tools, self.meth = src, with_parts(src.struct, src.code, meth["span"]), meth["span"], tools, meth
         self.params = {p["name"]: p.get("type") or "" for p in meth["params"]}
         self.body = tools.DOM.Body(src, self.span, work)
         # what can be a component: a field, a dependency or a parameter whose type is in the source
@@ -84,13 +95,13 @@ class Flow:
             return []
         self.hidden = {k: tools.CS.another_object(s, self.span, self.params, k, v) for k, v in self.given_types.items()}
         names = "|".join(map(re.escape, sorted({*self.own, *self.inherited}))) or "-"
-        self.local = {m[1] for m in re.compile(rf"(?<![\w.])({names})\s*(?:<[^>()]*>)?\s*\(").finditer(s, *self.span) if self._declares(m.start())}  # a local function hides the method
+        self.local = {m[1] for m in re.compile(rf"(?<![\w.])({names})\s*{TYPED}\s*\(").finditer(s, *self.span) if self._declares(m.start(), m.end() - 1)}  # a local function hides the method
         found, closed = [], set()  # the closing brackets of the calls that are steps already
         for x in tools.sites(self.src, self.span, {k: v for k, v in self.given_types.items() if not self.typed[k][1]}, self.own, self.params):
             closed.add(x["close"])
             if x["receiver"]:
                 found.append((x["close"], x["start"], {"kind": "call", "type": x["receiver_type"], "member": x["member"], "count": len(x["args"]), "line": x["line"]}))
-            elif x["member"] not in self.local or s.startswith("this", x["start"]):
+            elif (x["member"] not in self.local or s.startswith("this", x["start"])) and not NO_CALL.search(s[self.span[0]:x["start"]]):
                 found.append((x["close"], x["start"], {"kind": "own", "member": x["member"], "count": len(x["args"]), "line": x["line"]}))
         found += self._other_forms(closed) + self._own_calls(closed) + self._given(closed) + self._handed()
         stops = self._stops(exits, chains, tries)
@@ -144,7 +155,7 @@ class Flow:
     def _components(self, call):
         """The uses of a component, with a `!`, a `?` and a `.Value` where the code can have them; `call` ends the pattern."""
         names = "|".join(map(re.escape, self.typed)) or "-"
-        for m in re.compile(rf"(?<![\w.])(?P<this>this\s*\.\s*)?(?P<recv>{names})(?P<q1>\s*[?!])?(?P<value>\s*\.\s*Value\b(?P<q2>\s*[?!])?)?\s*\.\s*(?P<member>[A-Za-z_]\w*){call}").finditer(self.s, *self.span):
+        for m in re.compile(rf"(?<![\w.])(?P<this>(?:this|base)\s*\.\s*)?(?P<recv>{names})(?P<q1>\s*[?!])?(?P<value>\s*\.\s*Value\b(?P<q2>\s*[?!])?)?\s*\.\s*(?P<member>[A-Za-z_]\w*){call}").finditer(self.s, *self.span):
             if bool(m["value"]) == self.typed[m["recv"]][1] and self._is_the_member(m["recv"], m.start(), m["this"]):
                 nulls = m["recv"] if "?" in (m["q1"] or "") else m["recv"] + ".Value" if "?" in (m["q2"] or "") else None
                 yield m, {"kind": "call", "type": self.typed[m["recv"]][0], "member": m["member"], "line": self.src.line(m.start("member")),
@@ -153,7 +164,7 @@ class Flow:
     def _other_forms(self, closed):
         """The calls that `sites` does not have: through `Lazy<T>.Value`, and with `?.`."""
         out = []
-        for m, step in self._components(r"\s*(?:<[^>()]*>)?\s*\("):
+        for m, step in self._components(rf"\s*{TYPED}\s*\("):
             close = self.tools.CS.match_paren(self.s, m.end() - 1)
             if close not in closed:
                 closed.add(close)
@@ -161,8 +172,12 @@ class Flow:
         return out
 
     def _handed(self):
-        """A method of a component as an argument: `ids.Select(_mail.Send)`. Another method runs it."""
+        """A method of a component, or of the class itself, as an argument: `ids.Select(_mail.Send)`. Another method runs it."""
         out = []
+        names = "|".join(map(re.escape, sorted({*self.own, *self.inherited} - self.local - set(self.known)))) or "-"
+        for m in re.compile(rf"(?<=[(,])\s*(?:this\s*\.\s*)?(?P<name>{names})(?=\s*[,)])").finditer(self.s, *self.span):
+            if not re.search(r"\bnameof\s*\($", self.s[self.span[0]:m.start()]) and not re.search(rf"[\w>\]?]\s+{m['name']}\s*(?:=(?!=)|[;,)]|\bin\b)", self.s[slice(*self.span)]):  # a variable with the name
+                out.append((m.end(), m.start("name"), {"kind": "own", "member": m["name"], "count": None, "line": self.src.line(m.start("name")), "handed": True}))
         for m, step in self._components(r"(?=\s*[,)])"):
             before = self.s[self.span[0]:m.start()].rstrip()
             if before.endswith(("(", ",")) and not re.search(r"\bnameof\s*\($", before) and any(x["name"] == m["member"] for x in self.types.get(step["type"], {}).get("methods", [])):
@@ -174,22 +189,24 @@ class Flow:
         out, s = [], self.s
         names = "|".join(map(re.escape, sorted({*self.own, *self.inherited}))) or "-"
         low, high = self.tools.arity(self.meth["params"])
-        for m in re.compile(rf"(?<![\w.])(?:(?P<on>this|base)\s*\.\s*)?(?P<name>{names})\s*(?:<[^>()]*>)?\s*\(").finditer(s, *self.span):
+        for m in re.compile(rf"(?<![\w.])(?:(?P<on>this|base)\s*\.\s*)?(?P<name>{names})\s*{TYPED}\s*\(").finditer(s, *self.span):
             close, name = self.tools.CS.match_paren(s, m.end() - 1), m["name"]
             count = len(self.tools.DOM._parts(s, m.end(), close))
             itself = name == self.meth["name"] and m["on"] != "base" and low <= count and (high is None or count <= high)
-            if close not in closed and not itself and (m["on"] or name not in self.local):
+            if close not in closed and not itself and (m["on"] or name not in self.local and not NO_CALL.search(s[self.span[0]:m.start()])):
                 closed.add(close)
                 out.append((close, m.start(), {"kind": "own", "member": name, "count": count, "line": self.src.line(m.start("name")), **({"base": True} if m["on"] == "base" else {})}))
         return out
 
-    def _declares(self, at):
-        """Whether the text before a name and a bracket is a type: then it is a local function, and no call."""
+    def _declares(self, at, bracket):
+        """Whether a name and a bracket declare a local function: a body follows the parameters, and a type is before the name."""
+        if not re.compile(r"\s*(?:\{|=>|where\s+\w+\s*:)").match(self.s, self.tools.CS.match_paren(self.s, bracket) + 1):
+            return False
         before = self.s[self.span[0]:at]
         word = re.search(r"(\w+)\s*$", before)
         if word:
             return word[1] not in BEFORE_CALL
-        return bool(re.search(r"(?:(?<![=\s])>|(?<![?\s])\?|\])\s*$", before))  # `Task<int> Log(`, `int? Log(`; not `=> Log(`, `?? Log(`, `a ? Log(`
+        return bool(re.search(r"(?:(?<![=\s])>|(?<![?\s])\?|\]|\))\s*$", before))  # `Task<int> Log(`, `int? Log(`; not `=> Log(`, `?? Log(`, `a ? Log(`
 
     def _given(self, closed):
         """The calls that give a component to another method. The call of a constructor is not one: it only keeps the object."""

@@ -275,5 +275,5 @@ require user.Role == "Planner" else NotAuthorized
 - `CateringManager.Order` at Managers/CateringManager.cs:86: `catch (HttpRequestException)` around `MailAccess.SendCateringNotice` calls no component and does not rethrow.
 - `CateringManager.Repeat` at Managers/CateringManager.cs:115: does not look at the result of `CateringAccess.Save`, which can hold a fault.
 - `CateringManager.Repeat` at Managers/CateringManager.cs:20 has no authorization attribute; 4 of 5 operations of `ICateringManager` have one.
-- `CateringManager`: the components layer has no record of 1 component call of this class (through `Lazy<T>.Value`, or on a component that a method gets as an argument). The sequence diagrams show them; no rule covers them.
-- `MenuCheck`: the components layer has no record of 1 component call of this class (through `Lazy<T>.Value`, or on a component that a method gets as an argument). The sequence diagrams show them; no rule covers them.
+- `CateringManager`: the components layer has no record of 1 component call of this class (through `Lazy<T>.Value`, on a component of a base class, or on a component that a method gets as an argument). The sequence diagrams show them; no rule covers them.
+- `MenuCheck`: the components layer has no record of 1 component call of this class (through `Lazy<T>.Value`, on a component of a base class, or on a component that a method gets as an argument). The sequence diagrams show them; no rule covers them.

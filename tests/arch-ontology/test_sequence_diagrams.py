@@ -132,6 +132,63 @@ def arrows(rows):
 
 TASK = "async Task"
 
+FORMS_TYPES = """
+public interface IStockAccess { Task<bool> Has(long id); Task<T> Get<T>(long id); IAsyncEnumerable<Order> Stream(); Task Note(string a, Func<Task> b); }
+public class StockAccess : IStockAccess { public Task<bool> Has(long id) => null; public Task<T> Get<T>(long id) => null; public IAsyncEnumerable<Order> Stream() => null; public Task Note(string a, Func<Task> b) => null; }
+public abstract class RootBase { protected RootBase(IMailAccess post) { Post = post; } protected IMailAccess Post { get; } }
+public abstract class ManagerBase : RootBase { protected readonly IOrderAccess Orders; protected ManagerBase(IMailAccess m, IOrderAccess o) : base(m) { Orders = o; } protected Task Tell(long id) => Post.Send(id); }
+"""
+FORMS_PRIVATE = """    private async Task Handle(long id) { await _mail.Send(id); }
+    private bool Ok(long id) => id > 0;
+    private int Next(int id) => id + 1;
+    private void Fault(int id) { _mail.Send(id); }
+    private IDisposable Open() => null;"""
+FORMS = {  # name: (parameters, body, the methods in the diagram, in order)
+    'Conf': ('long id', 'await _mail.Send(id).ConfigureAwait(false);', 'Send'),
+    'Paren': ('long id', '(await _orders.Find(id)).ToString();', 'Find'),
+    'Bang': ('long id', 'await _mail!.Send(id);', 'Send'),
+    'Lines': ('long id', 'await _mail\n            .Send(id)\n            .ConfigureAwait(false);', 'Send'),
+    'Generic': ('long id', 'var x = await _stock.Get<Order>(id);', 'Get'),
+    'Generic2': ('long id', 'var x = await _stock.Get<Dictionary<string, Order>>(id);', 'Get'),
+    'Nested': ('long id', 'await _orders.Save(await _orders.Find(id));', 'Find Save'),
+    'Stream': ('long id', 'await foreach (var o in _stock.Stream()) { await _orders.Save(o); }', 'Stream Save'),
+    'Both': ('long id', 'if (await _stock.Has(id) && await _stock.Has(2)) await _mail.Send(id);', 'Has Has Send'),
+    'Switch': ('int kind', 'var x = kind switch { 1 => _mail.Send(1), 2 => _orders.Touch(2), _ => Task.CompletedTask };\n        await x;', 'Send Touch'),
+    'Tern': ('int kind', 'await (kind == 1 ? _mail.Send(1) : _orders.Touch(2));', 'Send Touch'),
+    'Tern2': ('int kind', 'await (kind == 1? _mail.Send(1): _orders.Touch(2));', 'Send Touch'),
+    'All': ('long id', 'var a = _mail.Send(1);\n        var b = _orders.Touch(2);\n        await Task.WhenAll(a, b);', 'Send Touch'),
+    'Finally': ('long id', 'try { await _orders.Touch(1); } finally { await _mail.Send(1); }', 'Touch Send'),
+    'Using': ('long id', 'using (var s = Open()) { await _mail.Send(1); }\n        using var q = Open();\n        await _orders.Touch(1);', 'OrderManager.Open Send OrderManager.Open Touch'),
+    'Lock': ('long id', 'lock (_gate) { _mail.Send(1); }', 'Send'),
+    'Lambda': ('long id', 'await _stock.Note("a", async () => { await _mail.Send(1); });', 'Send Note'),
+    'Lambda2': ('long id', 'await _stock.Note("a", () => _mail.Send(1));', 'Send Note'),
+    'Linq': ('IReadOnlyList<long> ids', 'var q = from id in ids select _mail.Send(id);\n        await Task.WhenAll(q);', 'Send'),
+    'LinqOwn': ('IReadOnlyList<long> ids', 'var q = from id in ids where Ok(id) orderby id select Handle(id);\n        await Task.WhenAll(q);', 'OrderManager.Ok OrderManager.Handle Send'),
+    'Tight': ('int id', 'var x = id > 0? Handle(1) : null;\n        await Handle(2);', 'OrderManager.Handle Send OrderManager.Handle'),
+    'NewName': ('int id', 'Fault(id);\n        throw new Fault("x");', 'OrderManager.Fault Send'),
+    'NewInit': ('int id', 'var x = new Order { Id = Next(id) };\n        await _orders.Save(x);', 'OrderManager.Next Save'),
+    'When': ('int id', 'var x = id switch { var y when Ok(y) => 1, _ => 2 };\n        await _mail.Send(1);', 'OrderManager.Ok Send'),
+    'Inherit': ('long id', 'await Orders.Touch(id);\n        await this.Orders.Touch(id);\n        await base.Orders.Touch(id);', 'Touch Touch Touch'),
+    'InheritProp': ('long id', 'await Post.Send(id);', 'Send'),
+    'InheritCall': ('long id', 'await Tell(id);', 'ManagerBase.Tell Send'),
+    'Prop': ('long id', 'var x = await Stock.Has(id);', 'Has'),
+    'ThisProp': ('long id', 'var x = await this.Stock.Has(id);', 'Has'),
+    'Interp': ('long id', '_logger.LogInformation($"x {await _stock.Has(id)}");', 'Has'),
+    'Named': ('long id', 'await _mail.Send(id: id);', 'Send'),
+    'Assign': ('Order o', 'o.Total = (await _orders.Find(1)).Total;', 'Find'),
+    'Discard': ('long id', '_ = _mail.Send(1);', 'Send'),
+    'Do': ('long id', 'do { await _mail.Send(1); } while (await _stock.Has(id));', 'Send Has'),
+    'For': ('int n', 'for (var i = 0; i < n; i++) await _mail.Send(i);', 'Send'),
+    'SwitchStmt': ('int k', 'switch (k) { case 1: await _mail.Send(1); break; default: await _orders.Touch(1); break; }', 'Send Touch'),
+    'Tuple': ('long id', 'var (a, b) = (await _stock.Has(1), await _orders.Find(2));', 'Has Find'),
+    'Coll': ('long id', 'var l = new List<Task> { _mail.Send(1), _orders.Touch(1) };\n        await Task.WhenAll(l);', 'Send Touch'),
+    'Coll2': ('long id', 'Task[] l = [_mail.Send(1), _orders.Touch(1)];\n        await Task.WhenAll(l);', 'Send Touch'),
+    'LocalFn': ('long id', 'await Go(1);\n        async Task Go(long n) { await _mail.Send(n); }', 'Send'),
+    'LocalTuple': ('long id', '(int a, int b) Handle(long n) { return (1, 2); }\n        var x = Handle(1);\n        await _mail.Send(1);', 'Send'),
+    'Method': ('IReadOnlyList<long> ids', 'await Task.WhenAll(ids.Select(Handle));', 'OrderManager.Handle Send'),
+    'Is': ('object o', 'if (o is Fault(var m)) return;\n        await _mail.Send(1);', 'Send'),
+}
+
 
 class DiagramTests(unittest.TestCase):
     # 2026-12-25.operation_sequence_diagrams/T-1
@@ -436,6 +493,31 @@ public class NightManager : ManagerBase, INightManager { public Task Whole(long 
         self.assertEqual(steps("Retry"), ["ManagerBase.Log", "Send", "Touch"])
         self.assertEqual(steps("Hidden"), ["Touch"])
         self.assertEqual(steps("Names"), ["Touch"])
+
+    # 2026-12-25.operation_sequence_diagrams/T-16
+    def test_ordinary_forms_of_code(self):
+        shop = Shop({name: (TASK, params, body) for name, (params, body, _) in FORMS.items()}, extra=FORMS_TYPES, private=FORMS_PRIVATE, base="ManagerBase, ",
+                    fields=FIELDS + " private readonly IStockAccess _stock; private IStockAccess Stock { get; }", make=MAKE.replace("logger)", "logger, IStockAccess stock)"))
+        for name, (_, body, methods) in FORMS.items():
+            with self.subTest(form=name, code=body):
+                self.assertEqual([r["method"] for r in shop.rows(f"OrderManager.{name}") if r.get("method")], methods.split())
+
+    # 2026-12-25.operation_sequence_diagrams/T-17
+    def test_an_abstract_class_as_a_dependency(self):
+        extra = """
+public abstract class SmsEngineBase { protected readonly IMailAccess Mail; public virtual Task Notify(long id) => Mail.Send(1); public Task Plain(long id) => Mail.Send(2); }
+public class SmsEngine : SmsEngineBase { private readonly IOrderAccess _own; public override Task Notify(long id) => _own.Touch(id); }
+public abstract class PushEngineBase { protected readonly IMailAccess Mail; public virtual Task Notify(long id) => Mail.Send(1); public Task Plain(long id) => Mail.Send(2); }
+public class PushEngine : PushEngineBase { private readonly IOrderAccess _own; public override Task Notify(long id) => _own.Touch(id); }
+public class LoudEngine : PushEngineBase { }
+"""
+        shop = Shop({"One": (TASK, "long id", "await _sms.Notify(id);"), "Two": (TASK, "long id", "await _push.Notify(id);"), "Same": (TASK, "long id", "await _push.Plain(id);")}, extra=extra,
+                    fields=FIELDS + " private readonly SmsEngineBase _sms; private readonly PushEngineBase _push;", make=MAKE.replace("logger)", "logger, SmsEngineBase sms, PushEngineBase push)"))
+        steps = lambda op: [r["method"] for r in shop.rows(f"OrderManager.{op}")]
+        self.assertEqual(steps("One"), ["Notify", "Touch"])
+        self.assertEqual(steps("Two"), ["Notify"])
+        self.assertIn("PushEngine can override this method", shop.rows("OrderManager.Two")[0]["text"])
+        self.assertEqual(steps("Same"), ["Plain", "Send"])
 
 
 class WritingTests(unittest.TestCase):
