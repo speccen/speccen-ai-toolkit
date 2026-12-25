@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Behaviour failure and permission rules — Specification</title>
+<style>:root{color-scheme:light dark;--fg:#222;--bg:#fff;--line:#ccc;--code:#f3f3f3}@media (prefers-color-scheme:dark){:root{--fg:#ddd;--bg:#1b1b1b;--line:#444;--code:#2c2c2c}}
+body{font-family:system-ui,sans-serif;margin:24px;line-height:1.5;color:var(--fg);background:var(--bg)}code{background:var(--code);padding:0 .2em}pre{background:var(--code);padding:1em;overflow:auto;line-height:1.3}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:.3em .5em;text-align:left;vertical-align:top}h3{border-left:4px solid #ffc000;padding-left:.5em}</style></head>
+<body><nav><a href="../index.md">Index</a> · <a href="../STATE.md">State</a> · <a href="../log.md">Log</a></nav><h1>Behaviour failure and permission rules — Specification</h1>
+<p>Assembled from the phase files of this bundle (Phases 01–04). The phase files are the source. The full page is <a href="./specification.html">specification.html</a>.</p>
+<h2>What is being built</h2>
+<p>The behaviour layer describes how components call each other. This change adds two kinds of rule to it. A <code>failure</code> rule says what a caller does when a call fails. A <code>permission</code> rule says who can call an operation. The layer also lists two facts for a person: a fault that nobody looks at, and an operation without authorization between operations that have it.</p>
+<h2>What already exists</h2>
+<div class="tw"><table><tr><th>Part</th><th>Today</th></tr><tr><td>Rule model and DSL</td><td>both kinds have an id, an STE sentence and a DSL text; no scanner makes them</td></tr><tr><td>Behaviour scan</td><td>finds five other kinds; misses calls written with <code>this.</code></td></tr><tr><td><code>catch</code> blocks without a component call</td><td>one line under "Needs attention", no rule</td></tr></table></div>
+<h2>Decisions and constraints</h2>
+<div class="tw"><table><tr><th>Decision</th><th>Status</th><th>What it says</th></tr><tr><td><code>fault_result_types</code></td><td>PENDING</td><td>A return type holds a fault when its declaration has a known member, or when the code tests one on it</td></tr><tr><td><code>failure_rules_from_certain_forms</code></td><td>PENDING</td><td>A failure rule comes only from a closed list of code forms; a second way to handle the same call gets a hash of the handling</td></tr><tr><td><code>authorization_attributes_as_permission</code></td><td>PENDING</td><td>Authorize states user.IsAuthenticated or a role test with the outcome NotAuthorized; AllowAnonymous is allow Anyone; a policy has a gap</td></tr></table></div>
+<p>Eleven standing decisions also apply. None is crossed (<a href="../decisions.md#fr-1">fence records</a>).</p>
+<h2>How it will be built</h2>
+<ol><li>Tests that fail first.</li><li>Scanner facts, with the correction for <code>this.</code>.</li><li>Rules and texts.</li><li>Pages, sample and documents.</li></ol>
+<pre>        ┌───────────────────────────────┐
+        │ component call, joined to its │
+        │ call record                   │
+        └───────────────┬───────────────┘
+                        ▼
+          ┌──────────────────────────┐ no
+          │ return type holds a fault?├─────► no fault rule
+          └─────────────┬────────────┘
+                    yes ▼
+   ┌──────────────┬─────┴────────┬───────────────────┐
+   │ statement    │ returned, or │ tested, then      │ other use
+   │ of its own   │ tested and   │ another value or  │
+   ▼              ▼ returned     ▼ exception         ▼
+ ignore +       return         translate          no rule, one line
+ one line                                         &quot;cannot tell&quot;
+
+        ┌───────────────────────────────┐
+        │ catch block around the call   │
+        └───────────────┬───────────────┘
+                        ▼
+         calls a component? ── yes ──► sequence (as today)
+                        │ no
+                        ▼
+         only log calls and a throw? ── no ──► no rule
+                        │ yes
+                        ▼
+         ignore · return · translate
+
+        ┌───────────────────────────────┐
+        │ operation and its contract    │
+        └───────────────┬───────────────┘
+                        ▼
+         AllowAnonymous? ── yes ──► allow Anyone
+                        │ no
+                        ▼
+         Authorize? ── yes ──► permission rule for each attribute
+                        │ no
+                        ▼
+         another member has one? ── yes ──► one line &quot;needs attention&quot;</pre>
+<h2>Requirements &amp; acceptance scenarios</h2>
+<h3>Requirement R-1: An ignored fault is a rule and is listed</h3>
+<p>The system SHALL make a <code>failure</code> rule with <code>does: ignore</code>, and a line under "Needs attention" with the <code>file:line</code>, for a component call that is a statement of its own and whose return type holds a fault.</p>
+<h4>Scenario: the save is not looked at</h4>
+<ul><li>WHEN <code>await _orders.Save(order);</code> and <code>Save</code> returns <code>Task&lt;Outcome&lt;Order&gt;&gt;</code></li><li>THEN the rule <code>failure:&lt;From&gt;-&gt;&lt;To&gt;@fault</code> has <code>does: ignore</code>, its DSL text ends with <code>on fault:</code> and <code>ignore</code>, and the list names the call and its line</li></ul>
+<h4>Scenario: a call that returns no fault type</h4>
+<ul><li>WHEN <code>await _mail.Send(id);</code> and <code>Send</code> returns <code>Task</code></li><li>THEN there is no failure rule and no line</li></ul>
+<h3>Requirement R-2: A returned or translated fault is a rule</h3>
+<p>The system SHALL make a <code>failure</code> rule with <code>return</code> or <code>translate</code> for a fault that the caller returns, or that it replaces with another value or exception.</p>
+<h4>Scenario: return</h4>
+<ul><li>WHEN <code>if (saved.IsFault) return saved.Fault;</code>, or <code>return await _orders.Save(order);</code></li><li>THEN the rule has <code>does: return</code></li></ul>
+<h4>Scenario: translate</h4>
+<ul><li>WHEN <code>if (saved.IsFault) return OrderFault.Closed;</code> or <code>throw new OrderClosedException();</code></li><li>THEN the rule has <code>does: translate</code> with that value or exception</li></ul>
+<h3>Requirement R-3: A handled exception is a rule</h3>
+<p>The system SHALL make a <code>failure</code> rule for each protected component call of a <code>catch</code> block that has only log calls and an optional <code>throw</code>.</p>
+<h4>Scenario: ignore, again, other</h4>
+<ul><li>WHEN an empty block; a block with a log call and <code>throw;</code>; a block with <code>throw new X(…)</code></li><li>THEN <code>does</code> is <code>ignore</code>, <code>return</code> and <code>translate</code></li></ul>
+<h4>Scenario: the block calls a component</h4>
+<ul><li>WHEN <code>catch (PaymentFailedException) { await _orders.Cancel(id); throw; }</code></li><li>THEN it stays a <code>sequence</code> rule and gives no failure rule</li></ul>
+<h4>Scenario: the block does something else</h4>
+<ul><li>WHEN <code>catch (Exception) { failed = true; }</code></li><li>THEN there is no failure rule</li></ul>
+<h3>Requirement R-4: An authorization attribute is a permission rule</h3>
+<p>The system SHALL make a <code>permission</code> rule for an operation from <code>[Authorize]</code> and <code>[AllowAnonymous]</code> on its method, its contract member, its class or its interface.</p>
+<h4>Scenario: authorized</h4>
+<ul><li>WHEN <code>[Authorize]</code> on the contract member</li><li>THEN the DSL text is <code>require user.IsAuthenticated else NotAuthorized</code></li></ul>
+<h4>Scenario: roles and policy</h4>
+<ul><li>WHEN <code>Roles = "Clerk,Admin"</code>; <code>Policy = "Finance"</code></li><li>THEN the text tests the two roles; the policy rule has a <code>dsl_gap</code></li></ul>
+<h4>Scenario: anonymous</h4>
+<ul><li>WHEN <code>[AllowAnonymous]</code></li><li>THEN the text is <code>allow Anyone -&gt; &lt;operation&gt;</code></li></ul>
+<h3>Requirement R-5: A missing authorization is listed</h3>
+<p>The system SHALL list an operation without an authorization attribute when another operation of its contract has one, with its <code>file:line</code> and the count.</p>
+<h4>Scenario: one of three</h4>
+<ul><li>WHEN two members have <code>[Authorize]</code>, one has nothing</li><li>THEN one line names that operation, its line, the contract and "2 of 3"</li></ul>
+<h4>Scenario: nobody has one, or it is anonymous</h4>
+<ul><li>WHEN no member has the attribute; or the member has <code>[AllowAnonymous]</code></li><li>THEN there is no line</li></ul>
+<h3>Requirement R-6: An uncertain use is named, not judged</h3>
+<p>The system SHALL make no failure rule when a result that can hold a fault is used in a form outside the closed list, and list the call as not certain.</p>
+<h4>Scenario: stored or passed on</h4>
+<ul><li>WHEN <code>_last = await _orders.Save(order);</code>, a compound condition, or a variable that is only passed on</li><li>THEN there is no failure rule, no "does not look at the result" line, and one line that says the scan cannot tell</li></ul>
+<h3>Requirement R-7: Calls written with <code>this.</code> count</h3>
+<p>The system SHALL find a component call written as <code>this.&lt;field&gt;.&lt;Member&gt;(…)</code> as it finds one without <code>this.</code>.</p>
+<h4>Scenario: the same method, two styles</h4>
+<ul><li>WHEN <code>_orders.Save(order)</code> and <code>this._orders.Save(order)</code></li><li>THEN both give the same rules</li></ul>
+<h3>Requirement R-8: The pages show the two kinds</h3>
+<p>The system SHALL show the two kinds in <code>view.html</code>, the summary, the operation pages and the index: STE and DSL columns, a colour, a count and a legend.</p>
+<h4>Scenario: the view</h4>
+<ul><li>WHEN a model with both kinds</li><li>THEN the view has a section, a legend entry and a count for each; <code>behaviour.json</code> has the counts</li></ul>
+<h3>Requirement R-9: The sample shows each case and nothing else changes</h3>
+<p>The system SHALL show one example of each case in the sample, and keep every rule id that existed before.</p>
+<h4>Scenario: the sample</h4>
+<ul><li>WHEN the sample is built again</li><li>THEN it holds the seven cases of the brief; each earlier rule id is still there with the same DSL text</li></ul>
+<h2>Not covered</h2>
+<p>See the <a href="./phase.md#not-covered">test plan</a>.</p>
+</body></html>

@@ -44,6 +44,17 @@ type: Index
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Three binding placeholders (result types, certain forms, authorization attributes); eleven standing decisions complied with; Definition of Ready met |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Five decisions answered (three binding, as placeholders); no standing decision crossed; ready for the specification |
 
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Four-phase plan — seams and tests, scanner, model and texts, pages with sample and documents; 9 requirements, 9 proof-1 tests at level standard |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Four-phase plan, 9 requirements, 9 proof-1 tests at level standard; no new placeholder |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — the toolkit shows failures that nobody handles and operations that are open by mistake |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — see what an operation does when a step fails, and who can start it |
+| [specification.html](./phase-04-specification/specification.html) | HTML | — | — |
+| [specification](./phase-04-specification/specification.md) | Phase | COMPLETE | The complete specification — failure and permission rules in the behaviour layer, 9 requirements |
+
 ## Files
 
 - [brief-behaviour-failure-permission.md](./files/brief-behaviour-failure-permission.md)
