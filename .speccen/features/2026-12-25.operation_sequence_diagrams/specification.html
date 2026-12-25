@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Operation sequence diagrams — Specification</title>
+<style>:root{color-scheme:light dark;--fg:#222;--bg:#fff;--line:#ccc;--code:#f3f3f3}@media (prefers-color-scheme:dark){:root{--fg:#ddd;--bg:#1b1b1b;--line:#444;--code:#2c2c2c}}
+body{font-family:system-ui,sans-serif;margin:24px;line-height:1.5;color:var(--fg);background:var(--bg)}code{background:var(--code);padding:0 .2em}pre{background:var(--code);padding:1em;overflow:auto;line-height:1.3}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:.3em .5em;text-align:left;vertical-align:top}h3{border-left:4px solid #ffc000;padding-left:.5em}</style></head>
+<body><nav><a href="./node.md">Node</a></nav><h1>Operation sequence diagrams — Specification</h1>
+<p>Assembled from the phase files of this bundle (Phases 01–04). The phase files are the source. The full page is <a href="./specification.html">specification.html</a>.</p>
+<h2>What is being built</h2>
+<p>The behaviour view shows a sequence diagram for each operation. It shows which component does what, in which order, under which condition, and where the operation stops. The scan makes the diagram. It also stops refusing a codebase because a text in the code is the same as a configuration value.</p>
+<h2>What already exists</h2>
+<div class="tw"><table><tr><th>Part</th><th>Today</th></tr><tr><td>Behaviour scan</td><td>knows calls, conditions, early exits and <code>try</code> blocks of each method</td></tr><tr><td><code>behaviour.json</code></td><td>keeps the calls and the exits that have a rule, without conditions</td></tr><tr><td><code>view.html</code></td><td>shows a call tree and tables</td></tr><tr><td>The commands</td><td>write nothing when an output has a configuration value</td></tr></table></div>
+<h2>Decisions and constraints</h2>
+<div class="tw"><table><tr><th>Decision</th><th>Status</th><th>What it says</th></tr><tr><td><code>operation_flow_facts</code></td><td>PENDING</td><td><code>behaviour.json</code> gets a new key <code>flows</code>; nothing else changes</td></tr><tr><td><code>flow_shows_calls_without_a_record</code></td><td>PENDING</td><td>a call through a lazy field, or inside another class, is a step without a rule</td></tr><tr><td><code>configuration_values_left_out</code></td><td>PENDING</td><td>a value is replaced by a fixed word; the check of the outputs stays</td></tr><tr><td><code>layer_files_have_lf</code></td><td>PENDING</td><td>the commands write LF on each computer</td></tr></table></div>
+<p>One standing decision says that the behaviour view draws no chain diagram. The Architect asked for this diagram later. It is an exception for this diagram only (fence record).</p>
+<h2>How it will be built</h2>
+<ol><li>Tests that fail first.</li><li>The flow of each method, and its rules.</li><li>Configuration values and line endings.</li><li>The diagram, the examples and the documents.</li></ol>
+<pre>        ┌──────────────────────────────────┐
+        │ method body, read by the scan    │
+        └────────────────┬─────────────────┘
+                         ▼
+        ┌──────────────────────────────────┐
+        │ flow of the method: calls, own   │
+        │ methods, stops, caught exceptions│
+        │ in the order of the code         │
+        └────────────────┬─────────────────┘
+                         ▼
+          ┌────────────────────────────┐ no    ┌────────────────────────┐
+          │ call has a call record?    ├──────►│ certain in another way?│
+          └──────────────┬─────────────┘       └──────┬──────────┬──────┘
+                     yes ▼                        yes │       no │
+        ┌──────────────────────────────────┐          ▼          ▼
+        │ step with its rules              │    step without   step that says
+        └────────────────┬─────────────────┘    a rule         &quot;not certain&quot;
+                         ▼
+        ┌──────────────────────────────────┐
+        │ values of the configuration are  │
+        │ replaced by a fixed word         │
+        └────────────────┬─────────────────┘
+                         ▼
+        ┌──────────────────────────────────┐
+        │ SVG for each operation, pages    │
+        └────────────────┬─────────────────┘
+                         ▼
+          ┌────────────────────────────┐ yes
+          │ an output still has a value├──────► exit 4, nothing written
+          └──────────────┬─────────────┘
+                      no ▼
+                       write</pre>
+<h2>Requirements &amp; acceptance scenarios</h2>
+<h3>Requirement R-1: A diagram for each operation</h3>
+<p>The system SHALL show in <code>view.html</code> one sequence diagram for each operation of the layer: a lane for each component that takes part, and each call as an arrow from the caller to the called component, in the order of the code, with the name of the method; the steps inside a called component come after its call; a raised event goes to its handler.</p>
+<h4>Scenario: calls in order</h4>
+<ul><li>WHEN an operation calls <code>Find</code> of one component, then <code>Save</code> of another, and <code>Save</code> calls a third component</li><li>THEN the lanes are the four components, and the arrows are <code>Find</code>, <code>Save</code> and the inner call, in this order</li></ul>
+<h4>Scenario: own method and event</h4>
+<ul><li>WHEN the operation calls a method of its own class and raises an event that has a handler</li><li>THEN the own method is a step on the same lane with its calls below it, and the event is an arrow to the handler</li></ul>
+<h4>Scenario: operation without a call</h4>
+<ul><li>WHEN an operation calls no component and has no check</li><li>THEN the page says that the scan found no step, and shows no empty diagram</li></ul>
+<h4>Scenario: other forms of a call</h4>
+<ul><li>WHEN the code calls a component with <code>?.</code>, gives a method of a component to another method, or calls its own method with <code>this.</code> or a method of a base class</li><li>THEN each one is a step; the first has the condition that the object is not null, the second says that another method runs it, and the last two have their steps below them</li></ul>
+<h4>Scenario: a base class with a step that a class overrides</h4>
+<ul><li>WHEN <code>OrderManager</code> calls <code>Run</code> of its base class, <code>Run</code> calls the virtual method <code>After</code>, and <code>OrderManager</code> overrides <code>After</code></li><li>THEN the steps of the override are below <code>Run</code>, and not the steps of the base version; <code>base.After()</code> shows the base version</li></ul>
+<h4>Scenario: an inherited method in an expression</h4>
+<ul><li>WHEN a method of a base class is called after <code>=&gt;</code>, <code>??</code> or <code>?</code></li><li>THEN it is a step; the name in <code>nameof(…)</code> and a local function with the same name are no step</li></ul>
+<h4>Scenario: ordinary forms of code</h4>
+<ul><li>WHEN a call is in a LINQ query, in a <code>switch</code> expression, in a list, in an interpolated text, on a second line, or has type arguments, and when an own method is given as an argument</li><li>THEN each call is a step, in the order of the code; <code>new Fault(…)</code>, the pattern <code>is Fault(…)</code> and a local function are no step</li></ul>
+<h3>Requirement R-2: Conditions and repetition</h3>
+<p>The system SHALL show the condition of a step when the step does not always happen, and say that a step repeats when it is in a loop.</p>
+<h4>Scenario: condition</h4>
+<ul><li>WHEN <code>if (total &gt; 0) await _mail.Send(id);</code>, an <code>else</code> branch and a <code>switch</code> section</li><li>THEN each step shows its condition; the <code>else</code> step shows the condition as not true</li></ul>
+<h4>Scenario: loop</h4>
+<ul><li>WHEN a call in a <code>foreach</code></li><li>THEN the step says that it repeats, with the head of the loop</li></ul>
+<h4>Scenario: not certain</h4>
+<ul><li>WHEN the code does not show the condition</li><li>THEN the step says that the condition is not certain</li></ul>
+<h3>Requirement R-3: Stops</h3>
+<p>The system SHALL show each place where a method stops before its last step: an <code>if</code> whose block ends with <code>return</code> or <code>throw</code>, and a call <code>&lt;Type&gt;Exception.ThrowIf…(…)</code>, with the condition, what is returned or thrown, and the name of the method that stops when it is not the operation itself.</p>
+<h4>Scenario: one line and longer block</h4>
+<ul><li>WHEN <code>if (a) return x;</code>, and a block that writes a log and then throws</li><li>THEN two stops, with <code>returns x</code> and <code>throws &lt;type&gt;</code></li></ul>
+<h4>Scenario: no rule</h4>
+<ul><li>WHEN a stop that no rule states</li><li>THEN the step says "no rule"</li></ul>
+<h4>Scenario: statement</h4>
+<ul><li>WHEN a rule of the stop has a statement</li><li>THEN the step shows the statement, and the condition is in its tooltip</li></ul>
+<h4>Scenario: a call in the statement of the stop</h4>
+<ul><li>WHEN <code>if (a) return await _orders.Find(id);</code></li><li>THEN the call comes first, and then the stop</li></ul>
+<h3>Requirement R-4: Problems and rules</h3>
+<p>The system SHALL link each step to its rules on the page; show an ignored fault as a problem in a red colour that no rule kind has; show what happens with a caught exception.</p>
+<h4>Scenario: ignored fault</h4>
+<ul><li>WHEN a rule <code>failure</code> with <code>does: ignore</code> on a call</li><li>THEN the step has a red box "The fault is ignored" and a link to the rule</li></ul>
+<h4>Scenario: caught exception</h4>
+<ul><li>WHEN a <code>catch</code> block that calls a component and throws again</li><li>THEN the step names the exception, the call in the block shows it as its condition, and the end is a stop</li></ul>
+<h4>Scenario: more than one <code>catch</code>, and a filter</h4>
+<ul><li>WHEN a <code>try</code> has two <code>catch</code> clauses, or a clause with <code>when (…)</code></li><li>THEN the step shows the filter, and a stop in a clause has only the rules of that clause</li></ul>
+<h3>Requirement R-5: Calls without a call record</h3>
+<p>The system SHALL show, as a step without a rule, a call through <code>Lazy&lt;T&gt;.Value</code> on a component, and the steps of a method of another class that gets a component as an argument, when exactly one method fits; list under "Needs attention" that the components layer has no record of these calls.</p>
+<h4>Scenario: lazy field</h4>
+<ul><li>WHEN <code>_orders.Value.Save(order)</code> with <code>Lazy&lt;IOrderAccess&gt;</code></li><li>THEN an arrow <code>Save</code> to the access component, no rule, no new call record, and one line in the list</li></ul>
+<h4>Scenario: another class</h4>
+<ul><li>WHEN <code>OrderDocument.Import(order, _orders)</code>, and <code>Import</code> calls <code>Save</code> on its parameter</li><li>THEN a step <code>OrderDocument.Import</code> on the lane of the caller, with the arrow <code>Save</code> below it</li></ul>
+<h4>Scenario: more than one method fits</h4>
+<ul><li>WHEN two classes have a method <code>Import</code> that fits</li><li>THEN the step says that the scan cannot tell which method runs, and shows no inner step</li></ul>
+<h4>Scenario: more than one class has the interface</h4>
+<ul><li>WHEN two classes have <code>INotifyEngine</code>, and the operation calls <code>Notify</code> on it</li><li>THEN an arrow to <code>INotifyEngine</code> that says that the scan cannot tell which of 2 classes runs, and no inner step</li></ul>
+<h4>Scenario: the type of the object</h4>
+<ul><li>WHEN the code gives a component to a method of an object whose type is outside the source</li><li>THEN the step says that the scan does not find the method; a method with the same name in another class is not shown</li></ul>
+<h4>Scenario: a local function</h4>
+<ul><li>WHEN a call is in a local function or in a stored lambda</li><li>THEN the step says that its place in the order is not certain</li></ul>
+<h4>Scenario: a component of a base class</h4>
+<ul><li>WHEN <code>ManagerBase</code> has the field or the property <code>Orders</code>, and <code>OrderManager</code> calls <code>Orders.Touch(id)</code>, also with <code>this.</code> or <code>base.</code></li><li>THEN an arrow <code>Touch</code> that says that the components layer has no record of the call</li></ul>
+<h4>Scenario: an abstract class as a dependency</h4>
+<ul><li>WHEN the type of a field is an abstract class</li><li>THEN the steps of the only class below it are shown; when more than one class is below it, and one overrides the method, the step names that class and opens nothing</li></ul>
+<h3>Requirement R-6: Large and circular operations</h3>
+<p>The system SHALL show all steps, open each called method at its first place only, and refer to that place when it is called again.</p>
+<h4>Scenario: the same method again</h4>
+<ul><li>WHEN one method is called from three places</li><li>THEN its inner steps are in the diagram one time, and the other two calls say that the steps are above</li></ul>
+<h4>Scenario: circle and depth</h4>
+<ul><li>WHEN two components call each other, and twenty methods each call the next one two times</li><li>THEN the commands end, and the number of steps in the diagram grows with the number of methods, not with the number of paths</li></ul>
+<h3>Requirement R-7: Configuration values are left out</h3>
+<p>The system SHALL replace each configuration value in the facts of the components, domain and behaviour layers by <code>configuration_value_left_out</code>, list the number of places, and write the pages; stop with code 4 and write nothing when an output still holds a value.</p>
+<h4>Scenario: value in the code</h4>
+<ul><li>WHEN a value of <code>appsettings.json</code> is a text in a condition, with or without a backslash or a line end, and is the name of a source folder</li><li>THEN the three commands end with 0, no file holds the value in any of its forms, and the pages have the fixed word</li></ul>
+<h4>Scenario: value that is still there</h4>
+<ul><li>WHEN a value is in a fact that the commands do not replace</li><li>THEN code 4, and no file</li></ul>
+<h4>Scenario: value with a quote</h4>
+<ul><li>WHEN a value has a quote or a brace, and the code has it as a verbatim text or as a text with parts</li><li>THEN no file holds the value in any of these forms</li></ul>
+<h3>Requirement R-8: Examples, stable ids and line endings</h3>
+<p>The system SHALL show the diagrams in the example ontology for each operation, keep each earlier rule id, rule text and call record of the examples, and write each file of a layer with LF.</p>
+<h4>Scenario: examples</h4>
+<ul><li>WHEN the examples are built</li><li>THEN each operation with a step has a diagram; each link in a diagram has its target; the examples show a condition, a stop, a stop without a rule, an ignored fault, a caught exception, an event, a loop and a call without a record</li></ul>
+<h4>Scenario: stable</h4>
+<ul><li>WHEN the examples are compared with the version before this change</li><li>THEN each earlier rule id and rule text is there, and <code>sites</code> and the call records have no change beyond the added sample code</li></ul>
+<h4>Scenario: line endings</h4>
+<ul><li>WHEN the commands run on Windows</li><li>THEN no file of a layer has a CR character</li></ul>
+<h2>Not covered</h2>
+<p>See the test plan.</p>
+</body></html>

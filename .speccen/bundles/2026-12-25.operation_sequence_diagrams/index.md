@@ -65,6 +65,16 @@ type: Index
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | Sequence diagrams generated for each operation; configuration values left out; four local deviations |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | The diagrams are built; 17 planned tests green, each seen red first; four local deviations |
 
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Working notes of the close-out, the binding check and the graduation proposal |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | A generated sequence diagram for each operation; 4 ADRs and the graduation proposal wait for the Architect |
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | The toolkit draws how each operation of a system works |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | See how an operation works, step by step |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | Sequence diagrams — flow facts, model, drawing, configuration values, line endings |
+
 ### Phase 07 — Retrospective
 
 | File | Type | Status | Description |
