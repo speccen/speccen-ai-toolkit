@@ -372,6 +372,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
             own_call = lambda part, i=None: next((s["line"] for s in m["sites"] if s["receiver"] is None and s["block"] and s["block"]["try"] == ti
                                                   and s["block"]["part"] == part and (i is None or s["block"]["catch"] == i)), None)
             unseen = lambda c: next((s["line"] for s in unknown if c["start"] <= s["offset"] < c["end"]), None)
+            in_try = tr["hidden"] or unseen({"start": tr["try"][0], "end": tr["try"][1]})
             protects = in_part("try")
             later = next((x["to"] for x in protects if not x["site"].get("waits") and
                           any(((layer.calls[cid].get("signature") or {}).get("returns") or {}).get("async") for cid in x["calls"])), None)
@@ -389,7 +390,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                     governs=ops + call_governs(sorted({cid for x in xs for cid in x["calls"]}))
                     + [{"type": "component", "ref": cc} for cc in sorted({t} | {x["to"].split(".")[0] for x in xs})],
                     enforced_at=[_code(file, c["line"], c["header"])], site_keys=[(file, x["site"]["line"], x["to"]) for x in undo],
-                    dsl={"path": tr["path"], "throws": c["throws"], "nested": inner or tr["more"] or c["more"] or own_call("catch", i) or c["hidden"] or unseen(c) or (c["line"] if c.get("unclear") else None),
+                    dsl={"path": tr["path"], "throws": c["throws"], "nested": inner or tr["more"] or in_try or c["more"] or own_call("catch", i) or c["hidden"] or unseen(c) or (c["line"] if c.get("unclear") else None),
                          "earlier": earlier, "later": later, "shadow": shadow(xs), "components": mine,
                          "order": {"protects": in_order(protects), "undoes": in_order(undo), "always": []}},
                     **({"filter": c["filter"]} if c.get("filter") else {}),
@@ -404,7 +405,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                         governs=ops + call_governs(sorted({cid for x in xs for cid in x["calls"]}))
                         + [{"type": "component", "ref": cc} for cc in sorted({t} | {x["to"].split(".")[0] for x in xs})],
                         enforced_at=[_code(file, tr["finally"]["line"], "finally")], site_keys=[(file, x["site"]["line"], x["to"]) for x in always],
-                        dsl={"path": tr["path"], "nested": inner or tr["more"] or tr["finally"]["more"] or own_call("finally") or tr["finally"]["hidden"] or unseen(tr["finally"]),
+                        dsl={"path": tr["path"], "nested": inner or tr["more"] or in_try or tr["finally"]["more"] or own_call("finally") or tr["finally"]["hidden"] or unseen(tr["finally"]),
                              "later": later, "shadow": shadow(xs), "components": mine,
                              "order": {"protects": in_order(protects), "undoes": [], "always": in_order(always)}},
                         protects=sorted({x["to"] for x in protects}), always=sorted({x["to"] for x in always}))

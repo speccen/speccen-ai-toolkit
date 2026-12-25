@@ -31,7 +31,10 @@ LOCAL_FUNCTION = re.compile(r"(?:(?:static|async|unsafe|extern)\s+)*(?!(?:return
 NULLABLE_LOCAL = re.compile(r"^[^=?]*\?\s+[A-Za-z_]\w*\s*=(?![=>])")
 NULLABLE_TYPE = re.compile(r"\?(?=\s*[>)\],])")
 DEPENDS = re.compile(r"\?\?|\?\.|\?\[|&&|\|\||\?|\bwhere\b")
-OR_THROW = re.compile(r"(?:[\w.<>\[\],?\s]*?[\s>\]?])?(?P<name>[A-Za-z_][\w.]*)\s*=(?![=>])(?P<value>[^?]*(?:\?\.[^?]*)*)\?\?\s*throw\s+new\s+(?P<type>[\w.]+)\s*\(\s*\)\s*$")
+TYPES = r"(?:\s*<[\w\s.,?<>\[\]]*>)?"
+ONE_VALUE = (r"\s*(?:\(\s*\)\s*)*(?:await\b\s*)?(?:\(\s*\)\s*)*(?!delegate\b)(?:(?:new\s+)?@?[A-Za-z_][\w.]*" + TYPES + r"|\(\s*\))"  # brackets are empty here
+             r"(?:\s*(?:!|\?(?=\s*[.\[])|\.\s*@?\w+" + TYPES + r"|\(\s*\)|\[\s*\]|\{\s*\}))*(?:\s+as\s+[\w.]+" + TYPES + r")?\s*")
+OR_THROW = re.compile(r"(?:[\w.<>\[\],?\s]*?[\s>\]?])?(?P<name>[A-Za-z_][\w.]*)\s*=(?![=>])(?P<value>" + ONE_VALUE + r")\?\?\s*throw\s+new\s+(?P<type>[\w.]+)\s*\(\s*\)\s*$")
 FILTER = re.compile(r"\b(?:[wW]here\w*|join)\b|(?<!CollectionsMarshal\.)\bAs(?:Span|Memory)\s*(?:<[^;(){}]*>)?\s*\((?!\s*\))|\b(?:ReadOnly)?(?:Span|Memory)\s*<[^;(){}]*>\s*\(|\b(?:FindAll|Find|FindLast|Take\w*|Skip\w*|OfType|Except(?:By)?|Intersect(?:By)?|DistinctBy|Join|LeftJoin|RightJoin|GroupJoin|Zip|"
                     r"GetRange|Slice|ArraySegment|ToLookup|FromSql\w*|SqlQuery\w*|(?:First|Last|Single|ElementAt)(?:OrDefault)?(?:Async)?|M(?:in|ax)By)\s*(?:<[^;(){}]*>)?\s*\(")
 ONE_ITEM = re.compile(r"\b(?:Find|FindLast|(?:First|Last|Single|ElementAt)(?:OrDefault)?|M(?:in|ax)By)(?:Async)?\s*(?:<[^;(){}]*>)?\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*!?\s*(?:\.\s*ConfigureAwait\s*\([^()]*\)\s*)?$")
@@ -285,7 +288,7 @@ class Body:
             raise Unreadable()
         end, at, sections = self._close(brace), self._skip(brace + 1), []
         while at < end:
-            labels, first = [], at
+            labels, marks, first = [], [], at
             while m := re.compile(r"(?:case\b|default\b)").match(self.s, at):
                 stop = m.end()
                 while self.s[stop] != ":" or self.s[stop + 1] == ":" or self.s[stop - 1] == ":":
@@ -293,6 +296,7 @@ class Body:
                     if stop >= end:
                         raise Unreadable()
                 labels.append(None if m[0] == "default" else squash(self.src.code[m.end():stop]))
+                marks.append((at, stop + 1))
                 at = self._skip(stop + 1)
             if not labels:
                 raise Unreadable()
@@ -300,7 +304,7 @@ class Body:
             while at < end and not re.match(r"(?:case|default)\b", self.s[at:at + 8]):
                 items.append(self._statement(at))
                 at = self._skip(items[-1].end)
-            sections.append(_Node("section", first, at, labels=labels, parts=items))
+            sections.append(_Node("section", first, at, labels=labels, marks=marks, parts=items))
         return _Node("switch", k, end + 1, head=head, parts=sections)
 
     def _try(self, k, after):
@@ -317,6 +321,28 @@ class Body:
             last = self._statement(self._skip(at + 7))
         end = (last or (catches[-1][1] if catches else body)).end
         return _Node("try", k, end, body=body, catches=catches, last=last)
+
+    def after(self, at):
+        """The first offset from `at` that is not white space and not a line such as `#region`."""
+        try:
+            return min(self._skip(at), self.span[1])
+        except IndexError:
+            return self.span[1]
+
+    def end(self, at):
+        """The offset after the statement at an offset, or None when it has no known form."""
+        try:
+            return self._statement(at).end
+        except (Unreadable, IndexError, RecursionError):
+            return None
+
+    def labels(self, at):
+        """Each label of the `switch` at an offset: (offset, offset after its `:`, value or None for `default`), or None."""
+        try:
+            node = self._statement(at)
+        except (Unreadable, IndexError, RecursionError):
+            return None
+        return [(*mark, x) for part in node.parts for mark, x in zip(part.marks, part.labels)] if node.kind == "switch" else None
 
     # ---------------------------------------------------------------------------------------- can it leave?
 

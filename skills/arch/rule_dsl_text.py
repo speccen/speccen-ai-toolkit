@@ -1152,6 +1152,8 @@ def _route(rule, f):
         calls = [f"call {c}" for c in calls] or ["skip"]
         last = b["when"] in ("else", "default")
         head = "other" if last else _case(b["when"][5:], f["enums"]).text if switch else from_csharp(b["when"], f["enums"])
+        if not last and head in ("other", "unknown"):
+            raise Gap(f"The condition `{head}` is also a word of the DSL.")
         (other if last else lines).extend([f"{head}: {calls[0]}"] if len(calls) == 1 else [f"{head}:"] + _indent(calls))
     subject = " " + from_csharp(rule["condition"], f["enums"]) if switch else ""
     return _with_path([f"on {operation}"], f.get("path"), [f"route{subject}"] + _indent(lines + other), f["enums"])

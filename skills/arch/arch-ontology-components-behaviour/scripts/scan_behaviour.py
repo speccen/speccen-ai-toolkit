@@ -121,12 +121,13 @@ CALL = re.compile(r"(?P<name>[A-Za-z_]\w*)\s*(?:<[^<>();{}]*(?:<[^<>();{}]*>)?[^
 
 
 def _hidden(src, part, span, params, receivers, sites, types):
-    """The line of the first use of a component in a part of a method that is not one of the calls in `sites`, or
-    None; and the line of the first call that can use a component. A call on an object from a library cannot."""
+    """The line of the first use of a component (`_orders` or `this._orders`) in a part of a method that is not one of
+    the calls in `sites`, or None; and the line of the first call that can use a component. A call on an object from a library cannot."""
     s = src.struct
     known = {x["offset"] for x in sites}
     mine = {k for k, v in receivers.items() if DOM._short(v).rstrip("?") in types}
-    use = next((m.start() for m in re.compile(rf"(?<![\w.])(?:{'|'.join(map(re.escape, sorted(mine))) or '-'})\b(?!\s*[=:](?!=))").finditer(s, *part) if m.start() not in known), None)
+    use = next((m.start("name") for m in re.compile(rf"(?<![\w.])(?:this\s*\.\s*)?(?P<name>{'|'.join(map(re.escape, sorted(mine))) or '-'})\b(?!\s*[=:](?!=))").finditer(s, *part)
+                if m.start("name") not in known), None)
     own = next((m.start() for m in re.compile(r"\b(?:this|base)\s*\.\s*\w+\s*\(").finditer(s, *part)), None)
     first = min((x for x in (use, own) if x is not None), default=None)
     other = None
@@ -183,31 +184,31 @@ def _tries(src, span, whole):
         end = CS.match_brace(s, brace)
         inner = _inner(s, brace, end, r"\btry\s*\{|\bthrow\b")
         entry = {"line": src.line(m.start()), "try": [brace, end + 1], "catches": [], "finally": None, "more": inner and src.line(inner)}
-        k = _skip_ws(s, end + 1, span[1])
+        k = whole.after(end + 1)
         while _word_at(s, k, "catch"):
             line = src.line(k)
-            j = _skip_ws(s, k + 5, span[1])
+            j = whole.after(k + 5)
             ctype = None
             if s[j] == "(":
                 close = CS.match_paren(s, j)
                 words = s[j + 1:close].split()
                 ctype = DOM._short(words[0]) if words else None
-                j = _skip_ws(s, close + 1, span[1])
+                j = whole.after(close + 1)
             condition = None
             if _word_at(s, j, "when"):
                 open_paren = s.index("(", j)
                 close = CS.match_paren(s, open_paren)
                 condition = _squash(src.code[open_paren + 1:close])
-                j = _skip_ws(s, close + 1, span[1])
+                j = whole.after(close + 1)
             block_end = CS.match_brace(s, j)
             entry["catches"].append({"header": f"catch ({ctype})" if ctype else "catch", "type": ctype, "line": line,
                                      "start": j, "end": block_end + 1, "rethrows": bool(re.search(r"\bthrow\b", s[j + 1:block_end])),
                                      "more": (inner := _inner(s, j, block_end, r"\btry\s*\{")) and src.line(inner), **whole.ending(j)})
             if condition is not None:
                 entry["catches"][-1]["filter"] = condition
-            k = _skip_ws(s, block_end + 1, span[1])
+            k = whole.after(block_end + 1)
         if _word_at(s, k, "finally"):
-            j = _skip_ws(s, k + 7, span[1])
+            j = whole.after(k + 7)
             block_end = CS.match_brace(s, j)
             inner = _inner(s, j, block_end, r"\btry\s*\{")
             entry["finally"] = {"line": src.line(k), "start": j, "end": block_end + 1, "more": inner and src.line(inner)}
@@ -354,7 +355,7 @@ def scan(root):
                     continue
                 params = {p["name"]: p.get("type") or "" for p in meth["params"]}
                 whole = DOM.Body(src, span, work)
-                chains = _chains(src, span)
+                chains = _chains(src, span, whole)
                 exits = _exits(src, span)
                 tries = _tries(src, span, whole)
                 stated = set()  # the exits that a `reject` rule with a certain path states
@@ -383,8 +384,10 @@ def scan(root):
                         ("block", _block_start(tries, x["block"])))}
                 for x in tries:
                     x["path"] = whole.path(x["try"][0], stated)
+                    x["hidden"] = _hidden(src, x["try"], span, params, receivers, sites, types)[0]
                     for part in [*x["catches"], *([x["finally"]] if x["finally"] else [])]:
-                        part["hidden"] = _hidden(src, (part["start"], part["end"]), span, params, receivers, sites, types)[0]
+                        first, other = _hidden(src, (part["start"], part["end"]), span, params, receivers, sites, types)
+                        part["hidden"] = first or other
                 for x in chains:
                     x["path"] = whole.path(x["at"], stated)
                     for b in x["branches"]:

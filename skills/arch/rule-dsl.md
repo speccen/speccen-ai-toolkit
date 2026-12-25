@@ -164,7 +164,8 @@ the method to the statement has a known form.
 
 These forms give a gap: a `case` with the name of a type, an exit in an inner block, a `default`, a `catch` block, a local function, `goto`, `#if`, a loop
 or a list with its own condition, and `? :`, `??`, `?.`, `&&`, `||` or a `switch` expression before the statement. A
-`case` gives a gap when an earlier `case … when` can take the same value. A lambda gives a gap when it is not an
+`case` gives a gap when an earlier `case … when` can take the same value. A `?? throw` gives a `require` only when the value
+before it is one name, call or index with its members: a lambda, a query, a calculation or a second variable gives a gap. A lambda gives a gap when it is not an
 argument of a method that is known to run it, because the method then does not show when it runs. The known methods are
 `Select`, `SelectMany`, `ForEach`, `ForEachAsync`, `Where`, `Any`, `All`, `Count`, `First`, `FirstOrDefault`, `Single`,
 `SingleOrDefault`, `Sum`, `Min`, `Max`, `Average`, `OrderBy`, `OrderByDescending`, `GroupBy`, `ToDictionary`, `Run`, `StartNew`, `Invoke`,
@@ -190,9 +191,9 @@ Some kinds have more reasons for a gap:
 | `side-effect`, `visibility` | an `if` around the EF Core configuration, or a configuration of an owned type; a C# default that EF Core calculates one time; in a save hook: a write after the save, on a new object, on rows that do not certainly come one by one from all `Entries()` of the same context, or in a loop that can stop before its last row, or a soft delete that does not always keep the row |
 | `state-dependent` | the method also compares the state in a form that the scanner does not read |
 | `reaction` | the state change does not always occur before the event, or another change of the state is between them |
-| `sequence` | an earlier `catch` of the same `try` can take the exception; a `throw` or a `try` in the `try`; a call in the handler that the record does not hold; a `try` that does not wait for the call |
+| `sequence` | an earlier `catch` of the same `try` can take the exception; a `throw` or a `try` in the `try`; a call in the handler that can use a component and that the record does not hold, also in the form `this._orders.Cancel(…)`; a component in the `try` that the record does not hold; a `try` that does not wait for the call |
 | `gate`, `route`, `sequence`, `derive` | the method has its own variable with the name of the component |
-| `route` | a branch has a call that can use a component and that the record does not hold |
+| `route` | a branch has a call that can use a component and that the record does not hold; the condition of a branch is only the name `other` or `unknown`, which are words of the DSL |
 | `derive` | two operations with one name have different parameters; the value is more than the result of the call, or the name gets another value in the method |
 | `reject` | a request check in a `When`, an `Unless`, a `RuleSet` or an `if`; a `throw` that a `catch` of the method can take; `[Range(1, 5)]` on a `decimal` or a `double`, because .NET rounds the value first; a pattern that .NET can stop before the end; `Now`, `Today` or `UtcNow` in a validator; a name in a validator that is also a property of the request |
 

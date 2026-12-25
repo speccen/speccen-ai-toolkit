@@ -192,28 +192,30 @@ def _if_end(s, at, limit):
     return k
 
 
-def _chains(src, span):
+def _chains(src, span, body):
     """if / else if / else chains and switch statements in a method body, each branch with its span; `leaves` when
-    the branch has a `return` or a `throw`."""
-    s, code, out = src.struct, src.code, []
+    the branch has a `return` or a `throw`. The Body of the method knows where a statement ends; a search in the text
+    is only for a statement that it cannot read, and then a rule has no DSL text."""
+    s, code, out, chained = src.struct, src.code, [], set()
     for m in GUARD.finditer(s, span[0], span[1]):
-        if re.search(r"\belse\s*$", s[span[0]:m.start()]):
+        if m.start() in chained or re.search(r"\belse\s*$", s[span[0]:m.start()]):
             continue
         branches, k = [], m.start()
         while True:
             open_paren = s.index("(", k)
             close = CS.match_paren(s, open_paren)
-            body = _skip_ws(s, close + 1, span[1])
-            end = _body_end(s, body, span[1])
-            branches.append({"when": _squash(code[open_paren + 1:close]), "line": src.line(k), "at": k, "start": body, "end": end})
-            j = _skip_ws(s, end, span[1])
+            start = body.after(close + 1)
+            end = body.end(start) or _body_end(s, start, span[1])
+            branches.append({"when": _squash(code[open_paren + 1:close]), "line": src.line(k), "at": k, "start": start, "end": end})
+            j = body.after(end)
             if not _word_at(s, j, "else"):
                 break
-            j = _skip_ws(s, j + 4, span[1])
+            j = body.after(j + 4)
             if _word_at(s, j, "if"):
                 k = j
+                chained.add(k)
                 continue
-            branches.append({"when": "else", "line": src.line(j), "at": j, "start": j, "end": _body_end(s, j, span[1])})
+            branches.append({"when": "else", "line": src.line(j), "at": j, "start": j, "end": body.end(j) or _body_end(s, j, span[1])})
             break
         out.append({"kind": "if", "at": m.start(), "line": src.line(m.start()), "expr": branches[0]["when"], "branches": branches})
     for m in ANY_SWITCH.finditer(s, span[0], span[1]):
@@ -222,12 +224,14 @@ def _chains(src, span):
         if brace < 0 or brace >= span[1]:
             continue
         end = CS.match_brace(s, brace)
-        labels = [c for c in CASE_LABEL.finditer(s, brace + 1, end) if not _enclosing(s, (brace + 1, c.start()), c.start())]
+        labels = body.labels(m.start())
+        if labels is None:
+            labels = [(c.start(), c.end(), None if c.group("default") else _squash(code[c.start("val"):c.end("val")]))
+                      for c in CASE_LABEL.finditer(s, brace + 1, end) if not _enclosing(s, (brace + 1, c.start()), c.start())]
         branches = []
-        for i, c in enumerate(labels):
-            stop = labels[i + 1].start() if i + 1 < len(labels) else end
-            when = "default" if c.group("default") else "case " + _squash(code[c.start("val"):c.end("val")])
-            branches.append({"when": when, "line": src.line(c.start()), "at": c.start(), "start": c.end(), "end": stop})
+        for i, (at, start, value) in enumerate(labels):
+            stop = labels[i + 1][0] if i + 1 < len(labels) else end
+            branches.append({"when": "default" if value is None else "case " + value, "line": src.line(at), "at": at, "start": start, "end": stop})
         # a label with nothing after it runs the code of the next label
         for b, following in zip(branches, branches[1:]):
             if not s[b["start"]:b["end"]].strip():

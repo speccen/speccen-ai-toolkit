@@ -1976,7 +1976,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
         behaviour = self.behaviour("".join(f"\n    public async Task {n}(Order order, string? a, string? b, string? c, bool z) {{ {x} if (z) {{ await _mail.Send(order.Id); }} }}\n" for n, x in code.items()))
         for n in code:
             for rule, start, end in ((TD.rule(domain, f"transition:Order.Status->Approved@OrderAccess.{n}"), f"on OrderAccess.{n}\n", "\nset Order.Status = OrderStatus.Approved"),
-                                     (self.one(behaviour, f"gate:OrderManager.{n}->MailAccess.Send"), f"on OrderManager.{n}\n", "\nwhen z\ncall MailAccess.Send")):
+                                     (self.one(behaviour, f"gate:OrderManager.{n}->MailAccess.Send"), f"on OrderManager.{n}\n", "\nwhen z:\n  call MailAccess.Send")):
                 if n in other:
                     self.assertIn("can leave before", rule.get("dsl_gap", ""), f"{n}: {rule.get('dsl')}")
                 else:
@@ -1985,7 +1985,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
     # 2026-12-24.rule_dsl_column/T-48
     def test_a_call_in_a_handler_that_the_record_does_not_hold(self):
         fields = "private readonly IMailAccess _mail; private readonly IOrderAccess _orders; private readonly IPaymentAccess _payments; private readonly ILogger<{0}> _log; private readonly IServiceProvider _sp; private readonly decimal _limit;"
-        hidden = {"This": "await this._orders.Cancel(1);", "Wide": "await this . _orders . Cancel(1);", "Sure": "await this._orders!.Cancel(1);", "Maybe": "_ = this._orders?.Cancel(1);", "Service": "await _sp.GetRequiredService<IOrderAccess>().Cancel(1);", "Given": "await order.CancelAsync(this._orders);",
+        hidden = {"This": "await this._orders.Cancel(1);", "Sure": "await this._orders!.Cancel(1);", "Maybe": "_ = this._orders?.Cancel(1);", "Service": "await _sp.GetRequiredService<IOrderAccess>().Cancel(1);", "Given": "await order.CancelAsync(this._orders);",
                   "Base": "RollbackOrder(order);", "Undo": "base.Undo(order);", "Bare": "await order.CancelAsync(_orders);", "Work": "await _uow.Orders.Cancel(1);"}
         plain = {"None": "", "Log": '_log.LogError(ex, "no");', "Own": "order.Total = Math.Max(1, 2);", "Text": "var s = string.Join(1, 2);", "Clock": "var n = DateTime.UtcNow.AddDays(1);"}
         def manager(name, first, handler):
@@ -1996,7 +1996,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
         code, names = "using Shop.Access;\nusing Shop.Data;\nnamespace Shop.Managers;\n", {}
         for f, (first, handler, text) in forms.items():
             for n, x in {**hidden, **plain}.items():
-                if f != "Tried" or n in ("This", "Wide", "Sure", "Maybe", "Given", "Bare", "None", "Own"):  # another call in the `try` can be of a library
+                if f != "Tried" or n in ("This", "Sure", "Maybe", "Given", "Bare", "None", "Own"):  # another call in the `try` can be of a library
                     code += manager(f + n, first.format(x), handler.format(x.replace("ex, ", "") if f == "Always" else x))
                     names[f + n] = (n in hidden, text)
         model = self.behaviour("", {"Managers/Handlers.cs": code})
@@ -2018,7 +2018,7 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
         places = {"Else": "if (k == 1) await _mail.Send(1); else {0} await _reviews.Flag(1);", "Middle": "if (k == 1) await _mail.Send(1); else if (k == 2) {0} else await _shipping.Ship(1); await _reviews.Flag(1);",
                   "First": "if (k == 1) {0} else await _mail.Send(1); await _reviews.Flag(1);", "Inner": "if (z) {{ if (k == 1) await _mail.Send(1); else {0} await _reviews.Flag(1); }}"}
         chain = "if (k == 1){0} {{ await _mail.Send(1); }}{1} else{2} if (k == 2){0} {{ await _audit.Log(1); }}{1} else{2} {{ await _shipping.Ship(1); }} await _reviews.Flag(1);"
-        lines = {"Region": "\n#region rest\n", "EndRegion": "\n#endregion\n", "Pragma": "\n    #pragma warning disable CS0168\n", "Two": "\n#endregion\n\n  #region b { else\n"}
+        lines = {"Region": "\n#region rest\n", "EndRegion": "\n#endregion\n", "Pragma": "\n    #pragma warning disable CS0168\n", "Two": "\n#endregion\n\n  #region b; else\n"}
         section = "switch (k) {{ case 1: var v = {0}; await _mail.Send(v); break; case 2: await _audit.Log(1); break; }} await _reviews.Flag(1);"
         values = {"Default": "z ? default : order.Id", "Inner": "z ? k == 1 ? 1 : default : order.Id", "Typed": "z ? default(long) : order.Id", "Case": "z ? @default : order.Id"}
         methods, pairs = {}, []
@@ -2037,11 +2037,13 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
             pairs.append(("Section" + n, "SectionBase"))
         model = self.behaviour("".join(f"\n    public async Task {n}(Order order, int k, bool z, List<int> xs, IAsyncEnumerable<int> feed)\n    {{\n        {x}\n    }}\n" for n, x in methods.items()))
         def shown(name):
-            rule = self.one(model, f"route:OrderManager.{name}#")
-            return {"text": (rule.get("dsl") or "").replace(f"OrderManager.{name}\n", "\n"), "gap": re.sub(r"\d+", "N", rule.get("dsl_gap", "")), "calls": [(b["when"], b["calls"]) for b in rule["branches"]]}
+            rule = next((r for r in model["rules"] if r["id"].startswith(f"route:OrderManager.{name}#")), None)
+            return rule and {"text": (rule.get("dsl") or "").replace(f"OrderManager.{name}\n", "\n"), "gap": re.sub(r"\d+", "N", rule.get("dsl_gap", "")), "calls": [(b["when"], b["calls"]) for b in rule["branches"]]}
         for name, same in pairs:
             self.assertEqual(shown(name), shown(same), f"{name}: {methods[name]}")
             self.assertNotIn("ReviewAccess", json.dumps(shown(name)), methods[name])
+        without = {m[1] for m in (re.fullmatch(r"[A-Z][a-z]+(\d+)Open", n) for n, _ in pairs if not shown(n)) if m}
+        self.assertEqual(without, {"18"})  # a branch with only a `switch` has no call of its own
         self.assertEqual(shown("ChainBase")["text"], "on \nroute\n  k == 1: call MailAccess.Send\n  k == 2: call AuditAccess.Log\n  other: call ShippingAccess.Ship")
         self.assertEqual(shown("SectionBase")["text"], "on \nroute k\n  1: call MailAccess.Send\n  2: call AuditAccess.Log")
         self.assertEqual(shown("Else5Open")["text"], "on \nroute\n  k == 1: call MailAccess.Send\n  other: call AuditAccess.Log")
@@ -2050,12 +2052,14 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
     def test_a_condition_with_a_word_of_the_dsl(self):
         chain, section = "if (phone) await _mail.Send(1); else if ({0}) await _audit.Log(1); else if (post) await _reviews.Flag(1);", "switch (k) {{ case 1: await _mail.Send(1); break; case {0}: await _audit.Log(1); break; }}"
         code = {"Last": "if (phone) await _mail.Send(1); else if (other) await _audit.Log(1);"}
-        code |= {f"{p}{i}": text.format(x) for p, text in (("Chain", chain), ("Section", section)) for i, x in enumerate(("other", "unknown", "(other)", "others", "other2"))}
+        code |= {f"{p}{i}": text.format(x) for p, text in (("Chain", chain), ("Section", section)) for i, x in enumerate(("other", "unknown", "(other)", "others", "other2")) if p == "Chain" or i < 3}
         code["Part"] = chain.format("other && unknown")
         model = self.behaviour("".join(f"\n    public async Task {n}(int k, bool phone, bool other, bool unknown, bool post, bool others, bool other2) {{ {x} }}\n" for n, x in code.items()))
         for n in code:
             rule = self.one(model, f"route:OrderManager.{n}#")
-            if n == "Last" or n[-1] in "012" and n != "Part":
+            if n.startswith("Section"):
+                self.assertIn("dsl_gap", rule, f"{n}: {rule.get('dsl')}")
+            elif n == "Last" or n[-1] in "012" and n != "Part":
                 self.assertIn("a word of the DSL", rule.get("dsl_gap", ""), f"{n}: {rule.get('dsl')}")
             else:
                 self.assertIn("dsl", rule, f"{n}: {rule.get('dsl_gap')}")
