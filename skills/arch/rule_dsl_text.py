@@ -1236,10 +1236,20 @@ def _failure(rule, f):
         step = f" step duration(\"{rule['step']}\")" if rule.get("step") else ""
         body = f"retry {rule['times']} wait duration(\"{rule['wait']}\"){step}"
     elif does == "translate":
-        body = f"throw {rule['to']}" if on == "exception" else f"return {rule['to']}"
+        to = rule["to"]
+        body = f"throw {to}" if on == "exception" or rule.get("throws") else "return " + (
+            to if re.fullmatch(r"[A-Za-z_]\w*(?:\.\w+)*", to) else from_csharp(to, f["enums"]))
     else:
         body = "ignore" if does == "ignore" else "return fault" if on == "fault" else "throw"
-    return [f"on {source}"] + _handled([rule["call"]], f"on {on}" + (" " + ", ".join(types) if types else ""), [body])
+    if rule.get("filter"):
+        raise Gap(f"The catch has the filter `{rule['filter']}`; a handler in the DSL has no filter.")
+    if rule.get("earlier"):
+        raise Gap("An earlier `catch` of the same `try` takes " + ", ".join(f"`{x}`" for x in rule["earlier"]) + " first.")
+    if f.get("skips"):
+        raise Gap(f"The exception also skips the call of `{f['skips']}`.")
+    if f.get("nested"):
+        raise Gap(f"The code at line {f['nested']} does more than the record holds.")
+    return _with_path([f"on {source}"], f.get("path"), _handled([rule["call"]], f"on {on}" + (" " + ", ".join(types) if types else ""), [body]), f["enums"])
 
 
 def _transaction(rule, f):
@@ -1248,6 +1258,12 @@ def _transaction(rule, f):
 
 
 def _permission(rule, f):
+    if f.get("overloads"):
+        raise Gap(f"The code has more than one `{rule['operation']}`, and their attributes are not the same.")
+    if rule.get("anonymous"):
+        return [f"allow Anyone -> {rule['operation']}"]
+    if rule.get("attribute"):
+        raise Gap(f"The source does not show what `{rule['attribute']}` needs.")
     if rule.get("operation"):
         return [f"on {rule['operation']}", f"require {from_csharp(rule['condition'], f['enums'])} else {rule['outcome']}"]
     return [f"{'allow' if rule['allowed'] else 'deny'} {rule['source']} -> {rule['target']}"]
@@ -1348,8 +1364,12 @@ def explanation(rule):
         types = " or ".join(_c(t) for t in rule.get("types") or [])
         event = f"returns {'the fault ' + types if types else 'a fault'}" if rule["on"] == "fault" else f"throws {types or 'an exception'}"
         does = {"return": "returns it to its caller", "ignore": "ignores it and continues", "retry": "calls it again",
-                "translate": f"{'throws' if rule['on'] == 'exception' else 'returns'} {_c(rule.get('to'))}"}[rule["does"]]
+                "translate": f"{'throws' if rule['on'] == 'exception' or rule.get('throws') else 'returns'} {_c(rule.get('to'))}"}[rule["does"]]
         out.append(f"When {_c(call)} {event}, {_c(source)} {does}.")
+        if rule.get("filter"):
+            out.append(f"This applies only when {_c(rule['filter'])} is true.")
+        if rule.get("earlier"):
+            out.append(f"An earlier `catch` takes {_names(rule['earlier'])} first.")
         if rule["does"] == "retry":
             out.append(f"It tries again {rule['times']} times at most. It waits {_c(rule['wait'])} before each new try.")
             if rule.get("step"):
@@ -1358,6 +1378,10 @@ def explanation(rule):
         calls = _names(rule["calls"])
         out.append(f"{_c(subject)} does these calls together: {calls}. If one call fails, no change stays." if rule.get("atomic") else
                    f"{_c(subject)} does not do these calls together: {calls}. If one call fails, the changes of the other calls stay.")
+    elif kind == "permission" and rule.get("anonymous"):
+        out.append(f"Each caller can use {_c(rule['operation'])}, also without a sign-in.")
+    elif kind == "permission" and rule.get("attribute"):
+        out.append(f"{_c(rule['operation'])} has the attribute {_c(rule['attribute'])}. The source does not show what this attribute needs.")
     elif kind == "permission" and rule.get("operation"):
         out.append(f"{_c(rule['operation'])} runs only when {_c(rule['condition'])} is true. If not, the caller gets {_c(rule['outcome'])}.")
     elif kind == "permission":

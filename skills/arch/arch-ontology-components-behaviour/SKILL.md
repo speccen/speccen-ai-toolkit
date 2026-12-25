@@ -1,6 +1,6 @@
 ---
 name: arch-ontology-components-behaviour
-description: Map the integration rules of a .NET / EF Core codebase into the behaviour layer of the system ontology — the business rules that control how one component calls the next along an operation's call chain — in five kinds — gates (a call happens only when a condition holds), routes (a condition chooses which component is called), rejects (guard clauses that throw or return, FluentValidation validators, validation attributes on request models), sequences (catch and finally blocks that undo or follow calls, and the handler chains of raised events) and derived arguments (a value computed for the next call, traced one call level) — and one page per operation that explains its behaviour: its steps, the rules that trigger them, the conditions and constraints, and the domain rules and data-store constraints in play. Anchored on the components layer (components.json, required), linked to the domain layer (domain.json, when present) and to the data store's schema.json. Reads the source as text; never builds or runs it, never reads table data, never records a configuration value. Writes facts with provenance, not verdicts, in the shared rule format (skills/arch/rule-model.md) under .speccen/architecture/ontology/behaviour/. Use when asked how an operation behaves, which business rules drive component integration, or for the behaviour layer of the system ontology.
+description: Map the integration rules of a .NET / EF Core codebase into the behaviour layer of the system ontology — the business rules that control how one component calls the next along an operation's call chain — in seven kinds — gates (a call happens only when a condition holds), routes (a condition chooses which component is called), rejects (guard clauses that throw or return, FluentValidation validators, validation attributes on request models), sequences (catch and finally blocks that undo or follow calls, and the handler chains of raised events), derived arguments (a value computed for the next call, traced one call level), failures (what a caller does with a returned fault or an exception, also when it ignores it) and permissions (authorization attributes) — and one page per operation that explains its behaviour: its steps, the rules that trigger them, the conditions and constraints, and the domain rules and data-store constraints in play. Anchored on the components layer (components.json, required), linked to the domain layer (domain.json, when present) and to the data store's schema.json. Reads the source as text; never builds or runs it, never reads table data, never records a configuration value. Writes facts with provenance, not verdicts, in the shared rule format (skills/arch/rule-model.md) under .speccen/architecture/ontology/behaviour/. Lists each ignored fault and each operation without an authorization attribute next to operations that have one. Use when asked how an operation behaves, which business rules drive component integration, or for the behaviour layer of the system ontology.
 ---
 
 # Components Behaviour Ontology Skill
@@ -196,6 +196,21 @@ record per caller and callee.
   (`reaches`). It links the domain layer's `reaction` rule.
 - **`derive:<From>-><To>.<parameter>`:** an argument that is a local assigned from an earlier component call
   (`source`), or an expression. Traced one call level; the weaker provenance of the call and the binding.
+- **`failure:<From>-><To>@fault`:** what the caller does with a fault that the call returns. A result type holds a
+  fault when it has a member such as `IsFault`, `IsFailed`, `IsSuccess` or `Succeeded`, or a property of a type
+  whose name ends with `Fault`. A type that is not in the source holds one when the code reads such a member of its
+  result; then the rule is `inferred`. Keys: `call`, `on`, `types`, `does`:
+  - `ignore`: the call is a statement of its own, also after `_ =`;
+  - `return`: the caller returns the result, or its fault, after a test on the fault alone;
+  - `translate`: after that test, the caller returns another value or throws an exception (`to`, `throws`).
+- **`failure:<From>-><To>@exception#<hash of the type>`:** a `catch` block around the call with only log calls and an
+  optional `throw`: `ignore`, `return` (it throws the same exception again) or `translate`. `filter` and `earlier`
+  say what limits the block. A block that calls a component is a `sequence`. A block with other code gives no rule.
+- **`permission:<Component>.<Operation>[#<hash>]`:** an attribute `Authorize` or `AllowAnonymous` on the method, on its
+  contract method, on the class, a base class or the interface. `Authorize` has the `condition`
+  `user.IsAuthenticated` or a test of `user.Role` for each role. A policy has no condition: the rule names the
+  attribute and says that the source does not show what it needs. The attribute is `declared`; the link to the
+  operation is `inferred`, because the framework enforces it.
 - **Links to the domain layer:** a condition that reads a state property links to `lifecycle:<Entity>.<Property>`
   and to the `state-dependent` rule at the same method; a rule at the same `file:line` as a domain invariant or
   transition guard links to it.
@@ -208,12 +223,19 @@ record per caller and callee.
   tables (`inferred`). `explanation` — one STE paragraph built from these facts only.
 - **Needs attention** (facts only): a call site that matches no call record; a validator whose model no operation
   or contract method takes; a model with validation attributes that nothing exchanges or contains; a `catch` block that calls no component and
-  throws nothing; no domain layer; an unknown proposal; stale ids.
+  throws nothing; a call whose result can hold a fault that the caller does not look at; a call where the scan cannot
+  tell what the caller does with a fault; an operation without an authorization attribute when another
+  operation of its contract has one, with the count; no domain layer; an unknown proposal; stale ids.
 
 ## What it cannot see
 
 - **Conditions in other forms:** ternaries, pattern matching with `is`, LINQ predicates, and nested `if` chains
   beyond the innermost one around a call.
+- **Other tests of a fault:** a test through a method of the project, a pattern such as `is { IsFault: true }`, a test
+  with a second condition, or a result in a field or a second variable. The call is listed as "cannot tell".
+- **Other authorization:** endpoint set-up code, a gateway, the configuration, a check in the method, and an
+  attribute of the project that inherits from `Authorize`. A listed operation can have such a protection.
+- **Calls of an own method with `this.`:** the calls in `this.Helper()` are not on the chain of its caller.
 - **Values traced further than one call:** an argument whose value comes from further away is no derived rule.
 - **Events raised through other methods:** methods other than `Publish`, `Send`, `AddDomainEvent` and `Raise`;
   delegates and C# events.

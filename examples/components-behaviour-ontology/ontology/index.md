@@ -31,8 +31,8 @@ reason) or `certified` (confirmed by a person).
   an agent's sentence (`inferred`) until the person certifies the rule. The rule format is
   `speccen.ontology.rules/1` (`skills/arch/rule-model.md`).
 - **Behaviour:** a codebase's behaviour `summary.md` lists its integration rules — gates, routes,
-  rejects, sequences and derived arguments: the rules that control how one component calls the
-  next — and what needs attention; `operations/<Component>.<Operation>.md` explains one operation:
+  rejects, sequences, derived arguments, failures and permissions: the rules that control how one
+  component calls the next — and what needs attention; `operations/<Component>.<Operation>.md` explains one operation:
   its steps, the rules that trigger them, the conditions and constraints, and the domain rules and
   data-store constraints in play, each with its provenance.
 - **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`), `components.json`
@@ -59,7 +59,7 @@ reason) or `certified` (confirmed by a person).
 
 | Codebase | Taxonomy | Data store | Components | Operations | Models | Data links | API links | Files |
 |---|---|---|---:|---:|---:|---:|---:|---|
-| [`harbour_events`](components/harbour_events/summary.md) | idesign | [`harbour_events`](data-stores/harbour_events/summary.md) | 17 | 9 | 25 | 15 | 2 | [summary](components/harbour_events/summary.md) · [components](components/harbour_events/components/) · [models](components/harbour_events/models/) · [components.json](components/harbour_events/components.json) · [view](components/harbour_events/view.html) |
+| [`harbour_events`](components/harbour_events/summary.md) | idesign | [`harbour_events`](data-stores/harbour_events/summary.md) | 19 | 13 | 28 | 15 | 3 | [summary](components/harbour_events/summary.md) · [components](components/harbour_events/components/) · [models](components/harbour_events/models/) · [components.json](components/harbour_events/components.json) · [view](components/harbour_events/view.html) |
 
 ## Domain
 
@@ -69,6 +69,6 @@ reason) or `certified` (confirmed by a person).
 
 ## Behaviour
 
-| Codebase | Operations | Rules | Gates | Routes | Rejects | Sequences | Derived | Needs attention | Files |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| [`harbour_events`](behaviour/harbour_events/summary.md) | 9 | 17 | 1 | 0 | 5 | 1 | 10 | 0 | [summary](behaviour/harbour_events/summary.md) · [operations](behaviour/harbour_events/operations/) · [behaviour.json](behaviour/harbour_events/behaviour.json) · [view](behaviour/harbour_events/view.html) |
+| Codebase | Operations | Rules | Gates | Routes | Rejects | Sequences | Derived | Failures | Permissions | Needs attention | Files |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| [`harbour_events`](behaviour/harbour_events/summary.md) | 13 | 31 | 1 | 0 | 8 | 1 | 12 | 6 | 3 | 3 | [summary](behaviour/harbour_events/summary.md) · [operations](behaviour/harbour_events/operations/) · [behaviour.json](behaviour/harbour_events/behaviour.json) · [view](behaviour/harbour_events/view.html) |

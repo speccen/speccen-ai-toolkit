@@ -20,14 +20,17 @@ import urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
 FORMAT = "speccen.ontology.behaviour/1"
-KIND_ORDER = ("gate", "route", "reject", "sequence", "derive")
-KIND_TITLES = {"gate": "Gates", "route": "Routes", "reject": "Rejects", "sequence": "Sequences", "derive": "Derived arguments"}
+KIND_ORDER = ("gate", "route", "reject", "sequence", "derive", "failure", "permission")
+KIND_TITLES = {"gate": "Gates", "route": "Routes", "reject": "Rejects", "sequence": "Sequences", "derive": "Derived arguments",
+               "failure": "Failures", "permission": "Permissions"}
 ATTRIBUTES = ("Required", "Range", "StringLength", "MinLength", "MaxLength", "RegularExpression", "EmailAddress")
 IN_PLAY_KINDS = ("lifecycle", "invariant", "side-effect", "visibility")
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
 MEMBER = re.compile(r"(?<![\w.])(?P<recv>" + IDENT + r")\s*!?\s*\.\s*(?P<prop>" + IDENT + r")\b(?!\s*\()")
 ATTRIBUTE_REASON = "model binding enforces the attribute; the code does not show the check"
 VALIDATOR_REASON = "the operation takes the model; the code does not show where the validator runs"
+ACCESS_REASON = "the framework enforces the attribute; the code does not show the check"
+ROLES = re.compile(r'Roles\s*=\s*"([^"]*)"')
 TABLE_REASON = "the chain reaches its table"
 
 
@@ -138,6 +141,26 @@ def _all_properties(facts, models, name, seen=()):
     """The properties of a model, with the ones of its base classes."""
     bases = facts["types"].get(name, {}).get("bases", []) if name not in seen else []
     return [p for b in bases for p in _all_properties(facts, models, b, (*seen, name))] + models.get(name, {}).get("properties", [])
+
+
+def _family(facts, name, seen=()):
+    """A type and its base types, as far as the source has them."""
+    if name in seen or name not in facts["types"]:
+        return []
+    out = [name]
+    for b in facts["types"][name]["bases"]:
+        out += [x for x in _family(facts, b, (*seen, *out)) if x not in out]
+    return out
+
+
+def _result_type(layer, call_ids):
+    """The name of the type that a call returns, without `Task`, its type arguments and `?`; None for a list or a tuple."""
+    for cid in call_ids:
+        text = (((layer.calls[cid].get("signature") or {}).get("returns") or {}).get("unwrapped") or "").strip()
+        m = re.fullmatch(r"([\w.]+)\s*(?:<.*>)?\s*\??", text, re.S)
+        if m:
+            return m[1].split(".")[-1]
+    return None
 
 
 def _contexts(facts):
@@ -269,6 +292,13 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                 continue
             resolved[(t, name, s["index"])] = {"to": to, "calls": call_ids, "site": s}
             sites_out.append({"from": f"{t}.{name}", "to": to, "file": m["file"], "line": s["line"], "calls": call_ids})
+
+    # ---- the result types that hold a fault: the declaration shows it, or a test of the code on a result of the type
+    holds = {n: None for n in facts["types"] if any(facts["types"][x].get("fault") for x in _family(facts, n))}
+    for (t, name, _), x in sorted(resolved.items()):
+        tested, kind = (x["site"].get("use") or {}).get("tests"), _result_type(layer, x["calls"])
+        if tested and kind and kind not in holds:
+            holds[kind] = f"the code reads `{tested}` of a `{kind}` at {methods[(t, name)]['file']}:{x['site']['line']}; its declaration is not in the source"
 
     def comp_sites(t, name):
         return [resolved[(t, name, s["index"])] for s in methods[(t, name)]["sites"] if (t, name, s["index"]) in resolved]
@@ -428,6 +458,45 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                          "overloads": layer.overloads(x["to"], i, len(x["site"]["args"])), "components": mine},
                     argument=a["text"], parameter=param, source=source["to"] if source else None)
 
+        # what the method does when a call fails; two ways for one call have the way in the id
+        handled = []
+        for x in csites:
+            use, kind = x["site"]["use"], _result_type(layer, x["calls"])
+            if kind not in holds:
+                continue
+            at = f"`{here}` at {file}:{x['site']['line']}"
+            if use["does"] == "other":
+                attention.append(f"{at}: the scan cannot tell what it does with a fault of `{x['to']}`.")
+                continue
+            if use["does"] == "ignore":
+                attention.append(f"{at}: does not look at the result of `{x['to']}`, which can hold a fault.")
+            handled.append((x, "fault", [], {k: use[k] for k in ("does", "to", "throws") if use.get(k)}, use.get("line") or x["site"]["line"],
+                            {"nested": use.get("more")}, holds[kind]))
+        for ti, tr in enumerate(m["tries"]):
+            protects = [x for x in csites if x["site"]["block"] and x["site"]["block"]["try"] == ti and x["site"]["block"]["part"] == "try"]
+            for i, c in enumerate(tr["catches"]):
+                if not c["does"] or any(x["site"]["block"] and (x["site"]["block"]["try"], x["site"]["block"]["catch"]) == (ti, i) for x in csites):
+                    continue  # the block does more, or it calls a component: that is a `sequence`
+                more = {**c["does"], **({"filter": c["filter"]} if c.get("filter") else {}),
+                        **({"earlier": [k["type"] or "Exception" for k in tr["catches"][:i]]} if i else {})}
+                for x in protects:
+                    # an exception of a call that the `try` does not wait for does not come to the `catch`
+                    if not x["site"].get("waits") and any(((layer.calls[cid].get("signature") or {}).get("returns") or {}).get("async") for cid in x["calls"]):
+                        continue
+                    skips = next((y["to"] for y in protects if y["site"]["offset"] > x["site"]["close"]), None) if more["does"] == "ignore" else None
+                    handled.append((x, "exception", [c["type"]] if c["type"] else [], more, c["line"], {"nested": tr["more"], "skips": skips}, None))
+        ways = {}
+        for x, on, types, how, *_ in handled:
+            ways.setdefault((x["to"], on, *types), set()).add((how["does"], how.get("to")))
+        for x, on, types, how, line, more, reason in handled:
+            several = len(ways[(x["to"], on, *types)]) > 1
+            add("failure", f"{here}->{x['to']}", where=on, text=" ".join([*types, *([how["does"], how.get("to") or ""] if several else [])]).strip() or None,
+                governs=ops + call_governs(x["calls"]) + [{"type": "component", "ref": c} for c in sorted({t, x["to"].split(".")[0]})],
+                enforced_at=[_code(file, line, {"ignore": "ignores", "return": "returns", "translate": "translates"}[how["does"]] + f" the {on}",
+                                   *(("inferred", reason) if reason else ()))],
+                site_keys=[(file, x["site"]["line"], x["to"])], dsl={"path": x["site"]["path"], "components": mine, **more},
+                call=x["to"], on=on, types=types, **how)
+
     # ---- validators and request attributes
     takers = {}
     for mdl in layer.models.values():
@@ -464,6 +533,51 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                 + [{"type": "model", "ref": mdl["name"]}, {"type": "property", "ref": f"{mdl['name']}.{p['name']}"}],
                 enforced_at=[_code(p.get("file") or mdl["file"], p.get("line") or mdl["line"], text)],
                 attribute=text, model=mdl["name"], property=p["name"])
+
+    # ---- authorization attributes, and the operations without one next to operations that have one
+    contracts = {}
+    for comp in layer.comps.values():
+        family = [facts["types"][n] for n in _family(facts, comp["name"])]
+        if not family:
+            continue
+        on_type = [(a, x["file"]) for x in family for a in x["access"]]
+        for name, o in {o["name"]: o for o in comp.get("operations", [])}.items():
+            op = f"{comp['name']}.{name}"
+            contract = facts["types"].get((o.get("contract") or "").split(".")[0]) or family[0]
+            forms = {}  # one for each overload
+            for x in family:
+                for meth in x["methods"]:
+                    if meth["name"] == name:
+                        form = forms.setdefault(tuple(p["type"] for p in meth["params"]), {"access": list(on_type), "at": None})
+                        form["access"] += [(a, x["file"]) for a in meth.get("access", [])]
+                        if x is contract or not form["at"]:
+                            form["at"] = f"{x['file']}:{meth['line']}"
+            stated = [{(a["name"], a["arguments"]) for a, _ in form["access"]} for form in forms.values()]
+            for form in forms.values():
+                found = {a["name"] for a, _ in form["access"]}
+                contracts.setdefault(contract["name"], {})[form["at"]] = (op, found)
+                for a, file in form["access"]:
+                    if a["name"] != "AllowAnonymous" and "AllowAnonymous" in found:
+                        continue  # the framework lets each caller in
+                    text = f"[{a['name']}({a['arguments']})]" if a["arguments"] else f"[{a['name']}]"
+                    roles = ROLES.fullmatch(a["arguments"] or "")
+                    names = [x.strip() for x in roles[1].split(",") if x.strip()] if roles else []
+                    if a["name"] == "AllowAnonymous":
+                        key, says = None, {"anonymous": True}
+                    elif names or not a["arguments"]:
+                        key = " || ".join(f'user.Role == "{x}"' for x in names) or "user.IsAuthenticated"
+                        says = {"condition": key, "outcome": "NotAuthorized"}
+                    else:
+                        key, says = text, {"attribute": text}
+                    add("permission", op, text=key,
+                        governs=[{"type": "operation", "ref": op, "provenance": "inferred", "reason": ACCESS_REASON}, {"type": "component", "ref": comp["name"]}],
+                        enforced_at=[_code(file, a["line"], text)], dsl={"overloads": any(x != stated[0] for x in stated)}, operation=op, **says)
+    for contract, members in contracts.items():
+        if any("Authorize" in found for _, found in members.values()):
+            count = sum(bool(found) for _, found in members.values())
+            for at, (op, found) in members.items():
+                if not found:
+                    attention.append(f"`{op}` at {at} has no authorization attribute; {count} of {len(members)} operations of `{contract}` have one.")
 
     # ---- event handler chains
     handlers = {}
@@ -631,7 +745,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
 def explain(r):
     """One STE explanation of an integration rule, from its facts only: short active sentences, code in backticks."""
     kind, subject = r["kind"], r["id"].split(":", 1)[1].split("#")[0]
-    if kind not in KIND_ORDER:
+    if kind not in KIND_ORDER or kind in ("failure", "permission"):
         return DT.explanation(r)
     out = []
     if kind == "gate":
@@ -820,9 +934,9 @@ def summary_page(model):
              "The fenced blocks give the same rules in the rule DSL (`skills/arch/rule-dsl.md`).", "",
              f"Read from `components.json` (SHA-256 `{model['components_sha256']}`)"
              + (f" and `domain.json` (SHA-256 `{model['domain_sha256']}`)." if model["domain_sha256"] else "; no domain layer."), "",
-             "| Rules | Gates | Routes | Rejects | Sequences | Derived arguments | Operations | Needs attention |",
-             "|---:|---:|---:|---:|---:|---:|---:|---:|",
-             f"| {c['rules']} | {c['gate']} | {c['route']} | {c['reject']} | {c['sequence']} | {c['derive']} | {c['operations']} | {c['needs_attention']} |", "",
+             "| Rules | " + " | ".join(KIND_TITLES[k] for k in KIND_ORDER) + " | Operations | Needs attention |",
+             "|" + "---:|" * (len(KIND_ORDER) + 3),
+             f"| {c['rules']} | {' | '.join(str(c[k]) for k in KIND_ORDER)} | {c['operations']} | {c['needs_attention']} |", "",
              "## Operations", "", "| Operation | Rules | Tables | In play | Page |", "|---|---:|---|---:|---|"]
     for o in model["operations"]:
         lines.append(f"| `{o['id']}` | {len(o['rules'])} | {', '.join(f'`{t}`' for t in o['tables']) or '—'} | {len(o['in_play'])} "

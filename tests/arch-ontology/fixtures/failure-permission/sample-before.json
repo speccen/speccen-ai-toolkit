@@ -1,0 +1,19 @@
+{
+ "derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice": "on BillingManager.Invoice\ncall invoice = InvoicingEngine.Compose\ncall MailAccess.SendInvoice(invoice: invoice)",
+ "derive:BillingManager.RecordPayment->BillingAccess.AddPayment.receipt": "on BillingManager.RecordPayment\ncall receipt = PaymentGatewayAccess.Capture\ncall BillingAccess.AddPayment(receipt: receipt)",
+ "derive:BookingManager.Book->BookingAccess.Create.price": "on BookingManager.Book\ncall price = PricingEngine.Price\ncall BookingAccess.Create(price: price)",
+ "derive:BookingManager.Book->BookingAccess.Create.ticketType": "on BookingManager.Book\ncall ticketType = EventAccess.CheapestTicketType\ncall BookingAccess.Create(ticketType: ticketType)",
+ "derive:BookingManager.Book->PricingEngine.Price.ticketType": "on BookingManager.Book\ncall ticketType = EventAccess.CheapestTicketType\ncall PricingEngine.Price(ticketType: ticketType)",
+ "derive:CheckInManager.CheckIn->PersonAccess.Find.personId": "on CheckInManager.CheckIn\ncall holder = BookingAccess.Holder\ncall PersonAccess.Find(personId: holder)",
+ "derive:EventManager.ListUpcoming->EventAccess.SessionsAfter.moment": "`_clock.Now(…)` has no certain form in the DSL.",
+ "derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn": "`_clock.Today(…)` has no certain form in the DSL.",
+ "derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines": "on InvoicingEngine.Compose\ncall lines = BookingAccess.Lines\ncall BillingAccess.CreateInvoice(lines: lines)",
+ "derive:SeatingEngine.Assign->BookingAccess.AssignSeats.seats": "on SeatingEngine.Assign\ncall seats = EventAccess.FreeSeats\ncall BookingAccess.AssignSeats(seats: seats)",
+ "gate:BookingManager.Book->BillingManager.Invoice#2425a422": "on BookingManager.Book\nwhen price > 0\ncall BillingManager.Invoice",
+ "reject:BookRequest.Quantity@Range": "every BookRequest:\n  require Quantity >= 1 && Quantity <= 10 else stop",
+ "reject:BookingManager.Book#7f171a30": "on BookingManager.Book\nrequire !(request.Quantity > 10) else throw ArgumentException",
+ "reject:PaymentRequest.Amount@Range": "every PaymentRequest:\n  require Amount >= 0.01 && Amount <= 100000 else stop",
+ "reject:PaymentRequest.MethodCode@MaxLength": "every PaymentRequest:\n  require MethodCode == null || MethodCode.size() <= 20 else stop",
+ "reject:RefundRequest.Reason@Required": "every RefundRequest:\n  require Reason != null && Reason.matches(\"\\\\S\") else stop",
+ "sequence:BookingManager.Book@catch#93feee0a": "on BookingManager.Book\ncall SeatingEngine.Assign\n  on exception NoSeatsLeftException:\n    call BookingAccess.Cancel\n    throw"
+}

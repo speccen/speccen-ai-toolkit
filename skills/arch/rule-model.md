@@ -38,8 +38,9 @@ The set is fixed. A new kind comes only with an additive version of the model.
 | calculation | `limit` | a value must stay in a limit; the rule only checks |
 | calculation | `correction` | the rule changes a value or a choice to make it valid |
 
-No scanner finds a `failure`, `transaction`, `permission`, `limit` or `correction` yet. The format, the STE
-sentences and the DSL text are ready for them.
+The behaviour scan finds a `failure` and the `permission` of a caller. No scanner finds a `retry`, the `permission` of
+a layer, a `transaction`, a `limit` or a `correction` yet. The format, the STE sentences and the DSL text are
+ready for them.
 
 A state rule controls how state changes. An integration rule controls how components call each
 other. Where the two meet, the state side belongs to the domain layer and the component side to
@@ -108,13 +109,13 @@ sequence: the exception that its `catch` throws in place of the caught one), `ex
 hook: the conditions before the write that leave or throw), and `leaves` (a reject: `lambda` or `local function` when
 the exit leaves only that code; `stops` has only the later calls in it).
 
-The keys of the five kinds that no scanner finds yet:
+The keys of the five kinds that came later:
 
 | Kind | Keys |
 |---|---|
-| `failure` | `call`; `on`: `fault` or `exception`; `types`: the names, or an empty list for all; `does`: `return`, `ignore`, `translate` (with `to`) or `retry` (with `times`, `wait` and optional `step`, for example `2s`) |
+| `failure` | `call`; `on`: `fault` or `exception`; `types`: the names, or an empty list for all; `does`: `return`, `ignore`, `translate` (with `to`) or `retry` (with `times`, `wait` and optional `step`, for example `2s`); `throws`: `true` when a fault is translated to an exception; `filter` and `earlier`: what limits the `catch` |
 | `transaction` | `atomic`: `true` or `false`; `calls` |
-| `permission` | `operation`, `condition` and `outcome` for a caller; `source`, `target` and `allowed` for a layer |
+| `permission` | `operation` with `condition` and `outcome` for a caller, with `anonymous: true` when each caller can use it, or with `attribute` when the source does not show the condition; `source`, `target` and `allowed` for a layer |
 | `limit` | `condition`; optional `operation`, `when`, `outcome` and `unknown` |
 | `correction` | `property` and `value`, or `does`; optional `operation`, `when` and `unknown` |
 
@@ -145,10 +146,11 @@ Examples:
 - `sequence:OrderManager.Place@catch#b6342118` (the hash of the catch header),
   `sequence:OrderShipped=>OrderShippedHandler.Handle`;
 - `derive:OrderManager.Place->OrderAccess.Create.total` (the callee's parameter);
-- `failure:OrderManager.Place->PaymentAccess.Charge@exception#31881149` (the hash of the types; no hash for all),
+- `failure:OrderManager.Place->PaymentAccess.Charge@exception#31881149` (the hash of the types; no hash for all. When a method
+  handles the same call in two ways, the hash is of the types and the handling),
   `failure:OrderManager.Place->StockAccess.Reserve@fault`;
 - `transaction:OrderManager.Place#96cd691f` (the hash of the calls);
-- `permission:OrderManager.Approve#14056316` (the hash of the condition), `permission:Manager->Engine`;
+- `permission:OrderManager.Approve#14056316` (the hash of the condition; no hash for each caller), `permission:Manager->Engine`;
 - `limit:Order.Discount@PricingEngine.Quote#e56c1e71`;
 - `correction:Order.Quantity@PricingEngine.Quote#7dddaf26` (the hash
   of the condition; `@` and the operation only when there is one).

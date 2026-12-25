@@ -12,9 +12,11 @@ import importlib.util
 import pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent
-KIND_TITLES = {"gate": "Gates", "route": "Routes", "reject": "Rejects", "sequence": "Sequences", "derive": "Derived arguments"}
-KIND_ONE = {"gate": "gate", "route": "route", "reject": "reject", "sequence": "sequence", "derive": "derived argument"}
-KIND_MARK = {"gate": "gate", "route": "route", "reject": "reject", "sequence": "sequence", "derive": "derive"}
+KIND_TITLES = {"gate": "Gates", "route": "Routes", "reject": "Rejects", "sequence": "Sequences", "derive": "Derived arguments",
+               "failure": "Failures", "permission": "Permissions"}
+KIND_ONE = {"gate": "gate", "route": "route", "reject": "reject", "sequence": "sequence", "derive": "derived argument",
+            "failure": "failure", "permission": "permission"}
+KIND_MARK = {"gate": "gate", "route": "route", "reject": "reject", "sequence": "sequence", "derive": "derive", "failure": "failure", "permission": "permission"}
 
 
 def _load(path, name):
@@ -28,9 +30,9 @@ DOMAIN_VIEW = _load(HERE.parent.parent / "arch-ontology-components-domain" / "sc
 LINKS = _load(HERE.parent.parent / "ontology_links.py", "ontology_links_for_behaviour_view")
 STYLE = DOMAIN_VIEW.STYLE + """
 :root{--k-gate:#1f5fbf;--k-gate-soft:#e0eafa;--k-route:#7340b0;--k-route-soft:#eee4f8;--k-reject:#b1281f;--k-reject-soft:#f8e1df;
---k-sequence:#0b7a75;--k-sequence-soft:#dcf1ef;--k-derive:#9a6100;--k-derive-soft:#fbeed8;--k-state:#2c7a4b;--k-state-soft:#e1f1e7}
+--k-sequence:#0b7a75;--k-sequence-soft:#dcf1ef;--k-derive:#9a6100;--k-derive-soft:#fbeed8;--k-failure:#b8146b;--k-failure-soft:#fbe0ee;--k-permission:#4a5768;--k-permission-soft:#e4e8ee;--k-state:#2c7a4b;--k-state-soft:#e1f1e7}
 @media (prefers-color-scheme:dark){:root{--k-gate:#7fb0f5;--k-gate-soft:#15263d;--k-route:#c39cf0;--k-route-soft:#271a38;--k-reject:#f07c72;--k-reject-soft:#321816;
---k-sequence:#5fd0c8;--k-sequence-soft:#10302e;--k-derive:#e2a64a;--k-derive-soft:#2d2213;--k-state:#5cc28a;--k-state-soft:#12291c}}
+--k-sequence:#5fd0c8;--k-sequence-soft:#10302e;--k-derive:#e2a64a;--k-derive-soft:#2d2213;--k-failure:#ff7dbb;--k-failure-soft:#3a1229;--k-permission:#aab8ca;--k-permission-soft:#232b36;--k-state:#5cc28a;--k-state-soft:#12291c}}
 a{color:var(--accent)}a.plain{color:inherit;text-decoration:none}a.plain:hover{text-decoration:underline}
 .legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
 .mark{display:inline-block;font-family:var(--mono);font-size:11px;padding:0 6px;border-radius:4px;text-decoration:none;white-space:nowrap}
@@ -40,6 +42,8 @@ a{color:var(--accent)}a.plain{color:inherit;text-decoration:none}a.plain:hover{t
 .k-reject{background:var(--k-reject-soft);color:var(--k-reject)}.dot.k-reject{background:var(--k-reject)}
 .k-sequence{background:var(--k-sequence-soft);color:var(--k-sequence)}.dot.k-sequence{background:var(--k-sequence)}
 .k-derive{background:var(--k-derive-soft);color:var(--k-derive)}.dot.k-derive{background:var(--k-derive)}
+.k-failure{background:var(--k-failure-soft);color:var(--k-failure)}.dot.k-failure{background:var(--k-failure)}
+.k-permission{background:var(--k-permission-soft);color:var(--k-permission)}.dot.k-permission{background:var(--k-permission)}
 .k-state{background:var(--k-state-soft);color:var(--k-state)}.dot.k-state{background:var(--k-state)}
 .index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .index div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px}
@@ -116,7 +120,7 @@ def _entry_model(r):
 
 
 def _is_entry(r):
-    return bool(r.get("attribute") or r.get("validator"))
+    return r["kind"] == "reject" and bool(r.get("attribute") or r.get("validator"))
 
 
 def _changes(ctx, s):
