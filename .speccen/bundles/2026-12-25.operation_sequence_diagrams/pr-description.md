@@ -1,38 +1,29 @@
 ---
 type: PullRequest
 status: DRAFT
-description: Operation sequence diagrams — unfinished; the diagrams are generated, two HIGH findings are open and the repair budget is used
+description: Operation sequence diagrams — finished; the scan draws each operation, and the last two reviews approve the change
 ---
 
 # Operation sequence diagrams
 
 ## Outcome
 
-**Unfinished.** The diagrams are generated, but the third review found two more serious faults, and the run may repair only two times (`repairs.retrospective: 2`). Do not merge before they are repaired or accepted.
+**Finished.** The page `view.html` of the behaviour layer now shows a sequence diagram for each operation. The scan makes it from the C# code. The fourth review, of the whole change, approves it, and no HIGH finding is open.
 
-**1. Please confirm an exception first.** [[FR-1 \| The behaviour view draws its own diagram]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/decisions.md#fr-1): an older decision, `view_links_to_the_owning_layer`, says that the behaviour view draws no chain diagram and only links to the components view. The request asks for the diagram, so the run built it. The question that started the run did not name this older decision.
-
-**2. The open faults.** Both hide calls:
-
-| Finding | Example | What the diagram shows |
-|---|---|---|
-| [[F-3.1 \| A call on a component field that a class inherits]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-3.md#f-3-1) | `ManagerBase` has `protected IMailAccess Mail`; `OrderManager` calls `Mail.Send(1)` | no arrow, and no remark |
-| [[F-3.2 \| A call after a LINQ word, after `new`, or after `?` without a space]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-3.md#f-3-2) | `from id in ids select Handle(id)` | no call of `Handle` in that method. The last repair caused this |
-
-Neither occurs in the real codebase that was used for the comparison.
+The run needed three repairs. The project file allows two; the Architect lifted this limit for this run ("no limit on rounds").
 
 | Item | Status |
 |---|---|
-| `view.html` of the behaviour layer: a sequence diagram for each operation with a step | built, by the scan, without a script in the page |
+| A sequence diagram for each operation with a step | built, without a script in the page |
 | Lanes, calls in order, conditions, loops, stops, caught exceptions, events | built |
 | Links from a step to its rules; an ignored fault in red; "no rule" at a check that no rule explains | built |
 | Configuration values | the scans replace a value in the code by a fixed word; before, they refused the codebase. No value is written |
 | Comparison with the approved drawing of an import | 15 of its 17 steps, in the same order. Missing: an event that the code takes from a list at run time, and its handler |
 | Example | [harbour_events](https://github.com/speccen/speccen-ai-toolkit/tree/speccen/factory/2026-12-25.operation_sequence_diagrams/examples/components-behaviour-ontology/ontology/behaviour/harbour_events) |
-| Tests | 15 of 15 planned tests pass, each was red first. The ontology suite has 244 tests, on Windows and with LF: 243 pass |
+| Tests | 17 of 17 planned tests pass, each was red first. One of them is a table of 56 ordinary forms of C#. The ontology suite has 246 tests, on Windows and with LF: 245 pass |
 | Test that fails, also without this change | `test_layout_sizes_per_level`, on Windows |
+| Another suite | `tests/sdd-implementation` has 5 errors on this computer; this change does not touch that skill |
 | CI | did not run: the commits have `[skip ci]` |
-| Phases 06 and 08 | did not run, because the run ended in Phase 07 |
 
 ## Decisions
 
@@ -59,6 +50,10 @@ The first three are **MATERIAL — unconfirmed**. The run took its own proposal.
 | [[DD-12 \| Findings that stay as limits]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/decisions.md#dd-12) | DELEGATED |
 | [[DD-13 \| The class that runs selects the method]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/decisions.md#dd-13) | DELEGATED |
 | [[DD-14 \| F-2.2 counts as an open part of F-1.3, not as a finding that comes back]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/decisions.md#dd-14) | DELEGATED |
+| [[DD-15 \| The fields of a base class count as fields of the class]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/decisions.md#dd-15) | DELEGATED |
+| [[DD-16 \| A local function needs a body, and a type before its name]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/decisions.md#dd-16) | DELEGATED |
+| [[DD-17 \| An abstract class opens the only class below it]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/decisions.md#dd-17) | DELEGATED |
+| [[DD-18 \| Small findings are repaired after the approval]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/decisions.md#dd-18) | DELEGATED |
 
 </details>
 
@@ -77,7 +72,7 @@ Binding decisions: 4 · ADRs: 4 (decided 0, pending 4)
 
 | Record | Outcome |
 |---|---|
-| [[FR-1 \| view links to the owning layer]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/decisions.md#fr-1) | **bypass — please confirm** |
+| [[FR-1 \| view links to the owning layer]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/decisions.md#fr-1) | bypass — confirmed by the Architect |
 | [[FR-2 \| configuration values never recorded]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/decisions.md#fr-2) | complies |
 | [[FR-3 \| domain view rendered in python]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/decisions.md#fr-3) | complies |
 | [[FR-4 \| format changes stay additive]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/decisions.md#fr-4) | does not cross |
@@ -89,9 +84,11 @@ Binding decisions: 4 · ADRs: 4 (decided 0, pending 4)
 
 | Iteration | Findings | What changed after it |
 |---|---|---|
-| [[07/1 \| First review]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-1.md) | 3 HIGH, 4 MEDIUM, 4 LOW | repair 1: new scenarios in R-1, R-3, R-4, R-5 and R-7; T-9 to T-13; DD-9 to DD-12 |
-| [[07/2 \| Second review]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-2.md) | 2 HIGH, 2 MEDIUM, 2 LOW | repair 2: two scenarios in R-1; T-14 and T-15; DD-13 and DD-14 |
-| [[07/3 \| Third review]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-3.md) | 2 HIGH, 1 MEDIUM, 1 INFO; the six earlier findings are repaired | nothing: the budget is used |
+| [[07/1 \| First review]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-1.md) | 3 HIGH, 4 MEDIUM, 4 LOW | repair 1: T-9 to T-13; DD-9 to DD-12 |
+| [[07/2 \| Second review]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-2.md) | 2 HIGH, 2 MEDIUM, 2 LOW | repair 2: T-14 and T-15; DD-13 and DD-14 |
+| [[07/3 \| Third review]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-3.md) | 2 HIGH, 1 MEDIUM, 1 INFO | repair 3: T-16 and T-17; DD-15 to DD-17 |
+| [[07/4 \| Fourth review, of the whole change]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-4.md) | **approved**: 1 MEDIUM, 3 LOW, 1 INFO | small repairs, commit 1362357 |
+| [[07/5 \| Fifth review, of that commit only]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-5.md) | **approved**: 2 MEDIUM, 3 LOW | small repairs, commit a471629. No review followed this commit; the tests and a real codebase checked it |
 
 No repair removed or weakened a requirement, a scenario or a test.
 
@@ -106,20 +103,22 @@ No repair removed or weakened a requirement, a scenario or a test.
 
 | Finding | Severity |
 |---|---|
-| [[F-3.3 \| For an abstract class as a dependency, the diagram opens the base version without a remark]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-3.md#f-3-3) | MEDIUM |
+| [[F-4.1 \| A call on a local variable that holds a component has no step]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-4.md#f-4-1) | MEDIUM; the rest of this finding is repaired, this form is documented in the skill |
+| [[F-4.3 \| A call in a raw text, or in a part of a text that has quotes, has no step]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-4.md#f-4-3) | LOW, documented in the skill |
+| [[F-5.4 \| A cast or an attribute with the name of an own method gives a false step]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-5.md#f-5-4) | LOW |
+| [[F-5.5 \| A method after a cast has no step]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-5.md#f-5-5) | LOW |
 | [[F-1.8 \| A lambda over items does not say that it repeats]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-1.md#f-1-8) | LOW, documented in the skill |
 | [[F-1.10 \| Two different configuration values in one method give the same text, and then one rule]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-1.md#f-1-10) | LOW, documented in the skill |
-| [[F-3.4 \| An event whose handler gets the interface from a generic base class has no step]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-3.md#f-3-4) | INFO |
+| [[F-3.4 \| An event whose handler gets the interface from a generic base class has no step]](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-07-retrospective/retrospective-3.md#f-3-4) | INFO, documented in the skill |
 
 ## Reference
 
-None yet: Phase 08 did not run. The [specification](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-04-specification/specification.md) and the section "What it cannot see" of the [behaviour skill](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/skills/arch/arch-ontology-components-behaviour/SKILL.md) describe the result.
+[Technical reference](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-08-reference/reference.md) · [Specification](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-25.operation_sequence_diagrams/.speccen/bundles/2026-12-25.operation_sequence_diagrams/phase-04-specification/specification.md)
 
 ## Review round
 
 | Question | Proposed answer |
 |---|---|
-| [R/1 \| FR-1: may the behaviour view draw the sequence of an operation, as an exception to `view_links_to_the_owning_layer`?] | Yes |
-| [R/2 \| F-3.1 and F-3.2: do we allow a third repair, and then finish Phases 06 and 08?] | Yes. Both repairs are small, and F-3.3 can go with them |
-| [R/3 \| Do the four pending ADRs become decisions?] | Yes, as proposed |
-| [R/4 \| Do we adopt the 14 delegated decisions DD-1 to DD-14?] | Yes |
+| [R/1 \| Do the four pending ADRs become decisions?] | Yes, as proposed |
+| [R/2 \| Do we adopt the 18 delegated decisions DD-1 to DD-18?] | Yes |
+| [R/3 \| Do we promote the lesson "a call without a certain target is shown with the reason"?] | Yes |

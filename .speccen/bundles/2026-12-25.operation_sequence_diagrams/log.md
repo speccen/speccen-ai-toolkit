@@ -6,6 +6,7 @@ type: Log
 
 ## 2026-12-25
 
+- **21:12 — FACTORY END** — finished: Phases 01 to 08 are complete; the draft pull request is the review · mode: factory (--mode factory)
 - **21:11 — CLOSE-OUT → REFERENCE** — delegate gate check passed ([summary](./phase-06-close-out/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **21:11 — RETROSPECTIVE → CLOSE-OUT** — delegate gate check passed ([summary](./phase-07-retrospective/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **20:53 — IMPLEMENTATION → RETROSPECTIVE** — retrospective repair 3: delegate gate check passed ([summary](./phase-05-implementation/summary.md)) · mode: factory (--mode factory)

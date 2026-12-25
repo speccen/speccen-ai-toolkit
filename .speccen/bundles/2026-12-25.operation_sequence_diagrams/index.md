@@ -22,7 +22,7 @@ type: Index
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
 | [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
-| [pr-description](./pr-description.md) | PullRequest | Operation sequence diagrams — unfinished; the diagrams are generated, two HIGH findings are open and the repair budget is used |
+| [pr-description](./pr-description.md) | PullRequest | Operation sequence diagrams — finished; the scan draws each operation, and the last two reviews approve the change |
 
 ## Phases
 
@@ -86,6 +86,15 @@ type: Index
 | [retrospective-3](./phase-07-retrospective/retrospective-3.md) | Retrospective | COMPLETE | Iteration 3 — 2 high, 1 medium, 1 info; an inherited field, and a call after a LINQ word |
 | [retrospective-4](./phase-07-retrospective/retrospective-4.md) | Retrospective | COMPLETE | Iteration 4 — approved; 1 medium, 3 low, 1 info |
 | [retrospective-5](./phase-07-retrospective/retrospective-5.md) | Retrospective | COMPLETE | Iteration 5 — approved; 2 medium, 3 low, on the small repair after iteration 4 |
+
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | Working notes of the technical reference |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Technical reference with four diagrams, the decisions with their status, and the known limits |
+| [reference.html](./phase-08-reference/reference.html) | HTML | — | — |
+| [reference](./phase-08-reference/reference.md) | Reference | COMPLETE | Technical reference of the generated sequence diagrams in the behaviour layer, with their limits |
 
 ## Files
 
