@@ -24,7 +24,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 21:22) |
 
 <a id="dd-2"></a>
 ## DD-2 — Where the result of the comparison goes
@@ -41,7 +41,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 21:22) |
 
 <a id="dd-3"></a>
 ## DD-3 — Where the facts of the diagram are
@@ -58,7 +58,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed |
 | **Reach** | binding (B-1) |
 | **ADR** | [2026-12-25.operation_flow_facts](./adrs/2026-12-25.operation_flow_facts.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — as [ADR 2026-12-25.operation_flow_facts](./adrs/2026-12-25.operation_flow_facts.md); review round 2026-12-25, question R/1 (log.md 2026-12-25 21:22) |
 
 <a id="dd-4"></a>
 ## DD-4 — Calls that have no call record
@@ -75,7 +75,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed |
 | **Reach** | binding (B-1, B-5) |
 | **ADR** | [2026-12-25.flow_shows_calls_without_a_record](./adrs/2026-12-25.flow_shows_calls_without_a_record.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — as [ADR 2026-12-25.flow_shows_calls_without_a_record](./adrs/2026-12-25.flow_shows_calls_without_a_record.md); review round 2026-12-25, question R/1 (log.md 2026-12-25 21:22) |
 
 <a id="dd-5"></a>
 ## DD-5 — A configuration value in an output
@@ -92,7 +92,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | MATERIAL — unconfirmed |
 | **Reach** | binding (B-1, B-6) |
 | **ADR** | [2026-12-25.configuration_values_left_out](./adrs/2026-12-25.configuration_values_left_out.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — as [ADR 2026-12-25.configuration_values_left_out](./adrs/2026-12-25.configuration_values_left_out.md); review round 2026-12-25, question R/1 (log.md 2026-12-25 21:22) |
 
 <a id="dd-6"></a>
 ## DD-6 — How the diagram is drawn
@@ -109,7 +109,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 21:22) |
 
 <a id="dd-7"></a>
 ## DD-7 — Operations with many steps
@@ -126,7 +126,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 21:22) |
 
 <a id="dd-8"></a>
 ## DD-8 — Line endings of the pages
@@ -143,7 +143,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | binding (B-1) |
 | **ADR** | [2026-12-25.layer_files_have_lf](./adrs/2026-12-25.layer_files_have_lf.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — as [ADR 2026-12-25.layer_files_have_lf](./adrs/2026-12-25.layer_files_have_lf.md); review round 2026-12-25, question R/1 (log.md 2026-12-25 21:22) |
 
 ## Fence records
 
@@ -260,7 +260,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 21:22) |
 
 <a id="dd-10"></a>
 ## DD-10 — A stop comes after the calls in its own statement
@@ -277,7 +277,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 21:22) |
 
 <a id="dd-11"></a>
 ## DD-11 — One function knows the forms of a configuration value
@@ -294,7 +294,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 21:22) |
 
 <a id="dd-12"></a>
 ## DD-12 — Findings that stay as limits
@@ -311,7 +311,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 21:22) |
 
 <a id="dd-13"></a>
 ## DD-13 — The class that runs selects the method
@@ -328,7 +328,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 21:22) |
 
 <a id="dd-14"></a>
 ## DD-14 — F-2.2 counts as an open part of F-1.3, not as a finding that comes back
@@ -345,7 +345,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 21:22) |
 
 <a id="dd-15"></a>
 ## DD-15 — The fields of a base class count as fields of the class
@@ -362,7 +362,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 21:22) |
 
 <a id="dd-16"></a>
 ## DD-16 — A local function needs a body, and a type before its name
@@ -379,7 +379,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 21:22) |
 
 <a id="dd-17"></a>
 ## DD-17 — An abstract class opens the only class below it
@@ -396,7 +396,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 21:22) |
 
 <a id="dd-18"></a>
 ## DD-18 — Small findings are repaired after the approval
@@ -413,4 +413,4 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-25, question R/2 (log.md 2026-12-25 21:22) |

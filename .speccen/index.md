@@ -169,6 +169,10 @@ type: Index
 - [Authorize states user.IsAuthenticated or a role test with the outcome NotAuthorized; AllowAnonymous is allow Anyone; a policy has a gap](./decisions/2026-12-25.authorization_attributes_as_permission.md) — active
 - [The components scanner changes one time, so that it reads an attribute on the line of its method](./decisions/2026-12-25.components_scanner_reads_one_line_attributes.md) — active
 - [The behaviour view draws the sequence diagram of an operation itself](./decisions/2026-12-25.behaviour_view_draws_the_sequence.md) — active
+- [The steps of an operation are in one new key, `flows`, of `behaviour.json`](./decisions/2026-12-25.operation_flow_facts.md) — active
+- [The diagram shows a call that the components layer does not record, as a step without a rule](./decisions/2026-12-25.flow_shows_calls_without_a_record.md) — active
+- [A configuration value in a fact is replaced by a fixed word, and the check of the outputs stays](./decisions/2026-12-25.configuration_values_left_out.md) — active
+- [The commands write each file of a layer with LF, on each computer](./decisions/2026-12-25.layer_files_have_lf.md) — active
 
 ## Lessons learned
 - [Fix the term list before writing STE seeds](./lessons/2026-11-05.ste_term_list_before_writing.md) — active
@@ -211,5 +215,6 @@ type: Index
 - [Keep how certain a fact is next to the fact](./lessons/2026-12-24.keep_certainty_next_to_the_fact.md) — active
 - [A name of a method is not one method: examine overloads and second implementations for each new fact](./lessons/2026-12-25.a_method_name_is_not_one_method.md) — active
 - [A scan that misses a writing style must not be silent](./lessons/2026-12-25.a_missed_writing_style_must_not_be_silent.md) — active
+- [A generated diagram shows a call without a certain target, with the reason](./lessons/2026-12-25.show_what_is_not_certain.md) — active
 
 ## Notes

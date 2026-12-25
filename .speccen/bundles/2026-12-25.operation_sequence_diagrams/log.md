@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-25
 
+- **21:22 — REVIEW ROUND** — answered: R/1 the 4 pending ADRs are decided as proposed; R/2 DD-1 to DD-18 are adopted; R/3 the lesson 06/5 is promoted, and 06/1 to 06/4 with the ADRs · the question named these items and recommended to accept all · mode: interactive
+- **21:22 — REVIEW ROUND** — accept
 - **21:12 — FACTORY END** — finished: Phases 01 to 08 are complete; the draft pull request is the review · mode: factory (--mode factory)
 - **21:11 — CLOSE-OUT → REFERENCE** — delegate gate check passed ([summary](./phase-06-close-out/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **21:11 — RETROSPECTIVE → CLOSE-OUT** — delegate gate check passed ([summary](./phase-07-retrospective/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
