@@ -209,6 +209,8 @@ calls to components and the last `throw`. The text of a validator has only the c
 have the meaning of .NET, with the letters and digits of all languages. `HasValue`, `Any()`, `All()`, `Count()`, `StartsWith()`
 and `EndsWith()` have the meaning of .NET too: a type of another library can give them a different one. A name has the value that it has at that
 line of the code. In a `route`, `skip` says that the line calls no component.
+`depends on` says that the code of the operation compares the property with these values. The comparison can be in a lambda or a
+local function, and the text does not show when that code runs.
 A `route` holds only the calls of components: it does not show a `throw`, a `return`, a loop or a write of the same branch.
 A comparison of two texts in a SQL check follows the collation of the database: SQL Server often reads `'a'` and `'A'` as equal.
 
