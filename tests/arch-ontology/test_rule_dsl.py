@@ -1788,7 +1788,11 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
                 "Removed": f"var x = {rows}.ToList(); x.RemoveAll({gone}); foreach (var entry in x) {{ {mark} }}", "Other": f"foreach (var entry in ChangeTracker.Entries().Where({gone})) {{ if (entry.Entity is Order order) {{ order.Paid = 1; }} }}",
                 "OtherVar": f"var x = ChangeTracker.Entries().Where({gone}).ToList(); foreach (var entry in x) {{ if (entry.Entity is Order order) {{ order.Paid = 1; }} }}",
                 "OtherOne": "var entry = ChangeTracker.Entries().First(); if (entry.Entity is Order order) { order.Paid = 1; }", "OfType": "foreach (var order in ChangeTracker.Entries().Select(e => e.Entity).OfType<Order>().Skip(1)) { order.Paid = 1; }"}
-        every = {"All": f"foreach (var entry in {rows}) {{ {mark} }}", "List": f"foreach (var entry in {rows}.ToList()) {{ {mark} }}", "InVar": f"var x = {rows}.ToList(); foreach (var entry in x) {{ {mark} }}",
+        some.update({"Break": f"foreach (var entry in {rows}) {{ {mark} break; }}", "Return": f"foreach (var entry in {rows}) {{ {mark} if (entry.Entity.Total > 5) {{ return 0; }} }}",
+                     "Context": f"foreach (var entry in _other.{rows}) {{ {mark} }}", "Helper": f"foreach (var entry in Recent({rows.split('.')[0]}).{rows.split('.')[1]}) {{ {mark} }}",
+                     "ContextVar": f"var tracker = _other.ChangeTracker; foreach (var entry in tracker.Entries<Order>()) {{ {mark} }}"})
+        every = {"Tracker": f"var tracker = this.ChangeTracker; foreach (var entry in tracker.Entries<Order>()) {{ {mark} }}", "Next": f"foreach (var entry in {rows}) {{ {mark} switch (entry.State) {{ case EntityState.Added: break; default: continue; }} }}",
+                 "All": f"foreach (var entry in {rows}) {{ {mark} }}", "List": f"foreach (var entry in {rows}.ToList()) {{ {mark} }}", "InVar": f"var x = {rows}.ToList(); foreach (var entry in x) {{ {mark} }}",
                  "Entities": f"foreach (var order in {rows}.Select(e => e.Entity)) {{ order.Paid = 1; }}"}
         for name, body in {**some, **every}.items():
             def context(text):
