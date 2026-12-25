@@ -94,15 +94,20 @@ def strip_state(steps):
     return out
 
 
+def without_dsl(rules):
+    """The rule records without the two keys that 2026-12-24.rule_dsl_column adds; everything else stays pinned."""
+    return [{k: v for k, v in r.items() if k not in ("dsl", "dsl_gap")} for r in rules]
+
+
 def behaviour_snapshot(model):
-    return {"rules": model["rules"],
+    return {"rules": without_dsl(model["rules"]),
             "operations": [{"id": o["id"], "rules": o["rules"], "tables": o["tables"], "apis": o["apis"], "in_play": o["in_play"],
                             "steps": strip_state(o["steps"])} for o in model["operations"]]}
 
 
 def domain_snapshot(ws):
     d = json.loads((ws.onto / "domain" / "behaviour" / "domain.json").read_text(encoding="utf-8"))
-    return {"rules": d["rules"], "state_properties": d["state_properties"]}
+    return {"rules": without_dsl(d["rules"]), "state_properties": d["state_properties"]}
 
 
 def find_step(steps, to):

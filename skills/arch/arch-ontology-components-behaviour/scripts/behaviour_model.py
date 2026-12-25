@@ -39,6 +39,7 @@ def _load(path, name):
 
 
 RM = _load(HERE.parent.parent / "rule_model.py", "rule_model_for_behaviour")
+DT = _load(HERE.parent.parent / "rule_dsl_text.py", "rule_dsl_text_for_behaviour")
 
 
 def _c(x):
@@ -90,6 +91,13 @@ class _Layer:
         methods = set(methods)
         return sorted(op for op in self.ops if self.reach[op] & methods)
 
+    def overloads(self, to, index, count):
+        """Whether the operations with one name give the argument at this place to different parameters."""
+        comp, member = to.split(".", 1)
+        found = self.comps.get(comp, {})
+        params = [((e.get("signature") or {}).get("parameters")) or [] for e in found.get("contract", []) + found.get("operations", []) if e["name"] == member]
+        return len({p[index]["name"] for p in params if len(p) >= count and index < len(p)}) > 1
+
     def parameter(self, call_ids, to, index):
         for cid in call_ids:
             sig = (self.calls.get(cid) or {}).get("signature") or {}
@@ -124,6 +132,12 @@ def _owners(facts):
             for reached in seen:
                 owners.setdefault((t, reached), set()).add(f"{t}.{name}")
     return {k: sorted(v) for k, v in owners.items()}
+
+
+def _all_properties(facts, models, name, seen=()):
+    """The properties of a model, with the ones of its base classes."""
+    bases = facts["types"].get(name, {}).get("bases", []) if name not in seen else []
+    return [p for b in bases for p in _all_properties(facts, models, b, (*seen, name))] + models.get(name, {}).get("properties", [])
 
 
 def _contexts(facts):
@@ -196,8 +210,19 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
             out.append(change)
         return out
 
-    def add(kind, subject, where=None, text=None, governs=(), enforced_at=(), site_keys=(), **extra):
+    dsl_of = {}  # the DSL text comes from the facts of each record, before two places are put together
+    enums = {n for n, x in layer.models.items() if x.get("kind") == "enum"}
+    components_of = {n: {k for k, v in t["receivers"].items() if v.rstrip("?") in facts["types"]} for n, t in facts["types"].items()}
+    in_order = lambda xs: list(dict.fromkeys(x["to"] for x in sorted(xs, key=lambda x: x["site"]["close"])))
+    known = {"enums": enums, "classes": set(facts["types"]) - enums, "own": facts.get("own_members"),
+             "types": {f"{x['name']}.{p['name']}": (p.get("type") or "") + "?" * bool(p.get("nullable") and not (p.get("type") or "?").endswith("?"))
+                       for x in layer.models.values() for p in _all_properties(facts, layer.models, x["name"])}}
+
+    def add(kind, subject, where=None, text=None, governs=(), enforced_at=(), site_keys=(), dsl=None, **extra):
         r = RM.make_rule(kind, subject, where=where, text=text, governs=governs, enforced_at=enforced_at)
+        points = {(p.get("file"), p.get("line")) for p in rules.get(r["id"], {}).get("enforced_at", []) + r["enforced_at"]}
+        new = DT.text(dict(r, **extra), **known, **(dsl or {}))
+        dsl_of[r["id"]] = DT.merge(dsl_of.get(r["id"], new), new, len(points))
         if r["id"] in rules:
             old = rules[r["id"]]
             for g in r["governs"]:
@@ -256,7 +281,10 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
         if not own or not csites and not m["exits"]:
             continue
         ops = op_governs(own)
-        file = m["file"]
+        file, mine = m["file"], components_of.get(t)
+        # a call on a component of the codebase that this layer does not know, for example one with two classes
+        unknown = [s for s in m["sites"] if s["receiver"] in (mine or ()) and (t, name, s["index"]) not in resolved
+                   and s["receiver_type"].rstrip("?") not in contexts]
 
         def links_for(cond, line):
             out = _state_links(cond, m, facts, domain_rules, state_props) + _point_links(file, line, domain_rules)
@@ -282,14 +310,25 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                 continue
             callee_sets = {bi: tuple(sorted({x["to"] for x in xs})) for bi, xs in per_branch.items()}
             if len(per_branch) >= 2 and len(set(callee_sets.values())) > 1:
-                branches = [{"when": b["when"], "line": b["line"], "calls": sorted({x["to"] for x in per_branch.get(bi, [])})}
+                branches = [{"when": b["when"], "line": b["line"], "calls": sorted({x["to"] for x in per_branch.get(bi, [])}),
+                             **({"falls_through": b["falls_through"]} if b.get("falls_through") else {})}
                             for bi, b in enumerate(chain["branches"])]
+                for b, following in zip(branches[-2::-1], branches[:0:-1]):
+                    if b.get("falls_through"):
+                        b["calls"] = following["calls"]
+                nested = next((b["line"] for bi, b in enumerate(chain["branches"]) for s in m["sites"]
+                               if b["start"] <= s["offset"] < b["end"] and (s["branch"] != [ci, bi] or s["deeper"]["branch"] or s["receiver"] is None)),
+                              next((b["line"] for b, x in zip(chain["branches"], branches) if b.get("leaves") and not x["calls"]), None))
+                hidden = next((b["line"] for b, x in zip(chain["branches"], branches) if b["hidden"] or b["other"]
+                               or any(b["start"] <= s["offset"] < b["end"] for s in unknown)), None)
+                order = [in_order(per_branch[bi]) if bi in per_branch else b["calls"] for bi, b in enumerate(branches)]
                 xs = [x for v in per_branch.values() for x in v]
                 r = add("route", here, text=chain["expr"],
                         governs=ops + call_governs(sorted({c for x in xs for c in x["calls"]}))
                         + [{"type": "component", "ref": c} for c in sorted({t} | {x["to"].split(".")[0] for x in xs})],
                         enforced_at=[_code(file, chain["line"], chain["expr"])],
                         site_keys=[(file, x["site"]["line"], x["to"]) for x in xs], condition=chain["expr"], branches=branches,
+                        dsl={"path": chain["path"], "nested": nested, "hidden": hidden, "order": order, "components": mine},
                         links=links_for(chain["expr"], chain["line"]))
                 finish(r)
                 continue
@@ -299,49 +338,79 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                     cond = f"{chain['expr']} == {b['when'][5:]}" if b["when"].startswith("case ") else f"{chain['expr']} matches no case"
                 else:
                     cond = f"!({chain['expr']})" if b["when"] == "else" else b["when"]
+                more = {}
+                if chain["kind"] == "if" and (chain["branches"][1:bi] if b["when"] == "else" else bi):
+                    more["earlier"] = [y["when"] for y in (chain["branches"][1:bi] if b["when"] == "else" else chain["branches"][:bi])]
+                first = bi
+                while chain["kind"] == "switch" and first and chain["branches"][first - 1].get("falls_through"):
+                    first -= 1
+                if first < bi:
+                    more["shared_with"] = [f"{chain['expr']} == {y['when'][5:]}" if y["when"].startswith("case ") else
+                                           f"{chain['expr']} matches no case" for y in chain["branches"][first:bi]]
                 for x in xs:
                     r = add("gate", f"{here}->{x['to']}", text=cond,
                             governs=ops + call_governs(x["calls"]) + [{"type": "component", "ref": c} for c in sorted({t, x["to"].split(".")[0]})],
                             enforced_at=[_code(file, b["line"], cond)], site_keys=[(file, x["site"]["line"], x["to"])],
-                            condition=cond, calls=[x["to"]], links=links_for(cond, b["line"]))
+                            dsl={"path": x["site"]["path"], "components": mine}, condition=cond, calls=[x["to"]], links=links_for(cond, b["line"]), **more)
                     finish(r)
         for e in m["exits"]:
-            later = [x for x in csites if x["site"]["offset"] > e["offset"]]
+            later = [x for x in csites if x["site"]["offset"] > e["offset"] and (not e["inner"] or x["site"]["offset"] < e["inner"][1])]
             if not later:
                 continue
-            r = add("reject", here, text=e["condition"],
+            # an exit of a lambda has its own rule when another exit of the method has the same condition
+            again = e["inner"] and any(x is not e and x["condition"] == e["condition"] and x["inner"] != e["inner"] for x in m["exits"])
+            r = add("reject", here, text=" ".join([e["condition"], *(sorted({x["to"] for x in later}) if again else [])]),
                     governs=ops + call_governs(sorted({c for x in later for c in x["calls"]})) + [{"type": "component", "ref": t}],
                     enforced_at=[_code(file, e["line"], e["condition"])], condition=e["condition"],
-                    throws=e["throws"], returns=e["returns"], stops=sorted({x["to"] for x in later}),
+                    dsl={"path": e["path"], "components": mine}, throws=e["throws"], returns=e["returns"], stops=sorted({x["to"] for x in later}),
                     links=links_for(e["condition"], e["line"]))
             r["exit_line"] = e["line"]
+            if e["inner"]:
+                r["leaves"] = e["inner"][0]
             finish(r)
         for ti, tr in enumerate(m["tries"]):
             in_part = lambda part, i=None: [x for x in csites if x["site"]["block"] and x["site"]["block"]["try"] == ti
                                             and x["site"]["block"]["part"] == part and (i is None or x["site"]["block"]["catch"] == i)]
+            # a call of an own method in a handler can call more components
+            own_call = lambda part, i=None: next((s["line"] for s in m["sites"] if s["receiver"] is None and s["block"] and s["block"]["try"] == ti
+                                                  and s["block"]["part"] == part and (i is None or s["block"]["catch"] == i)), None)
+            unseen = lambda c: next((s["line"] for s in unknown if c["start"] <= s["offset"] < c["end"]), None)
+            in_try = tr["hidden"] or unseen({"start": tr["try"][0], "end": tr["try"][1]})
             protects = in_part("try")
+            later = next((x["to"] for x in protects if not x["site"].get("waits") and
+                          any(((layer.calls[cid].get("signature") or {}).get("returns") or {}).get("async") for cid in x["calls"])), None)
             for i, c in enumerate(tr["catches"]):
                 undo = in_part("catch", i)
                 if not undo:
-                    if not c["rethrows"]:
+                    if c["silent"]:
                         guarded = _names(sorted({x["to"] for x in protects})) if protects else "no component call"
                         attention.append(f"`{here}` at {file}:{c['line']}: `{c['header']}` around {guarded} calls no component and does not rethrow.")
                     continue
                 xs = protects + undo
+                inner = next((x["site"]["line"] for x in xs if x["site"]["deeper"]["block"]), None)
+                earlier = [k["type"] or "Exception" for k in tr["catches"][:i]]
                 add("sequence", here, where="catch", text=c["header"],
                     governs=ops + call_governs(sorted({cid for x in xs for cid in x["calls"]}))
                     + [{"type": "component", "ref": cc} for cc in sorted({t} | {x["to"].split(".")[0] for x in xs})],
                     enforced_at=[_code(file, c["line"], c["header"])], site_keys=[(file, x["site"]["line"], x["to"]) for x in undo],
+                    dsl={"path": tr["path"], "throws": c["throws"], "nested": inner or tr["more"] or in_try or c["more"] or own_call("catch", i) or c["hidden"] or unseen(c) or (c["line"] if c.get("unclear") else None),
+                         "earlier": earlier, "later": later, "components": mine,
+                         "order": {"protects": in_order(protects), "undoes": in_order(undo), "always": []}},
+                    **({"filter": c["filter"]} if c.get("filter") else {}), **({"throws_other": c["throws"]} if c["throws"] else {}),
                     catches=c["type"], protects=sorted({x["to"] for x in protects}), undoes=sorted({x["to"] for x in undo}),
                     rethrows=c["rethrows"])
             if tr["finally"]:
                 always = in_part("finally")
                 if always:
                     xs = protects + always
+                    inner = next((x["site"]["line"] for x in xs if x["site"]["deeper"]["block"]), None)
                     add("sequence", here, where="finally", text="finally",
                         governs=ops + call_governs(sorted({cid for x in xs for cid in x["calls"]}))
                         + [{"type": "component", "ref": cc} for cc in sorted({t} | {x["to"].split(".")[0] for x in xs})],
                         enforced_at=[_code(file, tr["finally"]["line"], "finally")], site_keys=[(file, x["site"]["line"], x["to"]) for x in always],
+                        dsl={"path": tr["path"], "nested": inner or tr["more"] or in_try or tr["finally"]["more"] or own_call("finally") or tr["finally"]["hidden"] or unseen(tr["finally"]),
+                             "later": later, "components": mine,
+                             "order": {"protects": in_order(protects), "undoes": [], "always": in_order(always)}},
                         protects=sorted({x["to"] for x in protects}), always=sorted({x["to"] for x in always}))
         by_index = {x["site"]["index"]: x for x in csites}
         for x in csites:
@@ -354,6 +423,9 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                 add("derive", f"{here}->{x['to']}.{param}",
                     governs=ops + call_governs(x["calls"]) + [{"type": "component", "ref": c} for c in sorted({t, x["to"].split(".")[0]})],
                     enforced_at=[_code(file, x["site"]["line"], a["text"], prov)], site_keys=[(file, x["site"]["line"], x["to"])],
+                    dsl={"path": x["site"]["path"], "source_path": source["site"]["path"] if source else [], "changed": a.get("changed"),
+                         "again": a.get("again"), "calculated": a.get("calculated"),
+                         "overloads": layer.overloads(x["to"], i, len(x["site"]["args"])), "components": mine},
                     argument=a["text"], parameter=param, source=source["to"] if source else None)
 
     # ---- validators and request attributes
@@ -371,7 +443,8 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
         add("reject", v["model"], where=v["name"],
             governs=[{"type": "operation", "ref": op, "provenance": "inferred", "reason": VALIDATOR_REASON} for op in taken if op in layer.ops]
             + [{"type": "method", "ref": op} for op in taken if op not in layer.ops] + [{"type": "model", "ref": v["model"]}],
-            enforced_at=points, validator=v["name"], checks=[s["text"] for s in v["rules"]])
+            enforced_at=points, dsl={"nested": next((s["line"] for s in v["rules"] if s.get("conditional")), None)},
+            validator=v["name"], checks=[s["text"] for s in v["rules"]])
     contained = {c for mdl in layer.models.values() for c in mdl.get("contains", [])}
     for mdl in sorted(layer.models.values(), key=lambda x: x["name"]):
         if mdl.get("entity") or mdl.get("kind") == "enum":
@@ -431,6 +504,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
             attention.append(f"proposals.json has a statement for `{rid}`, which is not a rule of this layer.")
     for r in rules.values():
         r["explanation"] = explain(r)
+        r.update(dsl_of[r["id"]])
 
     # ---- operations
     def steps(t, name, path):
@@ -557,10 +631,14 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
 def explain(r):
     """One STE explanation of an integration rule, from its facts only: short active sentences, code in backticks."""
     kind, subject = r["kind"], r["id"].split(":", 1)[1].split("#")[0]
+    if kind not in KIND_ORDER:
+        return DT.explanation(r)
     out = []
     if kind == "gate":
         frm, to = subject.split("->")
-        out.append(f"{_c(frm)} calls {_c(to)} only when {_c(r['condition'])} is true.")
+        earlier = r.get("earlier", [])
+        out.append(f"{_c(frm)} calls {_c(to)} only when {' or '.join(_c(x) for x in r.get('shared_with', []) + [r['condition']])} is true"
+                   + (f" and {_names(earlier)} {'is' if len(earlier) == 1 else 'are'} false." if earlier else "."))
     elif kind == "route":
         frm = subject
         out.append(f"{_c(frm)} chooses the next call by {_c(r['condition'])}.")
@@ -588,7 +666,7 @@ def explain(r):
             if r.get("throws"):
                 out.append(f"{_c(frm)} throws {_c(r['throws'])} when {_c(r['condition'])} is true.")
             else:
-                out.append(f"{_c(frm)} returns early when {_c(r['condition'])} is true.")
+                out.append(f"{'A ' + r['leaves'] + ' in ' if r.get('leaves') else ''}{_c(frm)} returns early when {_c(r['condition'])} is true.")
             stops = r.get("stops", [])
             if len(stops) == 1:
                 out.append(f"Then it does not call {_c(stops[0])}.")
@@ -606,6 +684,8 @@ def explain(r):
             out.append(f"When {caught} occurs in {protects}, {_c(frm)} calls {_names(r['undoes'])}.")
             if r.get("rethrows"):
                 out.append("Then it throws the error again.")
+            elif r.get("throws_other"):
+                out.append(f"Then it throws {_c(r['throws_other'])}.")
         else:
             frm = subject.split("@")[0]
             protects = _names(r["protects"]) if r.get("protects") else "the guarded code"
@@ -736,7 +816,8 @@ def summary_page(model):
              f"# Behaviour — {model['codebase']}", "",
              "The integration rules of this codebase: the business rules that control how one component calls the next. "
              "Every rule lists where the code enforces it, with its provenance. A statement is an agent's sentence "
-             "(`inferred`) until the person certifies the rule. Format: `speccen.ontology.rules/1` (`skills/arch/rule-model.md`).", "",
+             "(`inferred`) until the person certifies the rule. Format: `speccen.ontology.rules/1` (`skills/arch/rule-model.md`). "
+             "The fenced blocks give the same rules in the rule DSL (`skills/arch/rule-dsl.md`).", "",
              f"Read from `components.json` (SHA-256 `{model['components_sha256']}`)"
              + (f" and `domain.json` (SHA-256 `{model['domain_sha256']}`)." if model["domain_sha256"] else "; no domain layer."), "",
              "| Rules | Gates | Routes | Rejects | Sequences | Derived arguments | Operations | Needs attention |",
@@ -755,6 +836,7 @@ def summary_page(model):
         for r in rs:
             lines.append(f"| <a id=\"r={html.escape(r['id'], quote=True)}\"></a>`{_cell(r['id'])}` | {_cell(r['explanation'])} | {_cell(_where(r['enforced_at']))} | {r['provenance']} |")
         lines.append("")
+        lines += DT.markdown(rs)
     lines += ["## Needs attention", ""] + ([f"- {n}" for n in model["needs_attention"]] or ["Nothing."]) + [""]
     if model["stale"]:
         lines += ["## Stale certifications", ""] + [f"- `{s}`" for s in model["stale"]] + [""]
@@ -780,7 +862,11 @@ def operation_page(model, o):
                          f"| {_cell(dep)} | {_cell(st)} |")
     else:
         lines.append("No integration rule controls this operation.")
-    lines += ["", "## Conditions and constraints", ""]
+    lines.append("")
+    dsl = DT.markdown(rs)
+    if dsl:
+        lines += ["## Rules in the DSL", ""] + dsl
+    lines += ["## Conditions and constraints", ""]
     conds = [r for r in rs if r.get("condition")]
     checks = [r for r in rs if r.get("validator") or r.get("attribute")]
     store = [p for p in o["in_play"] if p["layer"] == "data-store"]

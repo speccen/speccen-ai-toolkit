@@ -15,9 +15,14 @@ changed. A fact is reported only where a pattern states it with certainty, at it
                          own method, with its arguments (literal, parameter, local-from-call,
                          expression, other), the innermost if / else / switch branch around it, and
                          the try / catch / finally part it sits in
-                chains   if / else if / else chains and switch statements, with each branch's condition
+                chains   if / else if / else chains and switch statements, with each branch's condition;
+                         `falls_through` on a case label that runs the code of the next label
                 exits    guard clauses `if (…) throw new X(…);` and `if (…) return …;`
-                tries    try statements with their catch clauses (type, rethrow) and finally block
+                tries    try statements with their catch clauses (type, filter, rethrow) and finally block
+                a site, an exit, a try and a chain have a `path`: the conditions around and before
+                         them (../../csharp_path.py), without the exits above, which have their own rule;
+                         `more` on a try is the line of a `throw` or a `try` in its try block, and on a catch
+                         or finally block the line of a `try` in it
   validators  classes based on FluentValidation's AbstractValidator<T>, with their RuleFor statements
   events      event types, handlers and raises, as scan_domain.py reads them
 """
@@ -31,12 +36,11 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 SCAN_DOMAIN = HERE.parent.parent / "arch-ontology-components-domain" / "scripts" / "scan_domain.py"
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
-SWITCH = re.compile(r"\bswitch\s*\(")
-CASE_LABEL = re.compile(r"\b(?:case\s+(?P<val>[^:]+?)|(?P<default>default))\s*:")
 TRY = re.compile(r"\btry\s*\{")
 RETURN = re.compile(r"\s*\{?\s*return\b")
 VALIDATOR = re.compile(r"\bAbstractValidator\s*<\s*(?P<model>[\w.]+)\s*>")
 RULE_FOR = re.compile(r"\bRuleFor\s*\(")
+CONFIGURE_AWAIT = re.compile(r"\.\s*ConfigureAwait\s*\(\s*(?:true|false)\s*\)$")
 LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?[mMdDfFlL]?|true|false|null')
 
 
@@ -49,127 +53,457 @@ def _load_domain():
 
 DOM = _load_domain()
 CS = DOM.CS
+_skip_ws, _word_at, _chains, _squash = DOM._skip_ws, DOM._word_at, DOM._chains, DOM._squash
 
 
-def _squash(text):
-    return " ".join(text.split())
+def _awaited(s, brace, floor):
+    """Whether the statement that has the lambda with this `{` waits before it, such as `await Run(async () => {`."""
+    k, depth = brace - 1, 0
+    while k > floor and (depth or s[k] not in ";{}"):
+        depth = depth + 1 if s[k] == ")" else max(depth - 1, 0) if s[k] == "(" else depth
+        k -= 1
+    return bool(re.search(r"\bawait\b", s[k + 1:brace]))
 
 
-def _skip_ws(s, k, limit):
-    while k < limit and s[k].isspace():
-        k += 1
-    return k
-
-
-def _word_at(s, k, word):
-    return s.startswith(word, k) and (k + len(word) >= len(s) or not (s[k + len(word)].isalnum() or s[k + len(word)] == "_"))
-
-
-def _body_end(s, start, limit):
-    """End offset (exclusive) of the statement or block that starts at start."""
-    if start < limit and s[start] == "{":
-        return CS.match_brace(s, start) + 1
-    if _word_at(s, start, "if"):
-        return _if_end(s, start, limit)
-    return DOM._statement_end(s, start, limit) + 1
-
-
-def _if_end(s, at, limit):
-    open_paren = s.index("(", at)
-    k = _skip_ws(s, CS.match_paren(s, open_paren) + 1, limit)
-    k = _body_end(s, k, limit)
-    j = _skip_ws(s, k, limit)
-    if _word_at(s, j, "else"):
-        return _body_end(s, _skip_ws(s, j + 4, limit), limit)
-    return k
-
-
-def _chains(src, span):
-    """if / else if / else chains and switch statements in a method body, each branch with its span."""
+def _exits(src, span, whole):
+    """Guard clauses that leave the method: `if (…) throw new X(…);` and `if (…) return …;`. One in a lambda or in a
+    local function has `inner`: it stops only the later calls in that code."""
     s, code, out = src.struct, src.code, []
     for m in DOM.GUARD.finditer(s, span[0], span[1]):
-        if re.search(r"\belse\s*$", s[span[0]:m.start()]):
-            continue
-        branches, k = [], m.start()
-        while True:
-            open_paren = s.index("(", k)
-            close = CS.match_paren(s, open_paren)
-            body = _skip_ws(s, close + 1, span[1])
-            end = _body_end(s, body, span[1])
-            branches.append({"when": _squash(code[open_paren + 1:close]), "line": src.line(k), "start": body, "end": end})
-            j = _skip_ws(s, end, span[1])
-            if not _word_at(s, j, "else"):
-                break
-            j = _skip_ws(s, j + 4, span[1])
-            if _word_at(s, j, "if"):
-                k = j
-                continue
-            branches.append({"when": "else", "line": src.line(j), "start": j, "end": _body_end(s, j, span[1])})
-            break
-        out.append({"kind": "if", "line": src.line(m.start()), "expr": branches[0]["when"], "branches": branches})
-    for m in SWITCH.finditer(s, span[0], span[1]):
-        close = CS.match_paren(s, m.end() - 1)
-        brace = s.find("{", close)
-        if brace < 0 or brace >= span[1]:
-            continue
-        end = CS.match_brace(s, brace)
-        labels = [c for c in CASE_LABEL.finditer(s, brace + 1, end) if not DOM._enclosing(s, (brace + 1, c.start()), c.start())]
-        branches = []
-        for i, c in enumerate(labels):
-            stop = labels[i + 1].start() if i + 1 < len(labels) else end
-            when = "default" if c.group("default") else "case " + _squash(code[c.start("val"):c.end("val")])
-            branches.append({"when": when, "line": src.line(c.start()), "start": c.end(), "end": stop})
-        out.append({"kind": "switch", "line": src.line(m.start()), "expr": _squash(code[m.end():close]), "branches": branches})
-    return out
-
-
-def _exits(src, span):
-    """Guard clauses that leave the method: `if (…) throw new X(…);` and `if (…) return …;`."""
-    s, code, out = src.struct, src.code, []
-    for m in DOM.GUARD.finditer(s, span[0], span[1]):
+        inner = whole.inner(m.start())
         close = CS.match_paren(s, m.end() - 1)
         t = DOM.THROW.match(s, close + 1)
         if t:
+            # an exception in a lambda that the method waits for also leaves the method
+            while inner and inner[0] == "lambda" and _awaited(s, inner[2], span[0]):
+                inner = whole.inner(inner[2] - 1)
             out.append({"kind": "throw", "condition": _squash(code[m.end():close]), "line": src.line(m.start()),
-                        "offset": m.start(), "throws": DOM._short(t.group("type")), "returns": None})
+                        "offset": m.start(), "leaves": s.index("throw", close), "throws": DOM._short(t.group("type")), "returns": None, "inner": inner})
             continue
         r = RETURN.match(s, close + 1)
         if r:
             stop = s.find(";", r.end())
             value = _squash(code[r.end():stop]) if 0 <= stop < span[1] else ""
             out.append({"kind": "return", "condition": _squash(code[m.end():close]), "line": src.line(m.start()),
-                        "offset": m.start(), "throws": None, "returns": value or "nothing"})
+                        "offset": m.start(), "leaves": s.index("return", close), "throws": None, "returns": value or "nothing", "inner": inner})
     return out
 
 
-def _tries(src, span):
+def _is_call(s, start, stop, site):
+    """Whether a value is exactly one call; `await`, parentheses, `!` and `ConfigureAwait` do not change its result."""
+    while True:
+        while start < stop and s[start].isspace():
+            start += 1
+        while stop > start and s[stop - 1].isspace():
+            stop -= 1
+        wait = CONFIGURE_AWAIT.search(s[start:stop])
+        if _word_at(s, start, "await"):
+            start += 5
+        elif wait:
+            stop = start + wait.start()
+        elif s[start:start + 1] == "(" and CS.match_paren(s, start) == stop - 1:
+            start, stop = start + 1, stop - 1
+        elif s[stop - 1:stop] == "!":
+            stop -= 1
+        else:
+            return start == site["offset"] and stop == site["close"] + 1
+
+
+def _waits(s, span, site, stop):
+    """Whether the method waits for the result of a call before the offset `stop`."""
+    start = DOM._header(s, site["offset"], span[0])
+    before = s[start:site["offset"]]
+    if re.search(r"\bawait\b", before) or re.match(r"\s*\.\s*(?:Wait|Result|GetAwaiter)\b", s[site["close"] + 1:stop]):
+        return True
+    m = re.search(r"([A-Za-z_]\w*)\s*=\s*$", before)
+    return bool(m and re.search(rf"\bawait\b[^;]*\b{m[1]}\b|\b{m[1]}\s*\.\s*(?:Wait|Result|GetAwaiter)\b|\bWaitAll\s*\([^;]*\b{m[1]}\b", s[site["close"]:stop]))
+
+
+LIBRARY = {"string", "int", "long", "decimal", "double", "bool", "char", "object", "String", "Math", "Console", "Convert", "Guid", "DateTime", "DateTimeOffset",
+           "DateOnly", "TimeOnly", "TimeSpan", "Enum", "Array", "Enumerable", "Task", "Regex", "JsonSerializer", "Path", "Environment", "Debug", "Trace", "Encoding",
+           "CultureInfo", "Stopwatch", "Activity", "Log", "Interlocked", "File", "Directory", "Thread", "StringComparer", "ArgumentNullException", "ArgumentException", "ArgumentOutOfRangeException", "ObjectDisposedException"}
+ON_A_RESULT = {"ConfigureAwait", "GetAwaiter", "GetResult", "AsTask", "Wait", "ToList", "ToArray", "ToString"}
+ONE_VALUE = r"(?=(?:[^;?{]|\?[.\[])*;)"  # the value has no choice, such as `a ? b : c`, `a ?? b` or `a switch { … }`
+MAKES_ITS_OWN = re.compile(r"=\s*(?:await\s+)?(Stopwatch|Activity|DateTime|DateTimeOffset|TimeSpan|Guid)\s*\." + ONE_VALUE)  # the value of a `var`
+TRANSACTION = re.compile(r"=\s*(?:await\s+)?[\w.]+\.Database\s*\.\s*BeginTransaction(?:Async)?\s*\(" + ONE_VALUE)
+MADE = re.compile(r"=\s*new\s+([\w.]+)\s*")
+READS_A_LIST = {"Count", "Length", "Add", "Push", "Enqueue", "Clear"}  # of delegates: it runs none of them
+RUNS_LATER = {"Task", "Lazy", "Thread", "Timer"}  # the object keeps a lambda and can run it
+DELEGATES = r"Func|Action|Predicate|Comparison|Converter|\w*EventHandler"
+A_DELEGATE = re.compile(r"\bdelegate\s+(?:[\w.<>,?\[\]]+\s+)+?(\w+)\s*(?:<[^<>()]*>\s*)?\(")  # a type of the project
+ACCESSORS = re.compile(r"\b(\w+)\s*\{\s*(?:get|set|init)\b")
+PLAIN = LIBRARY - {"object", "Task", "Lazy", "Thread", "Activity", "Log"} | {"byte", "sbyte", "short", "ushort", "uint", "ulong", "float", "nint", "Int32", "Int64", "Decimal", "Boolean", "Uri", "Version", "List", "IList", "IReadOnlyList",
+           "ICollection", "IReadOnlyCollection", "IEnumerable", "HashSet", "ISet", "Dictionary", "IDictionary", "IReadOnlyDictionary", "ImmutableArray", "ImmutableList", "Nullable", "System", "Collections", "Generic"}  # types of a plain value
+IMPORTED = re.compile(r"\busing\s+static\s+([\w.]+)\s*;")
+LAMBDA = re.compile(r"(?:(?<![\w>)\]\s])|(?<![\w>)\]\s])\s+|\b(?:async|static|return)\s*)(\((?:[^()]|\([^()]*\))*\))\s*=>")
+TOKEN = re.compile(r"\w+|=>|==|[^\w\s]")
+RUNS_A_DELEGATE = {"Invoke", "InvokeAsync", "BeginInvoke", "DynamicInvoke"}  # it can be a method of the project
+ROOT = re.compile(r"(?<![\w.])(?:this\s*\.\s*)?(@?[A-Za-z_]\w*)(?:\s*(?:[!?]\s*)?(?:\.\s*\w+|\((?:[^()]|\([^()]*\))*\)|\[[^\[\]]*\]))*\s*(?:[!?]\s*)?\.\s*$")
+CALL = re.compile(r"(?P<name>[A-Za-z_]\w*)\s*(?:<[^<>();{}]*(?:<[^<>();{}]*>)?[^<>();{}]*>)?\s*\(")
+
+
+class _Names:
+    """What the names of the codebase stand for: `types` that can be or use a component (not a `DbContext`, and not a
+    row), their `methods` and the types of their `properties`, both with those of the base classes, the `delegates` that
+    a class holds or gives, and the `values`: properties that are certainly no delegate and no component."""
+
+    def __init__(self, base, dbsets, sources):
+        own = {}
+        for x in base["types"].values():
+            own.setdefault(x["name"], []).append(x)
+        kin = {name: self._kin(name, own) for name in own}
+        rows, contexts = {x["entity"] for x in dbsets}, {x["context"] for x in dbsets}
+        self.kin = {name: seen & set(own) for name, seen in kin.items()}
+        self.types = {name for name in own if name not in rows and not any(b.endswith("DbContext") for b in kin[name] - ({name} - contexts))
+                      and not (name in contexts and any(b.endswith("Context") for b in kin[name]))}
+        self.plain = PLAIN - set(own) | {name for name in own if name in rows or any(x["kind"] == "enum" for x in own[name])}
+        self.methods = {name: {m["name"] for x in seen for y in own[x] for m in y.get("methods", [])} for name, seen in self.kin.items()}
+        self.components = {name for name in self.types if self.methods[name] and any(x["kind"] == "interface" for x in own[name])}
+        self.all_methods = set().union(*(self.methods[x] for x in self.types)) if self.types else set()
+        self.delegate = re.compile(rf"\b(?:{'|'.join([DELEGATES, *sorted({m[1] for s in sources for m in A_DELEGATE.finditer(s.struct)})])})\b")
+        self.delegates, self.makers, held = {}, {}, {}
+        field = re.compile(rf"(?:\b(?:public|internal|private|protected|static|readonly|virtual|override|abstract|required|new)\s+)+(?:{self.delegate.pattern}|\w+\s*<[^;(){{}}=]*{self.delegate.pattern})(?:\s*<[^;{{}}=]*>)?[\s?>\[\]]*?\s(\w+)\s*([;={{(])")
+        for src in sources:
+            for m in CS.TYPE_DECL.finditer(src.struct):
+                if m.group("open") != "{":
+                    continue
+                body, name = (m.end(), CS.match_brace(src.struct, m.end() - 1)), m.group("name")
+                for x in field.finditer(src.struct, *body):
+                    (self.makers if x[2] == "(" else self.delegates).setdefault(name, set()).add(x[1])
+                for x in CS.PROPERTY.finditer(src.struct, *body):
+                    held.setdefault(name, []).append((x.group("name"), x.group("type")))
+                for x in ACCESSORS.finditer(src.struct, *body) if m.group("kind") == "interface" else ():
+                    held.setdefault(name, []).append((x[1], re.split(r"[;{}]", DOM.PATH.window(src.struct, body[0], x.start(), 200))[-1].strip()))
+        self.properties, plain, other = {}, set(), set()
+        for name, seen in self.kin.items():
+            found = self.properties[name] = {}
+            for prop, text in [(p["name"], p.get("type")) for x in seen for y in own[x] for p in y.get("properties", [])] + [p for x in seen for p in held.get(x, [])]:
+                found.setdefault(prop, text or "")
+                (plain if text and set(re.findall(r"\w+", text)) - {"required"} <= self.plain else other).add(prop)
+        self.values = plain - other
+        self.held = plain | other  # each property
+        self.holders = {prop for found in self.properties.values() for prop, text in found.items() if self._components_in(text)}
+        shown = "|".join(sorted(LIBRARY))
+        self.hides = {}  # a member with the name of a class of .NET
+        for src in sources:
+            for m in CS.TYPE_DECL.finditer(src.struct):
+                if m.group("open") == "{":
+                    for x in re.compile(rf"[\w>\]?]\s+({shown})\s*(?:[;={{]|=>)").finditer(src.struct, m.end(), CS.match_brace(src.struct, m.end() - 1)):
+                        self.hides.setdefault(m.group("name"), set()).add(x[1])
+
+    @staticmethod
+    def _kin(name, own):
+        """The type and all its base types."""
+        todo, seen = [name], set()
+        while todo:
+            x = todo.pop()
+            if x not in seen:
+                seen.add(x)
+                todo += [DOM._short(b) for y in own.get(x, []) for b in y["bases"]]
+        return seen
+
+    def _components_in(self, text):
+        return self.components & {DOM._short(x) for x in re.findall(r"[\w.]+", text)}
+
+    def of(self, found, owner):
+        """The names that a class has in `methods`, `delegates` or `makers`, also from its base classes."""
+        return set().union(*(found.get(x, set()) for x in self.kin.get(owner, {owner})))
+
+
+class _Given:
+    """The places of a method that give code of the project to another call, or run it without its name and a bracket:
+    `Select(Refund)`, `ForEach(Tools.Undo)`, `undo.Pop()()` or `steps[0]()`."""
+
+    def __init__(self, s, span, params, receivers, owner, names, imported):
+        self.words = words = [(m[0], m.start()) for m in TOKEN.finditer(s, *span)]
+        self.text = [w for w, _ in words] + [""] * 3
+        self.names, self.match, stack = names, {}, []
+        for i, w in enumerate(self.text):
+            if w == "(":
+                stack.append(i)
+            elif w == ")" and stack:
+                self.match[i] = stack.pop()
+        self.ends = {i: k for k, i in self.match.items()}
+        self.s, self.span, self.params, self.makers = s, span, params, names.of(names.makers, owner)
+        self.members, self.kinds = {**names.properties.get(owner, {}), **receivers}, {}
+        self.hidden = names.of(names.hides, owner)
+        self.delegates = names.of(names.delegates, owner) | {k for k, v in {**self.members, **params}.items() if names.delegate.search(v or "")}
+        for i, w in enumerate(self.text):
+            if names.delegate.fullmatch(w):
+                self.delegates.add(self._variable(i))
+            elif self._word(i) and self._holds_a_lambda(i):
+                self.delegates.add(w)
+        self.delegates.discard(None)
+        self.code = names.methods.get(owner, set()) - {owner} | self.delegates | set().union(*(names.methods.get(x, set()) for x in imported))
+        self.code |= {w for i, w in enumerate(self.text) if self._word(i) and self._local_function(i)}
+        self.components = {k for k, v in {**self.members, **params}.items() if self._short(v) in names.components}
+        for i, w in enumerate(self.text):  # in the order of the method: a variable can take the value of an earlier one
+            if self._word(i) and i and self.text[i + 1] in {"=", "in"} and (self.text[i - 1] == "var" or self._short(self.text[i - 1]) in names.components):
+                gives, holds = self._value(i + 2)
+                if gives:
+                    self.delegates.add(w)
+                    self.code.add(w)
+                if holds or self.text[i - 1] != "var":
+                    self.components.add(w)
+        self.places = [words[i][1] for i in range(len(words)) if self._gives(i) or self._runs(i)]
+
+    @staticmethod
+    def _short(text):
+        return DOM._short((text or "").rstrip("?"))
+
+    def _value(self, i):
+        """Whether the value from a sign on can be a delegate, and whether it can be a component."""
+        gives = holds = False
+        while self.text[i] not in {"", ";", ")", "{", "=>"}:
+            w, after = self.text[i], self.text[self._after(i)]
+            if self._word(i):
+                bare = self.text[i - 1] != "." or self.text[i - 2] == "this"
+                gives = gives or bool(self.text[i - 1] != "." and self.names.delegate.fullmatch(w)) or self._gives(i) or bare and w in self.makers
+                holds = holds or bare and w in self.components and after not in {".", "?", "!"} or self.text[i - 1] == "." and after != "(" and self._holds(i, w)
+            i = self.ends.get(i, i) + 1 if w == "(" and self._word(i - 1) else i + 1  # not the arguments of a call
+        return gives, holds
+
+    def _holds(self, i, name):
+        """Whether a property at this place can be a component."""
+        root = self.text[i - 2]
+        kind = self._type(root)
+        found = self.names.properties.get(kind, {}).get(name)
+        if kind in self.names.types and root in self.members:
+            return name in self.names.held and not self.is_a_value(root, name)
+        return bool(self.names._components_in(found)) if found else name in self.names.holders and kind in {"var", None}
+
+    def _type(self, root):
+        """The type of a variable, a parameter or a member; `var` when the code does not show it, None when there is none."""
+        if root not in self.kinds:
+            self.kinds[root] = self._find_type(root)
+        return self.kinds[root]
+
+    def _find_type(self, root):
+        if root in self.params:
+            return self._short(self.params[root])
+        found = {self._short(t) if t else "var" for t, _ in DOM.declared(self.s, self.span, root)} if re.fullmatch(r"\w+", root) else set()
+        if found:
+            return found.pop() if len(found) == 1 else "var"
+        return self._short(self.members[root]) if self.members.get(root) else None
+
+    def first(self, start, end):
+        """The offset of the first of these places in a part of the method, or None."""
+        return next((x for x in self.places if start <= x < end), None)
+
+    def is_a_value(self, root, name):
+        """Whether a property of a component is no delegate, no component and no method."""
+        return name in self.names.values and (name not in self.names.all_methods or self._type(root) in self.names.methods and name not in self.names.methods[self._type(root)])
+
+    def _word(self, i):
+        return re.match(r"[^\W\d]", self.text[i]) and self.text[i] not in DOM.KEYWORDS | CS.KEYWORDS
+
+    def _after(self, i):
+        """The index of the sign after a name and its type arguments."""
+        k, depth = i + 1, 0
+        while self.text[k] == "<" or depth and re.fullmatch(r"\w+|[<>,.?\[\]]", self.text[k]):
+            depth += {"<": 1, ">": -1}.get(self.text[k], 0)
+            k += 1
+            if not depth:
+                return k
+        return i + 1
+
+    def _variable(self, i):
+        """The variable that a delegate type declares, also in `List<Func<Task>> undo`."""
+        k, depth = i + 1, 0
+        while re.fullmatch(r"\w+|[<>,.?\[\]]", self.text[k]):
+            if depth <= 0 and self._word(k) and self.text[k - 1] != ".":
+                return self.text[k]
+            depth += {"<": 1, ">": -1}.get(self.text[k], 0)
+            k += 1
+        return None
+
+    def _local_function(self, i):
+        k = self._after(i)
+        if self.text[k] != "(" or not i or not (self._word(i - 1) or self.text[i - 1] in {">", "]", "?", "void", "int", "bool", "string", "long", "decimal", "double", "object"}):
+            return False
+        k = self.ends.get(k, len(self.words)) + 1
+        return k < len(self.words) and self.text[k] in {"=>", "{", "where"}
+
+    def _holds_a_lambda(self, i):
+        if self.text[i + 1] != "=":
+            return False
+        k = i + 2
+        while self.text[k] in {"async", "static"}:
+            k += 1
+        return self.text[k] == "delegate" or self.text[k] == "new" and self.text[k + 1] in RUNS_LATER or self.text[(self.ends.get(k, k) if self.text[k] == "(" else k) + 1] == "=>"
+
+    def _gives(self, i):
+        w, names = self.text[i], self.names
+        if w not in self.code and w not in names.all_methods or self.text[self._after(i)] == "(" or self.text[i + 1] == "=" or self._is_named(i) \
+                or self.text[i + 1] == ":" and self.text[i - 1] in {"(", ",", "{", ";", "}"}:
+            return False
+        if self.text[i - 1] == "=" and self.text[i - 2] in {"+", "-"} and self.text[i + 1] == ";" and w not in self.components:
+            return False  # an event keeps the method
+        if self.text[i - 1] != "." or i < 2:
+            return w in self.code and not (self.text[i + 1] == "." and self.text[i + 2] in READS_A_LIST)
+        if self.text[i + 1] == "." or self.text[i + 1] in "!?[" and self.text[i + 1]:
+            return False
+        k = i
+        while k > 1 and self.text[k - 1] in {".", "!", "?"}:
+            k -= 1
+        root = self.text[k - 1]
+        if self.text[i - 2] == "this":
+            return w in self.code
+        if w not in names.all_methods:
+            return False
+        kind = "var" if root in {")", "]"} else self._type(root) if k < 3 or self.text[k - 2] != "." or self.text[k - 3] == "this" else "var"
+        if kind is None and root in names.methods:
+            kind = root
+        if kind == "var":
+            return root in self.components or w not in names.held | {"Count", "Length"}
+        return kind in names.types and w in names.methods[kind] if kind else not root[:1].isupper()
+
+    def _is_named(self, i):
+        while i > 1 and self.text[i - 1] == ".":
+            i -= 2
+        return self.text[max(i - 2, 0)] == "nameof"
+
+    def _runs(self, i):
+        if self.text[i] != "(" or not i:
+            return False
+        k = i - 1 - (self.text[i - 1] == "!")
+        if self.text[k] == "]":
+            return True
+        start = self.match.get(k, 0)  # the `(` of the brackets that end here
+        if self.text[k] != ")" or not start or self.text[start - 1] in {"if", "while", "for", "foreach", "switch", "lock", "using", "fixed", "catch", "when"}:
+            return False
+        if self._word(start - 1) or self.text[start - 1] in {")", "]"} or self.text[start - 1] == ">" and self._type_arguments(start - 1):
+            return True
+        inside = self.text[start + 1:k]
+        return any(w in self.code for w in inside) or not all(re.fullmatch(r"\w+|[<>,.?\[\]]", w) for w in inside)  # else a cast
+
+    def _type_arguments(self, i):
+        """Whether a `>` ends the type arguments of a name, and is not a comparison."""
+        depth = 0
+        while i > 0 and re.fullmatch(r"\w+|[<>,.?\[\]]", self.text[i]):
+            depth += {">": 1, "<": -1}.get(self.text[i], 0)
+            i -= 1
+            if not depth:
+                return bool(self._word(i))
+        return False
+
+
+def _hidden(src, part, span, params, receivers, sites, names, given):
+    """Three lines of a part of a method, or None: the first use of a component (`_orders` or `this._orders`) that is
+    not one of the calls in `sites`, the first call with `this.` or `base.`, and the first other code that can use a
+    component. A call on an object from a library, on a `DbContext` or on a row cannot."""
+    s, types = src.struct, names.types
+    known = {x["offset"] for x in sites}
+    mine = {k for k, v in receivers.items() if DOM._short(v).rstrip("?") in types} | given.components
+    use = next((m.start("name") for m in re.compile(rf"(?<![\w.])(?:this\s*\.\s*)?(?P<name>{'|'.join(map(re.escape, sorted(mine))) or '-'})\b(?!\s*[=:](?!=))(?:\s*(?:[!?]\s*)?\.\s*(?P<value>\w+)\b(?!\s*(?:[!?]\s*)?[.(<\[]))?").finditer(s, *part)
+                if m.start("name") not in known and not (m["value"] and given.is_a_value(m["name"], m["value"]))), None)
+    own = next((m.start() for m in re.compile(r"\b(?:this|base)\s*\.\s*\w+\s*\(").finditer(s, *part)), None)
+    other = None
+    for m in CALL.finditer(s, *part):
+        if m["name"] in DOM.KEYWORDS | CS.KEYWORDS | {"nameof", "typeof", "sizeof", "default", "when", "not", "and", "or"}:
+            continue
+        before = s[part[0]:m.start()]
+        if re.search(r"\bnew\s+(?:[\w]+\s*\.\s*)*$", before) or m.start() in known:
+            continue
+        tail = DOM.PATH.window(s, part[0], m.start(), 400).split(";")[-1]
+        chain = ROOT.search(tail)
+        if chain and m.start() - len(tail) + chain.start(1) in known and (chain[1] in mine or m["name"] not in RUNS_A_DELEGATE) and (
+                re.fullmatch(r"@?\w+\s*\.\s*", chain[0]) or m["name"] in ON_A_RESULT):
+            continue  # the call of the site itself, or a call of .NET on its result
+        if not re.search(r"\.\s*$", before):
+            other = m.start()  # a method of the class or of a base class
+        elif not chain or m["name"] in RUNS_A_DELEGATE or given.names.holders & set(re.findall(r"\.\s*(\w+)", chain[0])) or not _of_a_library(s, span, params, receivers, types, chain[1], given.hidden):
+            text = before.rstrip()[:-1].rstrip()
+            other = None if text.endswith('"') else m.start()
+        if other is not None:
+            break
+    if other is None:
+        other = given.first(*part)
+    return tuple(x if x is None else src.line(x) for x in (use, own, other))
+
+
+def _of_a_library(s, span, params, receivers, types, root, hidden):
+    """Whether the type of a variable is not one of the codebase, or the name is a class of .NET. Another name can
+    come from a base class."""
+    found = [params[root]] if root in params else []
+    for t, end in DOM.declared(s, span, root):
+        made = (_made(s, end) or (MAKES_ITS_OWN.match(s, end) or [None, None])[1]) if t == "var" else None
+        found.append(None if made in RUNS_LATER else made if made else t if t != "var" else "IDbContextTransaction" if TRANSACTION.match(s, end) else None)
+    if not found:
+        found = [receivers.get(root) or (root if root in LIBRARY and root not in types | hidden else None)]
+    return all(t and not {DOM._short(x) for x in re.findall(r"[\w.]+", re.sub(r"\bILogger<.*>", "", t))} & types for t in found)
+
+
+def _made(s, end):
+    """The type of `= new Type<…>` with its type arguments, or None."""
+    m = MADE.match(s, end)
+    if not m:
+        return None
+    stop, depth = m.end(), 0
+    while s[stop:stop + 1] == "<" or depth and s[stop:stop + 1] not in {"", ";", "{"}:
+        depth += {"<": 1, ">": -1}.get(s[stop], 0)
+        stop += 1
+        if not depth:
+            break
+    return m[1] + s[m.end():stop]
+
+
+def _names_again(s, span, name):
+    """Whether a method has more than one variable with a name, for example in two loops, or in a lambda."""
+    body = s[span[0]:span[1]]
+    if re.search(rf"(?<![\w.]){name}\s*=>|\bvar\s*\((?:[^()]|\([^()]*\))*\b{name}\b|\b(?:from|join|let|into)\s+(?:[\w.]+\s+)?{name}\b|\bis\s*(?:[\w.]+\s*)?\{{[^{{}}]*\}}\s*{name}\b", body):
+        return True
+    if any(re.search(rf"\b{name}\s*[,)]", m[1]) for m in LAMBDA.finditer(body)):
+        return True
+    found = re.findall(rf"(?<![\w.])([\w>\]?]+)\s+{name}\s*(?=[=;,)]|in\b|:)", s[span[0]:span[1]])
+    return sum(x.rstrip("?") not in DOM.KEYWORDS - {"var"} | {"not", "and", "or", "when", "select", "from", "by", "on", "equals"} for x in found) > 1
+
+
+def _inner(s, start, end, words):
+    """The offset of the first of some statements in a block, or None."""
+    m = re.compile(words).search(s, start + 1, end)
+    return m and m.start()
+
+
+def _tries(src, span, whole):
     """try statements: the try block, each catch clause (header, type, rethrow) and the finally block."""
     s, out = src.struct, []
     for m in TRY.finditer(s, span[0], span[1]):
         brace = m.end() - 1
         end = CS.match_brace(s, brace)
-        entry = {"line": src.line(m.start()), "try": [brace, end + 1], "catches": [], "finally": None}
-        k = _skip_ws(s, end + 1, span[1])
+        inner = _inner(s, brace, end, r"\btry\s*\{|\bthrow\b")
+        entry = {"line": src.line(m.start()), "try": [brace, end + 1], "catches": [], "finally": None, "more": inner and src.line(inner)}
+        k = whole.after(end + 1)
         while _word_at(s, k, "catch"):
             line = src.line(k)
-            j = _skip_ws(s, k + 5, span[1])
+            j = whole.after(k + 5)
             ctype = None
             if s[j] == "(":
                 close = CS.match_paren(s, j)
                 words = s[j + 1:close].split()
                 ctype = DOM._short(words[0]) if words else None
-                j = _skip_ws(s, close + 1, span[1])
+                j = whole.after(close + 1)
+            condition = None
             if _word_at(s, j, "when"):
-                j = _skip_ws(s, CS.match_paren(s, s.index("(", j)) + 1, span[1])
+                open_paren = s.index("(", j)
+                close = CS.match_paren(s, open_paren)
+                condition = _squash(src.code[open_paren + 1:close])
+                j = whole.after(close + 1)
             block_end = CS.match_brace(s, j)
-            body = s[j + 1:block_end]
+            caught = words[1] if ctype and len(words) > 1 else None
+            again = r"\bthrow\s*" + (rf"(?:{re.escape(caught)}\s*)?" if caught else "") + ";"
             entry["catches"].append({"header": f"catch ({ctype})" if ctype else "catch", "type": ctype, "line": line,
-                                     "start": j, "end": block_end + 1, "rethrows": bool(re.search(r"\bthrow\b", body))})
-            k = _skip_ws(s, block_end + 1, span[1])
+                                     "start": j, "end": block_end + 1, "rethrows": bool(re.search(again, s[j + 1:block_end])),
+                                     "silent": not re.search(r"\bthrow\b", s[j + 1:block_end]),
+                                     "more": (inner := _inner(s, j, block_end, r"\btry\s*\{")) and src.line(inner), **whole.ending(j)})
+            if condition is not None:
+                entry["catches"][-1]["filter"] = condition
+            k = whole.after(block_end + 1)
         if _word_at(s, k, "finally"):
-            j = _skip_ws(s, k + 7, span[1])
+            j = whole.after(k + 7)
             block_end = CS.match_brace(s, j)
-            entry["finally"] = {"line": src.line(k), "start": j, "end": block_end + 1}
+            inner = _inner(s, j, block_end, r"\btry\s*\{")
+            entry["finally"] = {"line": src.line(k), "start": j, "end": block_end + 1, "more": inner and src.line(inner)}
         out.append(entry)
     return out
 
@@ -185,7 +519,7 @@ def _initializers(src, span):
     return out
 
 
-def _argument(text, params, inits, sites):
+def _argument(s, text, params, inits, sites):
     """The kind of one argument: literal, parameter (a parameter or its member), local-from-call (a local
     assigned from an earlier site), expression (operators or a call on no component), or other."""
     t = text.strip()
@@ -198,7 +532,8 @@ def _argument(text, params, inits, sites):
         _, start, stop = inits[t]
         source = next((x for x in sites if start <= x["offset"] < stop), None)
         if source is not None:
-            return {"text": t, "kind": "local-from-call", "source": source["index"]}
+            return {"text": t, "kind": "local-from-call", "source": source["index"], "value": [start, stop],
+                    "calculated": not _is_call(s, start, stop, source)}
     if re.search(r"[-+*/%?:<>!&|]|\(", t) and not re.fullmatch(IDENT + r"(?:\s*\.\s*" + IDENT + r")*", t):
         return {"text": t, "kind": "expression", "source": None}
     return {"text": t, "kind": "other", "source": None}
@@ -226,16 +561,37 @@ def _block(tries, offset):
     return {"try": best[0], "part": best[1], "catch": best[2]} if best else None
 
 
-def _sites(src, span, receivers, own):
+def _block_start(tries, block):
+    if block is None:
+        return None
+    t = tries[block["try"]]
+    return {"try": t["try"][0], "catch": t["catches"][block["catch"] or 0]["start"] if t["catches"] else None,
+            "finally": (t["finally"] or {}).get("start")}[block["part"]]
+
+
+def _conditional(src, brace, close, name, offset):
+    """Whether a `RuleFor` is anything else than a statement that the constructor always runs."""
+    s = src.struct
+    around = DOM._enclosing(s, (brace, close), offset)
+    alone = s[DOM._header(s, offset, around[-1]):offset].strip()
+    if len(around) == 1:
+        return not re.fullmatch(rf"[\w\s]*\b{name}\s*\([^()]*\)\s*=>", alone)
+    if len(around) != 2 or alone or not re.search(rf"\b{name}\s*\(", s[DOM._header(s, around[1], brace):around[1]]):
+        return True
+    return bool(DOM.Body(src, (around[1], CS.match_brace(s, around[1]))).path(offset))
+
+
+def _sites(src, span, receivers, own, params):
     s, code, out = src.struct, src.code, []
+    hidden = {k: CS.another_object(s, span, params, k, v) for k, v in receivers.items()}
     for m in DOM.INVOKE.finditer(s, span[0], span[1]):
         recv = m.group("recv")
-        if recv not in receivers:
+        if recv not in receivers or any(a <= m.start() < b for a, b in hidden[recv]):
             continue
         close = CS.match_paren(s, m.end() - 1)
         args = [_squash(code[b:b + len(p)]) for b, p in DOM._parts(s, m.end(), close)]
         out.append({"receiver": recv, "receiver_type": DOM._short(receivers[recv]), "member": m.group("member"),
-                    "line": src.line(m.start("member")), "offset": m.start(), "args": args})
+                    "line": src.line(m.start("member")), "offset": m.start(), "close": close, "args": args})
     for m in CS.LOCAL_CALL.finditer(s, span[0], span[1]):
         name = m.group("member")
         before = s[max(span[0], m.start() - 1):m.start()]
@@ -243,7 +599,7 @@ def _sites(src, span, receivers, own):
             close = CS.match_paren(s, m.end() - 1)
             args = [_squash(code[b:b + len(p)]) for b, p in DOM._parts(s, m.end(), close)]
             out.append({"receiver": None, "receiver_type": None, "member": name, "line": src.line(m.start("member")),
-                        "offset": m.start(), "args": args})
+                        "offset": m.start(), "close": close, "args": args})
     out.sort(key=lambda x: x["offset"])
     for i, x in enumerate(out):
         x["index"] = i
@@ -255,8 +611,8 @@ def scan(root):
     root = pathlib.Path(root)
     base = CS.scan(root)
     dom = DOM.scan(root)
-    facts = {"root": root.name, "types": {}, "methods": [], "validators": [], "events": dom["events"], "config": base["config"]}
-    receivers_of = {}
+    facts = {"root": root.name, "types": {}, "methods": [], "validators": [], "events": dom["events"], "config": base["config"], "own_members": DOM.own_members(base)}
+    receivers_of, work = {}, DOM.takes_work(base)
     for full, t in sorted(base["types"].items()):
         receivers = {k: v for k, v in t.get("receivers", {}).items() if v}
         receivers_of.setdefault(t["name"], receivers)
@@ -267,7 +623,9 @@ def scan(root):
                          "params": [{"name": p["name"], "type": p.get("type")} for p in m.get("params", [])]}
                         for m in t.get("methods", [])]}
     sources = [CS.Source(root, p) for p in sorted(root.rglob("*.cs")) if not CS.SKIP & set(p.relative_to(root).parts)]
+    names = _Names(base, dom["dbsets"], sources)
     for src in sources:
+        imported = [DOM._short(m[1]) for m in IMPORTED.finditer(src.struct)]
         for m in CS.TYPE_DECL.finditer(src.struct):
             if m.group("open") != "{":
                 continue
@@ -278,7 +636,8 @@ def scan(root):
                 stmts = []
                 for r in RULE_FOR.finditer(src.struct, m.end(), close):
                     stop = src.struct.find(";", r.start())
-                    stmts.append({"text": _squash(src.code[r.start():stop]), "line": src.line(r.start())})
+                    stmts.append({"text": _squash(src.code[r.start():stop]), "line": src.line(r.start()),
+                                  "conditional": _conditional(src, m.end() - 1, close, name, r.start())})
                 facts["validators"].append({"name": name, "model": DOM._short(v.group("model")), "file": src.rel,
                                             "line": src.line(m.start("name")), "rules": stmts})
             methods, _, _ = CS._members(src, m.end() - 1, close, name, m.group("kind"))
@@ -288,16 +647,45 @@ def scan(root):
                 span = meth.get("span")
                 if not span:
                     continue
-                params = {p["name"] for p in meth["params"]}
-                chains = _chains(src, span)
-                exits = _exits(src, span)
-                tries = _tries(src, span)
-                sites = _sites(src, span, receivers, own - {meth["name"]})
+                params = {p["name"]: p.get("type") or "" for p in meth["params"]}
+                whole = DOM.Body(src, span, work)
+                chains = _chains(src, span, whole)
+                exits = _exits(src, span, whole)
+                tries = _tries(src, span, whole)
+                stated = set()  # the exits that a `reject` rule with a certain path states
+                for x in exits:
+                    x["path"] = whole.path(x["offset"], stated, exit=x["kind"])
+                    if not any(i.get("gap") for i in x["path"]):
+                        stated.add(x["leaves"])
+                sites = _sites(src, span, receivers, own - {meth["name"]}, params)
                 inits = _initializers(src, span)
+                hidden = lambda *part, given=_Given(src.struct, span, params, receivers, name, names, imported) if tries or chains else None: _hidden(src, part, span, params, receivers, sites, names, given)
                 for x in sites:
-                    x["args"] = [_argument(a, params, inits, [y for y in sites if y["offset"] < x["offset"]]) for a in x["args"]]
+                    x["args"] = [_argument(src.struct, a, params, inits, [y for y in sites if y["offset"] < x["offset"]]) for a in x["args"]]
+                    for a in x["args"]:
+                        if a.get("value"):  # `p` also gets another value than the one of the call
+                            start, stop = a.pop("value")
+                            a["changed"] = bool(re.search(DOM.gets_another_value(a["text"]), src.struct[stop:span[1]]))
+                            a["again"] = _names_again(src.struct, span, a["text"])
                     x["branch"] = _innermost(chains, x["offset"])
                     x["block"] = _block(tries, x["offset"])
+                    x["path"] = whole.path(x["offset"], stated)
+                    if x["block"] and x["block"]["part"] == "try":
+                        x["waits"] = _waits(src.struct, span, x, tries[x["block"]["try"]]["try"][1])
+                    # a call with its own condition inside the branch, or inside the try, catch or finally block, that holds it
+                    x["deeper"] = {part: bool(start is not None and whole.path(x["offset"], stated, start)) for part, start in (
+                        ("branch", chains[x["branch"][0]]["branches"][x["branch"][1]]["start"] if x["branch"] else None),
+                        ("block", _block_start(tries, x["block"])))}
+                for x in tries:
+                    x["path"] = whole.path(x["try"][0], stated)
+                    x["hidden"] = hidden(*x["try"])[0]
+                    for part in [*x["catches"], *([x["finally"]] if x["finally"] else [])]:
+                        part["hidden"] = min((line for line in hidden(part["start"], part["end"]) if line), default=None)
+                for x in chains:
+                    x["path"] = whole.path(x["at"], stated)
+                    for b in x["branches"]:
+                        use, this, b["other"] = hidden(b["start"], b["end"])
+                        b["hidden"] = min((line for line in (use, this) if line), default=None)
                 facts["methods"].append({"type": name, "method": meth["name"], "file": src.rel, "line": meth["line"],
                                          "public": meth.get("public", False), "params": [p["name"] for p in meth["params"]],
                                          "locals": DOM._locals(src, span, meth["params"]),

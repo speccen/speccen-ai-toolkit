@@ -17,6 +17,14 @@ Model: [`Refund`](../../../components/harbour_events/models/Refund.md) in the co
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
+- DSL:
+
+  ```text
+  on Refund.insert
+  when !has(Refund.created_at)
+  set Refund.created_at = now()
+  ```
+
 - Effect: database default now()
 - Governs: column `billing.refund.created_at`
 - Enforced at:

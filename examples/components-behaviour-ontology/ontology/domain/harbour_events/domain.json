@@ -24,6 +24,7 @@
   "rules": [
     {
       "condition": "(ends_at > starts_at)",
+      "dsl": "every Event:\n  require ends_at > starts_at else stop",
       "enforced_at": [
         {
           "constraint": "event_period_check",
@@ -63,6 +64,7 @@
     },
     {
       "condition": "((organisation_id IS NOT NULL) OR (booking_id IS NOT NULL))",
+      "dsl": "every Invoice:\n  require organisation_id != null || booking_id != null else stop",
       "enforced_at": [
         {
           "constraint": "invoice_party_check",
@@ -101,6 +103,7 @@
       }
     },
     {
+      "dsl": "states Booking.StatusCode: \"cancelled\" held in booking.booking_status",
       "enforced_at": [
         {
           "file": "Data/Entities.cs",
@@ -147,6 +150,7 @@
       ]
     },
     {
+      "dsl": "states Event.StatusCode: \"published\" held in events.event_status",
       "enforced_at": [
         {
           "file": "Data/Entities.cs",
@@ -194,6 +198,7 @@
       ]
     },
     {
+      "dsl": "on Booking.insert\nwhen !has(Booking.BookedAt)\nset Booking.BookedAt = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -218,6 +223,7 @@
       "statement": null
     },
     {
+      "dsl": "on Booking.insert\nwhen !has(Booking.created_at)\nset Booking.created_at = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -242,6 +248,7 @@
       "statement": null
     },
     {
+      "dsl": "on BookingLine.insert\nwhen !has(BookingLine.created_at)\nset BookingLine.created_at = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -266,6 +273,7 @@
       "statement": null
     },
     {
+      "dsl": "on CheckIn.insert\nwhen !has(CheckIn.created_at)\nset CheckIn.created_at = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -290,6 +298,7 @@
       "statement": null
     },
     {
+      "dsl": "on Event.insert\nwhen !has(Event.created_at)\nset Event.created_at = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -314,6 +323,7 @@
       "statement": null
     },
     {
+      "dsl": "on Invoice.insert\nwhen !has(Invoice.created_at)\nset Invoice.created_at = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -338,6 +348,7 @@
       "statement": null
     },
     {
+      "dsl": "on InvoiceLine.insert\nwhen !has(InvoiceLine.created_at)\nset InvoiceLine.created_at = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -362,6 +373,7 @@
       "statement": null
     },
     {
+      "dsl": "on Payment.insert\nwhen !has(Payment.created_at)\nset Payment.created_at = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -386,6 +398,7 @@
       "statement": null
     },
     {
+      "dsl": "on Person.insert\nwhen !has(Person.created_at)\nset Person.created_at = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -410,6 +423,7 @@
       "statement": null
     },
     {
+      "dsl": "on Refund.insert\nwhen !has(Refund.created_at)\nset Refund.created_at = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -434,6 +448,7 @@
       "statement": null
     },
     {
+      "dsl": "on Seat.insert\nwhen !has(Seat.Accessible)\nset Seat.Accessible = false",
       "effect": "database default false",
       "enforced_at": [
         {
@@ -458,6 +473,7 @@
       "statement": null
     },
     {
+      "dsl": "on Seat.insert\nwhen !has(Seat.created_at)\nset Seat.created_at = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -482,6 +498,7 @@
       "statement": null
     },
     {
+      "dsl": "on SeatAssignment.insert\nwhen !has(SeatAssignment.created_at)\nset SeatAssignment.created_at = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -506,6 +523,7 @@
       "statement": null
     },
     {
+      "dsl": "on Session.insert\nwhen !has(Session.created_at)\nset Session.created_at = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -530,6 +548,7 @@
       "statement": null
     },
     {
+      "dsl": "on TicketType.insert\nwhen !has(TicketType.created_at)\nset TicketType.created_at = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -554,6 +573,7 @@
       "statement": null
     },
     {
+      "dsl": "on WaitlistEntry.insert\nwhen !has(WaitlistEntry.created_at)\nset WaitlistEntry.created_at = now()",
       "effect": "database default now()",
       "enforced_at": [
         {
@@ -578,6 +598,7 @@
       "statement": null
     },
     {
+      "dsl": "on BookingAccess.Cancel\nset Booking.StatusCode = \"cancelled\"",
       "enforced_at": [
         {
           "file": "Access/BookingAccess.cs",
@@ -622,6 +643,7 @@
       "value": "cancelled"
     },
     {
+      "dsl": "on EventAccess.SetStatus\nwhen status == \"published\"\nset Event.StatusCode = \"published\"",
       "enforced_at": [
         {
           "file": "Access/EventAccess.cs",
@@ -669,6 +691,7 @@
       "value": "published"
     },
     {
+      "dsl": "index event_upcoming_idx covers Event where status_code == \"published\"",
       "effect": "indexes only the rows that match the filter",
       "enforced_at": [
         {

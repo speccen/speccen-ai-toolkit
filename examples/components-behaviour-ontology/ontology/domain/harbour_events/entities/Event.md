@@ -23,6 +23,12 @@ Model: [`Event`](../../../components/harbour_events/models/Event.md) in the comp
 
 - Explanation: `Event.StatusCode` has 1 known state: `published`. The database holds the full list of states in `events.event_status`. The ontology does not read it. 1 recorded write changes it.
 - Provenance: **declared**
+- DSL:
+
+  ```text
+  states Event.StatusCode: "published" held in events.event_status
+  ```
+
 - Statement (inferred): An event has a status. The code writes only published. The other statuses are rows of the event_status table.
 - States: `published` (written at Access/EventAccess.cs:33, index filter event_upcoming_idx)
 - The full set of states is held as data in `events.event_status`; the ontology does not read it.
@@ -38,6 +44,14 @@ Model: [`Event`](../../../components/harbour_events/models/Event.md) in the comp
 
 - Explanation: `EventAccess.SetStatus` sets `Event.StatusCode` to `published`. The value comes from `EventManager.Publish`. No guard checks the current state. The operation `EventManager.Publish` starts it.
 - Provenance: **declared**
+- DSL:
+
+  ```text
+  on EventAccess.SetStatus
+  when status == "published"
+  set Event.StatusCode = "published"
+  ```
+
 - Statement (inferred): An organiser publishes an event. Publish sets its status to published.
 - To: `published`
 - Operations: [`EventManager.Publish`](../../../behaviour/harbour_events/operations/EventManager.Publish.md)
@@ -53,6 +67,13 @@ Model: [`Event`](../../../components/harbour_events/models/Event.md) in the comp
 
 - Explanation: The database refuses a row of `events.event` unless `(ends_at > starts_at)` is true.
 - Provenance: **declared**
+- DSL:
+
+  ```text
+  every Event:
+    require ends_at > starts_at else stop
+  ```
+
 - Statement (inferred): An event must end after it starts.
 - Condition: `(ends_at > starts_at)`
 - Governs: column `events.event.ends_at`, column `events.event.starts_at`, entity `Event`, table `events.event`
@@ -66,6 +87,14 @@ Model: [`Event`](../../../components/harbour_events/models/Event.md) in the comp
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
+- DSL:
+
+  ```text
+  on Event.insert
+  when !has(Event.created_at)
+  set Event.created_at = now()
+  ```
+
 - Effect: database default now()
 - Governs: column `events.event.created_at`
 - Enforced at:
@@ -78,6 +107,12 @@ Model: [`Event`](../../../components/harbour_events/models/Event.md) in the comp
 
 - Explanation: The index `event_upcoming_idx` covers only rows where `((status_code)::text = 'published'::text)` is true. It does not hide rows.
 - Provenance: **inferred**
+- DSL:
+
+  ```text
+  index event_upcoming_idx covers Event where status_code == "published"
+  ```
+
 - Statement (inferred): Queries for upcoming events read published events. The index does not hide other events.
 - Effect: indexes only the rows that match the filter
 - Governs: entity `Event`, table `events.event`

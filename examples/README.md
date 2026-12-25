@@ -99,6 +99,8 @@ their samples' own builders, and the domain layer with the skill's own code.
   - **Database facts as rules.** Cross-field checks (`event_period_check`) become invariants. The
     `created_at` defaults become side effects. A filtered index (`event_upcoming_idx`) becomes an
     `inferred` visibility rule.
+  - **Two columns.** Each rule is in Simplified Technical English and in the rule DSL
+    ([`skills/arch/rule-dsl.md`](../skills/arch/rule-dsl.md)).
 
 ## `components-behaviour-ontology/`
 
@@ -121,6 +123,8 @@ with their samples' own builders, and the behaviour layer with the skill's own c
     `BookingAccess.Create`, traced one call level.
   - **Invariants in play.** The operation page lists the domain rules of the booking tables the chain
     reaches, with their link provenance.
+  - **A rule without a DSL text.** Two derived arguments read the time from `_clock`. The DSL has no certain form for
+    this, so the rule says why it has no text.
 
 ## `software-factory-dashboard/`
 

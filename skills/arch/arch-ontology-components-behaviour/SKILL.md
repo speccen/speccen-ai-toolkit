@@ -151,7 +151,7 @@ nothing else in that file. If it does not exist, do not create it.
     ├── behaviour.json                       the full model, for scripts
     ├── view.html                            a page for people: an operation index, one card per operation
     │                                        (business sentences, state changes, rules, entry checks, call
-    │                                        tree, rules in play), the rule tables, a colour per kind; every
+    │                                        tree, rules in play), the rule tables (STE and DSL), a colour per kind; every
     │                                        name links to its own layer's view (anchors `o=`, `r=`)
     ├── certified.json                       the person's: certified rule ids (optional)
     └── proposals.json                       the agent's: proposed statements (optional)
@@ -166,7 +166,9 @@ an operation page it follows the links to the component pages and to the domain 
 `behaviour.json` (format `speccen.ontology.behaviour/1`) has these keys:
 - `components_sha256`, `domain_sha256` (`null` without a domain layer), `data_store` and `counts`;
 - `rules`, every one a record in `speccen.ontology.rules/1` (`skills/arch/rule-model.md`) with an STE
-  `explanation`, plus the keys of its kind below; `links` names the domain rules it depends on;
+  `explanation` and its text in the rule DSL, `dsl` (`skills/arch/rule-dsl.md`, conditions in CEL), or `dsl_gap`, a
+  sentence that says why it has none, plus the keys of its kind below. The script generates these texts; do not
+  write or change them by hand; `links` names the domain rules it depends on;
 - `operations`, `sites`, `needs_attention` and `stale`.
 
 Every rule `governs` the operations whose chain reaches it, the calls (type `call`, with the call record's
@@ -188,7 +190,7 @@ record per caller and callee.
   attribute is `declared`; the link to the operation is `inferred`, because model binding enforces it and the
   code does not show the check.
 - **`sequence:<From>@catch#<hash>` / `@finally#<hash>`:** a `catch` block that calls a component (`protects`:
-  the calls in the `try`; `undoes`: the calls in the `catch`; `rethrows`), or a `finally` block (`always`).
+  the calls in the `try`; `undoes`: the calls in the `catch`; `rethrows` for the caught exception, `throws_other` for a new one), or a `finally` block (`always`).
 - **`sequence:<Event>=><Handler>.Handle`:** an event raised (`Publish`, `Send`, `AddDomainEvent`, `Raise` with
   `new <Event>(…)`) in a reached method, with the `INotificationHandler<Event>` that handles it and its chain
   (`reaches`). It links the domain layer's `reaction` rule.
@@ -205,8 +207,8 @@ record per caller and callee.
   an entity whose table the chain reaches (`inferred`), and the checks, unique keys and foreign keys of those
   tables (`inferred`). `explanation` — one STE paragraph built from these facts only.
 - **Needs attention** (facts only): a call site that matches no call record; a validator whose model no operation
-  or contract method takes; a model with validation attributes that nothing exchanges or contains; a `catch` block that calls no component and does not
-  rethrow; no domain layer; an unknown proposal; stale ids.
+  or contract method takes; a model with validation attributes that nothing exchanges or contains; a `catch` block that calls no component and
+  throws nothing; no domain layer; an unknown proposal; stale ids.
 
 ## What it cannot see
 

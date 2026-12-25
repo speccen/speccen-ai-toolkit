@@ -60,7 +60,9 @@ behaviour layer, the integration rules that drive how components call each other
 (`skills/arch/rule-model.md`). It has a stable id built from what it governs, for example
 `transition:Order.Status->Submitted@OrderAccess.Submit`. It also has a kind and its enforcement
 points: `file:line` in code, or a table and constraint in the database. A rule's **statement** is an
-agent's sentence. It stays `inferred` until the person certifies the rule.
+agent's sentence. It stays `inferred` until the person certifies the rule. Its **`dsl`** is the same rule as a formal
+text in the rule DSL (`skills/arch/rule-dsl.md`), with conditions in CEL. When the facts have no certain text,
+`dsl_gap` says why. One text is one rule: another rule of the same operation can stop it before.
 
 **Provenance.** Every fact in the data-store layer is `declared` by the database catalog. In the
 components layer every role and link states its provenance: `declared` (read from the code at its

@@ -25,10 +25,16 @@ Folders bin/, obj/ and .git/ are skipped.
 """
 
 import bisect
+import importlib.util
 import json
 import pathlib
 import re
 import sys
+
+_SPEC = importlib.util.spec_from_file_location("csharp_path_for_components", pathlib.Path(__file__).resolve().parents[2] / "csharp_path.py")
+_PATH = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_PATH)
+squash = _PATH.squash
 
 SKIP = {"bin", "obj", ".git", "node_modules"}
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
@@ -50,12 +56,61 @@ FIELD = re.compile(
     r"(?P<type>[A-Za-z_][\w<>,.?\[\]]*)\s+(?P<name>" + IDENT + r")\s*(?:[;=]|\{)")
 CALL = re.compile(r"(?<![\w.])(?:this\s*\.\s*)?(?P<recv>" + IDENT + r")\s*\.\s*(?P<member>" + IDENT + r")\s*(?:<[^>()]*>)?\s*(?P<paren>\()?")
 LOCAL_CALL = re.compile(r"(?<![\w.])(?P<member>" + IDENT + r")\s*(?:<[^>()]*>)?\s*\(")
+OPENING = re.compile(r'([@$]*)"')
+WHERE_ARROW = re.compile(r"where\b(?:[^{;()=]|\(\s*\))*=>")
+CHARACTER = re.compile(r"'(?:[^'\\\n]|\\[^\n]{1,9}?)'")
 KEYWORDS = {"if", "for", "foreach", "while", "switch", "catch", "using", "lock", "return", "new", "nameof", "typeof",
             "sizeof", "default", "when", "await", "throw", "base", "this", "get", "set", "init", "fixed", "checked",
             "unchecked", "is", "as", "var", "where", "select", "from", "in"}
 
 
 # ---------------------------------------------------------------------------------------- text
+
+def _text_end(text, quote, verbatim, interpolated, depth=0):
+    """Offset of the quote that closes the text whose opening quote is at `quote`. In an interpolated text, a `{…}` is
+    code that can have its own texts. A text on one line that has no end stops at the end of its line."""
+    k, n = quote + 1, len(text)
+    while k < n:
+        c = text[k]
+        if c == '"' and not (verbatim and text.startswith('""', k)) or c == "\n" and not verbatim:
+            return k
+        if verbatim and c == '"' or c == "\\" and not verbatim or interpolated and text.startswith(("{{", "}}"), k):
+            k += 2
+        elif interpolated and c == "{" and depth < 9 and (after := _hole_end(text, k, verbatim, depth)):
+            k = after
+        else:
+            k += 1
+    return n
+
+
+def _hole_end(text, start, verbatim, depth):
+    """Offset after the `}` that closes the `{` of an interpolated text, or None when the text shows no end."""
+    k, level, n = start + 1, 0, len(text)
+    while k < n:
+        c = text[k]
+        if c in "([{":
+            level += 1
+        elif c == "}" and level == 0:
+            return k + 1
+        elif c in ")]}":
+            level -= 1
+        elif c == ":" and level == 0 and "::" not in text[k - 1:k + 2]:  # a format, such as `{day:yyyy-MM-dd}`
+            while k < n and text[k] != "}":
+                if text[k] == "\n" or text[k] == '"' and (verbatim or text[k - 1] != "\\"):
+                    return None
+                k += 1
+            return k + 1 if k < n else None
+        elif c == ";" and level == 0:
+            return None
+        elif c == "'":
+            m = CHARACTER.match(text, k)
+            k = m.end() - 1 if m else k
+        elif m := OPENING.match(text, k):
+            quote, marks = m.end() - 1, m[1]
+            k = _text_end(text, quote, "@" in marks, "$" in marks, depth + 1)
+        k += 1
+    return None
+
 
 def mask(text):
     """Two copies of the text with the same offsets: comments blanked (`code`), and comments and the
@@ -91,23 +146,13 @@ def mask(text):
             if j >= n or text[j] != '"':
                 i += 1
                 continue
-            if text.startswith('"""', j):
-                end = text.find('"""', j + 3)
-                end = n if end < 0 else end + 3
-                blank(j + 3, max(j + 3, end - 3), False)
-                i = end
+            if not verbatim and text.startswith('"""', j):
+                quotes = re.compile('"+').match(text, j)[0]  # a raw text ends with as many quotes as it starts with
+                end = text.find(quotes, j + len(quotes))
+                blank(j + len(quotes), n if end < 0 else end, False)
+                i = n if end < 0 else end + len(quotes)
                 continue
-            k = j + 1
-            while k < n:
-                if verbatim and text[k] == '"' and k + 1 < n and text[k + 1] == '"':
-                    k += 2
-                    continue
-                if not verbatim and text[k] == "\\":
-                    k += 2
-                    continue
-                if text[k] == '"' or (not verbatim and text[k] == "\n"):
-                    break
-                k += 1
+            k = _text_end(text, j, verbatim, "$" in text[i:j])
             blank(j + 1, k, False)
             i = k + 1
         elif c == "'":
@@ -144,6 +189,20 @@ def match_paren(s, open_at):
             if depth == 0:
                 return k
     return len(s) - 1
+
+
+def _arrow_end(s, start, limit):
+    """Offset of the `;` that ends a member with `=>`: the first one outside all brackets. Without one, it is the end of
+    the type."""
+    depth = 0
+    for k in range(start, limit):
+        if s[k] in "([{":
+            depth += 1
+        elif s[k] in ")]}":
+            depth -= 1
+        elif s[k] == ";" and depth <= 0:
+            return k
+    return limit
 
 
 def depth_map(s, start, end):
@@ -301,14 +360,16 @@ def _members(src, body_start, body_end, type_name, kind="class"):
             k += 1
         bodyless = kind == "interface" or "abstract" in mods.split()
         if s.startswith("=>", k):
-            end = s.find(";", k)
-            span = (k, end)
+            span = (k, _arrow_end(s, k, body_end))
         elif k < body_end and s[k] == "{":
             span = (k, match_brace(s, k))
         elif s.startswith("where", k) or s.startswith(":", k):
             brace = s.find("{", k)
             semi = s.find(";", k)
-            if brace < 0 or (0 <= semi < brace):
+            arrow = WHERE_ARROW.match(s, k, body_end)
+            if arrow:
+                span = (arrow.end() - 2, _arrow_end(s, arrow.end() - 2, body_end))
+            elif brace < 0 or (0 <= semi < brace):
                 if not (bodyless and semi >= 0 and m.group("name") != type_name):
                     continue
                 span = None
@@ -360,7 +421,7 @@ def attributes(text):
             m = re.match(r"([\w.]+)\s*(?:\((.*)\))?\s*$", part, re.S)
             if m:
                 args = m.group(2)
-                out.append({"name": m.group(1), "arguments": " ".join(args.split()) if args is not None and args.strip() else None})
+                out.append({"name": m.group(1), "arguments": squash(args) if args is not None and args.strip() else None})
     return out
 
 
@@ -420,7 +481,7 @@ def _properties(src, body_start, body_end):
                 while end < body_end and not (s[end] == ";" and depth == 0):
                     depth += s[end] in "({[" and 1 or (s[end] in ")}]" and -1 or 0)
                     end += 1
-                prop["default"] = " ".join(code[k + 1:end].split())
+                prop["default"] = squash(code[k + 1:end])
         prev = max(s.rfind(";", body_start, m.start()), s.rfind("}", body_start, m.start()), s.rfind("{", body_start, m.start()))
         prop["attributes"] = attributes(code[prev + 1:m.start()])
         prop["summary"] = xml_summary(src, prop["line"])
@@ -439,7 +500,7 @@ def _record_properties(src, start, end):
         default = None
         if "=" in rest:
             rest, default = rest.split("=", 1)
-            default = " ".join(default.split())
+            default = squash(default)
         words = rest.split()
         if len(words) >= 2:
             typ, nullable = _type_and_nullable(" ".join(words[:-1]))
@@ -450,11 +511,26 @@ def _record_properties(src, start, end):
     return out
 
 
-def _calls(src, span, receivers, own_methods):
-    s = src.struct
+def another_object(s, span, given, name, wanted):
+    """The parts of the method where a name is a parameter or a variable that can be another object than the member of the
+    class with that name, as (start, end). `given` has the types of the parameters; a variable of the same type is no other
+    component. The parameter of a lambda hides the member only in the lambda."""
+    if name in given and short(given[name]) != short(wanted):
+        return [(span[0], span[1] + 1)]
+    return [(k, _PATH.lambda_end(s, k, span[1])) if t is None else (span[0], span[1] + 1)
+            for t, k in _PATH.declared(s, span, name) if t is None or short(t) != short(wanted)]
+
+
+def _calls(src, span, receivers, own_methods, given):
+    s, hidden = src.struct, {}
     out = []
     for m in CALL.finditer(s, span[0], span[1] + 1):
-        if m.group("recv") in receivers:
+        recv = m.group("recv")
+        if recv in receivers:
+            if recv not in hidden:
+                hidden[recv] = another_object(s, span, given, recv, receivers[recv])
+            if any(a <= m.start() < b for a, b in hidden[recv]) and not re.match(r"this\b", m[0]):
+                continue
             out.append({"receiver": m.group("recv"), "member": m.group("member"), "line": src.line(m.start("member")),
                         "invocation": bool(m.group("paren"))})
     for m in LOCAL_CALL.finditer(s, span[0], span[1] + 1):
@@ -614,7 +690,7 @@ def scan(root):
         for meth in t["methods"]:
             src = meth.pop("_src")
             span = meth.pop("span")
-            meth["calls"] = _calls(src, span, receivers, own - {meth["name"]}) if span else []
+            meth["calls"] = _calls(src, span, receivers, own - {meth["name"]}, {p["name"]: p["type"] for p in meth["params"]}) if span else []
             for c in meth["calls"]:
                 c["type"] = receivers.get(c["receiver"]) if c["receiver"] else None
         t["receivers"] = receivers

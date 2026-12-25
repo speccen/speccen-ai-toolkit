@@ -1,0 +1,62 @@
+{"text": "total > 1000", "official": true}
+{"text": "total >= 0 && total <= 500", "official": true}
+{"text": "status == Submitted || status == Draft", "official": true}
+{"text": "!closed", "official": true}
+{"text": "!(closed && archived)", "official": true}
+{"text": "seats.size() > 0", "official": true}
+{"text": "lines.all(l, l.quantity > 0)", "official": true}
+{"text": "lines.exists(l, l.price == 0)", "official": true}
+{"text": "lines.filter(l, l.price > 10).size() <= 5", "official": true}
+{"text": "lines.map(l, l.price)", "official": true}
+{"text": "status in [Draft, Submitted]", "official": true}
+{"text": "booking != null", "official": true}
+{"text": "booking.holder.name == \"x\"", "official": true}
+{"text": "has(booking.holder)", "official": true}
+{"text": "isMember ? 10 : 20", "official": true}
+{"text": "a ? b : c ? 1 : 2", "official": true}
+{"text": "total * 2 + 1 > limit", "official": true}
+{"text": "-total < 0", "official": true}
+{"text": "age > duration(\"30m\")", "official": true}
+{"text": "name.startsWith(\"HB-\")", "official": true}
+{"text": "name.matches(\"^[A-Z]+$\")", "official": true}
+{"text": "lines[0].price > 1", "official": true}
+{"text": "total % 2 == 0", "official": true}
+{"text": "\"a\" + \"b\" == name", "official": true}
+{"text": "1.5 < total", "official": true}
+{"text": "total > 1e3", "official": true}
+{"text": "{\"a\": 1}[\"a\"] == 1", "official": true}
+{"text": "x == true", "official": true}
+{"text": "name == 'single'", "official": true}
+{"text": "a && b || c && d", "official": true}
+{"text": "((total))", "official": true}
+{"text": "[1, 2, 3].exists(i, i == total)", "official": true}
+{"text": "0 <= total <= 500", "official": true}
+{"text": "limit.min <= total <= limit.max", "official": true}
+{"text": "lines.all(l, 1 <= l.quantity <= 9)", "official": true}
+{"text": "total > 5 and closed", "official": false}
+{"text": "closed or archived", "official": false}
+{"text": "not closed", "official": false}
+{"text": "total => 5", "official": false}
+{"text": "total > ", "official": false}
+{"text": "(total > 5", "official": false}
+{"text": "total > 5)", "official": false}
+{"text": "total >> 5", "official": false}
+{"text": "a ?? b", "official": false}
+{"text": "a?.b", "official": false}
+{"text": "closed ? 1", "official": false}
+{"text": "lines.all(l | l.quantity > 0)", "official": false}
+{"text": "total = 5", "official": false}
+{"text": "status is Draft", "official": false}
+{"text": "30 s", "official": false}
+{"text": "x => x.price", "official": false}
+{"text": "if (closed) 1", "official": false}
+{"text": "let > 1", "official": false}
+{"text": "import == 2", "official": false}
+{"text": "\"open", "official": false}
+{"text": "lines[0", "official": false}
+{"text": "total > 5;", "official": false}
+{"text": "a &&", "official": false}
+{"text": "&& a", "official": false}
+{"text": "", "official": false}
+{"text": "new Order()", "official": false}
+{"text": "order!.Status == 1", "official": false}

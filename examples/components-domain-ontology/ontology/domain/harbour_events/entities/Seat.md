@@ -17,6 +17,14 @@ Model: [`Seat`](../../../components/harbour_events/models/Seat.md) in the compon
 
 - Explanation: The database sets `accessible` to `false` when an insert gives no value.
 - Provenance: **declared**
+- DSL:
+
+  ```text
+  on Seat.insert
+  when !has(Seat.Accessible)
+  set Seat.Accessible = false
+  ```
+
 - Effect: database default false
 - Governs: column `events.seat.accessible`
 - Enforced at:
@@ -27,6 +35,14 @@ Model: [`Seat`](../../../components/harbour_events/models/Seat.md) in the compon
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
+- DSL:
+
+  ```text
+  on Seat.insert
+  when !has(Seat.created_at)
+  set Seat.created_at = now()
+  ```
+
 - Effect: database default now()
 - Governs: column `events.seat.created_at`
 - Enforced at:

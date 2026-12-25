@@ -140,6 +140,11 @@ Every rule also carries a generated **`explanation`**: the rule in STE, built fr
 fixed template per kind (`skills/arch/rule-model.md`). The summary, the entity pages and the view
 show it next to the id.
 
+And every rule carries its text in the rule DSL, `dsl` (`skills/arch/rule-dsl.md`): the same facts, formally, with
+conditions in CEL. The script generates it and never guesses: when the code has no certain form in the DSL, the
+rule has `dsl_gap`, a sentence that says why. Do not write or change a DSL text by hand. The view shows the STE and
+the DSL as two columns; the summary and the entity pages show the DSL in fenced blocks.
+
 A rerun marks that rule `certified`. An id the code no longer has is listed as stale.
 
 If the durable store's `.speccen/index.md` exists, upsert its one `## System ontology` line, the line
@@ -160,7 +165,7 @@ Navigation fixes, and change nothing else in that file. If it does not exist, do
     ├── entities/<Entity>.md               one entity: its state properties and every state rule on it
     ├── domain.json                        the full model, for scripts
     ├── view.html                          a page for people: the entities, one state diagram per lifecycle,
-    │                                      rule tables with their operations, in the design of speccen's
+    │                                      rule tables (STE and DSL) with their operations, in the design of speccen's
     │                                      specification and reference pages, using the full width of the
     │                                      window; anchors `e=<Entity>` and `r=<rule id>`
     ├── certified.json                     the person's: certified rule ids (optional)
@@ -178,8 +183,8 @@ entities.
 - `components_sha256`, `data_store` and `counts`;
 - `state_properties`;
 - `rules`, every one a record in `speccen.ontology.rules/1` (`skills/arch/rule-model.md`): `id`,
-  `family`, `kind`, `statement`, `governs`, `enforced_at`, `provenance`, plus the keys of its kind
-  below;
+  `family`, `kind`, `statement`, `governs`, `enforced_at`, `provenance`, `explanation`, and `dsl` or
+  `dsl_gap`, plus the keys of its kind below;
 - `needs_attention` and `stale`.
 
 - **State properties:** an entity property whose type is an enum; a `string` or enum named `…Status`,
@@ -196,7 +201,8 @@ entities.
   - `value`, which comes from a literal, an enum member, or a parameter traced one call level back
     to a literal or enum argument of each caller. Otherwise the value is `unknown`;
   - `guards`: the enclosing `if`, `else if` and `case`, and guard clauses `if (…) throw new X(…)`,
-    as written, with the thrown type;
+    as written, with the thrown type; a braceless `else`; and as `exit` each earlier condition that leaves
+    (`return`, `continue`, `break`);
   - `from`: the source state a guard implies;
   - the operations whose chain reaches the write, or the caller for a traced value.
 - **`invariant:<Entity>#<hash>` / `invariant:<Entity>@<constraint>`:** a guard that names two or more
@@ -218,7 +224,12 @@ entities.
 - **`reaction:<Entity>.<Property>-><Value>=><Event>`:** an event raised (`Publish`, `Send`,
   `AddDomainEvent`, `Raise` with `new <Event>(…)`) in the method of a transition, with the names of
   its `INotificationHandler<Event>` types. The handlers' chains are the behaviour layer's.
+  An event gives a reaction only with a state change that can run before it in the same run of the method.
+- **The entity of a write:** when the code shows that the object has another type, such as a request or a view
+  model with the same property, the write gives no rule. A type derived from the entity is the entity.
 - **Needs attention** (facts only):
+  - a write in a save hook after the last save;
+  - an EF Core configuration of an owned type;
   - a value not traced;
   - a state property no write changes;
   - an enum member no write or check names;

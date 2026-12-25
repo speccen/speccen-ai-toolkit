@@ -25,6 +25,23 @@ description: "How BillingManager.RecordPayment behaves: 3 integration rules, 4 r
 | `reject:PaymentRequest.Amount@Range` | reject | `PaymentRequest.Amount` has the attribute `[Range(0.01, 100000)]`. Model binding can reject a request that breaks it. | `Contracts/BillingContracts.cs:31` (declared) | declared | — | — |
 | `reject:PaymentRequest.MethodCode@MaxLength` | reject | `PaymentRequest.MethodCode` has the attribute `[MaxLength(20)]`. Model binding can reject a request that breaks it. | `Contracts/BillingContracts.cs:31` (declared) | declared | — | — |
 
+## Rules in the DSL
+
+```text
+// derive:BillingManager.RecordPayment->BillingAccess.AddPayment.receipt
+on BillingManager.RecordPayment
+call receipt = PaymentGatewayAccess.Capture
+call BillingAccess.AddPayment(receipt: receipt)
+
+// reject:PaymentRequest.Amount@Range
+every PaymentRequest:
+  require Amount >= 0.01 && Amount <= 100000 else stop
+
+// reject:PaymentRequest.MethodCode@MaxLength
+every PaymentRequest:
+  require MethodCode == null || MethodCode.size() <= 20 else stop
+```
+
 ## Conditions and constraints
 
 | Source | Condition or constraint | Where | Provenance |

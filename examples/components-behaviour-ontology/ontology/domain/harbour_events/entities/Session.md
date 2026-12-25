@@ -17,6 +17,14 @@ Model: [`Session`](../../../components/harbour_events/models/Session.md) in the 
 
 - Explanation: The database sets `created_at` to `now()` when an insert gives no value.
 - Provenance: **declared**
+- DSL:
+
+  ```text
+  on Session.insert
+  when !has(Session.created_at)
+  set Session.created_at = now()
+  ```
+
 - Effect: database default now()
 - Governs: column `events.session.created_at`
 - Enforced at:

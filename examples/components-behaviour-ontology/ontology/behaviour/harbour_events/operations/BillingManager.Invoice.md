@@ -28,6 +28,24 @@ description: "How BillingManager.Invoice behaves: 3 integration rules, 12 rules 
 | `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines` | derive | `InvoicingEngine.Compose` passes `lines` to `BillingAccess.CreateInvoice` as `lines`. The value comes from `BookingAccess.Lines`. | `Engines/InvoicingEngine.cs:28` (declared) | declared | — | — |
 | `derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice` | derive | `BillingManager.Invoice` passes `invoice` to `MailAccess.SendInvoice` as `invoice`. The value comes from `InvoicingEngine.Compose`. | `Managers/BillingManager.cs:32` (declared) | declared | — | — |
 
+## Rules in the DSL
+
+```text
+// derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.lines
+on InvoicingEngine.Compose
+call lines = BookingAccess.Lines
+call BillingAccess.CreateInvoice(lines: lines)
+
+// derive:BillingManager.Invoice->MailAccess.SendInvoice.invoice
+on BillingManager.Invoice
+call invoice = InvoicingEngine.Compose
+call MailAccess.SendInvoice(invoice: invoice)
+```
+
+Rules with no DSL text:
+
+- `derive:InvoicingEngine.Compose->BillingAccess.CreateInvoice.issuedOn` — `_clock.Today(…)` has no certain form in the DSL.
+
 ## Conditions and constraints
 
 | Source | Condition or constraint | Where | Provenance |
