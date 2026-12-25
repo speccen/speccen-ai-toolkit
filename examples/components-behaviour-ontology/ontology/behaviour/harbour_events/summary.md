@@ -9,7 +9,7 @@ description: "Integration rules of harbour_events: 31 rules on 13 operations"
 
 The integration rules of this codebase: the business rules that control how one component calls the next. Every rule lists where the code enforces it, with its provenance. A statement is an agent's sentence (`inferred`) until the person certifies the rule. Format: `speccen.ontology.rules/1` (`skills/arch/rule-model.md`). The fenced blocks give the same rules in the rule DSL (`skills/arch/rule-dsl.md`).
 
-Read from `components.json` (SHA-256 `54fc7c16178e135c4044069684a1a5b1746856bb93a8919e136336e5b68ba342`) and `domain.json` (SHA-256 `a84337cb25a4850741948b716900f4869e18aea6c7db7ee98c8ace96e07ba93c`).
+Read from `components.json` (SHA-256 `bed1e6d4d75175484d7b9a074d405674c07c565934e199108352b3c6975af0c4`) and `domain.json` (SHA-256 `85c868c97bb6a227d901db5d77b8ec87010c0fb6a95633e76033d94ac9a1c7fb`).
 
 | Rules | Gates | Routes | Rejects | Sequences | Derived arguments | Failures | Permissions | Operations | Needs attention |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
