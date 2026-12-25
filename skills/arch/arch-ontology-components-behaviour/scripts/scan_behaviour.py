@@ -116,6 +116,7 @@ LIBRARY = {"string", "int", "long", "decimal", "double", "bool", "char", "object
            "DateOnly", "TimeOnly", "TimeSpan", "Enum", "Array", "Enumerable", "Task", "Regex", "JsonSerializer", "Path", "Environment", "Debug", "Trace", "Encoding",
            "CultureInfo", "ArgumentNullException", "ArgumentException", "ArgumentOutOfRangeException", "ObjectDisposedException"}
 ON_A_RESULT = {"ConfigureAwait", "GetAwaiter", "GetResult", "AsTask", "Wait", "ToList", "ToArray", "ToString"}
+RUNS_A_DELEGATE = {"Invoke", "InvokeAsync", "BeginInvoke", "DynamicInvoke"}  # it can be a method of the project
 ROOT = re.compile(r"(?<![\w.])(@?[A-Za-z_]\w*)(?:\s*(?:[!?]\s*)?(?:\.\s*\w+|\((?:[^()]|\([^()]*\))*\)|\[[^\[\]]*\]))*\s*(?:[!?]\s*)?\.\s*$")
 CALL = re.compile(r"(?P<name>[A-Za-z_]\w*)\s*(?:<[^<>();{}]*(?:<[^<>();{}]*>)?[^<>();{}]*>)?\s*\(")
 
@@ -139,12 +140,12 @@ def _hidden(src, part, span, params, receivers, sites, types):
             continue
         tail = DOM.PATH.window(s, part[0], m.start(), 400).split(";")[-1]
         chain = ROOT.search(tail)
-        if chain and m.start() - len(tail) + chain.start(1) in known and (
+        if chain and m.start() - len(tail) + chain.start(1) in known and (chain[1] in mine or m["name"] not in RUNS_A_DELEGATE) and (
                 re.fullmatch(r"@?\w+\s*\.\s*", chain[0]) or m["name"] in ON_A_RESULT):
             continue  # the call of the site itself, or a call of .NET on its result
         if not re.search(r"\.\s*$", before):
             other = m.start()  # a method of the class or of a base class
-        elif not chain or not _of_a_library(s, span, params, receivers, types, chain[1]):
+        elif not chain or m["name"] in RUNS_A_DELEGATE or not _of_a_library(s, span, params, receivers, types, chain[1]):
             text = before.rstrip()[:-1].rstrip()
             other = None if text.endswith('"') else m.start()
         if other is not None:
