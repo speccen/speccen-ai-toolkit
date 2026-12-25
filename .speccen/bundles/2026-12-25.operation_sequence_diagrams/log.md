@@ -6,6 +6,7 @@ type: Log
 
 ## 2026-12-25
 
+- **20:40 — FACTORY END** — unfinished: `repairs.retrospective` (2) is used; F-3.1 and F-3.2 (HIGH) are open ([report](./phase-07-retrospective/retrospective-3.md)) · mode: factory (--mode factory)
 - **20:36 — IMPLEMENTATION → RETROSPECTIVE** — retrospective repair 2: delegate gate check passed ([summary](./phase-05-implementation/summary.md)) · mode: factory (--mode factory)
 - **20:36 — SPECIFICATION → IMPLEMENTATION** — retrospective repair 2: delegate gate check passed ([summary](./phase-04-specification/summary.md)) · mode: factory (--mode factory)
 - **20:36 — RETROSPECTIVE → SPECIFICATION** — retrospective repair 2 of 2: F-2.1 and F-2.2 ([report](./phase-07-retrospective/retrospective-2.md)) · mode: factory (--mode factory)

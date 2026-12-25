@@ -22,6 +22,7 @@ type: Index
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
 | [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
+| [pr-description](./pr-description.md) | PullRequest | Operation sequence diagrams — unfinished; the diagrams are generated, two HIGH findings are open and the repair budget is used |
 
 ## Phases
 
@@ -68,8 +69,11 @@ type: Index
 
 | File | Type | Status | Description |
 |---|---|---|---|
+| [phase](./phase-07-retrospective/phase.md) | Phase | BLOCKED | Three reviews, two repairs; two HIGH findings are open and the repair budget is used |
+| [summary](./phase-07-retrospective/summary.md) | Summary | BLOCKED | Two HIGH findings are open after two repairs; the run ends unfinished |
 | [retrospective-1](./phase-07-retrospective/retrospective-1.md) | Retrospective | COMPLETE | Iteration 1 — 3 high, 4 medium, 4 low; the order at a stop, calls that disappear, and a value with a quote |
 | [retrospective-2](./phase-07-retrospective/retrospective-2.md) | Retrospective | COMPLETE | Iteration 2 — 2 high, 2 medium, 2 low; overrides and inherited calls in an expression |
+| [retrospective-3](./phase-07-retrospective/retrospective-3.md) | Retrospective | COMPLETE | Iteration 3 — 2 high, 1 medium, 1 info; an inherited field, and a call after a LINQ word |
 
 ## Files
 
