@@ -380,7 +380,7 @@ def _hidden(src, part, span, params, receivers, sites, names, given):
             continue  # the call of the site itself, or a call of .NET on its result
         if not re.search(r"\.\s*$", before):
             other = m.start()  # a method of the class or of a base class
-        elif not chain or m["name"] in RUNS_A_DELEGATE or m["name"] in given.delegates or not _of_a_library(s, span, params, given.members, types, chain[1]):
+        elif not chain or m["name"] in RUNS_A_DELEGATE or not _of_a_library(s, span, params, given.members, types, chain[1]):
             text = before.rstrip()[:-1].rstrip()
             other = None if text.endswith('"') else m.start()
         if other is not None:
