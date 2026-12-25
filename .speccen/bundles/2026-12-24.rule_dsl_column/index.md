@@ -27,7 +27,7 @@ type: Index
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
 | [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
-| [pr-description](./pr-description.md) | PullRequest | Rule DSL column — finished; the seventh review approved it with 3 medium and 4 low findings; 8 material decisions and 9 ADRs wait for the Architect |
+| [pr-description](./pr-description.md) | PullRequest | Rule DSL column — finished; 9 ADRs decided and 44 decisions adopted in the review round; eight reviews, all findings that needed work are corrected |
 
 ## Phases
 
