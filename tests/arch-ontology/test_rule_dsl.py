@@ -943,6 +943,33 @@ ENVIRONMENTS = [dict(a=bool(i & 1), b=bool(i & 2), c=bool(i & 4), d=bool(i & 8),
 SIGNATURE = "(Order order, bool a, bool b, bool c, bool d, int k, int n, List<int> xs)"
 
 
+STATEMENTS = [
+    "ACT", "if (x) { ACT }", "foreach (var o in orders[c.Id]) { ACT }", "var q = orders.Where(o => o.X > 1).ToList(); ACT", "CALL ACT", "return x ? 1 : 2;",
+    "try { ACT CALL } catch (E e) when (e.X == 1) { throw; } finally { CALL }", "switch (order.Status) { case OrderStatus.Draft: ACT break; default: CALL return; }",
+    "using var t = _db.Begin(); ACT t.Commit();", "orders.ForEach(o => { if (o.X) { return; } ACT });", "var f = (int i) => { ACT }; f(1);", "void L() { ACT } L();", "lock (_l) { ACT }",
+    "for (var i = 0; i < 3; i++) { ACT CALL }", "order = order with { Status = OrderStatus.Approved };", "_ = Task.Run(async () => { CALL ACT });",
+    "var s = order switch { { Status: OrderStatus.Draft } => 1, _ => throw new E() }; ACT", "do { ACT } while (x);", "var n = new Order { Status = OrderStatus.Approved, Lines = { new Line() } };",
+    "_bus.Publish(new E { A = order.Id }); ACT", "", ";", "if (x) ACT else CALL", "yield return order; ACT",
+    "var d = new Dictionary<int, Func<Task>> { [1] = async () => { CALL }, [2] = () => null }; ACT", "goto L; L: ACT", "checked { ACT }", "unsafe { ACT }", "await foreach (var o in Get()) { ACT }",
+    "throw new E(); "]
+MEMBERS = {
+    "Block": "public async Task M(Order order, C c, bool x) { BODY }", "Arrow": "public Task M(Order order, C c, bool x) => _s.Run(async () => { BODY });",
+    "Short": "public void M(Order order, C c, bool x) => SHORT;", "Twice": "public Task M(Order order) => _s.Run(() => _t.Run(async (a, i) => { BODY }, 1), () => { BODY });",
+    "Old": "public Task M(Order order) => _s.Run(delegate { BODY });", "Made": "public object M(Order order) => new X { F = () => { BODY }, G = 1 };",
+    "Cases": "public Task M(Order order, int k) => k switch { 1 => A(() => { BODY }), _ => B(async () => { BODY }) };", "Ctor": "public Svc(Order order, C c) : base(c) { BODY }",
+    "CtorShort": "public Svc(Order order) => _x = () => { BODY };", "Prop": "public int P { get { BODY } set { BODY } }", "PropShort": "public int P { get => R(() => { BODY }); init => _p = value; }",
+    "PropLambda": "public Action P => () => { BODY };", "Field": "private readonly Action _f = () => { BODY };",
+    "Fields": "private static readonly Dictionary<int, Action<Order>> _f = new() { [1] = order => { BODY }, [2] = order => SHORT };", "Index": "public int this[int i] { get { BODY } }",
+    "Operator": "public static Svc operator +(Svc a, Order order) { BODY }", "OperatorShort": "public static implicit operator Svc(Order order) => R(() => { BODY });",
+    "Types": "public async Task<T> M<T>(Order order, Func<T, Task<int>> f) where T : class, new() { BODY }",
+    "Generic": "public Task<T> M<T>(Order order) where T : class => _s.Run<T>(async t => { BODY });", "Local": "public void M(Order order) { async Task L(int i) => await R(() => { BODY }); L(1); }",
+    "Nested": "private class In { public void M(Order order) => R(() => { BODY }); }", "Explicit": "Task IX.M(Order order) => _s.Run(async () => { BODY });",
+    "Attribute": '[Http("a", Order = 1)] public Task M([From] Order order, int k = 3) => R(() => { BODY });', "Tuple": "public (int A, Order B) M(Order order) => (1, R(() => { BODY }));",
+    "Choice": "public Task M(Order order, bool x) => x ? R(() => { BODY }) : _s.Run(async () => { BODY });",
+    "Query": "public object M(List<Order> orders) => from order in orders where order.X select R(() => { BODY });", "Partial": "partial void M(Order order);",
+    "Event": "public event Action E { add { BODY } remove { BODY } }", "Dtor": "~Svc() { BODY }", "Chain": "public Task M(Order order) => _s.A(x => x.B).C(() => { BODY }).D(async y => { BODY });"}
+
+
 class PathTests(unittest.TestCase):
     def domain(self, extra, context=lambda text: text, schema=lambda text: text):
         tmp, src = with_extra(TD.FIXTURE, "Access/OrderAccess.cs", extra)
@@ -1897,6 +1924,29 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
             subprocess.run([sys.executable, "-c", load], check=True, capture_output=True, timeout=30)
         except subprocess.TimeoutExpired:
             self.fail("the scan of a method with 120 loops takes more than 30 seconds")
+
+    # 2026-12-24.rule_dsl_column/T-46
+    def test_each_statement_in_each_member(self):
+        act, call, statements, members = "order.Status = OrderStatus.Approved;", "await _mail.Send(order.Id);", STATEMENTS, MEMBERS
+        def types(kind):
+            out = []
+            for n, member in members.items():
+                for i, text in enumerate(statements):
+                    text = text.replace("ACT", act).replace("CALL", call)
+                    short = text.rstrip(";") if text.count(";") == 1 and "{" not in text else f"Run(() => {{ {text} }})"
+                    out.append(f"public class Svc{n}{i} : {kind}\n{{\n    private readonly IMailAccess _mail;\n    " + member.replace("Svc", f"Svc{n}{i}").replace("BODY", text).replace("SHORT", short) + "\n}\n")
+            return "\n".join(out)
+        for kind in ("Base", "DbContext"):
+            for layer in ("domain", "behaviour"):
+                if layer == "domain":
+                    model = self.domain("", lambda text: text + "\n" + types(kind))
+                else:
+                    model = self.behaviour("", {"Managers/All.cs": "namespace Shop.Managers;\n" + types(kind)})
+                self.assertGreater(len([r for r in model["rules"] if "Svc" in r["id"]]), 100 if kind == "Base" else 0, f"{layer} {kind}")
+                for r in model["rules"]:
+                    m = re.search(r"\bSvc([A-Za-z]+)\d+\.", r["id"])
+                    if m and m[1] in ("Arrow", "Twice", "Old", "Generic", "Explicit", "Choice", "Chain", "Attribute") and r["kind"] in ("transition", "gate"):
+                        self.assertIn("lambda", r.get("dsl_gap", ""), f"{r['id']}: {r.get('dsl')}")
 
     # 2026-12-24.rule_dsl_column/T-43
     def test_a_deleted_row_that_does_not_always_stay(self):
