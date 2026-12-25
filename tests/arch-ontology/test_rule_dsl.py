@@ -798,8 +798,8 @@ public class FlatValidator : AbstractValidator<PlaceOrderRequest>
 class Body:
     """A random C# method body with one marked statement, as source text and as something that can run."""
 
-    def __init__(self, rnd, mark, kinds=("try",), more=()):
-        self.rnd, self.mark, self.kinds, self.more, self.state = rnd, mark, kinds, more, None
+    def __init__(self, rnd, mark, kinds=("try", "each", "chosen"), more=()):
+        self.rnd, self.mark, self.kinds, self.more, self.state, self.lists = rnd, mark, kinds, more, None, 0
         self.tree = self.block(3, False, False)
         self.spots = []
         self.collect(self.tree)
@@ -841,6 +841,11 @@ class Body:
             return ("do", [("do", below(True, False))])
         if kind == "try":
             return ("try", [("try", below()), ("catch (InvalidOperationException)", below())])
+        if kind == "each":
+            return ("each", self.condition())
+        if kind == "chosen":
+            self.lists += 1
+            return ("chosen", [((self.lists, self.condition()), below(True, False))])
         if kind == "using":
             return ("using", [("using (var s = _db.Open())", below())])
         if kind == "switch":
@@ -856,6 +861,11 @@ class Body:
                 out.append(f"{pad}n++;")
             elif x[0] == "mark":
                 out.append(pad + self.mark)
+            elif x[0] == "each":
+                out.append(f'{pad}xs.ForEach(x => {{ if ({x[1]}) throw new InvalidOperationException("x"); }});')
+            elif x[0] == "chosen":
+                (number, head), block = x[1][0]
+                out += [f"{pad}var list{number} = xs.Where(x => {head}).ToList();", f"{pad}foreach (var x in list{number})", pad + "{", self.source(block, pad + "    "), pad + "}"]
             elif x[0] == "set":
                 out.append(f"{pad}order.Status = OrderStatus.{x[1]};")
             elif x[0] == "leave":
@@ -901,6 +911,11 @@ class Body:
                 end = None if end in ("break", "continue") else end
             elif x[0] == "using":
                 end = self.run(env, x[1][0][1])
+            elif x[0] == "each":
+                end = "throw" if holds(x[1], env) else None
+            elif x[0] == "chosen":
+                end = self.run(env, x[1][0][1]) if holds(x[1][0][0][1], env) else None
+                end = None if end in ("break", "continue") else end
             if end:
                 return end
         return None
@@ -1731,6 +1746,94 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
             model[name] = {r["id"]: r.get("dsl", "a gap") for r in ws.model()["rules"]}
         self.assertEqual(model["short"], model["long"])
         self.assertIn("require name != null else throw ArgumentException", model["long"]["transition:Order.Status->Approved@OrderAccess.Note"])
+
+    # 2026-12-24.rule_dsl_column/T-38
+    def test_a_list_from_an_earlier_statement(self):
+        late = "orders.Where(o => o.Paid < o.Total)"
+        make = {"Var": f"var late = {late}.ToList(); foreach (Order order in late) {{ ACT }}", "Lazy": f"var late = {late}; foreach (Order order in late) {{ ACT }}",
+                "Typed": f"List<Order> late = {late}.ToList(); foreach (Order order in late) {{ ACT }}", "Again": f"orders = {late}.ToList(); foreach (Order order in orders) {{ ACT }}",
+                "Two": f"var a = {late}; var late = a.ToList(); foreach (Order order in late) {{ ACT }}", "Query": "var late = from o in orders where o.Paid < o.Total select o; foreach (Order order in late) { ACT }",
+                "First": "var late = orders.Take(3); foreach (Order order in late) { ACT }", "Choice": "var late = all ? orders : other; foreach (Order order in late) { ACT }",
+                "Emptied": "orders.RemoveAll(o => o.Paid < o.Total); foreach (Order order in orders) { ACT }", "Filled": "var late = new List<Order>(); foreach (var o in orders) { if (o.Paid < o.Total) late.Add(o); } foreach (Order order in late) { ACT }",
+                "Counted": f"var late = {late}.ToList(); for (var i = 0; i < late.Count; i++) {{ Order order = late[i]; ACT }}", "Each": f"var late = {late}.ToList(); late.ForEach(x => {{ Order order = x; ACT }});",
+                "Static": f"var late = {late}.ToList(); Parallel.ForEach(late, x => {{ Order order = x; ACT }});", "Member": "customer.Orders.RemoveAll(o => o.Paid < o.Total); foreach (Order order in customer.Orders) { ACT }",
+                "Maybe": f"if (all) {{ orders = {late}.ToList(); }} foreach (Order order in orders) {{ ACT }}", "Head": "foreach (Order order in orders.Skip(1)) { ACT }", "Part": f"var late = {late}.ToList(); foreach (Order order in late.ToArray()) {{ ACT }}"}
+        free = {"Given": "foreach (Order order in orders) { ACT }", "Loaded": "var found = LoadAll(); foreach (Order order in found) { ACT }", "Property": "foreach (Order order in customer.Orders) { ACT }",
+                "Copied": "var found = orders.ToList(); foreach (Order order in found) { ACT }", "Sorted": "var found = orders.OrderBy(o => o.Total).ToList(); foreach (Order order in found) { ACT }",
+                "Wider": "var found = _db.Orders.Include(o => o.Lines).ToList(); foreach (Order order in found) { ACT }", "One": "var parent = customers.First(x => x.Id == 1); foreach (Order order in parent.Orders) { ACT }",
+                "Beside": "var other2 = orders.Where(o => o.Paid > 1).ToList(); other.Add(other2[0]); foreach (Order order in orders) { ACT }"}
+        head = "(List<Order> orders, List<Order> other, Customer customer, List<Customer> customers, bool all)"
+        for layer, act, rid, done in ((self.domain, "order.Status = OrderStatus.Cancelled;", "transition:Order.Status->Cancelled@OrderAccess.{}", "set Order.Status = OrderStatus.Cancelled"),
+                                      (self.behaviour, "if (all) { await _mail.Send(order.Id); }", "gate:OrderManager.{}->MailAccess.Send", "when all\ncall MailAccess.Send")):
+            owner = "OrderAccess" if layer == self.domain else "OrderManager"
+            code = "\n    private List<Order> LoadAll() => null;\n" + "".join(f"\n    public async Task {n}{head} {{ {x.replace('ACT', act)} }}\n" for n, x in {**make, **free}.items())
+            model = layer(code)
+            for name in make:
+                self.assertIn("list", self.one(model, rid.format(name)).get("dsl_gap", ""), f"{owner}.{name}: {self.one(model, rid.format(name)).get('dsl')}")
+            for name in free:
+                self.assertEqual(self.one(model, rid.format(name)).get("dsl"), f"on {owner}.{name}\n{done}", f"{owner}.{name}: {self.one(model, rid.format(name)).get('dsl_gap')}")
+
+    # 2026-12-24.rule_dsl_column/T-39
+    def test_a_save_hook_for_some_rows(self):
+        gone, rows, mark = "e => e.State == EntityState.Deleted", "ChangeTracker.Entries<Order>()", "entry.Entity.Paid = 1;"
+        some = {"Var": f"var x = {rows}.Where({gone}).ToList(); foreach (var entry in x) {{ {mark} }}", "Lazy": f"var x = {rows}.Where({gone}); foreach (var entry in x) {{ {mark} }}",
+                "Entity": f"var x = {rows}.Where({gone}).Select(e => e.Entity).ToList(); foreach (var order in x) {{ order.Paid = 1; }}", "First": f"var entry = {rows}.First(); {mark}",
+                "Take": f"foreach (var entry in {rows}.Take(2)) {{ {mark} }}", "Single": f"var entry = {rows}.SingleOrDefault({gone}); if (entry != null) {{ {mark} }}",
+                "Removed": f"var x = {rows}.ToList(); x.RemoveAll({gone}); foreach (var entry in x) {{ {mark} }}", "Other": f"foreach (var entry in ChangeTracker.Entries().Where({gone})) {{ if (entry.Entity is Order order) {{ order.Paid = 1; }} }}",
+                "OtherVar": f"var x = ChangeTracker.Entries().Where({gone}).ToList(); foreach (var entry in x) {{ if (entry.Entity is Order order) {{ order.Paid = 1; }} }}",
+                "OtherOne": "var entry = ChangeTracker.Entries().First(); if (entry.Entity is Order order) { order.Paid = 1; }", "OfType": "foreach (var order in ChangeTracker.Entries().Select(e => e.Entity).OfType<Order>().Skip(1)) { order.Paid = 1; }"}
+        every = {"All": f"foreach (var entry in {rows}) {{ {mark} }}", "List": f"foreach (var entry in {rows}.ToList()) {{ {mark} }}", "InVar": f"var x = {rows}.ToList(); foreach (var entry in x) {{ {mark} }}",
+                 "Entities": f"foreach (var order in {rows}.Select(e => e.Entity)) {{ order.Paid = 1; }}"}
+        for name, body in {**some, **every}.items():
+            def context(text):
+                at = text.index("return base.SaveChangesAsync")
+                return text[:at] + body + "\n        " + text[at:]
+            rule = [r for r in self.domain("", context)["rules"] if r["id"].startswith("side-effect:Order.Paid@")]
+            if name in every:
+                self.assertEqual([r.get("dsl") for r in rule], ["on Order.save\nset Order.Paid = 1"], f"{name}: {rule}")
+            else:
+                self.assertFalse([r["dsl"] for r in rule if "dsl" in r], name)
+
+    # 2026-12-24.rule_dsl_column/T-40
+    def test_a_throw_in_an_earlier_lambda(self):
+        stop = 'throw new InvalidOperationException("x")'
+        first = {"Each": f"order.Lines.ForEach(l => {{ if (l.Quantity <= 0) {stop}; }});", "Retry": f"await _strategy.ExecuteAsync(async () => {{ if (order.Total > 7) {stop}; await Task.Yield(); }});",
+                 "Short": f"order.Lines.ForEach(l => Check(l.Quantity > 0 ? 1 : {stop}));", "Arrow": f"order.Lines.ForEach(l => {stop});", "Unknown": f"Guarded(() => {{ if (order.Total > 7) {stop}; }});",
+                 "Value": f"var n = order.Lines.Select(l => {{ if (l.Quantity <= 0) {stop}; return 1; }}).ToList();", "Old": f"Guarded(delegate {{ if (order.Total > 7) {stop}; }});", "Head": f"foreach (var l in order.Lines.Select(x => x ?? {stop})) {{ order.Total += 1; }}"}
+        model = self.domain("".join(f"\n    public async Task {n}(Order order) {{ {x} order.Status = OrderStatus.Approved; }}\n" for n, x in first.items()))
+        for name in first:
+            rule = TD.rule(model, f"transition:Order.Status->Approved@OrderAccess.{name}")
+            self.assertIn("can leave before", rule.get("dsl_gap", ""), f"{name}: {rule.get('dsl')}")
+        model = self.behaviour("".join(f"\n    public async Task {n}(Order order, bool a) {{ {x} if (a) {{ await _mail.Send(order.Id); }} }}\n" for n, x in first.items()))
+        for name in first:
+            rule = self.one(model, f"gate:OrderManager.{name}->MailAccess.Send")
+            self.assertIn("can leave before", rule.get("dsl_gap", ""), f"{name}: {rule.get('dsl')}")
+
+    # 2026-12-24.rule_dsl_column/T-41
+    def test_a_break_at_each_place(self):
+        chain = "\n    public void Copy(Order order) { if (order.Status == OrderStatus.Draft) { order.Total = 1; } var q = new Row { A = order.Customer.Address.City.Country.Region.Name, S = order.Status }; order.Status = OrderStatus.Approved; }\n"
+        token = re.compile(r'//[^\n]*\n|@?"(?:[^"\\\n]|\\.)*"|\w+|=>|\?\?=?|\?\.|&&|\|\||[=!<>+*/-]=|\+\+|--|\S')
+        comment = "\n" + "        // the reason for this part, in a comment that a person wrote with care\n" * 6
+        for module, file in ((TD, "Access/OrderAccess.cs"), (TB, "Managers/OrderManager.cs")):
+            model = {}
+            for name, between in (("short", " "), ("lines", "\n"), ("long", comment)):
+                tmp, src = with_extra(module.FIXTURE, file, chain)
+                self.addCleanup(tmp.cleanup)
+                text = (src / file).read_text(encoding="utf-8")
+                at = text.index("{", text.index(" class "))
+                (src / file).write_text(text[:at] + between.join(m[0] for m in token.finditer(text, at)) + "\n", encoding="utf-8")
+                scan = "arch-ontology-components-domain/scripts/scan_domain.py" if module is TD else "arch-ontology-components-behaviour/scripts/scan_behaviour.py"
+                load = f"import importlib.util as u; s = u.spec_from_file_location('scan', {str(ARCH / scan)!r}); m = u.module_from_spec(s); s.loader.exec_module(m); m.scan({str(src)!r})"
+                try:
+                    subprocess.run([sys.executable, "-c", load], check=True, capture_output=True, timeout=10)
+                except subprocess.TimeoutExpired:
+                    self.fail(f"the scan of {file} with {name} breaks takes more than ten seconds")
+                ws = module.Workspace(source=src)
+                self.addCleanup(ws.close)
+                self.assertEqual(ws.run()[0], 0)
+                model[name] = {r["id"]: re.sub(r"line \d+", "line", r.get("dsl", r.get("dsl_gap", ""))) for r in ws.model()["rules"]}
+            self.assertEqual(model["short"], model["lines"])
+            self.assertEqual(model["short"], model["long"])
 
 
 def cells(row):
