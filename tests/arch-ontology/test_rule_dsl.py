@@ -1164,6 +1164,7 @@ class PathTests(unittest.TestCase):
         once = json.dumps(value)[1:-1]
         for form in (value, once, json.dumps(once)[1:-1]):
             self.assertNotIn(" ".join(form.split()), text)
+            self.assertNotIn(form, err)
         self.assertEqual("configuration_value_left_out" in text, found, value)
 
     # 2026-12-24.rule_dsl_column/T-25
