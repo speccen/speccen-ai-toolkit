@@ -179,24 +179,6 @@ def _resolve(type_name, components, interfaces_impl, registrations, holder=lambd
     return None, None, f"{name} is not a component"
 
 
-def _effective_calls(t, method):
-    """The method's calls, with the calls of the type's own methods it invokes folded in."""
-    by_name = {}
-    for m in t["methods"]:
-        by_name.setdefault(m["name"], []).append(m)
-    seen, out, todo = {method["name"]}, [], [method]
-    while todo:
-        m = todo.pop()
-        for c in m["calls"]:
-            if c["receiver"] is None:
-                if c["member"] not in seen:
-                    seen.add(c["member"])
-                    todo += by_name.get(c["member"], [])
-            else:
-                out.append((m, c))
-    return out
-
-
 def _table_match(schema_doc, sch, table):
     if not schema_doc:
         return None, None
@@ -389,13 +371,35 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
         holder = lambda x, t=t: None if _ACCESS.in_reach(t, comp_types[x]) else _short(comp_types[x]["inside"][-1])
         data.update({(name, entity): link for entity, link in links.items()})
         unresolved += notes
-        for m in sorted(t["methods"], key=lambda m: (m["file"], m["line"])):
-            if not m["public"]:
-                continue
+        given = []  # the calls of a method that gets a component of this class as an argument
+
+        def record(frm, target, member, prov, reason, loc, **more):
+            cid = f"call:{frm}->{target}.{member}"
+            if cid in calls:
+                return
+            fr, tr = comp["role"], components[target]["role"]
+            allowed = None if UNCLASSIFIED in (fr, tr) else tr in roles[fr]["may_call"]
+            tm = next((x for x in comp_types[target]["methods"] if x["name"] == member and x["public"]), None)
+            takes, returns = sig(tm, comp_types[target]["namespace"]) if tm else ([], [])
+            calls[cid] = {"id": cid, "from": frm, "to": f"{target}.{member}", "from_component": name, "to_component": target,
+                          "provenance": prov, "reason": reason, "allowed": allowed, "takes": takes, "returns": returns,
+                          "signature": signature(tm, comp_types[target]["namespace"]) if tm else None, **more, **loc}
+
+        for at, m in access.public(t):
             frm = f"{name}.{m['name']}"
-            for where, c in _effective_calls(t, m):
-                ctype = _short(c["type"])
-                loc = {"file": where["file"], "line": c["line"]}
+            fluent = {}  # the first call of a fluent chain → the provenance up to here; without an entry, the chain is not followed
+            for _, where, c, bind, _ in access.calls(t, m, at):
+                ctype = _short(bind.get(c["type"], c["type"]))
+                loc, chain = {"file": where["file"], "line": c["line"]}, (id(where), c.get("chain"))
+                if c.get("follows") and chain not in fluent:
+                    continue
+                before = fluent.pop(chain, None)
+                if c.get("gap"):
+                    if ctype and _resolve(ctype, components, interfaces_impl, registrations, holder)[2].endswith("is not a component"):
+                        continue  # an extension method on data
+                    line = {"from": frm, "member": c["member"], "type": ctype, "reason": f"the chain stops: {c['gap']}", **loc}
+                    unresolved += [line] if line not in unresolved else []  # two overloads can run the same own method
+                    continue
                 if ctype in contexts or access.covers(ctype, c["member"]):
                     continue  # data access on a context (see data_access.py), not a call between components
                 if ctype in ("HttpClient", "IHttpClientFactory"):
@@ -416,19 +420,27 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
                     if known:
                         unresolved.append({"from": frm, "member": c["member"], "type": ctype, "reason": reason, **loc})
                     continue
-                if target == name:
+                if c.get("given_to"):
+                    given.append((frm, target, c["member"], c["given_to"], loc))
                     continue
-                to = f"{target}.{c['member']}"
-                cid = f"call:{frm}->{to}"
-                if cid in calls:
-                    continue
-                fr, tr = comp["role"], components[target]["role"]
-                allowed = None if UNCLASSIFIED in (fr, tr) else tr in roles[fr]["may_call"]
-                tm = next((x for x in comp_types[target]["methods"] if x["name"] == c["member"] and x["public"]), None)
-                takes, returns = sig(tm, comp_types[target]["namespace"]) if tm else ([], [])
-                calls[cid] = {"id": cid, "from": frm, "to": to, "from_component": name, "to_component": target,
-                              "provenance": prov, "reason": reason, "allowed": allowed, "takes": takes, "returns": returns,
-                              "signature": signature(tm, comp_types[target]["namespace"]) if tm else None, **loc}
+                if before == "inferred" and prov == "declared":
+                    prov, reason = "inferred", f"{reason}; the chain before it is inferred"
+                if c.get("chain") is not None:
+                    fluent[chain] = prov
+                for g in c.get("gives", ()):
+                    for of, helper in access.runs(comp_types[target], 0, c["member"], c["count"]):
+                        for member in access.on_argument(comp_types[target], of, helper, g):
+                            to, _, why = _resolve(g["type"], components, interfaces_impl, registrations, holder)
+                            if to:
+                                given.append((frm, to, member, f"{target}.{c['member']}", loc))
+                            elif why.endswith("registered"):
+                                unresolved.append({"from": frm, "member": member, "type": _short(g["type"]), "reason": why, **loc})
+                if target != name:
+                    record(frm, target, c["member"], prov, reason, loc)
+        for frm, target, member, to, loc in given:  # after the direct calls, which say more
+            has = any(m["name"] == member for of, _ in access.family(comp_types[target]) for m in of["methods"])
+            if has and target != name:  # else a member of `object`, or an extension method
+                record(frm, target, member, "inferred", f"given to {to}, which calls it", loc, given_to=to)
 
     def gap(entity):
         """Why the table of an entity is not known, with its place, or None: an attribute that does not show the name, or two

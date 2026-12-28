@@ -31,6 +31,12 @@ def in_reach(caller, target):
     return not target["private"] or target["inside"][-1] in (own, *caller["inside"])
 
 
+def fits(method, count):
+    """Whether a method can have this number of arguments; None is a number that is not known."""
+    low, high = method["arity"]
+    return count is None or low <= count and (high is None or count <= high)
+
+
 class DataAccess:
     def __init__(self, facts, registrations, entities):
         self.types, self.registrations, self.entities = facts["types"], registrations, entities
@@ -63,9 +69,8 @@ class DataAccess:
 
     def of(self, t):
         links, notes = {}, {}
-        for m in sorted(t["methods"], key=lambda m: (m["file"], m["line"])):
-            if m["public"]:
-                self._read(t, m, links, notes)
+        for at, m in self.public(t):
+            self._read(t, m, links, notes, at)
         for g in t["getters"]:
             if not self._read(t, g, links, notes):
                 self._through_a_helper(t, g, links)
@@ -73,10 +78,10 @@ class DataAccess:
 
     # ------------------------------------------------------------------------------------ one method or property
 
-    def _read(self, t, m, links, notes):
+    def _read(self, t, m, links, notes, at=0):
         """Add the links and notes of a method; whether there was one."""
         open_types, any_ = {*t["generics"], *m.get("generics", ())}, False
-        for owner, where, c, bind, via in self._calls(t, m):
+        for owner, where, c, bind, via in self.calls(t, m, at):
             type_name = _short(bind.get(c["type"], c["type"]))
             if type_name not in self.lines and type_name not in self.behind:
                 continue
@@ -95,31 +100,75 @@ class DataAccess:
             self._add(links, m, {**found, **loc})
         return any_
 
-    def _calls(self, t, m):
+    def family(self, t):
+        """A class and its base classes in the source, the nearest first, each with what its type parameters stand for."""
+        return [(t, {}), *((self.types[a["type"]], a["generics"]) for a in t["ancestors"])]
+
+    def public(self, t):
+        """(place in `family`, method) for the public methods of a class: its own, then those that it only inherits."""
+        out = []
+        for k, (of, _) in enumerate(self.family(t)):
+            above = [m for _, m in out]
+            out += [(k, m) for m in sorted(of["methods"], key=lambda m: (m["file"], m["line"]))
+                    if m["public"] and (not k or not any(x["name"] == m["name"] and len(x["params"]) == len(m["params"]) for x in above))]
+        return out
+
+    def runs(self, t, at, name, count, base=False):
+        """(place in `family`, method) for a call of an own method, on an object of the class `t`, in the text of the class at the
+        place `at`: the overloads that fit in the nearest class that has one, each replaced by its last override. Without a
+        certain number of arguments, or when none fits, all overloads."""
+        line = self.family(t)
+        named = [(k, [m for m in line[k][0]["methods"] if m["name"] == name]) for k in range(at + base, len(line))]
+        named = [(k, ms) for k, ms in named if ms]
+        k, found = next(((k, fit) for k, ms in named if (fit := [m for m in ms if fits(m, count)])), named[0] if named else (0, []))
+        out = []
+        for m in found:
+            types, last = [p["type"] for p in m["params"]], [(k, m)]
+            for nearer in range(0 if not base else k, k):
+                same = [x for x in line[nearer][0]["methods"] if x["name"] == name and x["override"] and len(x["params"]) == len(types)]
+                if same:
+                    last = [(nearer, x) for x in [y for y in same if [p["type"] for p in y["params"]] == types] or same]
+                    break
+            out += [x for x in last if x not in out]
+        return out
+
+    def calls(self, t, m, at=0):
         """(class, method, call, what the type parameters stand for, the call that gave them) for the calls of a method, with those
-        of the methods of the class and of its base classes that it runs."""
-        todo, seen = [(t, m, {}, None)], set()
+        of the methods of the class and of its base classes that it runs. `at` is the place of the method in `family`."""
+        line = self.family(t)
+        todo, seen = [(at, m, line[at][1], None)], {(id(m), ()), (id(m), tuple(m.get("generics", ())))}
         while todo:
-            owner, where, bind, via = todo.pop()
+            k, where, bind, via = todo.pop()
             for c in where["calls"]:
                 if c["receiver"] is not None:
-                    yield owner, where, c, bind, via
+                    yield line[k][0], where, c, bind, via
                     continue
                 args = tuple(bind.get(g, g) for g in c["generics"])
-                if (c["member"], args) in seen or c["member"] == m["name"] and where is m:
-                    continue
-                seen.add((c["member"], args))
                 here = {"text": f"{c['member']}<{', '.join(args)}>()", "at": {"file": where["file"], "line": c["line"]}} if args else None
-                for of, helper, stands_for in self._methods(owner, c["member"]):
+                for of, helper in self.runs(t, k, c["member"], c["count"], c.get("base", False)):
+                    for g in c["gives"]:  # a component that an own method gets, and calls
+                        for member in self.on_argument(t, of, helper, g):
+                            yield line[k][0], where, {"receiver": c["member"], "member": member, "line": c["line"], "invocation": True, "generics": [], "type": g["type"],
+                                                      "given_to": f"{t['name']}.{c['member']}"}, bind, via
+                    if (id(helper), args) in seen:
+                        continue
+                    seen.add((id(helper), args))
                     given = dict(zip(helper["generics"], args)) if len(args) == len(helper["generics"]) else {}
-                    todo.append((of, helper, {**{k: bind.get(v, v) for k, v in stands_for.items()}, **given}, via or here))
+                    todo.append((of, helper, {**line[of][1], **given}, via or here))
 
-    def _methods(self, t, name):
-        for of, stands_for in [(t, {}), *((self.types[a["type"]], a["generics"]) for a in t["ancestors"])]:
-            found = [(of, m, stands_for) for m in of["methods"] if m["name"] == name]
-            if found:
-                return found
-        return []
+    def on_argument(self, t, at, m, argument, seen=()):
+        """The members that a method calls on one of its arguments, also when it gives it to another own method."""
+        ps = [p for p in m["params"] if p.get("modifier") != "this"]
+        p = next((p for p in ps if p["name"] == argument["param"]), None) if argument["param"] else ps[argument["at"]] if argument["at"] < len(ps) else None
+        if not p or (id(m), p["name"]) in seen:
+            return []
+        out = list(m.get("on_parameters", {}).get(p["name"], []))
+        for c in m["calls"]:
+            for x in c.get("passes", ()) if c["receiver"] is None else ():
+                if x["name"] == p["name"]:
+                    for of, helper in self.runs(t, at, c["member"], c["count"], c.get("base", False)):
+                        out += self.on_argument(t, of, helper, x, (*seen, (id(m), p["name"])))
+        return list(dict.fromkeys(out))
 
     def _entity(self, t, type_name, c, bind, open_types):
         """The entity, context and provenance of one call on a context; a note when the code does not show them; else None."""
@@ -167,7 +216,7 @@ class DataAccess:
         of = OF_ONE_TYPE.fullmatch(g["returns"])
         entity = _short(of[1]) if of else None
         for c in g["calls"] if entity in self.entities and entity not in t["generics"] else ():
-            if c["receiver"] is None and [_short(x) for x in c["generics"]] == [entity] and self._methods(t, c["member"]):
+            if c["receiver"] is None and [_short(x) for x in c["generics"]] == [entity] and self.runs(t, 0, c["member"], None):
                 self._add(links, g, {"entity": entity, "context": None, "access": "inferred", "file": g["file"], "line": c["line"],
                                      "access_reason": f"the property has the type {g['returns']} and calls {c['member']}<{entity}>(), which does not show a context"})
                 return

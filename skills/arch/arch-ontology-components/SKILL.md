@@ -240,7 +240,14 @@ data store's own `view.html#t=<schema>.<table>`. Its source is the `viewer/` fol
   call goes through `Lazy<T>` (then the reason says so: `x.Value.Method(…)`, also on a variable that holds
   `x.Value`, is a call on `T`), whether the
   taxonomy's `may_call` allows it, the models the target method takes and returns, and the target
-  method's `signature`.
+  method's `signature`. Four forms make a chain complete:
+  - *an own method:* the overload is selected by the number of arguments; when that is not certain, all overloads count.
+  - *a base class:* a class has the public methods that it inherits, and in them its own overrides run. The id is
+    `<Component>.<Method>`; `file` and `line` are of the real code, which can be in the base class.
+  - *a fluent chain:* in `_flow.For(order).Using(rooms)`, the declared return type of `For` gives the type for `Using`. The
+    provenance is the weakest of the chain. A chain that cannot be followed has one line in `unresolved`.
+  - *a component as an argument:* in `_flow.Process(_first)`, when `Process` calls methods of that parameter, the caller gets a
+    call to each of these methods of `_first`: `inferred`, with `given_to` (an addition to format `/1`).
 - **models** — the codebase types in a component's public method signatures (`Task<>`, `List<>`,
   `IEnumerable<>`, `ActionResult<>`, arrays and `?` unwrapped), every type reachable from them
   through properties, and every EF Core entity. Per model: kind, base types, generic parameters,
@@ -293,10 +300,13 @@ derive from `TableAttribute`, with `DbSet` or `Set<T>()` on a context.
 What it cannot see: reflection, source generators, DI by convention or scanning (Scrutor) or by
 Autofac, dynamic dispatch beyond one implementer, Dapper, raw SQL and stored procedures, EF6's
 `EntityTypeConfiguration<T>` classes, a context from a method parameter or an
-`IDbContextFactory<T>`, a dependency behind `Func<T>` or `IServiceProvider.GetService<T>()`, a public method that a class only inherits from a generic repository base, calls
+`IDbContextFactory<T>`, a dependency behind `Func<T>` or `IServiceProvider.GetService<T>()`, calls
 through delegates or events, mappings written by hand or by Mapster or a source-generated mapper,
 and Fluent `HasColumnName`. Components, contexts and entities are linked by short name.
 Attribute arguments built from constants are recorded as written. Those calls and tables are missing, not wrong; say so when it matters.
+Also not followed: a component or the result of a call in a local variable (`var flow = _flow.For(order); flow.Process(_first);`),
+a pipeline that keeps its steps and runs them in a later call, a member whose return type is a type parameter of the method, and
+a component field of a base class that the derived class uses in its own code.
 
 ## The taxonomy file
 

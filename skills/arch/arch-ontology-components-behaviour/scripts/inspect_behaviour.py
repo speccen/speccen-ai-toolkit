@@ -82,7 +82,7 @@ def write_layer(onto, model, secrets, code_names=()):
     files = {"behaviour.json": model_mod.render(model), **model_mod.pages(model, targets), "view.html": view_mod.render(model, targets)}
     values, fragments = _load(ARCH / "config_values.py", "config_values"), comp_mod.secret_fragments(secrets, code_names)
     for rel, text in files.items():
-        if values.found(text, fragments):
+        if values.found(values.without_own_paths(text, (folder.name, model.get("data_store"))), fragments):
             raise Fail(f"{rel} would contain a configuration value; nothing was written. If a name that you gave is also a configuration value, give another `--name`", 4)
     (folder / "operations").mkdir(parents=True, exist_ok=True)
     for page in (folder / "operations").glob("*.md"):

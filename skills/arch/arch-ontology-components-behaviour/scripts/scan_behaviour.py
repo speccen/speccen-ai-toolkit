@@ -784,28 +784,26 @@ def _sites(src, span, receivers, own, params, wide=False):
         args = [_squash(code[b:b + len(p)]) for b, p in DOM._parts(s, m.end(), close)]
         out.append({"receiver": recv, "receiver_type": DOM._short(CS.dependency_type(receivers[recv])), "member": m.group("member"), **more,
                     "line": src.line(m.start("member")), "offset": m.start("recv"), "start": m.start(), "close": close, "args": args})
-    for m in CS.LOCAL_CALL.finditer(s, span[0], span[1]):
+    for c in src.chained:  # the next calls of a fluent chain: scan_csharp.py followed the return types
+        if span[0] <= c["at"] < span[1]:
+            args = [_squash(code[b:b + len(p)]) for b, p in DOM._parts(s, s.index("(", c["at"]) + 1, c["close"])]
+            out.append({"receiver": c["receiver"], "receiver_type": DOM._short(c["type"]), "member": c["member"], "line": c["line"], "offset": c["at"],
+                        "start": c["chain"], "close": c["close"], "args": args})
+    for m in sorted([*CS.LOCAL_CALL.finditer(s, span[0], span[1]), *(x for p in (CS.THIS_CALL, CS.BASE_CALL) for x in (p.finditer(s, *span) if wide else ()))], key=lambda m: m.start()):
         name = m.group("member")
         before = s[max(span[0], m.start() - 1):m.start()]
         if name in own and name not in CS.KEYWORDS and before != "." and not re.search(r"\b(?:new|void|Task)\s+$", s[span[0]:m.start()]):
             close = CS.match_paren(s, m.end() - 1)
             args = [_squash(code[b:b + len(p)]) for b, p in DOM._parts(s, m.end(), close)]
             out.append({"receiver": None, "receiver_type": None, "member": name, "line": src.line(m.start("member")),
-                        "offset": m.start(), "start": m.start(), "close": close, "args": args})
+                        "offset": m.start(), "start": m.start(), "close": close, "args": args, **({"base": True} if m.re is CS.BASE_CALL else {})})
     out.sort(key=lambda x: x["offset"])
     for i, x in enumerate(out):
         x["index"] = i
     return out
 
 
-def _arity(params):
-    """How many arguments a method takes: (at least, at most or None). The object of an extension method is no argument."""
-    params = [p for p in params if p.get("modifier") != "this"]
-    many = any(p.get("modifier") == "params" for p in params)
-    return [sum(p.get("default") is None and p.get("modifier") != "params" for p in params), None if many else len(params)]
-
-
-TOOLS = types.SimpleNamespace(CS=CS, DOM=DOM, sites=_sites, squash=_squash, arity=_arity)
+TOOLS = types.SimpleNamespace(CS=CS, DOM=DOM, sites=_sites, squash=_squash, arity=CS.arity)
 
 
 def _inherited(receivers_of, types):
@@ -817,6 +815,17 @@ def _inherited(receivers_of, types):
                 out.update(seen_by(base, (name, *below)))
         return {**out, **receivers_of.get(name, {})}
     return seen_by
+
+
+def _above(name, types):
+    """The base classes of a class in the source."""
+    out, todo = [], [name]
+    while todo:
+        for b in types.get(todo.pop(), {}).get("bases", []):
+            if types.get(b, {}).get("kind") not in (None, "interface") and b not in (name, *out):
+                out.append(b)
+                todo.append(b)
+    return out
 
 
 def _overrides(src, meth):
@@ -845,6 +854,12 @@ def scan(root, exclude=()):
                         for m in t.get("methods", [])]}
     sources = [CS.Source(root, p) for p in CS.files(root, "*.cs", exclude)[0]]
     names = _Names(base, dom["dbsets"], sources)
+    chained = {}
+    for t in base["types"].values():
+        for m in t["methods"]:
+            chained.setdefault(m["file"], []).extend(c for c in m["calls"] if c.get("follows") and not c.get("gap"))
+    for src in sources:
+        src.chained = sorted(chained.get(src.rel, []), key=lambda c: c["at"])
     seen_by = _inherited(receivers_of, facts["types"])
     raises = {}
     for x in dom["events"]["raises"]:
@@ -880,6 +895,8 @@ def scan(root, exclude=()):
                     shown = [x[1] for x in ACCESSORS.finditer(src.struct, m.end(), close) if re.fullmatch(f"{SHOWS_A_FAULT}|{SHOWS_SUCCESS}", x[1])]
                     known["fault"] = min(shown, default=None)
             own = {x["name"] for x in methods}
+            overloaded = {x["name"] for x in methods if sum(y["name"] == x["name"] for y in methods) > 1}
+            above = {x["name"] for b in _above(name, facts["types"]) for x in facts["types"][b]["methods"]}
             receivers = receivers_of.get(name, {})
             for meth in methods:
                 span = meth.get("span")
@@ -895,9 +912,16 @@ def scan(root, exclude=()):
                     x["path"] = whole.path(x["offset"], stated, exit=x["kind"])
                     if not any(i.get("gap") for i in x["path"]):
                         stated.add(x["leaves"])
-                sites = _sites(src, span, receivers, own - {meth["name"]}, params, wide=True)
+                sites = _sites(src, span, receivers, (own | above) - ({meth["name"]} - overloaded - above), params, wide=True)
                 inits = _initializers(src, span)
                 hidden = lambda *part, given=_Given(src.struct, span, params, receivers, name, names, imported) if tries or chains else None: _hidden(src, part, span, params, receivers, sites, names, given)
+                same = {}  # the calls of a fluent chain have the same conditions, unless a `?` is between them
+
+                def conditions(x, *start):
+                    key = (x["start"], start) if "?" not in src.struct[x["start"]:x["offset"]] else (x["offset"], start)
+                    if key not in same:
+                        same[key] = whole.path(x["offset"], stated, *start)
+                    return list(same[key])
                 for x in sites:
                     x["args"] = [_argument(src.struct, a, params, inits, [y for y in sites if y["offset"] < x["offset"]]) for a in x["args"]]
                     for a in x["args"]:
@@ -907,13 +931,13 @@ def scan(root, exclude=()):
                             a["again"] = _names_again(src.struct, span, a["text"])
                     x["branch"] = _innermost(chains, x["offset"])
                     x["block"] = _block(tries, x["offset"])
-                    x["path"] = whole.path(x["offset"], stated)
+                    x["path"] = conditions(x)
                     if x.get("maybe") and not any(i.get("gap") for i in x["path"]):
                         x["path"].append({"line": x["line"], "terms": [[False, f"{x['maybe']} != null"]]})
                     if x["block"] and x["block"]["part"] == "try":
                         x["waits"] = _waits(src.struct, span, x, tries[x["block"]["try"]]["try"][1])
                     # a call with its own condition inside the branch, or inside the try, catch or finally block, that holds it
-                    x["deeper"] = {part: bool(start is not None and (x.get("maybe") or whole.path(x["offset"], stated, start))) for part, start in (
+                    x["deeper"] = {part: bool(start is not None and (x.get("maybe") or conditions(x, start))) for part, start in (
                         ("branch", chains[x["branch"][0]]["branches"][x["branch"][1]]["start"] if x["branch"] else None),
                         ("block", _block_start(tries, x["block"])))}
                     if x["receiver"]:
@@ -933,7 +957,7 @@ def scan(root, exclude=()):
                 last = src.line(span[1])
                 flow = FLOW.Flow(src, meth, name, seen_by(name), own, facts["types"], work, TOOLS).steps(
                     exits, chains, tries, [x for x in raises.get((name, meth["name"], src.rel), []) if meth["line"] <= x["line"] <= last])
-                facts["methods"].append({"type": name, "method": meth["name"], "flow": flow, "arity": _arity(meth["params"]), "overrides": _overrides(src, meth),
+                facts["methods"].append({"type": name, "method": meth["name"], "flow": flow, "arity": meth["arity"], "overrides": _overrides(src, meth),
                                          "takes": [DOM._short((CS.dependency_type(p.get("type")) or "").rstrip("?")) for p in meth["params"] if p.get("modifier") != "this"], "file": src.rel, "line": meth["line"],
                                          "public": meth.get("public", False), "params": [p["name"] for p in meth["params"]],
                                          "locals": DOM._locals(src, span, meth["params"]),

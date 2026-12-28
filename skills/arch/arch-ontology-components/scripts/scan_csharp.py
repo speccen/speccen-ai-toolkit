@@ -64,6 +64,11 @@ LAZY_CALL = re.compile(r"(?:this\s*\.\s*)?(?P<recv>" + IDENT + r")\s*(?:[?!]\s*)
 LAZY = re.compile(r"\s*(?:global\s*::\s*)?(?:System\s*\.\s*)?Lazy\s*<\s*(?P<type>.+?)\s*>\s*\??\s*", re.S)
 LOCAL_CALL = re.compile(r"(?<![\w.])(?P<member>" + IDENT + r")\s*(?:<(?P<generics>[^>()]*)>)?\s*\(")
 THIS_CALL = re.compile(r"(?<![\w.])this\s*\.\s*(?P<member>" + IDENT + r")\s*(?:<(?P<generics>[^>()]*)>)?\s*\(")
+BASE_CALL = re.compile(THIS_CALL.pattern.replace("this", "base", 1))
+UNDECLARED = " is not declared in "
+NEXT_CALL = re.compile(MEMBER_OF)  # after the `)` of a call: `.Using(` in `_flow.For(order).Using(2)`
+# an argument that is only a name: `_first`, `this._first`, `step: _first`, `_first.Value`
+ONLY_A_NAME = re.compile(r"\s*(?:(?P<param>" + IDENT + r")\s*:\s*)?(?P<this>this\s*\.\s*)?(?P<name>" + IDENT + r")(?P<value>\s*\.\s*Value)?\s*")
 LOCAL_OBJECT = re.compile(r"(?<![\w.<])(?P<type>[A-Za-z_][\w.]*)\s+(?P<name>" + IDENT + r")\s*=(?![=>])\s*(?:new\b\s*(?P<made>[A-Za-z_][\w.]*)?)?")
 USING = re.compile(r"^[ \t]*(?P<all>global\s+)?using\s+(?P<name>[\w.]+)\s*;", re.M)
 OPENING = re.compile(r'([@$]*)"')
@@ -312,6 +317,13 @@ def params(text, raw=None):
     return out
 
 
+def arity(params):
+    """How many arguments a method takes: (at least, at most or None). The object of an extension method is no argument."""
+    params = [p for p in params if p.get("modifier") != "this"]
+    many = any(p.get("modifier") == "params" for p in params)
+    return [sum(p.get("default") is None and p.get("modifier") != "params" for p in params), None if many else len(params)]
+
+
 # ---------------------------------------------------------------------------------------- scan
 
 class Source:
@@ -424,8 +436,10 @@ def _members(src, body_start, body_end, type_name, kind="class"):
             ctor_params.extend(params(s[m.end():close], src.code[m.end():close]))
             continue
         methods.append({"name": m.group("name"), "line": src.line(m.start("name")),
+                        "override": "override" in mods.split(),
                         "public": "public" in mods or (kind == "interface" and "private" not in mods.split()),
                         "span": span, "params": params(s[m.end():close], src.code[m.end():close]), "returns": rtype,
+                        "arity": arity(params(s[m.end():close], src.code[m.end():close])),
                         "generics": [g.strip() for g in (m.group("mgen") or "").split(",") if g.strip()]})
     return methods, ctor_params, fields
 
@@ -639,13 +653,69 @@ def _made_contexts(s, span, contexts):
     return out
 
 
-def _calls(src, span, receivers, own_methods, given, contexts=()):
+def _arguments(s, open_at):
+    """The arguments of a call as texts; None when `<`, `>` and a comma leave the number of arguments open."""
+    inside = s[open_at + 1:match_paren(s, open_at)].replace("=>", "  ")
+    return None if "," in inside and ("<" in inside or ">" in inside) else split_top(inside)
+
+
+def _on_parameters(s, span, given):
+    """parameter → the members that a method calls on it. A parameter that gets another value is not in it."""
+    out = {}
+    for m in CALL.finditer(s, span[0], span[1] + 1) if given else ():
+        if m["recv"] in given and m["paren"] and not re.match(r"this\b", m[0]):
+            out.setdefault(m["recv"], []).append(m["member"])
+    return {k: v for k, v in out.items() if not re.compile(rf"(?<![\w.]){re.escape(k)}\s*=(?![=>])").search(s, *span)}
+
+
+def _calls(src, span, receivers, own_methods, given, contexts=(), returned=None):
+    """The calls of a method on its members and on the class itself. A call of a fluent chain has `chain`, the offset of its
+    first call, and as `type` the declared return type of the call before it, that `returned` gives; with `gap`, the chain
+    cannot be followed further. `gives`: the members of the class that are an argument; `passes`: the parameters that are one."""
     s, hidden = src.struct, {}
     out, made, values = [], _made_contexts(s, span, contexts), lazy_values(s, span, receivers, given)
 
+    def is_hidden(name, at):
+        if name not in hidden:
+            hidden[name] = another_object(s, span, given, name, receivers[name])
+        return any(a <= at < b for a, b in hidden[name])
+
+    def handed(m):
+        """What a call has between its brackets, when it is a call."""
+        if not m.re.groupindex.get("paren") is None and not m.group("paren"):
+            return {}
+        args = _arguments(s, m.end() - 1)
+        found = {"count": None if args is None else len(args), "gives": [], "passes": []}
+        for i, x in enumerate(ONLY_A_NAME.fullmatch(a) for a in args or ()):
+            if not x:
+                continue
+            name, of = x["name"], receivers.get(x["name"])
+            if of and bool(x["value"]) == bool(lazy_type(of)) and short(dependency_type(of)) not in contexts and (x["this"] or not is_hidden(name, m.end())):
+                found["gives"].append({"at": i, "param": x["param"], "type": dependency_type(of)})
+            elif name in given and not x["this"] and not x["value"]:
+                found["passes"].append({"at": i, "param": x["param"], "name": name})
+        return found
+
     def add(m, recv, of, lazy):
         out.append({"receiver": recv, "member": m.group("member"), "line": src.line(m.start("member")), "invocation": bool(m.group("paren")),
-                    "generics": _generics(m), "type": of, **({"lazy": True} if lazy else {})})
+                    "generics": _generics(m), "type": of, **({"lazy": True} if lazy else {}), **handed(m)})
+        first, start = out[-1], m.start()
+        while returned and m and m.group("paren"):
+            after = NEXT_CALL.match(s, match_paren(s, m.end() - 1) + 1, span[1] + 1)
+            if not after or not after.group("paren"):
+                return
+            of, gap = returned(of, out[-1]["member"], out[-1]["count"])
+            if not gap and (not of or short(of) in contexts):
+                return  # the result is data, or an object of a library
+            unknown = None if gap else returned(of, after.group("member"), None)[1]
+            gap = unknown if unknown and UNDECLARED in unknown else gap
+            first["chain"] = start
+            out.append({"receiver": recv, "member": after.group("member"), "line": src.line(after.start("member")), "invocation": True, "generics": _generics(after),
+                        "type": of or "", "chain": start, "follows": True, "at": after.start("member"), "close": match_paren(s, after.end() - 1), **handed(after)})
+            if gap:
+                out[-1]["gap"] = gap
+                return
+            m = after
     for m in CALL.finditer(s, span[0], span[1] + 1):
         recv = m.group("recv")
         mine = re.match(r"this\b", m[0])  # `this.` gives the member, also when a variable has its name
@@ -656,18 +726,17 @@ def _calls(src, span, receivers, own_methods, given, contexts=()):
         elif value:
             add(m, value["member"], value["type"], True)
         elif recv in receivers:
-            if recv not in hidden:
-                hidden[recv] = another_object(s, span, given, recv, receivers[recv])
-            if any(a <= m.start() < b for a, b in hidden[recv]) and not mine:
+            if not mine and is_hidden(recv, m.start()):
                 continue
             of = lazy_type(receivers[recv])
             m = LAZY_CALL.match(s, m.start(), span[1] + 1) if of else m
             if m:  # else another member of the `Lazy<T>` itself
                 add(m, recv, of or receivers[recv], bool(of))
-    for m in sorted([*LOCAL_CALL.finditer(s, span[0], span[1] + 1), *THIS_CALL.finditer(s, span[0], span[1] + 1)], key=lambda m: m.start()):
+    for m in sorted([*LOCAL_CALL.finditer(s, span[0], span[1] + 1), *THIS_CALL.finditer(s, span[0], span[1] + 1),
+                     *BASE_CALL.finditer(s, span[0], span[1] + 1)], key=lambda m: m.start()):
         if m.group("member") in own_methods and m.group("member") not in KEYWORDS:
             out.append({"receiver": None, "member": m.group("member"), "line": src.line(m.start("member")), "invocation": True,
-                        "generics": _generics(m), "type": None})
+                        "generics": _generics(m), "type": None, **({"base": True} if m.re is BASE_CALL else {}), **handed(m)})
     return out
 
 
@@ -802,6 +871,43 @@ class _Types:
             full, bind = hit[1], dict(zip(self.types[hit[1]]["generics"], args))
             seen.add(full)
             out.append({"type": full, "generics": bind})
+
+    def returned(self, holder):
+        """A function for the calls in the code of a type: (the declared return type of a member of a type, None) when it is an
+        interface or a class of the source, (None, None) when it is something else, and (None, why) when it is not known."""
+        files, known = [p.rsplit(":", 1)[0] for p in holder["parts"]], {}
+
+        def find(of, member, count):
+            found = self.find(of, holder["namespace"], files)
+            if not found:
+                return None, None
+            if len(found) > 1:
+                return None, f"more than one type has the name {short(of)}"
+            full, inside = found[0], re.search(r"<(.*)>", of, re.S)
+            stands_for = {full: dict(zip(self.types[full]["generics"], (x.strip() for x in split_top(inside[1])))) if inside else {}}
+            stands_for.update({a["type"]: a["generics"] for a in self.types[full]["ancestors"]})
+            methods = [(x, m) for x in [*stands_for, *sorted(self.interfaces(full) - {full})] for m in self.types[x]["methods"] if m["name"] == member]
+            methods = [(x, m) for x, m in methods if count is None or m["arity"][0] <= count and (m["arity"][1] is None or count <= m["arity"][1])] or methods
+            if not methods:
+                return None, member + UNDECLARED + short(of)
+            out = set()
+            for x, m in methods:
+                text = stands_for.get(x, {}).get(m["returns"].rstrip("?"), m["returns"]).rstrip("?")
+                if text in m["generics"] or text in self.types[x]["generics"]:
+                    return None, f"the return type of {short(of)}.{member} is the type parameter {text}"
+                hits = self.find(text, self.types[x]["namespace"], [p.rsplit(":", 1)[0] for p in self.types[x]["parts"]])
+                if len(hits) > 1:
+                    return None, f"more than one type has the name {short(text)}"
+                inside = re.search(r"<.*>", text, re.S)
+                inside = re.sub(r"\w+", lambda g: stands_for.get(x, {}).get(g[0], g[0]), inside[0]) if inside else ""
+                out.add(hits[0] + inside if hits and self.types[hits[0]]["kind"] in ("interface", "class") else None)
+            return (out.pop(), None) if len(out) == 1 else (None, f"the overloads of {short(of)}.{member} have different return types")
+
+        def cached(*key):
+            if key not in known:
+                known[key] = find(*key)
+            return known[key]
+        return cached
 
     def interfaces(self, full):
         """The interfaces in the source that a class has, also through its base classes and through other interfaces."""
@@ -1073,13 +1179,16 @@ def scan(root, exclude=()):
                 if name not in receivers and short(dependency_type(of)) in contexts:
                     inherited.setdefault(name, of)
         own = {m["name"] for x in (t, *(types[a["type"]] for a in t["ancestors"])) for m in x["methods"]}
+        returned = names.returned(t)
         for meth in t["getters"]:
             src, span = meth.pop("_src"), meth.pop("span")
             meth["calls"] = _calls(src, span, {**inherited, **receivers}, own, {}, contexts)
         for meth in t["methods"]:
             src = meth.pop("_src")
             span = meth.pop("span")
-            meth["calls"] = _calls(src, span, {**inherited, **receivers}, own - {meth["name"]}, {p["name"]: p["type"] for p in meth["params"]}, contexts) if span else []
+            given = {p["name"]: p["type"] for p in meth["params"]}
+            meth["calls"] = _calls(src, span, {**inherited, **receivers}, own, given, contexts, returned) if span else []
+            meth["on_parameters"] = _on_parameters(src.struct, span, given) if span else {}
         t["receivers"] = receivers
     for cfg in sorted(settings + no_settings):
         try:

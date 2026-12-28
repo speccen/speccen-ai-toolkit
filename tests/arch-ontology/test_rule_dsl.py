@@ -1598,7 +1598,8 @@ namespace Shop.Contracts;
 public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeValidator() { RuleFor(x => x.Start).GreaterThan(DateTime.UtcNow); } }
 """})
         for name in hidden:
-            self.assertIn("another call", self.one(model, f"route:OrderManager.{name}#").get("dsl_gap", ""), name)
+            why = "more than the record holds" if name == "This" else "another call"  # `this.Fulfil(…)` is read as `Fulfil(…)`
+            self.assertIn(why, self.one(model, f"route:OrderManager.{name}#").get("dsl_gap", ""), name)
         self.assertIn("more than the record holds", self.one(model, "route:OrderManager.Null#").get("dsl_gap", ""))  # a call with its own condition
         self.assertIn("a: call MailAccess.Send", self.one(model, "route:OrderManager.Sure#").get("dsl", ""))
         for name in ("Quiet", *quiet):

@@ -245,6 +245,9 @@ entities.
 - **Database triggers:** `schema.json` does not record them, so a state a trigger sets is missing.
 - **Values traced further than one call:** a parameter whose caller passes its own parameter is
   recorded with the value `unknown`.
+- **Chains that end too early:** operations come from `method_chains` of the components layer, with the same limits.
+- **Writes in private and protected methods:** `method_chains` names public methods only, so such a write has its method, but no
+  operation.
 - **Writes in entity methods:** these are not linked to operations, because calls on entities are
   not traced.
 - **Guards in other forms:** ternaries, pattern matching with `is`, LINQ predicates, and validation
