@@ -1,5 +1,5 @@
 "use strict";
-/* app.js: state, wiring and interaction — levels, hidden roles, zoom and pan, minimap, sidebar, trace, details,
+/* app.js: state, wiring and interaction — levels, hidden roles, open and focused schemas, zoom and pan, minimap, sidebar, trace, details,
    consumer highlight, deep link #c=<component>, #o=<Component.Method> or #m=<model>. */
 (() => {
   const data = JSON.parse(document.getElementById("components-data").textContent);
@@ -11,8 +11,10 @@
   const store = Core.store(data.codebase);
   const models = data.models || [];
   const st = { level: Layout.LEVELS.includes(store.get("level")) ? store.get("level") : "contract",
-               hidden: Model.firstHidden(data, store.get("hidden")), view: { x: 0, y: 0, k: 1 }, placed: null, sizes: {}, sel: null, op: null };
-  let drawn = null, graph = Model.shown(whole, st.hidden);
+               hidden: Model.firstHidden(data, store.get("hidden")), view: { x: 0, y: 0, k: 1 }, placed: null, sizes: {}, sel: null, op: null, model: null,
+               open: Model.firstOpen(whole, store.get("open")), focus: [] };
+  const current = () => Model.grouped(Model.shown(whole, st.hidden), st);
+  let drawn = null, graph = current();
 
   $("title").textContent = data.codebase;
   document.title = data.codebase + " — components";
@@ -64,7 +66,7 @@
   }, { passive: false });
   let drag = null;
   svg.addEventListener("pointerdown", (ev) => {
-    if (ev.button !== 0 || ev.target.closest(".node")) return;
+    if (ev.button !== 0 || ev.target.closest(".node, .all")) return;
     drag = { sx: ev.clientX, sy: ev.clientY, vx: st.view.x, vy: st.view.y };
     svg.setPointerCapture(ev.pointerId); svg.classList.add("drag");
   });
@@ -77,22 +79,73 @@
   svg.addEventListener("pointerup", endDrag);
   svg.addEventListener("pointercancel", endDrag);
   svg.addEventListener("dblclick", (ev) => {
-    const g = ev.target.closest(".node");
+    const at = document.elementFromPoint(ev.clientX, ev.clientY), g = at && at.closest(".node, .all");  // the first click may have drawn the boxes again
+    if (g && (!g.dataset.id || g.dataset.id.startsWith("s:"))) return;
     if (g) focusNode(g.dataset.id);
     else { const r = stage.getBoundingClientRect(); zoomAt(ev.clientX - r.left, ev.clientY - r.top, 1.6); }
   });
 
   // ---------- drawing and marks ----------
   function rebuild(refit) {
+    const on = svg.contains(document.activeElement) ? document.activeElement.dataset : {}, held = on.id || on.schema;
     st.sizes = Layout.sizes(graph, st.level);
     st.placed = Layout.place(graph, st.sizes);
-    drawn = Draw.render(svg, graph, st.sizes, st.placed, (id) => select(id), data);
+    drawn = Draw.render(svg, graph, st.sizes, st.placed, (id) => select(id), data, (id) => schemasTo(Model.openSchema(st, id.slice(2)), id));
     st.looks = {};
     for (const col of graph.cols) for (const n of col.nodes) st.looks[n.id] = Layout.look(n, data);
     for (const [id, g] of drawn.nodeEls) g.dataset.id = id;
     for (const b of document.querySelectorAll("[data-level]")) b.setAttribute("aria-pressed", String(b.dataset.level === st.level));
     if (refit) fit(); else applyView();
     remark();
+    const again = held && (drawn.nodeEls.get(held) || drawn.nodeEls.get(graph.stand[held]));
+    if (again) again.focus({ preventScroll: true });
+  }
+  /* Draw the schemas again after a change of `open` or `focus`. The box `id` keeps its place on the screen; without one the view
+     stays, unless no box is left in sight. */
+  function redraw(state, id) {
+    const before = st.placed.pos[id] || null;
+    st.open = state.open; st.focus = state.focus;
+    graph = current();
+    rebuild(false);
+    if (id) return sight(id, before);
+    const v = st.view, s = stageSize(), first = graph.cols.flatMap((c) => c.nodes).find((n) => n.kind === "schema");
+    const seen = Object.entries(st.placed.pos).some(([n, p]) => p.x * v.k + v.x < s.w && p.y * v.k + v.y < s.h
+      && (p.x + st.sizes[n].w) * v.k + v.x > 0 && (p.y + st.sizes[n].h) * v.k + v.y > 0);
+    if (!seen && first) sight(first.id);
+  }
+  function sight(id, before) {
+    const p = st.placed.pos[id];
+    if (!p) return;
+    st.view = Layout.keep(st.view, stageSize(), before || null, p, st.sizes[id]);
+    applyView();
+  }
+  /* The box of the selection in sight, with the tables that have the focus and their schemas. */
+  function sightAll() {
+    const boxOf = (id) => st.placed.pos[id] && { ...st.placed.pos[id], w: st.sizes[id].w, h: st.sizes[id].h };
+    const box = boxOf(st.op ? "c:" + st.op.split(".")[0] : st.sel);
+    if (!box) return;
+    const shown = graph.cols.flatMap((c) => c.nodes).filter((n) => n.inside && st.focus.includes(n.id));
+    const all = Layout.around(box, shown.flatMap((n) => [boxOf(n.id), boxOf(n.inside)]), stageSize(), st.view.k);
+    st.view = Layout.keep(st.view, stageSize(), null, all, all);
+    applyView();
+  }
+  /* The choice of the person for the schemas; the page keeps it. */
+  function schemasTo(state, id) {
+    store.set("open", state.open);
+    redraw(state, id);
+    syncSchemas();
+  }
+  function syncSchemas() {
+    const all = Model.schemas(whole), off = st.hidden.includes("tables");
+    $("schemas-open").disabled = off || all.every((s) => st.open.includes(s));
+    $("schemas-close").disabled = off || !(st.open.length || st.focus.length);
+  }
+  /* Make `x` the selection: { sel } a node, { op } a method or { model }; its tables get the focus. */
+  function pick(x) {
+    reset();
+    Object.assign(st, x);
+    redraw({ open: st.open, focus: Model.concerns(data, x) }, st.op ? "c:" + st.op.split(".")[0] : st.sel);
+    syncSchemas();
   }
   function clearMarks() {
     svg.classList.remove("tracing");
@@ -103,29 +156,28 @@
   }
   function remark() {
     clearMarks();
-    if (st.op) {
-      const m = Layout.marks(data, st.op);
+    const m = Layout.marked(data, graph, st);
+    if (st.op || m.nodes.length) {
       svg.classList.add("tracing");
       for (const id of m.nodes) { const n = drawn.nodeEls.get(id); if (n) n.classList.add("hi"); }
       for (const k of m.edges) { const e = drawn.edgeEls.get(k); if (e) e.classList.add("hi"); }
-      for (const meth of m.methods) for (const r of drawn.rowEls.get(meth) || []) r.classList.add("hi");
+    }
+    if (st.op) {
+      for (const meth of Layout.marks(data, st.op).methods) for (const r of drawn.rowEls.get(meth) || []) r.classList.add("hi");
       for (const a of document.querySelectorAll(`.list a[data-op="${CSS.escape(st.op)}"]`)) a.classList.add("on");
-    } else if (st.hiNodes) {
-      if (st.hiNodes.size) svg.classList.add("tracing");
-      for (const id of st.hiNodes) { const n = drawn.nodeEls.get(id); if (n) n.classList.add("hi"); }
-      for (const k of st.hiEdges || []) { const e = drawn.edgeEls.get(k); if (e) e.classList.add("hi"); }
     }
     if (st.sel) { const n = drawn.nodeEls.get(st.sel); if (n) n.classList.add("sel"); }
     mini.draw(st.placed.pos, st.sizes, st.placed.bounds, st.sel, st.looks);
   }
-  function reset() { st.op = null; st.sel = null; st.hiNodes = null; st.hiEdges = null; }
+  function reset() { st.op = null; st.sel = null; st.model = null; }
 
   // ---------- roles, tables and APIs that a person shows or hides ----------
   function setHidden(groups) {
     st.hidden = groups;
-    graph = Model.shown(whole, groups);
+    graph = current();
     list($("search").value);
     syncLegend();
+    syncSchemas();
     rebuild(true);
   }
   /* The choice of the person; the page keeps it. A detail of something that is now hidden closes. */
@@ -163,8 +215,7 @@
     const ch = Model.chainOf(data, op);
     if (!ch) return;
     const shown = reveal("c:" + op.split(".")[0]);
-    reset(); st.op = op;
-    remark();
+    pick({ op });
     if (shown) focusNode("c:" + op.split(".")[0]);
     const away = Layout.hiddenSteps(data, op, st.hidden);
     history.replaceState(null, "", "#o=" + encodeURIComponent(op));
@@ -183,8 +234,8 @@
   }
   function select(id) {
     if (id.startsWith("c:")) return showComponent(id.slice(2));
-    reset(); st.sel = id;
-    remark();
+    if (id.startsWith("s:")) return schemasTo(Model.press(whole, st, id.slice(2)), id);
+    pick({ sel: id });
     if (id.startsWith("t:")) {
       const t = id.slice(2), links = data.data_links.filter((d) => (d.schema ? d.schema + "." + d.table : d.table) === t);
       detail(`<h2>${esc(t)}</h2><p>Table${tableHref(t) ? ` · <a href="${esc(tableHref(t))}">open in the data-store view</a>` : ""}</p>
@@ -206,10 +257,7 @@
     const comp = data.components.find((x) => x.name === name);
     if (!comp) return;
     const shown = reveal("c:" + name);
-    reset(); st.sel = "c:" + name;
-    const users = Layout.consumers(data, name);
-    st.hiNodes = new Set(users.nodes); st.hiEdges = new Set(users.edges);
-    remark();
+    pick({ sel: "c:" + name });
     if (shown) focusNode("c:" + name);
     history.replaceState(null, "", "#c=" + encodeURIComponent(name));
     const out = data.calls.filter((k) => k.from_component === name), inc = data.calls.filter((k) => k.to_component === name);
@@ -230,15 +278,8 @@
   function showModel(name) {
     const m = models.find((x) => x.name === name);
     if (!m) return;
-    reset();
+    pick({ model: name });
     history.replaceState(null, "", "#m=" + encodeURIComponent(name));
-    const users = new Set(m.exchanged.map((e) => "c:" + e.method.split(".")[0]));
-    const tableOf = (x) => (x && x.entity && x.table ? "t:" + (x.schema ? x.schema + "." + x.table : x.table) : null);
-    for (const x of [m, ...data.model_links.filter((l) => l.model === name).map((l) => models.find((e) => e.name === l.entity))]) {
-      const t = tableOf(x); if (t) users.add(t);
-    }
-    st.hiNodes = users;
-    remark();
     const links = data.model_links.filter((l) => l.model === name || l.entity === name);
     const t = m.entity && m.table ? (m.schema ? m.schema + "." + m.table : m.table) : null;
     const rows = m.kind === "enum"
@@ -265,8 +306,9 @@
     for (const a of d.querySelectorAll("a[data-c]")) a.onclick = (ev) => { ev.preventDefault(); showComponent(a.dataset.c); };
     for (const a of d.querySelectorAll("a[data-op]")) a.onclick = (ev) => { ev.preventDefault(); trace(a.dataset.op); };
     for (const a of d.querySelectorAll("a[data-m]")) a.onclick = (ev) => { ev.preventDefault(); showModel(a.dataset.m); };
+    sightAll();
   }
-  function clearAll() { reset(); remark(); $("detail").hidden = true; history.replaceState(null, "", "#"); }
+  function clearAll() { pick({}); $("detail").hidden = true; history.replaceState(null, "", "#"); }
 
   // ---------- sidebar ----------
   function list(q) {
@@ -277,14 +319,12 @@
       const ms = models.filter((m) => m.role === role && (hit(m.name) || m.properties.some((p) => hit(p.name))));
       if (ms.length) html += `<h3>Models · ${esc(role)}</h3>` + ms.map((m) => `<a href="#m=${esc(m.name)}" data-m="${esc(m.name)}">${esc(m.name)} <span class="sub">${m.kind === "enum" ? m.members.length + " members" : m.properties.length + " properties"}</span></a>`).join("");
     }
-    const tables = [...new Set(data.data_links.map((d) => d.schema ? d.schema + "." + d.table : d.table))].filter(hit).sort();
-    const off = st.hidden.includes("tables");
-    if (tables.length && (q || !off)) html += `<h3>Tables${off ? " (hidden)" : ""}</h3>` + tables.map((t) => `<a href="#" data-t="${esc(t)}">${esc(t)}</a>`).join("");
+    html += Layout.tablesHtml(data, q, st.hidden);
     $("list").innerHTML = html || `<p class="hint" style="position:static;padding:8px 12px">No match.</p>`;
     for (const a of $("list").querySelectorAll("a[data-op]")) a.onclick = (ev) => { ev.preventDefault(); trace(a.dataset.op); };
     for (const a of $("list").querySelectorAll("a[data-c]")) a.onclick = (ev) => { ev.preventDefault(); showComponent(a.dataset.c); focusNode("c:" + a.dataset.c); };
     for (const a of $("list").querySelectorAll("a[data-m]")) a.onclick = (ev) => { ev.preventDefault(); showModel(a.dataset.m); };
-    for (const a of $("list").querySelectorAll("a[data-t]")) a.onclick = (ev) => { ev.preventDefault(); if (reveal("t:" + a.dataset.t)) focusNode("t:" + a.dataset.t); select("t:" + a.dataset.t); };
+    for (const a of $("list").querySelectorAll("a[data-t]")) a.onclick = (ev) => { ev.preventDefault(); const shown = reveal("t:" + a.dataset.t); select("t:" + a.dataset.t); if (shown) focusNode("t:" + a.dataset.t); };
   }
 
   // ---------- header controls ----------
@@ -335,7 +375,10 @@
     $("role-legend").append(row);
   }
   $("show-all").onclick = () => choose([]);
+  $("schemas-open").onclick = () => schemasTo({ open: Model.schemas(whole), focus: st.focus });
+  $("schemas-close").onclick = () => schemasTo({ open: [], focus: [] });
   syncLegend();
+  syncSchemas();
   list("");
   rebuild(true);
   const h = decodeURIComponent(location.hash.slice(1));
