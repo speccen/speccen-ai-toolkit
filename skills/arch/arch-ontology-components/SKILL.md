@@ -170,7 +170,25 @@ their edges and its part of the sidebar go away, and the view fits again; "Show 
 back. The page remembers the choice per codebase; the first time, `hidden_roles` counts. A search also
 finds components of hidden roles, and opening one, also with a link, shows its role. The panel of a
 trace says how many steps are hidden. Only the view hides: the counts, the pages and `components.json`
-keep everything. Declared links solid, inferred dashed, certified bold, calls the taxonomy does not
+keep everything.
+
+The tables are grouped per database schema, only in the view. A schema is a cylinder with its name and the number
+of tables that this codebase uses (not all tables of the database); tables without a schema are under
+`(no schema)`. It has three states:
+
+- **Closed** (▶, the start): the cylinder only. All data links of a component to the schema are one line, with the
+  weakest provenance; its tooltip gives the number of tables and the first ten names.
+- **Focused** (▽): the cylinder says for example `3 of 141 tables`, with below it only the tables of the
+  selected component, method, table or model. Other links stay one line to the cylinder. The next selection moves
+  the focus, and Clear trace or `Esc` closes it. "show all" on the cylinder opens the schema.
+- **Open** (▼): all its tables, each with its own lines. The schema stays open until the person closes it.
+
+A click, `Enter` or the space bar opens a closed schema and closes the others; two buttons in the sidebar open and close
+all of them. The zoom does not change, and the cylinder stays in its place. The page remembers the
+schemas that the person opened, per codebase. The sidebar lists the tables per schema, also those that the diagram does not
+show; a search finds them, and a click on one selects it and marks the components that use it.
+
+Declared links solid, inferred dashed, certified bold, calls the taxonomy does not
 allow in red. Three detail levels: **Names** (the component only), **Contract** (the default: one
 row per service contract method) and **Signatures** (one row per full signature; a box widens up
 to 460 px and cuts a longer line, with the full text on hover); the view remembers the level and
@@ -183,7 +201,7 @@ contract method — overloads each have a row — or "no contract methods". Sear
 whose name or method name matches, and marks the matching methods. Click a method to trace its
 chain (from `method_chains`) — at Contract and Signatures the reached methods are marked in their
 boxes; click a box for its details, which list its service contract, and to mark the components
-that call it (its consumers) with the edges from them. Link to a component with `#c=<Name>`, a
+that call it (its consumers) and the tables it uses, with their edges. Link to a component with `#c=<Name>`, a
 method or operation with `#o=<Component>.<Method>` or a model with `#m=<Name>`. A model opens its properties, attributes, entity and table, and highlights the
 components that exchange it; an operation's panel lists the models it takes and returns. A table opens the
 data store's own `view.html#t=<schema>.<table>`. Its source is the `viewer/` folder;

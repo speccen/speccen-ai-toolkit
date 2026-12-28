@@ -176,6 +176,7 @@ type: Index
 - [A call through `Lazy<T>` has a record in the components layer, and rules in the behaviour layer](./decisions/2026-12-28.calls_through_lazy_have_a_record.md) — active
 - [A person leaves sources out with a glob; a private nested class is no target outside its class](./decisions/2026-12-28.sources_left_out_by_pattern.md) — active
 - [The view can hide roles; the taxonomy gives the start value](./decisions/2026-12-28.roles_hidden_in_the_view.md) — active
+- [The components view groups the tables per schema: closed, focused or open](./decisions/2026-12-28.tables_grouped_per_schema_in_the_view.md) — active
 - [The commands write each file of a layer with LF, on each computer](./decisions/2026-12-25.layer_files_have_lf.md) — active
 
 ## Lessons learned

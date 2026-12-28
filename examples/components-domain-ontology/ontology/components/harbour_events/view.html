@@ -38,6 +38,7 @@ button:hover { border-color:var(--accent); }
 .list details.comp > summary::before { content:"\25B8"; color:var(--mute); width:10px; flex:none; }
 .list details.comp[open] > summary::before { content:"\25BE"; }
 .list details.comp > summary a { display:inline; flex:1; min-width:0; padding:0; }
+.list details.comp > summary .schema { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .list details.comp > summary .sub { font-size:12px; }
 .list a.meth { padding-left:30px; font-size:12px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .list a.meth.hit { font-weight:600; color:var(--accent); }
@@ -48,8 +49,8 @@ button:hover { border-color:var(--accent); }
 .legend label .sub { margin-left:auto; color:var(--mute); }
 .legend label.off { color:var(--mute); }
 .legend label.off .swatch { opacity:.35; }
-#show-all { margin-top:6px; font-size:12px; }
-#show-all:disabled { opacity:.5; cursor:default; }
+.block > button { margin-top:6px; font-size:12px; }
+.block > button:disabled { opacity:.5; cursor:default; }
 .ln { display:inline-block; width:26px; height:0; border-top:2px solid var(--mute); margin-right:6px; vertical-align:middle; }
 .ln.inferred { border-top-style:dashed; }
 .ln.certified { border-top:3px solid var(--ok); }
@@ -66,12 +67,17 @@ button:hover { border-color:var(--accent); }
 .node.table rect { fill:var(--role-fill); }
 .node.api rect { fill:color-mix(in srgb, var(--ok) 8%, var(--box)); }
 .node.styled rect { fill:var(--role-fill); }
-.node.styled text, .node.table text { fill:var(--role-ink); }
-.node.styled .sub, .node.table .sub { fill:var(--role-ink); opacity:.8; }
+.node .cyl { fill:var(--role-fill); stroke:var(--line); stroke-width:1.2; }
+.node ellipse.cyl { stroke:var(--role-ink); stroke-opacity:.6; }
+.all { cursor:pointer; }
+.all text { fill:#FFFFFF; font-size:11px; text-decoration:underline; }
+svg.lod-low .all { display:none; }
+.node.styled text, .node.table text, .node.schema text { fill:var(--role-ink); }
+.node.styled .sub, .node.table .sub, .node.schema .sub { fill:var(--role-ink); opacity:.8; }
 .node.styled .row.hi { fill:var(--role-ink); font-weight:700; text-decoration:underline; }
 .swatch { display:inline-block; width:22px; height:12px; border-radius:3px; margin-right:6px; vertical-align:middle; border:1px solid var(--line); }
-.node.sel rect { stroke:var(--accent); stroke-width:2.4; }
-.node.hi rect { stroke:var(--hi); stroke-width:2.4; }
+.node.sel rect, .node.sel .cyl { stroke:var(--accent); stroke-width:2.4; }
+.node.hi rect, .node.hi .cyl { stroke:var(--hi); stroke-width:2.4; }
 .edge { fill:none; stroke:var(--mute); stroke-width:1.4; opacity:.75; }
 .edge.inferred { stroke-dasharray:6 4; }
 .edge.certified { stroke:var(--ok); stroke-width:2.6; }
@@ -139,6 +145,8 @@ a { color:var(--accent); }
       <h2>Roles</h2>
       <div class="legend" id="role-legend" role="group" aria-label="Show or hide the roles, the tables and the APIs"></div>
       <button id="show-all" type="button">Show all</button>
+      <button id="schemas-open" type="button">Open all schemas</button>
+      <button id="schemas-close" type="button">Close all schemas</button>
     </div>
     <div class="block">
       <h2>Legend</h2>
@@ -148,11 +156,12 @@ a { color:var(--accent); }
         <span><i class="ln certified"></i>certified — confirmed by a person</span>
         <span><i class="ln bad"></i>a call the taxonomy does not allow</span>
         <span>Click a method to trace it, a box to see its consumers and details, a model for its properties.</span>
+        <span>A cylinder is a database schema: ▶ closed, ▽ only the tables of the selection, ▼ all tables. Click it to open or close it.</span>
       </div>
     </div>
   </aside>
   <section class="stage" id="stage" aria-label="Diagram">
-    <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Components by role and the tables and APIs they reach"></svg>
+    <svg id="map" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Components by role and the tables and APIs they reach"></svg>
     <div class="zoom">
       <button id="zout" type="button" aria-label="Zoom out">−</button>
       <span class="pct" id="pct">100%</span>
@@ -191,7 +200,7 @@ const Core = (() => {
 })();
 
 "use strict";
-/* model.js: components.json → columns of nodes and aggregated edges, and the groups that a person shows or hides:
+/* model.js: components.json → columns of nodes and aggregated edges, the schemas of the tables, and the groups that a person shows or hides:
    "role:<name>" for each role, "tables" and "apis". */
 const Model = (() => {
   const prov = (p) => (p === "certified" ? 3 : p === "declared" ? 2 : 1);
@@ -203,7 +212,8 @@ const Model = (() => {
         sub: c.operations.length ? c.operations.length + " operations" : "", ref: c, unclassified: role === "unclassified" })) });
     }
     const tables = [...new Set(data.data_links.map((d) => d.schema ? d.schema + "." + d.table : d.table))].sort();
-    if (tables.length) cols.push({ group: "tables", title: "Tables", nodes: tables.map((t) => ({ id: "t:" + t, kind: "table", label: t,
+    const schemaOf = new Map(data.data_links.map((d) => [d.schema ? d.schema + "." + d.table : d.table, d.schema || ""]));
+    if (tables.length) cols.push({ group: "tables", title: "Tables", nodes: tables.map((t) => ({ id: "t:" + t, kind: "table", label: t, schema: schemaOf.get(t),
       sub: data.data_links.filter((d) => (d.schema ? d.schema + "." + d.table : d.table) === t).map((d) => d.match).filter(Boolean)[0] || "" })) });
     const apis = [...new Set(data.api_links.map((a) => a.api))].sort();
     if (apis.length) cols.push({ group: "apis", title: "External APIs", nodes: apis.map((a) => ({ id: "a:" + a, kind: "api", label: a,
@@ -228,9 +238,67 @@ const Model = (() => {
     const ids = new Set(cols.flatMap((c) => c.nodes.map((n) => n.id)));
     return { cols, edges: graph.edges.filter((e) => ids.has(e.from) && ids.has(e.to)) };
   }
+  /* The graph with one node per schema in front of its tables. `state` has the schemas that a person opened (`open`) and the
+     tables that the selection concerns (`focus`). A schema is open (all its tables), focused (only those tables) or closed.
+     The edges to the tables that are not shown are one edge per component to the schema; `stand` has the schema node that
+     stands for each of these tables. */
+  function grouped(graph, state) {
+    const stand = {}, names = {};
+    const cols = graph.cols.map((col) => {
+      if (col.group !== "tables") return col;
+      const schemas = new Map();
+      for (const n of col.nodes) schemas.set(n.schema, [...(schemas.get(n.schema) || []), n]);
+      const nodes = [...schemas].map(([schema, tables]) => {
+        const id = "s:" + schema, label = schema || "(no schema)", total = tables.length;
+        const open = state.open.includes(schema), focus = tables.filter((t) => state.focus.includes(t.id)), show = open ? tables : focus;
+        for (const t of tables) if (!show.includes(t)) stand[t.id] = id;
+        names[id] = label;
+        return [{ id, kind: "schema", schema, label, total, state: open ? "open" : focus.length ? "focused" : "closed",
+          sub: (open || !focus.length ? "" : focus.length + " of ") + total + (total === 1 ? " table" : " tables") }, ...show.map((t) => ({ ...t, inside: id }))];
+      }).sort((a, b) => (a[0].label < b[0].label ? -1 : 1));
+      return { ...col, count: col.nodes.length, nodes: nodes.flat() };
+    });
+    const edges = [], joined = new Map();
+    for (const e of graph.edges) {
+      const to = stand[e.to], k = e.from + ">" + to, all = joined.get(k);
+      if (!to) edges.push(e);
+      else if (!all) { joined.set(k, { ...e, to, label: names[to], items: [...e.items], tables: [e.to] }); edges.push(joined.get(k)); }
+      else {
+        if (prov(e.prov) < prov(all.prov)) all.prov = e.prov;
+        all.bad = all.bad || e.bad;
+        all.items.push(...e.items);
+        all.tables.push(e.to);
+      }
+    }
+    return { cols, edges, stand };
+  }
+  /* The schemas of the tables in a graph, in order. */
+  const tablesOf = (graph) => (graph.cols.find((c) => c.group === "tables") || { nodes: [] }).nodes;
+  const schemas = (graph) => [...new Set(tablesOf(graph).map((t) => t.schema))].sort();
+  /* The state after a press on a schema: a closed one opens, an open or a focused one closes. */
+  function press(graph, state, schema) {
+    const mine = tablesOf(graph).filter((t) => t.schema === schema).map((t) => t.id);
+    if (!state.open.includes(schema) && !state.focus.some((t) => mine.includes(t))) return openSchema(state, schema);
+    return { open: state.open.filter((s) => s !== schema), focus: state.focus.filter((t) => !mine.includes(t)) };
+  }
+  const openSchema = (state, schema) => ({ open: state.open.includes(schema) ? state.open : [...state.open, schema], focus: state.focus });
+  /* The tables that a selection concerns, as node ids: those of a component, of the chain of a method (`op`), of a model, or
+     the table itself. */
+  function concerns(data, x) {
+    const id = (d) => "t:" + (d.schema ? d.schema + "." + d.table : d.table);
+    if (x.op) { const t = trace(data, x.op); return t ? [...t.nodes].filter((n) => n.startsWith("t:")) : []; }
+    if (x.model) {
+      const names = [x.model, ...data.model_links.filter((l) => l.model === x.model).map((l) => l.entity)];
+      const linked = new Set(data.data_links.map(id));
+      return [...new Set(data.models.filter((m) => names.includes(m.name) && m.entity && m.table).map(id))].filter((t) => linked.has(t));
+    }
+    if (!x.sel) return [];
+    if (x.sel.startsWith("t:")) return [x.sel];
+    return [...new Set(data.data_links.filter((d) => "c:" + d.component === x.sel).map(id))];
+  }
   /* The group of a node id; null for a component that is not in the data. */
   function groupOf(data, id) {
-    if (id.startsWith("t:")) return "tables";
+    if (id.startsWith("t:") || id.startsWith("s:")) return "tables";
     if (id.startsWith("a:")) return "apis";
     const c = data.components.find((x) => "c:" + x.name === id);
     return c ? "role:" + c.role : null;
@@ -242,6 +310,8 @@ const Model = (() => {
     const first = Array.isArray(kept) ? kept : (data.hidden_roles || []).map((r) => "role:" + r);
     return all.filter((g) => first.includes(g));
   }
+  /* The schemas that are open when the page opens: those that the person opened before and that still exist. */
+  const firstOpen = (graph, kept) => schemas(graph).filter((s) => Array.isArray(kept) && kept.includes(s));
   /* The node ids and edge keys of one method's chain. */
   function trace(data, op) {
     const chain = chainOf(data, op);
@@ -261,13 +331,13 @@ const Model = (() => {
     const all = data.method_chains || data.chains || {};
     return Object.prototype.hasOwnProperty.call(all, key) ? all[key] : null;
   }
-  return { build, shown, groupOf, firstHidden, trace, chainOf };
+  return { build, shown, grouped, schemas, press, openSchema, concerns, groupOf, firstHidden, firstOpen, trace, chainOf };
 })();
 
 "use strict";
 /* layout.js: box content and sizes per detail level, positions, cut text and trace marks — no DOM. */
 const Layout = (() => {
-  const W = 210, H = 46, ROW = 18, MAX = 460, PADX = 12, CH = 7, GAPX = 120, GAPY = 14, TOP = 50, LEFT = 30;
+  const W = 210, H = 46, ROW = 18, MAX = 460, PADX = 12, CH = 7, GAPX = 120, GAPY = 14, TOP = 50, LEFT = 30, LID = 7, INDENT = 16;
   const LEVELS = ["names", "contract", "signatures"];
   /* The text cut to fit a box of px pixels, ending in "…" when cut. */
   function cut(text, px) {
@@ -286,6 +356,8 @@ const Layout = (() => {
       const rows = rowsOf(n, level);
       const longest = Math.max(0, ...rows.map((r) => r.full.length));
       const w = level === "signatures" && rows.length ? Math.min(MAX, Math.max(W, longest * CH + 2 * PADX)) : W;
+      if (n.kind === "schema") { out[n.id] = { w: W, h: H + 2 * LID, rows: [] }; continue; }
+      if (n.inside) { out[n.id] = { w: W - INDENT, h: H, rows: [] }; continue; }
       out[n.id] = { w, h: H + rows.length * ROW, rows: rows.map((r) => ({ text: cut(r.full, w), full: r.full, method: r.method })) };
     }
     return out;
@@ -299,15 +371,24 @@ const Layout = (() => {
       let y = TOP, width = W;
       for (const n of col.nodes) {
         const b = boxes[n.id] || { w: W, h: H };
-        pos[n.id] = { x, y };
+        pos[n.id] = { x: n.inside ? x + INDENT : x, y };
         y += b.h + GAPY;
         width = Math.max(width, b.w);
       }
-      cols.push({ title: col.title, count: col.nodes.length, x, w: width });
+      cols.push({ title: col.title, count: col.count === undefined ? col.nodes.length : col.count, x, w: width });
       height = Math.max(height, y);
       x += width + GAPX;
     }
     return { pos, cols, bounds: { x: 0, y: 0, w: Math.max(W, x - GAPX + LEFT), h: height + 20 } };
+  }
+  /* The arrow of a schema: closed, open, or focused on some of its tables. */
+  const ARROWS = { closed: "▶", focused: "▽", open: "▼" };
+  /* The tooltip of an edge; for an edge to a schema, also the number of tables and the first ten names. */
+  function edgeTitle(e) {
+    const name = e.from.slice(2) + " → " + (e.tables ? e.label : e.to.slice(2)) + " (" + e.prov + (e.bad ? ", not allowed" : "") + ")";
+    if (!e.tables) return name;
+    const n = e.tables.length, first = e.items.map((d) => d.table).filter((t, i, all) => all.indexOf(t) === i).slice(0, 10);
+    return name + ", " + n + (n === 1 ? " table: " : " tables: ") + first.join(", ") + (n > 10 ? " and " + (n - 10) + " more" : "");
   }
   /* The nodes, edges and methods one method's chain reaches. */
   function marks(data, op) {
@@ -320,6 +401,48 @@ const Layout = (() => {
   function consumers(data, name) {
     const from = [...new Set(data.calls.filter((c) => c.to_component === name && c.from_component !== name).map((c) => c.from_component))].sort();
     return { nodes: from.map((f) => "c:" + f), edges: from.map((f) => "c:" + f + ">c:" + name) };
+  }
+  /* The nodes and edges to mark for a selection in a grouped graph: the chain of a method; the consumers of a component and its
+     tables; the components that use a table; the components that exchange a model, and its table. The schema of a marked table
+     is marked too, and it stands for a table that is not shown. */
+  function marked(data, graph, x) {
+    const tables = Model.concerns(data, x);
+    let nodes = [...tables], edges = [];
+    if (x.op) ({ nodes, edges } = marks(data, x.op));
+    else if (x.model) nodes.push(...((data.models.find((m) => m.name === x.model) || {}).exchanged || []).map((e) => "c:" + e.method.split(".")[0]));
+    else if (x.sel && x.sel.startsWith("t:")) {
+      const users = data.data_links.filter((d) => "t:" + (d.schema ? d.schema + "." + d.table : d.table) === x.sel).map((d) => "c:" + d.component);
+      nodes = users;
+      edges = users.map((u) => u + ">" + x.sel);
+    } else if (x.sel && x.sel.startsWith("c:")) {
+      const users = consumers(data, x.sel.slice(2));
+      nodes.push(...users.nodes);
+      edges = [...users.edges, ...tables.map((t) => x.sel + ">" + t)];
+    }
+    const at = (id) => graph.stand[id] || id;
+    const inside = new Map(graph.cols.flatMap((c) => c.nodes.filter((n) => n.inside).map((n) => [n.id, n.inside])));
+    nodes = [...nodes.map(at), ...tables.map((t) => inside.get(t) || at(t))];
+    edges = edges.map((k) => { const i = k.indexOf(">"); return k.slice(0, i) + ">" + at(k.slice(i + 1)); });
+    return { nodes: [...new Set(nodes)].sort(), edges: [...new Set(edges)].sort() };
+  }
+  /* The view after a box moved from `before` to `after` in the diagram: the box keeps its place on the screen, and is then moved
+     only as far as necessary to be in sight. The zoom does not change. `before` is null for a box that was not shown. */
+  function keep(view, stage, before, after, box) {
+    const EDGE = 20, k = view.k;
+    let x = view.x + (before ? (before.x - after.x) * k : 0), y = view.y + (before ? (before.y - after.y) * k : 0);
+    const into = (v, at, size, room) => {  // a box that is larger than the stage has to fill it
+      const a = EDGE - at * k, b = room - EDGE - (at + size) * k;
+      return Core.clamp(v, Math.min(a, b), Math.max(a, b));
+    };
+    return { x: into(x, after.x, box.w, stage.w), y: into(y, after.y, box.h, stage.h), k };
+  }
+  /* The box to bring in sight for a selection: `box` together with the `others`, on each axis where they fit in the stage. */
+  function around(box, others, stage, k) {
+    const all = [box, ...others], room = { w: stage.w - 40, h: stage.h - 40 };
+    const x = Math.min(...all.map((b) => b.x)), y = Math.min(...all.map((b) => b.y));
+    const w = Math.max(...all.map((b) => b.x + b.w)) - x, h = Math.max(...all.map((b) => b.y + b.h)) - y;
+    const wide = w * k <= room.w, high = h * k <= room.h;
+    return { x: wide ? x : box.x, y: high ? y : box.y, w: wide ? w : box.w, h: high ? h : box.h };
   }
   /* The steps of one method's chain that are in hidden groups: their number, and the names of these groups. A step is a
      method, a table or an API that the chain reaches. */
@@ -359,6 +482,27 @@ const Layout = (() => {
         : `<p class="none">no contract methods</p>`)
       + `</details>`).join("")).join("");
   }
+  /* The tables of the sidebar per schema, in order; `q` filters on the full name. Hidden tables are listed only for a search. */
+  function tableGroups(data, q, hidden) {
+    const off = hidden.includes("tables"), find = (q || "").toLowerCase(), groups = new Map();
+    if (off && !find) return [];
+    for (const d of data.data_links) {
+      const schema = d.schema || "", key = d.schema ? d.schema + "." + d.table : d.table;
+      if (!key.toLowerCase().includes(find)) continue;
+      if (!groups.has(schema)) groups.set(schema, new Map());
+      groups.get(schema).set(key, d.table);
+    }
+    return [...groups].map(([schema, tables]) => ({ schema, label: schema || "(no schema)", hidden: off, tables: [...tables].map(([key, name]) => ({ key, name })).sort((a, b) => (a.key < b.key ? -1 : 1)) }))
+      .sort((a, b) => (a.label < b.label ? -1 : 1));
+  }
+  /* The same as HTML; the groups are open for a search only. */
+  function tablesHtml(data, q, hidden) {
+    const esc = Core.esc, groups = tableGroups(data, q, hidden);
+    if (!groups.length) return "";
+    return `<h3>Tables${groups[0].hidden ? " (hidden)" : ""}</h3>` + groups.map((g) =>
+      `<details class="comp"${q ? " open" : ""}><summary><span class="schema">${esc(g.label)}</span> <span class="sub">${g.tables.length}</span></summary>`
+      + g.tables.map((t) => `<a class="meth" href="#" data-t="${esc(t.key)}" title="${esc(t.key)}">${esc(t.name)}</a>`).join("") + `</details>`).join("");
+  }
   const DATA_FILL = "#4472C4", HEX = /^#[0-9A-Fa-f]{6}$/;
   /* Black or white, whichever has the higher contrast with fill (WCAG relative luminance); null for no colour. */
   function ink(fill) {
@@ -367,9 +511,10 @@ const Layout = (() => {
     const l = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
     return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#FFFFFF";
   }
-  /* Fill, text colour and shape of a node: tables are boxes in DATA_FILL; a component takes its role's style. */
+  /* Fill, text colour and shape of a node: tables are boxes in DATA_FILL, and a schema is a cylinder in the same colour; a component takes its role's style. */
   function look(node, data) {
     if (node.kind === "table") return { fill: DATA_FILL, ink: ink(DATA_FILL), shape: "box" };
+    if (node.kind === "schema") return { fill: DATA_FILL, ink: ink(DATA_FILL), shape: "cylinder" };
     const style = node.kind === "component" && node.ref && ((data && data.role_styles) || {})[node.ref.role];
     const fill = style && ink(style.fill) ? style.fill : null;
     return { fill, ink: fill && ink(fill), shape: "box" };
@@ -385,11 +530,11 @@ const Layout = (() => {
     if (apis) out.push({ group: "apis", label: "External APIs", fill: null, shape: "box", count: apis });
     return out;
   }
-  return { W, H, ROW, MAX, LEVELS, DATA_FILL, sizes, cut, place, marks, ink, look, legend, hiddenSteps, consumers, contractList, paneHtml };
+  return { W, H, ROW, MAX, LID, LEVELS, ARROWS, edgeTitle, DATA_FILL, sizes, cut, place, marks, ink, look, legend, marked, keep, around, hiddenSteps, consumers, contractList, paneHtml, tableGroups, tablesHtml };
 })();
 
 "use strict";
-/* draw.js: columns of content-sized boxes and curved edges in one SVG; knows geometry, not interaction. */
+/* draw.js: columns of content-sized boxes, a cylinder for each schema, and curved edges in one SVG; knows geometry, not interaction. */
 const Draw = (() => {
   const el = Core.svg;
   function path(a, wa, b, wb) {
@@ -400,7 +545,18 @@ const Draw = (() => {
     const dx = Math.max(40, Math.abs(x2 - x1) / 2) * (forward ? 1 : -1);
     return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
   }
-  function render(svg, graph, sizes, placed, onNode, data) {
+  /* The shape of a schema: the body of a cylinder and its lid. */
+  function cylinder(g, w, h) {
+    const r = Layout.LID, x = w / 2;
+    el("path", { d: `M0,${r} V${h - r} A${x},${r} 0 0 0 ${w},${h - r} V${r}`, class: "cyl" }, g);
+    el("ellipse", { cx: x, cy: r, rx: x, ry: r, class: "cyl" }, g);
+  }
+  /* Call `act` on a click, Enter or Space. */
+  function button(g, act) {
+    g.addEventListener("click", (ev) => { ev.stopPropagation(); if (ev.detail < 2) act(); });  // a double click is one press
+    g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); act(); } });
+  }
+  function render(svg, graph, sizes, placed, onNode, data, onAll) {
     svg.textContent = "";
     const root = el("g", { id: "root" }, svg);
     for (const c of placed.cols) el("text", { x: c.x + c.w / 2, y: 32, class: "colhead" }, root, c.title + " (" + c.count + ")");
@@ -409,29 +565,35 @@ const Draw = (() => {
       const a = placed.pos[e.from], b = placed.pos[e.to];
       if (!a || !b) continue;
       const p = el("path", { d: path(a, sizes[e.from].w, b, sizes[e.to].w), class: "edge " + e.prov + (e.bad ? " bad" : "") }, root);
-      el("title", {}, p, e.from.slice(2) + " → " + e.to.slice(2) + " (" + e.prov + (e.bad ? ", not allowed" : "") + ")");
+      el("title", {}, p, Layout.edgeTitle(e));
       edgeEls.set(e.from + ">" + e.to, p);
     }
     const nodeEls = new Map(), rowEls = new Map();
     for (const col of graph.cols) for (const n of col.nodes) {
       const p = placed.pos[n.id], b = sizes[n.id];
       const look = Layout.look(n, data);
+      const schema = n.kind === "schema", down = schema ? Layout.LID + 5 : 0, name = schema ? Layout.ARROWS[n.state] + " " + n.label : n.label;
       const styled = look.fill && n.kind === "component";
-      const g = el("g", { class: "node " + n.kind + (n.unclassified ? " unclassified" : "") + (styled ? " styled" : ""), transform: `translate(${p.x},${p.y})`, tabindex: "0" }, root);
+      const g = el("g", { class: "node " + n.kind + (n.unclassified ? " unclassified" : "") + (styled ? " styled" : ""), transform: `translate(${p.x},${p.y})`, tabindex: "0", role: "button",
+        ...(schema ? { "aria-expanded": String(n.state !== "closed"), "aria-label": "schema " + n.label + ", " + n.sub } : {}) }, root);
       if (look.fill) { g.style.setProperty("--role-fill", look.fill); g.style.setProperty("--role-ink", look.ink); }
-      el("rect", { width: b.w, height: b.h }, g);
-      el("text", { x: 10, y: 19, class: "name" }, g, Layout.cut(n.label, b.w));
-      el("text", { x: 10, y: 35, class: "sub" }, g, n.sub);
+      if (look.shape === "cylinder") cylinder(g, b.w, b.h); else el("rect", { width: b.w, height: b.h }, g);
+      el("text", { x: 10, y: 19 + down, class: "name" }, g, Layout.cut(name, b.w));
+      el("text", { x: 10, y: 35 + down, class: "sub" }, g, n.sub);
       b.rows.forEach((r, i) => {
         const t = el("text", { x: 14, y: Layout.H + i * Layout.ROW + 8, class: "row" }, g, r.text);
         el("title", {}, t, r.full);
         if (!rowEls.has(r.method)) rowEls.set(r.method, []);
         rowEls.get(r.method).push(t);
       });
-      el("text", { x: b.w / 2, y: b.h / 2 + 6, class: "biglabel", "text-anchor": "middle" }, g, Layout.cut(n.label, b.w));
-      el("title", {}, g, n.label);
-      g.addEventListener("click", (ev) => { ev.stopPropagation(); onNode(n.id); });
-      g.addEventListener("keydown", (ev) => { if (ev.key === "Enter") onNode(n.id); });
+      el("text", { x: b.w / 2, y: b.h / 2 + 6 + down / 2, class: "biglabel", "text-anchor": "middle" }, g, Layout.cut(name, b.w));
+      el("title", {}, g, schema ? n.label + ": " + n.total + (n.total === 1 ? " table" : " tables") + " that this codebase uses, not all tables of the database" : n.label);
+      button(g, () => onNode(n.id));
+      if (n.state === "focused") {  // next to the cylinder and not in it: a button has no button inside
+        const all = el("g", { class: "all", "data-schema": n.id, transform: `translate(${p.x},${p.y})`, tabindex: "0", role: "button", "aria-label": `show all ${n.total} tables of ${n.label}` }, root);
+        el("text", { x: b.w - 10, y: 35 + down, "text-anchor": "end" }, all, "show all");
+        button(all, () => onAll(n.id));
+      }
       nodeEls.set(n.id, g);
     }
     return { root, nodeEls, edgeEls, rowEls };
@@ -484,7 +646,7 @@ const Minimap = (() => {
 })();
 
 "use strict";
-/* app.js: state, wiring and interaction — levels, hidden roles, zoom and pan, minimap, sidebar, trace, details,
+/* app.js: state, wiring and interaction — levels, hidden roles, open and focused schemas, zoom and pan, minimap, sidebar, trace, details,
    consumer highlight, deep link #c=<component>, #o=<Component.Method> or #m=<model>. */
 (() => {
   const data = JSON.parse(document.getElementById("components-data").textContent);
@@ -496,8 +658,10 @@ const Minimap = (() => {
   const store = Core.store(data.codebase);
   const models = data.models || [];
   const st = { level: Layout.LEVELS.includes(store.get("level")) ? store.get("level") : "contract",
-               hidden: Model.firstHidden(data, store.get("hidden")), view: { x: 0, y: 0, k: 1 }, placed: null, sizes: {}, sel: null, op: null };
-  let drawn = null, graph = Model.shown(whole, st.hidden);
+               hidden: Model.firstHidden(data, store.get("hidden")), view: { x: 0, y: 0, k: 1 }, placed: null, sizes: {}, sel: null, op: null, model: null,
+               open: Model.firstOpen(whole, store.get("open")), focus: [] };
+  const current = () => Model.grouped(Model.shown(whole, st.hidden), st);
+  let drawn = null, graph = current();
 
   $("title").textContent = data.codebase;
   document.title = data.codebase + " — components";
@@ -549,7 +713,7 @@ const Minimap = (() => {
   }, { passive: false });
   let drag = null;
   svg.addEventListener("pointerdown", (ev) => {
-    if (ev.button !== 0 || ev.target.closest(".node")) return;
+    if (ev.button !== 0 || ev.target.closest(".node, .all")) return;
     drag = { sx: ev.clientX, sy: ev.clientY, vx: st.view.x, vy: st.view.y };
     svg.setPointerCapture(ev.pointerId); svg.classList.add("drag");
   });
@@ -562,22 +726,73 @@ const Minimap = (() => {
   svg.addEventListener("pointerup", endDrag);
   svg.addEventListener("pointercancel", endDrag);
   svg.addEventListener("dblclick", (ev) => {
-    const g = ev.target.closest(".node");
+    const at = document.elementFromPoint(ev.clientX, ev.clientY), g = at && at.closest(".node, .all");  // the first click may have drawn the boxes again
+    if (g && (!g.dataset.id || g.dataset.id.startsWith("s:"))) return;
     if (g) focusNode(g.dataset.id);
     else { const r = stage.getBoundingClientRect(); zoomAt(ev.clientX - r.left, ev.clientY - r.top, 1.6); }
   });
 
   // ---------- drawing and marks ----------
   function rebuild(refit) {
+    const on = svg.contains(document.activeElement) ? document.activeElement.dataset : {}, held = on.id || on.schema;
     st.sizes = Layout.sizes(graph, st.level);
     st.placed = Layout.place(graph, st.sizes);
-    drawn = Draw.render(svg, graph, st.sizes, st.placed, (id) => select(id), data);
+    drawn = Draw.render(svg, graph, st.sizes, st.placed, (id) => select(id), data, (id) => schemasTo(Model.openSchema(st, id.slice(2)), id));
     st.looks = {};
     for (const col of graph.cols) for (const n of col.nodes) st.looks[n.id] = Layout.look(n, data);
     for (const [id, g] of drawn.nodeEls) g.dataset.id = id;
     for (const b of document.querySelectorAll("[data-level]")) b.setAttribute("aria-pressed", String(b.dataset.level === st.level));
     if (refit) fit(); else applyView();
     remark();
+    const again = held && (drawn.nodeEls.get(held) || drawn.nodeEls.get(graph.stand[held]));
+    if (again) again.focus({ preventScroll: true });
+  }
+  /* Draw the schemas again after a change of `open` or `focus`. The box `id` keeps its place on the screen; without one the view
+     stays, unless no box is left in sight. */
+  function redraw(state, id) {
+    const before = st.placed.pos[id] || null;
+    st.open = state.open; st.focus = state.focus;
+    graph = current();
+    rebuild(false);
+    if (id) return sight(id, before);
+    const v = st.view, s = stageSize(), first = graph.cols.flatMap((c) => c.nodes).find((n) => n.kind === "schema");
+    const seen = Object.entries(st.placed.pos).some(([n, p]) => p.x * v.k + v.x < s.w && p.y * v.k + v.y < s.h
+      && (p.x + st.sizes[n].w) * v.k + v.x > 0 && (p.y + st.sizes[n].h) * v.k + v.y > 0);
+    if (!seen && first) sight(first.id);
+  }
+  function sight(id, before) {
+    const p = st.placed.pos[id];
+    if (!p) return;
+    st.view = Layout.keep(st.view, stageSize(), before || null, p, st.sizes[id]);
+    applyView();
+  }
+  /* The box of the selection in sight, with the tables that have the focus and their schemas. */
+  function sightAll() {
+    const boxOf = (id) => st.placed.pos[id] && { ...st.placed.pos[id], w: st.sizes[id].w, h: st.sizes[id].h };
+    const box = boxOf(st.op ? "c:" + st.op.split(".")[0] : st.sel);
+    if (!box) return;
+    const shown = graph.cols.flatMap((c) => c.nodes).filter((n) => n.inside && st.focus.includes(n.id));
+    const all = Layout.around(box, shown.flatMap((n) => [boxOf(n.id), boxOf(n.inside)]), stageSize(), st.view.k);
+    st.view = Layout.keep(st.view, stageSize(), null, all, all);
+    applyView();
+  }
+  /* The choice of the person for the schemas; the page keeps it. */
+  function schemasTo(state, id) {
+    store.set("open", state.open);
+    redraw(state, id);
+    syncSchemas();
+  }
+  function syncSchemas() {
+    const all = Model.schemas(whole), off = st.hidden.includes("tables");
+    $("schemas-open").disabled = off || all.every((s) => st.open.includes(s));
+    $("schemas-close").disabled = off || !(st.open.length || st.focus.length);
+  }
+  /* Make `x` the selection: { sel } a node, { op } a method or { model }; its tables get the focus. */
+  function pick(x) {
+    reset();
+    Object.assign(st, x);
+    redraw({ open: st.open, focus: Model.concerns(data, x) }, st.op ? "c:" + st.op.split(".")[0] : st.sel);
+    syncSchemas();
   }
   function clearMarks() {
     svg.classList.remove("tracing");
@@ -588,29 +803,28 @@ const Minimap = (() => {
   }
   function remark() {
     clearMarks();
-    if (st.op) {
-      const m = Layout.marks(data, st.op);
+    const m = Layout.marked(data, graph, st);
+    if (st.op || m.nodes.length) {
       svg.classList.add("tracing");
       for (const id of m.nodes) { const n = drawn.nodeEls.get(id); if (n) n.classList.add("hi"); }
       for (const k of m.edges) { const e = drawn.edgeEls.get(k); if (e) e.classList.add("hi"); }
-      for (const meth of m.methods) for (const r of drawn.rowEls.get(meth) || []) r.classList.add("hi");
+    }
+    if (st.op) {
+      for (const meth of Layout.marks(data, st.op).methods) for (const r of drawn.rowEls.get(meth) || []) r.classList.add("hi");
       for (const a of document.querySelectorAll(`.list a[data-op="${CSS.escape(st.op)}"]`)) a.classList.add("on");
-    } else if (st.hiNodes) {
-      if (st.hiNodes.size) svg.classList.add("tracing");
-      for (const id of st.hiNodes) { const n = drawn.nodeEls.get(id); if (n) n.classList.add("hi"); }
-      for (const k of st.hiEdges || []) { const e = drawn.edgeEls.get(k); if (e) e.classList.add("hi"); }
     }
     if (st.sel) { const n = drawn.nodeEls.get(st.sel); if (n) n.classList.add("sel"); }
     mini.draw(st.placed.pos, st.sizes, st.placed.bounds, st.sel, st.looks);
   }
-  function reset() { st.op = null; st.sel = null; st.hiNodes = null; st.hiEdges = null; }
+  function reset() { st.op = null; st.sel = null; st.model = null; }
 
   // ---------- roles, tables and APIs that a person shows or hides ----------
   function setHidden(groups) {
     st.hidden = groups;
-    graph = Model.shown(whole, groups);
+    graph = current();
     list($("search").value);
     syncLegend();
+    syncSchemas();
     rebuild(true);
   }
   /* The choice of the person; the page keeps it. A detail of something that is now hidden closes. */
@@ -648,8 +862,7 @@ const Minimap = (() => {
     const ch = Model.chainOf(data, op);
     if (!ch) return;
     const shown = reveal("c:" + op.split(".")[0]);
-    reset(); st.op = op;
-    remark();
+    pick({ op });
     if (shown) focusNode("c:" + op.split(".")[0]);
     const away = Layout.hiddenSteps(data, op, st.hidden);
     history.replaceState(null, "", "#o=" + encodeURIComponent(op));
@@ -668,8 +881,8 @@ const Minimap = (() => {
   }
   function select(id) {
     if (id.startsWith("c:")) return showComponent(id.slice(2));
-    reset(); st.sel = id;
-    remark();
+    if (id.startsWith("s:")) return schemasTo(Model.press(whole, st, id.slice(2)), id);
+    pick({ sel: id });
     if (id.startsWith("t:")) {
       const t = id.slice(2), links = data.data_links.filter((d) => (d.schema ? d.schema + "." + d.table : d.table) === t);
       detail(`<h2>${esc(t)}</h2><p>Table${tableHref(t) ? ` · <a href="${esc(tableHref(t))}">open in the data-store view</a>` : ""}</p>
@@ -691,10 +904,7 @@ const Minimap = (() => {
     const comp = data.components.find((x) => x.name === name);
     if (!comp) return;
     const shown = reveal("c:" + name);
-    reset(); st.sel = "c:" + name;
-    const users = Layout.consumers(data, name);
-    st.hiNodes = new Set(users.nodes); st.hiEdges = new Set(users.edges);
-    remark();
+    pick({ sel: "c:" + name });
     if (shown) focusNode("c:" + name);
     history.replaceState(null, "", "#c=" + encodeURIComponent(name));
     const out = data.calls.filter((k) => k.from_component === name), inc = data.calls.filter((k) => k.to_component === name);
@@ -715,15 +925,8 @@ const Minimap = (() => {
   function showModel(name) {
     const m = models.find((x) => x.name === name);
     if (!m) return;
-    reset();
+    pick({ model: name });
     history.replaceState(null, "", "#m=" + encodeURIComponent(name));
-    const users = new Set(m.exchanged.map((e) => "c:" + e.method.split(".")[0]));
-    const tableOf = (x) => (x && x.entity && x.table ? "t:" + (x.schema ? x.schema + "." + x.table : x.table) : null);
-    for (const x of [m, ...data.model_links.filter((l) => l.model === name).map((l) => models.find((e) => e.name === l.entity))]) {
-      const t = tableOf(x); if (t) users.add(t);
-    }
-    st.hiNodes = users;
-    remark();
     const links = data.model_links.filter((l) => l.model === name || l.entity === name);
     const t = m.entity && m.table ? (m.schema ? m.schema + "." + m.table : m.table) : null;
     const rows = m.kind === "enum"
@@ -750,8 +953,9 @@ const Minimap = (() => {
     for (const a of d.querySelectorAll("a[data-c]")) a.onclick = (ev) => { ev.preventDefault(); showComponent(a.dataset.c); };
     for (const a of d.querySelectorAll("a[data-op]")) a.onclick = (ev) => { ev.preventDefault(); trace(a.dataset.op); };
     for (const a of d.querySelectorAll("a[data-m]")) a.onclick = (ev) => { ev.preventDefault(); showModel(a.dataset.m); };
+    sightAll();
   }
-  function clearAll() { reset(); remark(); $("detail").hidden = true; history.replaceState(null, "", "#"); }
+  function clearAll() { pick({}); $("detail").hidden = true; history.replaceState(null, "", "#"); }
 
   // ---------- sidebar ----------
   function list(q) {
@@ -762,14 +966,12 @@ const Minimap = (() => {
       const ms = models.filter((m) => m.role === role && (hit(m.name) || m.properties.some((p) => hit(p.name))));
       if (ms.length) html += `<h3>Models · ${esc(role)}</h3>` + ms.map((m) => `<a href="#m=${esc(m.name)}" data-m="${esc(m.name)}">${esc(m.name)} <span class="sub">${m.kind === "enum" ? m.members.length + " members" : m.properties.length + " properties"}</span></a>`).join("");
     }
-    const tables = [...new Set(data.data_links.map((d) => d.schema ? d.schema + "." + d.table : d.table))].filter(hit).sort();
-    const off = st.hidden.includes("tables");
-    if (tables.length && (q || !off)) html += `<h3>Tables${off ? " (hidden)" : ""}</h3>` + tables.map((t) => `<a href="#" data-t="${esc(t)}">${esc(t)}</a>`).join("");
+    html += Layout.tablesHtml(data, q, st.hidden);
     $("list").innerHTML = html || `<p class="hint" style="position:static;padding:8px 12px">No match.</p>`;
     for (const a of $("list").querySelectorAll("a[data-op]")) a.onclick = (ev) => { ev.preventDefault(); trace(a.dataset.op); };
     for (const a of $("list").querySelectorAll("a[data-c]")) a.onclick = (ev) => { ev.preventDefault(); showComponent(a.dataset.c); focusNode("c:" + a.dataset.c); };
     for (const a of $("list").querySelectorAll("a[data-m]")) a.onclick = (ev) => { ev.preventDefault(); showModel(a.dataset.m); };
-    for (const a of $("list").querySelectorAll("a[data-t]")) a.onclick = (ev) => { ev.preventDefault(); if (reveal("t:" + a.dataset.t)) focusNode("t:" + a.dataset.t); select("t:" + a.dataset.t); };
+    for (const a of $("list").querySelectorAll("a[data-t]")) a.onclick = (ev) => { ev.preventDefault(); const shown = reveal("t:" + a.dataset.t); select("t:" + a.dataset.t); if (shown) focusNode("t:" + a.dataset.t); };
   }
 
   // ---------- header controls ----------
@@ -820,7 +1022,10 @@ const Minimap = (() => {
     $("role-legend").append(row);
   }
   $("show-all").onclick = () => choose([]);
+  $("schemas-open").onclick = () => schemasTo({ open: Model.schemas(whole), focus: st.focus });
+  $("schemas-close").onclick = () => schemasTo({ open: [], focus: [] });
   syncLegend();
+  syncSchemas();
   list("");
   rebuild(true);
   const h = decodeURIComponent(location.hash.slice(1));

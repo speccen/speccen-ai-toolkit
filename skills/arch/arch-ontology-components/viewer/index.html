@@ -32,6 +32,8 @@
       <h2>Roles</h2>
       <div class="legend" id="role-legend" role="group" aria-label="Show or hide the roles, the tables and the APIs"></div>
       <button id="show-all" type="button">Show all</button>
+      <button id="schemas-open" type="button">Open all schemas</button>
+      <button id="schemas-close" type="button">Close all schemas</button>
     </div>
     <div class="block">
       <h2>Legend</h2>
@@ -41,11 +43,12 @@
         <span><i class="ln certified"></i>certified — confirmed by a person</span>
         <span><i class="ln bad"></i>a call the taxonomy does not allow</span>
         <span>Click a method to trace it, a box to see its consumers and details, a model for its properties.</span>
+        <span>A cylinder is a database schema: ▶ closed, ▽ only the tables of the selection, ▼ all tables. Click it to open or close it.</span>
       </div>
     </div>
   </aside>
   <section class="stage" id="stage" aria-label="Diagram">
-    <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Components by role and the tables and APIs they reach"></svg>
+    <svg id="map" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Components by role and the tables and APIs they reach"></svg>
     <div class="zoom">
       <button id="zout" type="button" aria-label="Zoom out">−</button>
       <span class="pct" id="pct">100%</span>

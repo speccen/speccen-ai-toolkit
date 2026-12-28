@@ -30,6 +30,7 @@ button:hover { border-color:var(--accent); }
 .list details.comp > summary::before { content:"\25B8"; color:var(--mute); width:10px; flex:none; }
 .list details.comp[open] > summary::before { content:"\25BE"; }
 .list details.comp > summary a { display:inline; flex:1; min-width:0; padding:0; }
+.list details.comp > summary .schema { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .list details.comp > summary .sub { font-size:12px; }
 .list a.meth { padding-left:30px; font-size:12px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .list a.meth.hit { font-weight:600; color:var(--accent); }
@@ -40,8 +41,8 @@ button:hover { border-color:var(--accent); }
 .legend label .sub { margin-left:auto; color:var(--mute); }
 .legend label.off { color:var(--mute); }
 .legend label.off .swatch { opacity:.35; }
-#show-all { margin-top:6px; font-size:12px; }
-#show-all:disabled { opacity:.5; cursor:default; }
+.block > button { margin-top:6px; font-size:12px; }
+.block > button:disabled { opacity:.5; cursor:default; }
 .ln { display:inline-block; width:26px; height:0; border-top:2px solid var(--mute); margin-right:6px; vertical-align:middle; }
 .ln.inferred { border-top-style:dashed; }
 .ln.certified { border-top:3px solid var(--ok); }
@@ -58,12 +59,17 @@ button:hover { border-color:var(--accent); }
 .node.table rect { fill:var(--role-fill); }
 .node.api rect { fill:color-mix(in srgb, var(--ok) 8%, var(--box)); }
 .node.styled rect { fill:var(--role-fill); }
-.node.styled text, .node.table text { fill:var(--role-ink); }
-.node.styled .sub, .node.table .sub { fill:var(--role-ink); opacity:.8; }
+.node .cyl { fill:var(--role-fill); stroke:var(--line); stroke-width:1.2; }
+.node ellipse.cyl { stroke:var(--role-ink); stroke-opacity:.6; }
+.all { cursor:pointer; }
+.all text { fill:#FFFFFF; font-size:11px; text-decoration:underline; }
+svg.lod-low .all { display:none; }
+.node.styled text, .node.table text, .node.schema text { fill:var(--role-ink); }
+.node.styled .sub, .node.table .sub, .node.schema .sub { fill:var(--role-ink); opacity:.8; }
 .node.styled .row.hi { fill:var(--role-ink); font-weight:700; text-decoration:underline; }
 .swatch { display:inline-block; width:22px; height:12px; border-radius:3px; margin-right:6px; vertical-align:middle; border:1px solid var(--line); }
-.node.sel rect { stroke:var(--accent); stroke-width:2.4; }
-.node.hi rect { stroke:var(--hi); stroke-width:2.4; }
+.node.sel rect, .node.sel .cyl { stroke:var(--accent); stroke-width:2.4; }
+.node.hi rect, .node.hi .cyl { stroke:var(--hi); stroke-width:2.4; }
 .edge { fill:none; stroke:var(--mute); stroke-width:1.4; opacity:.75; }
 .edge.inferred { stroke-dasharray:6 4; }
 .edge.certified { stroke:var(--ok); stroke-width:2.6; }
