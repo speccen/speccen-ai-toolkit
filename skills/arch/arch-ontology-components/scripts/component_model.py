@@ -14,10 +14,15 @@ Every link carries a provenance:
   certified  its id is listed in certified.json (the person confirmed it)
 """
 
+import importlib.util
 import json
 import pathlib
 import re
 import urllib.parse
+
+_SPEC = importlib.util.spec_from_file_location("data_access_for_components", pathlib.Path(__file__).resolve().parent / "data_access.py")
+_ACCESS = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_ACCESS)
 
 FORMAT = "speccen.ontology.components/1"
 ROLE_FIELDS = ("name", "recognise", "owns_operations", "accesses_data", "accesses_external", "may_call")
@@ -77,8 +82,9 @@ def _short(type_text):
     return (type_text or "").strip().rstrip("?").split("<", 1)[0].split(".")[-1]
 
 
-def classify(t, taxonomy):
-    """(role, provenance, reason) by the first role with a matching rule; base types first within a role."""
+def classify(t, taxonomy, base_contexts=None):
+    """(role, provenance, reason) by the first role with a matching rule; base types first within a role. `base_contexts`
+    has the base contexts of a context that derives from another one, so a DbContext rule names that class too."""
     bases = {_short(b) for b in t["bases"]}
     folders = t["file"].split("/")[:-1]
     segments = t["namespace"].split(".") if t["namespace"] else []
@@ -87,6 +93,8 @@ def classify(t, taxonomy):
         for b in rec.get("base_types", []):
             if b in bases or any(x.endswith(b) and b == "DbContext" for x in bases):
                 return role["name"], "declared", f"derives from {b}"
+            if b == "DbContext" and base_contexts:
+                return role["name"], "declared", f"derives from {b} through {', '.join(base_contexts)}"
         for s in rec.get("suffixes", []):
             if t["name"].endswith(s):
                 return role["name"], "inferred", f"name ends in {s}"
@@ -127,18 +135,18 @@ def classify_model(t, taxonomy, entity_names):
 
 # ---------------------------------------------------------------------------------------- build
 
-def _is_component(t, entity_names, taxonomy):
-    """A class with behaviour — dependencies or methods — or one a base-type rule names (a DbContext).
+def _is_component(t, entity_names, taxonomy, contexts, is_context=False):
+    """A class with behaviour — dependencies, methods or a property that reads a context — or one a base-type rule names (a DbContext).
     Records, structs, enums and property-only classes are data: model candidates, not components."""
     if t["kind"] != "class" or t["name"] in entity_names:
         return False
     bases = {_short(b) for b in t["bases"]}
     if bases & NOT_COMPONENT_BASES:
         return False
-    if t["dependencies"] or t["methods"]:
+    if t["dependencies"] or t["methods"] or any(_short(c["type"]) in contexts for g in t["getters"] for c in g["calls"]):
         return True
     rule_bases = {b for r in taxonomy["roles"] for b in r["recognise"].get("base_types", [])}
-    return any(x == b or x.endswith(b) for x in bases for b in rule_bases)
+    return any(x == b or x.endswith(b) for x in bases for b in rule_bases) or is_context and "DbContext" in rule_bases
 
 
 
@@ -216,9 +224,11 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
     types = facts["types"]
     roles = {r["name"]: r for r in taxonomy["roles"]}
     ef = facts["ef"]
-    entity_names = {d["entity"] for d in ef["dbsets"]} | {m["entity"] for m in ef["mappings"]}
+    entity_names = {d["entity"] for d in ef["dbsets"]} | {m["entity"] for m in ef["mappings"]} | {g["entity"] for g in ef["gaps"]}
+    context_names = {x for c in ef["context_types"].values() for x in (c["name"], *c["interfaces"])}
+    full_name = {id(t): full for full, t in types.items()}
     comp_types = {t["name"]: t for t in sorted(types.values(), key=lambda t: (t["name"], t["namespace"]))
-                  if _is_component(t, entity_names, taxonomy)}
+                  if _is_component(t, entity_names, taxonomy, context_names, full_name[id(t)] in ef["context_types"])}
     # Model candidates by key: the short name, or the full name when two candidates share a short name.
     by_short = {}
     for t in sorted(types.values(), key=lambda t: (t["name"], t["namespace"])):
@@ -313,7 +323,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
 
     components = {}
     for name, t in comp_types.items():
-        role, prov, reason = classify(t, taxonomy)
+        role, prov, reason = classify(t, taxonomy, ef["context_types"].get(full_name[id(t)], {}).get("chain"))
         if role == UNCLASSIFIED:
             proposal = classification.get(f"{t['namespace']}.{name}", classification.get(name))
             if isinstance(proposal, str):
@@ -346,9 +356,8 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
         if r.get("service"):
             registrations.setdefault(r["service"], r)
     contexts = {c["name"] for c in ef["contexts"]}
-    dbsets = {(d["context"], d["property"]): d for d in ef["dbsets"]}
+    access = _ACCESS.DataAccess(facts, registrations, entity_names)
     default_schema = {d["file"]: d["schema"] for d in ef["default_schemas"]}
-    context_file = {c["name"]: c["file"] for c in ef["contexts"]}
     engine_default = ENGINE_DEFAULT_SCHEMA.get((schema or {}).get("engine"))
 
     calls, data, apis, unresolved = {}, {}, {}, []
@@ -367,6 +376,9 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
 
     for name in sorted(components):
         t, comp = comp_types[name], components[name]
+        links, notes = access.of(t)
+        data.update({(name, entity): link for entity, link in links.items()})
+        unresolved += notes
         for m in sorted(t["methods"], key=lambda m: (m["file"], m["line"])):
             if not m["public"]:
                 continue
@@ -374,18 +386,8 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
             for where, c in _effective_calls(t, m):
                 ctype = _short(c["type"])
                 loc = {"file": where["file"], "line": c["line"]}
-                if ctype in contexts and (ctype, c["member"]) in dbsets:
-                    d = dbsets[(ctype, c["member"])]
-                    key = (name, d["entity"])
-                    link = data.get(key)
-                    if not link:
-                        link = data[key] = {"component": name, "entity": d["entity"], "context": ctype, "dbset": d["property"],
-                                            "methods": [], **loc}
-                    if m["name"] not in link["methods"]:
-                        link["methods"].append(m["name"])
-                    continue
-                if ctype in contexts:
-                    continue  # SaveChanges, Database, Set<T>(): data access on the context, not a call between components
+                if ctype in contexts or access.covers(ctype, c["member"]):
+                    continue  # data access on a context (see data_access.py), not a call between components
                 if ctype in ("HttpClient", "IHttpClientFactory"):
                     api, reason = api_for(name, c["receiver"])
                     key = (name, api)
@@ -416,38 +418,66 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
                               "provenance": prov, "reason": reason, "allowed": allowed, "takes": takes, "returns": returns,
                               "signature": signature(tm, comp_types[target]["namespace"]) if tm else None, **loc}
 
-    def entity_table(entity):
-        """Where an entity is stored: mapping (declared) or DbSet name (inferred), then matched to schema.json."""
-        dbset = next((d for d in ef["dbsets"] if d["entity"] == entity), None)
-        context = dbset["context"] if dbset else (ef["contexts"][0]["name"] if ef["contexts"] else None)
+    def gap(entity):
+        """Why the table of an entity is not known, with its place, or None: an attribute that does not show the name, or two
+        entities with one name that the code maps to different tables, so a link by name could show the wrong one."""
+        mappings = [m for m in ef["mappings"] if m["entity"] == entity]
+        unread = next((g for g in ef["gaps"] if g["entity"] == entity), None)
+        if unread and not mappings:
+            return {"entity": entity, "reason": f"the attribute [{unread['attribute']}] does not show its table: {unread['reason']}",
+                    "file": unread["file"], "line": unread["line"]}
+        same_name = sorted(full for full, t in types.items() if t["name"] == entity and t["kind"] in ("class", "record"))
+        if len(same_name) < 2 or not mappings:
+            return None
+        mapped = {m["type"] for m in mappings}
+        stored = {d["type"] for d in ef["dbsets"] if d["entity"] == entity and d["context"] in contexts and d["type"]}
+        tables = {m["table"].lower() for m in mappings}
+        schemas = {m["schema"].lower() for m in mappings if m["schema"]}
+        if len(mapped) > 1 and (len(tables) > 1 or len(schemas) > 1) or None not in mapped and stored - mapped:
+            return {"entity": entity, "reason": f"{' and '.join(same_name)} have the same name, and the code does not map them to the same table",
+                    "file": mappings[0]["file"], "line": mappings[0]["line"]}
+        return None
+
+    def entity_table(entity, of=None):
+        """Where an entity is stored: mapping (declared) or DbSet name (inferred), then matched to schema.json. `of` is the context
+        of the link; without one, the context that has the DbSet."""
+        if entity in gaps:
+            return {"context": of, "schema": None, "table": None, "mapping_source": None, "mapping_kind": None, "mapping_provenance": None,
+                    "mapping_reason": gaps[entity]["reason"], "match": None}
+        sets = [d for d in ef["dbsets"] if d["entity"] == entity]
+        dbset = next((d for d in sets if d["context"] in contexts), sets[0] if sets else None)
+        context = of or (dbset["context"] if dbset else (ef["contexts"][0]["name"] if ef["contexts"] else None))
         mappings = sorted((m for m in ef["mappings"] if m["entity"] == entity), key=lambda m: MAPPING_ORDER.index(m["source"]))
         if mappings:
             mp = mappings[0]
-            table, sch, mprov = mp["table"], mp["schema"], "declared"
-            msrc, mreason = mp["source"], f"{mp['source']} mapping at {mp['file']}:{mp['line']}"
+            table, sch, mprov, kind = mp["table"], mp["schema"], "declared", mp["kind"]
+            msrc, mreason = mp["source"], f"{mp['source']} mapping at {mp['file']}:{mp['line']}" + (f", by {mp['by']}" if mp.get("by") else "")
         else:
             name = dbset["property"] if dbset else entity
-            table, sch, mprov, msrc = name, None, "inferred", "convention"
+            table, sch, mprov, msrc, kind = name, None, "inferred", "convention", None
             mreason = f"EF Core convention: the DbSet name {name}" if dbset else f"EF Core convention: the entity name {name}"
         if sch is None:
-            sch = default_schema.get(context_file.get(context))
+            sch = next((default_schema[f] for f in access.files(context) if f in default_schema), None)
             if sch is None and engine_default:
                 sch, mprov = engine_default, "inferred"
                 mreason += f"; schema {engine_default} is the engine default"
         match, found = _table_match(schema, sch, table)
         if match == "case-only":
             sch, table = found
-        return {"context": context, "schema": sch, "table": table, "mapping_source": msrc, "mapping_provenance": mprov,
+        return {"context": context, "schema": sch, "table": table, "mapping_source": msrc, "mapping_kind": kind, "mapping_provenance": mprov,
                 "mapping_reason": mreason, "match": match}
 
+    gaps = {entity: found for entity in sorted(entity_names) if (found := gap(entity))}
     data_links = []
     for (comp, entity), link in sorted(data.items()):
-        et = entity_table(entity)
-        prov = "declared" if et["mapping_provenance"] == "declared" and et["match"] in ("exact", None) else "inferred"
+        if entity in gaps:
+            continue  # its table is not known: reported, not guessed
+        et = entity_table(entity, link["context"])
+        prov = "declared" if et["mapping_provenance"] == "declared" and et["match"] in ("exact", None) and link["access"] == "declared" else "inferred"
         data_links.append({"id": f"data:{comp}->{entity}", "component": comp, "entity": entity, "context": link["context"],
-                           "schema": et["schema"], "table": et["table"], "mapping_source": et["mapping_source"],
+                           "schema": et["schema"], "table": et["table"], "mapping_source": et["mapping_source"], "mapping_kind": et["mapping_kind"],
                            "mapping_provenance": et["mapping_provenance"], "mapping_reason": et["mapping_reason"],
-                           "match": et["match"], "provenance": prov,
+                           "match": et["match"], "provenance": prov, "access_provenance": link["access"], "access_reason": link["access_reason"],
                            "methods": link["methods"], "file": link["file"], "line": link["line"]})
 
     # ---- models: exchanged through component signatures, reachable through properties, and the entities
@@ -494,6 +524,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
         if t["name"] in entity_names:
             et = entity_table(t["name"])
             mod.update({"schema": et["schema"], "table": et["table"], "match": et["match"],
+                        "mapping_kind": et["mapping_kind"],
                         "mapping_provenance": et["mapping_provenance"], "mapping_reason": et["mapping_reason"]})
             columns = schema_tables.get((et["schema"], et["table"]), {}).get("columns", []) if et["match"] in ("exact", "case-only") else []
             colnames = [c["name"] for c in columns]
@@ -603,6 +634,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
         "model_roles": [r["name"] for r in taxonomy.get("model_roles", [])] + ([UNCLASSIFIED] if any(m["role"] == UNCLASSIFIED for m in models) else []),
         "components": comp_list, "models": models, "model_links": model_links, "calls": call_list, "chains": chains, "method_chains": method_chains, "data_links": data_links, "api_links": api_links,
         "unresolved": sorted(unresolved, key=lambda u: (u["from"], u["member"])),
+        "mapping_gaps": list(gaps.values()),
         "config_keys": facts["config"]["keys"],
         "stale_certifications": sorted(i for i in certified_ids if i not in known),
     }
@@ -624,10 +656,17 @@ def _front(**fields):
 
 def _table_ref(model, sch, table, depth, match=None):
     """A table name, linked to its data-store page only when schema.json has that table."""
+    if not table:
+        return "not known"
     up = "../" * depth
     if model.get("data_store") and sch and match in ("exact", "case-only"):
         return f"[`{sch}.{table}`]({up}../../data-stores/{model['data_store']}/tables/{sch}.{table}.md)"
     return f"`{sch}.{table}`" if sch else f"`{table}`"
+
+
+def _access(d):
+    """Why the access itself is inferred, for a row with a data link."""
+    return f"; access {_cell(d['access_reason'])}" if d.get("access_provenance") == "inferred" else ""
 
 
 def _prov(p):
@@ -677,7 +716,7 @@ def summary_page(model):
         lines += ["| Component | Entity | Table | Mapping | Match | Provenance |", "|---|---|---|---|---|---|"]
         for d in model["data_links"]:
             lines.append(f"| [`{d['component']}`](components/{d['component']}.md) | `{d['entity']}` | {_table_ref(model, d['schema'], d['table'], 0, d['match'])} "
-                         f"| {d['mapping_provenance']}: {_cell(d['mapping_reason'])} | {d['match'] or 'no data store'} | {d['provenance']} |")
+                         f"| {d['mapping_provenance']}: {_cell(d['mapping_reason'])}{_access(d)} | {d['match'] or 'no data store'} | {d['provenance']} |")
         lines.append("")
     lines += ["## External API links", ""]
     if not model["api_links"]:
@@ -719,6 +758,8 @@ def summary_page(model):
     for m in model.get("models", []):
         if m["entity"] and m.get("match") == "unmatched":
             notes.append(f"- Entity without a table: [`{m['name']}`]({_model_href(model, m['name'], 0)}) → `{m.get('schema')}.{m.get('table')}` is not in `schema.json`.")
+    for g in model.get("mapping_gaps", []):
+        notes.append(f"- Table not known: `{g['entity']}` has no data link — {g['reason']} (`{g['file']}:{g['line']}`).")
     for s in model["stale_certifications"]:
         notes.append(f"- Stale certification: `{s}` is in `certified.json` but no longer in the code.")
     if model.get("configuration_values_left_out"):
@@ -780,7 +821,7 @@ def component_page(model, comp):
         lines += ["## Data", "", "| Entity | Table | Methods | Provenance | At | Id |", "|---|---|---|---|---|---|"]
         for d in data:
             lines.append(f"| `{d['entity']}` | {_table_ref(model, d['schema'], d['table'], 1, d['match'])} | {', '.join(d['methods'])} "
-                         f"| {d['provenance']}: {_cell(d['mapping_reason'])}; match {d['match'] or 'n/a'} | `{d['file']}:{d['line']}` | `{d['id']}` |")
+                         f"| {d['provenance']}: {_cell(d['mapping_reason'])}; match {d['match'] or 'n/a'}{_access(d)} | `{d['file']}:{d['line']}` | `{d['id']}` |")
         lines.append("")
     api = [a for a in model["api_links"] if a["component"] == name]
     if api:
@@ -808,7 +849,7 @@ def model_page(model, m):
     name = m["name"]
     lines = _front(type="Model", id=m["full_name"], kind="model", role=m["role"], codebase=model["codebase"],
                    description=f"{m['role']} {name}: " + (f"{len(m['members'])} members" if m["kind"] == "enum" else f"{len(m['properties'])} properties")
-                   + (f"; table {m.get('schema')}.{m.get('table')}" if m["entity"] else ""))
+                   + (f"; table {m.get('schema')}.{m.get('table')}" if m["entity"] and m.get("table") else ""))
     lines += [f"# `{name}` — {m['role']}", "", "[Summary](../summary.md) · [view](../view.html#m=" + name + ")", ""]
     if m.get("summary"):
         lines += [f"> {m['summary']}", ""]
@@ -816,7 +857,9 @@ def model_page(model, m):
               f"- Role: {m['role']} — {_prov(m['role_provenance'])}: {m['role_reason']} (id `role:{name}`)"]
     if m["bases"]:
         lines.append(f"- Base types: {', '.join(f'`{b}`' for b in m['bases'])}")
-    if m["entity"]:
+    if m["entity"] and not m.get("table"):
+        lines.append(f"- Entity; its table is not known: {m.get('mapping_reason')}")
+    elif m["entity"]:
         lines.append(f"- Entity stored in {_table_ref(model, m.get('schema'), m.get('table'), 1, m.get('match'))} — "
                      f"{m.get('mapping_provenance')}: {m.get('mapping_reason')}; match {m.get('match') or 'n/a'}")
     for l in model["model_links"]:

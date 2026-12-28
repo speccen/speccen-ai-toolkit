@@ -54,10 +54,12 @@ def _modules():
 NOT_SECRET_KEYS = {"database", "initial catalog"}   # the database name is a declared fact of the data-store layer
 
 
-def secret_fragments(values):
+def secret_fragments(values, code_names=()):
     """The configuration values and their parts (a connection string's `key=value` segments) worth
     checking for: at least 8 characters and not a plain word, so 'Information' or 'Development' do not
-    trip it. A connection string's database name is left out: the data-store layer records it."""
+    trip it. A connection string's database name is left out: the data-store layer records it. A part
+    that is exactly one of `code_names`, the folders and the declared namespaces of the source, is left out
+    also: that text is a public fact of the code. A part of such a name, or a longer text, is not."""
     out = set()
     for v in values:
         parts = [v]
@@ -70,7 +72,7 @@ def secret_fragments(values):
             part = part.strip()
             if len(part) >= 8 and not part.isalpha():
                 out.add(part)
-    return out
+    return out - set(code_names)
 
 
 def _slug(name):
@@ -80,20 +82,20 @@ def _slug(name):
     return slug
 
 
-def write_outputs(root, model, secrets):
+def write_outputs(root, model, secrets, code_names=()):
     """Write the codebase's files under <root>/.speccen/architecture/ontology and its index; return the
     written paths. Nothing is written when any output holds a configuration value."""
-    return write_layer(pathlib.Path(root) / ".speccen" / "architecture" / "ontology", model, secrets)
+    return write_layer(pathlib.Path(root) / ".speccen" / "architecture" / "ontology", model, secrets, code_names)
 
 
-def write_layer(onto, model, secrets):
+def write_layer(onto, model, secrets, code_names=()):
     """write_outputs, given the ontology folder itself (the sample writes into examples/)."""
     _, model_mod, view_mod, index_mod = _modules()
     onto = pathlib.Path(onto)
     folder = onto / "components" / _slug(model["codebase"])
     files = {"components.json": model_mod.render(model), **model_mod.pages(model), "view.html": view_mod.render(model)}
-    values, fragments = _load(HERE.parent.parent / "config_values.py", "config_values"), secret_fragments(secrets)
-    for rel, text in files.items():
+    values, fragments = _load(HERE.parent.parent / "config_values.py", "config_values"), secret_fragments(secrets, code_names)
+    for rel, text in {**files, "view.html": view_mod.dynamic(model)}.items():  # the viewer's own source is no value
         if values.found(text, fragments):
             raise Fail(f"{rel} would contain a configuration value; nothing was written. If a name that you gave is also a configuration value, give another `--name`", 4)
     for sub in ("components", "models"):
@@ -166,12 +168,12 @@ def main(argv=None):
             raise Fail(f"no C# types found under {source}", 2)
         model = model_mod.build(facts, taxonomy, name, schema=schema, certified=certified,
                                 classification=classification, data_store=store)
-        secrets = set(facts["config"]["values"])
+        secrets, code_names = set(facts["config"]["values"]), facts["config"]["code_names"]
         values = _load(HERE.parent.parent / "config_values.py", "config_values")
-        model = values.left_out(model, secret_fragments(secrets), keep=("codebase", "data_store"))
+        model = values.left_out(model, secret_fragments(secrets, code_names), keep=("codebase", "data_store"))
         if values.places(model):
             model["configuration_values_left_out"] = values.note(values.places(model))
-        written = write_outputs(root, model, secrets)
+        written = write_outputs(root, model, secrets, code_names)
     except Fail as e:
         print(f"error: {e}", file=sys.stderr)
         return e.code

@@ -172,6 +172,7 @@ type: Index
 - [The steps of an operation are in one new key, `flows`, of `behaviour.json`](./decisions/2026-12-25.operation_flow_facts.md) — active
 - [The diagram shows a call that the components layer does not record, as a step without a rule](./decisions/2026-12-25.flow_shows_calls_without_a_record.md) — active
 - [A configuration value in a fact is replaced by a fixed word, and the check of the outputs stays](./decisions/2026-12-25.configuration_values_left_out.md) — active
+- [The exact name of a source folder or a declared namespace is no configuration value](./decisions/2026-12-28.names_of_the_code_are_no_configuration_value.md) — active
 - [The commands write each file of a layer with LF, on each computer](./decisions/2026-12-25.layer_files_have_lf.md) — active
 
 ## Lessons learned

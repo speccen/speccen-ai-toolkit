@@ -2676,6 +2676,7 @@
       "schema": "booking",
       "table": "booking",
       "match": "exact",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:16"
     },
@@ -2937,6 +2938,7 @@
       "schema": "booking",
       "table": "booking_line",
       "match": "exact",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:21"
     },
@@ -3257,6 +3259,7 @@
       "schema": "booking",
       "table": "check_in",
       "match": "exact",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:36"
     },
@@ -3319,6 +3322,7 @@
       "schema": "events",
       "table": "event",
       "match": "exact",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:41"
     },
@@ -3456,6 +3460,7 @@
       "schema": "billing",
       "table": "invoice",
       "match": "exact",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:61"
     },
@@ -3697,6 +3702,7 @@
       "schema": "billing",
       "table": "invoice_line",
       "match": "exact",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:66"
     },
@@ -3956,6 +3962,7 @@
       "schema": "billing",
       "table": "payment",
       "match": "exact",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:71"
     },
@@ -4153,6 +4160,7 @@
       "schema": "core",
       "table": "person",
       "match": "exact",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:76"
     },
@@ -4253,6 +4261,7 @@
       "schema": "billing",
       "table": "refund",
       "match": "case-only",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "fluent mapping at Data/HarbourDbContext.cs:28"
     },
@@ -4442,6 +4451,7 @@
       "schema": "events",
       "table": "seat",
       "match": "exact",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:56"
     },
@@ -4504,6 +4514,7 @@
       "schema": "booking",
       "table": "seat_assignment",
       "match": "exact",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:31"
     },
@@ -4585,6 +4596,7 @@
       "schema": "events",
       "table": "session",
       "match": "exact",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:46"
     },
@@ -4737,6 +4749,7 @@
       "schema": "core",
       "table": "Speakers",
       "match": "unmatched",
+      "mapping_kind": null,
       "mapping_provenance": "inferred",
       "mapping_reason": "EF Core convention: the DbSet name Speakers"
     },
@@ -4818,6 +4831,7 @@
       "schema": "events",
       "table": "ticket_type",
       "match": "exact",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:51"
     },
@@ -4899,6 +4913,7 @@
       "schema": "booking",
       "table": "waitlist_entry",
       "match": "exact",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:26"
     }
@@ -7218,10 +7233,13 @@
       "schema": "billing",
       "table": "invoice",
       "mapping_source": "snapshot",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:61",
       "match": "exact",
       "provenance": "declared",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "CreateInvoice"
       ],
@@ -7236,10 +7254,13 @@
       "schema": "billing",
       "table": "invoice_line",
       "mapping_source": "snapshot",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:66",
       "match": "exact",
       "provenance": "declared",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "CreateInvoice"
       ],
@@ -7254,10 +7275,13 @@
       "schema": "billing",
       "table": "payment",
       "mapping_source": "snapshot",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:71",
       "match": "exact",
       "provenance": "declared",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "AddPayment"
       ],
@@ -7272,10 +7296,13 @@
       "schema": "billing",
       "table": "refund",
       "mapping_source": "fluent",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "fluent mapping at Data/HarbourDbContext.cs:28",
       "match": "case-only",
       "provenance": "inferred",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "AddRefund"
       ],
@@ -7290,10 +7317,13 @@
       "schema": "booking",
       "table": "booking",
       "mapping_source": "snapshot",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:16",
       "match": "exact",
       "provenance": "declared",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "Create",
         "Cancel",
@@ -7310,10 +7340,13 @@
       "schema": "booking",
       "table": "booking_line",
       "mapping_source": "snapshot",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:21",
       "match": "exact",
       "provenance": "declared",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "Create",
         "Lines"
@@ -7329,10 +7362,13 @@
       "schema": "booking",
       "table": "check_in",
       "mapping_source": "snapshot",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:36",
       "match": "exact",
       "provenance": "declared",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "RecordCheckIn"
       ],
@@ -7347,10 +7383,13 @@
       "schema": "booking",
       "table": "seat_assignment",
       "mapping_source": "snapshot",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:31",
       "match": "exact",
       "provenance": "declared",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "AssignSeats"
       ],
@@ -7365,10 +7404,13 @@
       "schema": "booking",
       "table": "waitlist_entry",
       "mapping_source": "snapshot",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:26",
       "match": "exact",
       "provenance": "declared",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "AddToWaitlist"
       ],
@@ -7383,10 +7425,13 @@
       "schema": "events",
       "table": "event",
       "mapping_source": "snapshot",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:41",
       "match": "exact",
       "provenance": "declared",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "SetStatus"
       ],
@@ -7401,10 +7446,13 @@
       "schema": "events",
       "table": "seat",
       "mapping_source": "snapshot",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:56",
       "match": "exact",
       "provenance": "declared",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "FreeSeats"
       ],
@@ -7419,10 +7467,13 @@
       "schema": "events",
       "table": "session",
       "mapping_source": "snapshot",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:46",
       "match": "exact",
       "provenance": "declared",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "SessionsAfter"
       ],
@@ -7437,10 +7488,13 @@
       "schema": "core",
       "table": "Speakers",
       "mapping_source": "convention",
+      "mapping_kind": null,
       "mapping_provenance": "inferred",
       "mapping_reason": "EF Core convention: the DbSet name Speakers",
       "match": "unmatched",
       "provenance": "inferred",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "FreeSeats"
       ],
@@ -7455,10 +7509,13 @@
       "schema": "events",
       "table": "ticket_type",
       "mapping_source": "snapshot",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:51",
       "match": "exact",
       "provenance": "declared",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "CheapestTicketType"
       ],
@@ -7473,10 +7530,13 @@
       "schema": "core",
       "table": "person",
       "mapping_source": "snapshot",
+      "mapping_kind": "table",
       "mapping_provenance": "declared",
       "mapping_reason": "snapshot mapping at Migrations/HarbourDbContextModelSnapshot.cs:76",
       "match": "exact",
       "provenance": "declared",
+      "access_provenance": "declared",
+      "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "Find"
       ],
@@ -7530,6 +7590,7 @@
     }
   ],
   "unresolved": [],
+  "mapping_gaps": [],
   "config_keys": [
     "ConnectionStrings:Harbour",
     "Logging:LogLevel:Default",

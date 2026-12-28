@@ -69,7 +69,7 @@ def _read_json(path, what):
         raise Fail(f"{path}: {what} is not valid JSON ({e})", 2)
 
 
-def write_layer(onto, model, secrets):
+def write_layer(onto, model, secrets, code_names=()):
     """Write the behaviour files of one codebase under <onto>/behaviour/<codebase>/ and rebuild the index;
     nothing is written when any output holds a configuration value."""
     _, model_mod, view_mod, index_mod, comp_mod = _modules()
@@ -80,7 +80,7 @@ def write_layer(onto, model, secrets):
     targets.pop("behaviour", None)
     targets["tables"] = links.store_tables(onto, model.get("data_store"))
     files = {"behaviour.json": model_mod.render(model), **model_mod.pages(model, targets), "view.html": view_mod.render(model, targets)}
-    values, fragments = _load(ARCH / "config_values.py", "config_values"), comp_mod.secret_fragments(secrets)
+    values, fragments = _load(ARCH / "config_values.py", "config_values"), comp_mod.secret_fragments(secrets, code_names)
     for rel, text in files.items():
         if values.found(text, fragments):
             raise Fail(f"{rel} would contain a configuration value; nothing was written. If a name that you gave is also a configuration value, give another `--name`", 4)
@@ -154,8 +154,8 @@ def main(argv=None):
         certified = _read_json(folder / "certified.json", "certified.json")
         proposals = _read_json(folder / "proposals.json", "proposals.json")
         facts = scan_mod.scan(source)
-        secrets = set(facts["config"]["values"])
-        fragments = comp_mod.secret_fragments(secrets)
+        secrets, code_names = set(facts["config"]["values"]), facts["config"]["code_names"]
+        fragments = comp_mod.secret_fragments(secrets, code_names)
         values = _load(ARCH / "config_values.py", "config_values")
         facts = values.left_out(facts, fragments, keep=("config",))
         model = model_mod.build(facts, components, domain=domain, schema=schema, certified=certified, proposals=proposals,
@@ -165,7 +165,7 @@ def main(argv=None):
         if values.places(model):
             model["needs_attention"].append(values.note(values.places(model)))
             model["counts"]["needs_attention"] += 1
-        written = write_layer(onto, model, secrets)
+        written = write_layer(onto, model, secrets, code_names)
     except Fail as e:
         print(f"error: {e}", file=sys.stderr)
         return e.code

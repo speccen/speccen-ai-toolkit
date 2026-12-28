@@ -755,7 +755,7 @@ def _ef(src, bodies):
         if cfg and m.group("open") == "{":
             close = CS.match_brace(s, m.end() - 1)
             builders = set(re.findall(r"\bEntityTypeBuilder\s*<[^<>]*>\s+(\w+)", s[m.end():close]))
-            for st in re.finditer(r"\b" + IDENT + r"\s*(?=\.\s*(?:Property|HasQueryFilter|ToTable|HasCheckConstraint)\b)", s[m.end():close]):
+            for st in re.finditer(r"\b" + IDENT + r"\s*(?=\.\s*(?:Property|HasQueryFilter|ToTable|ToView|HasCheckConstraint)\b)", s[m.end():close]):
                 begin = m.end() + st.end()
                 end = s.find(";", begin)
                 calls = around(m.end() + st.start(), m.end())
@@ -770,7 +770,8 @@ def scan(root):
     base = CS.scan(root)
     facts = {"root": root.name, "types": {}, "writes": [], "conditions": [], "ef": [], "save_hooks": [],
              "events": {"types": [], "handlers": [], "raises": []}, "invocations": [],
-             "dbsets": base["ef"]["dbsets"], "config": base["config"]}
+             "dbsets": base["ef"]["dbsets"], "config": base["config"],
+             "contexts": sorted({c["name"] for c in base["ef"]["contexts"]})}
     for full, t in sorted(base["types"].items()):
         facts["types"][t["name"]] = {"name": t["name"], "kind": t["kind"], "bases": [_short(b) for b in t["bases"]],
                                      "file": t["file"], "line": t["line"], "members": t.get("members", []),
@@ -779,7 +780,7 @@ def scan(root):
                                      "properties": [{"name": p["name"], "type": p.get("type"), "attributes": p.get("attributes", []),
                                                      "line": p.get("line")} for p in t.get("properties", [])]}
     contexts = {n for n, t in facts["types"].items() if any(b.endswith("DbContext") for b in t["bases"])
-                or any(re.match(r"(?:[\w.]+\.)?DbSet\s*<", p["type"] or "") for p in t["properties"])}
+                or any(re.match(r"(?:[\w.]+\.)?DbSet\s*<", p["type"] or "") for p in t["properties"])} | set(facts["contexts"])
     names = [t["name"] for t in base["types"].values()]
     facts["own_members"], work = own_members(base), takes_work(base)
     facts["same_name"] = sorted({n for n in names if names.count(n) > 1})
@@ -801,7 +802,7 @@ def scan(root):
             bases = [_short(b) for b in CS.split_bases(m.group("bases"))]
             close = CS.match_brace(src.struct, m.end() - 1)
             methods, _, _ = CS._members(src, m.end() - 1, close, name, m.group("kind"))
-            is_context = any(b == "DbContext" or b.endswith("DbContext") for b in bases)
+            is_context = name in facts["contexts"] or any(b == "DbContext" or b.endswith("DbContext") for b in bases)
             is_interceptor = any(b in ("SaveChangesInterceptor", "ISaveChangesInterceptor") for b in bases)
             for meth in methods:
                 span = meth.get("span")

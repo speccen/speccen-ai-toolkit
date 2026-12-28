@@ -433,7 +433,7 @@ def run_view(data, body):
     with tempfile.TemporaryDirectory() as tmp:
         path = pathlib.Path(tmp) / "run.js"
         path.write_text(script, encoding="utf-8")
-        done = __import__("subprocess").run(["node", str(path)], capture_output=True, text=True, timeout=60)
+        done = __import__("subprocess").run(["node", str(path)], capture_output=True, text=True, encoding="utf-8", timeout=60)
     if done.returncode:
         raise AssertionError("node failed: " + done.stderr.strip()[-2000:])
     return json.loads(done.stdout)
@@ -725,7 +725,7 @@ def run_dom(data, body):
     with tempfile.TemporaryDirectory() as tmp:
         path = pathlib.Path(tmp) / "run.js"
         path.write_text(script, encoding="utf-8")
-        done = __import__("subprocess").run(["node", str(path)], capture_output=True, text=True, timeout=60)
+        done = __import__("subprocess").run(["node", str(path)], capture_output=True, text=True, encoding="utf-8", timeout=60)
     if done.returncode:
         raise AssertionError("node failed: " + done.stderr.strip()[-2000:])
     return json.loads(done.stdout)

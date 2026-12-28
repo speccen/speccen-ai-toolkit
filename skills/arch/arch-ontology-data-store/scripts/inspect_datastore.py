@@ -676,8 +676,10 @@ def write_outputs(root, doc, secrets):
     ossie = ossie_mod.render(doc)  # None when there is no table or view: Ossie needs one dataset
     if ossie is not None:
         files[folder / ossie_mod.OSSIE_FILE] = ossie
-    # Check every file before anything is written: a leak leaves nothing behind.
-    hits = set().union(*(find_secrets(text, secrets) for text in files.values()))
+    # Check every file before anything is written: a leak leaves nothing behind. Of the view, only what comes from the
+    # database: the viewer's own source has words such as `host`, which can also be the name of a server.
+    checked = {**files, folder / "view.html": view_mod.dynamic(doc)}
+    hits = set().union(*(find_secrets(text, secrets) for text in checked.values()))
     if hits:
         raise Fail(f"nothing written: the output would contain the value of the connection string's "
                    f"{', '.join(sorted(hits))} field. Check whether that value is also an object, column "
