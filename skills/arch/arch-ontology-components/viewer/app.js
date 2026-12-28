@@ -1,5 +1,5 @@
 "use strict";
-/* app.js: state, wiring and interaction — levels, zoom and pan, minimap, sidebar, trace, details,
+/* app.js: state, wiring and interaction — levels, hidden roles, zoom and pan, minimap, sidebar, trace, details,
    consumer highlight, deep link #c=<component>, #o=<Component.Method> or #m=<model>. */
 (() => {
   const data = JSON.parse(document.getElementById("components-data").textContent);
@@ -7,12 +7,12 @@
   const esc = Core.esc;
   const tag = (p, extra) => `<span class="tag ${esc(p)}${extra ? " " + extra : ""}">${esc(p)}</span>`;
   const svg = $("map"), stage = $("stage");
-  const graph = Model.build(data);
+  const whole = Model.build(data);
   const store = Core.store(data.codebase);
   const models = data.models || [];
   const st = { level: Layout.LEVELS.includes(store.get("level")) ? store.get("level") : "contract",
-               view: { x: 0, y: 0, k: 1 }, placed: null, sizes: {}, sel: null, op: null };
-  let drawn = null;
+               hidden: Model.firstHidden(data, store.get("hidden")), view: { x: 0, y: 0, k: 1 }, placed: null, sizes: {}, sel: null, op: null };
+  let drawn = null, graph = Model.shown(whole, st.hidden);
 
   $("title").textContent = data.codebase;
   document.title = data.codebase + " — components";
@@ -120,6 +120,37 @@
   }
   function reset() { st.op = null; st.sel = null; st.hiNodes = null; st.hiEdges = null; }
 
+  // ---------- roles, tables and APIs that a person shows or hides ----------
+  function setHidden(groups) {
+    st.hidden = groups;
+    graph = Model.shown(whole, groups);
+    list($("search").value);
+    syncLegend();
+    rebuild(true);
+  }
+  /* The choice of the person; the page keeps it. A detail of something that is now hidden closes. */
+  function choose(groups) {
+    store.set("hidden", groups);
+    const about = st.op ? "c:" + st.op.split(".")[0] : st.sel;
+    if (about && groups.includes(Model.groupOf(data, about))) clearAll();
+    setHidden(groups);
+    if (st.op) trace(st.op);
+  }
+  /* Show the group of a node that a person opens; whether it was hidden. */
+  function reveal(id) {
+    const group = Model.groupOf(data, id);
+    if (!st.hidden.includes(group)) return false;
+    setHidden(st.hidden.filter((g) => g !== group));
+    return true;
+  }
+  function syncLegend() {
+    for (const box of $("role-legend").querySelectorAll("input")) {
+      box.checked = !st.hidden.includes(box.value);
+      box.parentElement.classList.toggle("off", !box.checked);
+    }
+    $("show-all").disabled = !st.hidden.length;
+  }
+
   // ---------- details ----------
   const modelLink = (n) => `<a href="#m=${esc(n)}" data-m="${esc(n)}">${esc(n)}</a>`;
   const modelList = (names) => (names && names.length ? names.map(modelLink).join(", ") : "none");
@@ -131,8 +162,11 @@
   function trace(op) {
     const ch = Model.chainOf(data, op);
     if (!ch) return;
+    const shown = reveal("c:" + op.split(".")[0]);
     reset(); st.op = op;
     remark();
+    if (shown) focusNode("c:" + op.split(".")[0]);
+    const away = Layout.hiddenSteps(data, op, st.hidden);
     history.replaceState(null, "", "#o=" + encodeURIComponent(op));
     const dot = op.indexOf("."), comp = op.slice(0, dot), opName = op.slice(dot + 1);
     const owner = data.components.find((x) => x.name === comp) || { operations: [], contract: [] };
@@ -140,6 +174,7 @@
     const sigs = o ? [] : (owner.contract || []).filter((e) => e.name === opName && e.signature).map((e) => e.signature);
     const calls = data.calls.filter((k) => k.from === op || ch.reaches.includes(k.from));
     detail(`<h2>${esc(op)}</h2><p>${o ? "Operation" : "Method"} of <a href="#c=${esc(comp)}" data-c="${esc(comp)}">${esc(comp)}</a>${ch.cycle ? " · the chain has a cycle" : ""}</p>
+      ${away.count ? `<p class="away">${away.count} ${away.count === 1 ? "step" : "steps"} of this chain ${away.count === 1 ? "is" : "are"} hidden in the diagram: ${esc(away.groups.join(", "))}.</p>` : ""}
       ${o && o.signature ? `<p>${sigLine(o.signature)}${o.contract ? `<br><small>contract <code>${esc(o.contract)}</code></small>` : ""}</p>` : ""}
       ${o ? `<p>Takes ${modelList(o.takes)} · returns ${modelList(o.returns)}</p>` : sigs.map((sg) => `<p>${sigLine(sg)}</p>`).join("")}
       <h3>Calls in the chain</h3><ul>${calls.map((k) => `<li><code>${esc(k.from)}</code> → <code>${esc(k.to)}</code> ${tag(k.provenance)}${k.allowed === false ? " " + tag("not allowed", "bad") : ""}${k.signature ? `<br><small><code>${esc(k.signature.text)}</code></small>` : ""}</li>`).join("") || "<li>none</li>"}</ul>
@@ -170,10 +205,12 @@
   function showComponent(name) {
     const comp = data.components.find((x) => x.name === name);
     if (!comp) return;
+    const shown = reveal("c:" + name);
     reset(); st.sel = "c:" + name;
     const users = Layout.consumers(data, name);
     st.hiNodes = new Set(users.nodes); st.hiEdges = new Set(users.edges);
     remark();
+    if (shown) focusNode("c:" + name);
     history.replaceState(null, "", "#c=" + encodeURIComponent(name));
     const out = data.calls.filter((k) => k.from_component === name), inc = data.calls.filter((k) => k.to_component === name);
     const carried = (k) => (k.takes && k.takes.length) || (k.returns && k.returns.length)
@@ -235,18 +272,19 @@
   function list(q) {
     q = (q || "").toLowerCase();
     const hit = (s) => !q || s.toLowerCase().includes(q);
-    let html = Layout.paneHtml(data, q);
+    let html = Layout.paneHtml(data, q, st.hidden);
     for (const role of data.model_roles || []) {
       const ms = models.filter((m) => m.role === role && (hit(m.name) || m.properties.some((p) => hit(p.name))));
       if (ms.length) html += `<h3>Models · ${esc(role)}</h3>` + ms.map((m) => `<a href="#m=${esc(m.name)}" data-m="${esc(m.name)}">${esc(m.name)} <span class="sub">${m.kind === "enum" ? m.members.length + " members" : m.properties.length + " properties"}</span></a>`).join("");
     }
     const tables = [...new Set(data.data_links.map((d) => d.schema ? d.schema + "." + d.table : d.table))].filter(hit).sort();
-    if (tables.length) html += `<h3>Tables</h3>` + tables.map((t) => `<a href="#" data-t="${esc(t)}">${esc(t)}</a>`).join("");
+    const off = st.hidden.includes("tables");
+    if (tables.length && (q || !off)) html += `<h3>Tables${off ? " (hidden)" : ""}</h3>` + tables.map((t) => `<a href="#" data-t="${esc(t)}">${esc(t)}</a>`).join("");
     $("list").innerHTML = html || `<p class="hint" style="position:static;padding:8px 12px">No match.</p>`;
     for (const a of $("list").querySelectorAll("a[data-op]")) a.onclick = (ev) => { ev.preventDefault(); trace(a.dataset.op); };
     for (const a of $("list").querySelectorAll("a[data-c]")) a.onclick = (ev) => { ev.preventDefault(); showComponent(a.dataset.c); focusNode("c:" + a.dataset.c); };
     for (const a of $("list").querySelectorAll("a[data-m]")) a.onclick = (ev) => { ev.preventDefault(); showModel(a.dataset.m); };
-    for (const a of $("list").querySelectorAll("a[data-t]")) a.onclick = (ev) => { ev.preventDefault(); select("t:" + a.dataset.t); };
+    for (const a of $("list").querySelectorAll("a[data-t]")) a.onclick = (ev) => { ev.preventDefault(); if (reveal("t:" + a.dataset.t)) focusNode("t:" + a.dataset.t); select("t:" + a.dataset.t); };
   }
 
   // ---------- header controls ----------
@@ -285,12 +323,19 @@
   new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(applyView, 60); }).observe(stage);
 
   for (const e of Layout.legend(data)) {
-    const row = document.createElement("span"), sw = document.createElement("i");
+    const row = document.createElement("label"), box = document.createElement("input"), sw = document.createElement("i"), n = document.createElement("span");
+    box.type = "checkbox";
+    box.value = e.group;
+    box.onchange = () => choose(box.checked ? st.hidden.filter((g) => g !== e.group) : [...st.hidden, e.group]);
     sw.className = "swatch";
-    sw.style.background = e.fill;
-    row.append(sw, document.createTextNode(e.label));
+    if (e.fill) sw.style.background = e.fill;
+    n.className = "sub";
+    n.textContent = e.count;
+    row.append(box, sw, document.createTextNode(e.label), n);
     $("role-legend").append(row);
   }
+  $("show-all").onclick = () => choose([]);
+  syncLegend();
   list("");
   rebuild(true);
   const h = decodeURIComponent(location.hash.slice(1));

@@ -12,7 +12,7 @@ description: "Components layer of harbour_events: components by role, operations
 
 Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_events/summary.md).
 
-21 components, 16 operations, 40 calls, 15 data links, 3 API links, 29 models. Provenance: `declared` read from the code; `inferred` by a rule or convention (reason given); `certified` confirmed in `certified.json`.
+21 components, 16 operations, 41 calls, 15 data links, 3 API links, 29 models. Provenance: `declared` read from the code; `inferred` by a rule or convention (reason given); `certified` confirmed in `certified.json`.
 
 ## Components by role
 
@@ -76,7 +76,7 @@ Taxonomy **idesign**. Data store: [`harbour_events`](../../data-stores/harbour_e
 | [`CateringManager.Order`](components/CateringManager.md#order) | [`CateringOrder`](models/CateringOrder.md) | [`Outcome`](models/Outcome.md), [`CateringOrder`](models/CateringOrder.md) | 2 methods | — | CateringAccess, MailAccess |
 | [`CateringManager.ChangeMenu`](components/CateringManager.md#changemenu) | — | [`Outcome`](models/Outcome.md), [`CateringOrder`](models/CateringOrder.md) | 2 methods | — | CateringAccess |
 | [`CateringManager.Repeat`](components/CateringManager.md#repeat) | — | — | 2 methods | — | CateringAccess |
-| [`CateringManager.RepeatForSeason`](components/CateringManager.md#repeatforseason) | — | — | 2 methods | — | CateringAccess |
+| [`CateringManager.RepeatForSeason`](components/CateringManager.md#repeatforseason) | — | — | 3 methods | `core.Speakers`, `events.seat` | CateringAccess |
 | [`CheckInManager.CheckIn`](components/CheckInManager.md#checkin) | — | — | 3 methods | `booking.booking`, `booking.check_in`, `core.person` | — |
 | [`EventManager.ListUpcoming`](components/EventManager.md#listupcoming) | — | [`SessionSummaryDto`](models/SessionSummaryDto.md) | 2 methods | `events.session` | — |
 | [`EventManager.Publish`](components/EventManager.md#publish) | — | — | 1 method | `events.event` | — |

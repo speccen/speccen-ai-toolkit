@@ -71,4 +71,4 @@ reason) or `certified` (confirmed by a person).
 
 | Codebase | Operations | Rules | Gates | Routes | Rejects | Sequences | Derived | Failures | Permissions | Needs attention | Files |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| [`harbour_events`](behaviour/harbour_events/summary.md) | 16 | 35 | 1 | 0 | 9 | 2 | 12 | 7 | 4 | 5 | [summary](behaviour/harbour_events/summary.md) · [operations](behaviour/harbour_events/operations/) · [behaviour.json](behaviour/harbour_events/behaviour.json) · [view](behaviour/harbour_events/view.html) |
+| [`harbour_events`](behaviour/harbour_events/summary.md) | 16 | 35 | 1 | 0 | 9 | 2 | 12 | 7 | 4 | 4 | [summary](behaviour/harbour_events/summary.md) · [operations](behaviour/harbour_events/operations/) · [behaviour.json](behaviour/harbour_events/behaviour.json) · [view](behaviour/harbour_events/view.html) |

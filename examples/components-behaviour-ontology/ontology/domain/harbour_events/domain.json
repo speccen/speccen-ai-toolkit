@@ -1,6 +1,6 @@
 {
   "codebase": "harbour_events",
-  "components_sha256": "561d352b215fb62464d72047204350864015e295fdcd3a5cb74485c0ddbf76e8",
+  "components_sha256": "2a3db4b69dcce869860fb7d4ae808a82bc15bc905618f92503482c62571bd5db",
   "counts": {
     "entities": 2,
     "invariant": 2,

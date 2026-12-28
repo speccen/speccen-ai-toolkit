@@ -13,7 +13,7 @@ description: "Manager CateringManager: operations, calls and links"
 
 - Type: `HarbourEvents.Managers.CateringManager` (class) at `Managers/CateringManager.cs:57`
 - Role: Manager — inferred: name ends in Manager (id `role:CateringManager`)
-- Dependencies: `ICateringAccess`, `ILogger`, `IMailAccess`, `IPublisher`, `Lazy`
+- Dependencies: `ICateringAccess`, `IEventAccess`, `ILogger`, `IMailAccess`, `IPublisher`
 
 ## Service contract
 
@@ -81,8 +81,8 @@ description: "Manager CateringManager: operations, calls and links"
 - Contract: `ICateringManager.RepeatForSeason`
 - Takes: —
 - Returns: —
-- Reaches: `CateringAccess.Find`, `CateringAccess.Save`
-- Tables: none
+- Reaches: `CateringAccess.Find`, `CateringAccess.Save`, `EventAccess.FreeSeats`
+- Tables: `core.Speakers`, `events.seat`
 - External APIs: `CateringAccess`
 
 ## Calls out
@@ -98,6 +98,7 @@ description: "Manager CateringManager: operations, calls and links"
 | `CateringManager.Repeat` | `CateringAccess.Save` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:115` | `call:CateringManager.Repeat->CateringAccess.Save` |
 | `CateringManager.RepeatForSeason` | `CateringAccess.Find` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:126` | `call:CateringManager.RepeatForSeason->CateringAccess.Find` |
 | `CateringManager.RepeatForSeason` | `CateringAccess.Save` | declared: registered at Program.cs:27 | yes | `Managers/CateringManager.cs:115` | `call:CateringManager.RepeatForSeason->CateringAccess.Save` |
+| `CateringManager.RepeatForSeason` | `EventAccess.FreeSeats` | declared: registered at Program.cs:17, through Lazy<IEventAccess> | yes | `Managers/CateringManager.cs:122` | `call:CateringManager.RepeatForSeason->EventAccess.FreeSeats` |
 
 ## Calls in
 

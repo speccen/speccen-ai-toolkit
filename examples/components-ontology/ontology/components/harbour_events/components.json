@@ -72,10 +72,11 @@
       "fill": "#7F6000"
     }
   },
+  "hidden_roles": [],
   "counts": {
     "components": 21,
     "operations": 16,
-    "calls": 40,
+    "calls": 41,
     "data_links": 15,
     "api_links": 3,
     "unclassified": 0,
@@ -1112,10 +1113,10 @@
       "line": 57,
       "dependencies": [
         "ICateringAccess",
+        "IEventAccess",
         "ILogger",
         "IMailAccess",
-        "IPublisher",
-        "Lazy"
+        "IPublisher"
       ],
       "contract": [
         {
@@ -6004,6 +6005,40 @@
       "line": 115
     },
     {
+      "id": "call:CateringManager.RepeatForSeason->EventAccess.FreeSeats",
+      "from": "CateringManager.RepeatForSeason",
+      "to": "EventAccess.FreeSeats",
+      "from_component": "CateringManager",
+      "to_component": "EventAccess",
+      "provenance": "declared",
+      "reason": "registered at Program.cs:17, through Lazy<IEventAccess>",
+      "allowed": true,
+      "takes": [],
+      "returns": [],
+      "signature": {
+        "text": "Task<IReadOnlyList<long>> FreeSeats(long bookingId)",
+        "generics": [],
+        "parameters": [
+          {
+            "name": "bookingId",
+            "type": "long",
+            "modifier": null,
+            "nullable": false,
+            "default": null,
+            "models": []
+          }
+        ],
+        "returns": {
+          "type": "Task<IReadOnlyList<long>>",
+          "unwrapped": "IReadOnlyList<long>",
+          "async": true,
+          "models": []
+        }
+      },
+      "file": "Managers/CateringManager.cs",
+      "line": 122
+    },
+    {
       "id": "call:CheckInManager.CheckIn->BookingAccess.Holder",
       "from": "CheckInManager.CheckIn",
       "to": "BookingAccess.Holder",
@@ -6656,10 +6691,14 @@
     "CateringManager.RepeatForSeason": {
       "reaches": [
         "CateringAccess.Find",
-        "CateringAccess.Save"
+        "CateringAccess.Save",
+        "EventAccess.FreeSeats"
       ],
       "cycle": false,
-      "tables": [],
+      "tables": [
+        "core.Speakers",
+        "events.seat"
+      ],
       "apis": [
         "CateringAccess"
       ]
@@ -7023,10 +7062,14 @@
     "CateringManager.RepeatForSeason": {
       "reaches": [
         "CateringAccess.Find",
-        "CateringAccess.Save"
+        "CateringAccess.Save",
+        "EventAccess.FreeSeats"
       ],
       "cycle": false,
-      "tables": [],
+      "tables": [
+        "core.Speakers",
+        "events.seat"
+      ],
       "apis": [
         "CateringAccess"
       ]
@@ -7597,5 +7640,7 @@
     "Mail:ApiKey",
     "Mail:BaseUrl"
   ],
+  "exclude": [],
+  "files_left_out": 0,
   "stale_certifications": []
 }

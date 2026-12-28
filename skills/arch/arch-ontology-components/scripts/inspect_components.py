@@ -2,7 +2,7 @@
 """Map a .NET / EF Core codebase into the components layer of the system ontology.
 
     python inspect_components.py <source-folder> [--name <codebase>] [--taxonomy <file>]
-                           [--data-store <name>] [--root <repo-root>]
+                           [--data-store <name>] [--exclude <pattern>]... [--root <repo-root>]
 
 Reads the C# source as text (it never builds or runs it), classifies the components by the taxonomy
 (default: taxonomies/idesign.json), and writes under <repo-root>/.speccen/architecture/ontology/components/<codebase>/:
@@ -15,6 +15,9 @@ Reads the C# source as text (it never builds or runs it), classifies the compone
 and rewrites the ontology's index.md with every layer. It reads, never writes, the person's
 certified.json and the agent's classification.json in that folder. --data-store joins the data links
 to data-stores/<name>/schema.json; when omitted and exactly one data store exists, that one is used.
+
+--exclude leaves files out, by a pattern on the path from <source-folder>: `*` stays in one folder, `**`
+goes through folders, for example "**/*.Tests/**". The other layers leave out the same files.
 
 Configuration values (appsettings*.json) are never recorded: only key names. Before writing, every
 output is checked for those values; if one is found, nothing is written.
@@ -123,17 +126,19 @@ def _read_json(path, what):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    args, opts = [], {}
+    args, opts, exclude = [], {}, []
     it = iter(argv)
     for a in it:
         if a in ("-h", "--help"):
             print(__doc__.strip().split("\n\n")[1].strip(), file=sys.stderr)
             return 2
-        if a in ("--name", "--taxonomy", "--data-store", "--root"):
+        if a in ("--name", "--taxonomy", "--data-store", "--root", "--exclude"):
             opts[a] = next(it, None)
-            if opts[a] is None:
+            if not opts[a]:
                 print(f"{a} needs a value", file=sys.stderr)
                 return 2
+            if a == "--exclude":
+                exclude.append(opts[a])
         else:
             args.append(a)
     if len(args) != 1:
@@ -163,14 +168,16 @@ def main(argv=None):
         folder = onto / "components" / _slug(name)
         certified = _read_json(folder / "certified.json", "certified.json")
         classification = _read_json(folder / "classification.json", "classification.json")
-        facts = scan_mod.scan(source)
+        facts = scan_mod.scan(source, exclude)
+        for pattern in facts["exclude"]["unmatched"]:
+            print(f"warning: --exclude {pattern!r} matches no file", file=sys.stderr)
         if not facts["types"]:
-            raise Fail(f"no C# types found under {source}", 2)
+            raise Fail(f"no C# types found under {source}" + (f" without the {facts['exclude']['files']} files that --exclude leaves out" if exclude else ""), 2)
         model = model_mod.build(facts, taxonomy, name, schema=schema, certified=certified,
                                 classification=classification, data_store=store)
         secrets, code_names = set(facts["config"]["values"]), facts["config"]["code_names"]
         values = _load(HERE.parent.parent / "config_values.py", "config_values")
-        model = values.left_out(model, secret_fragments(secrets, code_names), keep=("codebase", "data_store"))
+        model = values.left_out(model, secret_fragments(secrets, code_names), keep=("codebase", "data_store", "exclude"))
         if values.places(model):
             model["configuration_values_left_out"] = values.note(values.places(model))
         written = write_outputs(root, model, secrets, code_names)

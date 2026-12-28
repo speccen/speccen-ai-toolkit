@@ -45,7 +45,7 @@ TABLES = (table("sales", "orders"), table("dbo", "tCountry"), table("dbo", "Orde
 class Code:
     """The layers of a codebase with these files, over a data store with TABLES."""
 
-    def __init__(self, files, layers=("components",), codes=0):
+    def __init__(self, files, layers=("components",), codes=0, args=()):
         if isinstance(files, str):
             files = {"All.cs": files}
         self.said, self.files = "", {}
@@ -60,7 +60,7 @@ class Code:
             for layer in layers:
                 said = io.StringIO()
                 with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
-                    code = COMMANDS[layer].main([str(root / "src"), "--name", "code", "--root", str(root)])
+                    code = COMMANDS[layer].main([str(root / "src"), "--name", "code", "--root", str(root), *(args if layer == "components" else ())])
                 self.said += said.getvalue()
                 assert code == codes, self.said
             self.files = {p.relative_to(onto).as_posix(): p.read_text(encoding="utf-8") for p in onto.rglob("*")

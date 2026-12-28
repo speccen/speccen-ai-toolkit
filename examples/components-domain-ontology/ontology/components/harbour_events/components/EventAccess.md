@@ -31,6 +31,7 @@ None.
 | From | To | Provenance | Allowed | At | Id |
 |---|---|---|---|---|---|
 | `BookingManager.Book` | `EventAccess.CheapestTicketType` | declared: registered at Program.cs:17 | yes | `Managers/BookingManager.cs:35` | `call:BookingManager.Book->EventAccess.CheapestTicketType` |
+| `CateringManager.RepeatForSeason` | `EventAccess.FreeSeats` | declared: registered at Program.cs:17, through Lazy<IEventAccess> | yes | `Managers/CateringManager.cs:122` | `call:CateringManager.RepeatForSeason->EventAccess.FreeSeats` |
 | `EventManager.ListUpcoming` | `EventAccess.SessionsAfter` | declared: registered at Program.cs:17 | yes | `Managers/EventManager.cs:24` | `call:EventManager.ListUpcoming->EventAccess.SessionsAfter` |
 | `EventManager.Publish` | `EventAccess.SetStatus` | declared: registered at Program.cs:17 | yes | `Managers/EventManager.cs:26` | `call:EventManager.Publish->EventAccess.SetStatus` |
 | `SeatingEngine.Assign` | `EventAccess.FreeSeats` | declared: registered at Program.cs:17 | yes | `Engines/SeatingEngine.cs:24` | `call:SeatingEngine.Assign->EventAccess.FreeSeats` |

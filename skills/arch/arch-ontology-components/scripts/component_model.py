@@ -62,6 +62,11 @@ def load_taxonomy(path):
         if "style" in role and not (isinstance(style, dict) and set(style) <= set(STYLE_KEYS)
                                     and isinstance(style.get("fill"), str) and HEX.fullmatch(style["fill"])):
             raise ValueError(f"{path}: role {role['name']} style must be an object with a #RRGGBB fill")
+        if not isinstance(role.get("visible", True), bool):
+            raise ValueError(f"{path}: role {role['name']} visible must be true or false")
+    rest = doc.get(UNCLASSIFIED, {})
+    if not isinstance(rest, dict) or set(rest) - {"visible"} or not isinstance(rest.get("visible", True), bool):
+        raise ValueError(f"{path}: {UNCLASSIFIED} must be an object with only `visible`, true or false")
     model_roles = doc.get("model_roles", [])
     if not isinstance(model_roles, list):
         raise ValueError(f"{path}: model_roles must be a list")
@@ -155,8 +160,9 @@ def _norm(name):
     return name.replace("_", "").lower()
 
 
-def _resolve(type_name, components, interfaces_impl, registrations):
-    """(target component, provenance, reason) for a dependency's declared type, or (None, None, reason)."""
+def _resolve(type_name, components, interfaces_impl, registrations, holder=lambda name: None):
+    """(target component, provenance, reason) for a dependency's declared type, or (None, None, reason). `holder` gives
+    the class that holds a component as a private class, when the caller is outside it."""
     name = _short(type_name)
     if name in components:
         return name, "declared", "concrete type"
@@ -164,6 +170,8 @@ def _resolve(type_name, components, interfaces_impl, registrations):
     if reg and reg["implementation"] in components:
         return reg["implementation"], "declared", f"registered at {reg['file']}:{reg['line']}"
     impls = sorted(interfaces_impl.get(name, ()))
+    if len(impls) == 1 and holder(impls[0]):
+        return None, None, f"the only implementer of {name} is private in {holder(impls[0])}"
     if len(impls) == 1:
         return impls[0], "inferred", f"only implementer of {name} (not registered)"
     if impls:
@@ -338,7 +346,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
         components[name] = {
             "name": name, "full_name": f"{t['namespace']}.{name}" if t["namespace"] else name, "kind": t["kind"],
             "role": role, "role_provenance": prov, "role_reason": reason, "file": t["file"], "line": t["line"],
-            "dependencies": sorted({_short(d["type"]) for d in t["dependencies"]}),
+            "dependencies": sorted({_short(d.get("uses", d["type"])) for d in t["dependencies"]}),
             "contract": entries,
             "operations": [{"name": m["name"], "file": m["file"], "line": m["line"], "takes": sig(m, t["namespace"])[0], "returns": sig(m, t["namespace"])[1],
                             "signature": signature(m, t["namespace"]),
@@ -356,6 +364,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
         if r.get("service"):
             registrations.setdefault(r["service"], r)
     contexts = {c["name"] for c in ef["contexts"]}
+    type_names = {t["name"] for t in types.values()}
     access = _ACCESS.DataAccess(facts, registrations, entity_names)
     default_schema = {d["file"]: d["schema"] for d in ef["default_schemas"]}
     engine_default = ENGINE_DEFAULT_SCHEMA.get((schema or {}).get("engine"))
@@ -377,6 +386,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
     for name in sorted(components):
         t, comp = comp_types[name], components[name]
         links, notes = access.of(t)
+        holder = lambda x, t=t: None if _ACCESS.in_reach(t, comp_types[x]) else _short(comp_types[x]["inside"][-1])
         data.update({(name, entity): link for entity, link in links.items()})
         unresolved += notes
         for m in sorted(t["methods"], key=lambda m: (m["file"], m["line"])):
@@ -399,9 +409,11 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
                     continue
                 if not c["invocation"]:
                     continue
-                target, prov, reason = _resolve(ctype, components, interfaces_impl, registrations)
+                target, prov, reason = _resolve(ctype, components, interfaces_impl, registrations, holder)
+                known = ctype.startswith("I") and reason.endswith("registered") or (c.get("lazy") or "is private in" in reason) and ctype in type_names
+                reason += f", through Lazy<{ctype}>" if c.get("lazy") else ""
                 if target is None:
-                    if _short(ctype).startswith("I") and reason.endswith("registered"):
+                    if known:
                         unresolved.append({"from": frm, "member": c["member"], "type": ctype, "reason": reason, **loc})
                     continue
                 if target == name:
@@ -619,6 +631,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
     role_names = [r["name"] for r in taxonomy["roles"]]
     if any(c["role"] == UNCLASSIFIED for c in comp_list):
         role_names.append(UNCLASSIFIED)
+    hidden = {r["name"] for r in taxonomy["roles"] if not r.get("visible", True)} | ({UNCLASSIFIED} if not taxonomy.get(UNCLASSIFIED, {}).get("visible", True) else set())
     store = data_store or (schema or {}).get("database")
     return {
         "format": FORMAT, "codebase": codebase, "source": facts.get("root"), "taxonomy": taxonomy["name"],
@@ -626,6 +639,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
         "data_store": store, "engine": (schema or {}).get("engine"), "roles": role_names,
         "may_call": {r["name"]: r["may_call"] for r in taxonomy["roles"]},
         "role_styles": {r["name"]: {"fill": r["style"]["fill"]} for r in taxonomy["roles"] if "style" in r},
+        "hidden_roles": [r for r in role_names if r in hidden],
         "counts": {"components": len(comp_list), "operations": sum(len(c["operations"]) for c in comp_list),
                    "calls": len(call_list), "data_links": len(data_links), "api_links": len(api_links),
                    "unclassified": sum(1 for c in comp_list if c["role"] == UNCLASSIFIED),
@@ -636,6 +650,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
         "unresolved": sorted(unresolved, key=lambda u: (u["from"], u["member"])),
         "mapping_gaps": list(gaps.values()),
         "config_keys": facts["config"]["keys"],
+        "exclude": facts["exclude"]["patterns"], "files_left_out": facts["exclude"]["files"],
         "stale_certifications": sorted(i for i in certified_ids if i not in known),
     }
 
@@ -685,7 +700,11 @@ def summary_page(model):
               f"{c['components']} components, {c['operations']} operations, {c['calls']} calls, "
               f"{c['data_links']} data links, {c['api_links']} API links, {c.get('models', 0)} models. "
               "Provenance: `declared` read from the code; `inferred` by a rule or convention (reason given); "
-              "`certified` confirmed in `certified.json`.", "", "## Components by role", ""]
+              "`certified` confirmed in `certified.json`.", ""]
+    if model.get("exclude"):
+        n = model["files_left_out"]
+        lines += [f"Left out of the scan: {n} file{'' if n == 1 else 's'}, by {', '.join(f'`{x}`' for x in model['exclude'])}.", ""]
+    lines += ["## Components by role", ""]
     for role in model["roles"]:
         members = [x for x in model["components"] if x["role"] == role]
         if not members:

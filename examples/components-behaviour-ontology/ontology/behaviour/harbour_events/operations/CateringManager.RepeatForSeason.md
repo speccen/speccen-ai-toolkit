@@ -3,17 +3,18 @@ type: "Operation"
 kind: "ontology-behaviour"
 codebase: "harbour_events"
 operation: "CateringManager.RepeatForSeason"
-description: "How CateringManager.RepeatForSeason behaves: 8 integration rules, 0 rules and constraints in play"
+description: "How CateringManager.RepeatForSeason behaves: 8 integration rules, 4 rules and constraints in play"
 ---
 
 # CateringManager.RepeatForSeason
 
 [Summary](../summary.md) · [Component](../../../components/harbour_events/components/CateringManager.md)
 
-`CateringManager.RepeatForSeason` reaches 3 component methods. `CateringManager.RepeatForSeason` returns early when `seats.Count == 0` is true. Then it does not call `CateringAccess.Find`. When `CateringAccess.Find` returns a fault, `CateringManager.RepeatForSeason` throws `InvalidOperationException`. When `CateringAccess.Find` returns a fault, `CateringManager.Repeat` throws `InvalidOperationException`. `CateringManager.Repeat` throws `InvalidOperationException` when `found.IsFault` is true. Then it does not call `CateringAccess.Save`. `CateringManager.Repeat` passes `found.Value! with { EventId = nextEventId }` to `CateringAccess.Save` as `order`. The caller calculates the value. When `CateringAccess.Save` returns a fault, `CateringManager.Repeat` ignores it and continues. `CateringManager.RepeatForSeason` publishes `SeasonOrdered`. `SeasonOrderedHandler.Handle` handles it. The handler reaches `MailAccess.SendCateringNotice`. `CateringManager.RepeatForSeason` runs only when `user.Role == "Planner"` is true. If not, the caller gets `NotAuthorized`.
+`CateringManager.RepeatForSeason` reaches 4 component methods. `CateringManager.RepeatForSeason` returns early when `seats.Count == 0` is true. Then it does not call `CateringAccess.Find`. When `CateringAccess.Find` returns a fault, `CateringManager.RepeatForSeason` throws `InvalidOperationException`. When `CateringAccess.Find` returns a fault, `CateringManager.Repeat` throws `InvalidOperationException`. `CateringManager.Repeat` throws `InvalidOperationException` when `found.IsFault` is true. Then it does not call `CateringAccess.Save`. `CateringManager.Repeat` passes `found.Value! with { EventId = nextEventId }` to `CateringAccess.Save` as `order`. The caller calculates the value. When `CateringAccess.Save` returns a fault, `CateringManager.Repeat` ignores it and continues. `CateringManager.RepeatForSeason` publishes `SeasonOrdered`. `SeasonOrderedHandler.Handle` handles it. The handler reaches `MailAccess.SendCateringNotice`. `CateringManager.RepeatForSeason` runs only when `user.Role == "Planner"` is true. If not, the caller gets `NotAuthorized`. It reaches the tables `core.Speakers` and `events.seat`. 2 domain rules and 2 data-store constraints are in play.
 
 ## Steps
 
+- calls [`EventAccess.FreeSeats`](../../../components/harbour_events/components/EventAccess.md) at `Managers/CateringManager.cs:122`
 - returns when `seats.Count == 0` is true, at `Managers/CateringManager.cs:123` · `reject:CateringManager.RepeatForSeason#0117bc2c`
 - calls [`CateringAccess.Find`](../../../components/harbour_events/components/CateringAccess.md) at `Managers/CateringManager.cs:126` · `failure:CateringManager.RepeatForSeason->CateringAccess.Find@fault`
 - runs its own method `CateringManager.Repeat` at `Managers/CateringManager.cs:133`
@@ -86,7 +87,14 @@ Rules with no DSL text:
 | `reject:CateringManager.RepeatForSeason#0117bc2c` | `seats.Count == 0` | `Managers/CateringManager.cs:123` (declared) | declared |
 | `reject:CateringManager.Repeat#634ceb5c` | `found.IsFault` | `Managers/CateringManager.cs:111` (declared) | declared |
 | `permission:CateringManager.RepeatForSeason#97610c68` | `user.Role == "Planner"` | `Managers/CateringManager.cs:22` (declared) | declared |
+| [`events.seat`](../../../data-stores/harbour_events/tables/events.seat.md) unique `seat_location_id_row_label_number_key` | `location_id, row_label, number` | database | inferred — the chain reaches its table |
+| [`events.seat`](../../../data-stores/harbour_events/tables/events.seat.md) foreign key `seat_location_id_fkey` | `(location_id) → core.location (id)` | database | inferred — the chain reaches its table |
 
 ## Invariants in play
 
-No domain rule is in play.
+| Domain rule | Kind | Link provenance | Why it is in play |
+|---|---|---|---|
+| [`side-effect:Seat.Accessible@default`](../../../domain/harbour_events/entities/Seat.md#r=side-effect%3ASeat.Accessible%40default) | side-effect | inferred | the chain reaches its table |
+| [`side-effect:Seat.created_at@default`](../../../domain/harbour_events/entities/Seat.md#r=side-effect%3ASeat.created_at%40default) | side-effect | inferred | the chain reaches its table |
+
+The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).

@@ -76,6 +76,8 @@ DOM = _load_domain()
 FLOW = _load_flow()
 CS = DOM.CS
 INVOKE = re.compile(DOM.INVOKE.pattern.replace("(?P<recv>", r"(?:this\s*\.\s*)?(?P<recv>", 1))  # also `this._orders.Save(…)`
+# the calls that INVOKE does not have: `_orders?.Save(…)`, `_orders.Value.Save(…)` on a `Lazy<T>`, and both
+INVOKE_WIDE = re.compile(r"(?<![\w.])(?:this\s*\.\s*)?(?P<recv>[A-Za-z_]\w*)(?P<q1>\s*[?!])?(?P<value>\s*\.\s*Value\b(?P<q2>\s*[?!])?)?\s*\.\s*(?P<member>[A-Za-z_]\w*)\s*(?:<[^>()]*>)?\s*\(")
 _skip_ws, _word_at, _chains, _squash = DOM._skip_ws, DOM._word_at, DOM._chains, DOM._squash
 
 
@@ -416,8 +418,9 @@ def _hidden(src, part, span, params, receivers, sites, names, given):
     not one of the calls in `sites`, the first call with `this.` or `base.`, and the first other code that can use a
     component. A call on an object from a library, on a `DbContext` or on a row cannot."""
     s, types = src.struct, names.types
-    known = {x["offset"] for x in sites}
-    mine = {k for k, v in receivers.items() if DOM._short(v).rstrip("?") in types} | given.components
+    values = [v for v in CS.lazy_values(s, span, receivers, params) if DOM._short(v["type"]).rstrip("?") in types]
+    known = {x["offset"] for x in sites} | {v["at"] for v in values}
+    mine = {k for k, v in receivers.items() if DOM._short(CS.dependency_type(v)).rstrip("?") in types} | given.components | {v["name"] for v in values}
     use = next((m.start("name") for m in re.compile(rf"(?<![\w.])(?:this\s*\.\s*)?(?P<name>{'|'.join(map(re.escape, sorted(mine))) or '-'})\b(?!\s*[=:](?!=))(?:\s*(?:[!?]\s*)?\.\s*(?P<value>\w+)\b(?!\s*(?:[!?]\s*)?[.(<\[]))?").finditer(s, *part)
                 if m.start("name") not in known and not (m["value"] and given.is_a_value(m["name"], m["value"]))), None)
     own = next((m.start() for m in re.compile(r"\b(?:this|base)\s*\.\s*\w+\s*\(").finditer(s, *part)), None)
@@ -431,7 +434,7 @@ def _hidden(src, part, span, params, receivers, sites, names, given):
         tail = DOM.PATH.window(s, part[0], m.start(), 400).split(";")[-1]
         chain = ROOT.search(tail)
         if chain and m.start() - len(tail) + chain.start(1) in known and (chain[1] in mine or m["name"] not in RUNS_A_DELEGATE) and (
-                re.fullmatch(r"(?:this\s*\.\s*)?@?\w+\s*\.\s*", chain[0]) or m["name"] in ON_A_RESULT):
+                re.fullmatch(r"(?:this\s*\.\s*)?@?\w+\s*(?:[?!]\s*)?\.\s*(?:Value\s*(?:[?!]\s*)?\.\s*)?", chain[0]) or m["name"] in ON_A_RESULT):
             continue  # the call of the site itself, or a call of .NET on its result
         if not re.search(r"\.\s*$", before):
             other = m.start()  # a method of the class or of a base class
@@ -760,16 +763,26 @@ def _shows_a_fault(t):
         next((n for n, x in sorted(members.items()) if DOM._short(x.rstrip("?")).endswith("Fault")), None)
 
 
-def _sites(src, span, receivers, own, params):
+def _sites(src, span, receivers, own, params, wide=False):
+    """The calls on a member and of the class itself. `wide`: also those through `Lazy<T>.Value`, on a variable that holds
+    this value, and with `?.` (then `maybe` is the text that can be null)."""
     s, code, out = src.struct, src.code, []
+    values = CS.lazy_values(s, span, receivers, params) if wide else []
     hidden = {k: CS.another_object(s, span, params, k, v) for k, v in receivers.items()}
-    for m in INVOKE.finditer(s, span[0], span[1]):
+    for m in (INVOKE_WIDE if wide else INVOKE).finditer(s, span[0], span[1]):
         recv, mine = m.group("recv"), m.start() < m.start("recv")  # `this.` gives the member, also when a variable has its name
-        if recv not in receivers or not mine and any(a <= m.start() < b for a, b in hidden[recv]):
+        value, more = None if mine else CS.lazy_value_at(values, recv, m.start()), {}
+        if not value and (recv not in receivers or not mine and any(a <= m.start() < b for a, b in hidden[recv])):
             continue
+        if wide:
+            if bool(m["value"]) != bool(not value and CS.lazy_type(receivers[recv])):
+                continue
+            nulls = recv if "?" in (m["q1"] or "") else recv + ".Value" if "?" in (m["q2"] or "") else None
+            more = {"maybe": nulls} if nulls else {}
+            recv = value["member"] if value else recv
         close = CS.match_paren(s, m.end() - 1)
         args = [_squash(code[b:b + len(p)]) for b, p in DOM._parts(s, m.end(), close)]
-        out.append({"receiver": recv, "receiver_type": DOM._short(receivers[recv]), "member": m.group("member"),
+        out.append({"receiver": recv, "receiver_type": DOM._short(CS.dependency_type(receivers[recv])), "member": m.group("member"), **more,
                     "line": src.line(m.start("member")), "offset": m.start("recv"), "start": m.start(), "close": close, "args": args})
     for m in CS.LOCAL_CALL.finditer(s, span[0], span[1]):
         name = m.group("member")
@@ -813,11 +826,11 @@ def _overrides(src, meth):
     return bool(re.search(r"\boverride\b", before[max(before.rfind(c) for c in ";{}") + 1:]))
 
 
-def scan(root):
+def scan(root, exclude=()):
     """Every behaviour fact of the *.cs files under root."""
     root = pathlib.Path(root)
-    base = CS.scan(root)
-    dom = DOM.scan(root)
+    base = CS.scan(root, exclude)
+    dom = DOM.scan(root, exclude)
     facts = {"root": root.name, "types": {}, "methods": [], "validators": [], "events": dom["events"], "config": base["config"], "own_members": DOM.own_members(base), "contexts": dom["contexts"]}
     receivers_of, work = {}, DOM.takes_work(base)
     for full, t in sorted(base["types"].items()):
@@ -825,12 +838,12 @@ def scan(root):
         receivers_of.setdefault(t["name"], receivers)
         facts["types"][t["name"]] = {
             "name": t["name"], "kind": t["kind"], "file": t["file"], "line": t["line"], "bases": [DOM._short(b) for b in t["bases"]],
-            "fault": _shows_a_fault(t), "access": [],
-            "receivers": {k: DOM._short(v) for k, v in sorted(receivers.items())},
+            "fault": _shows_a_fault(t), "access": [], "private_in": DOM._short(t["inside"][-1]) if t["private"] else None, "inside": [DOM._short(x) for x in t["inside"]],
+            "receivers": {k: DOM._short(CS.dependency_type(v)) for k, v in sorted(receivers.items())},
             "methods": [{"name": m["name"], "line": m["line"], "public": m["public"],
                          "params": [{"name": p["name"], "type": p.get("type")} for p in m.get("params", [])]}
                         for m in t.get("methods", [])]}
-    sources = [CS.Source(root, p) for p in sorted(root.rglob("*.cs")) if not CS.SKIP & set(p.relative_to(root).parts)]
+    sources = [CS.Source(root, p) for p in CS.files(root, "*.cs", exclude)[0]]
     names = _Names(base, dom["dbsets"], sources)
     seen_by = _inherited(receivers_of, facts["types"])
     raises = {}
@@ -882,7 +895,7 @@ def scan(root):
                     x["path"] = whole.path(x["offset"], stated, exit=x["kind"])
                     if not any(i.get("gap") for i in x["path"]):
                         stated.add(x["leaves"])
-                sites = _sites(src, span, receivers, own - {meth["name"]}, params)
+                sites = _sites(src, span, receivers, own - {meth["name"]}, params, wide=True)
                 inits = _initializers(src, span)
                 hidden = lambda *part, given=_Given(src.struct, span, params, receivers, name, names, imported) if tries or chains else None: _hidden(src, part, span, params, receivers, sites, names, given)
                 for x in sites:
@@ -895,10 +908,12 @@ def scan(root):
                     x["branch"] = _innermost(chains, x["offset"])
                     x["block"] = _block(tries, x["offset"])
                     x["path"] = whole.path(x["offset"], stated)
+                    if x.get("maybe") and not any(i.get("gap") for i in x["path"]):
+                        x["path"].append({"line": x["line"], "terms": [[False, f"{x['maybe']} != null"]]})
                     if x["block"] and x["block"]["part"] == "try":
                         x["waits"] = _waits(src.struct, span, x, tries[x["block"]["try"]]["try"][1])
                     # a call with its own condition inside the branch, or inside the try, catch or finally block, that holds it
-                    x["deeper"] = {part: bool(start is not None and whole.path(x["offset"], stated, start)) for part, start in (
+                    x["deeper"] = {part: bool(start is not None and (x.get("maybe") or whole.path(x["offset"], stated, start))) for part, start in (
                         ("branch", chains[x["branch"][0]]["branches"][x["branch"][1]]["start"] if x["branch"] else None),
                         ("block", _block_start(tries, x["block"])))}
                     if x["receiver"]:
@@ -919,7 +934,7 @@ def scan(root):
                 flow = FLOW.Flow(src, meth, name, seen_by(name), own, facts["types"], work, TOOLS).steps(
                     exits, chains, tries, [x for x in raises.get((name, meth["name"], src.rel), []) if meth["line"] <= x["line"] <= last])
                 facts["methods"].append({"type": name, "method": meth["name"], "flow": flow, "arity": _arity(meth["params"]), "overrides": _overrides(src, meth),
-                                         "takes": [DOM._short((FLOW.inner_type(p.get("type"))[0] or "").rstrip("?")) for p in meth["params"] if p.get("modifier") != "this"], "file": src.rel, "line": meth["line"],
+                                         "takes": [DOM._short((CS.dependency_type(p.get("type")) or "").rstrip("?")) for p in meth["params"] if p.get("modifier") != "this"], "file": src.rel, "line": meth["line"],
                                          "public": meth.get("public", False), "params": [p["name"] for p in meth["params"]],
                                          "locals": DOM._locals(src, span, meth["params"]),
                                          "sites": sites, "chains": chains, "exits": exits, "tries": tries})

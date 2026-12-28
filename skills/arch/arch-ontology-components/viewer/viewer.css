@@ -35,6 +35,13 @@ button:hover { border-color:var(--accent); }
 .list a.meth.hit { font-weight:600; color:var(--accent); }
 .list .none { margin:0; padding:2px 12px 4px 30px; font-size:12px; color:var(--mute); }
 .legend { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--mute); }
+.legend label { display:flex; align-items:center; cursor:pointer; color:var(--ink); }
+.legend label input { margin:0 6px 0 0; }
+.legend label .sub { margin-left:auto; color:var(--mute); }
+.legend label.off { color:var(--mute); }
+.legend label.off .swatch { opacity:.35; }
+#show-all { margin-top:6px; font-size:12px; }
+#show-all:disabled { opacity:.5; cursor:default; }
 .ln { display:inline-block; width:26px; height:0; border-top:2px solid var(--mute); margin-right:6px; vertical-align:middle; }
 .ln.inferred { border-top-style:dashed; }
 .ln.certified { border-top:3px solid var(--ok); }

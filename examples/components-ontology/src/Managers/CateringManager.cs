@@ -115,7 +115,7 @@ public class CateringManager : ICateringManager
         await this._catering.Save(found.Value! with { EventId = nextEventId });
     }
 
-    // This operation shows each kind of step in its sequence diagram: a call that the components layer does not record
+    // This operation shows each kind of step in its sequence diagram: a call through a dependency that is made later
     // (through `Lazy<T>.Value`), a stop, a method of another class, a loop, a method of this class, and an event.
     public async Task RepeatForSeason(long eventId, IReadOnlyList<long> nextEventIds)
     {

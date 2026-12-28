@@ -55,26 +55,38 @@ const Layout = (() => {
     const from = [...new Set(data.calls.filter((c) => c.to_component === name && c.from_component !== name).map((c) => c.from_component))].sort();
     return { nodes: from.map((f) => "c:" + f), edges: from.map((f) => "c:" + f + ">c:" + name) };
   }
-  /* The sidebar list: per role, the components that match q, each with its contract methods. */
-  function contractList(data, q) {
+  /* The steps of one method's chain that are in hidden groups: their number, and the names of these groups. A step is a
+     method, a table or an API that the chain reaches. */
+  function hiddenSteps(data, op, hidden) {
+    const chain = Model.chainOf(data, op);
+    if (!chain) return { count: 0, groups: [] };
+    const steps = [...chain.reaches.map((m) => Model.groupOf(data, "c:" + m.split(".")[0])), ...chain.tables.map(() => "tables"), ...chain.apis.map(() => "apis")];
+    const out = steps.filter((g) => hidden.includes(g));
+    return { count: out.length, groups: legend(data).filter((e) => out.includes(e.group)).map((e) => e.label) };
+  }
+  /* The sidebar list: per role, the components that match q, each with its contract methods. Without a search, the hidden
+     roles are left out; a search finds their components too. */
+  function contractList(data, q, hidden) {
     q = (q || "").toLowerCase();
     const hit = (s) => !!q && String(s).toLowerCase().includes(q);
     const out = [];
     for (const role of data.roles) {
+      const off = (hidden || []).includes("role:" + role);
+      if (off && !q) continue;
       const comps = [];
       for (const c of data.components) {
         if (c.role !== role) continue;
         const methods = (c.contract || []).map((e) => ({ name: e.name, key: c.name + "." + e.name, text: e.signature ? e.signature.text : "", hit: hit(e.name) }));
         if (!q || hit(c.name) || methods.some((x) => x.hit)) comps.push({ name: c.name, inferred: (c.contract || []).some((e) => e.provenance === "inferred"), methods });
       }
-      if (comps.length) out.push({ role, components: comps });
+      if (comps.length) out.push({ role, hidden: off, components: comps });
     }
     return out;
   }
   /* The sidebar list as escaped HTML. */
-  function paneHtml(data, q) {
+  function paneHtml(data, q, hidden) {
     const esc = Core.esc;
-    return contractList(data, q).map((s) => `<h3>${esc(s.role)}</h3>` + s.components.map((c) =>
+    return contractList(data, q, hidden).map((s) => `<h3>${esc(s.role)}${s.hidden ? " (hidden)" : ""}</h3>` + s.components.map((c) =>
       `<details class="comp" open><summary><a href="#c=${esc(c.name)}" data-c="${esc(c.name)}">${esc(c.name)}</a> <span class="sub">${c.methods.length}</span></summary>`
       + (c.methods.length
         ? c.methods.map((m) => `<a class="meth${m.hit ? " hit" : ""}" href="#o=${esc(m.key)}" data-op="${esc(m.key)}" title="${esc(m.text || m.key)}">${esc(m.name)}</a>`).join("")
@@ -96,12 +108,16 @@ const Layout = (() => {
     const fill = style && ink(style.fill) ? style.fill : null;
     return { fill, ink: fill && ink(fill), shape: "box" };
   }
-  /* The legend: every styled role in taxonomy order, then the tables. */
+  /* The legend: every role in taxonomy order, then the tables and the APIs, each with its group and the number of its boxes.
+     A role without a style has no fill. */
   function legend(data) {
     const styles = (data && data.role_styles) || {};
-    const out = ((data && data.roles) || []).filter((r) => styles[r] && ink(styles[r].fill)).map((r) => ({ label: r, fill: styles[r].fill, shape: "box" }));
-    out.push({ label: "Tables", fill: DATA_FILL, shape: "box" });
+    const out = data.roles.map((r) => ({ group: "role:" + r, label: r, fill: styles[r] && ink(styles[r].fill) ? styles[r].fill : null, shape: "box",
+      count: data.components.filter((c) => c.role === r).length }));
+    const tables = new Set(data.data_links.map((d) => d.schema + "." + d.table)).size, apis = new Set(data.api_links.map((a) => a.api)).size;
+    out.push({ group: "tables", label: "Tables", fill: DATA_FILL, shape: "box", count: tables });
+    if (apis) out.push({ group: "apis", label: "External APIs", fill: null, shape: "box", count: apis });
     return out;
   }
-  return { W, H, ROW, MAX, LEVELS, DATA_FILL, sizes, cut, place, marks, ink, look, legend, consumers, contractList, paneHtml };
+  return { W, H, ROW, MAX, LEVELS, DATA_FILL, sizes, cut, place, marks, ink, look, legend, hiddenSteps, consumers, contractList, paneHtml };
 })();

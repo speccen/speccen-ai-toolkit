@@ -866,13 +866,15 @@ console.log(JSON.stringify({ looks }));"""
         # 2026-12-14.design_language_for_the_component_ontology_view/T-7
         body = "console.log(JSON.stringify(Layout.legend(data)));"
         want = [{"label": r, "fill": f, "shape": "box"} for r, f in zip(ROLE_ORDER, ROLE_FILLS)]
-        want.append({"label": "Tables", "fill": DATA_FILL, "shape": "box"})
+        # 2026-12-28: every role has a switch, also one without a colour, and the external APIs have one too
+        rest = [{"label": "unclassified", "fill": None, "shape": "box"}, {"label": "Tables", "fill": DATA_FILL, "shape": "box"}, {"label": "External APIs", "fill": None, "shape": "box"}]
+        want += rest
         got = [{k: e.get(k) for k in ("label", "fill", "shape")} for e in run_dom(build(), body)]
         self.assertEqual(got, want)
         with tempfile.TemporaryDirectory() as tmp:
             plain = run_dom(build(taxonomy=plain_taxonomy(tmp)), body)
         self.assertEqual([{k: e.get(k) for k in ("label", "fill", "shape")} for e in plain],
-                         [{"label": "Tables", "fill": DATA_FILL, "shape": "box"}])
+                         [{"label": r, "fill": None, "shape": "box"} for r in ROLE_ORDER] + rest)
 
     @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
     def test_minimap_shows_the_colours(self):

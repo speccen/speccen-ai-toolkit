@@ -18,7 +18,6 @@ A condition is {"text", "is": true or false}, {"text", "values": […]} for a `s
 
 import re
 
-LAZY = re.compile(r"^\s*Lazy\s*<\s*(.+?)\s*>\s*\??\s*$", re.S)
 THROW_IF = re.compile(r"(?<![\w.])(?:\w+\s*\.\s*)*(?P<type>\w*Exception)\s*\.\s*ThrowIf\w*\s*(?:<[^>()]*>)?\s*\(")
 GIVEN = re.compile(r"^\s*(?:\w+\s*:(?!:)\s*)?(?:this\s*\.\s*)?(?P<name>[A-Za-z_]\w*)(?P<lazy>\s*\.\s*Value)?\s*!?\s*$")
 INVOKED = re.compile(r"(?P<name>[A-Za-z_]\w*)\s*(?:<[^<>();{}]*(?:<[^<>();{}]*>)?[^<>();{}]*>)?\s*\(")
@@ -37,12 +36,6 @@ def with_parts(struct, code, span):
             seen = re.sub(r"'(?:\\[^']+|[^'\\])'", lambda x: "'" + " " * (len(x[0]) - 2) + "'", part[1])  # a bracket as a character
             out[part.start(1) - span[0]:part.end(1) - span[0]] = seen
     return struct[:span[0]] + "".join(out) + struct[span[1]:]
-
-
-def inner_type(text):
-    """(the type without `Lazy<…>`, whether it is lazy)."""
-    m = LAZY.match(text or "")
-    return (m[1], True) if m else (text, False)
 
 
 def conditions(path):
@@ -73,9 +66,9 @@ class Flow:
         known = {**{k: v for k, v in self.params.items() if k not in receivers}, **receivers}
         self.typed = {}
         for name, text in known.items():
-            inside, lazy = inner_type(text)
-            if tools.DOM._short((inside or "").rstrip("?")) in types:
-                self.typed[name] = (tools.DOM._short(inside.rstrip("?")), lazy)
+            inside = tools.CS.dependency_type(text) or ""
+            if tools.DOM._short(inside.rstrip("?")) in types:
+                self.typed[name] = (tools.DOM._short(inside.rstrip("?")), inside != text)
         self.given_types = {k: v for k, v in known.items() if k in self.typed}
         self.known = known
         self.own = own
@@ -96,6 +89,7 @@ class Flow:
         if not self.typed and not self.own and not self.inherited and not raises and not exits and not chains and not THROW_IF.search(s, *self.span):
             return []
         self.hidden = {k: tools.CS.another_object(s, self.span, self.params, k, v) for k, v in self.given_types.items()}
+        self.values = tools.CS.lazy_values(s, self.span, self.given_types, self.params)
         names = "|".join(map(re.escape, sorted({*self.own, *self.inherited}))) or "-"
         self.local = {m[1] for m in re.compile(rf"(?<![\w.])({names})\s*{TYPED}\s*\(").finditer(s, *self.span) if self._declares(m.start(), m.end() - 1)}  # a local function hides the method
         found, closed = [], set()  # the closing brackets of the calls that are steps already
@@ -156,9 +150,13 @@ class Flow:
 
     def _components(self, call):
         """The uses of a component, with a `!`, a `?` and a `.Value` where the code can have them; `call` ends the pattern."""
-        names = "|".join(map(re.escape, self.typed)) or "-"
+        names = "|".join(map(re.escape, [*self.typed, *(v["name"] for v in self.values)])) or "-"
         for m in re.compile(rf"(?<![\w.])(?P<this>(?:this|base)\s*\.\s*)?(?P<recv>{names})(?P<q1>\s*[?!])?(?P<value>\s*\.\s*Value\b(?P<q2>\s*[?!])?)?\s*\.\s*(?P<member>[A-Za-z_]\w*){call}").finditer(self.s, *self.span):
-            if bool(m["value"]) == self.typed[m["recv"]][1] and self._is_the_member(m["recv"], m.start(), m["this"]):
+            held = None if m["this"] else self.tools.CS.lazy_value_at(self.values, m["recv"], m.start())
+            if held and not m["value"]:  # `var engine = _engine.Value; engine.Price(…)`
+                yield m, {"kind": "call", "type": self.typed[held["member"]][0], "member": m["member"], "line": self.src.line(m.start("member")),
+                          "lazy": True, **({"maybe": m["recv"]} if "?" in (m["q1"] or "") else {})}
+            elif not held and m["recv"] in self.typed and bool(m["value"]) == self.typed[m["recv"]][1] and self._is_the_member(m["recv"], m.start(), m["this"]):
                 nulls = m["recv"] if "?" in (m["q1"] or "") else m["recv"] + ".Value" if "?" in (m["q2"] or "") else None
                 yield m, {"kind": "call", "type": self.typed[m["recv"]][0], "member": m["member"], "line": self.src.line(m.start("member")),
                           **({"lazy": True} if m["value"] else {}), **({"maybe": nulls} if nulls else {})}
@@ -239,7 +237,7 @@ class Flow:
             start = m.start() - (len(before) - owner.start("class")) if owner else m.start()
             typed = self.known.get(owner["class"]) if owner else None
             out.append((close, start, {"kind": "given", "class": owner["class"] if owner else None, "member": m["name"], "gives": gives, "count": len(parts),
-                                       **({"on": self.tools.DOM._short((inner_type(typed)[0] or "").rstrip("?"))} if typed else {}),
+                                       **({"on": self.tools.DOM._short((self.tools.CS.dependency_type(typed) or "").rstrip("?"))} if typed else {}),
                                        "line": self.src.line(m.start("name"))}))
         return out
 
