@@ -119,27 +119,53 @@ class _Layer:
         return f"argument{index + 1}"
 
 
-def _owners(facts):
-    """(type, method) → the public methods of that type whose own calls reach it (itself when public)."""
-    by_type = {}
-    for m in facts["methods"]:
-        both = by_type.setdefault(m["type"], {}).setdefault(m["method"], {"public": False, "sites": []})  # all overloads of a name
-        both["public"] = both["public"] or m["public"]
-        both["sites"] = both["sites"] + m["sites"]
+class _Runs:
+    """Which method runs for a call of an own method: a class has the methods of its base classes, and the last override wins."""
+
+    def __init__(self, facts):
+        self.facts, self.methods, self._line = facts, {}, {}
+        for m in facts["methods"]:
+            self.methods.setdefault((m["type"], m["method"]), []).append(m)
+
+    def line(self, t):
+        """A class and its base classes in the source, the nearest first."""
+        if t not in self._line:
+            types = self.facts["types"]
+            self._line[t] = [x for x in _family(self.facts, t) if x == t or types[x]["kind"] != "interface"] or [t]
+        return self._line[t]
+
+    def find(self, run, t, name, base=False):
+        """The classes that have the method, for a call in the text of `t` on an object of the class `run`: the last override,
+        and the nearest class above `t` when not each of its overloads has that override."""
+        line = self.line(run) if t in self.line(run) else self.line(t)
+        at = line.index(t) + bool(base)
+        owner = next((k for k in range(at, len(line)) if (line[k], name) in self.methods), None)
+        if base:
+            return [line[owner]] if owner is not None else []
+        over = next((k for k in range(len(line) if owner is None else owner) if any(m["overrides"] for m in self.methods.get((line[k], name), []))), None)
+        if over is None:
+            return [line[owner]] if owner is not None else []
+        overloads = 0 if owner is None else len(self.methods[(line[owner], name)])
+        return [line[over], *([line[owner]] if overloads > 1 else [])]
+
+
+def _owners(facts, runs):
+    """(type, method) → the public methods whose own calls reach it (itself when public). An inherited public method counts for
+    each class that has it: `First.Run` runs `Step.Run` and its own `First.Execute`."""
     owners = {}
-    for t, methods in by_type.items():
-        for name, m in methods.items():
-            if not m["public"]:
-                continue
-            seen, todo = {name}, [name]
+    for t in {m["type"] for m in facts["methods"]} | {n for n, x in facts["types"].items() if x["kind"] != "interface" and x["bases"]}:
+        line = runs.line(t)
+        for name in {m["name"] for x in line for m in facts["types"].get(x, {}).get("methods", []) if m["public"]}:
+            seen = {(x, name) for x in runs.find(t, t, name)}
+            todo = list(seen)
             while todo:
-                cur = methods.get(todo.pop())
-                for s in (cur or {}).get("sites", []):
-                    if s["receiver"] is None and s["member"] not in seen:
-                        seen.add(s["member"])
-                        todo.append(s["member"])
+                at = todo.pop()
+                for s in (s for m in runs.methods.get(at, []) for s in m["sites"] if s["receiver"] is None):
+                    new = {(x, s["member"]) for x in runs.find(t, at[0], s["member"], s.get("base", False))} - seen
+                    seen |= new
+                    todo += new
             for reached in seen:
-                owners.setdefault((t, reached), set()).add(f"{t}.{name}")
+                owners.setdefault(reached, set()).add(f"{t}.{name}")
     return {k: sorted(v) for k, v in owners.items()}
 
 
@@ -219,7 +245,8 @@ def _point_links(file, line, domain_rules):
 def build(facts, components, domain=None, schema=None, certified=None, proposals=None, components_sha256=None, domain_sha256=None):
     """The behaviour layer's model (behaviour.json) for one codebase."""
     layer = _Layer(components, facts["types"])
-    owners = _owners(facts)
+    runs = _Runs(facts)
+    owners = _owners(facts, runs)
     contexts = _contexts(facts)
     domain_rules = {r["id"]: r for r in (domain or {}).get("rules", [])}
     state_props = {p["key"] for p in (domain or {}).get("state_properties", [])}
@@ -663,25 +690,39 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
     # ---- operations
     size = {"steps": 0, "methods": set()}  # of the tree of one operation
 
-    def steps(t, name, path):
-        size["methods"].add((t, name))
-        return [i for n, m in enumerate(overloads.get((t, name), [])) for i in steps_of(m, (t, name, n), path)]
+    given = {}  # the calls of a method that gets a component as an argument: they have no place in the code of the caller
+    for c in layer.calls.values():
+        if c.get("given_to"):
+            given.setdefault((c["from_component"], c["file"], c["line"]), {}).setdefault(c["to"], c)
 
-    def inner(t, name, path):
+    def steps(t, name, path, run=None, base=False):
+        """The steps of a method, for an object of the class `run`, that can have the method from a base class."""
+        size["methods"].add((t, name))
+        return [i for x in runs.find(run or t, t, name, base) for n, m in enumerate(overloads.get((x, name), [])) for i in steps_of(m, (x, name, n), path, run or t)]
+
+    def inner(t, name, path, run=None, base=False):
         """The steps of a called method. A tree with many steps shows the steps of a method one time."""
         if size["steps"] > MOST_STEPS and (t, name) in size["methods"]:
             return {"steps": [], "repeated": True}
-        return {"steps": steps(t, name, path)}
+        return {"steps": steps(t, name, path, run, base)}
 
-    def steps_of(m, method, path):
+    def steps_of(m, method, path, run):
         (t, name, _), items = method, []
+        for line in sorted({s["line"] for s in m["sites"]}):
+            for to, c in sorted(given.get((run, m["file"], line), {}).items()):
+                size["steps"] += 1
+                step = {"call": f"{t}.{name}->{to}", "to": to, "file": m["file"], "line": line, "given_to": c["given_to"], "rules": []}
+                if state_changes(to):
+                    step["state_changes"] = state_changes(to)
+                items.append((line + 0.5, {**step, **({"cycle": True, "steps": []} if to in path else inner(*to.split(".", 1), path + [to]))}))
         for s in m["sites"]:
             key = (*method, s["index"])
             size["steps"] += 1
             if s["receiver"] is None:
-                own_method = f"{t}.{s['member']}"
+                found = runs.find(run, t, s["member"], s.get("base", False))
+                own_method = f"{found[0] if found else t}.{s['member']}"
                 own = {"method": own_method, "file": m["file"], "line": s["line"],
-                       **({"steps": []} if own_method in path else inner(t, s["member"], path + [own_method]))}
+                       **({"steps": []} if own_method in path else inner(t, s["member"], path + [own_method], run, s.get("base", False)))}
                 if state_changes(own_method):
                     own["state_changes"] = state_changes(own_method)
                 items.append((s["line"], own))
@@ -783,11 +824,18 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
         o["flow"] = flows.open(*o["id"].split(".", 1))
     attention += flows.follow()
 
+    alone = {}  # the rules that no operation reaches, per component
+    for r in rules.values():
+        if not any(g["type"] == "operation" for g in r["governs"]):
+            name = re.split(r"[.#@]|->|=>", r["id"].split(":", 1)[1])[0]
+            alone[name] = alone.get(name, 0) + 1
+    alone = {"count": sum(alone.values()), "components": [{"component": k, "rules": v} for k, v in sorted(alone.items(), key=lambda x: (-x[1], x[0]))[:10]]}
+
     model = {"format": FORMAT, "flows": flows.found, "rule_format": RM.FORMAT, "codebase": components.get("codebase"),
              "components_sha256": components_sha256, "domain_sha256": domain_sha256,
              "data_store": components.get("data_store"), "operations": operations,
              "rules": [rules[k] for k in sorted(rules)], "sites": sorted(sites_out, key=lambda s: (s["from"], s["file"], s["line"], s["to"])),
-             "needs_attention": sorted(set(attention)), "stale": stale}
+             "needs_attention": sorted(set(attention)), "stale": stale, "rules_on_no_operation": alone}
     for r in model["rules"]:
         r.pop("exit_line", None)
     for o in operations:
@@ -1122,7 +1170,8 @@ def _step_lines(tree, depth, by_id, model=None):
         if s.get("to"):
             note = " (cycle)" if s.get("cycle") else ""
             target = _call_link(model, s["to"]) if model else f"`{s['to']}`"
-            lines.append(f"{pad}- calls {target} at `{s['file']}:{s['line']}`{note}{tags}")
+            how = f"gives a component to `{s['given_to']}`, which calls" if s.get("given_to") else "calls"
+            lines.append(f"{pad}- {how} {target} at `{s['file']}:{s['line']}`{note}{tags}")
         elif s.get("method"):
             lines.append(f"{pad}- runs its own method `{s['method']}` at `{s['file']}:{s['line']}`")
         elif s.get("exit"):
@@ -1171,6 +1220,13 @@ def summary_page(model):
             lines.append(f"| <a id=\"r={html.escape(r['id'], quote=True)}\"></a>`{_cell(r['id'])}` | {_cell(r['explanation'])} | {_cell(_where(r['enforced_at']))} | {r['provenance']} |")
         lines.append("")
         lines += DT.markdown(rs)
+    alone = model.get("rules_on_no_operation") or {"count": 0}
+    if alone["count"]:
+        more = ", ".join(f"`{x['component']}` ({x['rules']})" for x in alone["components"])
+        lines += ["## Rules on no operation", "",
+                  f"{alone['count']} of {c['rules']} rules {'is' if alone['count'] == 1 else 'are'} on no operation: {more}"
+                  + (", and other components" if sum(x["rules"] for x in alone["components"]) < alone["count"] else "") + ".",
+                  "No operation page shows these rules. The code is not used by an operation, or the scan cannot follow a call to it. So a short operation page can be incomplete.", ""]
     lines += ["## Needs attention", ""] + ([f"- {n}" for n in model["needs_attention"]] or ["Nothing."]) + [""]
     if model["stale"]:
         lines += ["## Stale certifications", ""] + [f"- `{s}`" for s in model["stale"]] + [""]

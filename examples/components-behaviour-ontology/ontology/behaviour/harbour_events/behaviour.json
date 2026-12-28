@@ -4037,6 +4037,10 @@
       "tables": []
     }
   ],
+  "rules_on_no_operation": {
+    "components": [],
+    "count": 0
+  },
   "sites": [
     {
       "calls": [

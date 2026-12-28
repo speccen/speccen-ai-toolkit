@@ -5,6 +5,7 @@
     places(model)                -> how many times that word is in a model
     note(count)                  -> the line for "Needs attention", or None when no value was left out
     found(text, values)          -> whether a text of an output has a value, in any of its forms
+    without_own_paths(text, names) -> the text of an output without the names in the links to the ontology's own files
 
 `values` are the fragments that a command must not write (inspect_components.secret_fragments). A fragment is also found
 in the form that code, a text of the DSL or JSON gives it, and with other white space. The check of each output by the
@@ -52,6 +53,13 @@ def found(text, values):
     text = " ".join(text.split())
     forms = {" ".join(v.split()) for v in variants(values)}
     return any(v in text for v in forms | {html.escape(v) for v in forms})
+
+
+def without_own_paths(text, names):
+    """A text for `found`: `../components/<name>/` becomes `../components/_/`, for each of these names of a codebase or a data
+    store. Only a relative link of the ontology itself has this form; the same name in another place stays."""
+    names = "|".join(re.escape(n) for n in sorted({n for n in names if n}, key=lambda n: (-len(n), n)))
+    return re.sub(rf"(?<=\.\./)(components|domain|behaviour|data-stores)/(?:{names})/", r"\1/_/", text) if names else text
 
 
 def places(model):

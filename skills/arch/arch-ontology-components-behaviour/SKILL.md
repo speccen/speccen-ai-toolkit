@@ -230,6 +230,9 @@ record per caller and callee.
   tell what the caller does with a fault; an operation without an authorization attribute when another
   operation of its contract has one, with the count; no domain layer; an unknown proposal; stale ids.
 
+- **Rules on no operation:** the number of rules that no operation reaches, with the ten components that have the most
+  (`rules_on_no_operation` in `behaviour.json`, an addition to the format). The summary has this section only when there are such rules.
+
 ## The sequence diagrams
 
 `view.html` has a sequence diagram for each operation. It reads from top to bottom, in the order of the code. Each
@@ -278,7 +281,10 @@ A diagram shows the steps of a method one time. A later call of the method says 
   with a second condition, or a result in a field or a second variable. The call is listed as "cannot tell".
 - **Other authorization:** endpoint set-up code, a gateway, the configuration, a check in the method, and an
   attribute of the project that inherits from `Authorize`. A listed operation can have such a protection.
-- **Calls of an own method with `this.`:** the calls in `this.Helper()` are not on the chain of its caller.
+- **Chains that end too early:** the layer follows the calls of the components layer, with the same limits. An operation page
+  shows only the rules that its chain reaches. "Rules on no operation" in the summary counts the other rules and names the
+  components: read these before you call a page complete.
+- **Checks that only throw:** a guard clause has a rule only when a component call comes after it in the same method.
 - **Overloads:** the rules of all overloads of a method are on one operation page. The number of arguments selects the
   overload that a call uses. When that is not enough, the call is listed as "cannot tell".
 - **Inherited operations:** an open operation that a class inherits from a base class is not listed.

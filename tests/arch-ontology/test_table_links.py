@@ -45,29 +45,29 @@ TABLES = (table("sales", "orders"), table("dbo", "tCountry"), table("dbo", "Orde
 class Code:
     """The layers of a codebase with these files, over a data store with TABLES."""
 
-    def __init__(self, files, layers=("components",), codes=0, args=()):
+    def __init__(self, files, layers=("components",), codes=0, args=(), name="code"):
         if isinstance(files, str):
             files = {"All.cs": files}
         self.said, self.files = "", {}
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             STORE.write_outputs(root, document(*(json.loads(json.dumps(t)) for t in TABLES)), {})
-            for name, text in files.items():
-                path = root / "src" / name
+            for rel, text in files.items():
+                path = root / "src" / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
             onto = root / ".speccen" / "architecture" / "ontology"
             for layer in layers:
                 said = io.StringIO()
                 with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
-                    code = COMMANDS[layer].main([str(root / "src"), "--name", "code", "--root", str(root), *(args if layer == "components" else ())])
+                    code = COMMANDS[layer].main([str(root / "src"), "--name", name, "--root", str(root), *(args if layer == "components" else ())])
                 self.said += said.getvalue()
                 assert code == codes, self.said
             self.files = {p.relative_to(onto).as_posix(): p.read_text(encoding="utf-8") for p in onto.rglob("*")
                           if p.is_file() and "data-stores" not in p.parts}
         if codes == 0:
-            self.model = json.loads(self.files["components/code/components.json"])
-            self.summary = self.files["components/code/summary.md"]
+            self.model = json.loads(self.files[f"components/{name}/components.json"])
+            self.summary = self.files[f"components/{name}/summary.md"]
 
     def links(self):
         """component → (entity, table, provenance, file:line, methods) for each data link."""
