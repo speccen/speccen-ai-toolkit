@@ -176,7 +176,7 @@ def _result_types(layer, x):
 
 
 def _contexts(facts):
-    return {n for n, t in facts["types"].items() if any(b == "DbContext" or b.endswith("DbContext") for b in t["bases"])}
+    return {n for n, t in facts["types"].items() if any(b == "DbContext" or b.endswith("DbContext") for b in t["bases"])} | set(facts.get("contexts", []))
 
 
 def _state_links(cond, method, facts, domain_rules, state_props):

@@ -26,6 +26,16 @@ def embed_json(doc):
             .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
 
 
+def _title(doc):
+    return html.escape(f"{doc.get('database', 'data store')} — data store", quote=True)
+
+
+def dynamic(doc):
+    """The parts of the page that come from the data: the title and the embedded data. The rest is the viewer's own source,
+    which is the same for each page, so a check for secrets reads only these parts."""
+    return f"{_title(doc)}\n{embed_json(doc)}"
+
+
 def render(doc):
     template = (VIEWER / "index.html").read_text(encoding="utf-8")
     css = (VIEWER / "viewer.css").read_text(encoding="utf-8")
@@ -33,9 +43,8 @@ def render(doc):
     for marker in ("</script", "</style"):
         if marker in js.lower() or marker in css.lower():
             raise ValueError(f"viewer source contains {marker}")
-    title = html.escape(f"{doc.get('database', 'data store')} — data store", quote=True)
     out = template
-    for key, value in (("{{CSS}}", css), ("{{JS}}", js), ("{{TITLE}}", title), ("{{DATA}}", embed_json(doc))):
+    for key, value in (("{{CSS}}", css), ("{{JS}}", js), ("{{TITLE}}", _title(doc)), ("{{DATA}}", embed_json(doc))):
         if key not in out:
             raise ValueError(f"viewer template lacks {key}")
         out = out.replace(key, value, 1)

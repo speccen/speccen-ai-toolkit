@@ -12,9 +12,13 @@ states with certainty and leaves the rest out, so a fact it reports is `declared
                  parameters), fields (name → type) and calls in each method (receiver, member, line)
   registrations  AddScoped / AddTransient / AddSingleton <Service, Implementation>, AddDbContext<T>
   http_clients   AddHttpClient("name" | <T> | <I, C>) with a literal BaseAddress, CreateClient("name")
-  ef             DbContext classes, DbSet<T> properties, HasDefaultSchema, and table mappings from the
-                 model snapshot, Fluent Entity<T>().ToTable, IEntityTypeConfiguration<T> and [Table]
-  config         key paths of appsettings*.json; values only in memory, for the leak check
+  ef             DbContext classes, also when they derive from another context of the source, with their
+                 base contexts and interfaces; DbSet<T> properties, HasDefaultSchema, and table mappings
+                 (ToTable or ToView) from the model snapshot, Fluent Entity<T>(), IEntityTypeConfiguration<T>,
+                 [Table] and the source's own attributes that derive from TableAttribute; `gaps` has each
+                 attribute of that kind whose table name the code does not show
+  config         key paths of appsettings*.json; values only in memory, for the leak check; and `code_names`, the names
+                 of the source folders and of the declared namespaces, which are no secret
   models         per type also: properties (type, nullable, required, accessors, computed, default,
                  attributes with their argument text, XML summary), positional record parameters as
                  properties, enum members with values, generic parameters, the type's XML summary,
@@ -54,8 +58,11 @@ MEMBER = re.compile(
 FIELD = re.compile(
     r"(?:\b(?:public|internal|private|protected|static|readonly|required|volatile)\s+)+"
     r"(?P<type>[A-Za-z_][\w<>,.?\[\]]*)\s+(?P<name>" + IDENT + r")\s*(?:[;=]|\{)")
-CALL = re.compile(r"(?<![\w.])(?:this\s*\.\s*)?(?P<recv>" + IDENT + r")\s*\.\s*(?P<member>" + IDENT + r")\s*(?:<[^>()]*>)?\s*(?P<paren>\()?")
-LOCAL_CALL = re.compile(r"(?<![\w.])(?P<member>" + IDENT + r")\s*(?:<[^>()]*>)?\s*\(")
+CALL = re.compile(r"(?<![\w.])(?:this\s*\.\s*)?(?P<recv>" + IDENT + r")\s*\.\s*(?P<member>" + IDENT + r")\s*(?:<(?P<generics>[^>()]*)>)?\s*(?P<paren>\()?")
+LOCAL_CALL = re.compile(r"(?<![\w.])(?P<member>" + IDENT + r")\s*(?:<(?P<generics>[^>()]*)>)?\s*\(")
+THIS_CALL = re.compile(r"(?<![\w.])this\s*\.\s*(?P<member>" + IDENT + r")\s*(?:<(?P<generics>[^>()]*)>)?\s*\(")
+LOCAL_OBJECT = re.compile(r"(?<![\w.<])(?P<type>[A-Za-z_][\w.]*)\s+(?P<name>" + IDENT + r")\s*=(?![=>])\s*(?:new\b\s*(?P<made>[A-Za-z_][\w.]*)?)?")
+USING = re.compile(r"^[ \t]*(?P<all>global\s+)?using\s+(?P<name>[\w.]+)\s*;", re.M)
 OPENING = re.compile(r'([@$]*)"')
 WHERE_ARROW = re.compile(r"where\b(?:[^{;()=]|\(\s*\))*=>")
 CHARACTER = re.compile(r"'(?:[^'\\\n]|\\[^\n]{1,9}?)'")
@@ -516,6 +523,25 @@ def _properties(src, body_start, body_end):
     return out
 
 
+def _getters(src, body_start, body_end):
+    """The public properties of a type body that have code to read them: name, line, type and the span of that code."""
+    s, out = src.struct, []
+    depths = depth_map(s, body_start, body_end + 1)
+    for m in PROPERTY.finditer(s, body_start + 1, body_end):
+        mods = m.group("mods").split()
+        if depths[m.start() - body_start] != 1 or "public" not in mods or "static" in mods:
+            continue
+        if m.group("open") == "=>":
+            span = (m.end() - 2, _arrow_end(s, m.end() - 2, body_end))
+        else:
+            get = re.compile(r"\bget\s*(=>|\{)").search(s, m.end(), match_brace(s, m.end() - 1))
+            if not get:
+                continue
+            span = (get.start(1), match_brace(s, get.start(1)) if get[1] == "{" else _arrow_end(s, get.start(1), body_end))
+        out.append({"name": m.group("name"), "line": src.line(m.start("name")), "returns": squash(m.group("type")), "span": span})
+    return out
+
+
 def _record_properties(src, start, end):
     """Positional record parameters, from the comment-free text between the parentheses."""
     out = []
@@ -548,21 +574,53 @@ def another_object(s, span, given, name, wanted):
             for t, k in _PATH.declared(s, span, name) if t is None or short(t) != short(wanted)]
 
 
-def _calls(src, span, receivers, own_methods, given):
-    s, hidden = src.struct, {}
+def _generics(m):
+    return [g.strip() for g in split_top(m.group("generics") or "") if g.strip()]
+
+
+def _made_contexts(s, span, contexts):
+    """The variables of a method that hold a context which the method makes or names, as (name, type, start, end of its scope)."""
     out = []
+    for m in LOCAL_OBJECT.finditer(s, span[0], span[1]):
+        made = m.group("made") if m.group("type") == "var" else m.group("type")
+        if not made or short(made) not in contexts:
+            continue
+        using, end = re.search(r"\busing\s*(\()\s*$", s[span[0]:m.start()]), None
+        if using:  # `using (var db = …)`: the statement that follows, also after more of them
+            k = match_paren(s, span[0] + using.start(1)) + 1
+            while (more := re.compile(r"\s*using\s*\(").match(s, k)):
+                k = match_paren(s, more.end() - 1) + 1
+            k = re.compile(r"\s*").match(s, k).end()
+            end = match_brace(s, k) if s[k:k + 1] == "{" else _arrow_end(s, k, span[1])
+        else:
+            depth, end = 0, m.end()
+            while end < span[1] and depth >= 0:
+                depth += {"{": 1, "}": -1}.get(s[end], 0)
+                end += 1
+        out.append((m.group("name"), made, m.end(), end))
+    return out
+
+
+def _calls(src, span, receivers, own_methods, given, contexts=()):
+    s, hidden = src.struct, {}
+    out, made = [], _made_contexts(s, span, contexts)
     for m in CALL.finditer(s, span[0], span[1] + 1):
         recv = m.group("recv")
-        if recv in receivers:
+        here = [x for x in made if x[0] == recv and x[2] <= m.start() < x[3] and not re.match(r"this\b", m[0])]
+        if here:
+            out.append({"receiver": recv, "member": m.group("member"), "line": src.line(m.start("member")), "invocation": bool(m.group("paren")),
+                        "generics": _generics(m), "type": max(here, key=lambda x: x[2])[1]})
+        elif recv in receivers:
             if recv not in hidden:
                 hidden[recv] = another_object(s, span, given, recv, receivers[recv])
             if any(a <= m.start() < b for a, b in hidden[recv]) and not re.match(r"this\b", m[0]):
                 continue
             out.append({"receiver": m.group("recv"), "member": m.group("member"), "line": src.line(m.start("member")),
-                        "invocation": bool(m.group("paren"))})
-    for m in LOCAL_CALL.finditer(s, span[0], span[1] + 1):
+                        "invocation": bool(m.group("paren")), "generics": _generics(m), "type": receivers[recv]})
+    for m in sorted([*LOCAL_CALL.finditer(s, span[0], span[1] + 1), *THIS_CALL.finditer(s, span[0], span[1] + 1)], key=lambda m: m.start()):
         if m.group("member") in own_methods and m.group("member") not in KEYWORDS:
-            out.append({"receiver": None, "member": m.group("member"), "line": src.line(m.start("member")), "invocation": True})
+            out.append({"receiver": None, "member": m.group("member"), "line": src.line(m.start("member")), "invocation": True,
+                        "generics": _generics(m), "type": None})
     return out
 
 
@@ -578,8 +636,8 @@ def _registrations(src, facts):
         service, impl = short(m.group(2)), short(m.group(3) or m.group(2))
         facts["registrations"].append({"lifetime": m.group(1).lower(), "service": service, "implementation": impl,
                                        "file": src.rel, "line": src.line(m.start())})
-    for m in re.finditer(r"\.AddDbContext(?:Pool|Factory)?\s*<\s*([\w.]+)\s*>", src.struct):
-        facts["registrations"].append({"lifetime": "scoped", "service": short(m.group(1)), "implementation": short(m.group(1)),
+    for m in re.finditer(r"\.AddDbContext(?:Pool|Factory)?\s*<\s*([\w.]+)\s*(?:,\s*([\w.]+)\s*)?>", src.struct):
+        facts["registrations"].append({"lifetime": "scoped", "service": short(m.group(1)), "implementation": short(m.group(2) or m.group(1)),
                                        "file": src.rel, "line": src.line(m.start())})
     for m in re.finditer(r"\.AddHttpClient\s*(?:<\s*([\w.]+)\s*(?:,\s*([\w.]+)\s*)?>)?\s*\(", src.struct):
         close = match_paren(src.struct, m.end() - 1)
@@ -596,49 +654,258 @@ def _registrations(src, facts):
                                            "file": src.rel, "line": src.line(m.start())})
 
 
+MAPPED = re.compile(r"\.\s*To(?P<kind>Table|View)\s*\(")
+TABLE_NAME = re.compile(r'\s*(?:name\s*:\s*)?"([^"\\]*)"\s*(?:,\s*(?:schema\s*:\s*)?"([^"\\]*)")?')
+
+
+def _mapped_table(src, start, end):
+    """The ToTable or ToView with a literal name in a piece of code, as the keys of a mapping, or None. The call that is least
+    deep counts, so not the one of an owned type; then a table comes before a view: rows are written to the table."""
+    s, found = src.struct, []
+    for m in MAPPED.finditer(s, start, end):
+        lit = TABLE_NAME.match(src.code, m.end())
+        if lit:
+            before = s[start:m.start()]
+            depth = sum(before.count(x) for x in "({") - sum(before.count(x) for x in ")}")
+            found.append((depth, m.group("kind") != "Table", m.start(), lit))
+    if not found:
+        return None
+    _, view, at, lit = min(found, key=lambda x: x[:3])
+    return {"table": lit.group(1), "schema": lit.group(2), "kind": "view" if view else "table", "file": src.rel, "line": src.line(at)}
+
+
 def _ef(src, facts):
-    code, s = src.code, src.struct
+    code, s, spans = src.code, src.struct, _namespaces(src)
     for m in re.finditer(r"\bHasDefaultSchema\s*\(", s):
         value = _literal(src, m.end())
         if value is not None:
             facts["ef"]["default_schemas"].append({"schema": value, "file": src.rel, "line": src.line(m.start())})
 
-    def to_table(after, limit):
-        t = re.compile(r"\.ToTable\s*\(").search(s, after, limit)
-        if not t:
-            return None
-        lit = re.compile(r'\s*"([^"\\]*)"\s*(?:,\s*"([^"\\]*)")?').match(code, t.end())
-        if not lit:
-            return None
-        return lit.group(1), lit.group(2), src.line(t.start())
-
     for m in re.finditer(r"\.Entity\s*\(\s*\"", s):
         entity = _literal(src, m.end() - 1)
         close = match_paren(s, m.end() - 2)
-        hit = to_table(m.end(), close)
+        hit = _mapped_table(src, m.end(), close)
         if entity and hit and "Migrations" in src.rel.split("/")[:-1] or (entity and hit and "Snapshot" in src.rel):
-            facts["ef"]["mappings"].append({"entity": short(entity), "source": "snapshot", "table": hit[0], "schema": hit[1],
-                                            "file": src.rel, "line": hit[2]})
+            facts["ef"]["mappings"].append({"entity": short(entity), "source": "snapshot", **hit, "type": (entity, "")})
     for m in re.finditer(r"\.Entity\s*<\s*([\w.]+)\s*>\s*\(", s):
         close = match_paren(s, m.end() - 1)
         end = s.find(";", close)
-        hit = to_table(m.end(), end if end > 0 else len(s))
+        hit = _mapped_table(src, m.end(), end if end > 0 else len(s))
         if hit:
-            facts["ef"]["mappings"].append({"entity": short(m.group(1)), "source": "fluent", "table": hit[0], "schema": hit[1],
-                                            "file": src.rel, "line": hit[2]})
+            facts["ef"]["mappings"].append({"entity": short(m.group(1)), "source": "fluent", **hit,
+                                            "type": (m.group(1), _namespace_at(spans, m.start()))})
     for m in re.finditer(r"\[\s*(?:System\.ComponentModel\.DataAnnotations\.Schema\.)?Table\s*\(", s):
         lit = re.compile(r'\s*"([^"\\]*)"\s*(?:,\s*Schema\s*=\s*"([^"\\]*)")?\s*\)\s*\]').match(code, m.end())
         decl = TYPE_DECL.search(s, m.end())
         if lit and decl:
             facts["ef"]["mappings"].append({"entity": decl.group("name"), "source": "attribute", "table": lit.group(1),
-                                            "schema": lit.group(2), "file": src.rel, "line": src.line(m.start())})
+                                            "schema": lit.group(2), "kind": "table", "file": src.rel, "line": src.line(m.start()),
+                                            "type": (decl.group("name"), _namespace_at(spans, decl.start()))})
+
+
+# ---------------------------------------------------------------------------------------- types, contexts, table attributes
+
+class _Types:
+    """Which type of the source a name stands for, by the namespace and the `using` lines where the name is written."""
+
+    def __init__(self, types, sources):
+        self.types, self.by_name, self.usings = types, {}, {}
+        for full, t in types.items():
+            self.by_name.setdefault(t["name"], []).append(full)
+        everywhere = set()
+        for src in sources:
+            found = [(m["all"], m["name"]) for m in USING.finditer(src.struct)]
+            self.usings[src.rel] = {name for _, name in found}
+            everywhere |= {name for all_, name in found if all_}
+        self.usings = {rel: names | everywhere for rel, names in self.usings.items()}
+
+    def find(self, text, namespace, files):
+        """The full names that the text can stand for: one when the code shows it, more when it does not."""
+        out = self.by_name.get(short(text), [])
+        written = text.strip().rstrip("?").split("<", 1)[0]
+        if len(out) > 1 and "." in written:
+            out = [x for x in out if x == written or x.endswith("." + written)] or out
+        parts = namespace.split(".") if namespace else []
+        for n in range(len(parts), -1, -1):
+            if len(out) < 2:
+                break
+            here = [x for x in out if self.types[x]["namespace"] == ".".join(parts[:n])]
+            out = here or out
+        if len(out) > 1:
+            seen = set().union(*(self.usings.get(f, set()) for f in files))
+            out = [x for x in out if self.types[x]["namespace"] in seen] or out
+        return out
+
+    def bases(self, full, kinds):
+        """(text of the base, the full names it can stand for) for each base type of these kinds."""
+        t = self.types[full]
+        files = [p.rsplit(":", 1)[0] for p in t["parts"]]
+        found = ((b, [x for x in self.find(b, t["namespace"], files) if self.types[x]["kind"] in kinds]) for b in t["bases"])
+        return [(b, x) for b, x in found if x]
+
+    def ancestors(self, full):
+        """The base classes in the source, the nearest first, each with what its type parameters stand for."""
+        out, seen, bind = [], {full}, {}
+        while True:
+            hit = next(((b, x[0]) for b, x in self.bases(full, ("class", "record")) if len(x) == 1), None)
+            if not hit or hit[1] in seen:
+                return out
+            inside = re.search(r"<(.*)>", hit[0], re.S)
+            args = [bind.get(a.strip(), a.strip()) for a in split_top(inside[1])] if inside else []
+            full, bind = hit[1], dict(zip(self.types[hit[1]]["generics"], args))
+            seen.add(full)
+            out.append({"type": full, "generics": bind})
+
+    def interfaces(self, full):
+        """The interfaces in the source that a class has, also through its base classes and through other interfaces."""
+        todo, seen = [full, *(a["type"] for a in self.types[full]["ancestors"])], set()
+        while todo:
+            for _, found in self.bases(todo.pop(), ("interface",)):
+                new = set(found) - seen if len(found) == 1 else set()
+                seen |= new
+                todo += new
+        return seen
+
+
+def _contexts(facts, names):
+    """Add each class that derives from a context of the source to the contexts, and say for every context which base contexts,
+    interfaces and files it has."""
+    types, ef = facts["types"], facts["ef"]
+    known = {full for full, t in types.items() if t["kind"] != "interface" and any(short(b).endswith("DbContext") for b in t["bases"])}
+    while True:
+        more = {full for full, t in types.items() if full not in known and t["kind"] == "class"
+                and any(set(found) <= known for _, found in names.bases(full, ("class",)))}
+        if not more:
+            break
+        known |= more
+        ef["contexts"] += [{"name": types[x]["name"], "file": types[x]["file"], "line": types[x]["line"]} for x in types if x in more]
+    ef["context_types"] = {full: {"name": types[full]["name"],
+                                  "chain": [types[a["type"]]["name"] for a in types[full]["ancestors"] if a["type"] in known],
+                                  "interfaces": sorted({types[x]["name"] for x in names.interfaces(full)}),
+                                  "files": [p.rsplit(":", 1)[0] for x in (full, *(a["type"] for a in types[full]["ancestors"])) for p in types[x]["parts"]]}
+                           for full in types if full in known}
+
+
+def _text_of(expression, args):
+    """The text that an expression of an attribute's constructor gives: a literal, a parameter, or an interpolated text with
+    only parameters in it. None for everything else."""
+    expression = expression.strip()
+    if expression in args:
+        return args[expression]
+    m = re.fullmatch(r'(\$?)"([^"\\]*)"', expression)
+    if not m or not m[1]:
+        return m[2] if m else None
+    if "{{" in m[2] or "}}" in m[2]:
+        return None
+    holes = re.findall(r"\{([^{}]*)\}", m[2])
+    if any(args.get(h.strip()) is None for h in holes):
+        return None
+    return re.sub(r"\{([^{}]*)\}", lambda h: args[h[1].strip()], m[2])
+
+
+def _constructors(src, decl):
+    """The constructors of an attribute class: parameters, the arguments of `base(…)` and the assignments in the body (None when
+    the body has other code)."""
+    s, code, out = src.struct, src.code, []
+    if decl.group("pctor") is not None:
+        base = re.compile(r"\s*:\s*[\w.]+\s*\(").match(s, decl.end("pctor") + 1)
+        if base:
+            close = match_paren(s, base.end() - 1)
+            out.append({"params": params(s[slice(*decl.span("pctor"))], code[slice(*decl.span("pctor"))]), "base": _split_code(src, base.end(), close), "sets": []})
+    if decl.group("open") != "{":
+        return out
+    end = match_brace(s, decl.end() - 1)
+    for m in re.compile(r"\b" + decl.group("name") + r"\s*\(").finditer(s, decl.end(), end):
+        close = match_paren(s, m.end() - 1)
+        base = re.compile(r"\s*:\s*base\s*\(").match(s, close + 1)
+        if not base:
+            continue
+        stop = match_paren(s, base.end() - 1)
+        body = re.compile(r"\s*(\{|=>|;)").match(s, stop + 1)
+        if not body:
+            continue
+        last = match_brace(s, body.start(1)) if body[1] == "{" else _arrow_end(s, body.start(1), end)
+        parts = [x.strip() for x in code[body.end(1):last].split(";") if x.strip()] if body[1] != ";" else []
+        sets = [re.fullmatch(r"(?:this\s*\.\s*)?(\w+)\s*=(?![=>])\s*(.+)", x, re.S) for x in parts]
+        out.append({"params": params(s[m.end():close], code[m.end():close]), "base": _split_code(src, base.end(), stop),
+                    "sets": [(x[1], x[2]) for x in sets] if all(sets) else None})
+    return out
+
+
+def _split_code(src, start, end):
+    return [src.code[start + a:start + b].strip() for a, b in _split_params(src.struct[start:end]) if src.code[start + a:start + b].strip()]
+
+
+def _attribute_table(constructors, written):
+    """(table, schema, None) that an attribute gives with these arguments, or (None, None, why the code does not show it)."""
+    named = {m[1]: m[2] for x in written if (m := re.fullmatch(r"(\w+)\s*=(?!=)\s*(.+)", x, re.S))}
+    given = [x for x in written if not re.fullmatch(r"\w+\s*=(?!=)\s*.+", x, re.S)]
+    fits = [c for c in constructors if len(given) <= len(c["params"]) and all(p["default"] is not None for p in c["params"][len(given):])]
+    if len(fits) != 1:
+        return None, None, "not exactly one constructor with `base(…)` fits"
+    c, args = fits[0], {}
+    for p in c["params"]:
+        args[p["name"]] = _text_of(p["default"], {}) if p["default"] is not None else None
+    for i, x in enumerate(given):
+        by_name = re.fullmatch(r"(\w+)\s*:(?!:)\s*(.+)", x, re.S)
+        args[by_name[1] if by_name else c["params"][i]["name"]] = _text_of(by_name[2] if by_name else x, {})
+    if len(c["base"]) != 1 or (table := _text_of(c["base"][0], args)) is None:
+        return None, None, "the constructor does not make the table name from its own parameters only"
+    if c["sets"] is None:
+        return None, None, "the constructor has other code than assignments"
+    schemas = [named["Schema"]] if "Schema" in named else [value for name, value in c["sets"] if name == "Schema"]
+    schema = _text_of(schemas[-1], {} if "Schema" in named else args) if schemas else None
+    if schemas and schema is None:
+        return None, None, "the code does not show the schema as a text"
+    return table, schema, None
+
+
+def _table_attributes(facts, names, sources):
+    """The mappings by an attribute class of the source that derives from TableAttribute, and the uses that show no table."""
+    types, ef = facts["types"], facts["ef"]
+    own = {full for full, t in types.items() if t["kind"] == "class" and any(short(b) == "TableAttribute" for b in t["bases"])}
+    below = {full for full, t in types.items() if t["kind"] == "class" and {a["type"] for a in t["ancestors"]} & own}
+    if not own:
+        return
+    constructors = {}
+    for src in sources:
+        spans = _namespaces(src)
+        for m in TYPE_DECL.finditer(src.struct):
+            full = ".".join(x for x in (_namespace_at(spans, m.start()), m.group("name")) if x)
+            if full in own:
+                constructors.setdefault(full, []).extend(_constructors(src, m))
+    for src in sources:
+        s, spans = src.struct, _namespaces(src)
+        for m in TYPE_DECL.finditer(s):
+            start = max(s.rfind(x, 0, m.start()) for x in ";{}") + 1
+            for block in ATTRIBUTE_BLOCK.finditer(s, start, m.start()):
+                for a, b in _split_params(block[1]):
+                    use = re.compile(r"\s*(?:type\s*:\s*)?(?P<name>[A-Za-z_][\w.]*)\s*(?P<open>\()?").match(s, block.start(1) + a, block.start(1) + b)
+                    if not use:
+                        continue
+                    ns = _namespace_at(spans, m.start())
+                    found = {x for n in (use["name"], use["name"] + "Attribute") for x in names.find(n, ns, [src.rel])} & (own | below)
+                    if not found:
+                        continue
+                    at = {"entity": m.group("name"), "file": src.rel, "line": src.line(use.start("name"))}
+                    written = _split_code(src, use.end(), match_paren(s, use.end() - 1)) if use["open"] else []
+                    if len(found) > 1 or found & below:
+                        table, schema, why = None, None, "more than one attribute class has this name" if len(found) > 1 else "its class derives from another attribute class of the source"
+                    else:
+                        table, schema, why = _attribute_table(constructors.get(next(iter(found)), []), written)
+                    if why:
+                        ef["gaps"].append({**at, "attribute": use["name"], "reason": why})
+                        continue
+                    by = types[next(iter(found))]
+                    ef["mappings"].append({**at, "source": "attribute", "table": table, "schema": schema, "kind": "table",
+                                           "by": f"{by['name']} at {by['file']}:{by['line']}", "type": (m.group("name"), ns)})
 
 
 def scan(root):
     """The facts of every *.cs file under root, and the configuration keys of appsettings*.json."""
     root = pathlib.Path(root)
     facts = {"root": root.name, "types": {}, "registrations": [], "http_clients": [],
-             "ef": {"contexts": [], "dbsets": [], "default_schemas": [], "mappings": []},
+             "ef": {"contexts": [], "dbsets": [], "default_schemas": [], "mappings": [], "gaps": []},
              "object_maps": [], "config": {"keys": [], "values": []}}
     sources = [Source(root, p) for p in sorted(root.rglob("*.cs")) if not SKIP & set(p.relative_to(root).parts)]
     for src in sources:
@@ -649,7 +916,7 @@ def scan(root):
             bases = split_bases(m.group("bases"))
             t = facts["types"].setdefault(full, {
                 "name": name, "namespace": ns, "kind": m.group("kind"), "file": src.rel, "line": src.line(m.start("name")),
-                "bases": [], "partial": "partial" in (m.group("mods") or ""), "methods": [], "dependencies": [], "fields": {},
+                "bases": [], "partial": "partial" in (m.group("mods") or ""), "methods": [], "dependencies": [], "fields": {}, "getters": [],
                 "parts": [], "properties": [], "members": [], "summary": None,
                 "generics": [g.strip() for g in (m.group("generics") or "").split(",") if g.strip()]})
             t["parts"].append(f"{src.rel}:{src.line(m.start('name'))}")
@@ -666,23 +933,19 @@ def scan(root):
                     meth["file"] = src.rel
                     meth["_src"] = src
                 t["methods"] += methods
+                t["getters"] += [{**g, "file": src.rel, "_src": src} for g in _getters(src, m.end() - 1, end)] if m.group("kind") != "interface" else []
                 t["properties"] += _properties(src, m.end() - 1, end)
                 t["dependencies"] += ctor
                 t["fields"].update(fields)
                 for prop in re.finditer(r"\bDbSet\s*<\s*([\w.]+)\s*>\s+(" + IDENT + r")", src.struct[m.end():end]):
                     off = m.end() + prop.start()
                     facts["ef"]["dbsets"].append({"context": name, "entity": short(prop.group(1)), "property": prop.group(2),
-                                                  "file": src.rel, "line": src.line(off)})
+                                                  "file": src.rel, "line": src.line(off), "type": (prop.group(1), ns)})
                 for cfg in re.finditer(r"\bIEntityTypeConfiguration\s*<\s*([\w.]+)\s*>", m.group("bases") or ""):
-                    body = src.struct[m.end():end]
-                    tt = re.search(r"\.ToTable\s*\(", body)
-                    if tt:
-                        lit = re.compile(r'\s*"([^"\\]*)"\s*(?:,\s*"([^"\\]*)")?').match(src.code, m.end() + tt.end())
-                        if lit:
-                            facts["ef"]["mappings"].append({"entity": short(cfg.group(1)), "source": "configuration",
-                                                            "table": lit.group(1), "schema": lit.group(2), "file": src.rel,
-                                                            "line": src.line(m.end() + tt.start())})
-            if any(short(b) == "DbContext" or short(b).endswith("DbContext") for b in bases):
+                    hit = _mapped_table(src, m.end(), end)
+                    if hit:
+                        facts["ef"]["mappings"].append({"entity": short(cfg.group(1)), "source": "configuration", **hit, "type": (cfg.group(1), ns)})
+            if m.group("kind") != "interface" and any(short(b) == "DbContext" or short(b).endswith("DbContext") for b in bases):
                 facts["ef"]["contexts"].append({"name": name, "file": src.rel, "line": src.line(m.start("name"))})
         for m in ENUM_DECL.finditer(src.struct):
             name, ns = m.group("name"), _namespace_at(spans, m.start())
@@ -695,7 +958,7 @@ def scan(root):
                     members.append({"name": mm.group(1), "value": " ".join(mm.group(2).split()) if mm.group(2) else None})
             facts["types"][f"{ns}.{name}" if ns else name] = {
                 "name": name, "namespace": ns, "kind": "enum", "file": src.rel, "line": src.line(m.start("name")),
-                "bases": [], "partial": False, "methods": [], "dependencies": [], "fields": {}, "parts": [f"{src.rel}:{src.line(m.start('name'))}"],
+                "bases": [], "partial": False, "methods": [], "dependencies": [], "fields": {}, "getters": [], "parts": [f"{src.rel}:{src.line(m.start('name'))}"],
                 "properties": [], "members": members, "summary": xml_summary(src, src.line(m.start("name"))), "generics": []}
         for m in re.finditer(r"\bCreateMap\s*<\s*([\w.]+)\s*,\s*([\w.]+)\s*>\s*\(\s*\)", src.struct):
             stmt_end = src.struct.find(";", m.end())
@@ -708,18 +971,36 @@ def scan(root):
             client = _literal(src, src.struct.index("(", m.end() - 1) + 1)
             facts["http_clients"].append({"name": client, "assigned_to": m.group(1), "use": "create", "file": src.rel,
                                           "line": src.line(m.start())})
+    # what needs every type: base classes, contexts, table attributes, and the full name of each entity
+    types, ef = facts["types"], facts["ef"]
+    names = _Types(types, sources)
+    for full, t in types.items():
+        t["ancestors"] = names.ancestors(full) if t["kind"] in ("class", "record") else []
+    _contexts(facts, names)
+    _table_attributes(facts, names, sources)
+    for x in ef["mappings"] + ef["dbsets"]:
+        found = [f for f in names.find(*x["type"], [x["file"]]) if types[f]["kind"] in ("class", "record")]
+        x["type"] = found[0] if len(found) == 1 else None
+    contexts = {x for c in ef["context_types"].values() for x in (c["name"], *c["interfaces"])}
     # calls, now that every type's fields and dependencies are known
-    for t in facts["types"].values():
+    for t in types.values():
         receivers = dict(t["fields"])
         for d in t["dependencies"]:
             receivers.setdefault(d["name"], d["type"])
-        own = {m["name"] for m in t["methods"]}
+        inherited = {}  # a context in a field of a base class
+        for a in t["ancestors"]:
+            for name, of in types[a["type"]]["fields"].items():
+                of = a["generics"].get(of, of)
+                if name not in receivers and short(of) in contexts:
+                    inherited.setdefault(name, of)
+        own = {m["name"] for x in (t, *(types[a["type"]] for a in t["ancestors"])) for m in x["methods"]}
+        for meth in t["getters"]:
+            src, span = meth.pop("_src"), meth.pop("span")
+            meth["calls"] = _calls(src, span, {**inherited, **receivers}, own, {}, contexts)
         for meth in t["methods"]:
             src = meth.pop("_src")
             span = meth.pop("span")
-            meth["calls"] = _calls(src, span, receivers, own - {meth["name"]}, {p["name"]: p["type"] for p in meth["params"]}) if span else []
-            for c in meth["calls"]:
-                c["type"] = receivers.get(c["receiver"]) if c["receiver"] else None
+            meth["calls"] = _calls(src, span, {**inherited, **receivers}, own - {meth["name"]}, {p["name"]: p["type"] for p in meth["params"]}, contexts) if span else []
         t["receivers"] = receivers
     for cfg in sorted(root.rglob("appsettings*.json")):
         if SKIP & set(cfg.relative_to(root).parts):
@@ -729,6 +1010,8 @@ def scan(root):
         except ValueError:
             continue
         _config(data, "", facts["config"])
+    facts["config"]["code_names"] = sorted({root.resolve().name} | {part for src in sources for part in src.rel.split("/")[:-1]}
+                                           | {t["namespace"] for t in facts["types"].values() if t["namespace"]})
     facts["config"]["keys"] = sorted(set(facts["config"]["keys"]))
     facts["config"]["values"] = sorted(set(facts["config"]["values"]))
     return facts

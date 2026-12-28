@@ -567,16 +567,17 @@ public class Box
 }
 """ % (plain, plain)
         shop = Shop(body, files={"appsettings.json": json.dumps(settings), f"{folder}/Box.cs": kinds, f"{folder}/BoxAccess.cs":
-                                 "namespace Shop;\npublic interface IBoxAccess { Task Open(long id); }\npublic class BoxAccess : IBoxAccess { public Task Open(long id) => throw new NotImplementedException(); }\n"},
+                                 "namespace Shop;\npublic interface IBoxAccess { Task Open(long id, string key = \"" + plain + "\"); }\npublic class BoxAccess : IBoxAccess { public Task Open(long id, string key = \"" + plain + "\") => throw new NotImplementedException(); }\n"},
                     layers=("components", "domain", "behaviour"))
         flat = {name: " ".join(data.decode("utf-8").split()) for name, data in shop.files.items()}
-        forms = {" ".join(x.split()) for v in settings.values() for x in (v, json.dumps(v)[1:-1], json.dumps(json.dumps(v)[1:-1])[1:-1])}
+        forms = {" ".join(x.split()) for k, v in settings.items() if k != "Queue" for x in (v, json.dumps(v)[1:-1], json.dumps(json.dumps(v)[1:-1])[1:-1])}
         for name, text in flat.items():
             for x in forms:
                 self.assertFalse(x in text, f"{name} has the value of {[k for k, v in settings.items() if ' '.join(v.split()) in x or x in ' '.join(v.split())]}")
         for layer in ("components/shop/components.json", "behaviour/shop/behaviour.json", "behaviour/shop/view.html"):
             self.assertIn(LEFT_OUT, flat[layer])
-        self.assertIn(f"{LEFT_OUT}/BoxAccess.cs", flat["components/shop/components.json"])
+        # a value that is exactly the name of a folder is a public fact of the code: decision 2026-12-28.names_of_the_code_are_no_configuration_value
+        self.assertIn(f"{folder}/BoxAccess.cs", flat["components/shop/components.json"])
         for layer in ("components", "behaviour"):
             self.assertRegex(flat[f"{layer}/shop/summary.md"], r"configuration value.{0,80}`configuration_value_left_out`")
         self.assertEqual(len(shop.rows("OrderManager.One")), 3)

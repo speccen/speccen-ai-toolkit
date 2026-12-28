@@ -115,7 +115,7 @@ database: the script refuses `master`, `model`, `msdb` and `tempdb`.
 | 1 | Connection or catalog error (message scrubbed of connection values) | Show the message; suggest checking the host, port, database and permissions |
 | 2 | Usage error (variable unset, system database, empty input) | Fix the named cause |
 | 3 | Driver missing | Name the package and ask before installing it (rule 7) |
-| 4 | The output would have contained a value from the connection string | Report it; nothing was written. Usually a user or host name that is also an object name |
+| 4 | The output would have contained a value from the connection string | Report it; nothing was written. Usually a user or host name that is also an object name, or a common word of the pages such as `data` or `store` |
 
 ## Step 3 — Report
 
@@ -188,6 +188,13 @@ default, identity, computed expression), primary key, unique constraints, foreig
 column pairs, `on_delete`, `on_update`, enforced, trusted), check constraints, indexes not backing
 a key constraint (unique, method, key columns, descending, included columns, filter), and the
 engine's row estimate. View definitions and table data are not recorded.
+
+Before anything is written, every file is checked for the values of the connection string. Of
+`view.html` the check reads the title and the embedded data, not the viewer's own source, which is the
+same for each database.
+
+What it cannot see: which tables a view or a stored procedure uses, and which code reads a table; the
+components layer (`arch-ontology-components`) has the links from code.
 
 `ossie.json`: the same tables, views, columns, keys and foreign keys as an Apache Ossie semantic
 model (see [The ontology on disk](#the-ontology-on-disk)).
