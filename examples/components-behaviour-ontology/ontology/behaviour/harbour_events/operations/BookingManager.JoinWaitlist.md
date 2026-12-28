@@ -34,4 +34,4 @@ No integration rule controls this operation.
 |---|---|---|---|
 | [`side-effect:WaitlistEntry.created_at@default`](../../../domain/harbour_events/entities/WaitlistEntry.md#r=side-effect%3AWaitlistEntry.created_at%40default) | side-effect | inferred | the chain reaches its table |
 
-The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).
+The domain rules are on the entity pages in [the domain layer](../../../domain/harbour_events/entities/).

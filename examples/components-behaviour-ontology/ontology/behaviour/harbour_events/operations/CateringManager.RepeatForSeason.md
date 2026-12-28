@@ -97,4 +97,4 @@ Rules with no DSL text:
 | [`side-effect:Seat.Accessible@default`](../../../domain/harbour_events/entities/Seat.md#r=side-effect%3ASeat.Accessible%40default) | side-effect | inferred | the chain reaches its table |
 | [`side-effect:Seat.created_at@default`](../../../domain/harbour_events/entities/Seat.md#r=side-effect%3ASeat.created_at%40default) | side-effect | inferred | the chain reaches its table |
 
-The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).
+The domain rules are on the entity pages in [the domain layer](../../../domain/harbour_events/entities/).

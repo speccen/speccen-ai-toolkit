@@ -336,17 +336,18 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
                            for m in sorted(t["methods"], key=lambda m: (m["file"], m["line"])) if owns and m["public"]],
         }
 
+    type_names = {t["name"] for t in types.values()}
     interfaces_impl = {}
     for name, t in comp_types.items():
         if name in components:
             for b in t["bases"]:
-                interfaces_impl.setdefault(_short(b), set()).add(name)
+                if _short(b) in type_names or re.match(r"I[A-Z]", _short(b)):  # a class of a library is no interface
+                    interfaces_impl.setdefault(_short(b), set()).add(name)
     registrations = {}
     for r in facts["registrations"]:
         if r.get("service"):
             registrations.setdefault(r["service"], r)
     contexts = {c["name"] for c in ef["contexts"]}
-    type_names = {t["name"] for t in types.values()}
     access = _ACCESS.DataAccess(facts, registrations, entity_names)
     default_schema = {d["file"]: d["schema"] for d in ef["default_schemas"]}
     engine_default = ENGINE_DEFAULT_SCHEMA.get((schema or {}).get("engine"))

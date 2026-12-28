@@ -149,4 +149,4 @@ Rules with no DSL text:
 | [`side-effect:TicketType.created_at@default`](../../../domain/harbour_events/entities/TicketType.md#r=side-effect%3ATicketType.created_at%40default) | side-effect | inferred | the chain reaches its table |
 | [`transition:Booking.StatusCode->cancelled@BookingAccess.Cancel`](../../../domain/harbour_events/entities/Booking.md#r=transition%3ABooking.StatusCode-%3Ecancelled%40BookingAccess.Cancel) | transition | declared | the rule names the operation |
 
-The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).
+The domain rules are on the entity pages in [the domain layer](../../../domain/harbour_events/entities/).

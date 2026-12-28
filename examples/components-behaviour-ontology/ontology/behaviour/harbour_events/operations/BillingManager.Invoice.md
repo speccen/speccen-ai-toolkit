@@ -68,4 +68,4 @@ Rules with no DSL text:
 | [`side-effect:Invoice.created_at@default`](../../../domain/harbour_events/entities/Invoice.md#r=side-effect%3AInvoice.created_at%40default) | side-effect | inferred | the chain reaches its table |
 | [`side-effect:InvoiceLine.created_at@default`](../../../domain/harbour_events/entities/InvoiceLine.md#r=side-effect%3AInvoiceLine.created_at%40default) | side-effect | inferred | the chain reaches its table |
 
-The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).
+The domain rules are on the entity pages in [the domain layer](../../../domain/harbour_events/entities/).

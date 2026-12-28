@@ -56,4 +56,4 @@ call PersonAccess.Find(personId: holder)
 | [`side-effect:CheckIn.created_at@default`](../../../domain/harbour_events/entities/CheckIn.md#r=side-effect%3ACheckIn.created_at%40default) | side-effect | inferred | the chain reaches its table |
 | [`side-effect:Person.created_at@default`](../../../domain/harbour_events/entities/Person.md#r=side-effect%3APerson.created_at%40default) | side-effect | inferred | the chain reaches its table |
 
-The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).
+The domain rules are on the entity pages in [the domain layer](../../../domain/harbour_events/entities/).
