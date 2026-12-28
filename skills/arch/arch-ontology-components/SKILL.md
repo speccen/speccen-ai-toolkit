@@ -59,6 +59,13 @@ Establish, asking only what is not clear:
 
 - **Source folder:** the folder holding the solution's `.cs` files (the repository root, or a
   `src/` folder). `bin/`, `obj/` and `.git/` are skipped.
+- **Files to leave out:** when the source folder has test projects, propose `--exclude` for them, for
+  example `--exclude "**/*.Tests/**"`; the person decides. The option can be repeated. A pattern is for the
+  path from the source folder: `*` and `?` stay in one folder, `**` goes through folders, so
+  `*.Tests/**` finds only folders directly in the source folder. A file that is left out gives no
+  component, model, registration or mapping, and the domain and behaviour layers leave out the same files. A
+  pattern without a match gives a warning. The check for configuration values still reads the
+  `appsettings*.json` files that are left out.
 - **Codebase name:** default the source folder's name; the output folder is that name.
 - **Taxonomy:** the default IDesign file, or a JSON file the person names (see
   [The taxonomy file](#the-taxonomy-file)).
@@ -70,7 +77,7 @@ Establish, asking only what is not clear:
 
 ```bash
 python3 <skill-folder>/scripts/inspect_components.py <source-folder> \
-  --name <codebase> [--taxonomy <file>] [--data-store <name>] --root <repo-root>
+  --name <codebase> [--taxonomy <file>] [--data-store <name>] [--exclude <pattern>]... --root <repo-root>
 ```
 
 Standard library only; no install. It prints one line of counts (components, unclassified,
@@ -157,8 +164,13 @@ the component and model pages its task touches, and follows a data link to the d
 `view.html` is self-contained (no network): one column per taxonomy role, then the tables and the
 external APIs. Each component box has the colour of its role (the role's `style`), with black or white
 text, whichever reads better; a role without a style keeps the neutral box. Tables are boxes in
-one data colour for every taxonomy. The sidebar's Roles legend shows each styled role and the tables,
-and the minimap shows the same colours. Declared links solid, inferred dashed, certified bold, calls the taxonomy does not
+one data colour for every taxonomy. The sidebar's Roles legend shows every role, the tables and the external APIs, each with
+its count and a switch, and the minimap shows the same colours. A switch hides a group: its column, its boxes,
+their edges and its part of the sidebar go away, and the view fits again; "Show all" brings everything
+back. The page remembers the choice per codebase; the first time, `hidden_roles` counts. A search also
+finds components of hidden roles, and opening one, also with a link, shows its role. The panel of a
+trace says how many steps are hidden. Only the view hides: the counts, the pages and `components.json`
+keep everything. Declared links solid, inferred dashed, certified bold, calls the taxonomy does not
 allow in red. Three detail levels: **Names** (the component only), **Contract** (the default: one
 row per service contract method) and **Signatures** (one row per full signature; a box widens up
 to 460 px and cuts a longer line, with the full text on hover); the view remembers the level and
@@ -190,6 +202,10 @@ data store's own `view.html#t=<schema>.<table>`. Its source is the `viewer/` fol
   (`<Interface>.<Method>`).
 - **role_styles** — role name → `{"fill": "#RRGGBB"}` for every role with a `style`, in taxonomy
   order (`{}` when no role has one). An addition to format `/1`.
+- **hidden_roles** — the roles that the view hides when a person opens it for the first time, from `visible` in
+  the taxonomy. A file without this key shows every role. An addition to format `/1`.
+- **exclude**, **files_left_out** — the patterns of `--exclude`, and the number of C# files that they leave out.
+  Additions to format `/1`.
 - **contract** — per component: the methods declared in every interface of the scanned source that
   its class lists as a base, with the interfaces those extend, in declaration order (`declared`,
   with the interface and the method's `file:line`); framework interfaces such as `IDisposable` are
@@ -203,6 +219,8 @@ data store's own `view.html#t=<schema>.<table>`. Its source is the `viewer/` fol
 - **calls** — between components, from a public method (with its private helpers folded in) through
   an injected field or parameter: the target resolved by its concrete type or DI registration
   (`declared`) or as the only implementer of an unregistered interface (`inferred`), whether the
+  call goes through `Lazy<T>` (then the reason says so: `x.Value.Method(…)`, also on a variable that holds
+  `x.Value`, is a call on `T`), whether the
   taxonomy's `may_call` allows it, the models the target method takes and returns, and the target
   method's `signature`.
 - **models** — the codebase types in a component's public method signatures (`Task<>`, `List<>`,
@@ -244,8 +262,10 @@ data store's own `view.html#t=<schema>.<table>`. Its source is the `viewer/` fol
   the same table. They get no data link. An addition to format `/1`.
 - **api_links** — component → named or typed `HttpClient`, with the host of a literal `BaseAddress`
   in code. Base addresses in configuration are not read.
-- **unresolved** — calls on an interface with several implementers and no registration, and data access
-  where the context or the entity is not known.
+- **unresolved** — calls on an interface with several implementers and no registration; calls on an
+  interface of the source whose only implementer is a private class in another class, such as a test double;
+  calls through `Lazy<T>` on a type of the source that is no component; and data access where the context
+  or the entity is not known.
 - **config_keys** — `appsettings*.json` key names. Never values.
 - **stale_certifications** — ids in `certified.json` the code no longer has.
 
@@ -255,7 +275,7 @@ derive from `TableAttribute`, with `DbSet` or `Set<T>()` on a context.
 What it cannot see: reflection, source generators, DI by convention or scanning (Scrutor) or by
 Autofac, dynamic dispatch beyond one implementer, Dapper, raw SQL and stored procedures, EF6's
 `EntityTypeConfiguration<T>` classes, a context from a method parameter or an
-`IDbContextFactory<T>`, a public method that a class only inherits from a generic repository base, calls
+`IDbContextFactory<T>`, a dependency behind `Func<T>` or `IServiceProvider.GetService<T>()`, a public method that a class only inherits from a generic repository base, calls
 through delegates or events, mappings written by hand or by Mapster or a source-generated mapper,
 and Fluent `HasColumnName`. Components, contexts and entities are linked by short name.
 Attribute arguments built from constants are recorded as written. Those calls and tables are missing, not wrong; say so when it matters.
@@ -282,6 +302,12 @@ true` (an EF Core entity) and `kinds` (for example `["enum"]`), both `declared`.
 has Entity, Enumeration, Request, Response and Contract. A model no rule matches is `unclassified`. `owns_operations` makes a role's public methods
 operations; `may_call` lists the roles it may call. The script rejects a role without these fields
 or a `may_call` naming an unknown role.
+
+The optional `visible` of a role is `true` or `false`; with `false`, the view hides the role when a person
+opens it for the first time. `"unclassified": {"visible": false}`, next to `roles`, does the same for the
+components that no rule matches. Another value is a taxonomy error (exit code 2). The default file hides
+nothing. For a large codebase, propose to hide the roles with many components that say little about the
+architecture.
 
 The optional `style` gives a role its colour in the view: an object with exactly one key, `fill`, a
 `#RRGGBB` colour. Anything else — another key, a colour name, a short or invalid hex value — is a

@@ -25,11 +25,18 @@ def _short(type_text):
     return (type_text or "").strip().rstrip("?").split("<", 1)[0].split(".")[-1]
 
 
+def in_reach(caller, target):
+    """Whether the code of a class can name another class: a private nested class only inside the class that holds it."""
+    own = f"{caller['namespace']}.{caller['name']}" if caller["namespace"] else caller["name"]
+    return not target["private"] or target["inside"][-1] in (own, *caller["inside"])
+
+
 class DataAccess:
     def __init__(self, facts, registrations, entities):
         self.types, self.registrations, self.entities = facts["types"], registrations, entities
-        self.lines, self.behind, self._files = {}, {}, {}
-        for c in facts["ef"]["context_types"].values():  # two contexts can share a short name: then both count
+        self.lines, self.behind, self._files, self.of_context = {}, {}, {}, {}
+        for full, c in facts["ef"]["context_types"].items():  # two contexts can share a short name: then both count
+            self.of_context.setdefault(c["name"], []).append(self.types[full])
             line = self.lines.setdefault(c["name"], [c["name"]])
             line += [x for x in c["chain"] if x not in line]
             self._files.setdefault(c["name"], []).extend(c["files"])
@@ -73,7 +80,7 @@ class DataAccess:
             type_name = _short(bind.get(c["type"], c["type"]))
             if type_name not in self.lines and type_name not in self.behind:
                 continue
-            found = self._entity(type_name, c, bind, open_types | {*owner["generics"], *where.get("generics", ())})
+            found = self._entity(t, type_name, c, bind, open_types | {*owner["generics"], *where.get("generics", ())})
             if not found:
                 continue
             any_, loc = True, {"file": where["file"], "line": c["line"]}
@@ -114,7 +121,7 @@ class DataAccess:
                 return found
         return []
 
-    def _entity(self, type_name, c, bind, open_types):
+    def _entity(self, t, type_name, c, bind, open_types):
         """The entity, context and provenance of one call on a context; a note when the code does not show them; else None."""
         if c["member"] == "Set" and len(c["generics"]) == 1:
             arg = c["generics"][0]
@@ -123,12 +130,12 @@ class DataAccess:
                 return None
             if entity not in self.entities:
                 return {"note": f"{entity} is not a known entity: no DbSet and no mapping", "member": member}
-            context, prov, reason = self._context(type_name, lambda x: any(k[0] == x and entity in v for k, v in self.sets.items()), True)
+            context, prov, reason = self._context(t, type_name, lambda x: any(k[0] == x and entity in v for k, v in self.sets.items()), True)
             return {"note": reason, "member": member} if context is None else {"entity": entity, "context": context, "bound": arg in bind, "access": prov, "access_reason": reason}
         possible = [type_name] if type_name in self.lines else self.behind[type_name]
         if not any((x, c["member"]) in self.sets for p in possible for x in self.lines[p]):
             return None
-        context, prov, reason = self._context(type_name, lambda x: (x, c["member"]) in self.sets, False)
+        context, prov, reason = self._context(t, type_name, lambda x: (x, c["member"]) in self.sets, False)
         if context is None:
             return {"note": reason, "member": c["member"]}
         found = next((self.sets[x, c["member"]] for x in self.lines[context] if (x, c["member"]) in self.sets), {})
@@ -136,7 +143,7 @@ class DataAccess:
             return {"note": f"{context}.{c['member']} has {len(found)} possible entities", "member": c["member"]}
         return {"entity": next(iter(found)), "context": context, "bound": False, "access": prov, "access_reason": reason}
 
-    def _context(self, type_name, declares, any_common):
+    def _context(self, t, type_name, declares, any_common):
         """(context, provenance, reason) for the declared type of the object, or (None, None, reason)."""
         if type_name in self.lines:
             return type_name, "declared", f"concrete context {type_name}"
@@ -145,6 +152,9 @@ class DataAccess:
             return reg["implementation"], "declared", f"{type_name} is registered at {reg['file']}:{reg['line']}"
         contexts = sorted(self.behind[type_name])
         if len(contexts) == 1:
+            hidden = self.of_context[contexts[0]]
+            if not any(in_reach(t, x) for x in hidden):
+                return None, None, f"the only context that implements {type_name} is private in {_short(hidden[0]['inside'][-1])}"
             return contexts[0], "inferred", f"only context that implements {type_name} (not registered)"
         common = [x for x in self.lines[contexts[0]] if all(x in self.lines[c] for c in contexts)]
         hit = next((x for x in common if declares(x)), common[0] if common and any_common else None)

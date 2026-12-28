@@ -9,11 +9,11 @@ description: "Integration rules of harbour_events: 35 rules on 16 operations"
 
 The integration rules of this codebase: the business rules that control how one component calls the next. Every rule lists where the code enforces it, with its provenance. A statement is an agent's sentence (`inferred`) until the person certifies the rule. Format: `speccen.ontology.rules/1` (`skills/arch/rule-model.md`). The fenced blocks give the same rules in the rule DSL (`skills/arch/rule-dsl.md`).
 
-Read from `components.json` (SHA-256 `561d352b215fb62464d72047204350864015e295fdcd3a5cb74485c0ddbf76e8`) and `domain.json` (SHA-256 `ca6805f4f9e6a2de3e81c8913e9d1ea4525762caa85f367583e4dbb66d7305e8`).
+Read from `components.json` (SHA-256 `2a3db4b69dcce869860fb7d4ae808a82bc15bc905618f92503482c62571bd5db`) and `domain.json` (SHA-256 `d5a63e776674dcd917a0b94fb038a617958ec6fbd505b29e5a1cc6a2bfd9192d`).
 
 | Rules | Gates | Routes | Rejects | Sequences | Derived arguments | Failures | Permissions | Operations | Needs attention |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 35 | 1 | 0 | 9 | 2 | 12 | 7 | 4 | 16 | 5 |
+| 35 | 1 | 0 | 9 | 2 | 12 | 7 | 4 | 16 | 4 |
 
 ## Operations
 
@@ -29,7 +29,7 @@ Read from `components.json` (SHA-256 `561d352b215fb62464d72047204350864015e295fd
 | `CateringManager.Order` | 4 | — | 0 | [CateringManager.Order](operations/CateringManager.Order.md) |
 | `CateringManager.ChangeMenu` | 5 | — | 0 | [CateringManager.ChangeMenu](operations/CateringManager.ChangeMenu.md) |
 | `CateringManager.Repeat` | 4 | — | 0 | [CateringManager.Repeat](operations/CateringManager.Repeat.md) |
-| `CateringManager.RepeatForSeason` | 8 | — | 0 | [CateringManager.RepeatForSeason](operations/CateringManager.RepeatForSeason.md) |
+| `CateringManager.RepeatForSeason` | 8 | `core.Speakers`, `events.seat` | 4 | [CateringManager.RepeatForSeason](operations/CateringManager.RepeatForSeason.md) |
 | `CheckInManager.CheckIn` | 1 | `booking.booking`, `booking.check_in`, `core.person` | 13 | [CheckInManager.CheckIn](operations/CheckInManager.CheckIn.md) |
 | `EventManager.ListUpcoming` | 1 | `events.session` | 3 | [EventManager.ListUpcoming](operations/EventManager.ListUpcoming.md) |
 | `EventManager.Publish` | 0 | `events.event` | 8 | [EventManager.Publish](operations/EventManager.Publish.md) |
@@ -275,5 +275,4 @@ require user.Role == "Planner" else NotAuthorized
 - `CateringManager.Order` at Managers/CateringManager.cs:86: `catch (HttpRequestException)` around `MailAccess.SendCateringNotice` calls no component and does not rethrow.
 - `CateringManager.Repeat` at Managers/CateringManager.cs:115: does not look at the result of `CateringAccess.Save`, which can hold a fault.
 - `CateringManager.Repeat` at Managers/CateringManager.cs:20 has no authorization attribute; 4 of 5 operations of `ICateringManager` have one.
-- `CateringManager`: the components layer has no record of 1 component call of this class (through `Lazy<T>.Value`, on a component of a base class, or on a component that a method gets as an argument). The sequence diagrams show them; no rule covers them.
-- `MenuCheck`: the components layer has no record of 1 component call of this class (through `Lazy<T>.Value`, on a component of a base class, or on a component that a method gets as an argument). The sequence diagrams show them; no rule covers them.
+- `MenuCheck`: the components layer has no record of 1 component call of this class (on a component of a base class, or on a component that a method gets as an argument). The sequence diagrams show them; no rule covers them.

@@ -243,7 +243,7 @@ second overload): `method`, `file`, `line` and `steps`. An operation has the ids
 `opens`; when the scan cannot tell which method runs, `opens` is empty and `unsure` says why. The kinds:
 
 - `call`: a call of a component (`to`), with its `rules`. `record: false` says that the components layer has no record of
-  the call: it goes through `Lazy<T>.Value` or `?.`, through a field
+  the call: it goes through a field
   of a base class, or through a component that a method got as an argument. Such a call
   has no rule, and "Needs attention" has a line for each class with such calls. `handed: true` says that the code gives the
   method itself to another method, as in `ids.Select(_mail.Send)`. When more than one class has the interface, `to` names the

@@ -1,11 +1,11 @@
 {
   "codebase": "harbour_events",
-  "components_sha256": "561d352b215fb62464d72047204350864015e295fdcd3a5cb74485c0ddbf76e8",
+  "components_sha256": "2a3db4b69dcce869860fb7d4ae808a82bc15bc905618f92503482c62571bd5db",
   "counts": {
     "derive": 12,
     "failure": 7,
     "gate": 1,
-    "needs_attention": 5,
+    "needs_attention": 4,
     "operations": 16,
     "permission": 4,
     "reject": 9,
@@ -15,7 +15,7 @@
     "stale": 0
   },
   "data_store": "harbour_events",
-  "domain_sha256": "ca6805f4f9e6a2de3e81c8913e9d1ea4525762caa85f367583e4dbb66d7305e8",
+  "domain_sha256": "d5a63e776674dcd917a0b94fb038a617958ec6fbd505b29e5a1cc6a2bfd9192d",
   "flows": {
     "BillingAccess.AddPayment": {
       "file": "Access/BillingAccess.cs",
@@ -536,7 +536,7 @@
           "opens": [
             "EventAccess.FreeSeats"
           ],
-          "record": false,
+          "record": true,
           "rules": [],
           "to": "EventAccess.FreeSeats",
           "when": []
@@ -908,8 +908,7 @@
     "`CateringManager.Order` at Managers/CateringManager.cs:86: `catch (HttpRequestException)` around `MailAccess.SendCateringNotice` calls no component and does not rethrow.",
     "`CateringManager.Repeat` at Managers/CateringManager.cs:115: does not look at the result of `CateringAccess.Save`, which can hold a fault.",
     "`CateringManager.Repeat` at Managers/CateringManager.cs:20 has no authorization attribute; 4 of 5 operations of `ICateringManager` have one.",
-    "`CateringManager`: the components layer has no record of 1 component call of this class (through `Lazy<T>.Value`, on a component of a base class, or on a component that a method gets as an argument). The sequence diagrams show them; no rule covers them.",
-    "`MenuCheck`: the components layer has no record of 1 component call of this class (through `Lazy<T>.Value`, on a component of a base class, or on a component that a method gets as an argument). The sequence diagrams show them; no rule covers them."
+    "`MenuCheck`: the components layer has no record of 1 component call of this class (on a component of a base class, or on a component that a method gets as an argument). The sequence diagrams show them; no rule covers them."
   ],
   "operations": [
     {
@@ -2035,13 +2034,46 @@
         "CateringAccess"
       ],
       "component": "CateringManager",
-      "explanation": "`CateringManager.RepeatForSeason` reaches 3 component methods. `CateringManager.RepeatForSeason` returns early when `seats.Count == 0` is true. Then it does not call `CateringAccess.Find`. When `CateringAccess.Find` returns a fault, `CateringManager.RepeatForSeason` throws `InvalidOperationException`. When `CateringAccess.Find` returns a fault, `CateringManager.Repeat` throws `InvalidOperationException`. `CateringManager.Repeat` throws `InvalidOperationException` when `found.IsFault` is true. Then it does not call `CateringAccess.Save`. `CateringManager.Repeat` passes `found.Value! with { EventId = nextEventId }` to `CateringAccess.Save` as `order`. The caller calculates the value. When `CateringAccess.Save` returns a fault, `CateringManager.Repeat` ignores it and continues. `CateringManager.RepeatForSeason` publishes `SeasonOrdered`. `SeasonOrderedHandler.Handle` handles it. The handler reaches `MailAccess.SendCateringNotice`. `CateringManager.RepeatForSeason` runs only when `user.Role == \"Planner\"` is true. If not, the caller gets `NotAuthorized`.",
+      "explanation": "`CateringManager.RepeatForSeason` reaches 4 component methods. `CateringManager.RepeatForSeason` returns early when `seats.Count == 0` is true. Then it does not call `CateringAccess.Find`. When `CateringAccess.Find` returns a fault, `CateringManager.RepeatForSeason` throws `InvalidOperationException`. When `CateringAccess.Find` returns a fault, `CateringManager.Repeat` throws `InvalidOperationException`. `CateringManager.Repeat` throws `InvalidOperationException` when `found.IsFault` is true. Then it does not call `CateringAccess.Save`. `CateringManager.Repeat` passes `found.Value! with { EventId = nextEventId }` to `CateringAccess.Save` as `order`. The caller calculates the value. When `CateringAccess.Save` returns a fault, `CateringManager.Repeat` ignores it and continues. `CateringManager.RepeatForSeason` publishes `SeasonOrdered`. `SeasonOrderedHandler.Handle` handles it. The handler reaches `MailAccess.SendCateringNotice`. `CateringManager.RepeatForSeason` runs only when `user.Role == \"Planner\"` is true. If not, the caller gets `NotAuthorized`. It reaches the tables `core.Speakers` and `events.seat`. 2 domain rules and 2 data-store constraints are in play.",
       "file": "Managers/CateringManager.cs",
       "flow": [
         "CateringManager.RepeatForSeason"
       ],
       "id": "CateringManager.RepeatForSeason",
-      "in_play": [],
+      "in_play": [
+        {
+          "id": "side-effect:Seat.Accessible@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "id": "side-effect:Seat.created_at@default",
+          "kind": "side-effect",
+          "layer": "domain",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table"
+        },
+        {
+          "constraint": "seat_location_id_row_label_number_key",
+          "kind": "unique",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "events.seat",
+          "text": "location_id, row_label, number"
+        },
+        {
+          "constraint": "seat_location_id_fkey",
+          "kind": "foreign key",
+          "layer": "data-store",
+          "provenance": "inferred",
+          "reason": "the chain reaches its table",
+          "table": "events.seat",
+          "text": "(location_id) → core.location (id)"
+        }
+      ],
       "line": 120,
       "method": "RepeatForSeason",
       "rules": [
@@ -2055,6 +2087,14 @@
         "permission:CateringManager.RepeatForSeason#97610c68"
       ],
       "steps": [
+        {
+          "call": "CateringManager.RepeatForSeason->EventAccess.FreeSeats",
+          "file": "Managers/CateringManager.cs",
+          "line": 122,
+          "rules": [],
+          "steps": [],
+          "to": "EventAccess.FreeSeats"
+        },
         {
           "condition": "seats.Count == 0",
           "exit": "return",
@@ -2131,7 +2171,10 @@
           ]
         }
       ],
-      "tables": []
+      "tables": [
+        "core.Speakers",
+        "events.seat"
+      ]
     },
     {
       "apis": [],
@@ -4212,6 +4255,15 @@
       "from": "CateringManager.Repeat",
       "line": 115,
       "to": "CateringAccess.Save"
+    },
+    {
+      "calls": [
+        "call:CateringManager.RepeatForSeason->EventAccess.FreeSeats"
+      ],
+      "file": "Managers/CateringManager.cs",
+      "from": "CateringManager.RepeatForSeason",
+      "line": 122,
+      "to": "EventAccess.FreeSeats"
     },
     {
       "calls": [

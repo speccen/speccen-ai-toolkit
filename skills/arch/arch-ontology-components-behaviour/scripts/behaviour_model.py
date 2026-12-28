@@ -67,8 +67,8 @@ def _code(file, line, text, provenance="declared", reason=None):
 class _Layer:
     """The components layer, indexed for lookups."""
 
-    def __init__(self, components):
-        self.doc = components
+    def __init__(self, components, types):
+        self.doc, self.types = components, types
         self.comps = {c["name"]: c for c in components.get("components", [])}
         self.calls = {c["id"]: c for c in components.get("calls", [])}
         self.chains = components.get("method_chains", {})
@@ -83,13 +83,16 @@ class _Layer:
         self.entity_table = {m["name"]: f"{m['schema']}.{m['table']}" for m in components.get("models", [])
                              if m.get("entity") and m.get("schema") and m.get("table")}
 
-    def resolve(self, type_name):
+    def resolve(self, type_name, caller=None):
+        """The component of a type. A private class is no component for a caller outside the class that holds it."""
         if not type_name:
             return None
         if type_name in self.comps:
             return type_name
         hits = self.iface.get(type_name, set())
-        return next(iter(hits)) if len(hits) == 1 else None
+        found = next(iter(hits)) if len(hits) == 1 else None
+        holder = self.types.get(found, {}).get("private_in")
+        return None if holder and holder not in (caller, *self.types.get(caller, {}).get("inside", ())) else found
 
     def ops_reaching(self, methods):
         methods = set(methods)
@@ -215,7 +218,7 @@ def _point_links(file, line, domain_rules):
 
 def build(facts, components, domain=None, schema=None, certified=None, proposals=None, components_sha256=None, domain_sha256=None):
     """The behaviour layer's model (behaviour.json) for one codebase."""
-    layer = _Layer(components)
+    layer = _Layer(components, facts["types"])
     owners = _owners(facts)
     contexts = _contexts(facts)
     domain_rules = {r["id"]: r for r in (domain or {}).get("rules", [])}
@@ -307,7 +310,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
         for s in m["sites"]:
             if s["receiver"] is None:
                 continue
-            target = layer.resolve(s["receiver_type"])
+            target = layer.resolve(s["receiver_type"], t)
             if target is None or target in contexts or target == t:
                 continue
             to = f"{target}.{s['member']}"
@@ -893,20 +896,21 @@ class _Flows:
                 step = getattr(self, "_" + s["kind"])(s, t, name, m, run)
                 for x in step if isinstance(step, list) else [step] if step else []:
                     flow["steps"].append({"kind": s["kind"], "line": s["line"], "when": s["when"], **({"repeats": s["repeats"]} if s.get("repeats") else {}), **x})
-        return [f"`{t}`: the components layer has no record of {len(at)} component {'call' if len(at) == 1 else 'calls'} of this class (through `Lazy<T>.Value`, on a "
+        return [f"`{t}`: the components layer has no record of {len(at)} component {'call' if len(at) == 1 else 'calls'} of this class (on a "
                 "component of a base class, or on a component that a method gets as an argument). The sequence diagrams show them; no rule covers them." for t, at in sorted(self.missing.items())]
 
-    def _component(self, type_name):
-        """The component of a type; the type itself when more than one class has it."""
-        return self.layer.resolve(type_name) or (type_name if len(self.layer.iface.get(type_name, ())) > 1 else None)
+    def _component(self, type_name, caller):
+        """The component of a type; the type itself when more than one class has it, or only a private class of another class."""
+        return self.layer.resolve(type_name, caller) or (type_name if self.layer.iface.get(type_name) else None)
 
     def _call(self, s, t, name, m, run):
-        target = self._component(s["type"])
+        target = self._component(s["type"], t)
         if target is None or target in self.contexts or target in (t, run):
             return None
         to = f"{target}.{s['member']}"
-        if self.layer.resolve(s["type"]) is None:
-            return {"to": to, "rules": [], "opens": [], "unsure": f"the scan cannot tell which of {len(self.layer.iface[s['type']])} classes runs"}
+        if self.layer.resolve(s["type"], t) is None:
+            n = len(self.layer.iface[s["type"]])
+            return {"to": to, "rules": [], "opens": [], "unsure": f"the scan cannot tell which of {n} classes runs" if n > 1 else "the only class that the scan finds is private in another class"}
         run = self._running(target)
         known = any((x, s["member"]) in self.overloads for x in self._lines(run)) or self._overridden(target, s["member"], None)
         if not known and self.layer.comps[target].get("role") == "unclassified":
@@ -922,13 +926,13 @@ class _Flows:
         return {"method": f"{owner}.{s['member']}", **({"handed": True} if s.get("handed") else {}), **step}
 
     def _given(self, s, t, name, m, run):
-        gives = {int(i): self._component(x) for i, x in s["gives"].items()}
+        gives = {int(i): self._component(x, t) for i, x in s["gives"].items()}
         gives = {i: x for i, x in gives.items() if x and x not in self.contexts}
         if not gives:
             return None
         on = s.get("on") or (s["class"] if s["class"] in self.classes else None)  # the type of the object, or the class
         fits = [(c, n) for c, n, x in self.by_name.get(s["member"], []) if self._fits(x, s["count"]) and (not on or on in _family(self.facts, c) or c in _family(self.facts, on))
-                and all(i < len(x["takes"]) and self._component(x["takes"][i]) == g for i, g in gives.items())]
+                and all(i < len(x["takes"]) and self._component(x["takes"][i], t) == g for i, g in gives.items())]
         above = [x for x in self._lines(on) if any(c == x for c, _ in fits)] if on else []
         fits = [f for f in fits if f[0] == above[0]] if above else fits  # the nearest class that has it
         out = {"kind": "other", "method": s["member"], "gives": sorted(set(gives.values())), "opens": []}

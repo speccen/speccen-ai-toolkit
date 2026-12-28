@@ -327,9 +327,10 @@ public class OrderCard { public static Task Print(Order order, IOrderAccess acce
                                                                                              ("call", "Save"), ("other", "OrderBook.Print"), ("call", "Touch")])
         self.assertEqual(arrows(rows), [("OrderManager", "OrderAccess", "Touch"), ("OrderManager", "OrderAccess", "Save"), ("OrderManager", "OrderAccess", "Touch")])
         components = json.loads(shop.files["components/shop/components.json"])
-        self.assertFalse(any(c["from"].startswith("OrderManager") for c in components["calls"]))
-        self.assertFalse(any(r["id"].split(":")[1].startswith("OrderManager.Place->") for r in shop.model["rules"]))
-        self.assertEqual(len([x for x in shop.model["needs_attention"] if "OrderManager" in x and "no record" in x]), 1)
+        # 2026-12-28.calls_through_lazy_have_a_record: a call through `Lazy<T>` has one, a call on a given component has none
+        self.assertEqual([c["id"] for c in components["calls"] if c["from"].startswith("OrderManager")], ["call:OrderManager.Place->OrderAccess.Touch"])
+        self.assertEqual([s["record"] for s in shop.model["flows"]["OrderManager.Place"]["steps"] if s["kind"] == "call"], [True])
+        self.assertEqual([x.split("`")[1] for x in shop.model["needs_attention"] if "no record" in x], ["OrderBook", "OrderDocument"])
         unsure = shop.rows("OrderManager.Print")
         self.assertEqual([r["kind"] for r in unsure], ["other"])
         self.assertIn("cannot tell", unsure[0]["text"])

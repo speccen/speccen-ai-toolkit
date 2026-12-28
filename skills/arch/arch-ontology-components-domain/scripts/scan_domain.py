@@ -764,10 +764,10 @@ def _ef(src, bodies):
     return out
 
 
-def scan(root):
-    """Every domain fact of the *.cs files under root."""
+def scan(root, exclude=()):
+    """Every domain fact of the *.cs files under root, without those that a pattern of `exclude` matches."""
     root = pathlib.Path(root)
-    base = CS.scan(root)
+    base = CS.scan(root, exclude)
     facts = {"root": root.name, "types": {}, "writes": [], "conditions": [], "ef": [], "save_hooks": [],
              "events": {"types": [], "handlers": [], "raises": []}, "invocations": [],
              "dbsets": base["ef"]["dbsets"], "config": base["config"],
@@ -789,8 +789,8 @@ def scan(root):
         receivers.setdefault(t["name"], {}).update({k: v for k, v in (t.get("receivers") or {}).items() if v})
         for m in t.get("methods", []):
             returns.setdefault(t["name"], {}).setdefault(m["name"], []).append(m.get("returns"))
-    facts["calls_on"] = {n: sorted(k for k, v in r.items() if _short(v).rstrip("?") in facts["types"]) for n, r in receivers.items()}
-    sources = [CS.Source(root, p) for p in sorted(root.rglob("*.cs")) if not CS.SKIP & set(p.relative_to(root).parts)]
+    facts["calls_on"] = {n: sorted(k for k, v in r.items() if _short(CS.dependency_type(v)).rstrip("?") in facts["types"]) for n, r in receivers.items()}
+    sources = [CS.Source(root, p) for p in CS.files(root, "*.cs", exclude)[0]]
     shared = {name: of for src in sources for everywhere, name, of in ALIAS.findall(src.struct) if everywhere}
     for src in sources:
         aliases = dict(shared, **{name: of for _, name, of in ALIAS.findall(src.struct)})

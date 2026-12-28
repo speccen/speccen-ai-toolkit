@@ -58,7 +58,10 @@ MEMBER = re.compile(
 FIELD = re.compile(
     r"(?:\b(?:public|internal|private|protected|static|readonly|required|volatile)\s+)+"
     r"(?P<type>[A-Za-z_][\w<>,.?\[\]]*)\s+(?P<name>" + IDENT + r")\s*(?:[;=]|\{)")
-CALL = re.compile(r"(?<![\w.])(?:this\s*\.\s*)?(?P<recv>" + IDENT + r")\s*\.\s*(?P<member>" + IDENT + r")\s*(?:<(?P<generics>[^>()]*)>)?\s*(?P<paren>\()?")
+MEMBER_OF = r"\s*(?:[?!]\s*)?\.\s*(?P<member>" + IDENT + r")\s*(?:<(?P<generics>[^>()]*)>)?\s*(?P<paren>\()?"  # `.Save(`, `?.Save(` or `!.Save(`
+CALL = re.compile(r"(?<![\w.])(?:this\s*\.\s*)?(?P<recv>" + IDENT + r")" + MEMBER_OF)
+LAZY_CALL = re.compile(r"(?:this\s*\.\s*)?(?P<recv>" + IDENT + r")\s*(?:[?!]\s*)?\.\s*Value\b" + MEMBER_OF)
+LAZY = re.compile(r"\s*(?:global\s*::\s*)?(?:System\s*\.\s*)?Lazy\s*<\s*(?P<type>.+?)\s*>\s*\??\s*", re.S)
 LOCAL_CALL = re.compile(r"(?<![\w.])(?P<member>" + IDENT + r")\s*(?:<(?P<generics>[^>()]*)>)?\s*\(")
 THIS_CALL = re.compile(r"(?<![\w.])this\s*\.\s*(?P<member>" + IDENT + r")\s*(?:<(?P<generics>[^>()]*)>)?\s*\(")
 LOCAL_OBJECT = re.compile(r"(?<![\w.<])(?P<type>[A-Za-z_][\w.]*)\s+(?P<name>" + IDENT + r")\s*=(?![=>])\s*(?:new\b\s*(?P<made>[A-Za-z_][\w.]*)?)?")
@@ -574,6 +577,44 @@ def another_object(s, span, given, name, wanted):
             for t, k in _PATH.declared(s, span, name) if t is None or short(t) != short(wanted)]
 
 
+def lazy_type(type_text):
+    """The `T` of `Lazy<T>`, `System.Lazy<T>` or `Lazy<T>?`; None for another type."""
+    m = LAZY.fullmatch(type_text or "")
+    return m["type"] if m else None
+
+
+def dependency_type(type_text):
+    """The type that a class uses: `T` for `Lazy<T>`, else the type itself."""
+    return lazy_type(type_text) or type_text
+
+
+def _scope_end(s, at, limit):
+    """The end of the block that holds a declaration."""
+    depth = 0
+    while at < limit and depth >= 0:
+        depth += {"{": 1, "}": -1}.get(s[at], 0)
+        at += 1
+    return at
+
+
+def lazy_values(s, span, receivers, given):
+    """The variables of a method that hold the value of a `Lazy<T>` member, as in `var engine = this.engine.Value;`: a dict
+    with the name, the member, the type `T`, the offset of the member, and the start and end of the scope."""
+    lazies = {k: lazy_type(v) for k, v in receivers.items() if lazy_type(v)}
+    out = []
+    for m in re.compile(r"(?<![\w.<])[A-Za-z_][\w.<>?]*\s+(?P<name>" + IDENT + r")\s*=\s*(?P<this>this\s*\.\s*)?(?P<recv>" + ("|".join(map(re.escape, lazies)) or "-")
+                        + r")\s*(?:[?!]\s*)?\.\s*Value\s*!?\s*;").finditer(s, *span):
+        recv = m["recv"]
+        if m["this"] or not any(a <= m.start("recv") < b for a, b in another_object(s, span, given, recv, receivers[recv])):
+            out.append({"name": m["name"], "member": recv, "type": lazies[recv], "at": m.start("recv"), "start": m.end(), "end": _scope_end(s, m.end(), span[1])})
+    return out
+
+
+def lazy_value_at(values, name, at):
+    """The one of `lazy_values` that a name stands for at an offset, or None."""
+    return max((v for v in values if v["name"] == name and v["start"] <= at < v["end"]), key=lambda v: v["start"], default=None)
+
+
 def _generics(m):
     return [g.strip() for g in split_top(m.group("generics") or "") if g.strip()]
 
@@ -593,30 +634,36 @@ def _made_contexts(s, span, contexts):
             k = re.compile(r"\s*").match(s, k).end()
             end = match_brace(s, k) if s[k:k + 1] == "{" else _arrow_end(s, k, span[1])
         else:
-            depth, end = 0, m.end()
-            while end < span[1] and depth >= 0:
-                depth += {"{": 1, "}": -1}.get(s[end], 0)
-                end += 1
+            end = _scope_end(s, m.end(), span[1])
         out.append((m.group("name"), made, m.end(), end))
     return out
 
 
 def _calls(src, span, receivers, own_methods, given, contexts=()):
     s, hidden = src.struct, {}
-    out, made = [], _made_contexts(s, span, contexts)
+    out, made, values = [], _made_contexts(s, span, contexts), lazy_values(s, span, receivers, given)
+
+    def add(m, recv, of, lazy):
+        out.append({"receiver": recv, "member": m.group("member"), "line": src.line(m.start("member")), "invocation": bool(m.group("paren")),
+                    "generics": _generics(m), "type": of, **({"lazy": True} if lazy else {})})
     for m in CALL.finditer(s, span[0], span[1] + 1):
         recv = m.group("recv")
-        here = [x for x in made if x[0] == recv and x[2] <= m.start() < x[3] and not re.match(r"this\b", m[0])]
+        mine = re.match(r"this\b", m[0])  # `this.` gives the member, also when a variable has its name
+        here = [x for x in made if x[0] == recv and x[2] <= m.start() < x[3] and not mine]
+        value = None if mine else lazy_value_at(values, recv, m.start())
         if here:
-            out.append({"receiver": recv, "member": m.group("member"), "line": src.line(m.start("member")), "invocation": bool(m.group("paren")),
-                        "generics": _generics(m), "type": max(here, key=lambda x: x[2])[1]})
+            add(m, recv, max(here, key=lambda x: x[2])[1], False)
+        elif value:
+            add(m, value["member"], value["type"], True)
         elif recv in receivers:
             if recv not in hidden:
                 hidden[recv] = another_object(s, span, given, recv, receivers[recv])
-            if any(a <= m.start() < b for a, b in hidden[recv]) and not re.match(r"this\b", m[0]):
+            if any(a <= m.start() < b for a, b in hidden[recv]) and not mine:
                 continue
-            out.append({"receiver": m.group("recv"), "member": m.group("member"), "line": src.line(m.start("member")),
-                        "invocation": bool(m.group("paren")), "generics": _generics(m), "type": receivers[recv]})
+            of = lazy_type(receivers[recv])
+            m = LAZY_CALL.match(s, m.start(), span[1] + 1) if of else m
+            if m:  # else another member of the `Lazy<T>` itself
+                add(m, recv, of or receivers[recv], bool(of))
     for m in sorted([*LOCAL_CALL.finditer(s, span[0], span[1] + 1), *THIS_CALL.finditer(s, span[0], span[1] + 1)], key=lambda m: m.start()):
         if m.group("member") in own_methods and m.group("member") not in KEYWORDS:
             out.append({"receiver": None, "member": m.group("member"), "line": src.line(m.start("member")), "invocation": True,
@@ -901,24 +948,53 @@ def _table_attributes(facts, names, sources):
                                            "by": f"{by['name']} at {by['file']}:{by['line']}", "type": (m.group("name"), ns)})
 
 
-def scan(root):
-    """The facts of every *.cs file under root, and the configuration keys of appsettings*.json."""
+def _pattern(text):
+    """A regular expression for a pattern on a path: `*` and `?` stay in one folder, `**` goes through folders."""
+    signs = {"**/": "(?:[^/]+/)*", "**": ".*", "*": "[^/]*", "?": "[^/]"}
+    text = re.sub(r"^\./", "", text.replace("\\", "/"))
+    return re.compile("".join(signs.get(x, re.escape(x)) for x in re.split(r"(\*\*/|\*\*|\*|\?)", text)), re.S)
+
+
+def files(root, name, exclude=()):
+    """(the files under root with this name, those that a pattern of `exclude` leaves out), each in order. A pattern is for
+    the path from root, for example `*.Tests/**` or `**/*Tests.cs`."""
+    root, patterns, kept, left = pathlib.Path(root), [_pattern(x) for x in exclude], [], []
+    for p in sorted(root.rglob(name)):
+        rel = p.relative_to(root)
+        if not SKIP & set(rel.parts):
+            (left if any(x.fullmatch(rel.as_posix()) for x in patterns) else kept).append(p)
+    return kept, left
+
+
+ACCESS = {"public", "internal", "protected"}  # a nested class without one of these words is private
+
+
+def scan(root, exclude=()):
+    """The facts of the *.cs files under root, and the configuration keys of appsettings*.json, without the files that a
+    pattern of `exclude` matches. The configuration values of those files stay in the facts: they are for the leak check."""
     root = pathlib.Path(root)
     facts = {"root": root.name, "types": {}, "registrations": [], "http_clients": [],
              "ef": {"contexts": [], "dbsets": [], "default_schemas": [], "mappings": [], "gaps": []},
              "object_maps": [], "config": {"keys": [], "values": []}}
-    sources = [Source(root, p) for p in sorted(root.rglob("*.cs")) if not SKIP & set(p.relative_to(root).parts)]
+    (code, no_code), (settings, no_settings) = files(root, "*.cs", exclude), files(root, "appsettings*.json", exclude)
+    left = [p.relative_to(root).as_posix() for p in no_code + no_settings]
+    facts["exclude"] = {"patterns": list(exclude), "files": len(no_code), "unmatched": [x for x in exclude if not any(_pattern(x).fullmatch(p) for p in left)]}
+    sources = [Source(root, p) for p in code]
     for src in sources:
-        spans = _namespaces(src)
+        spans, around = _namespaces(src), []  # `around`: (end, full name, kind) of the types that hold this place
         for m in TYPE_DECL.finditer(src.struct):
             name, ns = m.group("name"), _namespace_at(spans, m.start())
             full = f"{ns}.{name}" if ns else name
             bases = split_bases(m.group("bases"))
+            around = [x for x in around if x[0] > m.start()]
             t = facts["types"].setdefault(full, {
                 "name": name, "namespace": ns, "kind": m.group("kind"), "file": src.rel, "line": src.line(m.start("name")),
                 "bases": [], "partial": "partial" in (m.group("mods") or ""), "methods": [], "dependencies": [], "fields": {}, "getters": [],
                 "parts": [], "properties": [], "members": [], "summary": None,
-                "generics": [g.strip() for g in (m.group("generics") or "").split(",") if g.strip()]})
+                "generics": [g.strip() for g in (m.group("generics") or "").split(",") if g.strip()],
+                "inside": [x[1] for x in around], "private": bool(around) and around[-1][2] != "interface"})
+            if ACCESS & set((m.group("mods") or "").split()):
+                t["private"] = False
             t["parts"].append(f"{src.rel}:{src.line(m.start('name'))}")
             t["bases"] += [b for b in bases if b not in t["bases"]]
             t["summary"] = t["summary"] or xml_summary(src, src.line(m.start("name")))
@@ -928,6 +1004,7 @@ def scan(root):
                     t["properties"] += _record_properties(src, m.start("pctor"), m.end("pctor"))
             if m.group("open") == "{":
                 end = match_brace(src.struct, m.end() - 1)
+                around.append((end, full, m.group("kind")))
                 methods, ctor, fields = _members(src, m.end() - 1, end, name, m.group("kind"))
                 for meth in methods:
                     meth["file"] = src.rel
@@ -959,7 +1036,7 @@ def scan(root):
             facts["types"][f"{ns}.{name}" if ns else name] = {
                 "name": name, "namespace": ns, "kind": "enum", "file": src.rel, "line": src.line(m.start("name")),
                 "bases": [], "partial": False, "methods": [], "dependencies": [], "fields": {}, "getters": [], "parts": [f"{src.rel}:{src.line(m.start('name'))}"],
-                "properties": [], "members": members, "summary": xml_summary(src, src.line(m.start("name"))), "generics": []}
+                "properties": [], "members": members, "summary": xml_summary(src, src.line(m.start("name"))), "generics": [], "inside": [], "private": False}
         for m in re.finditer(r"\bCreateMap\s*<\s*([\w.]+)\s*,\s*([\w.]+)\s*>\s*\(\s*\)", src.struct):
             stmt_end = src.struct.find(";", m.end())
             facts["object_maps"].append({"source": short(m.group(1)), "target": short(m.group(2)),
@@ -987,11 +1064,13 @@ def scan(root):
         receivers = dict(t["fields"])
         for d in t["dependencies"]:
             receivers.setdefault(d["name"], d["type"])
+            if lazy_type(d["type"]):
+                d["uses"] = lazy_type(d["type"])
         inherited = {}  # a context in a field of a base class
         for a in t["ancestors"]:
             for name, of in types[a["type"]]["fields"].items():
                 of = a["generics"].get(of, of)
-                if name not in receivers and short(of) in contexts:
+                if name not in receivers and short(dependency_type(of)) in contexts:
                     inherited.setdefault(name, of)
         own = {m["name"] for x in (t, *(types[a["type"]] for a in t["ancestors"])) for m in x["methods"]}
         for meth in t["getters"]:
@@ -1002,14 +1081,12 @@ def scan(root):
             span = meth.pop("span")
             meth["calls"] = _calls(src, span, {**inherited, **receivers}, own - {meth["name"]}, {p["name"]: p["type"] for p in meth["params"]}, contexts) if span else []
         t["receivers"] = receivers
-    for cfg in sorted(root.rglob("appsettings*.json")):
-        if SKIP & set(cfg.relative_to(root).parts):
-            continue
+    for cfg in sorted(settings + no_settings):
         try:
             data = json.loads(cfg.read_text(encoding="utf-8-sig"))
         except ValueError:
             continue
-        _config(data, "", facts["config"])
+        _config(data, "", {"keys": [], "values": facts["config"]["values"]} if cfg in no_settings else facts["config"])
     facts["config"]["code_names"] = sorted({root.resolve().name} | {part for src in sources for part in src.rel.split("/")[:-1]}
                                            | {t["namespace"] for t in facts["types"].values() if t["namespace"]})
     facts["config"]["keys"] = sorted(set(facts["config"]["keys"]))

@@ -1547,9 +1547,9 @@ public class OrderMap : IEntityTypeConfiguration<Order>
     # 2026-12-24.rule_dsl_column/T-32
     def test_facts_that_are_not_certain_in_the_behaviour_layer(self):
         first = lambda what: f"if (a) {what} else if (b) await _orders.Cancel(1); else await _reviews.Flag(1);"
-        hidden = {"This": "await this.Fulfil(order);", "Maybe": "_mail?.Send(1);", "Sure": "await _mail!.Send(1);", "Late": "_late.Value.Send(1);", "Each": "ids.ForEach(_mail.Send);",
+        hidden = {"This": "await this.Fulfil(order);", "Late": "_late.Value.Send(1);", "Each": "ids.ForEach(_mail.Send);",
                   "Group": "_bus.Received += _mail.Send;", "Handed": "order.Use(_mail);", "Inherits": "Mailer.Send(1);"}
-        code = "".join(f"\n    public async Task {n}(Order order, List<long> ids, bool a, bool b)\n    {{\n        {first(x)}\n    }}\n" for n, x in hidden.items())
+        code = "".join(f"\n    public async Task {n}(Order order, List<long> ids, bool a, bool b)\n    {{\n        {first(x)}\n    }}\n" for n, x in {**hidden, "Null": "_mail?.Send(1);", "Sure": "await _mail!.Send(1);"}.items())
         code += "\n    public async Task Quiet(Order order, bool a, bool b)\n    {\n        " + first("order.Total = 1;") + "\n    }\n"
         quiet = {"Logs": '_logger.LogInformation("x {Id}", order.Id);', "Joins": 'var t = string.Join(",", ids);', "Pauses": "await Task.Delay(5);"}
         code += "\n    private readonly ILogger<OrderManager> _logger;\n"
@@ -1599,6 +1599,8 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
 """})
         for name in hidden:
             self.assertIn("another call", self.one(model, f"route:OrderManager.{name}#").get("dsl_gap", ""), name)
+        self.assertIn("more than the record holds", self.one(model, "route:OrderManager.Null#").get("dsl_gap", ""))  # a call with its own condition
+        self.assertIn("a: call MailAccess.Send", self.one(model, "route:OrderManager.Sure#").get("dsl", ""))
         for name in ("Quiet", *quiet):
             self.assertIn("a: skip", self.one(model, f"route:OrderManager.{name}#").get("dsl", ""), name)
         for name, word in (("Listed", "orders"), ("Made", "customers")):
@@ -1997,9 +1999,9 @@ public class TimeValidator : AbstractValidator<PlaceOrderRequest> { public TimeV
     # 2026-12-24.rule_dsl_column/T-48
     def test_a_call_in_a_handler_that_the_record_does_not_hold(self):
         fields = "private readonly IMailAccess _mail; private readonly IOrderAccess _orders; private readonly IPaymentAccess _payments; private readonly ILogger<{0}> _log; private readonly IServiceProvider _sp; private readonly decimal _limit; private readonly Action<int> _undo;"
-        hidden = {"Delegate": "_undo.Invoke(1);", "Maybe1": "_undo?.Invoke(1);", "Sure": "await this._orders!.Cancel(1);", "Maybe": "_ = this._orders?.Cancel(1);", "Service": "await _sp.GetRequiredService<IOrderAccess>().Cancel(1);", "Given": "await order.CancelAsync(this._orders);",
+        hidden = {"Delegate": "_undo.Invoke(1);", "Maybe1": "_undo?.Invoke(1);", "Maybe": "_ = this._orders?.Cancel(1);", "Service": "await _sp.GetRequiredService<IOrderAccess>().Cancel(1);", "Given": "await order.CancelAsync(this._orders);",
                   "Base": "RollbackOrder(order);", "Undo": "base.Undo(order);", "Bare": "await order.CancelAsync(_orders);", "Work": "await _uow.Orders.Cancel(1);"}
-        held = {"This": "await this._orders.Cancel(1);"}  # the scan reads this call, so the record holds it
+        held = {"This": "await this._orders.Cancel(1);", "Sure": "await this._orders!.Cancel(1);"}  # the scan reads this call, so the record holds it
         plain = {"None": "", "Log": '_log.LogError(ex, "no");', "LogThis": 'this._log.LogError(ex, "no");', "Own": "order.Total = Math.Max(1, 2);", "Text": "var s = string.Join(1, 2);", "Clock": "var n = DateTime.UtcNow.AddDays(1);"}
         def manager(name, first, handler):
             return (f"public class {name}Manager : ManagerBase\n{{\n    {fields.format(name + 'Manager')}\n    public {name}Manager(IMailAccess mail, IOrderAccess orders, IPaymentAccess payments) {{ _mail = mail; _orders = orders; _payments = payments; }}\n"
