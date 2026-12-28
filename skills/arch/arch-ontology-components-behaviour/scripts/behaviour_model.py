@@ -1279,7 +1279,7 @@ def operation_page(model, o):
         lines += ["| Domain rule | Kind | Link provenance | Why it is in play |", "|---|---|---|---|"]
         for p in dom:
             lines.append(f"| {_cell(_domain_link(model, p['id']))} | {p['kind']} | {p['provenance']} | {p['reason']} |")
-        lines += ["", f"The domain rules are on the entity pages in [`domain/{cb}/entities/`](../../../domain/{cb}/entities/)."]
+        lines += ["", f"The domain rules are on the entity pages in [the domain layer](../../../domain/{cb}/entities/)."]
     elif model["domain_sha256"] is None:
         lines.append("No domain layer was read. Run `/speccen:arch-ontology-components-domain`, then run this skill again.")
     else:

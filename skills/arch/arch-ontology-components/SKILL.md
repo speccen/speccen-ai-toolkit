@@ -307,6 +307,9 @@ Attribute arguments built from constants are recorded as written. Those calls an
 Also not followed: a component or the result of a call in a local variable (`var flow = _flow.For(order); flow.Process(_first);`),
 a pipeline that keeps its steps and runs them in a later call, a member whose return type is a type parameter of the method, and
 a component field of a base class that the derived class uses in its own code.
+A dependency with the type of a library class (`MemoryCache`) gives no call, also when the object is a derived class of the source
+at run time, unless a DI registration shows it. This includes a field of the type `DbContext`: it gives no call, no data link and no
+message. Search for such fields when a data link is missing.
 
 ## The taxonomy file
 

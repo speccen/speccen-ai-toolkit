@@ -39,4 +39,4 @@ No integration rule controls this operation.
 | [`transition:Event.StatusCode->published@EventAccess.SetStatus`](../../../domain/harbour_events/entities/Event.md#r=transition%3AEvent.StatusCode-%3Epublished%40EventAccess.SetStatus) | transition | declared | the rule names the operation |
 | [`visibility:Event@event_upcoming_idx`](../../../domain/harbour_events/entities/Event.md#r=visibility%3AEvent%40event_upcoming_idx) | visibility | inferred | the chain reaches its table |
 
-The domain rules are on the entity pages in [`domain/harbour_events/entities/`](../../../domain/harbour_events/entities/).
+The domain rules are on the entity pages in [the domain layer](../../../domain/harbour_events/entities/).
