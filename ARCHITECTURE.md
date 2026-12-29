@@ -361,6 +361,8 @@ Markdown version next to it.
 | Test classes, the test register and retiring Safety-net tests | governing skill → "Tests"; `skills/sdd/sdd-remove-bundle/SKILL.md` |
 | The maturity audit and its trend over time | `skills/audit/audit-maturity/SKILL.md` |
 | Code documentation and review | `skills/code/code-documentation/SKILL.md`, `skills/code/code-review/SKILL.md` |
+| The order of the architecture skills, the next step and the progress (`/speccen:arch-start`) | `skills/arch/arch-governing-workflow/SKILL.md`; `scripts/next_step.py` beside it; `commands/arch-start.md` |
+| The rules that all architecture skills share | `skills/arch/shared-rules.md` |
 | The data-store layer of the system ontology (early) | `skills/arch/arch-ontology-data-store/SKILL.md` |
 | The components layer of the system ontology (early) — taxonomy, operations, call chains, data and API links | `skills/arch/arch-ontology-components/SKILL.md`; default taxonomy `skills/arch/arch-ontology-components/taxonomies/idesign.json` |
 | The domain layer of the system ontology (early) — state rules: lifecycles, invariants, side effects, visibility, reactions | `skills/arch/arch-ontology-components-domain/SKILL.md` |
