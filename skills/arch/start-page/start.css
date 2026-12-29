@@ -29,6 +29,8 @@ table { width:100%; border-collapse:collapse; background:var(--panel); border:1p
 th, td { text-align:left; vertical-align:top; padding:8px 12px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
 th { font-size:12.5px; color:var(--mute); }
 .status { color:var(--mute); }
+.status.current { color:var(--ok); }
+.status.source-changed, .status.layer-changed { color:var(--warn); }
 .state.done { color:var(--ok); }
 .state.open { color:var(--warn); }
 .state.left-out, .conclusion.unused { color:var(--mute); }

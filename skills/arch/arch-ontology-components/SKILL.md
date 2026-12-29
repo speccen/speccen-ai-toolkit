@@ -153,6 +153,7 @@ After a change to the viewer only, regenerate the page without rescanning:
     │                                      exchanged, its entity, table and columns
     ├── components.json                    the full model, for scripts
     ├── view.html                          a browsable view in one self-contained file
+    ├── sources.json                       hashes of what was read; `skills/arch/ontology_status.py` compares them
     ├── certified.json                     the person's: certified link ids (optional)
     └── classification.json                the agent's proposals for unclassified components (optional)
 ```

@@ -8,6 +8,7 @@ and writes next to it:
     rules.json    the rules and differences (format speccen.ontology.rules-reading/1)
     rules.md      the same for agents and for the git website
     view.html     the same for people
+    sources.json  the hashes of what was read, for ontology_status.py
 and rewrites the ontology's index.md with every layer. It never writes rules.txt, and never runs or changes the source.
 
 With --update, a rule or difference whose proof is gone stays, with the mark "check again".
@@ -46,6 +47,7 @@ PROOF = _load(ARCH / "proof.py", "proof_for_rules")
 VALUES = _load(ARCH / "config_values.py", "config_values_for_rules")
 INDEX = _load(ARCH / "ontology_index.py", "ontology_index_for_rules")
 LINKS = _load(ARCH / "ontology_links.py", "ontology_links_for_rules")
+SOURCES = _load(ARCH / "ontology_sources.py", "ontology_sources_for_rules")
 COMPONENTS = _load(ARCH / "arch-ontology-components" / "scripts" / "inspect_components.py", "inspect_components_for_rules")
 SCAN = _load(ARCH / "arch-ontology-components" / "scripts" / "scan_csharp.py", "scan_csharp_for_rules")
 RENDER = _load(HERE / "render_rules.py", "render_rules")
@@ -257,6 +259,7 @@ def write_layer(onto, name, root, update=False, settings=None):
     for file, out in files.items():
         if VALUES.found(VALUES.without_own_paths(out, (name, components.get("data_store"))), secrets):
             raise Fail([f"{file} would contain a configuration value; nothing was written"], 4)
+    files["sources.json"] = SOURCES.text(SOURCES.record("rules", onto, name, root), files["rules.json"])
     for file, out in files.items():
         (folder / file).write_bytes(out.encode("utf-8"))  # the same bytes on each computer
     (onto / "index.md").write_bytes(INDEX.build_index(onto).encode("utf-8"))

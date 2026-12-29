@@ -83,6 +83,16 @@ summary, never assume them.
 It is not part of the durable store: it holds no decisions, lessons or notes, it is never
 graduated, superseded or reconciled, and its files are regenerated, not edited.
 
+The components, domain, behaviour and rules layers also have a `sources.json`: hashes of what they were built from, for the check
+below. Never read by a phase.
+
+## Is a layer out of date?
+
+Before a finding rests on a layer, run `python3 <toolkit>/skills/arch/ontology_status.py --root <repo-root>`. It writes nothing, and says for
+each layer: `current`, `source changed`, `layer changed` or `not known`, with the changed files, the proofs that are gone and the
+skills to run again, in order. Exit code 0: all is current; 3: a layer is not. For a layer that is not `current`, check each fact in the code first. Do
+not build a layer again inside a phase, unless the person asks for it. A data store is always `not known`: compare it with the migrations.
+
 ## Reading order — load only what the task needs
 
 1. `index.md` — which data stores and codebases exist, with their counts.

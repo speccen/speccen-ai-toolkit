@@ -47,7 +47,8 @@ def build(out):
     facts = scan.scan(HERE / "src")
     taxonomy = model_mod.load_taxonomy(inspect.DEFAULT_TAXONOMY)
     model = model_mod.build(facts, taxonomy, CODEBASE, schema=schema, data_store=store_folder.name)
-    inspect.write_layer(out, model, set(facts["config"]["values"]))
+    secrets = set(facts["config"]["values"])
+    inspect.write_layer(out, model, secrets, sources=inspect.sources_of(out, CODEBASE, ROOT, HERE / "src", secrets, store=store_folder.name))
     return out / "components" / CODEBASE
 
 

@@ -11,6 +11,7 @@ Reads the C# source as text (it never builds or runs it), classifies the compone
     summary.md             components by role, operations, data and API links, what needs attention
     components/<Name>.md   one component: operations, calls in and out, data and API links
     view.html              a browsable diagram in one file
+    sources.json           the hashes of what was read, for ontology_status.py
 
 and rewrites the ontology's index.md with every layer. It reads, never writes, the person's
 certified.json and the agent's classification.json in that folder. --data-store joins the data links
@@ -85,14 +86,22 @@ def _slug(name):
     return slug
 
 
-def write_outputs(root, model, secrets, code_names=()):
+def write_outputs(root, model, secrets, code_names=(), sources=None):
     """Write the codebase's files under <root>/.speccen/architecture/ontology and its index; return the
     written paths. Nothing is written when any output holds a configuration value."""
-    return write_layer(pathlib.Path(root) / ".speccen" / "architecture" / "ontology", model, secrets, code_names)
+    return write_layer(pathlib.Path(root) / ".speccen" / "architecture" / "ontology", model, secrets, code_names, sources)
 
 
-def write_layer(onto, model, secrets, code_names=()):
-    """write_outputs, given the ontology folder itself (the sample writes into examples/)."""
+def sources_of(onto, name, root, source, secrets, code_names=(), **more):
+    """The record for sources.json (ontology_sources.py), without a path that is a configuration value."""
+    values, fragments = _load(SKILL.parent / "config_values.py", "config_values"), secret_fragments(secrets, code_names)
+    return _load(SKILL.parent / "ontology_sources.py", "ontology_sources").record(
+        "components", onto, _slug(name), root, source, hidden=lambda text: values.found(text, fragments), **more)
+
+
+def write_layer(onto, model, secrets, code_names=(), sources=None):
+    """write_outputs, given the ontology folder itself (the sample writes into examples/). Without `sources`, the layer has no
+    sources.json, and ontology_status.py says `not known`."""
     _, model_mod, view_mod, index_mod = _modules()
     onto = pathlib.Path(onto)
     folder = onto / "components" / _slug(model["codebase"])
@@ -101,6 +110,9 @@ def write_layer(onto, model, secrets, code_names=()):
     for rel, text in {**files, "view.html": view_mod.dynamic(model)}.items():  # the viewer's own source is no value
         if values.found(values.without_own_paths(text, (folder.name, model.get("data_store"))), fragments):
             raise Fail(f"{rel} would contain a configuration value; nothing was written. If a name that you gave is also a configuration value, give another `--name`", 4)
+    (folder / "sources.json").unlink(missing_ok=True)  # an old one is wrong from here on, also when a write below fails
+    if sources:
+        files["sources.json"] = _load(SKILL.parent / "ontology_sources.py", "ontology_sources").text(sources, files["components.json"])
     for sub in ("components", "models"):
         (folder / sub).mkdir(parents=True, exist_ok=True)
         for page in (folder / sub).glob("*.md"):
@@ -180,7 +192,8 @@ def main(argv=None):
         model = values.left_out(model, secret_fragments(secrets, code_names), keep=("codebase", "data_store", "exclude"))
         if values.places(model):
             model["configuration_values_left_out"] = values.note(values.places(model))
-        written = write_outputs(root, model, secrets, code_names)
+        sources = sources_of(onto, name, root, source, secrets, code_names, exclude=exclude, store=store, taxonomy=opts.get("--taxonomy"))
+        written = write_outputs(root, model, secrets, code_names, sources)
     except Fail as e:
         print(f"error: {e}", file=sys.stderr)
         return e.code

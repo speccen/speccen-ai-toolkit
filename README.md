@@ -113,6 +113,16 @@ local file, without a server. Run it again after a layer changed. To add pages o
  "pages": [{"question": "How do we release?", "path": "release/release.md"}]}
 ```
 
+**Is it out of date?** `python skills/arch/ontology_status.py --root <repo-root>` says for each layer if it still matches the source and the
+other layers: `current`, `source changed`, `layer changed` or `not known`. It names the changed files (the first ten) and the proofs that are
+gone, and gives the skills to run again, in order. It compares hashes and writes nothing; `--json` is for scripts. Exit code 0: all is current;
+3: something is out of date; 2: usage error; 1: the check failed. The start page shows the result of the moment that it was built.
+
+- A layer from an older version of the toolkit is `not known` until you build it one time.
+- `appsettings*.json` files do not count as source: a new settings key alone does not make a layer old.
+- A data store is always `not known`, because the check does not connect to a database. It does not change the exit code.
+- `current` means: the same inputs. A newer version of the toolkit can still give other pages.
+
 Worked examples — an invented database, its agent-facing pages and its browsable diagram — are
 in [`examples/data-store-ontology/`](examples/data-store-ontology/), and the same database with an
 invented .NET codebase over it, both layers together, in
