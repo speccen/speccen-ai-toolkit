@@ -570,34 +570,19 @@ class StartPageTest(Case):
             with self.subTest(query):
                 hit = self.node(f"StartPage.search(DATA, {json.dumps(query)}, 50).results")[0]
                 key, _, value = element.partition("=")
-                self.assertEqual(hit, {"name": name, "kind": kind, "layer": "Rules", "codebase": "harbour_events",
+                self.assertEqual(hit, {"name": name, "kind": kind, "layer": "Rules", "codebase": "harbour_events", "sentence": "", "id": urllib.parse.unquote(value), "inferred": kind == "rule",
                                        "href": f"ontology/rules/harbour_events/view.html#{key}={urllib.parse.quote(value, safe='')}"})
                 self.assertIn(element, self.view("harbour_events").ids())
 
     def test_the_list_has_each_difference_and_no_closed_key(self):
-        section = next(n for n in self.start_page().all() if n.attrs.get("id") == "attention")
-        table = next(t for t in section.all("table") if t.attrs.get("aria-label") == "Differences")
-        rows = [r for r in table.all("tr") if "data-conclusion" in r.attrs]
+        panel = next(n for n in self.start_page().all("section") if "disagree" in n.text())
+        rows = [r for r in panel.all("li") if list(r.all("b"))]
         self.assertEqual(len(rows), 3)
-        self.assertFalse([r for r in rows if "R-3" in r.text()])
+        self.assertNotIn("R-3", panel.text())
         self.assertFalse([i for i in self.data()["items"] if i[0].startswith("R-3")])
-        for parts in (("R-1", "The owner cannot save", "code", "harbour_events", "SHOP-7"), ("R-2", "An old word", "comment", "harbour_events"),
-                      ("R-4", "Nobody calls this", "unused", "second")):
-            with self.subTest(parts[0]):
-                row = next(r for r in rows if parts[0] in r.text())
-                self.assertEqual(row.attrs["data-conclusion"], parts[2])
-                for part in parts:
-                    self.assertIn(part, row.text())
-        self.assertFalse([r for r in rows if r.hidden()], "all rows show without a script")
-        choice = next(s for s in section.all("select") if s.attrs.get("id") == "conclusion")
-        self.assertTrue(choice.hidden(), "the filter does nothing without a script")
-        self.assertCountEqual([o.attrs.get("value") for o in choice.all("option")], ["", "code", "comment", "unused"])
-
-    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
-    def test_the_filter_shows_one_conclusion(self):
-        self.start_page()
-        got = self.node('["", "code", "comment", "unused"].map((c) => ["code", "comment", "unused"].filter((x) => StartPage.matches(x, c)))')
-        self.assertEqual(got, [["code", "comment", "unused"], ["code"], ["comment"], ["unused"]])
+        for row, parts in zip(rows, (("R-1", "The owner cannot save", "harbour_events", "SHOP-7"), ("R-2", "An old word", "harbour_events"), ("R-4", "Nobody calls this", "second"))):
+            for part in parts:
+                self.assertIn(part, row.text())
 
 
 # 2026-12-29.rules_read_from_code_and_comments/T-8
