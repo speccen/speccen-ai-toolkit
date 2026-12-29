@@ -566,7 +566,7 @@ class StartPageTest(Case):
     def test_the_search_opens_the_rule_or_the_difference(self):
         self.start_page()
         for query, name, kind, element in (("locked saved", SAVE, "rule", f"r={rule_id('Lock', SAVE)}"),
-                                           ("r-1", "R-1 The owner cannot save", "difference", "d=R-1")):
+                                           ("r-1", "R-1 The owner cannot save (SHOP-7)", "difference", "d=R-1")):
             with self.subTest(query):
                 hit = self.node(f"StartPage.search(DATA, {json.dumps(query)}, 50).results")[0]
                 key, _, value = element.partition("=")

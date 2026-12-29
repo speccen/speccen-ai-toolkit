@@ -163,6 +163,18 @@ class ProposalTests(Case):
         self.assertIn("source changed", self.look()["next"][0]["why"])
         self.assertRegex(self.call("look"), r"rules shop: .*1 proof gone")
 
+    def test_an_entry_that_init_cannot_add_is_for_a_person_and_init_is_not_proposed_again(self):
+        (self.arch / "settings.json").unlink()
+        for p in self.onto.rglob("sources.json"):
+            p.unlink()
+        self.assertIn("--init", self.look()["next"][0]["run"])
+        self.assertEqual(quiet(UPDATE.main, ["--root", str(self.root), "--init"])[0], 3)
+        first = self.look()["next"][0]
+        self.assertEqual((first["do"], first["for"]), ("person", "settings.json"))
+        self.assertIn("older toolkit", first["why"])
+        self.assertIn('"source"', first["why"])
+        self.assertNotIn("--init", " ".join(s["run"] for s in self.look()["next"]))
+
     def test_rules_without_a_sentence_come_last_and_can_be_left_out(self):
         steps = self.look()["next"]
         self.assertEqual([s["for"] for s in steps], ["sentences for domain shop", "sentences for behaviour shop"])

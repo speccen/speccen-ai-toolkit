@@ -208,7 +208,7 @@ def main(argv=None):
         print(path)
     print(index_mod.store_line(onto))
     if not opts.get("--ontology"):
-        for line in _load(SKILL.parent / "architecture_settings.py", "architecture_settings").after_build(root, name, sources, taxonomy=bool(opts.get("--taxonomy"))):
+        for line in _load(SKILL.parent / "architecture_settings.py", "architecture_settings").after_build(root, name, sources, taxonomy=opts.get("--taxonomy") or False):
             print(f"warning: {line}", file=sys.stderr)
     return 0
 

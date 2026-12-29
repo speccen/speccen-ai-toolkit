@@ -124,7 +124,7 @@ def _behaviour_items(doc, unit):
 
 def _rules_items(doc, unit):
     return ([_item("rule", "r", r["text"], r["id"], "", r.get("provenance") != "certified") for r in doc["rules"]]
-            + [_item("difference", "d", f"{d['key']} {d['title']}", d["key"]) for d in doc["differences"]])
+            + [_item("difference", "d", f"{d['key']} {d['title']}" + (f" ({d['issue']})" if d["issue"] else ""), d["key"]) for d in doc["differences"]])
 
 
 # --- the charts of the layers ---

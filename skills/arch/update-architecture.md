@@ -12,7 +12,8 @@ python3 <toolkit>/skills/arch/update_architecture.py --root <repo-root> --report
 | none | Builds the old layers, the layers that read them, and the start page |
 | `--check` | Says what is old and which proofs are gone. It changes no layer and opens no database |
 | `--accept-version` | Builds all layers with the installed version of the toolkit, and stores its number |
-| `--init` | Writes `settings.json` for an analysis from before this script. It adds only what is missing |
+| `--init` | Writes `settings.json` for an analysis from before this script. It adds only what is missing. For a codebase that it cannot add, it shows the entry to complete, and ends with exit code 3 |
+| `--jobs <1-3>` | How many codebases it builds at the same time (default 2). The files and the report are the same with each number |
 | `--report <file>` | Writes the report also to a file, for the text of a pull request |
 
 ## What it does not do
@@ -37,9 +38,15 @@ person, and only `--accept-version` changes the version number.
   is left out, and the report says so.
 - Paths start at the root of the repository. When you change `source`, `exclude`, `taxonomy` or `data_store`, the next update builds the layers of that codebase again.
 - A source folder in another place than this repository or a repository beside it can only be added by hand. Its layers are then built at each update.
+- `toolkit_version` is `null` when nobody knows which version built the layers, because an older toolkit did not store it. The script handles it as another version.
 - With another version of the toolkit the script stops, because another version can change all pages. Install the stored version, or use `--accept-version`.
 - A database is read at each update, because only that shows a change. When only the estimates of the number of rows or the version of the
   database are different, its files stay. So these estimates can be older than the other facts on the page.
+
+## Files that git ignores
+
+In a git repository the layers leave out the C# files that git ignores, for example restored packages. So a developer and a pipeline get the same layers. Of the
+settings files that git ignores, only the values are used, for the check that no output has a configuration value. The names of their keys are not written.
 
 ## Exit codes
 
