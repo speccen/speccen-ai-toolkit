@@ -367,6 +367,7 @@ Markdown version next to it.
 | The behaviour layer of the system ontology (early) — integration rules: gates, routes, rejects, sequences, derived arguments, failures, permissions; one explained page and one generated sequence diagram per operation | `skills/arch/arch-ontology-components-behaviour/SKILL.md` |
 | The rules layer of the system ontology (early) — rules in plain English that an agent reads from code and comments, and the differences between them | `skills/arch/arch-ontology-rules-reading/SKILL.md` |
 | A proof: a file and a text in it, with its line found again at each build; shared, knows nothing about rules | `skills/arch/proof.py` |
+| Which layers are out of date: the hashes that each layer stores, and the check that compares them | `skills/arch/ontology_sources.py`; `skills/arch/ontology_status.py` |
 | The shared rule model of the domain and behaviour layers | `skills/arch/rule-model.md`; `skills/arch/rule_model.py` |
 | The rule DSL — statements, conditions in CEL, the checker, the writer, the path to a C# statement | `skills/arch/rule-dsl.md`; `skills/arch/rule_dsl.py`; `skills/arch/rule_dsl_text.py`; `skills/arch/csharp_path.py` |
 | The ontology's index, shared by every layer | `skills/arch/ontology_index.py` |

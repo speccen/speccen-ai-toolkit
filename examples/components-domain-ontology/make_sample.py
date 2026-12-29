@@ -52,8 +52,10 @@ def build(out):
     proposals = json.loads((HERE / "proposals.json").read_text(encoding="utf-8"))
     model = model_mod.build(facts, comp, schema=schema, proposals=proposals, components_sha256=hashlib.sha256(raw).hexdigest())
     model["codebase"] = CODEBASE
-    inspect.write_layer(out, model, set(facts["config"]["values"]))
+    (out / "domain" / CODEBASE).mkdir(parents=True)
     shutil.copy(HERE / "proposals.json", out / "domain" / CODEBASE / "proposals.json")
+    secrets = set(facts["config"]["values"])
+    inspect.write_layer(out, model, secrets, sources=inspect.sources_of(out, CODEBASE, ROOT, SOURCE, secrets, store=comp["data_store"]))
     return out / "domain" / CODEBASE
 
 

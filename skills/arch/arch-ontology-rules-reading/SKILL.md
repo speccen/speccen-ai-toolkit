@@ -127,6 +127,9 @@ Standard library only; no install.
 `--update` is for an update without a person. A rule whose proof is gone then stays on the page with the mark "check again". The mark goes away when
 you or a person reads the code again and corrects the line. Never change only the proof text to make the mark go away: the rule can be different now.
 
+The script also writes `sources.json`: hashes, for `skills/arch/ontology_status.py`. That check says later if a proof is gone or on another
+line, or if `rules.txt` changed after the build.
+
 When the repository has a start page (`.speccen/architecture/index.html`), build it again:
 `python3 <toolkit>/skills/arch/render_start_page.py --root <repo-root>`.
 

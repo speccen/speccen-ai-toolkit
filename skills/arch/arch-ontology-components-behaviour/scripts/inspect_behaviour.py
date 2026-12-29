@@ -13,6 +13,7 @@ arch-ontology-components-domain wrote (when it exists) and the data store's sche
     operations/<Component>.<Operation>.md   one operation: its steps, the rules that trigger them, the conditions
                                          and constraints, and the invariants in play
     view.html                            a page for people: one card per operation, the rule tables
+    sources.json                         the hashes of what was read, for ontology_status.py
 and rewrites the ontology's index.md with every layer. It reads, never writes, the person's certified.json
 and the agent's proposals.json in that folder. Configuration values are never recorded: every output is
 checked for them first.
@@ -69,9 +70,17 @@ def _read_json(path, what):
         raise Fail(f"{path}: {what} is not valid JSON ({e})", 2)
 
 
-def write_layer(onto, model, secrets, code_names=()):
+def sources_of(onto, name, root, source, secrets, code_names=(), **more):
+    """The record for sources.json (ontology_sources.py), without a path that is a configuration value."""
+    values, fragments = _load(ARCH / "config_values.py", "config_values"), _modules()[-1].secret_fragments(secrets, code_names)
+    return _load(ARCH / "ontology_sources.py", "ontology_sources").record(
+        "behaviour", onto, _slug(name), root, source, hidden=lambda text: values.found(text, fragments), **more)
+
+
+def write_layer(onto, model, secrets, code_names=(), sources=None):
     """Write the behaviour files of one codebase under <onto>/behaviour/<codebase>/ and rebuild the index;
-    nothing is written when any output holds a configuration value."""
+    nothing is written when any output holds a configuration value. Without `sources`, the layer has no sources.json, and
+    ontology_status.py says `not known`."""
     _, model_mod, view_mod, index_mod, comp_mod = _modules()
     onto = pathlib.Path(onto)
     folder = onto / "behaviour" / _slug(model["codebase"])
@@ -85,6 +94,9 @@ def write_layer(onto, model, secrets, code_names=()):
         if values.found(values.without_own_paths(text, (folder.name, model.get("data_store"))), fragments):
             raise Fail(f"{rel} would contain a configuration value; nothing was written. If a name that you gave is also a configuration value, give another `--name`", 4)
     (folder / "operations").mkdir(parents=True, exist_ok=True)
+    (folder / "sources.json").unlink(missing_ok=True)  # an old one is wrong from here on, also when a write below fails
+    if sources:
+        files["sources.json"] = _load(ARCH / "ontology_sources.py", "ontology_sources").text(sources, files["behaviour.json"])
     for page in (folder / "operations").glob("*.md"):
         if f"operations/{page.name}" not in files:
             page.unlink()
@@ -143,7 +155,7 @@ def main(argv=None):
                 raise Fail(f"{dom_path} is not valid JSON ({e}): run /speccen:arch-ontology-components-domain again", 2)
             if domain.get("format") != DOMAIN_FORMAT:
                 raise Fail(f"{dom_path} is not format {DOMAIN_FORMAT}: run /speccen:arch-ontology-components-domain again", 2)
-            dom_sha = hashlib.sha256(dom_raw).hexdigest()
+            dom_sha = hashlib.sha256(dom_raw.replace(b"\r\n", b"\n")).hexdigest()
         store = opts.get("--data-store") or components.get("data_store")
         schema = None
         if store:
@@ -159,13 +171,14 @@ def main(argv=None):
         values = _load(ARCH / "config_values.py", "config_values")
         facts = values.left_out(facts, fragments, keep=("config",))
         model = model_mod.build(facts, components, domain=domain, schema=schema, certified=certified, proposals=proposals,
-                                components_sha256=hashlib.sha256(raw).hexdigest(), domain_sha256=dom_sha)
+                                components_sha256=hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest(), domain_sha256=dom_sha)
         model = values.left_out(model, fragments, keep=("data_store",))
         model["codebase"] = name
         if values.places(model):
             model["needs_attention"].append(values.note(values.places(model)))
             model["counts"]["needs_attention"] += 1
-        written = write_layer(onto, model, secrets, code_names)
+        sources = sources_of(onto, name, root, source, secrets, code_names, exclude=components.get("exclude") or (), store=store)
+        written = write_layer(onto, model, secrets, code_names, sources)
     except Fail as e:
         print(f"error: {e}", file=sys.stderr)
         return e.code

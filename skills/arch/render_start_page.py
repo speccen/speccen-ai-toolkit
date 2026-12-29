@@ -45,6 +45,7 @@ def _load(path, name):
 
 
 INDEX = _load(HERE / "ontology_index.py", "ontology_index_for_start_page")
+STATUS = _load(HERE / "ontology_status.py", "ontology_status_for_start_page")
 COMPONENTS = _load(HERE / "arch-ontology-components" / "scripts" / "component_model.py", "component_model_for_start_page")
 VIEW = _load(HERE / "arch-ontology-components" / "scripts" / "render_view.py", "render_view_for_start_page")
 
@@ -128,16 +129,17 @@ def _url(path):
 
 def read_units(arch):
     """One record for each layer of each codebase or data store that exists, in the order of LAYERS."""
-    units = []
+    units, status = [], None
     for layer in LAYERS:
         for path in sorted((arch / "ontology" / layer["folder"]).glob(f"*/{layer['file']}")):
             doc = _json(path)
             if not isinstance(doc, dict) or doc.get("format") != layer["format"]:
                 raise Fail(f"{path} does not have the format {layer['format']}; build this layer again with this version of the toolkit")
             folder, base = path.parent, _url(f"ontology/{layer['folder']}/{path.parent.name}")
+            status = status or {(r["layer"], r["name"]): r for r in STATUS.check(arch.parent.parent)["layers"]}
             files = {n: f"{base}/{n}" for n in ("summary.md", "rules.md", "view.html") if (folder / n).is_file()}
             summary = files.get("summary.md") or files.get("rules.md")
-            unit = {"layer": layer, "name": str(doc.get(layer["unit"]) or folder.name), "summary": summary,
+            unit = {"layer": layer, "name": str(doc.get(layer["unit"]) or folder.name), "summary": summary, "status": status[layer["folder"], folder.name],
                     "view": files.get("view.html"), "page": files.get("view.html") or summary or _url(f"ontology/{layer['folder']}/{folder.name}/{layer['file']}"),
                     "view_text": lambda f=folder: (f / "view.html").read_text(encoding="utf-8") if (f / "view.html").is_file() else ""}
             try:
@@ -283,18 +285,26 @@ def _differences(units):
             f'<div class="scroll"><table id="differences" aria-label="Differences"><thead><tr>{"".join(f"<th scope=col>{h}</th>" for h in heads)}</tr></thead>\n<tbody>\n{rows}\n</tbody></table></div>')
 
 
+def _status(u):
+    r = u["status"]
+    n = r["files"]["count"]
+    detail = [_count(n, "files")] if n else []
+    detail += [_count(len(r["gone"]), "proofs") + " gone"] if r["gone"] else []
+    return f'<span class="status {r["result"].replace(" ", "-")}">{_e(r["result"])}</span>' + (f'<br><span class="note">{_e(", ".join(detail))}</span>' if detail else "")
+
+
 def render_html(units, team, progress, commit, data_script):
     order = "\n".join(f"<li>{_a(href, label)}</li>" for label, _, href in reading_order(units, team))
     asked = [(_e(q), "<br>".join(_a(href, label if u else "Open") for label, u, href in links)) for q, links in questions(units, team)]
     layers = [(_e(u["layer"]["name"]), _e(u["name"]), _e(u["counts"]),
                " · ".join(_a(u[k], t) for k, t in (("view", "view"), ("summary", "summary")) if u[k]) or _a(u["page"], "file"),
-               f'<span class="status">{NOT_KNOWN}</span>') for u in units]
+               _status(u)) for u in units]
     points = [(_e(u["layer"]["name"]), _e(u["name"]), _a(u["summary"] or u["page"], _count(u["attention"], "points"))) for u in units]
     parts = [
         _section("find", "Where do I find it?", f'<h3>Read this first</h3>\n<ol class="order">\n{order}\n</ol>\n<h3>Questions</h3>\n'
                  + _table("Questions and pages", ("Question", "Page"), asked)),
         _section("layers", "The layers", _table("The layers", ("Layer", "Codebase or data store", "Content", "Open", "Status"), layers)
-                 + f'\n<p class="note">This page was built at commit <code>{_e(commit)}</code>. The status <i>{NOT_KNOWN}</i> means: nobody checked if the source changed after the layer was built.</p>'),
+                 + f'\n<p class="note">This page was built at commit <code>{_e(commit)}</code>. The status is from that moment. <i>source changed</i> and <i>layer changed</i>: build the layer again. <i>not known</i>: a database is not checked, or the layer has no information about its source; run <code>ontology_status.py</code> for the reason.</p>'),
         _section("attention", "Needs attention", _table("Needs attention", ("Layer", "Codebase or data store", "To look at"), points) + _differences(units)),
     ]
     if progress:

@@ -57,16 +57,19 @@ def build(out):
     model = model_mod.build(facts, comp, domain=json.loads(dom_raw.decode("utf-8")), schema=schema, proposals=proposals,
                             components_sha256=hashlib.sha256(comp_raw).hexdigest(), domain_sha256=hashlib.sha256(dom_raw).hexdigest())
     model["codebase"] = CODEBASE
-    inspect.write_layer(out, model, set(facts["config"]["values"]))
+    (out / "behaviour" / CODEBASE).mkdir(parents=True)
+    shutil.copy(HERE / "proposals.json", out / "behaviour" / CODEBASE / "proposals.json")
+    secrets = set(facts["config"]["values"])
+    sources = inspect.sources_of(out, CODEBASE, ROOT, SOURCE, secrets, store=comp["data_store"])
+    inspect.write_layer(out, model, secrets, sources=sources)
     rules = load(ROOT / "skills" / "arch" / "arch-ontology-rules-reading" / "scripts" / "build_rules.py", "build_rules_sample")
     (out / "rules" / CODEBASE).mkdir(parents=True)
     shutil.copy(HERE / "rules.txt", out / "rules" / CODEBASE / "rules.txt")
     rules.write_layer(out, CODEBASE, ROOT, settings=SOURCE)
     # both layers again, now that the later views exist: the domain operations link to the behaviour view, and both name the rules view
-    inspect.write_layer(out, model, set(facts["config"]["values"]))
+    inspect.write_layer(out, model, secrets, sources=sources)
     inspect_domain = load(ROOT / "skills" / "arch" / "arch-ontology-components-domain" / "scripts" / "inspect_domain.py", "inspect_domain_sample")
-    inspect_domain.write_layer(out, json.loads(dom_raw.decode("utf-8")), set(facts["config"]["values"]))
-    shutil.copy(HERE / "proposals.json", out / "behaviour" / CODEBASE / "proposals.json")
+    inspect_domain.write_layer(out, json.loads(dom_raw.decode("utf-8")), secrets, sources=inspect_domain.sources_of(out, CODEBASE, ROOT, SOURCE, secrets, store=comp["data_store"]))
     return out / "behaviour" / CODEBASE
 
 

@@ -1,0 +1,17 @@
+{
+ "format": "speccen.ontology.sources/1",
+ "output_sha256": "ff0816cad93a6345c513013196c7ecdb454f9cf8d53500e8bee0140f95b079b3",
+ "source_root": "examples/components-ontology/src",
+ "exclude": [],
+ "source_sha256": "e0339441e16b9a2f58994659f4d694cffe058bb8ad57ce680413c6a52296e8bd",
+ "source_files": 27,
+ "layers": {
+  "components/harbour_events/components.json": "2a3db4b69dcce869860fb7d4ae808a82bc15bc905618f92503482c62571bd5db",
+  "domain/harbour_events/domain.json": "d5a63e776674dcd917a0b94fb038a617958ec6fbd505b29e5a1cc6a2bfd9192d",
+  "data-stores/harbour_events/schema.json": "952bf60b7b4b3130db3777df3c18a44bff0d89830168f450b913ba70a5a68621"
+ },
+ "inputs": {
+  "certified.json": null,
+  "proposals.json": "1827942e921034a1a9f2ea54e090004de96903fb4ca73b2a32d855b631248de5"
+ }
+}

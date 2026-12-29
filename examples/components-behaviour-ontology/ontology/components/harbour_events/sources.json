@@ -1,0 +1,44 @@
+{
+ "format": "speccen.ontology.sources/1",
+ "output_sha256": "2a3db4b69dcce869860fb7d4ae808a82bc15bc905618f92503482c62571bd5db",
+ "source_root": "examples/components-ontology/src",
+ "exclude": [],
+ "source_sha256": "e0339441e16b9a2f58994659f4d694cffe058bb8ad57ce680413c6a52296e8bd",
+ "source_files": 27,
+ "files": {
+  "Access/BillingAccess.cs": "e3ee2f5ab05b4022ed28ca2f5fe91e0e74c4e03ee8069d49c34b7a17b3845fb6",
+  "Access/BookingAccess.cs": "cfbde0acb3c9b9508fc7f575b6a92385f7a28366634a1985a18f07eb5272399e",
+  "Access/CateringAccess.cs": "475f5aa532078d9f5d6b002c1c967f97eabb045dfc153d5ec01a0f608d96a6da",
+  "Access/EventAccess.cs": "c361724c5c11697e0847a3ba9b49a97ed875cae704ee42ac6bad85ada270c381",
+  "Access/MailAccess.cs": "786dde0ee3b0ed67304a0b6e4dc948ce5c91580fffae6b1910e13504dcc3c562",
+  "Access/PaymentGatewayAccess.cs": "ca0b7bdfffe4849d18d5110363e6b3e9a8ad0b9916452c3538cbc0ff6e7cff1e",
+  "Access/PersonAccess.cs": "732d955a001f6187dff491bf4938612ddc9be5cdb8d704600c77583253d11f05",
+  "Clients/BookingsController.cs": "b2ff03ad58518e9b0dd2b9deaa216db115d71bae4b08da5535ac7761d1c7ff94",
+  "Clients/EventsController.cs": "3f290a60f3751f24532c30a0f972233278d8d450641ea43fd5b5ecd12d98fd5e",
+  "Contracts/BillingContracts.cs": "73d08c7cef5e083b72130faed90cd04b45eff5581b600b8111179bedf7fbb7cb",
+  "Contracts/BookingContracts.cs": "28930704ddade0448469a4600590fcb400da6fe9dc6385b3147b58e02caf2c14",
+  "Contracts/CateringContracts.cs": "96346e23c2f991ab1bcaaed40a293691849185426c9e52c08c5c61fe890eff8b",
+  "Contracts/EventContracts.cs": "6547ac9a7a6cc04ede2e10d7840b70a908857587e8dc0261daf38244be44a392",
+  "Data/Entities.cs": "f686fb65bc2fd5a906678c4f345a2aab9c3756dbf2ebad0e0751fbf19639f83a",
+  "Data/HarbourDbContext.cs": "5b5ab7ac4800ce3ae8d18782ebcf1d9b73dc500abe17106925d185fec67e6f43",
+  "Engines/InvoicingEngine.cs": "835a30a90119261389b407415942bcceefc17547e90d8c0feea74d69b1beb785",
+  "Engines/PricingEngine.cs": "553370138e9e1e82ae68f9dafde6460f985d3e4734abc47fcb764a252d57bcf6",
+  "Engines/SeatingEngine.cs": "8f731e4f6c5c4d2b0be43f8000e37c636d03105f93811f162a9e3d781fbd6762",
+  "Managers/BillingManager.cs": "15e8decb9fe52e80752daf9a7cc57825d6bac6ecefac1fb31e78f3defc92da3f",
+  "Managers/BookingManager.cs": "fc744926172b091c87565652f228d0f2dc5e6031cb242ac1bb1af739dafa0b9f",
+  "Managers/CateringManager.cs": "ff9be6013e29d77df22e5dbbe84356da5e2d0f58e2101d0a47eade4d2f43910c",
+  "Managers/CheckInManager.cs": "53a23b168bd1ae8e81fa3b1dc7d8eff916d131a103e128b28349693fc549ad96",
+  "Managers/EventManager.cs": "55b6143fa6a246ec5e1f91e8821758e1c843640e04f040f5826ce54438acf23d",
+  "Mapping/HarbourProfile.cs": "e48f7411196813c53777e9d9b890d58be8aa089df8a435d137319949743e68ae",
+  "Migrations/HarbourDbContextModelSnapshot.cs": "dc4b6e08b367f0fdd78c79cec70295edd1a85009aefa2a74af54d181c57beb93",
+  "Program.cs": "146ed7adc06c4bbee1884b35ca3d3dcade655cce25732999574764f1659596ac",
+  "Utilities/ClockUtility.cs": "03a2b6999651187197c4c058826c8339c5bfbad807a09f3652079984db601940"
+ },
+ "layers": {
+  "data-stores/harbour_events/schema.json": "952bf60b7b4b3130db3777df3c18a44bff0d89830168f450b913ba70a5a68621"
+ },
+ "inputs": {
+  "certified.json": null,
+  "classification.json": null
+ }
+}

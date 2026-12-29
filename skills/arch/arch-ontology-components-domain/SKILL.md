@@ -170,6 +170,7 @@ Navigation fixes, and change nothing else in that file. If it does not exist, do
     │                                      rule tables (STE and DSL) with their operations, in the design of speccen's
     │                                      specification and reference pages, using the full width of the
     │                                      window; anchors `e=<Entity>` and `r=<rule id>`
+    ├── sources.json                       hashes of what was read; `skills/arch/ontology_status.py` compares them
     ├── certified.json                     the person's: certified rule ids (optional)
     └── proposals.json                     the agent's: proposed state properties and statements (optional)
 ```

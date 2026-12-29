@@ -155,6 +155,7 @@ nothing else in that file. If it does not exist, do not create it.
     │                                        (business sentences, sequence diagram, state changes, rules,
     │                                        entry checks, call tree, rules in play), the rule tables (STE and DSL), a colour per kind; every
     │                                        name links to its own layer's view (anchors `o=`, `r=`)
+    ├── sources.json                         hashes of what was read; `skills/arch/ontology_status.py` compares them
     ├── certified.json                       the person's: certified rule ids (optional)
     └── proposals.json                       the agent's: proposed statements (optional)
 ```

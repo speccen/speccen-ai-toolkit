@@ -23,6 +23,10 @@ DOMAIN_FORMAT = "speccen.ontology.domain/1"
 BEHAVIOUR_FORMAT = "speccen.ontology.behaviour/1"
 RULES_FORMAT = "speccen.ontology.rules-reading/1"
 
+# (folder, main file, format) of each layer, in the order in which one layer reads the other
+LAYERS = (("data-stores", "schema.json", DATA_STORE_FORMAT), ("components", "components.json", COMPONENTS_FORMAT), ("domain", "domain.json", DOMAIN_FORMAT),
+          ("behaviour", "behaviour.json", BEHAVIOUR_FORMAT), ("rules", "rules.json", RULES_FORMAT))
+
 INDEX_INTRO = """\
 The system ontology: facts about this system, written for agents and people, in layers. Each layer
 is plain files derived from a source of truth. Every link states its provenance: `declared` (read
@@ -175,15 +179,16 @@ def build_index(ontology_root):
     root = pathlib.Path(ontology_root)
     lines = ["---", f"type: {_yaml_str('Index')}", f"kind: {_yaml_str('ontology')}",
              f"description: {_yaml_str('Entry point of the system ontology: its layers and what each holds')}", "---", ""]
-    rules = _units(root, "rules", "rules.json", RULES_FORMAT)
+    units = {layer: _units(root, layer, file, fmt) for layer, file, fmt in LAYERS}
+    rules = units["rules"]
     intro = INDEX_INTRO.replace("- **For scripts**", RULES_INTRO + "- **For scripts**") if rules else INDEX_INTRO
     lines += ["# System ontology", "", intro]
-    lines += _data_store_section(_units(root, "data-stores", "schema.json", DATA_STORE_FORMAT))
-    lines += _components_section(_units(root, "components", "components.json", COMPONENTS_FORMAT))
-    domains = _units(root, "domain", "domain.json", DOMAIN_FORMAT)
+    lines += _data_store_section(units["data-stores"])
+    lines += _components_section(units["components"])
+    domains = units["domain"]
     if domains:
         lines += _domain_section(domains)
-    behaviours = _units(root, "behaviour", "behaviour.json", BEHAVIOUR_FORMAT)
+    behaviours = units["behaviour"]
     if behaviours:
         lines += _behaviour_section(behaviours)
     if rules:
