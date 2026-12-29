@@ -30,6 +30,7 @@ type: Index
 - [Rule DSL column](./features/2026-12-24.rule_dsl_column/node.md) — active
 - [Behaviour failure and permission rules](./features/2026-12-25.behaviour_failure_and_permission_rules/node.md) — active
 - [Operation sequence diagrams](./features/2026-12-25.operation_sequence_diagrams/node.md) — active
+- [Rules read from code and comments](./features/2026-12-29.rules_read_from_code_and_comments/node.md) — active
 
 ## Decisions
 - [Searches share the phase's `model` tier — no separate search key](./decisions/2026-11-05.code_search_tier.md) — active

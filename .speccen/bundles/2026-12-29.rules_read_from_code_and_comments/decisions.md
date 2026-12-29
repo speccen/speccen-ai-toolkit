@@ -158,8 +158,8 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Basis** | brief, decision 8; `2026-12-28.names_of_the_code_are_no_configuration_value` |
 | **Alternatives** | replace the value with the fixed word: the text of the page then differs from `rules.txt`, and the proof text would be wrong |
 | **Materiality** | not material |
-| **Reach** | `local` — it uses the rule of the other layers |
-| **ADR** | none — local |
+| **Reach** | `binding (B-6)` — in part an exception to `2026-12-25.configuration_values_left_out` ([FR-2](#fr-2)). The record said `local` until the close-out |
+| **ADR** | [2026-12-29.configuration_value_of_an_agent_is_refused](./adrs/2026-12-29.configuration_value_of_an_agent_is_refused.md) |
 | **Status** | DELEGATED |
 
 <a id="fr-1"></a>

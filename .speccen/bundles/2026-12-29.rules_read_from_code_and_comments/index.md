@@ -9,6 +9,7 @@ type: Index
 | ADR | Date | Status | Description |
 |---|---|---|---|
 | [2026-12-29.anchors_of_read_rules](./adrs/2026-12-29.anchors_of_read_rules.md) | 2026-12-29 | PENDING | A read rule has the anchor r= with a hash of its text, a difference has d= with its key |
+| [2026-12-29.configuration_value_of_an_agent_is_refused](./adrs/2026-12-29.configuration_value_of_an_agent_is_refused.md) | 2026-12-29 | PENDING | A configuration value in the text of an agent is refused, and not replaced |
 | [2026-12-29.format_of_read_rules](./adrs/2026-12-29.format_of_read_rules.md) | 2026-12-29 | PENDING | Rules that an agent reads have a format of their own, speccen.ontology.rules-reading/1 |
 | [2026-12-29.how_a_proof_finds_its_line](./adrs/2026-12-29.how_a_proof_finds_its_line.md) | 2026-12-29 | PENDING | How a proof finds its line: the nearest hit from an anchor, exact paths, one space for white space |
 
@@ -62,6 +63,16 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | The rules layer with its proof module, pages, start page list, skill and example; T-1 to T-8 are green |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | The rules layer is built; 8 of 8 proof-1 tests green, 1 deviation in a test of another layer |
+
+### Phase 06 — Close-out
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-06-close-out/phase.md) | Phase | COMPLETE | Three audience documents; 4 binding decisions with pending ADRs; graduation proposal waits for the Architect |
+| [summary](./phase-06-close-out/summary.md) | Summary | COMPLETE | Rules in plain English with a proof, and the differences between comments and code, are a layer of the ontology |
+| [doc-executive](./phase-06-close-out/doc-executive.md) | Doc (executive) | COMPLETE | The rules of an old system in plain English, with a proof for each rule |
+| [doc-business](./phase-06-close-out/doc-business.md) | Doc (business) | COMPLETE | A reader finds a business rule with normal words and opens the code that proves it |
+| [doc-technical](./phase-06-close-out/doc-technical.md) | Doc (technical) | COMPLETE | A new layer with one shared module, two scripts and a skill; seven known limits |
 
 ### Phase 07 — Retrospective
 

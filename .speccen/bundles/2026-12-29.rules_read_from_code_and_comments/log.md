@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-29
 
+- **11:49 — CLOSE-OUT → REFERENCE** — delegate gate check passed ([summary](./phase-06-close-out/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
+- **11:49 — CLOSE-OUT PHASE** — record repaired: the reach of DD-9 is binding (B-6); its placeholder ADR is written
 - **11:40 — RETROSPECTIVE → CLOSE-OUT** — delegate gate check passed ([summary](./phase-07-retrospective/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **11:40 — RETROSPECTIVE PHASE subagent** — review, iteration 1: 0 critical, 0 high, 2 medium, 4 low, 1 info · model: premium → opus (project config)
 - **11:40 — IMPLEMENTATION PHASE** — the mutant check of T-1 ran inline, in a throwaway worktree at `c614a44`: killed
