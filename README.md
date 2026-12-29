@@ -98,6 +98,18 @@ store and per codebase to browse. Every link states its provenance: `declared`, 
 | `arch-ontology-components-behaviour/` | Components Behaviour Ontology | Inventories the integration rules of a .NET / EF Core codebase, anchored on its components layer and linked to its domain layer: gates, routes, rejects (guard clauses, FluentValidation validators, validation attributes), sequences (compensating `catch` and `finally` blocks, event handler chains), derived arguments, failures (what a caller does with a fault or an exception) and permissions (authorization attributes), each with `file:line` and provenance; one page per operation explains its steps, the rules that trigger them, the conditions and constraints, and the domain rules and data-store constraints in play. The page for people has a generated sequence diagram for each operation: the components, the calls in order, the conditions, the places where it stops, and links to the rules. Each rule is in STE and in the rule DSL. Facts, not verdicts | `.speccen/architecture/ontology/behaviour/<codebase>/` — `summary.md`, `operations/<Component>.<Operation>.md`, `behaviour.json`, `view.html` |
 | `arch-data-probe/` | Data Probe | Answers "which data is missing?": turns the ontology and the code behind a named screen into hypotheses, and settles them with read-only, aggregate-only queries that a script builds from declared tables and foreign keys (no free SQL) and that run only after you approve each one | `.speccen/diagnostics/<YYYY-MM-DD>.<name_snake_case>/` — `round-NN.plan.json`, `round-NN.results.json` (counts only) and `probe.md` (the record) |
 
+**Start page.** `python skills/arch/render_start_page.py --root <repo-root>` makes one entrance to all layers that
+exist: `.speccen/architecture/index.html` for people (one search over components, operations, tables, entities
+and rules; where to find what; what needs attention) and `index.md` for agents and the git website. It opens from a
+local file, without a server. Run it again after a layer changed. To add pages of your own, write
+`.speccen/architecture/start-page.json`; its paths start at `.speccen/architecture/`:
+
+```json
+{"title": "Architecture of our system",
+ "reading_order": ["system-map/system-map.html"],
+ "pages": [{"question": "How do we release?", "path": "release/release.md"}]}
+```
+
 Worked examples — an invented database, its agent-facing pages and its browsable diagram — are
 in [`examples/data-store-ontology/`](examples/data-store-ontology/), and the same database with an
 invented .NET codebase over it, both layers together, in
@@ -737,6 +749,7 @@ store at the repo root:
 ├── speccen-config.local.yaml # CONFIG · your personal settings, never committed
 ├── .gitignore     # one line: speccen-config.local.yaml
 ├── extensions/    # EXTENSIONS · your project rules, one folder per phase
+├── architecture/index.html, index.md # START PAGE · search and links over the ontology layers, written only by skills/arch/render_start_page.py
 ├── architecture/ontology/ # ONTOLOGY · system facts with provenance (data stores, components), written only by arch-ontology-* skills
 ├── diagnostics/   # DIAGNOSTICS · data-probe records (counts only), written only by arch-data-probe
 ├── index.md       # DURABLE · regenerable single root index, grouped by kind
