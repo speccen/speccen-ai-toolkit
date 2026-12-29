@@ -4,6 +4,14 @@ type: Index
 
 # Rules read from code and comments — Analysis Bundle
 
+## Architecture Decision Records
+
+| ADR | Date | Status | Description |
+|---|---|---|---|
+| [2026-12-29.anchors_of_read_rules](./adrs/2026-12-29.anchors_of_read_rules.md) | 2026-12-29 | PENDING | A read rule has the anchor r= with a hash of its text, a difference has d= with its key |
+| [2026-12-29.format_of_read_rules](./adrs/2026-12-29.format_of_read_rules.md) | 2026-12-29 | PENDING | Rules that an agent reads have a format of their own, speccen.ontology.rules-reading/1 |
+| [2026-12-29.how_a_proof_finds_its_line](./adrs/2026-12-29.how_a_proof_finds_its_line.md) | 2026-12-29 | PENDING | How a proof finds its line: the nearest hit from an anchor, exact paths, one space for white space |
+
 ## Bundle Control
 
 | File | Type | Description |
@@ -28,6 +36,13 @@ type: Index
 |---|---|---|---|
 | [phase](./phase-02-code-analysis/phase.md) | Phase | COMPLETE | The shared modules take a new layer with small additions; the search data and the configuration check need one extension each |
 | [summary](./phase-02-code-analysis/summary.md) | Summary | COMPLETE | The shared modules take a new layer with small additions; one standing decision needs a recorded exception |
+
+### Phase 03 — Compliance & Review
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Seven decisions, three binding placeholders; two standing decisions get a recorded exception that the brief of the Architect asks for |
+| [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Seven decisions, three binding placeholders, two exceptions that the brief asks for; ready for the specification |
 
 ## Files
 
