@@ -25,11 +25,11 @@ description: Rules in plain English with a proof, and the differences between co
 
 **Delegated decisions:** 10 → [decisions.md](../decisions.md)
 
-**Binding decisions:** 4 · ADRs: 4 (decided 0, pending 4: `anchors_of_read_rules`, `how_a_proof_finds_its_line`, `format_of_read_rules`, `configuration_value_of_an_agent_is_refused`) → [ADRs](../index.md)
+**Binding decisions:** 4 · ADRs: 4 (decided 4, pending 0) → [ADRs](../index.md)
 
-**Graduation proposal:** pending → [detail](./phase.md#graduation-proposal)
+**Graduation proposal:** decided 2026-12-29 → [detail](./phase.md#graduation-proposal)
 
-**Graduated to durable store:** the feature node with its specification and test register; no decision, lesson or note → [.speccen/](../../../index.md)
+**Graduated to durable store:** 4 decisions; the feature node with its specification and test register → [.speccen/](../../../index.md)
 
 ## Delegate gate check
 

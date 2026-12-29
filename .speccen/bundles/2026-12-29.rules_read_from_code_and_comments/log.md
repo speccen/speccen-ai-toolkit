@@ -6,6 +6,8 @@ type: Log
 
 ## 2026-12-29
 
+- **13:20 — REVIEW ROUND** — recorded: 4 ADRs decided as proposed, 10 delegated decisions adopted, 4 decisions graduated, the skill texts for F-1.1, F-1.2, F-1.4 and F-1.6 asked for · mode: interactive
+- **13:20 — REVIEW ROUND** — accept
 - **12:09 — REFERENCE PHASE** — factory run finished; delegate gate check passed ([summary](./phase-08-reference/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **12:09 — REFERENCE PHASE subagent** — reference pass · model: balanced → sonnet (project config)
 - **12:06 — REFERENCE PHASE** — continue

@@ -17,13 +17,15 @@ description: Three audience documents; 4 binding decisions with pending ADRs; gr
 
 [doc-executive.md](./doc-executive.md) · [doc-business.md](./doc-business.md) · [doc-technical.md](./doc-technical.md). All items of the Implementation Plan are ticked.
 
-Binding decisions: 4 · ADRs: 4 (decided 0, pending 4)
+Binding decisions: 4 · ADRs: 4 (decided 4, pending 0)
 
 The check of the binding decisions found one without an ADR: DD-9 is in part an exception to a standing decision (FR-2), but its record said
 `local`. The record is corrected and the placeholder is written. What was decided did not change.
 
 <a id="graduation-proposal"></a>
 ## Graduation Proposal
+
+**Decided 2026-12-29** in the review round ("accept"): G-1 to G-4 are promoted, and the two older decisions have their link to the exception. The text below is the proposal as it was.
 
 Pending. Nothing of this table is in the store. The two exceptions (FR-1, FR-2) would graduate by necessity, but their ADRs are still pending, and
 a pending ADR holds no decision. They graduate, with the link on the older decision, when the Architect decides them.

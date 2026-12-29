@@ -15,7 +15,7 @@ This is the reduced view. [reference.html](./reference.html) is the full, author
 
 An agent writes the business rules in plain English. A script checks each proof and makes the pages.
 
-30 test methods, all pass · 8 planned tests, T-1 to T-8 · 4 ADRs pending · 10 delegated decisions, not reviewed · 4b2e711 commit
+30 test methods, all pass · 8 planned tests, T-1 to T-8 · 4 ADRs decided · 10 delegated decisions, adopted · 4b2e711 commit
 
 ## Purpose and context
 
@@ -97,7 +97,7 @@ From the sample, `examples/components-behaviour-ontology/rules.txt` (5 of its li
 
 ```text
 ## Booking of seats
-rule | A booking has at most 10 seats. | examples/components-ontology/src/Managers/BookingManager.cs ~ request.Quantity > 10 | rule: reject:BookingManager.Book#7f171a30
+rule | A booking has at most 10 seats. | examples/components-ontology/src/Managers/BookingManager.cs ~ request.Quantity > 10) | rule: reject:BookingManager.Book#7f171a30
 rule | Each seat costs 25. The type of the ticket does not change the price. | examples/components-ontology/src/Engines/PricingEngine.cs ~ quantity * 25m
 rule | Only a booking with a price above zero gets an invoice. | examples/components-ontology/src/Managers/BookingManager.cs ~ _billing.Invoice(booking.Id) << price > 0 | rule: gate:BookingManager.Book->BillingManager.Invoice#2425a422
 diff | HE-4 | Nobody can join the waitlist | unused | The booking operations are book, cancel and join the waitlist | No controller and no other class calls JoinWaitlist | A user cannot join a waitlist. Not checked: an application in another repository. | examples/components-ontology/src/Managers/BookingManager.cs ~ Owns the booking operations | examples/components-ontology/src/Managers/BookingManager.cs ~ public Task JoinWaitlist
@@ -166,7 +166,7 @@ The shape of `rules.json`, shortened from the sample
  "rules": [{"id": "read:945b998a", "subject": "Booking of seats",
    "text": "A booking has at most 10 seats.", "provenance": "inferred",
    "rule_id": "reject:BookingManager.Book#7f171a30",
-   "proof": {"proof": "examples/.../BookingManager.cs ~ request.Quantity > 10",
+   "proof": {"proof": "examples/.../BookingManager.cs ~ request.Quantity > 10)",
              "path": "examples/.../BookingManager.cs", "line": 34, "gone": null}}, …],
  "differences": [{"key": "HE-3", "subject": …, "title": …, "conclusion": "comment",
    "comment_says": …, "code_does": …, "effect": …, "issue": null,
@@ -224,7 +224,7 @@ spec.loader.exec_module(proof)
 reader = proof.Reader(toolkit)  # the root of the repository that the paths start at
 file = "examples/components-ontology/src/Managers/BookingManager.cs"
 
-for text in ("request.Quantity > 10", "_billing.Invoice(booking.Id) << price > 0", "request.Quantity > 11"):
+for text in ("request.Quantity > 10)", "_billing.Invoice(booking.Id) << price > 0", "request.Quantity > 11"):
     hit = reader.find(f"{file} ~ {text}")
     print(hit["line"], hit["gone"])
 
@@ -245,20 +245,20 @@ wrong form
 
 ## Decisions, and why
 
-Nobody reviewed these decisions. DD-1 to DD-10 are **DELEGATED**. The four ADRs are **PENDING**. Do not treat them as settled. The Architect can adopt or change each one.
+The Architect accepted these decisions in the review round of 2026-12-29. DD-1 to DD-10 are **ADOPTED**. The four ADRs are **DECIDED**.
 
 | Decision | Status | Basis | Rejected | Verdict |
 |---|---|---|---|---|
-| DD-1: the step is done when the acceptance criteria hold, the example shows the layer, other layers change only in links and index, and the ontology tests pass | DELEGATED | The brief | Done when only the script and tests exist | Scope choice |
-| DD-2: the skill is checked on the invented sample only | DELEGATED | The brief excludes a real codebase | A local run on a real codebase, not recorded | The quality on real code is not known |
-| DD-3: rule anchor from a hash, difference anchor `d=<key>` | DELEGATED; ADR PENDING | Active anchor and rule-id decisions; a rule has no key | A number in file order (links move); a key that the agent writes | Required for stable links |
-| DD-4: a lost anchor makes the proof gone; nearest hit in both directions; first hit with a warning; one space; exact case; four encodings | DELEGATED, material; ADR PENDING | Specification and brief; same files on each computer | `<<` takes the highest hit | Placement choice with effect on three later skills |
-| DD-5: a search item can have an anchor id; a table of differences with a filter | DELEGATED | The brief and the specification input | The list only in the layer view | Placement choice |
-| DD-6: the format `rules-reading/1`, each entry `inferred` | DELEGATED; ADR PENDING | The brief asks for an own format | `rules/1` with a kind for each rule (many rules span kinds) | Required by the brief |
-| DD-7: the sample is in the folder with all layers | DELEGATED | The brief | A sample folder of its own (a second copy) | Placement choice |
-| DD-8: domain and behaviour views link back to the rules view | DELEGATED | The brief: view links | No link back | Required by the brief |
-| DD-9: a configuration value is refused with exit 4 | DELEGATED; ADR PENDING | The brief; names of the code are no value | Replace the value (the proof text would be wrong) | Required for correctness |
-| DD-10: an unknown rule id warns; an entry above the first subject is an error; a path with `\` is wrong | DELEGATED | R-1, R-3, R-6 | Make the id null; a subject *Other*; accept `\` | Small input choices |
+| DD-1: the step is done when the acceptance criteria hold, the example shows the layer, other layers change only in links and index, and the ontology tests pass | ADOPTED | The brief | Done when only the script and tests exist | Scope choice |
+| DD-2: the skill is checked on the invented sample only | ADOPTED | The brief excludes a real codebase | A local run on a real codebase, not recorded | The quality on real code is not known |
+| DD-3: rule anchor from a hash, difference anchor `d=<key>` | ADOPTED; ADR DECIDED | Active anchor and rule-id decisions; a rule has no key | A number in file order (links move); a key that the agent writes | Required for stable links |
+| DD-4: a lost anchor makes the proof gone; nearest hit in both directions; first hit with a warning; one space; exact case; four encodings | ADOPTED, material; ADR DECIDED | Specification and brief; same files on each computer | `<<` takes the highest hit | Placement choice with effect on three later skills |
+| DD-5: a search item can have an anchor id; a table of differences with a filter | ADOPTED | The brief and the specification input | The list only in the layer view | Placement choice |
+| DD-6: the format `rules-reading/1`, each entry `inferred` | ADOPTED; ADR DECIDED | The brief asks for an own format | `rules/1` with a kind for each rule (many rules span kinds) | Required by the brief |
+| DD-7: the sample is in the folder with all layers | ADOPTED | The brief | A sample folder of its own (a second copy) | Placement choice |
+| DD-8: domain and behaviour views link back to the rules view | ADOPTED | The brief: view links | No link back | Required by the brief |
+| DD-9: a configuration value is refused with exit 4 | ADOPTED; ADR DECIDED | The brief; names of the code are no value | Replace the value (the proof text would be wrong) | Required for correctness |
+| DD-10: an unknown rule id warns; an entry above the first subject is an error; a path with `\` is wrong | ADOPTED | R-1, R-3, R-6 | Make the id null; a subject *Other*; accept `\` | Small input choices |
 
 ### Two exceptions to older decisions
 
@@ -303,11 +303,11 @@ From the retrospective, iteration 1 (0 critical, 0 high, 2 medium, 4 low, 1 info
 | Finding | Level | Limit |
 |---|---|---|
 | F-1.1 | Medium | A proof can stay *found* after its line changed. `MaxSeats = 5` is also in `MaxSeats = 50`. With an anchor, the same text in a later method can take the place of a removed line. End the text after a number: `MaxSeats = 5;`. |
-| F-1.2 | Medium | The skill text does not say that short values and values with only letters are not checked. |
+| F-1.2 | Medium | The script does not find a value with fewer than 8 characters or with only letters. The skill text now says so. |
 | F-1.3 | Low | Some correct proofs and pages are refused: a setting that is a file name, a path, or a text of the page style. Use a proof in another file. |
-| F-1.4 | Low | The skill text does not tell the agent to write the store line to `.speccen/index.md`. The script prints it. |
+| F-1.4 | Low | The skill text does not tell the agent to write the store line to `.speccen/index.md`. The script prints it. *Corrected* in the skill text after the review. |
 | F-1.5 | Low | On Windows, a codebase name in another case than the folder makes each key look used. |
-| F-1.6 | Low | The advice not to change only the proof text stands only with `--update`. A proof that is gone in a later run also means that the code changed. |
+| F-1.6 | Low | The advice not to change only the proof text stands only with `--update`. A proof that is gone in a later run also means that the code changed. *Corrected* in the skill text after the review. |
 | F-1.7 | Info | The files are written one after the other. After a crash, the pages can be newer than the index. The next build repairs it. |
 
 The layer also cannot see what only happens at run time, such as data and settings of an environment.

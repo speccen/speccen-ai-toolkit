@@ -181,6 +181,10 @@ type: Index
 - [A link path of the ontology is no configuration value](./decisions/2026-12-28.own_link_paths_are_no_configuration_value.md) — active
 - [The components layer follows overloads, fluent chains, base classes and components given as an argument](./decisions/2026-12-28.call_chains_follow_four_forms.md) — active
 - [A library class is not its only derived class in the source](./decisions/2026-12-28.library_class_is_not_its_derived_class.md) — active
+- [A proof finds its line from the nearest hit to its anchor](./decisions/2026-12-29.how_a_proof_finds_its_line.md) — active
+- [Rules that an agent reads have a format of their own, `speccen.ontology.rules-reading/1`](./decisions/2026-12-29.format_of_read_rules.md) — active
+- [A configuration value in the text of an agent is refused, and not replaced](./decisions/2026-12-29.configuration_value_of_an_agent_is_refused.md) — active
+- [A read rule has the anchor `r=read:<hash>`, and a difference has `d=<key>`](./decisions/2026-12-29.anchors_of_read_rules.md) — active
 - [The commands write each file of a layer with LF, on each computer](./decisions/2026-12-25.layer_files_have_lf.md) — active
 
 ## Lessons learned

@@ -8,10 +8,10 @@ type: Index
 
 | ADR | Date | Status | Description |
 |---|---|---|---|
-| [2026-12-29.anchors_of_read_rules](./adrs/2026-12-29.anchors_of_read_rules.md) | 2026-12-29 | PENDING | A read rule has the anchor r= with a hash of its text, a difference has d= with its key |
-| [2026-12-29.configuration_value_of_an_agent_is_refused](./adrs/2026-12-29.configuration_value_of_an_agent_is_refused.md) | 2026-12-29 | PENDING | A configuration value in the text of an agent is refused, and not replaced |
-| [2026-12-29.format_of_read_rules](./adrs/2026-12-29.format_of_read_rules.md) | 2026-12-29 | PENDING | Rules that an agent reads have a format of their own, speccen.ontology.rules-reading/1 |
-| [2026-12-29.how_a_proof_finds_its_line](./adrs/2026-12-29.how_a_proof_finds_its_line.md) | 2026-12-29 | PENDING | How a proof finds its line: the nearest hit from an anchor, exact paths, one space for white space |
+| [2026-12-29.anchors_of_read_rules](./adrs/2026-12-29.anchors_of_read_rules.md) | 2026-12-29 | DECIDED | A read rule has the anchor r= with a hash of its text, a difference has d= with its key |
+| [2026-12-29.configuration_value_of_an_agent_is_refused](./adrs/2026-12-29.configuration_value_of_an_agent_is_refused.md) | 2026-12-29 | DECIDED | A configuration value in the text of an agent is refused, and not replaced |
+| [2026-12-29.format_of_read_rules](./adrs/2026-12-29.format_of_read_rules.md) | 2026-12-29 | DECIDED | Rules that an agent reads have a format of their own, speccen.ontology.rules-reading/1 |
+| [2026-12-29.how_a_proof_finds_its_line](./adrs/2026-12-29.how_a_proof_finds_its_line.md) | 2026-12-29 | DECIDED | How a proof finds its line: the nearest hit from an anchor, exact paths, one space for white space |
 
 ## Bundle Control
 
@@ -22,7 +22,7 @@ type: Index
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
 | [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
-| [pr-description](./pr-description.md) | PullRequest | Rules read from code and comments, finished; 2 exceptions to older decisions and 4 pending ADRs wait for the Architect |
+| [pr-description](./pr-description.md) | PullRequest | Rules read from code and comments, finished and reviewed; 4 ADRs decided |
 
 ## Phases
 

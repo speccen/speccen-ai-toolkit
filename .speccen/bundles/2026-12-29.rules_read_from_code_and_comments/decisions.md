@@ -24,7 +24,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-29, question R/5 (log.md 2026-12-29 13:20) |
 
 <a id="dd-2"></a>
 ## DD-2 — The skill is checked on the invented sample only
@@ -41,7 +41,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-29, question R/5 (log.md 2026-12-29 13:20) |
 
 <a id="dd-3"></a>
 ## DD-3 — The anchors of rules and differences
@@ -58,7 +58,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `binding (B-1)` — a later layer and a page of the team link to these anchors |
 | **ADR** | [2026-12-29.anchors_of_read_rules](./adrs/2026-12-29.anchors_of_read_rules.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-29, question R/4 (log.md 2026-12-29 13:20) |
 
 <a id="dd-4"></a>
 ## DD-4 — How a proof finds its line
@@ -72,10 +72,10 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Decision** | Decided under delegation (factory): (1) an anchor that is gone makes the proof gone. (2) `>>` takes the first hit from the line of the anchor down; `<<` takes the first hit from the line of the anchor up, so the nearest one. (3) an anchor, or a text without an anchor, that is on more than one line gives a warning, and its first line counts. (4) white space counts as one space. (5) the case of a path must be exact, also on Windows. (6) a file is read as UTF-8, with or without a byte order mark, as UTF-16 with a mark, or else as Windows-1252 |
 | **Basis** | the specification, "The proof" and the acceptance criteria; brief, decisions 4, 6 and 7; the same input gives the same files on each computer |
 | **Alternatives** | `<<` takes the hit that is highest in the file: it is then often in another method |
-| **Materiality** | MATERIAL — unconfirmed |
+| **Materiality** | MATERIAL — confirmed in the review round |
 | **Reach** | `binding (B-1)` — three later skills use `proof.py` |
 | **ADR** | [2026-12-29.how_a_proof_finds_its_line](./adrs/2026-12-29.how_a_proof_finds_its_line.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-29, question R/3 (log.md 2026-12-29 13:20) |
 
 <a id="dd-5"></a>
 ## DD-5 — The new layer on the start page
@@ -92,7 +92,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-29, question R/5 (log.md 2026-12-29 13:20) |
 
 <a id="dd-6"></a>
 ## DD-6 — The format of the layer
@@ -109,7 +109,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `binding (B-1, B-6)` — B-1: readers use this format; B-6: an exception to `2026-12-19.rule_id_and_record_format` |
 | **ADR** | [2026-12-29.format_of_read_rules](./adrs/2026-12-29.format_of_read_rules.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-29, question R/1 (log.md 2026-12-29 13:20) |
 
 <a id="dd-7"></a>
 ## DD-7 — The sample of the layer
@@ -126,7 +126,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-29, question R/5 (log.md 2026-12-29 13:20) |
 
 <a id="dd-8"></a>
 ## DD-8 — Links from the other layers
@@ -143,7 +143,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-29, question R/5 (log.md 2026-12-29 13:20) |
 
 <a id="dd-9"></a>
 ## DD-9 — A configuration value in the text of an agent
@@ -160,7 +160,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | `binding (B-6)` — in part an exception to `2026-12-25.configuration_values_left_out` ([FR-2](#fr-2)). The record said `local` until the close-out |
 | **ADR** | [2026-12-29.configuration_value_of_an_agent_is_refused](./adrs/2026-12-29.configuration_value_of_an_agent_is_refused.md) |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-29, question R/2 (log.md 2026-12-29 13:20) |
 
 <a id="fr-1"></a>
 ## FR-1 — one record format for each rule
@@ -174,7 +174,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Why it stands** | "Phase 04 interview 04/1: certifications, readers and the later behaviour skill refer to rules by id; a re-run must not renumber them. Reach: B-1 — the behaviour skill, certifications and every reader use these ids and this record. Decided by the Architect in the review round (question [ADR 2026-12-19.rule_id_and_record_format], log.md 22:55), accepting the delegate's proposal (DD-16)." |
 | **Crosses** | yes — the read rules have another record |
 | **Outcome** | `bypass` |
-| **Chosen by** | the Architect, in the brief that they confirmed with "ok, go" (log.md): "A format of its own, `speccen.ontology.rules-reading/1`, and not `speccen.ontology.rules/1`." The question named the other format, but not this older decision. The pull request names it |
+| **Chosen by** | the Architect, in the brief that they confirmed with "ok, go" (log.md): "A format of its own, `speccen.ontology.rules-reading/1`, and not `speccen.ontology.rules/1`." The question named the other format, but not this older decision. The pull request named it, and the Architect confirmed the exception in review round question R/1 ("accept", log.md 2026-12-29 13:20) |
 
 <a id="fr-2"></a>
 ## FR-2 — configuration values left out
@@ -188,7 +188,7 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Why it stands** | "Basis: the scope that the Architect confirmed (log.md, "yes, start the factory run"): stop the refusal, and never write a value; `2026-12-13.configuration_values_never_recorded`. Reach: B-1 — each layer must do this. B-6 — it extends `2026-12-13.configuration_values_never_recorded`. Decided by the Architect in the review round (question R/1, log.md 2026-12-25 21:22), accepting the delegate's proposal (DD-5)." |
 | **Crosses** | yes, in part — the check with exit 4 stays, but a value in the text of an agent is refused and not replaced. No value is written |
 | **Outcome** | `bypass` |
-| **Chosen by** | the Architect, in the brief that they confirmed with "ok, go" (log.md): "when an output would have a configuration value, nothing is written and the exit code is 4". The question did not name this older decision. The pull request names it |
+| **Chosen by** | the Architect, in the brief that they confirmed with "ok, go" (log.md): "when an output would have a configuration value, nothing is written and the exit code is 4". The question did not name this older decision. The pull request named it, and the Architect confirmed the exception in review round question R/2 ("accept", log.md 2026-12-29 13:20) |
 
 <a id="fr-3"></a>
 ## FR-3 — anchor keys
@@ -247,4 +247,4 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Materiality** | not material |
 | **Reach** | local |
 | **ADR** | none — local |
-| **Status** | DELEGATED |
+| **Status** | ADOPTED — review round 2026-12-29, question R/5 (log.md 2026-12-29 13:20) |

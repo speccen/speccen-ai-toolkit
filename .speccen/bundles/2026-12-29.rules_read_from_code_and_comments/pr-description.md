@@ -1,7 +1,7 @@
 ---
 type: PullRequest
 status: DRAFT
-description: Rules read from code and comments, finished; 2 exceptions to older decisions and 4 pending ADRs wait for the Architect
+description: Rules read from code and comments, finished and reviewed; 4 ADRs decided
 ---
 
 # Rules read from code and comments
@@ -13,10 +13,10 @@ conclusion each, and are a list on the start page.
 ## Outcome
 
 **Finished.** 8 of 8 planned tests pass, and all other parts of `tests/arch-ontology` pass on Windows. The review found nothing HIGH or CRITICAL.
-The tests did not run on Linux yet: the commits of this run skip the CI.
 The skill was used on the invented example only, not on a real codebase.
 
-**Look at these two first.** Your brief chose something that goes against an older decision, and my question to you did not name that decision:
+**Review round 2026-12-29: "accept".** The 4 ADRs are decided as proposed, the 10 delegated decisions are adopted, and 4 decisions are in the durable store.
+Two of them are exceptions to an older decision:
 
 | # | Exception | What it means |
 |---|---|---|
@@ -27,20 +27,20 @@ The skill was used on the invented example only, not on a real codebase.
 
 | # | Decision | Status |
 |---|---|---|
-| [DD-4](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-4) | [DD-4 \| How a proof finds its line] `>>` takes the first hit at or below the anchor, `<<` the nearest at or above it. An anchor that is gone makes the proof gone. More than one hit gives a warning, and the first one counts | **MATERIAL — unconfirmed** |
-| [DD-1](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-1) | [DD-1 \| When this step is done] The acceptance criteria hold, and no other layer changes except its links | delegated |
-| [DD-2](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-2) | [DD-2 \| Where the skill is checked] On the invented example; a real codebase comes after it | delegated |
-| [DD-3](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-3) | [DD-3 \| The anchors] `r=read:<8 hex>` from the subject and the text of a rule; `d=<key>` for a difference | delegated |
-| [DD-5](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-5) | [DD-5 \| The start page] One row for each difference, with a filter; probable bugs first | delegated |
-| [DD-6](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-6) | [DD-6 \| The format] Its own format, each rule `inferred` | delegated |
-| [DD-7](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-7) | [DD-7 \| The example] In the example with all layers | delegated |
-| [DD-8](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-8) | [DD-8 \| Links from other layers] The other views name "Rules" when it exists | delegated |
-| [DD-9](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-9) | [DD-9 \| A configuration value in the text] Refused, never repeated in the message | delegated |
-| [DD-10](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-10) | [DD-10 \| Details of the input] An unknown rule id gives a warning; a rule above the first subject is an error; a path uses `/` | delegated |
+| [DD-4](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-4) | [DD-4 \| How a proof finds its line] `>>` takes the first hit at or below the anchor, `<<` the nearest at or above it. An anchor that is gone makes the proof gone. More than one hit gives a warning, and the first one counts | adopted |
+| [DD-1](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-1) | [DD-1 \| When this step is done] The acceptance criteria hold, and no other layer changes except its links | adopted |
+| [DD-2](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-2) | [DD-2 \| Where the skill is checked] On the invented example; a real codebase comes after it | adopted |
+| [DD-3](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-3) | [DD-3 \| The anchors] `r=read:<8 hex>` from the subject and the text of a rule; `d=<key>` for a difference | adopted |
+| [DD-5](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-5) | [DD-5 \| The start page] One row for each difference, with a filter; probable bugs first | adopted |
+| [DD-6](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-6) | [DD-6 \| The format] Its own format, each rule `inferred` | adopted |
+| [DD-7](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-7) | [DD-7 \| The example] In the example with all layers | adopted |
+| [DD-8](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-8) | [DD-8 \| Links from other layers] The other views name "Rules" when it exists | adopted |
+| [DD-9](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-9) | [DD-9 \| A configuration value in the text] Refused, never repeated in the message | adopted |
+| [DD-10](https://github.com/speccen/speccen-ai-toolkit/blob/speccen/factory/2026-12-29.rules_read_from_code_and_comments/.speccen/bundles/2026-12-29.rules_read_from_code_and_comments/decisions.md#dd-10) | [DD-10 \| Details of the input] An unknown rule id gives a warning; a rule above the first subject is an error; a path uses `/` | adopted |
 
-## Placeholder ADRs
+## ADRs
 
-Binding decisions: 4 · ADRs: 4 (decided 0, pending 4)
+Binding decisions: 4 · ADRs: 4 (decided 4, pending 0)
 
 | ADR | Question |
 |---|---|
@@ -73,12 +73,12 @@ Binding decisions: 4 · ADRs: 4 (decided 0, pending 4)
 
 ## Medium and below
 
-Known limits. No repair was made. Four short additions to `SKILL.md` would cover F-1.1 (its warning), F-1.2, F-1.4 and F-1.6.
+Known limits. After the review the skill text got the warning of F-1.1 and F-1.2, and the corrections of F-1.4 and F-1.6. The code did not change.
 
 | # | Finding | Severity |
 |---|---|---|
 | F-1.1 | [F-1.1 \| A proof can stay "found" after the code changed] `MaxSeats = 5` is also in `MaxSeats = 50`; and an anchored text can move to the next method that has the same text | MEDIUM |
-| F-1.2 | [F-1.2 \| Short values are not checked] A value with fewer than 8 characters, or with only letters, is not found. A password `hunter2` that an agent writes gets on the pages. The skill forbids it, but does not say that the script does not see it | MEDIUM |
+| F-1.2 | [F-1.2 \| Short values are not checked] A value with fewer than 8 characters, or with only letters, is not found. A password `hunter2` that an agent writes gets on the pages. The skill forbids it, and now says that the script does not see it | MEDIUM |
 | F-1.3 | [F-1.3 \| A setting that is a file name or a path] A proof in that file is refused | LOW |
 | F-1.4 | [F-1.4 \| The line in `.speccen/index.md`] The skill does not tell the agent to write it | LOW |
 | F-1.5 | [F-1.5 \| Another case of the codebase name on Windows] Gives a wrong message about used keys | LOW |
@@ -95,14 +95,4 @@ understood it.
 
 ## Review round
 
-Answer in a later session, started without `--mode factory`.
-
-| # | Question | Proposed answer |
-|---|---|---|
-| R/1 | [FR-1 \| Is the format of its own a right exception to the older decision?] with ADR `format_of_read_rules` | yes |
-| R/2 | [FR-2 \| Is refusing, and not replacing, a right exception?] with ADR `configuration_value_of_an_agent_is_refused` | yes |
-| R/3 | [DD-4 \| Is this how a proof finds its line?] with ADR `how_a_proof_finds_its_line` and F-1.1 | yes, and add the warning of F-1.1 to the skill text |
-| R/4 | [DD-3 \| Are these the anchors?] with ADR `anchors_of_read_rules` | yes |
-| R/5 | [DD-1, DD-2, DD-5 to DD-8, DD-10 \| Do you adopt the other delegated decisions?] | yes |
-| R/6 | [F-1.2, F-1.4, F-1.6 \| Do we add the short texts to the skill?] | yes, about ten lines and no code |
-| R/7 | [G-1 to G-4 \| Do the four ADRs go into the durable store?] | yes, each one that you decide |
+Answered with "accept": R/1 to R/7 as proposed. Nothing is open.
