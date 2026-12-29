@@ -6,6 +6,10 @@ type: Log
 
 ## 2026-12-29
 
+- **11:35 — IMPLEMENTATION → RETROSPECTIVE** — delegate gate check passed ([summary](./phase-05-implementation/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
+- **11:35 — IMPLEMENTATION PHASE subagent** — gate-check verifier run 1: 5 confirmed · model: inherit → session model
+- **11:34 — IMPLEMENTATION PHASE** — delegate answer: DD-10; Deviation 1 approved (delegated)
+- **11:34 — IMPLEMENTATION PHASE subagent** — test writer: 30 tests for T-1 to T-8, all red · model: inherit → session model
 - **11:15 — SPECIFICATION PHASE subagent** — gate-check verifier run 1: 2 confirmed, 1 slip · model: inherit → session model
 - **11:14 — SPECIFICATION → IMPLEMENTATION** — delegate gate check passed ([summary](./phase-04-specification/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **11:14 — SPECIFICATION PHASE** — correction of DD-8: the other views name the new layer, because the brief asks for it

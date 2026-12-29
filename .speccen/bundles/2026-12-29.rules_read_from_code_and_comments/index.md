@@ -19,6 +19,7 @@ type: Index
 | [STATE](./STATE.md) | State | Live workflow state |
 | [log](./log.md) | Log | Prompt log & transition history |
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
+| [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
 
 ## Phases
@@ -54,6 +55,13 @@ type: Index
 | [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — search a rule in plain English and open the code that proves it |
 | [specification.html](./phase-04-specification/specification.html) | HTML | — | — |
 | [specification](./phase-04-specification/specification.md) | Phase | COMPLETE | The complete specification — rules in plain English with a checked proof, 8 requirements |
+
+### Phase 05 — Implementation
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | The rules layer with its proof module, pages, start page list, skill and example; T-1 to T-8 are green |
+| [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | The rules layer is built; 8 of 8 proof-1 tests green, 1 deviation in a test of another layer |
 
 ## Files
 

@@ -72,42 +72,42 @@ New: everything before the last box. The last box is as for the other layers. Co
 
 **Why:** Each test must fail on an assertion before the behaviour exists. — source: brief, "Tests"
 
-- [ ] [seam] `skills/arch/proof.py` with `Wrong`, `Reader(root)` and `Reader.find(text)`, no behaviour
-- [ ] [seam] `arch-ontology-rules-reading/scripts/build_rules.py` with `main(argv)` and `write_layer(onto, name, root, update, settings)`, no behaviour
-- [ ] Write T-1 to T-8 in `tests/arch-ontology/test_rules_reading.py`; each is red on an assertion
+- [x] [seam] `skills/arch/proof.py` with `Wrong`, `Reader(root)` and `Reader.find(text)`, no behaviour
+- [x] [seam] `arch-ontology-rules-reading/scripts/build_rules.py` with `main(argv)` and `write_layer(onto, name, root, update, settings)`, no behaviour
+- [x] Write T-1 to T-8 in `tests/arch-ontology/test_rules_reading.py`; each is red on an assertion
 
 #### Phase 2: The proof
 
 **Why:** The layer and three later skills need the line of a proof. — source: brief, "What to deliver" 2; [DD-4](../decisions.md#dd-4)
 
-- [ ] `proof.py`: the form, the text of a file, the line, the reasons and the warnings
-- [ ] Build and validate: T-1 is green
+- [x] `proof.py`: the form, the text of a file, the line, the reasons and the warnings
+- [x] Build and validate: T-1 is green
 
 #### Phase 3: The layer
 
 **Why:** The agent needs its errors in one list, and a person needs the pages. — source: brief, "What to deliver" 1; [DD-3](../decisions.md#dd-3), [DD-6](../decisions.md#dd-6), [DD-9](../decisions.md#dd-9)
 
-- [ ] `build_rules.py`: the lines, the keys over all codebases, the configuration check, `--update`, the exit codes
-- [ ] `render_rules.py`: `rules.md` and `view.html`
-- [ ] Build and validate: T-2 to T-5 are green
+- [x] `build_rules.py`: the lines, the keys over all codebases, the configuration check, `--update`, the exit codes
+- [x] `render_rules.py`: `rules.md` and `view.html`
+- [x] Build and validate: T-2 to T-5 are green
 
 #### Phase 4: Index, links and start page
 
 **Why:** A person finds the layer only through these pages. — source: brief, "What to deliver" 3; [DD-5](../decisions.md#dd-5), [DD-8](../decisions.md#dd-8)
 
-- [ ] `ontology_index.py`: the section and the store line; `ontology_links.py`: the layer; "Other layers" in the domain and behaviour views
-- [ ] `render_start_page.py`, `start.js`, `start.css`: the layer, the anchor of a search item, the list with its filter
-- [ ] Build and validate: T-6 and T-7 are green; the tests of the other layers stay green
+- [x] `ontology_index.py`: the section and the store line; `ontology_links.py`: the layer; "Other layers" in the domain and behaviour views
+- [x] `render_start_page.py`, `start.js`, `start.css`: the layer, the anchor of a search item, the list with its filter
+- [x] Build and validate: T-6 and T-7 are green; the tests of the other layers stay green
 
 #### Phase 5: Skill, example and documents
 
 **Why:** The script checks, but the agent needs the method. — source: brief, "What to deliver" 1 and 4; [DD-7](../decisions.md#dd-7)
 
-- [ ] `arch-ontology-rules-reading/SKILL.md`
-- [ ] comments in the invented source, `rules.txt`, `make_sample.py`, the built example
-- [ ] `README.md`, `ARCHITECTURE.md`, `examples/README.md`, `rule-model.md`, `system-ontology.md`, the governing skill, the CI paths
-- [ ] a look at both pages in a browser, light and dark
-- [ ] Build and validate: T-8 is green, and all of `tests/arch-ontology`
+- [x] `arch-ontology-rules-reading/SKILL.md`
+- [x] comments in the invented source, `rules.txt`, `make_sample.py`, the built example
+- [x] `README.md`, `ARCHITECTURE.md`, `examples/README.md`, `rule-model.md`, `system-ontology.md`, the governing skill, the CI paths
+- [x] a look at both pages in a browser, light and dark
+- [x] Build and validate: T-8 is green, and all of `tests/arch-ontology`
 
 #### Risk Mitigation
 

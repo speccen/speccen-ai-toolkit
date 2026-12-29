@@ -231,3 +231,20 @@ description: Delegated decisions and fence records — review, adopt or override
 | **Crosses** | no — the layer is a section of the same module, and uses `ontology_links.py` |
 | **Outcome** | `complies` |
 | **Chosen by** | `delegate: complies` |
+
+<a id="dd-10"></a>
+## DD-10 — Three details of the input that the specification leaves open
+
+|     | Info |
+| --- | --- |
+| **Phase** | 05 — Implementation |
+| **When** | 2026-12-29 10:34 UTC |
+| **Question** | What happens with a rule id that no layer has, with a rule above the first subject, and with a proof path that has `\`? |
+| **Interview question** | none — found while the tests were written |
+| **Decision** | Decided under delegation (factory): an unknown rule id stays in `rules.json` and gives a warning and no link; a rule or difference above the first subject is an error; a path with `\`, or one that starts with `/` or a drive, has a wrong form. |
+| **Basis** | R-6: a warning and no link, and the build works; R-3: the pages are by subject; R-1: the path starts at the root of the repository |
+| **Alternatives** | make the id null (the agent then loses what it wrote); an invented subject "Other"; accept `\` (the link then works on Windows only) |
+| **Materiality** | not material |
+| **Reach** | local |
+| **ADR** | none — local |
+| **Status** | DELEGATED |
