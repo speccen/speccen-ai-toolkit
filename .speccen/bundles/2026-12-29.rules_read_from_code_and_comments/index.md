@@ -63,6 +63,14 @@ type: Index
 | [phase](./phase-05-implementation/phase.md) | Phase | COMPLETE | The rules layer with its proof module, pages, start page list, skill and example; T-1 to T-8 are green |
 | [summary](./phase-05-implementation/summary.md) | Summary | COMPLETE | The rules layer is built; 8 of 8 proof-1 tests green, 1 deviation in a test of another layer |
 
+### Phase 07 — Retrospective
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-07-retrospective/phase.md) | Phase | COMPLETE | Iteration 1 of the review — no CRITICAL or HIGH finding, 2 MEDIUM, 4 LOW, 1 INFO |
+| [summary](./phase-07-retrospective/summary.md) | Summary | COMPLETE | Iteration 1 — approved, no HIGH or CRITICAL finding; the recommendation is to stop |
+| [retrospective-1](./phase-07-retrospective/retrospective-1.md) | Retrospective | COMPLETE | Iteration 1 — 0 critical, 0 high, 2 medium, 4 low, 1 info; the recommendation is to stop |
+
 ## Files
 
 | File |
