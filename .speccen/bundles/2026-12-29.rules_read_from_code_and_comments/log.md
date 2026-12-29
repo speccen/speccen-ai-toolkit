@@ -1,0 +1,12 @@
+---
+type: Log
+---
+
+# Workflow History
+
+## 2026-12-29
+
+- **11:07 — FEATURE ANALYSIS → CODE ANALYSIS** — delegate gate check passed ([summary](./phase-01-feature-analysis/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
+- **11:07 — FEATURE ANALYSIS PHASE** — delegate answers: 01/1 yes (DD-1); 01/2 yes (DD-2)
+- **11:07 — FACTORY START** — `--mode factory --brief ../brief-rules-reading.md 'Rules read from code and comments'` · bundle `2026-12-29.rules_read_from_code_and_comments`, branch `speccen/factory/2026-12-29.rules_read_from_code_and_comments`, base branch `main` (26e7d55) · mode: factory (--mode factory) · skipped: the bundle file and both local files (settings come from the project file only) · workflow rules: the skills of this repository at 26e7d55 · the untracked folder `brain/` belongs to the Architect and is not touched
+- **11:07 — FEATURE ANALYSIS PHASE** — ok, go
