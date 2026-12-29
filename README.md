@@ -126,6 +126,12 @@ other layers: `current`, `source changed`, `layer changed` or `not known`. It na
 gone, and gives the skills to run again, in order. It compares hashes and writes nothing; `--json` is for scripts. Exit code 0: all is current;
 3: something is out of date; 2: usage error; 1: the check failed. The start page shows the result of the moment that it was built.
 
+**Update without a person.** `python skills/arch/update_architecture.py --root <repo-root>` builds the layers that are old, the layers that read them, and
+the start page, on a computer or in a pipeline. It asks nothing, never commits, and writes a short report for a pull request. `--check` changes
+nothing. It reads `.speccen/architecture/settings.json`, which the skills write the first time; `--init` makes it for an older analysis. A new
+version of the toolkit needs `--accept-version` one time. The settings, the exit codes and an example for GitHub Actions and Azure Pipelines are in
+[`skills/arch/update-architecture.md`](skills/arch/update-architecture.md).
+
 - A layer from an older version of the toolkit is `not known` until you build it one time.
 - `appsettings*.json` files do not count as source: a new settings key alone does not make a layer old.
 - A data store is always `not known`, because the check does not connect to a database. It does not change the exit code.
@@ -771,6 +777,7 @@ store at the repo root:
 ├── .gitignore     # one line: speccen-config.local.yaml
 ├── extensions/    # EXTENSIONS · your project rules, one folder per phase
 ├── architecture/index.html, index.md, pages/ # START PAGE · a dashboard over the ontology layers, written only by skills/arch/render_start_page.py
+├── architecture/settings.json # SETTINGS · sources and database names for an update without a person; the skills add entries, you change them
 ├── architecture/ontology/ # ONTOLOGY · system facts with provenance (data stores, components, rules), written only by arch-ontology-* skills
 ├── diagnostics/   # DIAGNOSTICS · data-probe records (counts only), written only by arch-data-probe
 ├── index.md       # DURABLE · regenerable single root index, grouped by kind

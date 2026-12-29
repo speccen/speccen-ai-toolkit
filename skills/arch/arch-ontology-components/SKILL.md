@@ -92,6 +92,10 @@ certifications), the files written and the durable store's System ontology line.
 | 2 | usage or input error (no folder, no C# types, a bad taxonomy or JSON file, an unknown data store) | report the message; fix the input |
 | 4 | an output would contain a configuration value; nothing written | a name that was given (`--name`, `--data-store`) can be the cause: try another `--name`. If not, report that, without the value; do not retry with the value removed by hand — ask the person |
 
+The script also adds the codebase to `.speccen/architecture/settings.json` when it is not there yet: its source, the left out files, its own taxonomy
+and its data store. An update without a person (`skills/arch/update-architecture.md`) needs them. When it gives a warning about this file, tell
+the person; never change an entry of the person without a question.
+
 ## Step 3 — Classify what no rule matched
 
 Read `summary.md` → "Needs attention". For each **unclassified** component, open its file at the

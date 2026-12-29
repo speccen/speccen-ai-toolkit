@@ -16,6 +16,8 @@ and the agent's proposals.json in that folder. --name defaults to the source fol
 components layer components/<codebase>/components.json must exist. --data-store defaults to the one the
 components layer names. Configuration values are never recorded: every output is checked for them first.
 
+`--ontology <folder>` is for update_architecture.py: the layers are read and written in that folder, and not in <repo-root>.
+
 Exit codes: 0 written, 2 usage or input error, 4 a configuration value would have been written.
 """
 
@@ -112,7 +114,7 @@ def main(argv=None):
         if a in ("-h", "--help"):
             print(USAGE, file=sys.stderr)
             return 2
-        if a in ("--name", "--data-store", "--root"):
+        if a in ("--name", "--data-store", "--root", "--ontology"):
             opts[a] = next(it, None)
             if opts[a] is None:
                 print(f"{a} needs a value", file=sys.stderr)
@@ -128,7 +130,7 @@ def main(argv=None):
             raise Fail(f"{source} is not a folder", 2)
         scan_mod, model_mod, _, index_mod, comp_mod = _modules()
         root = pathlib.Path(opts.get("--root") or ".")
-        onto = root / ".speccen" / "architecture" / "ontology"
+        onto = pathlib.Path(opts.get("--ontology") or root / ".speccen" / "architecture" / "ontology")
         name = opts.get("--name") or source.resolve().name
         comp_path = onto / "components" / _slug(name) / "components.json"
         if not comp_path.is_file():
@@ -174,6 +176,9 @@ def main(argv=None):
     for path in written:
         print(path)
     print(index_mod.store_line(onto))
+    if not opts.get("--ontology"):
+        for line in _load(ARCH / "architecture_settings.py", "architecture_settings").after_build(root):
+            print(f"warning: {line}", file=sys.stderr)
     return 0
 
 
