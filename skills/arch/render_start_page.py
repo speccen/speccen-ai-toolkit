@@ -384,6 +384,13 @@ def cards(units, team):
     return out
 
 
+def _progress_intro(progress):
+    """What is left out on purpose is no work to do."""
+    n = {state: sum(s["state"] == state for s in progress) for state in STATES}
+    parts = [f"{n['done']} of {_count(n['done'] + n['open'], 'subjects')} done"] if n["done"] + n["open"] else []
+    return ", ".join(parts + ([f"{n['left out']} left out"] if n["left out"] else [])) + "."
+
+
 def dashboard(units, team, progress):
     """All that the two pages say. A panel without data is not in it."""
     total = lambda name, key: sum(u["numbers"][key] for u in units if u["layer"]["name"] == name)
@@ -403,7 +410,7 @@ def dashboard(units, team, progress):
         (f"{u['layer']['title']}: {u['name']}", u["layer"]["question"], "", "", _link(u)) for name in READING_ORDER for u in units if u["layer"]["name"] == name]
     panels.append({"title": "Read this first", "intro": "From the general view to the detail.", "list": order, "ordered": True})
     if progress:
-        panels.append({"title": "Progress", "intro": f"{sum(s['state'] == 'done' for s in progress)} of {_count(len(progress), 'subjects')} done.", "list": [
+        panels.append({"title": "Progress", "intro": _progress_intro(progress), "list": [
             (s["name"], " · ".join(str(x) for x in (s["layer"], s.get("codebase"), s.get("reason")) if x), s["state"], f"state {s['state'].replace(' ', '-')}", None) for s in progress]})
     return {"title": team["title"], "intro": (", ".join(facts[:-1]) + " and " + facts[-1] if len(facts) > 1 else "".join(facts)) + "." if facts else "",
             "cards": cards(units, team), "panels": panels}
