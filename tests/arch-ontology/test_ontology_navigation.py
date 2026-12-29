@@ -311,7 +311,7 @@ class SampleLinkTests(unittest.TestCase):
     # 2026-12-20.behaviour_ontology_navigation/T-11
     def test_every_link_resolves(self):
         views = sorted(SAMPLE.glob("*/*/view.html"))
-        self.assertEqual(len(views), 4)
+        self.assertEqual(len(views), 5)
         comp = json.loads((SAMPLE / "components" / "harbour_events" / "components.json").read_text(encoding="utf-8"))
         schema = json.loads((SAMPLE / "data-stores" / "harbour_events" / "schema.json").read_text(encoding="utf-8"))
         names = {"c": {c["name"] for c in comp["components"]},
@@ -330,8 +330,13 @@ class SampleLinkTests(unittest.TestCase):
                 if not frag:
                     continue
                 frag = urllib.parse.unquote(frag)
+                if not target.is_relative_to(SAMPLE.resolve()):  # the proof of a rule: a line of the source
+                    self.assertRegex(frag, r"^L[1-9]\d*$", f"{view.relative_to(SAMPLE)}: {h}")
+                    self.assertLessEqual(int(frag[1:]), len(target.read_text(encoding="utf-8").splitlines()), h)
+                    checked += 1
+                    continue
                 layer = target.relative_to(SAMPLE.resolve()).parts[0] if path else view.relative_to(SAMPLE).parts[0]
-                if layer in ("behaviour", "domain"):
+                if layer in ("behaviour", "domain", "rules"):
                     if target not in ids:
                         ids[target] = set(Page(target.read_text(encoding="utf-8")).ids)
                     self.assertIn(frag, ids[target], f"{view.relative_to(SAMPLE)}: {h}")

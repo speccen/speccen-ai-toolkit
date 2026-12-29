@@ -106,9 +106,9 @@ their samples' own builders, and the domain layer with the skill's own code.
 
 A worked example of what **`arch-ontology-components-behaviour`** writes: the integration rules of the
 invented `harbour_events` codebase (the source of [`components-ontology/src/`](components-ontology/src/)).
-[`make_sample.py`](components-behaviour-ontology/make_sample.py) builds all four layers into
+[`make_sample.py`](components-behaviour-ontology/make_sample.py) builds all five layers into
 [`ontology/`](components-behaviour-ontology/ontology/): the data store, the components and the domain layer
-with their samples' own builders, and the behaviour layer with the skill's own code.
+with their samples' own builders, and the behaviour and the rules layer with the skills' own code.
 
 - [`ontology/behaviour/harbour_events/summary.md`](components-behaviour-ontology/ontology/behaviour/harbour_events/summary.md)
   → `operations/<Component>.<Operation>.md` — the path an agent follows; [`view.html`](components-behaviour-ontology/ontology/behaviour/harbour_events/view.html)
@@ -129,6 +129,18 @@ with their samples' own builders, and the behaviour layer with the skill's own c
     authorization attribute: both are under "Needs attention".
   - **A rule without a DSL text.** Two derived arguments read the time from `_clock`. The DSL has no certain form for
     this, so the rule says why it has no text.
+
+### The rules layer in this sample
+
+[`rules.txt`](components-behaviour-ontology/rules.txt) is what an agent writes with **`arch-ontology-rules-reading`**, and
+[`ontology/rules/harbour_events/`](components-behaviour-ontology/ontology/rules/harbour_events/rules.md) is what its script makes of it. The
+sample shows on purpose:
+
+- **Each conclusion.** `HE-1`: a comment names a setting that no code reads, so the code is probably wrong. `HE-3`: a comment is wrong.
+  `HE-4`: no code uses an operation.
+- **An anchor** in a proof, because `_bookings.Cancel(booking.Id)` or a status can be in a file more than one time.
+- **An issue key** (`HE-1`), **a closed key** (`HE-2`), and rules that point to **a rule of the domain or behaviour layer**.
+- **A rule that no scan finds.** Each seat costs 25: a calculation in `PricingEngine`.
 
 ## `software-factory-dashboard/`
 

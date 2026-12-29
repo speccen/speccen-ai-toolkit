@@ -1,0 +1,189 @@
+{
+ "format": "speccen.ontology.rules-reading/1",
+ "codebase": "harbour_events",
+ "counts": {
+  "subjects": 3,
+  "rules": 7,
+  "differences": 3,
+  "code": 1,
+  "comment": 1,
+  "unused": 1,
+  "closed": 1,
+  "check_again": 0
+ },
+ "subjects": [
+  "Booking of seats",
+  "Notice to the caterer",
+  "Check-in at the door"
+ ],
+ "rules": [
+  {
+   "id": "read:945b998a",
+   "subject": "Booking of seats",
+   "text": "A booking has at most 10 seats.",
+   "provenance": "inferred",
+   "rule_id": "reject:BookingManager.Book#7f171a30",
+   "proof": {
+    "proof": "examples/components-ontology/src/Managers/BookingManager.cs ~ request.Quantity > 10",
+    "path": "examples/components-ontology/src/Managers/BookingManager.cs",
+    "line": 34,
+    "gone": null
+   }
+  },
+  {
+   "id": "read:8fed4956",
+   "subject": "Booking of seats",
+   "text": "Each seat costs 25. The type of the ticket does not change the price.",
+   "provenance": "inferred",
+   "rule_id": null,
+   "proof": {
+    "proof": "examples/components-ontology/src/Engines/PricingEngine.cs ~ quantity * 25m",
+    "path": "examples/components-ontology/src/Engines/PricingEngine.cs",
+    "line": 10,
+    "gone": null
+   }
+  },
+  {
+   "id": "read:723faf21",
+   "subject": "Booking of seats",
+   "text": "When no seat is left, the system cancels the new booking and gives the error to the caller.",
+   "provenance": "inferred",
+   "rule_id": "sequence:BookingManager.Book@catch#93feee0a",
+   "proof": {
+    "proof": "examples/components-ontology/src/Managers/BookingManager.cs ~ catch (NoSeatsLeftException) >> _bookings.Cancel(booking.Id)",
+    "path": "examples/components-ontology/src/Managers/BookingManager.cs",
+    "line": 44,
+    "gone": null
+   }
+  },
+  {
+   "id": "read:05291ddf",
+   "subject": "Booking of seats",
+   "text": "Only a booking with a price above zero gets an invoice.",
+   "provenance": "inferred",
+   "rule_id": "gate:BookingManager.Book->BillingManager.Invoice#2425a422",
+   "proof": {
+    "proof": "examples/components-ontology/src/Managers/BookingManager.cs ~ _billing.Invoice(booking.Id) << price > 0",
+    "path": "examples/components-ontology/src/Managers/BookingManager.cs",
+    "line": 47,
+    "gone": null
+   }
+  },
+  {
+   "id": "read:9f538011",
+   "subject": "Booking of seats",
+   "text": "A cancelled booking stays in the database with the status \"cancelled\".",
+   "provenance": "inferred",
+   "rule_id": "transition:Booking.StatusCode->cancelled@BookingAccess.Cancel",
+   "proof": {
+    "proof": "examples/components-ontology/src/Access/BookingAccess.cs ~ public async Task Cancel >> StatusCode = \"cancelled\"",
+    "path": "examples/components-ontology/src/Access/BookingAccess.cs",
+    "line": 38,
+    "gone": null
+   }
+  },
+  {
+   "id": "read:2f1268bd",
+   "subject": "Notice to the caterer",
+   "text": "An order of meals stays valid when the notice to the caterer fails. The system writes a warning in its log.",
+   "provenance": "inferred",
+   "rule_id": "failure:CateringManager.Order->MailAccess.SendCateringNotice@exception#91fe0980",
+   "proof": {
+    "proof": "examples/components-ontology/src/Managers/CateringManager.cs ~ SendCateringNotice(order.EventId) >> _logger.LogWarning",
+    "path": "examples/components-ontology/src/Managers/CateringManager.cs",
+    "line": 89,
+    "gone": null
+   }
+  },
+  {
+   "id": "read:5ad7b9b9",
+   "subject": "Check-in at the door",
+   "text": "The system writes a check-in for a booking and a session. It does not check if the booking is cancelled.",
+   "provenance": "inferred",
+   "rule_id": null,
+   "proof": {
+    "proof": "examples/components-ontology/src/Managers/CheckInManager.cs ~ _bookings.RecordCheckIn(bookingId, sessionId)",
+    "path": "examples/components-ontology/src/Managers/CheckInManager.cs",
+    "line": 25,
+    "gone": null
+   }
+  }
+ ],
+ "differences": [
+  {
+   "key": "HE-3",
+   "subject": "Booking of seats",
+   "title": "A cancelled booking is not removed",
+   "conclusion": "comment",
+   "comment_says": "The method removes the booking",
+   "code_does": "The method changes the status only",
+   "effect": "None for a user. A developer can think that the row is gone.",
+   "issue": null,
+   "provenance": "inferred",
+   "comment_proof": {
+    "proof": "examples/components-ontology/src/Access/BookingAccess.cs ~ // removes the booking",
+    "path": "examples/components-ontology/src/Access/BookingAccess.cs",
+    "line": 38,
+    "gone": null
+   },
+   "code_proof": {
+    "proof": "examples/components-ontology/src/Access/BookingAccess.cs ~ public async Task Cancel >> StatusCode = \"cancelled\"",
+    "path": "examples/components-ontology/src/Access/BookingAccess.cs",
+    "line": 38,
+    "gone": null
+   }
+  },
+  {
+   "key": "HE-4",
+   "subject": "Booking of seats",
+   "title": "Nobody can join the waitlist",
+   "conclusion": "unused",
+   "comment_says": "The booking operations are book, cancel and join the waitlist",
+   "code_does": "No controller and no other class calls JoinWaitlist",
+   "effect": "A user cannot join a waitlist. Not checked: an application in another repository.",
+   "issue": null,
+   "provenance": "inferred",
+   "comment_proof": {
+    "proof": "examples/components-ontology/src/Managers/BookingManager.cs ~ Owns the booking operations",
+    "path": "examples/components-ontology/src/Managers/BookingManager.cs",
+    "line": 14,
+    "gone": null
+   },
+   "code_proof": {
+    "proof": "examples/components-ontology/src/Managers/BookingManager.cs ~ public Task JoinWaitlist",
+    "path": "examples/components-ontology/src/Managers/BookingManager.cs",
+    "line": 57,
+    "gone": null
+   }
+  },
+  {
+   "key": "HE-1",
+   "subject": "Notice to the caterer",
+   "title": "The mail service has no base address",
+   "conclusion": "code",
+   "comment_says": "The base address comes from the setting Mail:BaseUrl",
+   "code_does": "No code reads this setting, and the registration of the client sets no address",
+   "effect": "Probably no mail is sent, and a user sees no error. Not checked: code outside this repository that sets the address.",
+   "issue": "HARBOUR-12",
+   "provenance": "inferred",
+   "comment_proof": {
+    "proof": "examples/components-ontology/src/Access/MailAccess.cs ~ base address comes from configuration",
+    "path": "examples/components-ontology/src/Access/MailAccess.cs",
+    "line": 11,
+    "gone": null
+   },
+   "code_proof": {
+    "proof": "examples/components-ontology/src/Program.cs ~ AddHttpClient<IMailAccess, MailAccess>()",
+    "path": "examples/components-ontology/src/Program.cs",
+    "line": 25,
+    "gone": null
+   }
+  }
+ ],
+ "closed": [
+  {
+   "key": "HE-2",
+   "reason": "The comment about the opening time of the door was corrected."
+  }
+ ]
+}

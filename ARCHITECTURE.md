@@ -365,7 +365,9 @@ Markdown version next to it.
 | The components layer of the system ontology (early) — taxonomy, operations, call chains, data and API links | `skills/arch/arch-ontology-components/SKILL.md`; default taxonomy `skills/arch/arch-ontology-components/taxonomies/idesign.json` |
 | The domain layer of the system ontology (early) — state rules: lifecycles, invariants, side effects, visibility, reactions | `skills/arch/arch-ontology-components-domain/SKILL.md` |
 | The behaviour layer of the system ontology (early) — integration rules: gates, routes, rejects, sequences, derived arguments, failures, permissions; one explained page and one generated sequence diagram per operation | `skills/arch/arch-ontology-components-behaviour/SKILL.md` |
-| The shared rule model of every rule layer | `skills/arch/rule-model.md`; `skills/arch/rule_model.py` |
+| The rules layer of the system ontology (early) — rules in plain English that an agent reads from code and comments, and the differences between them | `skills/arch/arch-ontology-rules-reading/SKILL.md` |
+| A proof: a file and a text in it, with its line found again at each build; shared, knows nothing about rules | `skills/arch/proof.py` |
+| The shared rule model of the domain and behaviour layers | `skills/arch/rule-model.md`; `skills/arch/rule_model.py` |
 | The rule DSL — statements, conditions in CEL, the checker, the writer, the path to a C# statement | `skills/arch/rule-dsl.md`; `skills/arch/rule_dsl.py`; `skills/arch/rule_dsl_text.py`; `skills/arch/csharp_path.py` |
 | The ontology's index, shared by every layer | `skills/arch/ontology_index.py` |
 | The architecture start page for people, over all layers: search, where to find what, needs attention | `skills/arch/render_start_page.py`; design in `skills/arch/start-page/` |

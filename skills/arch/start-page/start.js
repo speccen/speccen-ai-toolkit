@@ -1,8 +1,8 @@
 // The search and the theme of the architecture start page. `StartPage` is pure and runs in node for the tests.
 const StartPage = (() => {
   function href(data, item) {
-    const [name, , unit, key] = item;
-    return data.units[unit].view + (key ? "#" + key + "=" + encodeURIComponent(name) : "");
+    const [name, , unit, key, id] = item; // an item has an id only when the name is not the id
+    return data.units[unit].view + (key ? "#" + key + "=" + encodeURIComponent(id ?? name) : "");
   }
 
   // All words must be in the name. First an exact name, then a name that starts with the text, then the shortest name.
@@ -20,7 +20,9 @@ const StartPage = (() => {
     return { total: hits.length, results };
   }
 
-  return { search };
+  const matches = (conclusion, choice) => !choice || conclusion === choice;
+
+  return { search, matches };
 })();
 
 if (typeof document !== "undefined") (() => {
@@ -44,6 +46,14 @@ if (typeof document !== "undefined") (() => {
 
   if (window.START_DATA) { input.addEventListener("input", show); show(); }
   else { input.disabled = true; found.textContent = "The search data are missing: index-data.js must be next to this page."; }
+
+  if ($("filter")) {
+    const choice = $("conclusion"), rows = [...document.querySelectorAll("#differences tbody tr")];
+    const filter = () => rows.forEach((r) => { r.hidden = !StartPage.matches(r.dataset.conclusion, choice.value); });
+    choice.addEventListener("change", filter);
+    $("filter").hidden = false;
+    filter();
+  }
 
   document.addEventListener("keydown", (e) => {
     const links = [...list.querySelectorAll("a")], at = links.indexOf(document.activeElement);

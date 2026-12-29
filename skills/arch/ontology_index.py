@@ -10,6 +10,7 @@ layer, so a write by one skill keeps the other layers' rows. Layers, in order:
     components/<name>/components.json            (arch-ontology-components,       format speccen.ontology.components/1)
     domain/<name>/domain.json                    (arch-ontology-components-domain, format speccen.ontology.domain/1)
     behaviour/<name>/behaviour.json              (arch-ontology-components-behaviour, format speccen.ontology.behaviour/1)
+    rules/<name>/rules.json                      (arch-ontology-rules-reading, format speccen.ontology.rules-reading/1)
 """
 
 import json
@@ -20,6 +21,7 @@ DATA_STORE_FORMAT = "speccen.ontology.data-store/1"
 COMPONENTS_FORMAT = "speccen.ontology.components/1"
 DOMAIN_FORMAT = "speccen.ontology.domain/1"
 BEHAVIOUR_FORMAT = "speccen.ontology.behaviour/1"
+RULES_FORMAT = "speccen.ontology.rules-reading/1"
 
 INDEX_INTRO = """\
 The system ontology: facts about this system, written for agents and people, in layers. Each layer
@@ -149,12 +151,33 @@ def _behaviour_section(units):
     return lines + [""]
 
 
+RULES_INTRO = f"""- **Rules read from code and comments:** an agent read the code and its comments, and wrote the business rules in plain
+  English, each with a proof: a file and a text in it. A codebase's `rules.md` lists first the differences, the places where a
+  comment or a name says something else than the code does, and then the rules by subject. Each rule is `inferred`. The mark
+  "check again" says that the text of a proof is gone. For scripts: `rules.json` (format `{RULES_FORMAT}`).
+  `rules.txt` is the agent's file; build the pages again with `/speccen:arch-ontology-rules-reading`.
+"""
+
+
+def _rules_section(units):
+    lines = ["## Rules read from code and comments", "",
+             "| Codebase | Subjects | Rules | Differences | Check again | Files |", "|---|---:|---:|---:|---:|---|"]
+    for folder, doc in units:
+        c = doc.get("counts", {})
+        lines.append(f"| [`{_cell(doc.get('codebase', folder))}`](rules/{folder}/rules.md) | {c.get('subjects', 0)} | {c.get('rules', 0)} "
+                     f"| {c.get('differences', 0)} | {c.get('check_again', 0)} | [rules](rules/{folder}/rules.md) · "
+                     f"[rules.json](rules/{folder}/rules.json) · [view](rules/{folder}/view.html) |")
+    return lines + [""]
+
+
 def build_index(ontology_root):
     """The text of <ontology-root>/index.md: every layer it finds, in a fixed order."""
     root = pathlib.Path(ontology_root)
     lines = ["---", f"type: {_yaml_str('Index')}", f"kind: {_yaml_str('ontology')}",
              f"description: {_yaml_str('Entry point of the system ontology: its layers and what each holds')}", "---", ""]
-    lines += ["# System ontology", "", INDEX_INTRO]
+    rules = _units(root, "rules", "rules.json", RULES_FORMAT)
+    intro = INDEX_INTRO.replace("- **For scripts**", RULES_INTRO + "- **For scripts**") if rules else INDEX_INTRO
+    lines += ["# System ontology", "", intro]
     lines += _data_store_section(_units(root, "data-stores", "schema.json", DATA_STORE_FORMAT))
     lines += _components_section(_units(root, "components", "components.json", COMPONENTS_FORMAT))
     domains = _units(root, "domain", "domain.json", DOMAIN_FORMAT)
@@ -163,6 +186,8 @@ def build_index(ontology_root):
     behaviours = _units(root, "behaviour", "behaviour.json", BEHAVIOUR_FORMAT)
     if behaviours:
         lines += _behaviour_section(behaviours)
+    if rules:
+        lines += _rules_section(rules)
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
@@ -177,9 +202,11 @@ def store_line(ontology_root):
     codebases = len(list((root / "components").glob("*/components.json")))
     domains = len(list((root / "domain").glob("*/domain.json")))
     behaviours = len(list((root / "behaviour").glob("*/behaviour.json")))
+    rules = len(list((root / "rules").glob("*/rules.json")))
     parts = [p for n, p in ((stores, _plural(stores, "data store")), (codebases, _plural(codebases, "codebase")),
                             (domains, _plural(domains, "domain inventory").replace("inventorys", "inventories")),
-                            (behaviours, _plural(behaviours, "behaviour inventory").replace("inventorys", "inventories"))) if n]
+                            (behaviours, _plural(behaviours, "behaviour inventory").replace("inventorys", "inventories")),
+                            (rules, _plural(rules, "rules inventory").replace("inventorys", "inventories"))) if n]
     return "- [System ontology](./architecture/ontology/index.md) — " + (", ".join(parts) or "empty")
 
 
