@@ -271,15 +271,14 @@ class StartPageTests(Case):
         start = load(ARCH / "render_start_page.py", "render_start_page_status")
         self.assertEqual(quiet(start.main, ["--root", str(self.root)])[0], 0)
         page = self.root / ".speccen" / "architecture" / "index.html"
-        self.assertEqual(page.read_text(encoding="utf-8").count('<span class="status current">current</span>'), 4)
+        self.assertEqual(page.read_text(encoding="utf-8").count('<em class="status current">current</em>'), 4)
         first = page.read_bytes()
         quiet(start.main, ["--root", str(self.root)])
         self.assertEqual(page.read_bytes(), first)
         self.change(self.manager, "at most 10", "at most ten")
         quiet(start.main, ["--root", str(self.root)])
         text = page.read_text(encoding="utf-8")
-        self.assertEqual(text.count('<span class="status source-changed">source changed</span>'), 3)
-        self.assertIn("1 file", text)
+        self.assertEqual(text.count('<em class="status source-changed">source changed (1 file)</em>'), 3)
 
 
 if __name__ == "__main__":

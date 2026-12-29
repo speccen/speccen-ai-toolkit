@@ -101,17 +101,25 @@ store and per codebase to browse. Every link states its provenance: `declared`, 
 | `arch-ontology-rules-reading/` | Rules Reading | Reads the code and its comments of one subject after the other, in any language, and writes the business rules in plain English, each with a proof: a file and a text in it. Lists the places where a comment or a name says something else than the code does, each with one conclusion: the code is probably wrong, the comment is wrong or old, or the code is not used. The agent reads, a script finds the line of each proof at every build and stops when a proof is gone, and the person decides what is a bug. Creates an issue only after a clear go; works without an issue tracker | `.speccen/architecture/ontology/rules/<codebase>/` — `rules.txt` (written by the agent), `rules.md`, `rules.json` (format `speccen.ontology.rules-reading/1`), `view.html` |
 | `arch-data-probe/` | Data Probe | Answers "which data is missing?": turns the ontology and the code behind a named screen into hypotheses, and settles them with read-only, aggregate-only queries that a script builds from declared tables and foreign keys (no free SQL) and that run only after you approve each one | `.speccen/diagnostics/<YYYY-MM-DD>.<name_snake_case>/` — `round-NN.plan.json`, `round-NN.results.json` (counts only) and `probe.md` (the record) |
 
-**Start page.** `python skills/arch/render_start_page.py --root <repo-root>` makes one entrance to all layers that
-exist: `.speccen/architecture/index.html` for people (one search over components, operations, tables, entities
-and rules; where to find what; what needs attention, with a list of all differences between comments and code) and `index.md` for agents and the git website. It opens from a
-local file, without a server. Run it again after a layer changed. To add pages of your own, write
-`.speccen/architecture/start-page.json`; its paths start at `.speccen/architecture/`:
+**Start page.** `python skills/arch/render_start_page.py --root <repo-root>` makes a dashboard over all layers that exist:
+`.speccen/architecture/index.html`. It has a card for each subject with its status, charts (the operations with the most rules, rules by kind, tables
+per schema, the differences between comments and code), what needs attention, and one search. The search also finds the words in the sentence of a rule. A
+block without data is not shown. The page opens from a local file, without a server. Run the script again after a layer changed.
+
+- `index.md` has the same content without the search and the colours, for agents and for the git website.
+- `pages/` has a copy in HTML of each Markdown page that the dashboard links to, because a browser shows a `.md` file as plain text. Never edit a copy.
+
+To add pages of your own, write `.speccen/architecture/start-page.json`; its paths start at `.speccen/architecture/`:
 
 ```json
 {"title": "Architecture of our system",
  "reading_order": ["system-map/system-map.html"],
- "pages": [{"question": "How do we release?", "path": "release/release.md"}]}
+ "pages": [{"question": "How do we release?", "path": "release/release.md"},
+           {"question": "How are these pages made?", "path": "docs/how-it-works.md", "card": "About", "icon": "info", "number": 3, "unit": "pages of the team"}]}
 ```
+
+A page with `card` is on a card with that title; pages with the same `card` are links on one card. `icon`, and `number` with `unit`, are optional.
+Icons: `map`, `component`, `database`, `book`, `behaviour`, `states`, `flow`, `rules`, `info`. A page without `card` is in the list "Where do I find it?".
 
 **Is it out of date?** `python skills/arch/ontology_status.py --root <repo-root>` says for each layer if it still matches the source and the
 other layers: `current`, `source changed`, `layer changed` or `not known`. It names the changed files (the first ten) and the proofs that are
@@ -762,7 +770,7 @@ store at the repo root:
 ├── speccen-config.local.yaml # CONFIG · your personal settings, never committed
 ├── .gitignore     # one line: speccen-config.local.yaml
 ├── extensions/    # EXTENSIONS · your project rules, one folder per phase
-├── architecture/index.html, index.md # START PAGE · search and links over the ontology layers, written only by skills/arch/render_start_page.py
+├── architecture/index.html, index.md, pages/ # START PAGE · a dashboard over the ontology layers, written only by skills/arch/render_start_page.py
 ├── architecture/ontology/ # ONTOLOGY · system facts with provenance (data stores, components, rules), written only by arch-ontology-* skills
 ├── diagnostics/   # DIAGNOSTICS · data-probe records (counts only), written only by arch-data-probe
 ├── index.md       # DURABLE · regenerable single root index, grouped by kind

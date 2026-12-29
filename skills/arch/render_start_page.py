@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""Make the start page of the architecture knowledge, from the ontology layers that exist.
+"""Make the start page of the architecture knowledge, from the ontology layers that exist: a dashboard for people.
 
     python render_start_page.py --root <repo-root>
 
 Reads the JSON file of each layer under <root>/.speccen/architecture/ontology/, and two optional files in
 <root>/.speccen/architecture/: start-page.json (the title, the reading order and the pages of the team; a person writes it)
-and progress.json (the subjects that are done, open or left out). Writes index.html for people and index.md for agents and
-for the git website. It reads no source code and never writes a file of a person.
+and progress.json (the subjects that are done, open or left out). Writes there:
 
-index.html opens from a local file, without a network. Its search data are in the page; when the page is then larger than
-MAX_PAGE, they go to index-data.js next to it. The page shows the commit of the build. When nothing else changed, the old commit
-stays, so a build without a change in the layers changes no file.
+    index.html     the dashboard: cards, charts and one search; for people
+    index.md       the same content without the search, the colours and the tooltips; for agents and for the git website
+    index-data.js  the search data, only when index.html is larger than MAX_PAGE with them
+    pages/         a copy in HTML of each Markdown page that index.html links to, because a browser shows a .md file from disk as plain text
 
-A new layer is one entry in LAYERS. Standard library only.
+The pages open from a local file, without a network. index.html shows the commit of the build. When nothing else changed, the old commit
+stays, so a build without a change in the layers changes no file; other line ends, for example after a checkout on Windows, are no change.
+It reads no source code beyond the hashes of ontology_status.py, and never writes a file of a person.
+
+A new layer is one entry in LAYERS: its card, and a function for its charts. Both pages come from the same content (`dashboard`), so they
+cannot say different things. A block without data is left out. Standard library only.
 
 Exit codes: 0 built, 1 stopped with a message (nothing is written), 2 usage error.
 """
@@ -22,6 +27,7 @@ import html
 import importlib.util
 import json
 import pathlib
+import posixpath
 import re
 import subprocess
 import sys
@@ -35,6 +41,23 @@ DEFAULT_TITLE = "Architecture"
 PROGRESS_FORMAT = "speccen.architecture.progress/1"
 STATES = ("done", "open", "left out")
 NOT_KNOWN = "not known"
+HOME = ".speccen/architecture"
+TOP = 8  # bars in a small panel, and operations in the chart
+SENTENCE = 200  # characters of a rule in the search data
+# The icons of the cards; a page of the team can use each of these names.
+ICONS = {
+    "map": '<circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 6h9M6.3 8.2l4.4 7.6M17.7 8.2l-4.4 7.6"/>',
+    "component": '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+    "database": '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
+    "book": '<path d="M4 5a2 2 0 012-2h13v15H6a2 2 0 00-2 2z"/><path d="M4 20a2 2 0 002 2h13M8 7.5h7M8 11h5"/>',
+    "behaviour": '<path d="M4 5h6M4 5v14M4 12h9M4 19h6"/><path d="M13 9l3 3-3 3M10 5h6M10 19h8"/>',
+    "states": '<circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M8 9.5c2.5-3 5.5-3 8 0M16 14.5c-2.5 3-5.5 3-8 0"/>',
+    "flow": '<path d="M3 6h5c5 0 3 12 8 12h5M3 18h5c1.5 0 2.3-1 3-2.5M21 6h-5c-1.5 0-2.3 1-3 2.5"/><path d="M18.5 3.5L21 6l-2.5 2.5M18.5 15.5L21 18l-2.5 2.5"/>',
+    "rules": '<path d="M9 5h11M9 12h11M9 19h11"/><path d="M3.5 5l1.3 1.3L7 4M3.5 12l1.3 1.3L7 11M3.5 19l1.3 1.3L7 18"/>',
+    "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>',
+}
+KIND_COLOURS = {"component": "s2", "operation": "s6", "table": "s3", "entity": "s5", "rule": "s5", "difference": "s8"}
+CONCLUSIONS = (("code", "Code is probably wrong", "s8"), ("comment", "Comment is wrong or old", "s4"), ("unused", "Code is not used", "s1"))
 
 
 def _load(path, name):
@@ -47,6 +70,7 @@ def _load(path, name):
 INDEX = _load(HERE / "ontology_index.py", "ontology_index_for_start_page")
 STATUS = _load(HERE / "ontology_status.py", "ontology_status_for_start_page")
 COMPONENTS = _load(HERE / "arch-ontology-components" / "scripts" / "component_model.py", "component_model_for_start_page")
+MARKDOWN = _load(HERE / "markdown_page.py", "markdown_page_for_start_page")
 VIEW = _load(HERE / "arch-ontology-components" / "scripts" / "render_view.py", "render_view_for_start_page")
 
 
@@ -54,64 +78,147 @@ class Fail(Exception):
     pass
 
 
-# --- the layers: what each one counts, what needs attention, and what a search finds in it ---
-# A search item is (kind, key, name), or (kind, key, name, id) when the name is not the id of the element. The key and the id are the
-# anchor of the view (ontology_links.py); the key is "" when the view has none.
+# --- the layers: what a search finds in each one ---
+# A search item is (kind, key, name, id, sentence, inferred). The key and the id are the anchor of the view (ontology_links.py); the key is "" when the
+# view has none, and the id is "" when the name is the id. `inferred` says that an agent wrote the sentence and no person certified it.
+
+def _item(kind, key, name, own="", sentence="", inferred=False):
+    return kind, key, name, own, sentence, inferred
+
+
+def _rule(rule, ids):
+    """A rule with one sentence: its statement when there is one, else its explanation."""
+    said = rule.get("statement") or {}
+    text = " ".join(str(said.get("text") or rule.get("explanation") or "").replace("`", "").split())
+    if len(text) > SENTENCE:
+        text = text[:SENTENCE].rpartition(" ")[0].rstrip(" ,;:") + "…"
+    return _item("rule", "r" if f"r={rule['id']}" in ids else "", rule["id"], "", text, bool(said.get("text")) and said.get("provenance") != "certified")
+
 
 def _static_ids(unit):
     """The anchors of a view that is plain HTML."""
-    return set(html.unescape(x) for x in re.findall(r'\bid="([^"]*)"', unit["view_text"]()))
+    if "ids" not in unit:
+        unit["ids"] = set(html.unescape(a or b) for a, b in re.findall(r"""\bid=(?:"([^"]*)"|'([^']*)')""", unit["view_text"]()))
+    return unit["ids"]
 
 
 def _data_store_items(doc, unit):
-    return [("table", "t", f"{t['schema']}.{t['name']}") for t in doc.get("tables", []) + doc.get("views", [])]
+    return [_item("table", "t", f"{t['schema']}.{t['name']}") for t in doc.get("tables", []) + doc.get("views", [])]
 
 
 def _component_items(doc, unit):
-    out = [("component", "c", c["name"]) for c in doc["components"]]
-    out += [("operation", "o", f"{c['name']}.{o['name']}") for c in doc["components"] for o in c["operations"]]
-    return out + [("entity", "m", m["name"]) for m in doc.get("models", []) if m.get("entity")]
+    out = [_item("component", "c", c["name"]) for c in doc["components"]]
+    out += [_item("operation", "o", f"{c['name']}.{o['name']}") for c in doc["components"] for o in c["operations"]]
+    return out + [_item("entity", "m", m["name"]) for m in doc.get("models", []) if m.get("entity")]
 
 
 def _domain_items(doc, unit):
     ids = _static_ids(unit)
-    out = [("entity", "e", i[2:]) for i in sorted(ids) if i.startswith("e=")]
-    return out + [("rule", "r" if f"r={r['id']}" in ids else "", r["id"]) for r in doc["rules"]]
+    return [_item("entity", "e", i[2:]) for i in sorted(ids) if i.startswith("e=")] + [_rule(r, ids) for r in doc["rules"]]
 
 
 def _behaviour_items(doc, unit):
     ids = _static_ids(unit)
-    out = [("operation", "o" if f"o={o['id']}" in ids else "", o["id"]) for o in doc["operations"]]
-    return out + [("rule", "r" if f"r={r['id']}" in ids else "", r["id"]) for r in doc["rules"]]
+    return [_item("operation", "o" if f"o={o['id']}" in ids else "", o["id"]) for o in doc["operations"]] + [_rule(r, ids) for r in doc["rules"]]
 
 
 def _rules_items(doc, unit):
-    return ([("rule", "r", r["text"], r["id"]) for r in doc["rules"]]
-            + [("difference", "d", f"{d['key']} {d['title']}", d["key"]) for d in doc["differences"]])
+    return ([_item("rule", "r", r["text"], r["id"], "", r.get("provenance") != "certified") for r in doc["rules"]]
+            + [_item("difference", "d", f"{d['key']} {d['title']}", d["key"]) for d in doc["differences"]])
 
 
-# In the order of the page. When two layers of one codebase have the same operation or entity, the search shows the one of the
-# layer with the highest `depth`: it explains more.
+# --- the charts of the layers ---
+# A panel is {"title", "intro", "colour", "bars": [(label, number, tooltip, link)]}, or {"title", "intro", "list": [...]}. A link is (the address for
+# index.html, the address for index.md); see _link.
+
+def _named(units, u, label):
+    """A label with the name of its codebase or data store, when there is more than one."""
+    return f"{u['name']} · {label}" if len(units) > 1 else label
+
+
+def _most_rules(units):
+    all_ = [(o["id"], len(o["rules"]), u) for u in units for o in u["doc"]["operations"]]
+    top = sorted((x for x in all_ if x[1]), key=lambda x: (-x[1], x[0], x[2]["name"]))[:TOP]
+    bars = [(id_, n, f"{_count(n, 'rules')} on its way, in {u['name']}.", _link(u, "o", id_, f"operations/{id_}.md")) for id_, n, u in top]
+    return [{"title": "The operations with the most rules", "intro": f"{len(top)} of {_count(len(all_), 'operations')}. A rule on the way of two operations counts for both.", "early": True,
+             "colour": "s6", "bars": bars}]
+
+
+def _by_kind(title, kinds, colour):
+    def panels(units):
+        out = []
+        for u in units:
+            found = sorted(((u["doc"]["counts"].get(k, 0), name) for k, name in kinds), key=lambda x: (-x[0], x[1]))
+            total = sum(n for n, _ in found)
+            out.append({"title": f"{title}: {u['name']}", "intro": f"{_count(total, 'rules')}.", "colour": colour,
+                        "bars": [(name, n, f"{n:,} of {_count(total, 'rules')} ({_percent(n, total)}).", _link(u)) for n, name in found if n]})
+        return out
+    return panels
+
+
+def _behaviour_panels(units):
+    kinds = (("gate", "Gates"), ("route", "Routes"), ("reject", "Rejects"), ("sequence", "Sequences"), ("derive", "Derived arguments"), ("failure", "Failures"), ("permission", "Permissions"))
+    return _most_rules(units) + _by_kind("Integration rules by kind", kinds, "s6")(units)
+
+
+_domain_panels = _by_kind("State rules by kind", (("lifecycle", "Lifecycles"), ("transition", "Transitions"), ("invariant", "Invariants"), ("side-effect", "Side effects"), ("visibility", "Visibility"),
+                                                  ("state-dependent", "State-dependent"), ("reaction", "Reactions")), "s5")
+
+
+def _tables_per_schema(units):
+    found = {}
+    for u in units:
+        for t in u["doc"].get("tables", []):
+            at = (_named(units, u, t["schema"]), u["name"])
+            found[at] = (found.get(at, (0, u))[0] + 1, u)
+    total, most = sum(n for n, _ in found.values()), 2 * TOP
+    top = sorted(found.items(), key=lambda x: (-x[1][0], x[0]))[:most]
+    return [{"title": "Tables per schema", "intro": f"{_count(total, 'tables')} in {_count(len(found), 'schemas')}" + (f"; the {most} largest." if len(found) > most else "."),
+             "colour": "s3", "bars": [(label, n, f"{n:,} of {_count(total, 'tables')} ({_percent(n, total)}), in {name}.", _link(u)) for (label, name), (n, u) in top]}]
+
+
+def _differences(units):
+    """The bar with the conclusions, and a short list: a probable error in the code comes first."""
+    order = [k for k, _, _ in CONCLUSIONS]
+    found = sorted(((u, d) for u in units for d in u["doc"]["differences"]), key=lambda x: order.index(x[1]["conclusion"]))
+    if not found:
+        return []
+    total, parts = len(found), []
+    for k, label, colour in CONCLUSIONS:
+        mine = [u for u, d in found if d["conclusion"] == k]
+        if mine:
+            parts.append((label, len(mine), f"{len(mine):,} of {total:,} ({_percent(len(mine), total)}).", colour, _link(mine[0], place=k)))
+    code = [d for _, d in found if d["conclusion"] == "code"]
+    known = sum(bool(d["issue"]) for d in code)
+    intro = f"{_count(total, 'differences')}." + ("" if not code else f" The probable code error has {'an' if known else 'no'} issue." if len(code) == 1
+                                                    else f" {known} of the {len(code)} probable code errors {'has' if known == 1 else 'have'} an issue.")
+    rows = [(d["title"], f"{d['key']} · {_named(units, u, d['code_does'])}", d["issue"] or "", "", _link(u, "d", d["key"])) for u, d in found[:6]]
+    return [{"title": "Where code and comments disagree", "intro": intro, "parts": parts, "list": rows,
+             "more": [(f"All {_count(len(u['doc']['differences']), 'differences')}" + (f" of {u['name']}" if len(units) > 1 else ""), _link(u)) for u in units if u["doc"]["differences"]]}]
+
+
+# In the order of the cards. When two layers of one codebase have the same operation or entity, the search shows the one of the layer with
+# the highest `depth`: it explains more. `number` is what the card counts: the first of these that is not 0.
 LAYERS = (
-    {"name": "Data store", "folder": "data-stores", "file": "schema.json", "format": INDEX.DATA_STORE_FORMAT, "unit": "database", "depth": 0,
-     "question": "Which columns, keys and checks does a table have?", "counts": ("tables", "views", "foreign_keys"),
-     "attention": lambda doc: len(doc.get("notes", [])), "items": _data_store_items},
     {"name": "Components", "folder": "components", "file": "components.json", "format": INDEX.COMPONENTS_FORMAT, "unit": "codebase", "depth": 1,
-     "question": "Which component does what, what does it call, and which tables does it use?", "counts": ("components", "operations", "models"),
-     "attention": lambda doc: len(COMPONENTS.attention(doc)), "items": _component_items},
-    {"name": "Domain", "folder": "domain", "file": "domain.json", "format": INDEX.DOMAIN_FORMAT, "unit": "codebase", "depth": 2,
-     "question": "Which states does an entity have, and which rules control its data?", "counts": ("rules", "lifecycle", "invariant"),
-     "attention": lambda doc: len(doc["needs_attention"]), "items": _domain_items},
+     "title": "Components", "colour": "s2", "icon": "component", "question": "What does a component do, and what does it use?", "number": ("components",),
+     "attention": lambda doc: len(COMPONENTS.attention(doc)), "items": _component_items, "panels": lambda units: []},
+    {"name": "Data store", "folder": "data-stores", "file": "schema.json", "format": INDEX.DATA_STORE_FORMAT, "unit": "database", "depth": 0,
+     "title": "Databases", "colour": "s3", "icon": "database", "question": "Which columns, keys and links does a table have?", "number": ("tables", "views"),
+     "attention": lambda doc: len(doc.get("notes", [])), "items": _data_store_items, "panels": _tables_per_schema},
     {"name": "Behaviour", "folder": "behaviour", "file": "behaviour.json", "format": INDEX.BEHAVIOUR_FORMAT, "unit": "codebase", "depth": 3,
-     "question": "What happens when an operation runs, and which rules control it?", "counts": ("operations", "rules", "permission"),
-     "attention": lambda doc: len(doc["needs_attention"]), "items": _behaviour_items},
+     "title": "Behaviour", "colour": "s6", "icon": "behaviour", "question": "What happens in an operation, and when does it stop?", "number": ("operations",),
+     "attention": lambda doc: len(doc["needs_attention"]), "items": _behaviour_items, "panels": _behaviour_panels},
+    {"name": "Domain", "folder": "domain", "file": "domain.json", "format": INDEX.DOMAIN_FORMAT, "unit": "codebase", "depth": 2,
+     "title": "States and data rules", "colour": "s5", "icon": "states", "question": "Which states can data have, and who can change them?", "number": ("lifecycle", "rules"),
+     "attention": lambda doc: len(doc["needs_attention"]), "items": _domain_items, "panels": _domain_panels},
     {"name": "Rules", "folder": "rules", "file": "rules.json", "format": INDEX.RULES_FORMAT, "unit": "codebase", "depth": 4,
-     "question": "Which business rules does the code have, in plain English, and where does a comment say something else?",
-     "counts": ("subjects", "rules", "differences"), "attention": lambda doc: len(doc["differences"]) + sum(bool(r["proof"]["gone"]) for r in doc["rules"]),
-     "items": _rules_items, "differences": lambda doc: [(d["key"], d["title"], d["conclusion"], d["issue"]) for d in doc["differences"]]},
+     "title": "Rules in plain English", "colour": "s8", "icon": "rules", "question": "Which business rules does the code have, and where does a comment say something else?",
+     "number": ("rules", "differences"), "attention": lambda doc: len(doc["differences"]) + sum(bool(r["proof"]["gone"]) for r in doc["rules"]),
+     "items": _rules_items, "panels": _differences},
 )
 READING_ORDER = ("Components", "Data store", "Domain", "Behaviour", "Rules")
-COUNT_NAMES = {"foreign_keys": "foreign keys", "lifecycle": "lifecycles", "invariant": "invariants", "permission": "permissions"}
+COUNT_NAMES = {"lifecycle": "lifecycles"}
 
 
 # --- reading ---
@@ -137,17 +244,18 @@ def read_units(arch):
                 raise Fail(f"{path} does not have the format {layer['format']}; build this layer again with this version of the toolkit")
             folder, base = path.parent, _url(f"ontology/{layer['folder']}/{path.parent.name}")
             status = status or {(r["layer"], r["name"]): r for r in STATUS.check(arch.parent.parent)["layers"]}
-            files = {n: f"{base}/{n}" for n in ("summary.md", "rules.md", "view.html") if (folder / n).is_file()}
-            summary = files.get("summary.md") or files.get("rules.md")
-            unit = {"layer": layer, "name": str(doc.get(layer["unit"]) or folder.name), "summary": summary, "status": status[layer["folder"], folder.name],
-                    "view": files.get("view.html"), "page": files.get("view.html") or summary or _url(f"ontology/{layer['folder']}/{folder.name}/{layer['file']}"),
+            has = lambda name, f=folder: (f / name).is_file()
+            summary = next((f"{base}/{n}" for n in ("summary.md", "rules.md") if has(n)), None)
+            unit = {"layer": layer, "name": str(doc.get(layer["unit"]) or folder.name), "summary": summary, "doc": doc, "base": base, "has": has,
+                    "doc_text": lambda name, f=folder: (f / name).read_text(encoding="utf-8").replace("\r\n", "\n"),
+                    "status": status[layer["folder"], folder.name], "view": f"{base}/view.html" if has("view.html") else None,
+                    "page": f"{base}/view.html" if has("view.html") else summary or f"{base}/{layer['file']}",
                     "view_text": lambda f=folder: (f / "view.html").read_text(encoding="utf-8") if (f / "view.html").is_file() else ""}
             try:
                 counts = doc["counts"]
-                unit["counts"] = ", ".join(_count(counts.get(k, 0), COUNT_NAMES.get(k, k)) for k in layer["counts"])
+                unit["numbers"] = {k: counts.get(k, 0) for k in layer["number"]}
                 unit["attention"] = layer["attention"](doc)
-                unit["items"] = [(kind, key if unit["view"] else "", name, *own) for kind, key, name, *own in layer["items"](doc, unit)]
-                unit["differences"] = layer["differences"](doc) if "differences" in layer else []
+                unit["items"] = [(kind, key if unit["view"] else "", *rest) for kind, key, *rest in layer["items"](doc, unit)]
             except (KeyError, TypeError, AttributeError) as e:
                 raise Fail(f"{path} is not complete ({type(e).__name__}: {e}); build this layer again")
             units.append(unit)
@@ -157,7 +265,19 @@ def read_units(arch):
 
 
 def _count(n, plural):
-    return f"{n} {plural[:-1] if n == 1 else plural}"
+    return f"{n:,} {plural[:-1] if n == 1 else plural}"
+
+
+def _percent(n, total):
+    return f"{100 * n / total:.0f}%" if total else "0%"
+
+
+def _link(u, key=None, id_=None, page=None, place=None):
+    """(address for index.html, address for index.md) of a layer, of an element in its view, or of a place in its view. A git website shows no
+    view, so index.md opens the page of the element, or the summary."""
+    anchor = f"#{key}={urllib.parse.quote(id_, safe='')}" if key and f"{key}={id_}" in _static_ids(u) else f"#{place}" if place and place in _static_ids(u) else ""
+    own = page and u["has"](page)
+    return u["page"] + (anchor if u["view"] else ""), f"{u['base']}/{_url(page)}" if own else u["summary"] or u["page"]
 
 
 def _objects(value, where):
@@ -189,8 +309,15 @@ def read_team(root, arch):
     for p in _objects(own.get("pages", []), "start-page.json: `pages`"):
         if not isinstance(p.get("question"), str) or not p["question"].strip():
             raise Fail("start-page.json: each page needs a `question` and a `path`")
-        pages.append((p["question"], link(p.get("path"))))
-    names = {href: question for question, href in pages}
+        for k in ("card", "unit"):
+            if k in p and (not isinstance(p[k], str) or not p[k].strip()):
+                raise Fail(f"start-page.json: `{k}` of the page {p['question']!r} must be a text")
+        if p.get("icon", "info") not in ICONS:
+            raise Fail(f"start-page.json: there is no icon {p['icon']!r}; use one of {', '.join(ICONS)}")
+        if "number" in p and (type(p["number"]) is not int or "unit" not in p):
+            raise Fail(f"start-page.json: `number` of the page {p['question']!r} must be a whole number, with a `unit`")
+        pages.append({"card": None, "icon": None, "number": None, "unit": "", **p, "href": link(p.get("path"))})
+    names = {p["href"]: p["question"] for p in pages}
     return {"title": title, "pages": pages, "order": [(names.get(link(p), p), link(p)) for p in order]}
 
 
@@ -220,33 +347,153 @@ def head_commit(root):
 
 # --- the content, the same for both files ---
 
-def questions(units, team):
-    """(question, [(label, unit or None, href)]) for each layer that exists, then the pages of the team."""
-    rows = []
+def _own_link(href):
+    return href, href
+
+
+def _file_name(href):
+    """A short label for a page of the team: "docs/how-it-works.md" is "How it works"."""
+    name = re.sub(r"[-_]+", " ", posixpath.splitext(posixpath.basename(urllib.parse.unquote(href.partition("#")[0]).rstrip("/")))[0]).strip()
+    return name[:1].upper() + name[1:] if name else "Open"
+
+
+def _status(u):
+    """(result, the text of the mark), or None for a data store: the check does not connect to a database."""
+    if u["layer"]["folder"] == "data-stores":
+        return None
+    r = u["status"]
+    detail = ([_count(r["files"]["count"], "files")] if r["files"]["count"] else []) + ([_count(len(r["gone"]), "proofs") + " gone"] if r["gone"] else [])
+    return r["result"], r["result"] + (f" ({', '.join(detail)})" if detail else "")
+
+
+def cards(units, team):
+    """{"title", "colour", "icon", "question", "number", "unit", "links": [(label, link, status or None)]}: the layers, then the cards of the team."""
+    out = []
     for layer in LAYERS:
         mine = [u for u in units if u["layer"] is layer]
         if mine:
-            rows.append((layer["question"], [(f"{layer['name']}: {u['name']}", u, u["page"]) for u in mine]))
-    return rows + [(q, [(q, None, href)]) for q, href in team["pages"]]
+            key = next((k for k in layer["number"] if any(u["numbers"][k] for u in mine)), layer["number"][0])
+            n = sum(u["numbers"][key] for u in mine)
+            out.append({**{k: layer[k] for k in ("title", "colour", "icon", "question")}, "number": n, "unit": _count(n, COUNT_NAMES.get(key, key)).partition(" ")[2],
+                        "links": [(u["name"], _link(u), _status(u)) for u in mine]})
+    for title in dict.fromkeys(p["card"] for p in team["pages"] if p["card"]):
+        mine = [p for p in team["pages"] if p["card"] == title]
+        count = next((p for p in mine if p["number"] is not None), {"number": None, "unit": ""})
+        out.append({"title": title, "colour": "mute", "icon": next((p["icon"] for p in mine if p["icon"]), "info"), "question": " ".join(p["question"] for p in mine),
+                    "number": count["number"], "unit": count["unit"], "links": [(_file_name(p["href"]), _own_link(p["href"]), None) for p in mine]})
+    return out
 
 
-def reading_order(units, team):
-    """The team's own order, or the layers from the general view to the detail."""
-    if team["order"]:
-        return [(label, None, href) for label, href in team["order"]]
-    return [(f"{u['layer']['name']}: {u['name']}", u, u["page"]) for name in READING_ORDER for u in units if u["layer"]["name"] == name]
+def dashboard(units, team, progress):
+    """All that the two pages say. A panel without data is not in it."""
+    total = lambda name, key: sum(u["numbers"][key] for u in units if u["layer"]["name"] == name)
+    facts = [(len({u["name"] for u in units if u["layer"]["unit"] == "codebase"}), "codebases"), (sum(u["layer"]["unit"] == "database" for u in units), "databases"),
+             (total("Components", "components"), "components"), (total("Data store", "tables"), "tables"), (total("Behaviour", "operations"), "operations")]
+    facts = [_count(n, what) for n, what in facts if n]
+    panels = [p for layer in LAYERS for p in layer["panels"]([u for u in units if u["layer"] is layer] or []) if p.get("bars") or p.get("list")] if units else []
+    panels.sort(key=lambda p: 0 if "parts" in p else 1 if "early" in p else 2)  # the differences first: they ask for a decision
+    points = sorted((u for u in units if u["attention"]), key=lambda u: -u["attention"])
+    if points:
+        panels.append({"title": "Needs attention", "intro": "The points that a person must look at, for each layer.", "colour": "mute", "bars": [
+            (f"{u['layer']['name']}: {u['name']}", u["attention"], f"{_count(u['attention'], 'points')}. The summary of the layer has the list.", _attention(u)) for u in points]})
+    asked = [(p["question"], "", "", "", _own_link(p["href"])) for p in team["pages"] if not p["card"]]
+    if asked:
+        panels.append({"title": "Where do I find it?", "intro": "Pages of the team.", "list": asked})
+    order = [(label, "", "", "", _own_link(href)) for label, href in team["order"]] or [
+        (f"{u['layer']['title']}: {u['name']}", u["layer"]["question"], "", "", _link(u)) for name in READING_ORDER for u in units if u["layer"]["name"] == name]
+    panels.append({"title": "Read this first", "intro": "From the general view to the detail.", "list": order, "ordered": True})
+    if progress:
+        panels.append({"title": "Progress", "intro": f"{sum(s['state'] == 'done' for s in progress)} of {_count(len(progress), 'subjects')} done.", "list": [
+            (s["name"], " · ".join(str(x) for x in (s["layer"], s.get("codebase"), s.get("reason")) if x), s["state"], f"state {s['state'].replace(' ', '-')}", None) for s in progress]})
+    return {"title": team["title"], "intro": (", ".join(facts[:-1]) + " and " + facts[-1] if len(facts) > 1 else "".join(facts)) + "." if facts else "",
+            "cards": cards(units, team), "panels": panels}
 
 
-def search_data(units):
+def _attention(u):
+    """The summary of a layer, at the heading of its points when it has one."""
+    if not u["summary"]:
+        return _own_link(u["page"])
+    here = u["has"]("summary.md") and "\n## Needs attention" in u["doc_text"]("summary.md")
+    return _own_link(u["summary"] + ("#needs-attention" if here else ""))
+
+
+def search_data(units, copies):
     best = {}
     for i, u in enumerate(units):
-        for kind, key, name, *own in u["items"]:
-            where = (kind, name, *own, u["name"] if u["layer"]["unit"] == "codebase" else (i,))
+        for kind, key, name, own, *said in u["items"]:
+            where = (kind, name, own, u["name"] if u["layer"]["unit"] == "codebase" else (i,))
             if where not in best or u["layer"]["depth"] > units[best[where][2]]["layer"]["depth"]:
-                best[where] = (name, kind, i, key, *own)
-    kinds = sorted({x[1] for x in best.values()})
-    return {"kinds": kinds, "units": [{"layer": u["layer"]["name"], "name": u["name"], "view": u["page"]} for u in units],
-            "items": [[name, kinds.index(kind), i, key, *own] for name, kind, i, key, *own in sorted(best.values())]}
+                best[where] = (name, kind, i, key, own, *said)
+    here = {x[1] for x in best.values()}
+    kinds = [k for k in KIND_COLOURS if k in here]
+    items = []
+    for name, kind, *rest in sorted(best.values()):
+        item = [name, kinds.index(kind), *(int(x) if isinstance(x, bool) else x for x in rest)]
+        while not item[-1] and len(item) > 4:
+            item.pop()
+        items.append(item)
+    return {"kinds": kinds, "colours": {k: KIND_COLOURS[k] for k in kinds},
+            "units": [{"layer": u["layer"]["name"], "name": u["name"], "view": copies.href(u["page"])} for u in units], "items": items}
+
+
+# --- the copies of Markdown pages ---
+
+class Copies:
+    """The Markdown pages that index.html links to, each with its copy. A path here starts at the root of the repository."""
+
+    def __init__(self, root):
+        self.root, self.made = root, {}
+
+    def _split(self, href):
+        path, _, fragment = href.partition("#")
+        return posixpath.normpath(posixpath.join(HOME, urllib.parse.unquote(path))), f"#{fragment}" if fragment else ""
+
+    @staticmethod
+    def _relative(path, folder):
+        return urllib.parse.quote(posixpath.relpath("/" + path, "/" + folder), safe="/")
+
+    def href(self, href):
+        """The address on index.html: of the copy, for a Markdown page. The copy is then made."""
+        path, fragment = self._split(href)
+        if not path.lower().endswith(".md") or not (self.root / path).is_file():
+            return href
+        inside = path.startswith(HOME + "/")
+        self.made[path] = f"{HOME}/pages/{path[len(HOME) + 1:] if inside else '_repository/' + path}"[:-3] + ".html"
+        return self._relative(self.made[path], HOME) + fragment
+
+    def files(self):
+        """{path of a copy: its content}"""
+        double = {c for c in self.made.values() if list(self.made.values()).count(c) > 1}
+        if double:
+            raise Fail(f"two Markdown pages have the same copy {', '.join(sorted(double))}; rename one of them")
+        return {self.root / copy: self._page(path, copy) for path, copy in sorted(self.made.items())}
+
+    def _page(self, path, copy):
+        folder = posixpath.dirname(copy)
+
+        def link(url):
+            if re.match(r"(?i)https?://", url):
+                return url
+            if re.match(r"[A-Za-z][A-Za-z0-9+.-]*:|/|\\", url):
+                return None
+            file, _, fragment = url.partition("#")
+            fragment = f"#{fragment}" if fragment else ""
+            if not file:
+                return fragment or None
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(path), urllib.parse.unquote(file)))
+            if target.startswith(".."):
+                return None  # outside the repository
+            return self._relative(self.made.get(target, target), folder) + fragment
+
+        title, body = MARKDOWN.render((self.root / path).read_text(encoding="utf-8", errors="replace"), link)
+        title = title or _file_name(path)
+        return _document(title, f"""<header class="small"><div class="w"><div class="t"><a class="back" href="{_e(self._relative(HOME + '/index.html', folder))}">Start page</a><button id="theme" type="button">Theme: system</button></div></div></header>
+<main class="small"><div class="w"><article class="md">
+{body}</article>
+<p class="foot">A copy for a browser. The page itself is <a href="{_e(self._relative(path, folder))}">{_e(path)}</a>.</p></div></main>
+<script>
+{_asset("theme.js")}</script>
+""")
 
 
 # --- index.html ---
@@ -255,92 +502,96 @@ def _e(text):
     return html.escape(str(text), quote=True)
 
 
-def _a(href, text):
-    return f'<a href="{_e(href)}">{_e(text)}</a>'
+def _asset(name):
+    return (ASSETS / name).read_text(encoding="utf-8")
 
 
-def _table(caption, heads, rows):
-    head = "".join(f'<th scope="col">{_e(h)}</th>' for h in heads)
-    body = "\n".join("<tr>" + "".join(f'<td data-label="{_e(h)}">{c}</td>' for h, c in zip(heads, r)) + "</tr>" for r in rows)
-    return f'<div class="scroll"><table aria-label="{_e(caption)}"><thead><tr>{head}</tr></thead>\n<tbody>\n{body}\n</tbody></table></div>'
-
-
-def _section(anchor, title, body):
-    return f'<section id="{anchor}"><h2>{_e(title)}</h2>\n{body}\n</section>'
-
-
-def _differences(units):
-    """The list of all differences, with a filter on conclusion that shows only when the script runs."""
-    found = sorted(((u, *d) for u in units for d in u["differences"]), key=lambda d: d[3])  # "code" first: a probable bug
-    if not found:
-        return ""
-    heads = ("Key", "Difference", "Conclusion", "Codebase", "Issue")
-    rows = "\n".join(f'<tr data-conclusion="{_e(conclusion)}">' + "".join(f'<td data-label="{h}">{c}</td>' for h, c in zip(heads, (
-        _a(u["page"] + (f"#d={urllib.parse.quote(key, safe='')}" if u["view"] else ""), key), _e(title), f'<span class="conclusion {_e(conclusion)}">{_e(conclusion)}</span>',
-        _e(u["name"]), _e(issue or "—")))) + "</tr>" for u, key, title, conclusion, issue in found)
-    counts = [(k, sum(d[3] == k for d in found)) for k in sorted({d[3] for d in found})]
-    options = f'<option value="">all ({len(found)})</option>' + "".join(f'<option value="{_e(k)}">{_e(k)} ({n})</option>' for k, n in counts)
-    return (f'\n<h3>Differences between comments and code</h3>\n<p id="filter" class="note" hidden><label for="conclusion">Conclusion</label> <select id="conclusion">{options}</select></p>\n'
-            f'<p class="note"><b>code</b>: the code is probably wrong. <b>comment</b>: the comment is wrong or old. <b>unused</b>: the code is not used.</p>\n'
-            f'<div class="scroll"><table id="differences" aria-label="Differences"><thead><tr>{"".join(f"<th scope=col>{h}</th>" for h in heads)}</tr></thead>\n<tbody>\n{rows}\n</tbody></table></div>')
-
-
-def _status(u):
-    r = u["status"]
-    n = r["files"]["count"]
-    detail = [_count(n, "files")] if n else []
-    detail += [_count(len(r["gone"]), "proofs") + " gone"] if r["gone"] else []
-    return f'<span class="status {r["result"].replace(" ", "-")}">{_e(r["result"])}</span>' + (f'<br><span class="note">{_e(", ".join(detail))}</span>' if detail else "")
-
-
-def render_html(units, team, progress, commit, data_script):
-    order = "\n".join(f"<li>{_a(href, label)}</li>" for label, _, href in reading_order(units, team))
-    asked = [(_e(q), "<br>".join(_a(href, label if u else "Open") for label, u, href in links)) for q, links in questions(units, team)]
-    layers = [(_e(u["layer"]["name"]), _e(u["name"]), _e(u["counts"]),
-               " · ".join(_a(u[k], t) for k, t in (("view", "view"), ("summary", "summary")) if u[k]) or _a(u["page"], "file"),
-               _status(u)) for u in units]
-    points = [(_e(u["layer"]["name"]), _e(u["name"]), _a(u["summary"] or u["page"], _count(u["attention"], "points"))) for u in units]
-    parts = [
-        _section("find", "Where do I find it?", f'<h3>Read this first</h3>\n<ol class="order">\n{order}\n</ol>\n<h3>Questions</h3>\n'
-                 + _table("Questions and pages", ("Question", "Page"), asked)),
-        _section("layers", "The layers", _table("The layers", ("Layer", "Codebase or data store", "Content", "Open", "Status"), layers)
-                 + f'\n<p class="note">This page was built at commit <code>{_e(commit)}</code>. The status is from that moment. <i>source changed</i> and <i>layer changed</i>: build the layer again. <i>not known</i>: a database is not checked, or the layer has no information about its source; run <code>ontology_status.py</code> for the reason.</p>'),
-        _section("attention", "Needs attention", _table("Needs attention", ("Layer", "Codebase or data store", "To look at"), points) + _differences(units)),
-    ]
-    if progress:
-        parts.append(_section("progress", "Progress", _table("Progress", ("Subject", "Layer", "Codebase", "State", "Reason"), [
-            (_e(s["name"]), _e(s["layer"]), _e(s.get("codebase") or "—"), f'<span class="state {s["state"].replace(" ", "-")}">{_e(s["state"])}</span>', _e(s.get("reason") or "—"))
-            for s in progress])))
-    css, js = ((ASSETS / n).read_text(encoding="utf-8") for n in ("start.css", "start.js"))
+def _document(title, body, meta=""):
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="{MARK}">
-<meta name="commit" content="{_e(commit)}">
-<title>{_e(team["title"])}</title>
+{meta}<title>{_e(title)}</title>
 <style>
-{css}</style>
+{_asset("start.css")}</style>
 </head>
 <body>
-<header class="top"><h1>{_e(team["title"])}</h1><button id="theme" type="button" title="Switch between system, light and dark">Theme: system</button></header>
-<main>
-<section class="find" role="search">
-<label for="search">Search components, operations, tables, entities and rules</label>
-<input id="search" type="search" placeholder="Search  ( / )" autocomplete="off" aria-describedby="found">
-<p id="found" class="note" role="status"></p>
-<ul id="results"></ul>
-<noscript><p class="note">The search needs JavaScript. All links below work without it.</p></noscript>
-</section>
-{chr(10).join(parts)}
-</main>
-{data_script}
-<script>
-{js}</script>
-</body>
+{body}</body>
 </html>
 """
+
+
+def _tip(*lines):
+    return _e("|".join(str(x).replace("|", "/") for x in lines))
+
+
+def _card(card, to):
+    links = "".join(f'<span class="at"><a href="{_e(to(link))}">{_e(label)}</a>' + (f'<em class="status {status[0].replace(" ", "-")}">{_e(status[1])}</em>' if status else "") + "</span>"
+                    for label, link, status in card["links"])
+    number = f'<p class="num"><b>{card["number"]:,}</b> {_e(card["unit"])}</p>' if card["number"] is not None else ""
+    return (f'<article class="card" style="--c:var(--{card["colour"]})"><div class="ch"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[card["icon"]]}</svg></span>'
+            f'<h3><a href="{_e(to(card["links"][0][1]))}">{_e(card["title"])}</a></h3></div><p class="q">{_e(card["question"])}</p>{number}<div class="ls">{links}</div></article>')
+
+
+def _panel(panel, width, to):
+    out = [f'<section class="p a{width}"><h2>{_e(panel["title"])}</h2><p>{_e(panel["intro"])}</p>']
+    if panel.get("bars"):
+        most = max(n for _, n, _, _ in panel["bars"])
+        bars = "".join(f'<li><a href="{_e(to(link))}" data-tip="{_tip(label, text)}"><span class="bl">{_e(label).replace(".", ".<wbr>")}</span><span class="bt"><span class="bb" style="width:{82 * n / most:.1f}%;'
+                       f'background:var(--{panel["colour"]})"></span><span class="bv">{n:,}</span></span></a></li>' for label, n, text, link in panel["bars"])
+        out.append(f'<ul class="bars{" two" if len(panel["bars"]) > TOP else ""}">{bars}</ul>')
+    if panel.get("parts"):
+        out.append('<div class="seg">' + "".join(f'<a href="{_e(to(link))}" style="flex:{n};background:var(--{colour})" data-tip="{_tip(label, text)}" aria-label="{_e(f"{label}: {n}")}">{n}</a>'
+                                                 for label, n, text, colour, link in panel["parts"]) + "</div>")
+        out.append('<ul class="leg">' + "".join(f'<li><i style="background:var(--{colour})"></i>{_e(label)}</li>' for label, _, _, colour, _ in panel["parts"]) + "</ul>")
+    if panel.get("list"):
+        rows = []
+        for title, text, mark, look, link in panel["list"]:
+            inside = f"<b>{_e(title)}</b>" + (f"<span>{_e(text)}</span>" if text else "")
+            mark = f'<em class="{look}">{_e(mark)}</em>' if look else f"<em>{_e(mark)}</em>" if mark else ""
+            rows.append("<li>" + (f'<a href="{_e(to(link))}">{inside}</a>' if link else f"<div>{inside}</div>") + mark + "</li>")
+        tag = "ol" if panel.get("ordered") else "ul"
+        out.append(f'<{tag} class="finds{"" if panel.get("parts") else " first"}">{"".join(rows)}</{tag}>')
+    if panel.get("more"):
+        out.append('<p class="more">' + " · ".join(f'<a href="{_e(to(link))}">{_e(label)}</a>' for label, link in panel["more"]) + "</p>")
+    return "".join(out) + "</section>"
+
+
+def _rows(panels):
+    """[(panel, columns of 12)] without an open place: a wide panel (more than TOP bars, or the differences) has a small one beside it, and the
+    other small panels are in rows of three or two."""
+    wide = [p for p in panels if p.get("parts") or len(p.get("bars", ())) > TOP]
+    small, out = [p for p in panels if p not in wide], []
+    for p in wide:
+        out += [(p, 7), (small.pop(0), 5)] if small else [(p, 12)]
+    while small:
+        n = len(small)
+        widths = (12,) if n == 1 else (7, 5) if n in (2, 4) else (4, 4, 4)
+        out += [(small.pop(0), w) for w in widths]
+    return out
+
+
+def render_html(page, kinds, commit, data_script, to):
+    hint = "Search a " + (", ".join(kinds[:-1]) + " or " + kinds[-1] if len(kinds) > 1 else "".join(kinds))
+    cards_, panels = "\n".join(_card(c, to) for c in page["cards"]), "\n".join(_panel(p, w, to) for p, w in _rows(page["panels"]))
+    return _document(page["title"], f"""<header><div class="w"><div class="t"><h1>{_e(page["title"])}</h1><button id="theme" type="button">Theme: system</button></div>
+<p class="sub">{_e(page["intro"])}</p>
+<div class="find" role="search"><input id="q" type="search" autocomplete="off" aria-label="Search" placeholder="{_e(hint)}"><ul id="r"></ul></div>
+<noscript><p class="sub">The search needs JavaScript. All links work without it.</p></noscript></div></header>
+<main><div class="w"><div class="cards">
+{cards_}
+</div><div class="g">
+{panels}
+</div>
+<p class="foot">Built at commit <code>{_e(commit)}</code>. A status is from that moment. <b>source changed</b> or <b>layer changed</b>: build the layer again. <b>not known</b>: run <code>ontology_status.py</code> for the reason.</p>
+</div></main>
+<div id="tip" role="tooltip"></div>
+{data_script}
+<script>
+{_asset("start.js")}{_asset("theme.js")}</script>
+""", f'<meta name="commit" content="{_e(commit)}">\n')
 
 
 # --- index.md ---
@@ -354,53 +605,71 @@ def _md(href, text):
     return f"[{_m(text)}]({href.replace('(', '%28').replace(')', '%29')})"
 
 
-def render_md(units, team, progress, has_index=True):
-    """For agents and the git website: a layer opens at its summary, because the view is for a browser."""
-    def target(u, href):
-        return (u["summary"] or u["page"]) if u else href
-
+def render_md(page, has_index=True):
+    """The same content for agents and the git website: a link goes to a Markdown page where there is one, because the views are for a browser."""
     lines = ["---", 'type: "Index"', 'kind: "architecture"', 'description: "Start page of the architecture knowledge: where to find what"', "---", "",
-             f"<!-- {MARK} -->", "", f"# {_m(team['title'])}", "",
-             "For people: open [index.html](index.html) in a browser."
-             + (" For agents: the [ontology index](ontology/index.md) says how to read each layer." if has_index else ""), "",
-             "## Where do I find it?", "", "Read this first:", ""]
-    lines += [f"{n}. {_md(target(u, href), label)}" for n, (label, u, href) in enumerate(reading_order(units, team), 1)]
-    lines += ["", "| Question | Page |", "|---|---|"]
-    lines += [f"| {_m(q)} | {' · '.join(_md(target(u, href), label if u else 'Open') for label, u, href in links)} |" for q, links in questions(units, team)]
-    lines += ["", "## The layers", "", "| Layer | Codebase or data store | Content | Needs attention |", "|---|---|---|---:|"]
-    lines += [f"| {u['layer']['name']} | {_md(target(u, u['page']), u['name'])} | {_m(u['counts'])} | {u['attention']} |" for u in units]
-    if progress:
-        lines += ["", "## Progress", "", "| Subject | Layer | Codebase | State | Reason |", "|---|---|---|---|---|"]
-        lines += [f"| {_m(s['name'])} | {_m(s['layer'])} | {_m(s.get('codebase') or '—')} | {s['state']} | {_m(s.get('reason') or '—')} |" for s in progress]
+             f"<!-- {MARK} -->", "", f"# {_m(page['title'])}", ""] + ([_m(page["intro"]), ""] if page["intro"] else [])
+    lines += ["For people: open [index.html](index.html) in a browser."
+              + (" For agents: the [ontology index](ontology/index.md) says how to read each layer." if has_index else ""), "",
+              "## Subjects", "", "| Subject | Question | Number | Pages |", "|---|---|---|---|"]
+    for c in page["cards"]:
+        number = f"{c['number']:,} {_m(c['unit'])}" if c["number"] is not None else "—"
+        links = " · ".join(_md(link[1], label) + (f" ({_m(status[1])})" if status else "") for label, link, status in c["links"])
+        lines.append(f"| {_m(c['title'])} | {_m(c['question'])} | {number} | {links} |")
+    for p in page["panels"]:
+        lines += ["", f"## {_m(p['title'])}", "", _m(p["intro"]), ""]
+        for rows in (p.get("bars"), [x[:3] + x[4:] for x in p.get("parts", ())]):
+            if rows:
+                lines += ["| | Number |", "|---|---:|"] + [f"| {_md(link[1], label)} | {n:,} |" for label, n, _, link in rows]
+        if p.get("parts"):
+            lines.append("")
+        for n, (title, text, mark, _, link) in enumerate(p.get("list", ()), 1):
+            lines.append((f"{n}. " if p.get("ordered") else "- ") + (_md(link[1], title) if link else f"**{_m(title)}**") + (f" — {_m(text)}" if text else "") + (f" ({_m(mark)})" if mark else ""))
+        if p.get("more"):
+            lines += ["", " · ".join(_md(link[1], label) for label, link in p["more"])]
     return "\n".join(lines) + "\n"
 
 
 # --- writing ---
 
 def _old(path):
-    """The bytes of an earlier build, or None. A file that this script did not make stops the build."""
+    """The bytes of an earlier build with LF line ends, or None. A file that this script did not make stops the build."""
     if not path.exists():
         return None
-    old = path.read_bytes()
-    if MARK.encode() not in old:
+    old = path.read_bytes().replace(b"\r\n", b"\n")
+    if (f'content="{MARK}"' if path.suffix == ".html" else MARK).encode() not in old:
         raise Fail(f"{path} was not made by this script and is not overwritten. Move its content to a page of your own, name that page in "
-                   f"{path.parent / 'start-page.json'} under `pages`, and remove or rename {path.name}. Then build again.")
+                   f"start-page.json under `pages`, and remove or rename {path.name}. Then build again.")
     return old
+
+
+def _old_copies(arch):
+    """The copies of an earlier build. Another file in pages/ belongs to a person."""
+    mark = f'<meta name="generator" content="{MARK}">'.encode()
+    return [p for p in sorted((arch / "pages").rglob("*.html")) if mark in p.read_bytes()[:1000]]
 
 
 def build(root):
     root = pathlib.Path(root)
     arch = root / ".speccen" / "architecture"
     page, beside, markdown = (arch / n for n in ("index.html", "index-data.js", "index.md"))
-    old = {p: _old(p) for p in (page, beside, markdown)}
     units, team, progress = read_units(arch), read_team(root, arch), read_progress(arch)
-    statement = f"window.START_DATA = {VIEW.embed_json(search_data(units))};"
+    copies, content = Copies(root), dashboard(units, team, progress)
+    to = lambda link: copies.href(link[0])
+    data = search_data(units, copies)
+    statement = f"window.START_DATA = {VIEW.embed_json(data)};"
+    same = {markdown: render_md(content, (arch / "ontology" / "index.md").is_file()).encode("utf-8")}
+    render_html(content, data["kinds"], "", "", to)  # it finds the Markdown pages that need a copy
+    same |= {p: text.encode("utf-8") for p, text in copies.files().items()}
+    old = {p: _old(p) for p in (page, beside, *same)}
+    same |= {p: None for p in _old_copies(arch) if p not in same}
+    old |= {p: b"" for p in same if p not in old}
 
     def files(commit):
-        whole = render_html(units, team, progress, commit, f"<script>{statement}</script>").encode("utf-8")
-        out = {page: whole, beside: None, markdown: render_md(units, team, progress, (arch / "ontology" / "index.md").is_file()).encode("utf-8")}
+        whole = render_html(content, data["kinds"], commit, f"<script>{statement}</script>", to).encode("utf-8")
+        out = {**same, page: whole, beside: None}
         if len(whole) > MAX_PAGE:
-            out[page] = render_html(units, team, progress, commit, '<script src="index-data.js"></script>').encode("utf-8")
+            out[page] = render_html(content, data["kinds"], commit, '<script src="index-data.js"></script>', to).encode("utf-8")
             out[beside] = f"// {MARK}\n{statement}\n".encode("utf-8")
         return out
 
@@ -408,11 +677,17 @@ def build(root):
     new = files(html.unescape(earlier.group(1).decode("utf-8"))) if earlier else None
     if new != old:
         new = files(head_commit(root))
-    for path, content in new.items():
-        if content is None:
+    for path, text in new.items():
+        if text is None:
             path.unlink(missing_ok=True)
-        elif content != old[path]:
-            path.write_bytes(content)
+            if arch / "pages" in path.parents:
+                for folder in path.parents:
+                    if folder == arch or any(folder.iterdir()):
+                        break
+                    folder.rmdir()
+        elif text != old[path]:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(text)
     return page
 
 
