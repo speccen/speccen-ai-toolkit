@@ -22,6 +22,7 @@ type: Index
 | [decisions](./decisions.md) | Decisions | Delegated decisions and fence records — review, adopt or override |
 | [test-register](./test-register.md) | TestRegister | Every planned test, its class and its runs |
 | [speccen-config](./speccen-config.yaml) | Config | Bundle overrides of the project configuration |
+| [pr-description](./pr-description.md) | PullRequest | Rules read from code and comments, finished; 2 exceptions to older decisions and 4 pending ADRs wait for the Architect |
 
 ## Phases
 
@@ -81,6 +82,15 @@ type: Index
 | [phase](./phase-07-retrospective/phase.md) | Phase | COMPLETE | Iteration 1 of the review — no CRITICAL or HIGH finding, 2 MEDIUM, 4 LOW, 1 INFO |
 | [summary](./phase-07-retrospective/summary.md) | Summary | COMPLETE | Iteration 1 — approved, no HIGH or CRITICAL finding; the recommendation is to stop |
 | [retrospective-1](./phase-07-retrospective/retrospective-1.md) | Retrospective | COMPLETE | Iteration 1 — 0 critical, 0 high, 2 medium, 4 low, 1 info; the recommendation is to stop |
+
+### Phase 08 — Reference
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-08-reference/phase.md) | Phase | COMPLETE | One technical reference with four diagrams |
+| [summary](./phase-08-reference/summary.md) | Summary | COMPLETE | Technical reference of the rules layer, with four diagrams |
+| [reference.html](./phase-08-reference/reference.html) | HTML | — | — |
+| [reference](./phase-08-reference/reference.md) | Reference | COMPLETE | Technical reference of the rules layer of the system ontology: rules an agent reads from code and comments, with checked proofs |
 
 ## Files
 

@@ -6,6 +6,9 @@ type: Log
 
 ## 2026-12-29
 
+- **12:09 — REFERENCE PHASE** — factory run finished; delegate gate check passed ([summary](./phase-08-reference/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
+- **12:09 — REFERENCE PHASE subagent** — reference pass · model: balanced → sonnet (project config)
+- **12:06 — REFERENCE PHASE** — continue
 - **11:49 — CLOSE-OUT → REFERENCE** — delegate gate check passed ([summary](./phase-06-close-out/summary.md#delegate-gate-check)) · mode: factory (--mode factory)
 - **11:49 — CLOSE-OUT PHASE** — record repaired: the reach of DD-9 is binding (B-6); its placeholder ADR is written
 - **11:40 — RETROSPECTIVE → CLOSE-OUT** — delegate gate check passed ([summary](./phase-07-retrospective/summary.md#delegate-gate-check)) · mode: factory (--mode factory)

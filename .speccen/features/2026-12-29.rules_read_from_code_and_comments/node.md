@@ -12,6 +12,7 @@ produced: []
 builds-on: [2026-12-20.behaviour_ontology_navigation, 2026-12-20.components_behaviour, 2026-12-19.components_domain]
 specification: ./specification.html
 tests: ./test-register.md
+reference: ./reference.html
 ---
 
 # Rules read from code and comments
@@ -31,6 +32,7 @@ tests: ./test-register.md
 | Related | |
 | --- | --- |
 | **Specification** | [specification.html](./specification.html) — intent |
+| **Reference** | [reference.html](./reference.html) — outcome |
 | **Tests** | [test-register.md](./test-register.md) — every test, its class and its runs |
 | **Builds on** | [2026-12-20.behaviour_ontology_navigation](../2026-12-20.behaviour_ontology_navigation/node.md) — the anchors and links between the views |
 | **Builds on** | [2026-12-20.components_behaviour](../2026-12-20.components_behaviour/node.md) — the behaviour layer whose rules a read rule can name |

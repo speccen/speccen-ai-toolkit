@@ -8,7 +8,7 @@ description: The complete specification — rules in plain English with a checke
 <a id="phase-top"></a>
 # Rules read from code and comments — Specification
 
-[Node](./node.md)
+[Node](./node.md) · [Reference](./reference.md)
 
 ---
 
