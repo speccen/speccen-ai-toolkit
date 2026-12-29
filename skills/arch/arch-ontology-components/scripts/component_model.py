@@ -701,6 +701,30 @@ def _prov(p):
     return p or "—"
 
 
+def attention(model):
+    """What needs attention, one Markdown list item for each point; the start page counts them."""
+    notes = []
+    for x in model["components"]:
+        if x["role"] == UNCLASSIFIED:
+            notes.append(f"- Unclassified: [`{x['name']}`](components/{x['name']}.md) (`{x['file']}:{x['line']}`) — no taxonomy rule matches; "
+                         "classify it in `classification.json`.")
+    for k in model["calls"]:
+        if k["allowed"] is False:
+            notes.append(f"- Call the taxonomy does not allow: `{k['from']}` → `{k['to']}` (`{k['file']}:{k['line']}`).")
+    for u in model["unresolved"]:
+        notes.append(f"- Unresolved call: `{u['from']}` → `{u['type']}.{u['member']}` — {u['reason']} (`{u['file']}:{u['line']}`).")
+    for m in model.get("models", []):
+        if m["entity"] and m.get("match") == "unmatched":
+            notes.append(f"- Entity without a table: [`{m['name']}`]({_model_href(model, m['name'], 0)}) → `{m.get('schema')}.{m.get('table')}` is not in `schema.json`.")
+    for g in model.get("mapping_gaps", []):
+        notes.append(f"- Table not known: `{g['entity']}` has no data link — {g['reason']} (`{g['file']}:{g['line']}`).")
+    for s in model["stale_certifications"]:
+        notes.append(f"- Stale certification: `{s}` is in `certified.json` but no longer in the code.")
+    if model.get("configuration_values_left_out"):
+        notes.append(f"- {model['configuration_values_left_out']}")
+    return notes
+
+
 def summary_page(model):
     c = model["counts"]
     lines = _front(type="Summary", kind="codebase", codebase=model["codebase"], taxonomy=model["taxonomy"],
@@ -777,25 +801,7 @@ def summary_page(model):
                 lines.append(f"| [`{m['name']}`]({_model_href(model, m['name'], 0)}) | {m['kind']} | {count} | {ex} | {where} | `{m['file']}:{m['line']}` |")
             lines.append("")
     lines += ["## Needs attention", ""]
-    notes = []
-    for x in model["components"]:
-        if x["role"] == UNCLASSIFIED:
-            notes.append(f"- Unclassified: [`{x['name']}`](components/{x['name']}.md) (`{x['file']}:{x['line']}`) — no taxonomy rule matches; "
-                         "classify it in `classification.json`.")
-    for k in model["calls"]:
-        if k["allowed"] is False:
-            notes.append(f"- Call the taxonomy does not allow: `{k['from']}` → `{k['to']}` (`{k['file']}:{k['line']}`).")
-    for u in model["unresolved"]:
-        notes.append(f"- Unresolved call: `{u['from']}` → `{u['type']}.{u['member']}` — {u['reason']} (`{u['file']}:{u['line']}`).")
-    for m in model.get("models", []):
-        if m["entity"] and m.get("match") == "unmatched":
-            notes.append(f"- Entity without a table: [`{m['name']}`]({_model_href(model, m['name'], 0)}) → `{m.get('schema')}.{m.get('table')}` is not in `schema.json`.")
-    for g in model.get("mapping_gaps", []):
-        notes.append(f"- Table not known: `{g['entity']}` has no data link — {g['reason']} (`{g['file']}:{g['line']}`).")
-    for s in model["stale_certifications"]:
-        notes.append(f"- Stale certification: `{s}` is in `certified.json` but no longer in the code.")
-    if model.get("configuration_values_left_out"):
-        notes.append(f"- {model['configuration_values_left_out']}")
+    notes = attention(model)
     lines += (notes or ["Nothing."]) + [""]
     if model["config_keys"]:
         lines += ["## Configuration keys", "", "Key names only; values are never recorded.", "",

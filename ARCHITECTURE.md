@@ -368,6 +368,7 @@ Markdown version next to it.
 | The shared rule model of every rule layer | `skills/arch/rule-model.md`; `skills/arch/rule_model.py` |
 | The rule DSL — statements, conditions in CEL, the checker, the writer, the path to a C# statement | `skills/arch/rule-dsl.md`; `skills/arch/rule_dsl.py`; `skills/arch/rule_dsl_text.py`; `skills/arch/csharp_path.py` |
 | The ontology's index, shared by every layer | `skills/arch/ontology_index.py` |
+| The architecture start page for people, over all layers: search, where to find what, needs attention | `skills/arch/render_start_page.py`; design in `skills/arch/start-page/` |
 | Probing a data store for missing data (approved, aggregate-only queries) | `skills/arch/arch-data-probe/SKILL.md`; plan format in `skills/arch/arch-data-probe/references/PLAN.md` |
 
 ---
