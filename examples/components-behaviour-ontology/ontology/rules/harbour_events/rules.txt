@@ -1,5 +1,5 @@
 ## Booking of seats
-rule | A booking has at most 10 seats. | examples/components-ontology/src/Managers/BookingManager.cs ~ request.Quantity > 10 | rule: reject:BookingManager.Book#7f171a30
+rule | A booking has at most 10 seats. | examples/components-ontology/src/Managers/BookingManager.cs ~ request.Quantity > 10) | rule: reject:BookingManager.Book#7f171a30
 rule | Each seat costs 25. The type of the ticket does not change the price. | examples/components-ontology/src/Engines/PricingEngine.cs ~ quantity * 25m
 rule | When no seat is left, the system cancels the new booking and gives the error to the caller. | examples/components-ontology/src/Managers/BookingManager.cs ~ catch (NoSeatsLeftException) >> _bookings.Cancel(booking.Id) | rule: sequence:BookingManager.Book@catch#93feee0a
 rule | Only a booking with a price above zero gets an invoice. | examples/components-ontology/src/Managers/BookingManager.cs ~ _billing.Invoice(booking.Id) << price > 0 | rule: gate:BookingManager.Book->BillingManager.Invoice#2425a422

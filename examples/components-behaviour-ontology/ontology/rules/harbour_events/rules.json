@@ -24,7 +24,7 @@
    "provenance": "inferred",
    "rule_id": "reject:BookingManager.Book#7f171a30",
    "proof": {
-    "proof": "examples/components-ontology/src/Managers/BookingManager.cs ~ request.Quantity > 10",
+    "proof": "examples/components-ontology/src/Managers/BookingManager.cs ~ request.Quantity > 10)",
     "path": "examples/components-ontology/src/Managers/BookingManager.cs",
     "line": 34,
     "gone": null
