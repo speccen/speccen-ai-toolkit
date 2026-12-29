@@ -50,7 +50,7 @@ comply ([FR-3 to FR-5](../decisions.md#fr-3)). The kind of request stays: featur
 | 03/3 | How does the start page show rules and differences? | — | an anchor in the search item; a table with a filter | delegate: as proposed — basis: see the decision — [DD-5](../decisions.md#dd-5) |
 | 03/4 | Which format do the read rules have? | — | binding — record as ADR: a format of its own | delegate: as proposed — basis: see the decision — [DD-6](../decisions.md#dd-6) — ADR 2026-12-29.format_of_read_rules |
 | 03/5 | Where does the sample live? | — | in the sample with all layers | delegate: as proposed — basis: see the decision — [DD-7](../decisions.md#dd-7) |
-| 03/6 | Do the other views link back? | — | no | delegate: as proposed — basis: see the decision — [DD-8](../decisions.md#dd-8) |
+| 03/6 | Do the other views link back? | — | one link under "Other layers" (corrected in Phase 04, see the decision) | delegate: as proposed — basis: see the decision — [DD-8](../decisions.md#dd-8) |
 | 03/7 | What happens with a configuration value in `rules.txt`? | — | refuse, exit code 4, name the line | delegate: as proposed — basis: see the decision — [DD-9](../decisions.md#dd-9) |
 
 <a id="open-items"></a>
@@ -71,5 +71,5 @@ comply ([FR-3 to FR-5](../decisions.md#fr-3)). The kind of request stays: featur
 <a id="outcome"></a>
 ## Outcome
 
-`proof.py` finds the nearest line from an anchor. The layer has its own format, links to the other layers, and is found through the index and the
+`proof.py` finds the nearest line from an anchor. The layer has its own format, links to the other layers and back, and is found through the index and the
 start page. Definition of Ready satisfied. All criteria met.

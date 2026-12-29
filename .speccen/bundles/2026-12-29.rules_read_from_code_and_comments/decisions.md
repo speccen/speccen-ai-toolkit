@@ -137,9 +137,9 @@ description: Delegated decisions and fence records — review, adopt or override
 | **When** | 2026-12-29 10:10 UTC |
 | **Question** | Do the views of the other layers link back to the new view? |
 | **Interview question** | `03/6` (O-7) |
-| **Decision** | Decided under delegation (factory): no. The new view links to the views of the components, domain and behaviour layers. The way to the new view is the index and the start page. So a new rule never makes another layer old |
-| **Basis** | brief, "Limits": the outputs of the other layers stay the same |
-| **Alternatives** | a link in the domain and behaviour view: both must be built again after the first `rules.txt` |
+| **Decision** | Decided under delegation (factory), corrected in Phase 04: yes. `view_targets` knows the layer `rules`, and the domain and behaviour views name it under "Other layers" when its view exists, as they do for each other. No rule of another layer gets a link to a read rule. Without a rules layer, no output changes |
+| **Basis** | brief, "What to deliver" 3: "in the view links of `ontology_links.py`"; "Limits": the outputs stay the same "except for the index and the links between the layers" |
+| **Alternatives** | no link back, the first answer in Phase 03: it goes against the brief |
 | **Materiality** | not material |
 | **Reach** | `local` |
 | **ADR** | none — local |

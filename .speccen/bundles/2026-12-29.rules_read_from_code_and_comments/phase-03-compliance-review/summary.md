@@ -14,7 +14,7 @@ description: Seven decisions, three binding placeholders, two exceptions that th
 
 **Work completed:** seven questions answered under delegation (factory); five fence records written.
 
-**Outcome:** a layer with its own format and links in one direction; Definition of Ready satisfied → [full detail](./phase.md#outcome)
+**Outcome:** a layer with its own format, linked with the other layers; Definition of Ready satisfied → [full detail](./phase.md#outcome)
 
 **ADRs in scope:** 12 → [table](./phase.md#adrs)
 **Binding ADRs:** 3 raised in this phase, all pending → [table](./phase.md#adrs)

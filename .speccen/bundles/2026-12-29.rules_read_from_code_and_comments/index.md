@@ -44,6 +44,17 @@ type: Index
 | [phase](./phase-03-compliance-review/phase.md) | Phase | COMPLETE | Seven decisions, three binding placeholders; two standing decisions get a recorded exception that the brief of the Architect asks for |
 | [summary](./phase-03-compliance-review/summary.md) | Summary | COMPLETE | Seven decisions, three binding placeholders, two exceptions that the brief asks for; ready for the specification |
 
+### Phase 04 — Specification
+
+| File | Type | Status | Description |
+|---|---|---|---|
+| [phase](./phase-04-specification/phase.md) | Phase | COMPLETE | Five-phase plan — tests, proof, layer, index and start page, skill and example; 8 requirements, 8 proof-1 tests at level standard |
+| [summary](./phase-04-specification/summary.md) | Summary | COMPLETE | Five-phase plan, 8 requirements, 8 proof-1 tests at level standard; no new placeholder |
+| [doc-executive](./phase-04-specification/doc-executive.md) | Doc (executive) | COMPLETE | Intent — the rules of an old system in plain English, with a proof for each rule |
+| [doc-business](./phase-04-specification/doc-business.md) | Doc (business) | COMPLETE | Intent — search a rule in plain English and open the code that proves it |
+| [specification.html](./phase-04-specification/specification.html) | HTML | — | — |
+| [specification](./phase-04-specification/specification.md) | Phase | COMPLETE | The complete specification — rules in plain English with a checked proof, 8 requirements |
+
 ## Files
 
 | File |
