@@ -1,0 +1,16 @@
+## Booking of seats
+rule | A booking has at most 10 seats. | examples/components-ontology/src/Managers/BookingManager.cs ~ request.Quantity > 10) | rule: reject:BookingManager.Book#7f171a30
+rule | Each seat costs 25. The type of the ticket does not change the price. | examples/components-ontology/src/Engines/PricingEngine.cs ~ quantity * 25m
+rule | When no seat is left, the system cancels the new booking and gives the error to the caller. | examples/components-ontology/src/Managers/BookingManager.cs ~ catch (NoSeatsLeftException) >> _bookings.Cancel(booking.Id) | rule: sequence:BookingManager.Book@catch#93feee0a
+rule | Only a booking with a price above zero gets an invoice. | examples/components-ontology/src/Managers/BookingManager.cs ~ _billing.Invoice(booking.Id) << price > 0 | rule: gate:BookingManager.Book->BillingManager.Invoice#2425a422
+rule | A cancelled booking stays in the database with the status "cancelled". | examples/components-ontology/src/Access/BookingAccess.cs ~ public async Task Cancel >> StatusCode = "cancelled" | rule: transition:Booking.StatusCode->cancelled@BookingAccess.Cancel
+diff | HE-3 | A cancelled booking is not removed | comment | The method removes the booking | The method changes the status only | None for a user. A developer can think that the row is gone. | examples/components-ontology/src/Access/BookingAccess.cs ~ // removes the booking | examples/components-ontology/src/Access/BookingAccess.cs ~ public async Task Cancel >> StatusCode = "cancelled"
+diff | HE-4 | Nobody can join the waitlist | unused | The booking operations are book, cancel and join the waitlist | No controller and no other class calls JoinWaitlist | A user cannot join a waitlist. Not checked: an application in another repository. | examples/components-ontology/src/Managers/BookingManager.cs ~ Owns the booking operations | examples/components-ontology/src/Managers/BookingManager.cs ~ public Task JoinWaitlist
+
+## Notice to the caterer
+rule | An order of meals stays valid when the notice to the caterer fails. The system writes a warning in its log. | examples/components-ontology/src/Managers/CateringManager.cs ~ SendCateringNotice(order.EventId) >> _logger.LogWarning | rule: failure:CateringManager.Order->MailAccess.SendCateringNotice@exception#91fe0980
+diff | HE-1 | The mail service has no base address | code | The base address comes from the setting Mail:BaseUrl | No code reads this setting, and the registration of the client sets no address | Probably no mail is sent, and a user sees no error. Not checked: code outside this repository that sets the address. | examples/components-ontology/src/Access/MailAccess.cs ~ base address comes from configuration | examples/components-ontology/src/Program.cs ~ AddHttpClient<IMailAccess, MailAccess>() | issue: HARBOUR-12
+
+## Check-in at the door
+rule | The system writes a check-in for a booking and a session. It does not check if the booking is cancelled. | examples/components-ontology/src/Managers/CheckInManager.cs ~ _bookings.RecordCheckIn(bookingId, sessionId)
+closed | HE-2 | The comment about the opening time of the door was corrected.

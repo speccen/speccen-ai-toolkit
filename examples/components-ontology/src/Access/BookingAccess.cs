@@ -35,7 +35,7 @@ public class BookingAccess : IBookingAccess
     public async Task Cancel(long bookingId)
     {
         var booking = await _db.Bookings.FindAsync(bookingId);
-        booking!.StatusCode = "cancelled";
+        booking!.StatusCode = "cancelled"; // removes the booking
         await _db.SaveChangesAsync();
     }
 

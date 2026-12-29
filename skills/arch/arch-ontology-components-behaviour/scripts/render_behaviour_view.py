@@ -280,7 +280,7 @@ def render(model, targets=None):
     toc = ["<a href='#index'>Operation index</a>", "<a href='#operations'>Operations</a>"] + [f"<a href='#{k}'>{_e(t)}</a>" for k, t in kinds]
     if model["needs_attention"]:
         toc.append("<a href='#attention'>Needs attention</a>")
-    layers = [(n, l) for n, l in (("Components", "components"), ("Domain", "domain"), ("Data store", "data-store")) if l in ctx.targets]
+    layers = [(n, l) for n, l in (("Components", "components"), ("Domain", "domain"), ("Data store", "data-store"), ("Rules", "rules")) if l in ctx.targets]
     other = (" · Other layers: " + " · ".join(f"<a href=\"{_e(ctx.targets[l])}\">{n}</a>" for n, l in layers)) if layers else ""
     parts = ["<header class='top'>",
              f"<div class='eyebrow'>speccen · system ontology · behaviour layer · {_e(model['codebase'])}</div>",

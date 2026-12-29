@@ -186,7 +186,7 @@ def render(model, targets=None):
     facts += [f"<span class='fact'><b>{c.get(k, 0)}</b> {_e(t.lower())}</span>" for k, t in kinds]
     facts.append(f"<span class='fact'><b>{len(model['needs_attention'])}</b> need attention</span>")
     toc = ["<a href='#entities'>Entities</a>", "<a href='#lifecycles'>Lifecycles</a>"] + [f"<a href='#{k}'>{_e(t)}</a>" for k, t in kinds]
-    layers = [(n, l) for n, l in (("Components", "components"), ("Behaviour", "behaviour"), ("Data store", "data-store")) if l in targets]
+    layers = [(n, l) for n, l in (("Components", "components"), ("Behaviour", "behaviour"), ("Data store", "data-store"), ("Rules", "rules")) if l in targets]
     if layers:
         toc.append(" · Other layers: " + " · ".join(f"<a href=\"{_e(targets[l])}\">{n}</a>" for n, l in layers))
     if model["needs_attention"]:

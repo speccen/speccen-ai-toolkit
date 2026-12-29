@@ -6,13 +6,17 @@ description: The shared rule model of the system ontology — one record format 
 
 # The shared rule model
 
-Every business rule in the system ontology is one record in format `speccen.ontology.rules/1`.
+Every business rule that a scan finds is one record in format `speccen.ontology.rules/1`.
 `rule_model.py`, next to this file, builds and validates the records. Every rule skill loads it by
 path, so all rule layers write the same shape:
 
 - `arch-ontology-components-domain`: the state family, written to `domain/<codebase>/domain.json`;
 - `arch-ontology-components-behaviour`: the integration family, written to
   `behaviour/<codebase>/behaviour.json`.
+
+The rules layer (`arch-ontology-rules-reading`) does not use this record. An agent reads these rules from code and comments, and many of them
+span more than one kind. They have a format of their own, `speccen.ontology.rules-reading/1`, and can point to a rule of this
+model with `rule_id`.
 
 ## Families and kinds
 

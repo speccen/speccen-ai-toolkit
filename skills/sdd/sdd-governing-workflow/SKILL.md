@@ -1108,6 +1108,12 @@ reads its operation pages through [`references/system-ontology.md`](references/s
 when the work touches a call between components, a condition around a call, a validator or an
 event handler.
 
+The **rules layer** (`arch-ontology-rules-reading`) holds what an agent read in the code and its
+comments: the business rules in plain English, each with a proof, and the places where a comment
+and the code disagree. A phase reads its `rules.md` through
+[`references/system-ontology.md`](references/system-ontology.md) for the subject of the work; each
+rule is `inferred`, so the line of its proof is checked before a finding rests on it.
+
 **Data probes** (`arch-data-probe`) answer "which data is missing?" with approved,
 aggregate-only queries, and record hypotheses, counts and conclusions in
 `.speccen/diagnostics/<id>/probe.md`. Only the person starts one. A phase may cite a probe

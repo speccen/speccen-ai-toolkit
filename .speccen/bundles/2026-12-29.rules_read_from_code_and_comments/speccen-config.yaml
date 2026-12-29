@@ -1,0 +1,4 @@
+# This bundle's overrides of .speccen/speccen-config.yaml — committed. Set only what differs.
+version: 6                   # the template version this file was written under
+mode: factory                # from --mode factory — kept for the whole run
+tests: standard              # the project's level; a factory run reads the project file only
