@@ -35,6 +35,11 @@ reason) or `certified` (confirmed by a person).
   component calls the next — and what needs attention; `operations/<Component>.<Operation>.md` explains one operation:
   its steps, the rules that trigger them, the conditions and constraints, and the domain rules and
   data-store constraints in play, each with its provenance.
+- **Rules read from code and comments:** an agent read the code and its comments, and wrote the business rules in plain
+  English, each with a proof: a file and a text in it. A codebase's `rules.md` lists first the differences, the places where a
+  comment or a name says something else than the code does, and then the rules by subject. Each rule is `inferred`. The mark
+  "check again" says that the text of a proof is gone. For scripts: `rules.json` (format `speccen.ontology.rules-reading/1`).
+  `rules.txt` is the agent's file; build the pages again with `/speccen:arch-ontology-rules-reading`.
 - **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`), `components.json`
   (format `speccen.ontology.components/1`), `domain.json` (format `speccen.ontology.domain/1`) or
   `behaviour.json` (format `speccen.ontology.behaviour/1`).
@@ -72,3 +77,9 @@ reason) or `certified` (confirmed by a person).
 | Codebase | Operations | Rules | Gates | Routes | Rejects | Sequences | Derived | Failures | Permissions | Needs attention | Files |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | [`harbour_events`](behaviour/harbour_events/summary.md) | 16 | 35 | 1 | 0 | 9 | 2 | 12 | 7 | 4 | 4 | [summary](behaviour/harbour_events/summary.md) · [operations](behaviour/harbour_events/operations/) · [behaviour.json](behaviour/harbour_events/behaviour.json) · [view](behaviour/harbour_events/view.html) |
+
+## Rules read from code and comments
+
+| Codebase | Subjects | Rules | Differences | Check again | Files |
+|---|---:|---:|---:|---:|---|
+| [`harbour_events`](rules/harbour_events/rules.md) | 3 | 7 | 3 | 0 | [rules](rules/harbour_events/rules.md) · [rules.json](rules/harbour_events/rules.json) · [view](rules/harbour_events/view.html) |

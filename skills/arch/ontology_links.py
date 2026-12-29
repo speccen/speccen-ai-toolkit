@@ -6,7 +6,8 @@
     view_targets(onto, codebase, data_store) -> {layer: relative path of its view.html}, only views that exist
     store_tables(onto, data_store)           -> the "schema.table" names the data store's schema.json holds
 
-Keys: c= component, o= operation, m= model, t= table (the JavaScript viewers' deep links), e= entity, r= rule.
+Keys: c= component, o= operation, m= model, t= table (the JavaScript viewers' deep links), e= entity, r= rule,
+d= difference between a comment and the code.
 Standard library only.
 """
 
@@ -14,7 +15,7 @@ import json
 import pathlib
 import urllib.parse
 
-LAYERS = ("components", "data-store", "domain", "behaviour")
+LAYERS = ("components", "data-store", "domain", "behaviour", "rules")
 
 
 def anchor(key, element_id):
@@ -31,7 +32,8 @@ def view_targets(onto, codebase, data_store):
     """The views of the other layers that exist on disk, as paths relative to a layer folder
     (<onto>/<layer>/<name>/): a link is written only to a view that exists."""
     onto = pathlib.Path(onto)
-    candidates = {"components": ("components", codebase), "domain": ("domain", codebase), "behaviour": ("behaviour", codebase)}
+    candidates = {"components": ("components", codebase), "domain": ("domain", codebase), "behaviour": ("behaviour", codebase),
+                  "rules": ("rules", codebase)}
     if data_store:
         candidates["data-store"] = ("data-stores", data_store)
     out = {}

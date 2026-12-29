@@ -54,7 +54,8 @@ class Fail(Exception):
 
 
 # --- the layers: what each one counts, what needs attention, and what a search finds in it ---
-# A search item is (kind, key, name). The key is the anchor of the view (ontology_links.py), or "" when the view has none.
+# A search item is (kind, key, name), or (kind, key, name, id) when the name is not the id of the element. The key and the id are the
+# anchor of the view (ontology_links.py); the key is "" when the view has none.
 
 def _static_ids(unit):
     """The anchors of a view that is plain HTML."""
@@ -83,6 +84,11 @@ def _behaviour_items(doc, unit):
     return out + [("rule", "r" if f"r={r['id']}" in ids else "", r["id"]) for r in doc["rules"]]
 
 
+def _rules_items(doc, unit):
+    return ([("rule", "r", r["text"], r["id"]) for r in doc["rules"]]
+            + [("difference", "d", f"{d['key']} {d['title']}", d["key"]) for d in doc["differences"]])
+
+
 # In the order of the page. When two layers of one codebase have the same operation or entity, the search shows the one of the
 # layer with the highest `depth`: it explains more.
 LAYERS = (
@@ -98,8 +104,12 @@ LAYERS = (
     {"name": "Behaviour", "folder": "behaviour", "file": "behaviour.json", "format": INDEX.BEHAVIOUR_FORMAT, "unit": "codebase", "depth": 3,
      "question": "What happens when an operation runs, and which rules control it?", "counts": ("operations", "rules", "permission"),
      "attention": lambda doc: len(doc["needs_attention"]), "items": _behaviour_items},
+    {"name": "Rules", "folder": "rules", "file": "rules.json", "format": INDEX.RULES_FORMAT, "unit": "codebase", "depth": 4,
+     "question": "Which business rules does the code have, in plain English, and where does a comment say something else?",
+     "counts": ("subjects", "rules", "differences"), "attention": lambda doc: len(doc["differences"]) + sum(bool(r["proof"]["gone"]) for r in doc["rules"]),
+     "items": _rules_items, "differences": lambda doc: [(d["key"], d["title"], d["conclusion"], d["issue"]) for d in doc["differences"]]},
 )
-READING_ORDER = ("Components", "Data store", "Domain", "Behaviour")
+READING_ORDER = ("Components", "Data store", "Domain", "Behaviour", "Rules")
 COUNT_NAMES = {"foreign_keys": "foreign keys", "lifecycle": "lifecycles", "invariant": "invariants", "permission": "permissions"}
 
 
@@ -125,15 +135,17 @@ def read_units(arch):
             if not isinstance(doc, dict) or doc.get("format") != layer["format"]:
                 raise Fail(f"{path} does not have the format {layer['format']}; build this layer again with this version of the toolkit")
             folder, base = path.parent, _url(f"ontology/{layer['folder']}/{path.parent.name}")
-            files = {n: f"{base}/{n}" for n in ("summary.md", "view.html") if (folder / n).is_file()}
-            unit = {"layer": layer, "name": str(doc.get(layer["unit"]) or folder.name), "summary": files.get("summary.md"),
-                    "view": files.get("view.html"), "page": files.get("view.html") or files.get("summary.md") or _url(f"ontology/{layer['folder']}/{folder.name}/{layer['file']}"),
+            files = {n: f"{base}/{n}" for n in ("summary.md", "rules.md", "view.html") if (folder / n).is_file()}
+            summary = files.get("summary.md") or files.get("rules.md")
+            unit = {"layer": layer, "name": str(doc.get(layer["unit"]) or folder.name), "summary": summary,
+                    "view": files.get("view.html"), "page": files.get("view.html") or summary or _url(f"ontology/{layer['folder']}/{folder.name}/{layer['file']}"),
                     "view_text": lambda f=folder: (f / "view.html").read_text(encoding="utf-8") if (f / "view.html").is_file() else ""}
             try:
                 counts = doc["counts"]
                 unit["counts"] = ", ".join(_count(counts.get(k, 0), COUNT_NAMES.get(k, k)) for k in layer["counts"])
                 unit["attention"] = layer["attention"](doc)
-                unit["items"] = [(kind, key if unit["view"] else "", name) for kind, key, name in layer["items"](doc, unit)]
+                unit["items"] = [(kind, key if unit["view"] else "", name, *own) for kind, key, name, *own in layer["items"](doc, unit)]
+                unit["differences"] = layer["differences"](doc) if "differences" in layer else []
             except (KeyError, TypeError, AttributeError) as e:
                 raise Fail(f"{path} is not complete ({type(e).__name__}: {e}); build this layer again")
             units.append(unit)
@@ -226,13 +238,13 @@ def reading_order(units, team):
 def search_data(units):
     best = {}
     for i, u in enumerate(units):
-        for kind, key, name in u["items"]:
-            where = (kind, name, u["name"] if u["layer"]["unit"] == "codebase" else (i,))
+        for kind, key, name, *own in u["items"]:
+            where = (kind, name, *own, u["name"] if u["layer"]["unit"] == "codebase" else (i,))
             if where not in best or u["layer"]["depth"] > units[best[where][2]]["layer"]["depth"]:
-                best[where] = (name, kind, i, key)
+                best[where] = (name, kind, i, key, *own)
     kinds = sorted({x[1] for x in best.values()})
     return {"kinds": kinds, "units": [{"layer": u["layer"]["name"], "name": u["name"], "view": u["page"]} for u in units],
-            "items": [[name, kinds.index(kind), i, key] for name, kind, i, key in sorted(best.values())]}
+            "items": [[name, kinds.index(kind), i, key, *own] for name, kind, i, key, *own in sorted(best.values())]}
 
 
 # --- index.html ---
@@ -255,6 +267,22 @@ def _section(anchor, title, body):
     return f'<section id="{anchor}"><h2>{_e(title)}</h2>\n{body}\n</section>'
 
 
+def _differences(units):
+    """The list of all differences, with a filter on conclusion that shows only when the script runs."""
+    found = sorted(((u, *d) for u in units for d in u["differences"]), key=lambda d: d[3])  # "code" first: a probable bug
+    if not found:
+        return ""
+    heads = ("Key", "Difference", "Conclusion", "Codebase", "Issue")
+    rows = "\n".join(f'<tr data-conclusion="{_e(conclusion)}">' + "".join(f'<td data-label="{h}">{c}</td>' for h, c in zip(heads, (
+        _a(u["page"] + (f"#d={urllib.parse.quote(key, safe='')}" if u["view"] else ""), key), _e(title), f'<span class="conclusion {_e(conclusion)}">{_e(conclusion)}</span>',
+        _e(u["name"]), _e(issue or "—")))) + "</tr>" for u, key, title, conclusion, issue in found)
+    counts = [(k, sum(d[3] == k for d in found)) for k in sorted({d[3] for d in found})]
+    options = f'<option value="">all ({len(found)})</option>' + "".join(f'<option value="{_e(k)}">{_e(k)} ({n})</option>' for k, n in counts)
+    return (f'\n<h3>Differences between comments and code</h3>\n<p id="filter" class="note" hidden><label for="conclusion">Conclusion</label> <select id="conclusion">{options}</select></p>\n'
+            f'<p class="note"><b>code</b>: the code is probably wrong. <b>comment</b>: the comment is wrong or old. <b>unused</b>: the code is not used.</p>\n'
+            f'<div class="scroll"><table id="differences" aria-label="Differences"><thead><tr>{"".join(f"<th scope=col>{h}</th>" for h in heads)}</tr></thead>\n<tbody>\n{rows}\n</tbody></table></div>')
+
+
 def render_html(units, team, progress, commit, data_script):
     order = "\n".join(f"<li>{_a(href, label)}</li>" for label, _, href in reading_order(units, team))
     asked = [(_e(q), "<br>".join(_a(href, label if u else "Open") for label, u, href in links)) for q, links in questions(units, team)]
@@ -267,7 +295,7 @@ def render_html(units, team, progress, commit, data_script):
                  + _table("Questions and pages", ("Question", "Page"), asked)),
         _section("layers", "The layers", _table("The layers", ("Layer", "Codebase or data store", "Content", "Open", "Status"), layers)
                  + f'\n<p class="note">This page was built at commit <code>{_e(commit)}</code>. The status <i>{NOT_KNOWN}</i> means: nobody checked if the source changed after the layer was built.</p>'),
-        _section("attention", "Needs attention", _table("Needs attention", ("Layer", "Codebase or data store", "To look at"), points)),
+        _section("attention", "Needs attention", _table("Needs attention", ("Layer", "Codebase or data store", "To look at"), points) + _differences(units)),
     ]
     if progress:
         parts.append(_section("progress", "Progress", _table("Progress", ("Subject", "Layer", "Codebase", "State", "Reason"), [

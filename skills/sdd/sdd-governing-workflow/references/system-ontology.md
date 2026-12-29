@@ -10,11 +10,12 @@
 ## What it is
 
 The system ontology is a set of plain files with facts about the system, derived from a source of
-truth by the `arch-ontology-*` skills. It has four layers today — the data stores, from
+truth by the `arch-ontology-*` skills. It has five layers today — the data stores, from
 `arch-ontology-data-store`; the components layer of the codebases, from `arch-ontology-components`;
-the domain layer, the state rules of a codebase, from `arch-ontology-components-domain`; and the
+the domain layer, the state rules of a codebase, from `arch-ontology-components-domain`; the
 behaviour layer, the integration rules that drive how components call each other, from
-`arch-ontology-components-behaviour` — and a business capability layer is planned on top:
+`arch-ontology-components-behaviour`; and the rules layer, the rules in plain English that an agent read from
+code and comments, from `arch-ontology-rules-reading` — and a business capability layer is planned on top:
 
 ```
 .speccen/architecture/ontology/
@@ -54,9 +55,15 @@ behaviour layer, the integration rules that drive how components call each other
     ├── behaviour.json                    the full model, for scripts (rules in speccen.ontology.rules/1)
     ├── view.html                         operation cards with sequence diagrams, for people — never read by a phase
     └── certified.json, proposals.json    the person's confirmations and the agent's proposals
+└── rules/<codebase>/
+    ├── rules.md                          the differences between comments and code, then the rules by subject,
+    │                                     each with the file and line of its proof
+    ├── rules.json                        the same, for scripts (format speccen.ontology.rules-reading/1)
+    ├── view.html                         the same for people — never read by a phase
+    └── rules.txt                         what the agent wrote; the source of the other files
 ```
 
-**Rules.** Every business rule is one record in the shared rule format
+**Rules.** Every business rule of the domain and behaviour layers is one record in the shared rule format
 (`skills/arch/rule-model.md`). It has a stable id built from what it governs, for example
 `transition:Order.Status->Submitted@OrderAccess.Submit`. It also has a kind and its enforcement
 points: `file:line` in code, or a table and constraint in the database. A rule's **statement** is an
@@ -142,6 +149,14 @@ For the behaviour layer:
    validator or an event handler.
 3. `behaviour.json` only for a question across many operations.
 
+For the rules layer:
+
+1. The codebase's `rules.md`: search it for the subject of the work. Read the differences of that subject first: a comment that
+   disagrees with the code can mislead the analysis.
+2. Each rule and difference is `inferred`: an agent read the code, and nobody ran the application. Open the line of the proof before
+   a finding rests on it. The mark "check again" says that the proof is gone; treat such a rule as not known.
+3. The scope is only the subjects that the page names. A subject that is not there was not read; it does not mean that it has no rule.
+
 Searches over the ontology may run as search units ([subagent-execution.md](subagent-execution.md)
 → Search), like searches over the code.
 
@@ -198,7 +213,9 @@ or, for a component link, with its id and provenance:
 or, for a state rule, with its rule id and provenance:
 `ontology: domain/<codebase>/entities/Order.md — transition:Order.Status->Submitted@OrderAccess.Submit (declared, Access/OrderAccess.cs:29)`,
 or, for an integration rule, with its rule id and provenance:
-`ontology: behaviour/<codebase>/operations/OrderManager.Place.md — gate:OrderManager.Place->ReviewAccess.Flag#7271d49c (declared, Managers/OrderManager.cs:50)`.
+`ontology: behaviour/<codebase>/operations/OrderManager.Place.md — gate:OrderManager.Place->ReviewAccess.Flag#7271d49c (declared, Managers/OrderManager.cs:50)`,
+or, for a rule or a difference that an agent read, with its id or key:
+`ontology: rules/<codebase>/rules.md — R-12 (inferred, src/Managers/OrderManager.cs:50)`.
 Quote only the rows the finding needs; never copy whole pages or `schema.json` into the bundle.
 
 ## When the work changes a data store
@@ -214,7 +231,8 @@ guarded, saved, filtered or raised as an event, Phase 06 reports the domain laye
 (`/speccen:arch-ontology-components-domain`). When the change alters a call between components, a
 condition or guard clause around a call, a validator, a `catch` or `finally` block around a call, or
 an event handler, Phase 06 reports the behaviour layer as stale
-(`/speccen:arch-ontology-components-behaviour`). No phase regenerates any of them.
+(`/speccen:arch-ontology-components-behaviour`). When the change alters a rule, a comment or a file that a proof of the rules layer
+names, Phase 06 reports the rules layer as stale (`/speccen:arch-ontology-rules-reading`). No phase regenerates any of them.
 
 ## When it is missing or incomplete
 

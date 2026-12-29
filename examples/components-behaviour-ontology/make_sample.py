@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the sample system ontology with all four layers for the invented harbour_events system.
+"""Build the sample system ontology with all five layers for the invented harbour_events system.
 
     python -I examples/components-behaviour-ontology/make_sample.py
 
@@ -11,10 +11,12 @@ write into .speccen/architecture/ontology/:
   behaviour/harbour_events/            with arch-ontology-components-behaviour's own code: the integration rules
                                        and one page per operation, with the agent's STE statements from
                                        ./proposals.json (copied there, as a real run keeps it)
-  domain/harbour_events/               written again after the behaviour layer, so its operations link to the behaviour view
-  index.md                             all four layers
+  rules/harbour_events/                with arch-ontology-rules-reading's own code, from ./rules.txt (copied there): the rules
+                                       in plain English, and the places where a comment and the code disagree
+  domain/, behaviour/                  written again at the end, so they link to the views that came after them
+  index.md                             all five layers
 
-Rerun it after a change to any of the four skills' page writers or views, to the rule model, or to
+Rerun it after a change to any of the five skills' page writers or views, to the rule model, or to
 ../components-ontology/src/; tests/arch-ontology checks that the committed output is current.
 """
 
@@ -39,7 +41,7 @@ def load(path, name):
 
 
 def build(out):
-    """Write the four-layer sample ontology under `out` and return the behaviour folder."""
+    """Write the five-layer sample ontology under `out` and return the behaviour folder."""
     out = pathlib.Path(out)
     domain = load(ROOT / "examples" / "components-domain-ontology" / "make_sample.py", "domain_sample")
     scan = load(SCRIPTS / "scan_behaviour.py", "scan_behaviour_sample")
@@ -56,7 +58,12 @@ def build(out):
                             components_sha256=hashlib.sha256(comp_raw).hexdigest(), domain_sha256=hashlib.sha256(dom_raw).hexdigest())
     model["codebase"] = CODEBASE
     inspect.write_layer(out, model, set(facts["config"]["values"]))
-    # the domain layer again, now that the behaviour view exists: its operations link to the behaviour view
+    rules = load(ROOT / "skills" / "arch" / "arch-ontology-rules-reading" / "scripts" / "build_rules.py", "build_rules_sample")
+    (out / "rules" / CODEBASE).mkdir(parents=True)
+    shutil.copy(HERE / "rules.txt", out / "rules" / CODEBASE / "rules.txt")
+    rules.write_layer(out, CODEBASE, ROOT, settings=SOURCE)
+    # both layers again, now that the later views exist: the domain operations link to the behaviour view, and both name the rules view
+    inspect.write_layer(out, model, set(facts["config"]["values"]))
     inspect_domain = load(ROOT / "skills" / "arch" / "arch-ontology-components-domain" / "scripts" / "inspect_domain.py", "inspect_domain_sample")
     inspect_domain.write_layer(out, json.loads(dom_raw.decode("utf-8")), set(facts["config"]["values"]))
     shutil.copy(HERE / "proposals.json", out / "behaviour" / CODEBASE / "proposals.json")
