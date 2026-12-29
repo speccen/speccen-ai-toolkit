@@ -23,6 +23,9 @@ goes through folders, for example "**/*.Tests/**". The other layers leave out th
 Configuration values (appsettings*.json) are never recorded: only key names. Before writing, every
 output is checked for those values; if one is found, nothing is written.
 
+It adds the codebase to .speccen/architecture/settings.json when it is not there yet (architecture_settings.py).
+`--ontology <folder>` is for update_architecture.py: the layers are read and written in that folder, and not in <repo-root>.
+
 Exit codes: 0 written, 2 usage or input error, 4 a configuration value would have been written.
 """
 
@@ -144,7 +147,7 @@ def main(argv=None):
         if a in ("-h", "--help"):
             print(__doc__.strip().split("\n\n")[1].strip(), file=sys.stderr)
             return 2
-        if a in ("--name", "--taxonomy", "--data-store", "--root", "--exclude"):
+        if a in ("--name", "--taxonomy", "--data-store", "--root", "--exclude", "--ontology"):
             opts[a] = next(it, None)
             if not opts[a]:
                 print(f"{a} needs a value", file=sys.stderr)
@@ -162,7 +165,7 @@ def main(argv=None):
             raise Fail(f"{source} is not a folder", 2)
         scan_mod, model_mod, _, index_mod = _modules()
         root = pathlib.Path(opts.get("--root") or ".")
-        onto = root / ".speccen" / "architecture" / "ontology"
+        onto = pathlib.Path(opts.get("--ontology") or root / ".speccen" / "architecture" / "ontology")
         name = opts.get("--name") or source.resolve().name
         try:
             taxonomy = model_mod.load_taxonomy(opts.get("--taxonomy") or DEFAULT_TAXONOMY)
@@ -193,7 +196,7 @@ def main(argv=None):
         if values.places(model):
             model["configuration_values_left_out"] = values.note(values.places(model))
         sources = sources_of(onto, name, root, source, secrets, code_names, exclude=exclude, store=store, taxonomy=opts.get("--taxonomy"))
-        written = write_outputs(root, model, secrets, code_names, sources)
+        written = write_layer(onto, model, secrets, code_names, sources)
     except Fail as e:
         print(f"error: {e}", file=sys.stderr)
         return e.code
@@ -204,6 +207,9 @@ def main(argv=None):
     for path in written:
         print(path)
     print(index_mod.store_line(onto))
+    if not opts.get("--ontology"):
+        for line in _load(SKILL.parent / "architecture_settings.py", "architecture_settings").after_build(root, name, sources, taxonomy=bool(opts.get("--taxonomy"))):
+            print(f"warning: {line}", file=sys.stderr)
     return 0
 
 

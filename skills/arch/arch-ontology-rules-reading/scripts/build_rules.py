@@ -46,6 +46,7 @@ def _load(path, name):
 PROOF = _load(ARCH / "proof.py", "proof_for_rules")
 VALUES = _load(ARCH / "config_values.py", "config_values_for_rules")
 INDEX = _load(ARCH / "ontology_index.py", "ontology_index_for_rules")
+SETTINGS = _load(ARCH / "architecture_settings.py", "architecture_settings_for_rules")
 LINKS = _load(ARCH / "ontology_links.py", "ontology_links_for_rules")
 SOURCES = _load(ARCH / "ontology_sources.py", "ontology_sources_for_rules")
 COMPONENTS = _load(ARCH / "arch-ontology-components" / "scripts" / "inspect_components.py", "inspect_components_for_rules")
@@ -271,15 +272,16 @@ def main(argv=None):
     parser.add_argument("codebase", help="the name of the folder under .speccen/architecture/ontology/rules/")
     parser.add_argument("--root", default=".", help="the root of the repository (default: this folder)")
     parser.add_argument("--update", action="store_true", help='keep a rule whose proof is gone, with the mark "check again"')
+    parser.add_argument("--ontology", help="for update_architecture.py: read and write the layers in this folder, and not in the root")
     args = parser.parse_args(argv)
-    onto = pathlib.Path(args.root) / ".speccen" / "architecture" / "ontology"
+    onto = pathlib.Path(args.ontology or pathlib.Path(args.root) / ".speccen" / "architecture" / "ontology")
     try:
         model, warnings, written = write_layer(onto, args.codebase, args.root, args.update)
     except Fail as e:
         print(f"error: nothing was written, {len(e.problems)} to correct" if e.code == 1 else "error: nothing was written", file=sys.stderr)
         print("\n".join(e.problems), file=sys.stderr)
         return e.code
-    for x in warnings:
+    for x in warnings + ([] if args.ontology else SETTINGS.after_build(args.root)):
         print(f"warning: {x}", file=sys.stderr)
     c = model["counts"]
     print(f"{model['codebase']}: {c['subjects']} subjects, {c['rules']} rules, {c['differences']} differences ({', '.join(f'{c[k]} {k}' for k in CONCLUSIONS)}), "

@@ -29,6 +29,7 @@ CURRENT, SOURCE, LAYER, NOT_KNOWN = "current", "source changed", "layer changed"
 FIRST = 10
 SKILLS = {"components": "arch-ontology-components", "domain": "arch-ontology-components-domain",
           "behaviour": "arch-ontology-components-behaviour", "rules": "arch-ontology-rules-reading"}
+GONE = "a proof is gone: read the code again"
 STORE_ADVICE = "this check does not connect to a database; run /speccen:arch-ontology-data-store again after a migration"
 
 
@@ -180,22 +181,29 @@ def _next(rows):
             before = [x for x in SOURCES.READS[layer]["layers"] if (x, r["name"]) in ran]
             if r["no_source"]:
                 continue  # there is nothing to read
-            if r["result"] != CURRENT or r["gone"]:
-                add(r, r["result"] if r["result"] != CURRENT else "a proof is gone: read the code again")
+            if r["result"] != CURRENT:
+                add(r, r["result"])
             elif before:
                 add(r, f"it reads the {' and '.join(before)} layer, which is built again")
+            elif r["gone"]:
+                add(r, GONE)
         if layer == "behaviour":
             for r in (r for r in rows if r["layer"] == "domain" and ("behaviour", r["name"]) in ran):
                 add(r, "again, for its links to the behaviour pages")
     return out
 
 
-def check(root):
-    """{"format", "current", "layers": [...], "next": [...]}"""
+def check(root, old=None):
+    """{"format", "current", "layers": [...], "next": [...]}. `old` is {(layer, name): why} of layers that must be built again for another reason."""
     c, rows = Check(root), []
     for layer, file, _ in INDEX.LAYERS:
         for path in sorted((c.onto / layer).glob(f"*/{file}")):
             rows.append(c.layer(layer, path.parent.name, path.relative_to(c.onto).as_posix()))
+    for r in rows:
+        why = (old or {}).get((r["layer"], r["name"]))
+        if why:
+            r["reasons"].append(why)
+            r["result"], r["no_source"] = SOURCE if r["result"] == CURRENT else r["result"], False
     steps = _next(rows)
     for r in rows:
         del r["no_source"]

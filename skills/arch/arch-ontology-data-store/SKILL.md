@@ -107,6 +107,9 @@ Accepted connection string forms: for SQL Server, ADO.NET or ODBC key=value
 libpq key=value string or a `postgresql://` URL. For SQL Server the string must name the
 database: the script refuses `master`, `model`, `msdb` and `tempdb`.
 
+The script also adds the data store to `.speccen/architecture/settings.json` when it is not there yet: its name, its engine and the **name** of the
+environment variable, never its value. An update without a person (`skills/arch/update-architecture.md`) reads the database through that variable.
+
 ### Exit codes
 
 | Code | Meaning | What to do |

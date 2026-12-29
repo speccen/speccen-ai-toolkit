@@ -21,6 +21,7 @@ Output (derived, never asked), under <root>/.speccen/architecture/ontology/:
   data-stores/<database_snake_case>/tables/*.md    one page per table or view
   data-stores/<database_snake_case>/view.html      browsable diagram (render_view.py)
   data-stores/<database_snake_case>/ossie.json     Apache Ossie semantic model (ossie_export.py)
+and the data store is added to ../settings.json when it is not there yet: its name, its engine and the NAME of the variable.
 
 Exit codes: 0 written, 1 connection or catalog error, 2 usage error,
             3 driver missing, 4 output contained a connection-string value (deleted).
@@ -706,6 +707,7 @@ def main(argv=None):
     src.add_argument("--conn-env", metavar="NAME", help="name of the environment variable holding the string")
     src.add_argument("--conn-stdin", action="store_true", help="read the string from standard input")
     ap.add_argument("--root", type=pathlib.Path, help="repository root (default: the git top level)")
+    ap.add_argument("--no-settings", action="store_true", help="for update_architecture.py: do not add the data store to settings.json")
     args = ap.parse_args(argv)
 
     conn, pairs, hide = "", [], []
@@ -739,6 +741,10 @@ def main(argv=None):
         for f in files:
             shown = f.relative_to(root) if f.is_relative_to(root) else f
             print(f"wrote {shown}" + (f"/ ({len(list(f.glob('*.md')))} pages)" if f.is_dir() else ""))
+        if not args.no_settings:
+            store = {"name": folder.name, "engine": args.engine, "connection_env": args.conn_env}
+            for line in load_sibling("../../architecture_settings").after_build(root, store=store):
+                print(f"warning: {line}", file=sys.stderr)
         return 0
     except Fail as e:
         print(f"error: {scrub(str(e), hide)}", file=sys.stderr)
