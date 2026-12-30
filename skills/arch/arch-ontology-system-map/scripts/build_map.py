@@ -67,6 +67,7 @@ SETTINGS = _load(ARCH / "architecture_settings.py", "architecture_settings_for_m
 SOURCES = _load(ARCH / "ontology_sources.py", "ontology_sources_for_map")
 RENDER = _load(HERE / "render_map.py", "render_map")
 LINEAGE = _load(HERE / "lineage.py", "lineage")
+MODULES = _load(HERE / "modules.py", "modules")
 
 
 class Fail(Exception):
@@ -265,19 +266,25 @@ def write_layer(onto, root, update=False, settings=None):
         raise Fail([f"model.txt:{n}: {x}" for n, x in sorted(problems)] + [f"caches.txt:{n}: {x}" for n, x in sorted(mistakes)])
     warnings = [f"model.txt:{n}: {x}" for n, x in warnings]
     model = {"format": FORMAT, **content}
+    model["modules"] = MODULES.build(LINEAGE.Code(root, onto, codebases))
     pages = {}
     for layer in dict.fromkeys(n["layer"] for n in model["nodes"] if n["layer"]):
         pages[layer] = {kind: f"../{layer}/{file}" for kind, file in (("view", "view.html"), ("summary", "summary.md")) if (onto / layer / file).is_file()}
         if not pages[layer]:
             warnings.append(f"model.txt: the layer {layer} is not there, so its node has no link")
+    for one in model["modules"]:
+        layer = f"components/{one['codebase']}"
+        if (onto / layer / "view.html").is_file():
+            pages.setdefault(layer, {"view": f"../{layer}/view.html"})
     files = {"system-map.json": json.dumps(model, indent=1, ensure_ascii=False) + "\n", "system-map.jsonld": RENDER.linked_data(model),
              "system-map.md": RENDER.markdown(model, pages, bool(codebases)), "system-map.html": RENDER.view(model, pages, bool(codebases))}
     if codebases:
         lineage, more = LINEAGE.build(root, onto, codebases, adapters)
         warnings += [f"caches.txt:{n}: {x}" for n, x in more]
         files |= {"lineage.json": json.dumps(lineage, indent=1, ensure_ascii=False) + "\n", "lineage.md": LINEAGE.markdown(lineage)}
-        if VALUES.found(files["lineage.json"], secrets):  # the names of the code are public
-            secrets = OF_SETTINGS.secrets(where, files["lineage.json"])
+        every = "\n".join(files.values())
+        if VALUES.found(every, secrets):  # the names of the code are public
+            secrets = OF_SETTINGS.secrets(where, every)
         shown = LINEAGE.names_of_stores(onto)  # the data store layer has them already
     for file, out in files.items():
         bare = VALUES.without_own_paths(out, [x.partition("/")[2] for x in pages])

@@ -63,7 +63,7 @@ relations between them, from `arch-ontology-system-map` — and a business capab
     ├── view.html                         the same for people — never read by a phase
     └── rules.txt                         what the agent wrote; the source of the other files
 └── system-map/                           one for the repository
-    ├── system-map.md                     the parts by type, then all relations, each with its evidence
+    ├── system-map.md                     the parts by type, then all relations, each with its evidence, and the modules of each large codebase
     ├── system-map.json                   the same, for scripts (format speccen.ontology.system-map/1)
     ├── system-map.jsonld                 the same as linked data, for other tools — never read by a phase
     ├── system-map.html                   the same with a picture, for people — never read by a phase
