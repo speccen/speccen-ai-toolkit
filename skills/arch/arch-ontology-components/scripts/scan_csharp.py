@@ -445,6 +445,26 @@ def _members(src, body_start, body_end, type_name, kind="class"):
     return methods, ctor_params, fields
 
 
+def without_directives(text):
+    """The text with spaces in place of the lines for the compiler: a `#pragma` can be between the name of an enum and its `{`."""
+    return re.sub(r"(?m)^[ \t]*#[^\n]*", lambda m: " " * len(m[0]), text)
+
+
+def enum_members(src, start, end):
+    """[(name, the text of its value or None)] of the enum with this body. A `<` is a part of a value here (`1 << 2`), and not a bracket."""
+    shape, code, cuts, depth, out = without_directives(src.struct), without_directives(src.code), [start], 0, []
+    shape = ATTRIBUTE_BLOCK.sub(lambda m: " " * len(m[0]), shape[:end])
+    for i in range(start, end):
+        depth += (shape[i] in "({") - (shape[i] in ")}")
+        if shape[i] == "," and not depth:
+            cuts.append(i + 1)
+    for a, b in zip(cuts, [*(c - 1 for c in cuts[1:]), end]):
+        m = re.compile(r"\s*@?(" + IDENT + r")\s*(=)?").match(shape, a, b)
+        if m:
+            out.append((m[1], " ".join(code[m.end():b].split()) or None if m[2] else None))
+    return out
+
+
 def split_top(text):
     """Split on commas outside <>, (), [] and {}."""
     parts, depth, cur = [], 0, ""
@@ -1288,15 +1308,10 @@ def scan(root, exclude=(), sources=None):
                         facts["ef"]["mappings"].append({"entity": short(cfg.group(1)), "source": "configuration", **hit, "type": (cfg.group(1), ns)})
             if m.group("kind") != "interface" and any(short(b) == "DbContext" or short(b).endswith("DbContext") for b in bases):
                 facts["ef"]["contexts"].append({"name": name, "file": src.rel, "line": src.line(m.start("name"))})
-        for m in ENUM_DECL.finditer(src.struct):
+        for m in ENUM_DECL.finditer(without_directives(src.struct)):
             name, ns = m.group("name"), _namespace_at(spans, m.start())
             end = match_brace(src.struct, m.end() - 1)
-            members = []
-            for part in split_top(src.code[m.end():end]):
-                part = ATTRIBUTE_BLOCK.sub("", part).strip()
-                mm = re.match(r"(" + IDENT + r")\s*(?:=\s*(.+))?$", part, re.S)
-                if mm:
-                    members.append({"name": mm.group(1), "value": " ".join(mm.group(2).split()) if mm.group(2) else None})
+            members = [{"name": n, "value": v} for n, v in enum_members(src, m.end(), end)]
             facts["types"][f"{ns}.{name}" if ns else name] = {
                 "name": name, "namespace": ns, "kind": "enum", "file": src.rel, "line": src.line(m.start("name")),
                 "bases": [], "partial": False, "methods": [], "dependencies": [], "fields": {}, "getters": [], "parts": [f"{src.rel}:{src.line(m.start('name'))}"],

@@ -5,13 +5,16 @@ Run: python -I -m unittest discover -s tests/arch-ontology -p test_data_versions
 
 import importlib.util
 import json
+import os
 import pathlib
+import re
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("test_data_meaning_base", HERE / "test_data_meaning.py")
 BASE = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(BASE)
+ROWS = BASE.load(BASE.ARCH / "arch-ontology-data-meaning" / "scripts" / "read_rows.py", "read_rows_t")
 VERSIONS = r"""# written by an agent
 ## status | Status of an order | Can a user change the order?
 stored | OrderStatus | Id, *Name
@@ -160,6 +163,98 @@ class CodeListTests(Case):
         self.assertIn("New = 17", self.text("codelists.md"))
         self.code("Enums.cs", ENUMS.replace("OrderState", "OrderStep"))
         self.assertRegex(self.update(want=3), r"no enum \W*OrderState")
+
+
+class RowTests(Case):
+    LISTS = "OrderStatus | OrderState | | columns: Id, ShortName\nCustomer | - |\n"
+    ROWS = [(5, "open"), (6, "Done"), (7, "New")]
+
+    def setUp(self):
+        super().setUp()
+        self.write(codelists=self.LISTS)
+        self.asked, self.rows, self.database = [], self.ROWS, "shop_db"
+        test, os.environ["SHOP_T"] = self, "Server=sql77-shop;User Id=reader77;Password=Hunter2-Secret;Database=shop_db"
+        self.addCleanup(os.environ.pop, "SHOP_T")
+
+        class Cursor:
+            def execute(self, sql, *_):
+                test.asked.append(sql)
+
+            def fetchone(self):
+                return (test.database,)
+
+            def fetchall(self):
+                return test.rows
+
+        class Connection:
+            cursor, rollback, close = (lambda self: Cursor()), (lambda self: None), (lambda self: None)
+
+        real = ROWS.STORE.connect_sqlserver
+        ROWS.STORE.connect_sqlserver = lambda *a, **k: (Connection(), "test")
+        self.addCleanup(setattr, ROWS.STORE, "connect_sqlserver", real)
+
+    def call(self, *more, want=0):
+        code, said = BASE.quiet(ROWS.main, ["shop_db", "--root", self.root, *more])
+        self.assertEqual(code, want, said)
+        self.assertNotRegex(said, "sql77|reader77|Hunter2")
+        return said
+
+    def read(self, want=0):
+        code = re.search(r"--approve (\w+)", self.call())[1]
+        self.assertEqual(self.asked, [])  # to show the list is not to run it
+        return self.call("--approve", code, "--conn-env", "SHOP_T", want=want)
+
+    def test_only_the_approved_query_runs_and_the_page_shows_the_differences(self):
+        self.assertRegex(self.call(), r"SELECT TOP \(201\) \[Id\], \[ShortName\] FROM \[dbo\]\.\[OrderStatus\] ORDER BY \[Id\]")
+        self.read()
+        self.assertEqual([x for x in self.asked if "FROM" in x], ["SELECT TOP (201) [Id], [ShortName] FROM [dbo].[OrderStatus] ORDER BY [Id]"])
+        self.build()
+        one = self.doc()["code_lists"][0]
+        self.assertEqual((one["rows"], one["only_in_table"], one["only_in_enum"], one["other_name"]), ([["5", "open"], ["6", "Done"], ["7", "New"]], ["7 = New"], ["Lost = 16"], ["6: `Done` and `Closed`"]))
+        page = self.text("codelists.md")
+        self.assertRegex(page, r"\| 3 \| 7 = New \| Lost = 16 \| 6: ")
+        self.assertRegex(page, r"1 of 2 code lists")
+        self.assertNotRegex(json.dumps({k: v.decode() for k, v in self.files().items()}), "sql77|reader77|Hunter2")
+        before = self.files()
+        self.build()
+        self.assertEqual(self.files(), before)
+
+    def test_no_query_runs_without_the_approval_of_this_list(self):
+        self.call("--conn-env", "SHOP_T", want=2)
+        code = re.search(r"--approve (\w+)", self.call())[1]
+        self.write(codelists=self.LISTS.replace("ShortName", "LongName"))
+        self.assertIn("changed", self.call("--approve", code, "--conn-env", "SHOP_T", want=2))
+        self.assertEqual(self.asked, [])
+
+    def test_a_table_that_is_no_code_list_is_refused(self):
+        self.rows = [(n, "x") for n in range(201)]
+        self.assertIn("more than 200 rows", self.read(want=1))
+        self.asked, self.rows = [], [(1, "x" * 201)]
+        self.assertIn("no name", self.read(want=1))
+        self.asked, self.database = [], "other_db"
+        self.read(want=5)
+        self.assertFalse(any("FROM [" in x for x in self.asked))
+        self.asked, self.database, self.rows = [], "shop_db", [(1, "reader77")]
+        self.read(want=4)
+        self.assertEqual(set(self.files()), {"codelists.txt"})
+
+    def test_an_update_keeps_the_rows_and_reads_no_database(self):
+        self.read()
+        self.asked = []
+        self.assertEqual(BASE.quiet(BASE.UPDATE.main, ["--root", self.root, "--init"])[0], 0)
+        self.update()
+        self.update("--check")
+        self.stores("Extra")
+        self.update()
+        self.assertEqual((self.asked, self.doc()["code_lists"][0]["only_in_table"]), ([], ["7 = New"]))
+
+    def test_a_comparison_by_name(self):
+        self.write(codelists=self.LISTS.replace("| columns", "| compare: name | columns"))
+        self.rows = [(1, "OPEN"), (2, "closed"), (3, "Sent")]
+        self.read()
+        self.build()
+        one = self.doc()["code_lists"][0]
+        self.assertEqual((one["only_in_table"], one["only_in_enum"], one["other_name"]), (["3 = Sent"], ["Lost = 16"], []))
 
 
 class SchemaNameTests(BASE.Case):

@@ -120,9 +120,35 @@ dbo.Order.Kind | Shop.Orders.Kind | a number without a table | compare: name
 | `<enum, or ->` | the enum of the code; `-` when there is none. When the code has more than one enum with this name and they are not the same, write the full name of one |
 | `<remark>` | can be empty |
 | `compare: name` | only when the code uses the texts of the list, and not the numbers |
+| `columns: <id>, <name>` | the two columns to read when a person wants the rows compared with the enum |
 
 The script reads the members of each enum in the code of all codebases, and lists the other enums with the same name and their differences. It does not read
 the rows of the table, and the page says so.
+
+### Read the rows, only when the person wants it
+
+This reads table data, so it needs the approval of the person for exactly these tables and columns. Do not start it yourself: say once that it is possible.
+
+1. Add `columns: <id>, <name>` to the lines of the lists. Only an id and a name; never a column about persons, money or settings.
+2. Show the queries. This connects to nothing:
+   `python3 <skill-folder>/scripts/read_rows.py <data-store> --root <repo-root>`
+3. Show the complete list of tables and columns to the person and ask for a clear yes, and for the name of the environment variable with the connection string. Do not ask for
+   the string itself, and do not accept it in the conversation. Then stop and wait. A yes for an earlier list, or for the data store layer, does not count.
+4. After the yes, run it with the code that step 2 printed:
+   `python3 <skill-folder>/scripts/read_rows.py <data-store> --root <repo-root> --approve <code> --conn-env <NAME>`
+   When the person prefers it, they run the command in their own terminal with `--conn-stdin`; the script then asks for the string and does not show it.
+5. Build the pages (step 6). `codelists.md` then shows what is only in the table, only in the enum, or has another name.
+
+Each query is one `SELECT` of two columns in a read-only session. The script refuses a table with more than 200 rows and a text of more than 200 characters. It writes
+`codelist-values.json`, with the date; commit it only when the person agrees that these names can be in the repository. No update reads the rows again.
+
+| Exit code of `read_rows.py` | What to do |
+|---|---|
+| 1 | the message says what is refused, or what the connection or the query says |
+| 2 | no approval for this list, a mistake in `codelists.txt`, or an empty variable |
+| 3 | no driver: name the package, and ask before you install it |
+| 4 | a row has a part of the connection string, so nothing is written: remove the `columns` of that list |
+| 5 | the connection is for another database: ask for the correct one |
 
 When you examined a difference, write the result in `notes.txt`: `<table> | <no effect, correct or watch> | <note>`. `watch` means: correct today, but a change can break it.
 
@@ -194,7 +220,8 @@ link to the start page.
 
 ## Limits
 
-- It reads no rows. So it does not know which values are only in the table or only in the enum.
+- It reads rows only of the code lists that a person approved. For the other lists it does not know which values are only in the table or only in the enum.
+- The rows are of one database on one day. Another environment can have other rows.
 - Enums are read from C# only.
 - It does not see triggers, stored procedures that are not in the repository, and programs outside it. A table without a writer in the code can have one there.
 - The quality of the data is for `/speccen:arch-data-probe`.
