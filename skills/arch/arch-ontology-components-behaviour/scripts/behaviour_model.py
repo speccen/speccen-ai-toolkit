@@ -17,6 +17,7 @@ and stay `inferred` until the person certifies the rule.
 
 import importlib.util
 import html
+import http
 import json
 import pathlib
 import re
@@ -34,6 +35,7 @@ MEMBER = re.compile(r"(?<![\w.])(?P<recv>" + IDENT + r")\s*!?\s*\.\s*(?P<prop>" 
 ATTRIBUTE_REASON = "model binding enforces the attribute; the code does not show the check"
 VALIDATOR_REASON = "the operation takes the model; the code does not show where the validator runs"
 ACCESS_REASON = "the framework enforces the attribute; the code does not show the check"
+CALLS_REASON = "the action calls the operation"
 ROLES = re.compile(r'Roles\s*=\s*"([^"]*)"')
 TABLE_REASON = "the chain reaches its table"
 MOST_STEPS = 2000  # of the step tree of an operation; after it, a method that is in the tree already is not opened again
@@ -333,6 +335,25 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
             out.append(g)
         return out
 
+    controllers = {n for n in layer.comps if facts["types"].get(n, {}).get("controller")}
+    calls_from = {}
+    for c in layer.calls.values():
+        calls_from.setdefault(c["from"], []).append(c)
+
+    def entered(action):
+        """The operations that an action of a controller calls, itself or through other components, each with its provenance."""
+        found, seen, todo = {}, {action}, [(action, "declared")]
+        while todo:
+            at, so_far = todo.pop(0)
+            for c in sorted(calls_from.get(at, []), key=lambda c: c["id"]):
+                provenance = RM.weakest([so_far, c["provenance"]])
+                if c["to"] in layer.reach:
+                    found[c["to"]] = provenance if c["to"] not in found else found[c["to"]]
+                elif c["to"] not in seen:
+                    seen.add(c["to"])
+                    todo.append((c["to"], provenance))
+        return [{"type": "operation", "ref": op, "provenance": p, "reason": CALLS_REASON} for op, p in sorted(found.items())]
+
     def call_governs(call_ids):
         return [{"type": "call", "ref": cid[len("call:"):], "provenance": layer.calls[cid]["provenance"]} for cid in call_ids]
 
@@ -366,6 +387,7 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
         return [resolved[(*key, s["index"])] for s in methods[key]["sites"] if (*key, s["index"]) in resolved]
 
     # ---- gates, routes, rejects, sequences, derives per method
+    answers = {}  # check → HTTP answer → the places of the guard clauses of controllers
     failures = {}  # how each overload of a method handles a failed call
     for (t, name, n), m in sorted(methods.items(), key=lambda x: x[0]):
         here = f"{t}.{name}"
@@ -447,16 +469,20 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                             dsl={"path": x["site"]["path"], "components": mine}, condition=cond, calls=[x["to"]], links=links_for(cond, b["line"]), **more)
                     finish(r)
         for e in m["exits"]:
+            if t in controllers and e["answer"]:
+                answers.setdefault(_check(e["condition"]), {}).setdefault(e["answer"], []).append(f"{file}:{e['line']}")
             later = [x for x in csites if x["site"]["offset"] > e["offset"] and (not e["inner"] or x["site"]["offset"] < e["inner"][1])]
-            if not later:
+            if not later and not (t in controllers and ops and e["answer"] in (401, 403)):  # a permission guards the action itself
                 continue
             # an exit of a lambda has its own rule when another exit of the method has the same condition
             again = e["inner"] and any(x is not e and x["condition"] == e["condition"] and x["inner"] != e["inner"] for x in m["exits"])
+            guarded = [] if t not in controllers or ops else list({g["ref"]: g for o in own for g in entered(o) if any(
+                g["ref"] == x["to"] or g["ref"] in {y["ref"] for y in entered(x["to"])} for x in later)}.values())
             r = add("reject", here, text=" ".join([e["condition"], *(sorted({x["to"] for x in later}) if again else [])]),
-                    governs=ops + call_governs(sorted({c for x in later for c in x["calls"]})) + [{"type": "component", "ref": t}],
+                    governs=ops + guarded + call_governs(sorted({c for x in later for c in x["calls"]})) + [{"type": "component", "ref": t}],
                     enforced_at=[_code(file, e["line"], e["condition"])], condition=e["condition"],
                     dsl={"path": e["path"], "components": mine}, throws=e["throws"], returns=e["returns"], stops=sorted({x["to"] for x in later}),
-                    links=links_for(e["condition"], e["line"]))
+                    links=links_for(e["condition"], e["line"]), **({"answer": e["answer"]} if t in controllers and e["answer"] else {}))
             r["exit_line"] = e["line"]
             if e["inner"]:
                 r["leaves"] = e["inner"][0]
@@ -606,14 +632,19 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                 attribute=text, model=mdl["name"], property=p["name"])
 
     # ---- authorization attributes, and the operations without one next to operations that have one
-    contracts = {}
+    contracts, open_actions = {}, {}
     for comp in layer.comps.values():
         family = [facts["types"][n] for n in _family(facts, comp["name"])]
         if not family:
             continue
         on_type = [(a, x["file"]) for x in family for a in x["access"]]
-        for name, o in {o["name"]: o for o in comp.get("operations", [])}.items():
+        members = {o["name"]: o for o in comp.get("operations", [])}
+        if comp["name"] in controllers:  # the actions of a controller that owns no operations
+            members.update({m["name"]: {} for x in family if x["kind"] != "interface" for m in x["methods"] if m["public"] and m["name"] not in members})
+        for name, o in members.items():
             op = f"{comp['name']}.{name}"
+            calls = [] if op in layer.reach else entered(op)
+            silent = op not in layer.reach and not calls  # an action that reaches no operation
             contract = facts["types"].get((o.get("contract") or "").split(".")[0]) or family[0]
             forms = {}  # one for each overload
             for x in family:
@@ -625,8 +656,12 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                             form["at"] = f"{x['file']}:{meth['line']}"
             stated = [{(a["name"], a["arguments"]) for a, _ in form["access"]} for form in forms.values()]
             for form in forms.values():
-                found = {a["name"] for a, _ in form["access"]}
-                contracts.setdefault(contract["name"], {}).setdefault(comp["name"], {})[form["at"]] = (op, found)
+                found = {"Authorize" if a.get("class") else a["name"] for a, _ in form["access"]}
+                contracts.setdefault(contract["name"], {}).setdefault(comp["name"], {})[form["at"]] = (op, found, silent)
+                if silent:
+                    continue
+                if "AllowAnonymous" in found and comp["name"] in controllers:
+                    open_actions.setdefault(comp["name"], {})[name] = form["at"]
                 for a, file in form["access"]:
                     if a["name"] != "AllowAnonymous" and "AllowAnonymous" in found:
                         continue  # the framework lets each caller in
@@ -635,22 +670,33 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
                     names = [x.strip() for x in roles[1].split(",") if x.strip()] if roles else []
                     if a["name"] == "AllowAnonymous":
                         key, says = None, {"anonymous": True}
+                    elif a.get("class"):
+                        key, says = text, {"attribute": text, "attribute_class": a["class"]}
                     elif names or not a["arguments"]:
                         key = " || ".join(f'user.Role == "{x}"' for x in names) or "user.IsAuthenticated"
                         says = {"condition": key, "outcome": "NotAuthorized"}
                     else:
                         key, says = text, {"attribute": text}
+                    if calls:
+                        says["enters"] = [g["ref"] for g in calls]
                     add("permission", op, text=key,
-                        governs=[{"type": "operation", "ref": op, "provenance": "inferred", "reason": ACCESS_REASON}, {"type": "component", "ref": comp["name"]}],
+                        governs=[*(calls or [{"type": "operation", "ref": op, "provenance": "inferred", "reason": ACCESS_REASON}]), {"type": "component", "ref": comp["name"]}],
                         enforced_at=[_code(file, a["line"], text)], dsl={"overloads": any(x != stated[0] for x in stated)}, operation=op, **says)
     for contract, classes in contracts.items():
-        if any("Authorize" in found for members in classes.values() for _, found in members.values()):
+        if any("Authorize" in found for members in classes.values() for _, found, _ in members.values()):
             for name, members in classes.items():
-                count = sum(bool(found) for _, found in members.values())
+                count = sum(bool(found) for _, found, _ in members.values())
                 within = f" in `{name}`" if len(classes) > 1 else ""
-                for at, (op, found) in members.items():
-                    if not found:
-                        attention.append(f"`{op}` at {at} has no authorization attribute; {count} of {len(members)} operations of `{contract}`{within} have one.")
+                for at, (op, found, silent) in members.items():
+                    if not found and not silent:
+                        attention.append(f"`{op}` at {at} has no authorization attribute; {count} of {len(members)} {'operations' if op in layer.reach else 'actions'} of `{contract}`{within} have one.")
+    for name, actions in sorted(open_actions.items()):
+        attention.append(f"`{name}` at {facts['types'][name]['file']}:{facts['types'][name]['line']}: `AllowAnonymous` lets each caller use "
+                         f"{_names(sorted(actions))}, without a sign-in.")
+    for check, places in sorted(answers.items()):
+        if len(places) > 1 and {401, 403} & set(places):
+            attention.append(f"The check `{check}` has different HTTP answers: "
+                             + "; ".join(f"{status} at {', '.join(sorted(where))}" for status, where in sorted(places.items())) + ".")
 
     # ---- event handler chains
     handlers = {}
@@ -1022,6 +1068,12 @@ class _Flows:
 
 # ------------------------------------------------------------------------------------------ explain
 
+def _check(condition):
+    """The methods that a condition calls, so that the same check with other arguments is one check; the condition itself without a call."""
+    calls = re.findall(r"(\w+)\s*(?:<[^<>()]*>\s*)?\(", condition)
+    return " ".join(sorted(set(calls))) or condition
+
+
 def explain(r):
     """One STE explanation of an integration rule, from its facts only: short active sentences, code in backticks."""
     kind, subject = r["kind"], r["id"].split(":", 1)[1].split("#")[0]
@@ -1061,6 +1113,8 @@ def explain(r):
                 out.append(f"{_c(frm)} throws {_c(r['throws'])} when {_c(r['condition'])} is true.")
             else:
                 out.append(f"{'A ' + r['leaves'] + ' in ' if r.get('leaves') else ''}{_c(frm)} returns early when {_c(r['condition'])} is true.")
+            if r.get("answer"):
+                out.append(f"The caller gets the HTTP answer {r['answer']} ({http.HTTPStatus(r['answer']).phrase}).")
             stops = r.get("stops", [])
             if len(stops) == 1:
                 out.append(f"Then it does not call {_c(stops[0])}.")

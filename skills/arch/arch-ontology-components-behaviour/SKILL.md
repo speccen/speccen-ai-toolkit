@@ -1,6 +1,6 @@
 ---
 name: arch-ontology-components-behaviour
-description: Map the integration rules of a .NET / EF Core codebase into the behaviour layer of the system ontology — the business rules that control how one component calls the next along an operation's call chain — in seven kinds — gates (a call happens only when a condition holds), routes (a condition chooses which component is called), rejects (guard clauses that throw or return, FluentValidation validators, validation attributes on request models), sequences (catch and finally blocks that undo or follow calls, and the handler chains of raised events), derived arguments (a value computed for the next call, traced one call level), failures (what a caller does with a returned fault or an exception, also when it ignores it) and permissions (authorization attributes) — and one page per operation that explains its behaviour: its steps, the rules that trigger them, the conditions and constraints, and the domain rules and data-store constraints in play. Anchored on the components layer (components.json, required), linked to the domain layer (domain.json, when present) and to the data store's schema.json. Reads the source as text; never builds or runs it, never reads table data, never records a configuration value. Writes facts with provenance, not verdicts, in the shared rule format (skills/arch/rule-model.md) under .speccen/architecture/ontology/behaviour/. Lists each ignored fault and each operation without an authorization attribute next to operations that have one. Use when asked how an operation behaves, which business rules drive component integration, or for the behaviour layer of the system ontology.
+description: Map the integration rules of a .NET / EF Core codebase into the behaviour layer of the system ontology — the business rules that control how one component calls the next along an operation's call chain — in seven kinds — gates (a call happens only when a condition holds), routes (a condition chooses which component is called), rejects (guard clauses that throw or return, FluentValidation validators, validation attributes on request models), sequences (catch and finally blocks that undo or follow calls, and the handler chains of raised events), derived arguments (a value computed for the next call, traced one call level), failures (what a caller does with a returned fault or an exception, also when it ignores it) and permissions (authorization attributes, also on the actions of controllers) — and one page per operation that explains its behaviour: its steps, the rules that trigger them, the conditions and constraints, and the domain rules and data-store constraints in play. Anchored on the components layer (components.json, required), linked to the domain layer (domain.json, when present) and to the data store's schema.json. Reads the source as text; never builds or runs it, never reads table data, never records a configuration value. Writes facts with provenance, not verdicts, in the shared rule format (skills/arch/rule-model.md) under .speccen/architecture/ontology/behaviour/. Lists each ignored fault and each operation without an authorization attribute next to operations that have one. Use when asked how an operation behaves, which business rules drive component integration, or for the behaviour layer of the system ontology.
 ---
 
 # Components Behaviour Ontology Skill
@@ -188,6 +188,9 @@ record per caller and callee.
   `condition` (the first condition or the switch expression), `branches` (each `when` and its `calls`).
 - **`reject:<From>#<hash>`:** a guard clause `if (…) throw new X(…);` or `if (…) return …;` before a later
   component call in the same method. Keys: `condition`, `throws` or `returns`, `stops` (the later calls).
+  In an action of a controller, `answer` is the HTTP status that the caller gets, when the code shows it (`Forbid()`,
+  `StatusCode(HttpStatusCode.Forbidden)`, `throw new HttpException(403, …)`). A guard with the answer 401 or 403 in an
+  action that is an operation also has a rule without a later component call: it guards the action itself.
 - **`reject:<Model>@<Validator>`:** a FluentValidation `AbstractValidator<Model>` with its `RuleFor` statements
   (`checks`), linked to the operations that take the model, `inferred`.
 - **`reject:<Model>.<Property>@<Attribute>`:** a validation attribute (`Required`, `Range`, `StringLength`,
@@ -216,7 +219,12 @@ record per caller and callee.
   contract method, on the class, a base class or the interface. `Authorize` has the `condition`
   `user.IsAuthenticated` or a test of `user.Role` for each role. A policy has no condition: the rule names the
   attribute and says that the source does not show what it needs. The attribute is `declared`; the link to the
-  operation is `inferred`, because the framework enforces it.
+  operation is `inferred`, because the framework enforces it. An attribute of the codebase that inherits from
+  `Authorize` has `attribute_class`, the place of its class: read there what it needs.
+- **Permissions on controllers:** a controller is a class with a base class for controllers of ASP.NET MVC, Web API or
+  ASP.NET Core. When its role owns operations, its actions are operations, with the rules above. When it calls
+  operations, each action that reaches an operation has its own `permission` rules and `reject` rules. `enters` names
+  the operations, and the link to each has the provenance of the call. These rules are on the page of the operation.
 - **Links to the domain layer:** a condition that reads a state property links to `lifecycle:<Entity>.<Property>`
   and to the `state-dependent` rule at the same method; a rule at the same `file:line` as a domain invariant or
   transition guard links to it.
@@ -231,7 +239,9 @@ record per caller and callee.
   or contract method takes; a model with validation attributes that nothing exchanges or contains; a `catch` block that calls no component and
   throws nothing; a call whose result can hold a fault that the caller does not look at; a call where the scan cannot
   tell what the caller does with a fault; an operation without an authorization attribute when another
-  operation of its contract has one, with the count; no domain layer; an unknown proposal; stale ids.
+  operation of its contract has one, with the count, and the same for the actions of a controller; one line for each
+  controller with `AllowAnonymous`, with the actions that it opens; a check that has different HTTP answers in different
+  places, when one of them is 401 or 403; no domain layer; an unknown proposal; stale ids.
 
 - **Rules on no operation:** the number of rules that no operation reaches, with the ten components that have the most
   (`rules_on_no_operation` in `behaviour.json`, an addition to the format). The summary has this section only when there are such rules.
@@ -284,17 +294,22 @@ An operation with more than 50 rules does not repeat them: its page refers to `s
   beyond the innermost one around a call.
 - **Other tests of a fault:** a test through a method of the project, a pattern such as `is { IsFault: true }`, a test
   with a second condition, or a result in a field or a second variable. The call is listed as "cannot tell".
-- **Other authorization:** endpoint set-up code, a gateway, the configuration, a check in the method, and an
-  attribute of the project that inherits from `Authorize`. A listed operation can have such a protection.
+- **Other authorization:** global filters, middleware, endpoint set-up code (`RequireAuthorization`), the policies of a
+  gateway, the configuration, and an attribute that is a filter but does not inherit from `Authorize`. A listed operation
+  or action can have such a protection.
 - **Chains that end too early:** the layer follows the calls of the components layer, with the same limits. An operation page
   shows only the rules that its chain reaches. "Rules on no operation" in the summary counts the other rules and names the
   components: read these before you call a page complete.
-- **Checks that only throw:** a guard clause has a rule only when a component call comes after it in the same method.
+- **Checks that only throw:** a guard clause has a rule only when a component call comes after it in the same method, or
+  when it gives the answer 401 or 403 in an action that is an operation. An answer from a `catch` block has no `answer`.
+- **The same check:** two conditions are the same check when they call the same methods; the arguments can be different.
 - **Overloads:** the rules of all overloads of a method are on one operation page. The number of arguments selects the
   overload that a call uses. When that is not enough, the call is listed as "cannot tell".
 - **Inherited operations:** an open operation that a class inherits from a base class is not listed.
-- **Authorization on a controller:** the layer reads the attributes of operations. The actions of a controller are no
-  operations, so their attributes give no rule and no line.
+- **Two classes with one name:** the components layer keeps one class for each short name, also when they are in
+  different namespaces. The other class has no rule and no line.
+- **Controllers without a base class:** a class that is a controller only by its name or by `[ApiController]` is not
+  seen as one. Its attributes give rules only when it owns operations.
 - **What happens after a `catch`:** "ignores it and continues" is about the block only. The code after the `try`, or a
   loop around it, can still report the failure or try again. Read the code before you call it a defect.
 - **Values traced further than one call:** an argument whose value comes from further away is no derived rule.

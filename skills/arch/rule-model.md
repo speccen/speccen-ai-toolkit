@@ -119,7 +119,7 @@ The keys of the five kinds that came later:
 |---|---|
 | `failure` | `call`; `on`: `fault` or `exception`; `types`: the names, or an empty list for all; `does`: `return`, `ignore`, `translate` (with `to`) or `retry` (with `times`, `wait` and optional `step`, for example `2s`); `throws`: `true` when a fault is translated to an exception; `filter` and `earlier`: what limits the `catch` |
 | `transaction` | `atomic`: `true` or `false`; `calls` |
-| `permission` | `operation` with `condition` and `outcome` for a caller, with `anonymous: true` when each caller can use it, or with `attribute` when the source does not show the condition; `source`, `target` and `allowed` for a layer |
+| `permission` | `operation` with `condition` and `outcome` for a caller, with `anonymous: true` when each caller can use it, or with `attribute` when the source does not show the condition (`attribute_class` is the place of an attribute class of the codebase); `enters` has the operations that an action of a controller calls; `source`, `target` and `allowed` for a layer |
 | `limit` | `condition`; optional `operation`, `when`, `outcome` and `unknown` |
 | `correction` | `property` and `value`, or `does`; optional `operation`, `when` and `unknown` |
 
