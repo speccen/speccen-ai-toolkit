@@ -5,6 +5,10 @@ explained operation per operation of the components layer, in the shared rule mo
     build(facts, components, domain=None, schema=None, certified=None, proposals=None,
           components_sha256=None, domain_sha256=None)
     render(model) -> behaviour.json text          pages(model) -> {relative path: markdown}
+    unpack(document) -> the model again           with_texts(model, certified, proposals) -> its texts applied again
+
+The file has each list of steps one time, in `step_lists`: a step or an operation has the id of its list in `steps_id`. The model in memory
+has the lists in place, in `steps`.
 
 Standard library only. Facts only: every rule keeps its enforcement points with file:line and a provenance;
 a rule that rests on two links has the weaker provenance; statements come from the agent's proposals.json
@@ -19,7 +23,7 @@ import re
 import urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
-FORMAT = "speccen.ontology.behaviour/1"
+FORMAT = "speccen.ontology.behaviour/2"
 KIND_ORDER = ("gate", "route", "reject", "sequence", "derive", "failure", "permission")
 KIND_TITLES = {"gate": "Gates", "route": "Routes", "reject": "Rejects", "sequence": "Sequences", "derive": "Derived arguments",
                "failure": "Failures", "permission": "Permissions"}
@@ -33,6 +37,8 @@ ACCESS_REASON = "the framework enforces the attribute; the code does not show th
 ROLES = re.compile(r'Roles\s*=\s*"([^"]*)"')
 TABLE_REASON = "the chain reaches its table"
 MOST_STEPS = 2000  # of the step tree of an operation; after it, a method that is in the tree already is not opened again
+MANY_RULES = 50  # an operation with more rules refers to the table of all rules, and does not repeat them
+LIST_KEYS = ("flows", "step_lists")  # of the file: a dict with one record on each line
 
 
 def _load(path, name):
@@ -671,18 +677,6 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
             for link in finish_links:
                 link["provenance"] = RM.weakest([r["provenance"], domain_rules[link["id"]]["provenance"]])
 
-    # ---- certification and proposals
-    certified_ids = list((certified or {}).get("certified", []))
-    for rid in certified_ids:
-        if rid in rules:
-            rules[rid]["provenance"] = "certified"
-    stale = sorted(i for i in certified_ids if i not in rules)
-    statements = (proposals or {}).get("statements", {}) or {}
-    for rid, text in sorted(statements.items()):
-        if rid in rules:
-            rules[rid]["statement"] = {"text": text, "provenance": "certified" if rules[rid]["provenance"] == "certified" else "inferred"}
-        else:
-            attention.append(f"proposals.json has a statement for `{rid}`, which is not a rule of this layer.")
     for r in rules.values():
         r["explanation"] = explain(r)
         r.update(dsl_of[r["id"]])
@@ -835,15 +829,35 @@ def build(facts, components, domain=None, schema=None, certified=None, proposals
              "components_sha256": components_sha256, "domain_sha256": domain_sha256,
              "data_store": components.get("data_store"), "operations": operations,
              "rules": [rules[k] for k in sorted(rules)], "sites": sorted(sites_out, key=lambda s: (s["from"], s["file"], s["line"], s["to"])),
-             "needs_attention": sorted(set(attention)), "stale": stale, "rules_on_no_operation": alone}
+             "needs_attention": sorted(set(attention)), "rules_on_no_operation": alone}
     for r in model["rules"]:
         r.pop("exit_line", None)
     for o in operations:
         o["explanation"] = explain_operation(model, o)
-    counts = {k: sum(1 for r in model["rules"] if r["kind"] == k) for k in KIND_ORDER}
-    counts.update({"operations": len(operations), "rules": len(model["rules"]), "needs_attention": len(model["needs_attention"]),
-                   "stale": len(stale)})
-    model["counts"] = counts
+    return with_texts(model, certified, proposals)
+
+
+NO_RULE = "proposals.json has a statement for `"
+
+
+def with_texts(model, certified, proposals):
+    """The model with the certified rules and the sentences of these two files, and without those of an earlier build."""
+    rules = {r["id"]: r for r in model["rules"]}
+    for r in rules.values():
+        r["provenance"], r["statement"] = r.pop("provenance_in_code", r["provenance"]), None
+    certified_ids = list((certified or {}).get("certified", []))
+    for rid in set(certified_ids) & set(rules):
+        rules[rid].update(provenance="certified", provenance_in_code=rules[rid]["provenance"])
+    attention = [x for x in model["needs_attention"] if not x.startswith(NO_RULE)]
+    for rid, text in sorted(((proposals or {}).get("statements", {}) or {}).items()):
+        if rid in rules:
+            rules[rid]["statement"] = {"text": text, "provenance": "certified" if rules[rid]["provenance"] == "certified" else "inferred"}
+        else:
+            attention.append(f"{NO_RULE}{rid}`, which is not a rule of this layer.")
+    model["needs_attention"] = sorted(set(attention))
+    model["stale"] = sorted(i for i in certified_ids if i not in rules)
+    model["counts"] = {**{k: sum(r["kind"] == k for r in rules.values()) for k in KIND_ORDER}, "operations": len(model["operations"]), "rules": len(rules),
+                       "needs_attention": len(model["needs_attention"]), "stale": len(model["stale"])}
     return model
 
 
@@ -1084,8 +1098,9 @@ def _all_steps(tree):
         yield from _all_steps(s.get("steps", []))
 
 
-def explain_operation(model, op):
-    """One STE explanation of an operation's behaviour, built from its steps, rules and in-play facts only."""
+def explain_operation(model, op, rules=True):
+    """One STE explanation of an operation's behaviour, built from its steps, rules and in-play facts only. Without `rules`, it has their number and not
+    their sentences."""
     by_id = {r["id"]: r for r in model["rules"]}
     calls = set()
 
@@ -1105,9 +1120,10 @@ def explain_operation(model, op):
             elif ch["kind"] == "reaction" and ch.get("event") not in seen:
                 seen.add(ch.get("event"))
                 out.append(f"This raises {_c(ch['event'])}.")
-    for rid in op["rules"]:
-        if rid in by_id:
-            out.append(by_id[rid]["explanation"])
+    if rules:
+        out += [by_id[rid]["explanation"] for rid in op["rules"] if rid in by_id]
+    else:
+        out.append(f"{len(op['rules'])} rules control it. The table of the rules explains each of them.")
     if op["tables"]:
         out.append(f"It reaches the {'table' if len(op['tables']) == 1 else 'tables'} {_names(op['tables'])}.")
     dom = sum(1 for p in op["in_play"] if p["layer"] == "domain")
@@ -1122,8 +1138,87 @@ def explain_operation(model, op):
 
 # ------------------------------------------------------------------------------------------ render
 
+def name_lists(operations):
+    """Give each list of steps an id, `steps_id`: the method that it belongs to, with `~2` for a second list of the same method (another way to it can
+    have a cycle, or another class that runs)."""
+    ids, used = {}, {}
+
+    def name(owner, steps):
+        for s in steps:
+            s.pop("steps_id", None)
+            if s.get("steps"):
+                s["steps_id"] = name(s.get("to") or s.get("method") or s["handler"], s["steps"])
+        content = (owner, json.dumps([{k: v for k, v in s.items() if k != "steps"} for s in steps], ensure_ascii=False, sort_keys=True))
+        if content not in ids:
+            used[owner] = used.get(owner, 0) + 1
+            ids[content] = owner + (f"~{used[owner]}" if used[owner] > 1 else "")
+        return ids[content]
+
+    for o in operations:
+        o.pop("steps_id", None)
+        if o["steps"]:
+            o["steps_id"] = name(o["id"], o["steps"])
+
+
+def size_of(steps, enough=3):
+    """The number of steps in a tree; it stops to count at `enough`."""
+    n = 0
+    for _ in _all_steps(steps):
+        n += 1
+        if n >= enough:
+            break
+    return n
+
+
+def is_shared(s):
+    """Whether the steps of a step are worth a link in place of the same steps again."""
+    return bool(s.get("steps_id")) and size_of(s["steps"]) >= 3
+
+
+def _pack(model):
+    lists = {}
+
+    def slim(x):
+        if x.get("steps_id") and x["steps_id"] not in lists:
+            lists[x["steps_id"]] = None  # its place, before its own steps
+            lists[x["steps_id"]] = [slim(s) for s in x["steps"]]
+        return {k: v for k, v in x.items() if k != "steps"}
+    operations = [{k: v for k, v in slim(o).items() if k != "explanation"} for o in model["operations"]]
+    return {**model, "operations": operations, "step_lists": lists}
+
+
+def unpack(document):
+    """The model of a behaviour.json, as `build` gives it."""
+    lists, done = document["step_lists"], {}
+
+    def steps(x):
+        at = x.get("steps_id")
+        if at is None:
+            return []
+        if at not in done:
+            done[at] = [s if s.get("exit") else {**s, "steps": steps(s)} for s in lists[at]]
+        return done[at]
+    model = {k: v for k, v in document.items() if k != "step_lists"}
+    model["operations"] = [{**o, "steps": steps(o)} for o in document["operations"]]
+    for o in model["operations"]:
+        o["explanation"] = explain_operation(model, o)
+    return model
+
+
 def render(model):
-    return json.dumps(model, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
+    """The text of behaviour.json: one record on each line, so that a change of one rule is a change of one line."""
+    name_lists(model["operations"])
+    line = lambda x: json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    parts = []
+    for k, v in sorted(_pack(model).items()):
+        if v and isinstance(v, list):
+            v = "[\n" + ",\n".join(f"  {line(x)}" for x in v) + "\n ]"
+        elif v and k in LIST_KEYS:
+            v = "{\n" + ",\n".join(f"  {line(i)}:{line(x)}" for i, x in sorted(v.items())) + "\n }"
+        else:
+            v = line(v)
+        parts.append(f" {line(k)}:{v}")
+    return "{\n" + ",\n".join(parts) + "\n}\n"
 
 
 def _yaml(text):
@@ -1162,10 +1257,24 @@ def _call_link(model, qualified):
     return f"[`{qualified}`](../../../components/{model['codebase']}/components/{comp}.md)"
 
 
-def _step_lines(tree, depth, by_id, model=None):
-    lines = []
+def twice(trees):
+    """The ids of the lists that these trees have more than one time."""
+    seen, twice, todo = set(), set(), list(trees)
+    while todo:
+        for s in todo.pop():
+            if is_shared(s) and s["steps_id"] in seen:
+                twice.add(s["steps_id"])
+                continue
+            seen.add(s.get("steps_id"))
+            todo.append(s.get("steps", []))
+    return twice
+
+
+def _step_lines(tree, depth, by_id, model=None, twice=(), shown=None):
+    """`twice` has the ids of the lists that come back; the second time, a link to the first place is enough."""
+    lines, shown = [], set() if shown is None else shown
     for s in tree:
-        pad = "  " * depth
+        pad, first = "  " * depth, len(lines)
         tags = "".join(f" · `{rid}`" for rid in s.get("rules", []))
         if s.get("to"):
             note = " (cycle)" if s.get("cycle") else ""
@@ -1187,7 +1296,14 @@ def _step_lines(tree, depth, by_id, model=None):
                 lines.append(f"{pad}  - raises `{ch['event']}` when `{ch['property']}` becomes `{ch['value']}` — {rule} ({ch['provenance']})")
         if s.get("repeated"):
             lines.append(f"{pad}  - its steps are above")
-        lines += _step_lines(s.get("steps", []), depth + 1, by_id, model)
+        at = s.get("steps_id")
+        if at in twice:
+            if at in shown:
+                lines.append(f"{pad}  - [its steps are above](#s={_enc(at)})")
+                continue
+            shown.add(at)
+            lines[first] = lines[first].replace("- ", f'- <a id="s={html.escape(at, quote=True)}"></a>', 1)
+        lines += _step_lines(s.get("steps", []), depth + 1, by_id, model, twice, shown)
     return lines
 
 
@@ -1233,23 +1349,34 @@ def summary_page(model):
     return "\n".join(lines)
 
 
+def _depends(model, r):
+    return "; ".join(f"{_domain_link(model, l['id'])} ({l['provenance']})" for l in r.get("links") or []) or "—"
+
+
+def _said(r):
+    return r["statement"]["text"] if r.get("statement") else "—"
+
+
 def operation_page(model, o):
     by_id = {r["id"]: r for r in model["rules"]}
     cb = model["codebase"]
     lines = [_front(type="Operation", kind="ontology-behaviour", codebase=cb, operation=o["id"],
                     description=f"How {o['id']} behaves: {len(o['rules'])} integration rules, {len(o['in_play'])} rules and constraints in play"),
              f"# {o['id']}", "", f"[Summary](../summary.md) · [Component](../../../components/{cb}/components/{o['component']}.md)", "",
-             o["explanation"], "", "## Steps", ""]
-    lines += _step_lines(o["steps"], 0, by_id, model) or ["No component call."]
+             o["explanation"] if len(o["rules"]) <= MANY_RULES else explain_operation(model, o, rules=False), "", "## Steps", ""]
+    lines += _step_lines(o["steps"], 0, by_id, model, twice([o["steps"]])) or ["No component call."]
     lines += ["", "## Rules triggering the behaviour", ""]
     rs = [by_id[i] for i in o["rules"] if i in by_id]
-    if rs:
+    if len(rs) > MANY_RULES:
+        lines += [f"{len(rs)} rules control this operation. The [summary](../summary.md) has the explanation, the place, the provenance and the DSL of each rule: search for its id there.", "",
+                  "| Rule | Depends on | Statement |", "|---|---|---|"]
+        lines += [f"| `{_cell(r['id'])}` | {_cell(_depends(model, r))} | {_cell(_said(r))} |" for r in rs]
+        rs = []
+    elif rs:
         lines += ["| Rule | Kind | Explanation | Where | Provenance | Depends on | Statement |", "|---|---|---|---|---|---|---|"]
         for r in rs:
-            st = r["statement"]["text"] if r.get("statement") else "—"
-            dep = "; ".join(f"{_domain_link(model, l['id'])} ({l['provenance']})" for l in r.get("links") or []) or "—"
             lines.append(f"| `{_cell(r['id'])}` | {r['kind']} | {_cell(r['explanation'])} | {_cell(_where(r['enforced_at']))} | {r['provenance']} "
-                         f"| {_cell(dep)} | {_cell(st)} |")
+                         f"| {_cell(_depends(model, r))} | {_cell(_said(r))} |")
     else:
         lines.append("No integration rule controls this operation.")
     lines.append("")
@@ -1271,8 +1398,10 @@ def operation_page(model, o):
         for p in store:
             link = f"[`{p['table']}`](../../../data-stores/{store_folder}/tables/{p['table']}.md)" if store_folder else f"`{p['table']}`"
             lines.append(f"| {link} {p['kind']} `{_cell(p['constraint'])}` | `{_cell(p['text'])}` | database | {p['provenance']} — {p['reason']} |")
-    else:
+    elif len(o["rules"]) <= MANY_RULES:
         lines.append("None recorded.")
+    if len(o["rules"]) > MANY_RULES:
+        lines += ["", "The conditions of the rules are in the [summary](../summary.md)."]
     lines += ["", "## Invariants in play", ""]
     dom = [p for p in o["in_play"] if p["layer"] == "domain"]
     if dom:
@@ -1289,6 +1418,7 @@ def operation_page(model, o):
 
 
 def pages(model, targets=None):
+    name_lists(model["operations"])
     out = {"summary.md": summary_page(model)}
     for o in model["operations"]:
         out[f"operations/{o['id']}.md"] = operation_page(model, o)

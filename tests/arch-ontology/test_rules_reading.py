@@ -523,6 +523,7 @@ class LayersTest(Case):
             script = load(ARCH / f"arch-ontology-components-{layer}" / "scripts" / f"inspect_{layer}.py", f"inspect_{layer}_t")
             folder = self.onto / layer / "harbour_events"
             model = json.loads((folder / f"{layer}.json").read_text(encoding="utf-8"))
+            model = script._modules()[1].unpack(model) if layer == "behaviour" else model  # the file has each list of steps one time
             views[layer] = lambda s=script, m=model, f=folder: (s.write_layer(self.onto, m, set()), (f / "view.html").read_bytes())[1]
         before = {layer: write() for layer, write in views.items()}
         self.build("## Lock", RULE, codebase="harbour_events")

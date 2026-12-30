@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Map the integration rules of a .NET / EF Core codebase into the behaviour layer of the system ontology.
 
-    python inspect_behaviour.py <source-folder> --name <codebase> [--data-store <name>] [--root <repo-root>]
+    python inspect_behaviour.py <source-folder> --name <codebase> [--data-store <name>] [--root <repo-root>] [--texts-only]
 
 Reads the C# source as text (it never builds or runs it) together with the components layer that
 arch-ontology-components wrote for the same codebase (required), the domain layer that
 arch-ontology-components-domain wrote (when it exists) and the data store's schema.json, and writes under
 <repo-root>/.speccen/architecture/ontology/behaviour/<codebase>/:
-    behaviour.json                       the integration rules and operations (format speccen.ontology.behaviour/1,
+    behaviour.json                       the integration rules and operations (format speccen.ontology.behaviour/2,
                                          rules in speccen.ontology.rules/1)
     summary.md                           the operations, the rules by kind, what needs attention
     operations/<Component>.<Operation>.md   one operation: its steps, the rules that trigger them, the conditions
@@ -17,6 +17,10 @@ arch-ontology-components-domain wrote (when it exists) and the data store's sche
 and rewrites the ontology's index.md with every layer. It reads, never writes, the person's certified.json
 and the agent's proposals.json in that folder. Configuration values are never recorded: every output is
 checked for them first.
+
+`--texts-only` reads the behaviour.json that is there, applies certified.json and proposals.json again and writes all files, the same as a full run on
+the same source. It reads no C# file: only the settings files, for the check on configuration values. It stops with exit code 2, and changes nothing,
+when the components layer, the domain layer or the data store is not the one that behaviour.json was made from.
 
 `--ontology <folder>` is for update_architecture.py: the layers are read and written in that folder, and not in <repo-root>.
 
@@ -76,8 +80,10 @@ def _read_json(path, what):
 def sources_of(onto, name, root, source, secrets, code_names=(), **more):
     """The record for sources.json (ontology_sources.py), without a path that is a configuration value."""
     values, fragments = _load(ARCH / "config_values.py", "config_values"), _modules()[-1].secret_fragments(secrets, code_names)
-    return _load(ARCH / "ontology_sources.py", "ontology_sources").record(
-        "behaviour", onto, _slug(name), root, source, hidden=lambda text: values.found(text, fragments), **more)
+    kept = _load(ARCH / "ontology_sources.py", "ontology_sources")
+    out = kept.record("behaviour", onto, _slug(name), root, source, hidden=lambda text: values.found(text, fragments), **more)
+    public = sorted(kept.key(x) for x in _modules()[-1].secret_fragments(secrets) - fragments)  # for --texts-only, which does not read the names of the code
+    return {**out, "names_in_settings": public} if public else out
 
 
 def write_layer(onto, model, secrets, code_names=(), sources=None):
@@ -114,8 +120,9 @@ def write_layer(onto, model, secrets, code_names=(), sources=None):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    args, opts = [], {}
-    it = iter(argv)
+    args, opts = [a for a in argv if a != "--texts-only"], {}
+    texts_only = len(args) < len(argv)
+    it, args = iter(args), []
     for a in it:
         if a in ("-h", "--help"):
             print(USAGE, file=sys.stderr)
@@ -168,6 +175,9 @@ def main(argv=None):
         folder = onto / "behaviour" / _slug(name)
         certified = _read_json(folder / "certified.json", "certified.json")
         proposals = _read_json(folder / "proposals.json", "proposals.json")
+        if texts_only:
+            model, secrets, code_names, sources = again(onto, folder, name, source, store, hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest(), dom_sha, certified, proposals)
+            return report(onto, name, root, model, write_layer(onto, model, secrets, code_names, sources), opts)
         started = time.monotonic()
 
         def say(text):
@@ -180,18 +190,59 @@ def main(argv=None):
         say("make the rules")
         model = model_mod.build(facts, components, domain=domain, schema=schema, certified=certified, proposals=proposals,
                                 components_sha256=hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest(), domain_sha256=dom_sha)
-        model = values.left_out(model, fragments, keep=("data_store",))
-        model["codebase"] = name
-        if values.places(model):
-            model["needs_attention"].append(values.note(values.places(model)))
-            model["counts"]["needs_attention"] += 1
+        model = without_values(model, fragments, name)
         sources = sources_of(onto, name, root, source, secrets, code_names, exclude=components.get("exclude") or (), store=store)
         say("write the pages")
         written = write_layer(onto, model, secrets, code_names, sources)
     except Fail as e:
         print(f"error: {e}", file=sys.stderr)
         return e.code
-    c = model["counts"]
+    return report(onto, name, root, model, written, opts)
+
+
+def without_values(model, fragments, name):
+    """The model without configuration values, and with a line that says so."""
+    values = _load(ARCH / "config_values.py", "config_values")
+    model = values.left_out(model, fragments, keep=("data_store",))
+    model["codebase"] = name
+    if values.places(model):
+        model["needs_attention"].append(values.note(values.places(model)))
+        model["counts"]["needs_attention"] += 1
+    return model
+
+
+def again(onto, folder, name, source, store, components_sha, domain_sha, certified, proposals):
+    """The model of behaviour.json with the texts of now, and what `write_layer` needs beside it: (model, the values, the names of the code, the
+    record for sources.json)."""
+    scan_mod, model_mod, _, _, comp_mod = _modules()
+    kept, values = _load(ARCH / "ontology_sources.py", "ontology_sources"), _load(ARCH / "config_values.py", "config_values")
+    build = "; build the layer one time without --texts-only"
+    main = folder / "behaviour.json"
+    if not main.is_file():
+        raise Fail(f"there is no {main}{build}", 2)
+    doc, old = _read_json(main, "behaviour.json"), _read_json(folder / kept.FILE, kept.FILE) or {}
+    if doc.get("format") != model_mod.FORMAT:
+        raise Fail(f"{main} is not format {model_mod.FORMAT}{build}", 2)
+    if old.get("output_sha256") != kept.file_sha(main):
+        raise Fail(f"{main} and {kept.FILE} are not from the same build{build}", 2)
+    if doc.get("codebase") != name:
+        raise Fail(f"{main} is for the codebase {doc.get('codebase')!r}{build}", 2)
+    if doc.get("components_sha256") != components_sha or doc.get("domain_sha256") != domain_sha:
+        raise Fail(f"the components layer or the domain layer changed after the last build{build}", 2)
+    schema = [m for m in old.get("layers", {}) if m.startswith("data-stores/")]
+    if schema != ([f"data-stores/{store}/schema.json"] if store else []) or any(old["layers"][m] != kept.file_sha(onto / m) for m in schema):
+        raise Fail(f"the data store {store or 'of the last build'} is not the one of the last build{build}", 2)
+    secrets, known = set(scan_mod.CS.configuration_values(source)), set(old.get("names_in_settings", ()))
+    code_names = {x for x in comp_mod.secret_fragments(secrets) if kept.key(x) in known}
+    model = model_mod.unpack(doc)
+    model["needs_attention"] = [x for x in model["needs_attention"] if not x.startswith(values.NOTE)]
+    model = without_values(model_mod.with_texts(model, certified, proposals), comp_mod.secret_fragments(secrets, code_names), name)
+    old["inputs"] = {i: kept.file_sha(folder / i) for i in kept.READS["behaviour"]["inputs"]}
+    return model, secrets, code_names, {k: v for k, v in old.items() if k not in ("format", "output_sha256")}
+
+
+def report(onto, name, root, model, written, opts):
+    index_mod, c = _modules()[3], model["counts"]
     print(f"{name}: {c['operations']} operations, {c['rules']} rules ({c['gate']} gates, {c['route']} routes, {c['reject']} rejects, "
           f"{c['sequence']} sequences, {c['derive']} derived arguments, {c['failure']} failures, {c['permission']} permissions), {c['needs_attention']} need attention, {c['stale']} stale")
     for path in written:

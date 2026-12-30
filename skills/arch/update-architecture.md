@@ -16,6 +16,8 @@ python3 <toolkit>/skills/arch/update_architecture.py --root <repo-root> --report
 | `--jobs <1-3>` | How many codebases it builds at the same time (default 2). The files and the report are the same with each number |
 | `--report <file>` | Writes the report also to a file, for the text of a pull request |
 
+When only `proposals.json` or `certified.json` of a behaviour layer changed, the source of that layer is not read again. This takes seconds.
+
 ## What it does not do
 
 - It makes no first layer. A person starts the first analysis with the skills.

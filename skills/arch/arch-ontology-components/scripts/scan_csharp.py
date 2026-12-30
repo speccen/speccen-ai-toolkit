@@ -1236,6 +1236,17 @@ def scan(root, exclude=(), sources=None):
     return facts
 
 
+def configuration_values(root):
+    """The values of all appsettings*.json files under root, also of those that a scan leaves out."""
+    out = {"keys": [], "values": []}
+    for path in _files(root, "appsettings*.json", ())[0]:
+        try:
+            _config(json.loads(path.read_text(encoding="utf-8-sig")), "", out)
+        except ValueError:
+            continue
+    return sorted(set(out["values"]))
+
+
 def _config(node, prefix, out):
     if isinstance(node, dict):
         for k, v in node.items():

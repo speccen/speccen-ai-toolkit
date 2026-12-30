@@ -587,7 +587,7 @@ public class Box
         # the net below it: a value that the person gives as the name of the codebase is not replaced, so nothing is written
         refused = Shop({"Place": (TASK, "Order order", "await _orders.Touch(1);")}, files={"appsettings.json": json.dumps({"Codebase": "shop-7f3-main"})}, layers=("components",), codes=4, codebase="shop-7f3-main")
         self.assertEqual(refused.files, {})
-        model = json.loads(normal.files["behaviour/shop/behaviour.json"])
+        model = COMMANDS["behaviour"]._modules()[1].unpack(json.loads(normal.files["behaviour/shop/behaviour.json"]))
         with tempfile.TemporaryDirectory() as tmp:
             model["rules"][0]["explanation"] += plain
             with self.assertRaises(COMMANDS["behaviour"].Fail) as stopped:
@@ -601,7 +601,7 @@ public class Box
         rows, targets = [], anchors(view)
         for o in model["operations"]:
             found = diagram(view, o["id"])[1]
-            self.assertTrue(found or not o["steps"], o["id"])
+            self.assertTrue(found or "steps_id" not in o, o["id"])
             rows += found
         for r in rows:
             self.assertFalse([x for x in r["links"] if x.startswith("#") and urllib.parse.unquote(x[1:]) not in targets], r)

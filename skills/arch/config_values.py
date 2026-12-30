@@ -22,6 +22,7 @@ _spec = importlib.util.spec_from_file_location("ontology_index_for_values", path
 INDEX = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(INDEX)
 WORD = "configuration_value_left_out"
+NOTE = "The code has a text that is also a configuration value"
 
 
 def variants(values):
@@ -76,4 +77,4 @@ def note(count):
     if not count:
         return None
     where = "place" if count == 1 else "places"
-    return f"The code has a text that is also a configuration value. This layer has `{WORD}` in its place, in {count} {where}; the value itself is not written."
+    return f"{NOTE}. This layer has `{WORD}` in its place, in {count} {where}; the value itself is not written."

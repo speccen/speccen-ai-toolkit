@@ -90,7 +90,7 @@ class Run:
             self.index = (onto / "index.md").read_text(encoding="utf-8")
             self.files = {p.relative_to(onto / "behaviour" / "shop").as_posix(): p.read_text(encoding="utf-8")
                           for p in (onto / "behaviour" / "shop").rglob("*") if p.is_file()}
-        self.model = json.loads(self.files["behaviour.json"])
+        self.model = inspect_behaviour._modules()[1].unpack(json.loads(self.files["behaviour.json"]))
 
     def rules(self, kind, start=""):
         return [r for r in self.model["rules"] if r["kind"] == kind and r["id"].split(":", 1)[1].startswith(start)]

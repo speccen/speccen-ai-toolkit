@@ -1,6 +1,6 @@
 {
  "format": "speccen.ontology.sources/1",
- "output_sha256": "ff0816cad93a6345c513013196c7ecdb454f9cf8d53500e8bee0140f95b079b3",
+ "output_sha256": "c1649ac2b57a1c7dbcb62851ccce3f0ba436fd0f4043974b1c5e3fa5e8494869",
  "source_root": "examples/components-ontology/src",
  "exclude": [],
  "source_sha256": "e0339441e16b9a2f58994659f4d694cffe058bb8ad57ce680413c6a52296e8bd",
