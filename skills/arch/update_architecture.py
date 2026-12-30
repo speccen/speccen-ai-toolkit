@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bring an existing architecture analysis up to date without a person, on a computer or in a pipeline.
 
-    python update_architecture.py --root <repo-root> [--check | --accept-version | --init] [--report <file>]
+    python update_architecture.py --root <repo-root> [--check | --accept-version | --init] [--jobs <1-3>] [--report <file>]
 
 It reads .speccen/architecture/settings.json (architecture_settings.py), and then:
     1. reads each database again whose connection variable is set
@@ -12,18 +12,21 @@ It reads .speccen/architecture/settings.json (architecture_settings.py), and the
 
     --check           only say what is old and which proofs are gone; no layer changes, and it opens no database
     --accept-version  build all layers with this version of the toolkit, and then store its number
-    --init            write settings.json for an analysis that has none, from its layers; it adds only what is missing
+    --init            write settings.json for an analysis that has none, from its layers; it adds only what is missing, and shows an entry that a
+                      person must complete (exit code 3)
+    --jobs            how many codebases it builds at the same time, 2 when it is not given; the result is the same
 
 A layer that does not exist is not made: a person starts the first analysis. It never asks a question, never commits, and never writes a file
 of a person. Each layer is built in a temporary folder and replaces the old files after success. When a layer fails, its old files
 stay, and the layers that read it are not built. When only the row estimates or the version of a database are different, its files stay.
 
 Exit codes: 0 all is current or updated; 1 failed; 2 usage or settings error; 3 a person must look: a proof is gone or a certified rule no
-longer exists (with --check also: a layer is old); 4 a layer would have a configuration value, and is not written.
+longer exists (with --check also: a layer is old; with --init: an entry is not complete); 4 a layer would have a configuration value, and is not written.
 Standard library only; a database needs the driver of the data store skill. How to use it in a pipeline: update-architecture.md.
 """
 
 import argparse
+import concurrent.futures
 import importlib.util
 import json
 import os
@@ -33,6 +36,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 
 HERE = pathlib.Path(__file__).resolve().parent
 MOST = 20  # names in one list of the report
@@ -133,7 +137,8 @@ def difference(what, before, after):
 # --- the update ---
 
 class Update:
-    def __init__(self, root, settings, temp):
+    def __init__(self, root, settings, temp, jobs=1):
+        self.jobs, self.lock = jobs, threading.Lock()
         self.root, self.settings, self.temp = pathlib.Path(root), settings, pathlib.Path(temp) if temp else None
         self.onto = self.root / ".speccen" / "architecture" / "ontology"
         self.codebases = {SETTINGS.slug(c["name"]): c for c in settings["codebases"]}
@@ -181,7 +186,8 @@ class Update:
                              text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"})
         if got.returncode == 0 or (layer == "rules" and got.returncode == 3):
             return True
-        self.leak |= got.returncode == 4
+        with self.lock:
+            self.leak |= got.returncode == 4
         text = message(got.stderr)
         for folder in {str(self.temp), str(self.temp.resolve())}:
             text = text.replace(folder, "")
@@ -189,11 +195,12 @@ class Update:
         return False
 
     def _done(self, layer, name, before, changed):
-        if (layer, name) not in self.before:
-            self.before[layer, name] = before
-            self.built.append((layer, name, changed))
-        elif changed:
-            self.built = [(a, b, c or (a, b) == (layer, name)) for a, b, c in self.built]
+        with self.lock:
+            if (layer, name) not in self.before:
+                self.before[layer, name] = before
+                self.built.append((layer, name, changed))
+            elif changed:
+                self.built = [(a, b, c or (a, b) == (layer, name)) for a, b, c in self.built]
 
     def stores(self, every):
         for s in self.settings["data_stores"]:
@@ -233,8 +240,20 @@ class Update:
         return out
 
     def layers(self, plan):
-        """Build the steps of ontology_status.py in their order, in a copy of the ontology."""
-        stage = self.temp / "ontology"
+        """Build the steps of ontology_status.py. The layers of one codebase keep their order; no layer reads another codebase, so
+        codebases are built at the same time. The report has the order of the plan."""
+        names = list(dict.fromkeys(s["name"] for s in plan))
+        for n in range(len(names)):  # before the first build: a copy while another build writes can be half a file
+            shutil.copytree(self.onto, self.temp / f"ontology-{n}")
+        with concurrent.futures.ThreadPoolExecutor(self.jobs) as pool:
+            for done in [pool.submit(self._codebase, [s for s in plan if s["name"] == name], self.temp / f"ontology-{n}") for n, name in enumerate(names)]:
+                done.result()
+        order = {at: n for n, at in reversed(list(enumerate((LAYER_OF[s["skill"]], s["name"]) for s in plan)))}
+        self.built.sort(key=lambda b: order.get(b[:2], -1))
+        self.failed = dict(sorted(self.failed.items(), key=lambda x: order.get(x[0], -1)))
+
+    def _codebase(self, plan, stage):
+        """Build the layers of one codebase in their order, in its own copy of the ontology."""
         for step in plan:
             layer, name = LAYER_OF[step["skill"]], step["name"]
             again = layer == "domain" and any(b[:2] == (layer, name) for b in self.built)
@@ -247,8 +266,6 @@ class Update:
             if stop:
                 self.failed[layer, name] = f"not built, because {TITLES[stop[0]]} {stop[1]} failed"
                 continue
-            if not stage.is_dir():
-                shutil.copytree(self.onto, stage)
             built, real = stage / layer / name, self.onto / layer / name
             before, old = _files(built), self.doc(layer, name)
             if self._run(layer, name, *self._args(layer, name, stage)):
@@ -332,25 +349,56 @@ def check_report(doc, person):
 
 # --- the command ---
 
+def _taxonomy_name():
+    return json.loads((HERE / "arch-ontology-components" / "taxonomies" / "idesign.json").read_text(encoding="utf-8"))["name"]
+
+
+def missing(root):
+    """What settings.json does not have: [(list, entry, None or why a person must complete it)]."""
+    onto, out = pathlib.Path(root) / ".speccen" / "architecture" / "ontology", []
+    have = SETTINGS.read(root) or {"data_stores": [], "codebases": []}
+    names = {key: {SETTINGS.slug(x["name"]) for x in have[key]} for key in ("data_stores", "codebases")}
+    for file in sorted((onto / "data-stores").glob("*/schema.json")):
+        if file.parent.name not in names["data_stores"]:
+            out.append(("data_stores", {"name": file.parent.name, "engine": (STATUS._json(file) or {}).get("engine"), "connection_env": None}, None))
+    for file in sorted((onto / "components").glob("*/components.json")):
+        if file.parent.name in names["codebases"]:
+            continue
+        doc, sources = STATUS._json(file) or {}, STATUS._json(file.parent / SOURCES.FILE) or {}
+        name, own = doc.get("codebase") or file.parent.name, doc.get("taxonomy") != _taxonomy_name()
+        try:
+            out.append(("codebases", SETTINGS.codebase(name, sources, own, root), None))
+        except SETTINGS.Wrong as e:
+            path = SETTINGS.taxonomy_file(root, (sources.get("taxonomy") or {}).get("path"))
+            out.append(("codebases", {"name": name, "source": sources.get("source_root") or "<the source folder, from the root of the repository>",
+                                      "exclude": doc.get("exclude") or [], "taxonomy": path or ("<the taxonomy file, from the root of the repository>" if own else None),
+                                      "data_store": doc.get("data_store")}, str(e)))
+    return out
+
+
+def for_a_person(todo):
+    """The text about the entries that a person must complete, or an empty text."""
+    lines = [x for _, entry, why in todo if why for x in (why + ". Fill in this entry, and add it to `codebases`:", json.dumps(entry, ensure_ascii=False))]
+    return "\n".join(lines)
+
+
 def init(root):
-    """Write the settings of an analysis that has none. Returns the text for the person."""
-    onto, said = pathlib.Path(root) / ".speccen" / "architecture" / "ontology", []
+    """Write the settings of an analysis that has none. Returns (the text for the person, the exit code)."""
+    onto = pathlib.Path(root) / ".speccen" / "architecture" / "ontology"
     if not onto.is_dir():
         raise Stop(f"there is no {onto}; build a first layer", 2)
-    default = json.loads((HERE / "arch-ontology-components" / "taxonomies" / "idesign.json").read_text(encoding="utf-8"))["name"]
-    SETTINGS.read(root)
-    for file in sorted((onto / "data-stores").glob("*/schema.json")):
-        SETTINGS._add(root, "data_stores", {"name": file.parent.name, "engine": (STATUS._json(file) or {}).get("engine"), "connection_env": None})
-    for file in sorted((onto / "components").glob("*/components.json")):
-        doc = STATUS._json(file) or {}
-        try:
-            SETTINGS._add(root, "codebases", SETTINGS.codebase(doc.get("codebase") or file.parent.name, STATUS._json(file.parent / SOURCES.FILE) or {}, doc.get("taxonomy") != default))
-        except SETTINGS.Wrong as e:
-            said.append(str(e))
-    if SETTINGS.read(root) is None:
-        raise Stop(" ".join(said) or "there is no data store and no components layer; build a first layer", 2)
-    return "\n".join([f"written: {SETTINGS.path(root)}", *said, "Add the name of the connection variable (`connection_env`) for a database that an update must read.",
-                      "When an older toolkit built the layers, run this script one time with --accept-version."])
+    todo = missing(root)
+    if not todo and SETTINGS.read(root) is None:
+        raise Stop("there is no data store and no components layer; build a first layer", 2)
+    SETTINGS.start(root)
+    for key, entry, why in todo:
+        if not why:
+            SETTINGS._add(root, key, entry)
+    person = for_a_person(todo)
+    lines = [f"written: {SETTINGS.path(root)}", "Add the name of the connection variable (`connection_env`) for a database that an update must read."]
+    if not SETTINGS.read(root).get("toolkit_version"):
+        lines.append("It is not known which toolkit version built the layers. Run this script one time with --accept-version: it builds all layers again.")
+    return "\n".join(lines + ([person] if person else [])), 3 if person else 0
 
 
 def _print(text, file=None):
@@ -368,14 +416,15 @@ def _finish(text, args):
 def run(args):
     root = pathlib.Path(args.root)
     if args.init:
-        _print(init(root))
-        return 0
+        text, code = init(root)
+        _print(text)
+        return code
     settings = SETTINGS.read(root)
     if settings is None:
         raise Stop(f"there is no {SETTINGS.path(root)}; run this script one time with --init", 2)
     now = SETTINGS.toolkit_version()
     if now and settings.get("toolkit_version") != now and not args.accept_version:
-        raise Stop(f"settings.json is for toolkit version {settings.get('toolkit_version')}, and this is {now}. Install that version, or run "
+        raise Stop(f"settings.json: {SETTINGS.version_text(settings)}, and this is {now}. Install the version that built them, or run "
                    "this script one time with --accept-version: it builds all layers again", 2)
     if args.check:
         u = Update(root, settings, None)
@@ -391,7 +440,7 @@ def run(args):
         raise Stop(f"another update is running. If that is not so, an update was interrupted: remove {lock}", 1)
     try:
         with tempfile.TemporaryDirectory() as temp:
-            u = Update(root, settings, temp)
+            u = Update(root, settings, temp, args.jobs)
             u.ready()
             u.stores(args.accept_version)
             plan = STATUS.check(root, u.old(args.accept_version))["next"]
@@ -413,6 +462,7 @@ def main(argv=None):
     one.add_argument("--check", action="store_true", help="only say what is old and which proofs are gone; change no layer")
     one.add_argument("--accept-version", action="store_true", help="build all layers with this version of the toolkit, and store its number")
     one.add_argument("--init", action="store_true", help="write settings.json for an analysis that has none")
+    parser.add_argument("--jobs", type=int, choices=(1, 2, 3), default=2, help="how many codebases it builds at the same time (default: 2)")
     parser.add_argument("--report", metavar="FILE", help="write the report also to this file")
     try:
         args = parser.parse_args(argv)

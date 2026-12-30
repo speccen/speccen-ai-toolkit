@@ -13,9 +13,14 @@ commands stays behind this: when a value is still there, nothing is written. Sta
 """
 
 import html
+import importlib.util
 import json
+import pathlib
 import re
 
+_spec = importlib.util.spec_from_file_location("ontology_index_for_values", pathlib.Path(__file__).resolve().parent / "ontology_index.py")
+INDEX = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(INDEX)
 WORD = "configuration_value_left_out"
 
 
@@ -59,7 +64,8 @@ def without_own_paths(text, names):
     """A text for `found`: `../components/<name>/` becomes `../components/_/`, for each of these names of a codebase or a data
     store. Only a relative link of the ontology itself has this form; the same name in another place stays."""
     names = "|".join(re.escape(n) for n in sorted({n for n in names if n}, key=lambda n: (-len(n), n)))
-    return re.sub(rf"(?<=\.\./)(components|domain|behaviour|data-stores)/(?:{names})/", r"\1/_/", text) if names else text
+    layers = "|".join(re.escape(folder) for folder, *_ in INDEX.LAYERS)
+    return re.sub(rf"(?<=\.\./)({layers})/(?:{names})/", r"\1/_/", text) if names else text
 
 
 def places(model):

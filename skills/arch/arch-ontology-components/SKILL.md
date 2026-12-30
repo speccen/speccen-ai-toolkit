@@ -51,7 +51,7 @@ The rules of this skill:
 Establish, asking only what is not clear:
 
 - **Source folder:** the folder holding the solution's `.cs` files (the repository root, or a
-  `src/` folder). `bin/`, `obj/` and `.git/` are skipped.
+  `src/` folder). `bin/`, `obj/`, `.git/` and the files that git ignores are skipped.
 - **Files to leave out:** when the source folder has test projects, propose `--exclude` for them, for
   example `--exclude "**/*.Tests/**"`; the person decides. The option can be repeated. A pattern is for the
   path from the source folder: `*` and `?` stay in one folder, `**` goes through folders, so

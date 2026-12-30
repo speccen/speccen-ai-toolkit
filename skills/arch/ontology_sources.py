@@ -17,7 +17,7 @@ also a configuration value is there as the hash of the path. Standard library on
      "files": {path: hash}, in the components layer only; the later layers read the same files,
      "layers": {the main file of a layer that this layer read: hash, or null when it was not there},
      "inputs": {a file of a person or an agent beside the main file: hash, or null when it was not there},
-     "taxonomy": {"path", "sha256"} of an own taxonomy file in this repository}
+     "taxonomy": {"path", "sha256"} of an own taxonomy file in this repository or one beside it}
 """
 
 import hashlib
@@ -95,8 +95,8 @@ def record(layer, onto, name, root, source=None, exclude=(), store=None, taxonom
     out["inputs"] = {i: file_sha(onto / layer / name / i) for i in reads["inputs"]}
     if taxonomy:
         at = _from_root(taxonomy, root)
-        if at and not hidden(at):
-            out["taxonomy"] = {"path": at, "sha256": file_sha(taxonomy)}
+        if at:
+            out["taxonomy"] = {"path": key(at) if hidden(at) else at, "sha256": file_sha(taxonomy)}
     return out
 
 

@@ -401,6 +401,145 @@ class DataStoreTests(Case):
             self.assertEqual([p for p, b in files(self.root).items() if part.encode() in b], [])
 
 
+class OwnNameTests(unittest.TestCase):
+    """The name of the codebase with a slash before it is also a configuration value, and an own taxonomy file has that name."""
+    NAME, VALUE = "harbour-shop", "/harbour-shop"
+
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.root = pathlib.Path(tmp.name) / "repo"
+        shutil.copytree(EXAMPLES / "components-ontology" / "src", cls.root / CODE)
+        (cls.root / CODE / "appsettings.json").write_text(json.dumps({"BasePath": cls.VALUE}), encoding="utf-8")
+        cls.taxonomy = cls.root / "taxonomies" / f"{cls.NAME}.json"
+        cls.taxonomy.parent.mkdir()
+        shutil.copy(ARCH / "arch-ontology-components" / "taxonomies" / "idesign.json", cls.taxonomy)
+        cls.onto = cls.root / ".speccen" / "architecture" / "ontology"
+        (cls.onto / "rules" / cls.NAME).mkdir(parents=True)
+        (cls.onto / "rules" / cls.NAME / "rules.txt").write_bytes(RULES.encode())
+        run(cls.root, "components", "--taxonomy", str(cls.taxonomy), name=cls.NAME)
+        for layer in ("domain", "behaviour", "rules", "domain", "behaviour", "domain", "rules"):  # the later ones have links to the rules layer
+            run(cls.root, layer, name=cls.NAME)
+
+    def update(self, *more, want=0):
+        code, out, err = quiet(UPDATE.main, ["--root", str(self.root), *more])
+        self.assertEqual(code, want, out + err)
+        return out
+
+    def test_all_layers_are_built_and_current_and_a_second_update_changes_nothing(self):
+        self.assertIn(f"rules/{self.NAME}/view.html", (self.onto / "behaviour" / self.NAME / "view.html").read_text(encoding="utf-8"))
+        self.update()
+        before = files(self.root)
+        self.update()
+        self.assertEqual(files(self.root), before)
+        self.update("--check")
+        self.assertNotIn(self.VALUE, (self.onto / "components" / self.NAME / "sources.json").read_text(encoding="utf-8"))
+
+    def test_a_change_in_the_taxonomy_still_shows(self):
+        old = self.taxonomy.read_bytes()
+        self.addCleanup(self.taxonomy.write_bytes, old)
+        self.taxonomy.write_bytes(old.replace(b"IDesign", b"Own", 1))
+        self.assertIn("source changed", self.update("--check", want=3))
+
+    def test_init_finds_the_taxonomy_file(self):
+        settings = self.root / ".speccen" / "architecture" / "settings.json"
+        old = settings.read_bytes()
+        self.addCleanup(settings.write_bytes, old)
+        settings.unlink()
+        self.update("--init")
+        self.assertEqual(json.loads(settings.read_text(encoding="utf-8"))["codebases"][0]["taxonomy"], f"taxonomies/{self.NAME}.json")
+
+    def test_the_value_is_still_found_in_each_other_place(self):
+        values = load(ARCH / "config_values.py", "config_values_update")
+        clean = lambda text: values.without_own_paths(text, (self.NAME, None))
+        for layer in ("data-stores", "components", "domain", "behaviour", "rules"):
+            self.assertFalse(values.found(clean(f'<a href="../../{layer}/{self.NAME}/view.html">'), {self.VALUE}), layer)
+        for text in (f"GET {self.VALUE}/orders", f"https://example.com/rules{self.VALUE}/x", f"../other{self.VALUE}/x"):
+            self.assertTrue(values.found(clean(text), {self.VALUE}), text)
+
+
+class OlderLayersTests(Case):
+    """An older toolkit built the layers: they have no sources.json."""
+
+    def setUp(self):
+        super().setUp()
+        self.settings.unlink()
+        for p in self.onto.rglob("sources.json"):
+            p.unlink()
+
+    def test_init_gives_the_reason_and_an_entry_to_fill_in_and_then_the_update_goes_on(self):
+        out = self.update("--init", want=3)
+        self.assertIn("older toolkit", out)
+        self.assertNotIn("outside this repository", out)
+        entries = [json.loads(x) for x in out.splitlines() if x.startswith("{")]
+        self.assertEqual([(e["name"], e["exclude"], e["taxonomy"], e["data_store"]) for e in entries], [("other", [], None, STORE), (NAME, [], None, STORE)])
+        self.assertIsNone(json.loads(self.settings.read_text(encoding="utf-8"))["toolkit_version"])
+        self.update("--init", want=3)
+        for e, source in zip(entries, ("src/Other", CODE)):
+            self.set(lambda d: d["codebases"].append({**e, "source": source}))
+        self.assertIn("--accept-version", self.update(want=2))
+        self.update("--accept-version")
+        self.assertEqual(json.loads(self.settings.read_text(encoding="utf-8"))["toolkit_version"], VERSION)
+        self.update("--check")
+
+    def test_one_new_layer_beside_older_ones_does_not_give_them_its_version(self):
+        run(self.root, "components")
+        self.assertIsNone(json.loads(self.settings.read_text(encoding="utf-8"))["toolkit_version"])
+
+
+class JobsTests(Case):
+    def test_more_processes_give_the_same_files_and_the_same_report(self):
+        self.change(self.manager, "public class BookingManager", "public class NewManager { public void Go() { } }\n\npublic class BookingManager")
+        (self.root / "src" / "Other" / "Other.cs").write_text("namespace Other;\npublic class SecondManager { public void Go() { } }\n", encoding="utf-8")
+        second = self.tmp / "second"
+        shutil.copytree(self.root, second)
+        one = self.update("--jobs", "1", "--report", str(self.tmp / "1.md"))
+        code, _, err = quiet(UPDATE.main, ["--root", str(second), "--jobs", "3", "--report", str(self.tmp / "3.md")])
+        self.assertEqual(code, 0, err)
+        self.assertIn("SecondManager.Go", one)
+        self.assertEqual((self.tmp / "3.md").read_bytes(), (self.tmp / "1.md").read_bytes())
+        self.assertEqual(files(second), files(self.root))
+
+
+class IgnoredFilesTests(Case):
+    def setUp(self):
+        super().setUp()
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        (self.root / ".gitignore").write_text("packages/\nappsettings.Local.json\n", encoding="utf-8")
+        self.code = self.root / CODE
+        (self.code / "packages" / "deep").mkdir(parents=True)
+        (self.code / "packages" / "deep" / "Restored.cs").write_text("namespace Pack;\npublic class RestoredManager { public void Go() { } }\n", encoding="utf-8")
+
+    def test_an_ignored_file_changes_nothing_and_a_new_file_does(self):
+        self.update("--check")
+        before = files(self.onto)
+        run(self.root, "components")
+        self.assertEqual(files(self.onto), before)
+        (self.code / "New.cs").write_text("namespace Shop;\npublic class NewManager { public void Go() { } }\n", encoding="utf-8")
+        self.update("--check", want=3)
+        self.update()
+        text = (self.onto / "components" / NAME / "components.json").read_text(encoding="utf-8")
+        self.assertIn("NewManager", text)
+        self.assertNotIn("RestoredManager", text)
+
+    def test_an_ignored_settings_file_is_only_for_the_check(self):
+        (self.code / "appsettings.Local.json").write_text('{"OnlyHere": "Hidden-Value-4711"}', encoding="utf-8")
+        facts = COMMANDS["components"]._modules()[0].scan(self.code)
+        self.assertIn("Hidden-Value-4711", facts["config"]["values"])
+        self.assertNotIn("OnlyHere", facts["config"]["keys"])
+        self.change(self.manager, "at most 10", "at most Hidden-Value-4711")
+        run(self.root, "components")
+        run(self.root, "domain")
+        run(self.root, "behaviour")
+        self.assertEqual([p for p, b in files(self.onto).items() if b"Hidden-Value-4711" in b], [])
+
+    def test_a_source_folder_that_is_ignored_itself_is_still_read(self):
+        """A codebase in a folder that the outer repository ignores is what the person asks for."""
+        (self.root / ".gitignore").write_text("src/\n", encoding="utf-8")
+        self.assertIn("BookingManager", str(COMMANDS["components"]._modules()[0].scan(self.code)["types"].keys()))
+
+
 class PipelineTests(Case):
     def test_it_never_waits_for_input(self):
         got = subprocess.run([sys.executable, str(ARCH / "update_architecture.py"), "--root", str(self.root)], stdin=subprocess.DEVNULL,

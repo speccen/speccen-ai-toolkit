@@ -308,6 +308,13 @@ class DashboardTest(Case):
         self.assertIn("<em>SHOP-7</em>", panel)
         self.assertIn("All 11 differences", text)
 
+    def test_the_key_of_an_issue_finds_its_difference(self):
+        self.add("rules")
+        self.edit("rules", lambda d: next(x for x in d["differences"] if x["key"] == "HE-1").update(issue="SHOP-7"))
+        self.build()
+        found = self.search("shop-7")
+        self.assertEqual([(r["kind"], r["href"].partition("#")[2]) for r in found], [("difference", "d=HE-1")])
+
     def test_a_difference_without_an_error_in_the_code_says_nothing_about_issues(self):
         self.add("rules")
         self.edit("rules", lambda d: d.update(differences=[x for x in d["differences"] if x["conclusion"] != "code"]))

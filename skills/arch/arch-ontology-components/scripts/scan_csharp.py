@@ -33,6 +33,7 @@ import importlib.util
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 _SPEC = importlib.util.spec_from_file_location("csharp_path_for_components", pathlib.Path(__file__).resolve().parents[2] / "csharp_path.py")
@@ -1061,7 +1062,34 @@ def _pattern(text):
     return re.compile("".join(signs.get(x, re.escape(x)) for x in re.split(r"(\*\*/|\*\*|\*|\?)", text)), re.S)
 
 
-def files(root, name, exclude=()):
+def ignored(root):
+    """The paths under root that git ignores, for example restored packages; they are not the same on each computer. A folder ends with `/`.
+    Empty without git, and when git ignores the source folder itself: then the person asks for that folder."""
+    def git(*args):
+        try:
+            done = subprocess.run(["git", "-C", str(root), *args], stdin=subprocess.DEVNULL, capture_output=True)
+        except OSError:
+            return 1, b""
+        return done.returncode, done.stdout
+    code, out = git("ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z")  # with a path pattern git gives nothing for an ignored folder
+    if code or not out or git("check-ignore", "-q", ".")[0] == 0:
+        return frozenset()
+    return frozenset(out.decode("utf-8", "surrogateescape").split("\0")) - {""}
+
+
+def _is_ignored(rel, hidden):
+    return bool(hidden) and (rel.as_posix() in hidden or any(f"{x.as_posix()}/" in hidden for x in rel.parents))
+
+
+def files(root, name, exclude=(), without=None):
+    """`without` has the paths that are not there for a scan: those that git ignores when it is not given."""
+    without = ignored(root) if without is None else without
+    kept, left = _files(root, name, exclude)
+    known = lambda paths: [p for p in paths if not _is_ignored(p.relative_to(root), without)]
+    return known(kept), known(left)
+
+
+def _files(root, name, exclude):
     """(the files under root with this name, those that a pattern of `exclude` leaves out), each in order. A pattern is for
     the path from root, for example `*.Tests/**` or `**/*Tests.cs`."""
     root, patterns, kept, left = pathlib.Path(root), [_pattern(x) for x in exclude], [], []
@@ -1077,12 +1105,15 @@ ACCESS = {"public", "internal", "protected"}  # a nested class without one of th
 
 def scan(root, exclude=()):
     """The facts of the *.cs files under root, and the configuration keys of appsettings*.json, without the files that a
-    pattern of `exclude` matches. The configuration values of those files stay in the facts: they are for the leak check."""
+    pattern of `exclude` matches and those that git ignores. The configuration values of those files stay in the facts: they are for the leak check."""
     root = pathlib.Path(root)
     facts = {"root": root.name, "types": {}, "registrations": [], "http_clients": [],
              "ef": {"contexts": [], "dbsets": [], "default_schemas": [], "mappings": [], "gaps": []},
              "object_maps": [], "config": {"keys": [], "values": []}}
-    (code, no_code), (settings, no_settings) = files(root, "*.cs", exclude), files(root, "appsettings*.json", exclude)
+    hidden = ignored(root)
+    (code, no_code), (settings, no_settings) = files(root, "*.cs", exclude, hidden), _files(root, "appsettings*.json", exclude)
+    no_settings += [p for p in settings if _is_ignored(p.relative_to(root), hidden)]
+    settings = [p for p in settings if p not in no_settings]
     left = [p.relative_to(root).as_posix() for p in no_code + no_settings]
     facts["exclude"] = {"patterns": list(exclude), "files": len(no_code), "unmatched": [x for x in exclude if not any(_pattern(x).fullmatch(p) for p in left)]}
     sources = [Source(root, p) for p in code]

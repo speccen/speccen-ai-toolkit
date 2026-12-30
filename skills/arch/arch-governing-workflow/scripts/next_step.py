@@ -74,14 +74,16 @@ def _settings_steps(root, update, exists):
         return [], False
     if update is None:
         return [step("script", _command(root, " --init"), "settings.json", "an update without a person needs this file, and it is not there")], False
-    now, built = SETTINGS.toolkit_version(), update.settings.get("toolkit_version")
+    now = SETTINGS.toolkit_version()
     try:
         update.ready()
     except UPDATE.Stop as e:
-        missing = "no entry" in str(e)
-        return [step("script" if missing else "person", _command(root, " --init") if missing else "", "settings.json", str(e))], False
-    if now and built != now:
-        return [step("script", _command(root, " --accept-version"), "all layers", f"toolkit version {built} built the layers, and this is {now}")], True
+        todo = UPDATE.missing(root)
+        if any(not why for _, _, why in todo):
+            return [step("script", _command(root, " --init"), "settings.json", str(e))], False
+        return [step("person", "", "settings.json", UPDATE.for_a_person(todo) or str(e))], False
+    if now and update.settings.get("toolkit_version") != now:
+        return [step("script", _command(root, " --accept-version"), "all layers", f"{SETTINGS.version_text(update.settings)}, and this is {now}")], True
     return [], False
 
 

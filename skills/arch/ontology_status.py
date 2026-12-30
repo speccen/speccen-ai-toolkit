@@ -42,6 +42,7 @@ def _load(path, name):
 
 INDEX = _load(HERE / "ontology_index.py", "ontology_index_for_status")
 SOURCES = _load(HERE / "ontology_sources.py", "ontology_sources_for_status")
+SETTINGS = _load(HERE / "architecture_settings.py", "architecture_settings_for_status")
 PROOF = _load(HERE / "proof.py", "proof_for_status")
 
 
@@ -158,7 +159,7 @@ class Check:
         extra = [(f".speccen/architecture/ontology/{layer}/{name}/{p}", c) for p, c in own]
         if old.get("taxonomy"):
             at = old["taxonomy"]["path"]
-            extra += _compare({at: old["taxonomy"]["sha256"]}, {at: SOURCES.file_sha(self.root / at)})
+            extra += _compare({at: old["taxonomy"]["sha256"]}, {at: SOURCES.file_sha(self.root / (SETTINGS.taxonomy_file(self.root, at) or at))})
         if changed is None:
             row["files"] = {"count": None, "first": [{"path": p, "change": c} for p, c in extra[:FIRST]]}
         else:
