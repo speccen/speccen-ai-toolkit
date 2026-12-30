@@ -79,7 +79,7 @@ class ModuleTests(unittest.TestCase):
         self.build(SOURCES)
         svg = re.search(r"<section id='modules=shop'>.*?</section>", self.page, re.S)[0]
         height = {name: float(y) for name, y in re.findall(r"data-node='([^']+)' data-x='[\d.]+' data-y='([\d.]+)'", svg)}
-        self.assertEqual(sorted(height, key=height.get), ["Shop.Web", "Shop.Business", "Shop.Access", "database"])
+        self.assertEqual(sorted(height, key=height.get), ["Shop.Web", "Shop.Business", "Shop.Access", "database="])
         self.assertIn("Shop.Mail", svg)  # without a relation: only below the picture
         self.assertEqual(len(re.findall(r"id=['\"]m=shop=", svg)), 5)
         self.assertIn('href="../components/shop/view.html"', svg)
@@ -117,7 +117,7 @@ class ModuleTests(unittest.TestCase):
     def test_a_small_codebase_has_no_picture(self):
         small = {k: v for k, v in SOURCES.items() if not k.startswith(("Shop.Mail", "Shop.Web"))}
         self.assertEqual(self.build(small), [])
-        self.assertNotIn("modules=", self.page)
+        self.assertNotIn("id='modules=", self.page)
 
     def test_the_name_of_a_module_can_be_in_a_settings_file_but_another_value_not(self):
         self.build({**SOURCES, "Shop.Web/appsettings.json": '{"Logging": {"Source": "Shop.Business"}}'})

@@ -2,7 +2,7 @@
 """The lineage of the system map: for each table the components that read or write it, directly or through a cache. Used by build_map.py.
 
     read_adapter(text, codebases)  -> (the adapters, the problems); a problem is (line, text)
-    build(root, onto, adapters)    -> the content of lineage.json, or None when there is no components layer
+    build(code, stores, adapters)  -> (the content of lineage.json, the warnings)
     markdown(doc)                  -> lineage.md
 
 The direct use comes from the data links of the components layers. For the caches, a person or an agent says in caches.txt with search patterns which
@@ -19,7 +19,7 @@ import urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
 ARCH = HERE.parent.parent
-FORMAT = "speccen.ontology.lineage/1"
+FORMAT = "speccen.ontology.lineage/2"
 FORMS = {"adapter": "adapter | <name>", "caches": "caches | <codebase> | <files> | <pattern>", "name": "name | <text with *>",
          "member": "member | <codebase> | <files> | <pattern>", "fill": "fill | <pattern>", "related": "related | <pattern>",
          "from": "from | <pattern>", "read": "read | <codebase> | <files> | <pattern>"}
@@ -172,19 +172,23 @@ def _statement(code, member):
     return code[m.end():end.start() if end else len(code)]
 
 
-def _table(schema, table):
-    return f"{schema}.{table}" if schema else str(table)
-
-
 class Lineage:
-    def __init__(self, root, onto, codebases, stores):
-        self.code, self.docs, self.stores = Code(root, onto, codebases), codebases, stores
+    def __init__(self, code, stores):
+        self.code, self.stores = code, stores
+        codebases = code.docs
         self.notes, self.warnings, self.caches, self.loaders = [], [], {}, set()
-        self.links = [(name, d.get("data_store"), link) for name, d in codebases.items() for link in d["data_links"] if link.get("table")]
+        self.links = [(name, self._key(name, link["schema"], link["table"]), link) for name, d in codebases.items() for link in d["data_links"] if link.get("table")]
         self.models = {}  # by short name; two classes can have the same one
         for name, d in codebases.items():
             for m in d.get("models", []):
                 self.models.setdefault((name, m["full_name"].split(".")[-1]), []).append(m)
+
+    def _key(self, codebase, schema, table):
+        """(data store, table)"""
+        why = self.stores.why(codebase, schema, table)
+        if why:
+            self.note(why)
+        return self.stores.find(codebase, schema, table)
 
     def note(self, text):
         if text not in self.notes:
@@ -201,22 +205,22 @@ class Lineage:
         """{(store, table)} behind the name of a set that a cache reads, with the tables that arrive as related data."""
         through = entry.get("through")
         out = set()
-        for codebase, store, link in self.links:
+        for codebase, key, link in self.links:
             if through and link["component"] != through:
                 continue
             if name in link["methods"] if through else name in (link["entity"], link["table"]):
-                out.add((store, _table(link["schema"], link["table"])))
+                out.add(key)
                 if through:
                     self.loaders.add((codebase, through))
                     code = _statement(self.code.text(self.code.path(codebase, link["file"])), name)
                     for r in related:
                         for path in dict.fromkeys(re.findall(r["pattern"], code)):
-                            out |= self._related(codebase, store, link["entity"], path, f"{through}.{name}")
+                            out |= self._related(codebase, link["entity"], path, f"{through}.{name}")
         return out
 
-    def _related(self, codebase, store, entity, path, where):
+    def _related(self, codebase, entity, path, where):
         """The tables of a path of navigation properties, such as `Category.Taxes`."""
-        ways = [self._follow(codebase, store, m, path.split(".")) for m in self.models.get((codebase, entity.split(".")[-1]), [])]
+        ways = [self._follow(codebase, m, path.split(".")) for m in self.models.get((codebase, entity.split(".")[-1]), [])]
         whole = [out for out, stop in ways if not stop]
         if whole and all(x == whole[0] for x in whole):  # classes with one name: the one that has the path, or all give the same tables
             return whole[0]
@@ -224,7 +228,7 @@ class Lineage:
         self.note(f"{where}: the related data `{path}` cannot be followed" + (f" at `{stops[0]}`" if len(stops) == 1 and not whole else ": more classes have the name of the entity" if len(ways) > 1 else ""))
         return ways[0][0] if len(ways) == 1 else set()
 
-    def _follow(self, codebase, store, model, steps):
+    def _follow(self, codebase, model, steps):
         """(the tables of the path, the step where it stops)"""
         out = set()
         for step in steps:
@@ -232,7 +236,7 @@ class Lineage:
             model = self._model(codebase, re.findall(r"[\w.]+", prop["type"])[-1], model) if prop else None
             if not model or not model.get("table"):
                 return out, step
-            out.add((store, _table(model.get("schema"), model["table"])))
+            out.add(self._key(codebase, model.get("schema"), model["table"]))
         return out, None
 
     def _model(self, codebase, name, near):
@@ -272,7 +276,7 @@ class Lineage:
             if name in self.caches:
                 self.note(f"{name}: two adapters have this cache; the first one counts")
                 continue
-            own = {(store, _table(link["schema"], link["table"])) for c, store, link in self.links if c == codebase and link["component"] == name}
+            own = {key for c, key, link in self.links if c == codebase and link["component"] == name}
             for entry in adapter["fill"]:
                 for of in dict.fromkeys(x for x, _ in self.code.find(path, entry["pattern"])):
                     tables = self._sets(entry, of, adapter["related"])
@@ -321,7 +325,8 @@ class Lineage:
             seen.add(name)
             return self.caches[name]["own"].union(*(behind(x, seen) for x in self.caches[name]["from"]))
 
-        tables = {(store, name): {"direct": [], "caches": [], "through": {}} for store, names in self.stores.items() for name in names}
+        used = {self.stores.own[c] for c in self.code.docs} | {key[0] for _, key, _ in self.links} | {key[0] for c in self.caches.values() for key in c["own"]}
+        tables = {(store, name): {"direct": [], "caches": [], "through": {}} for store in sorted(x for x in used if x) for name in self.stores.tables(store)}
         at = lambda key: tables.setdefault(key, {"direct": [], "caches": [], "through": {}})
         for name, c in sorted(self.caches.items()):
             for key in c["own"]:
@@ -329,8 +334,8 @@ class Lineage:
             for key in behind(name, set()):
                 for who, place in c["readers"].items():
                     at(key)["through"].setdefault(who, []).append((name, place))
-        for codebase, store, link in self.links:
-            table = at((store, _table(link["schema"], link["table"])))
+        for codebase, key, link in self.links:
+            table = at(key)
             if link["component"] in self.caches or table["caches"] and (codebase, link["component"]) in self.loaders:
                 continue  # it is on the way to the cache
             table["direct"].append({"codebase": codebase, "component": link["component"], "verbs": link.get("verbs") or ["uses"], "methods": link["methods"],
@@ -370,14 +375,9 @@ def names_of_stores(onto):
     return {x for d in docs for t in d["tables"] + d.get("views", []) for x in (t["schema"], t["name"])}
 
 
-def build(root, onto, codebases, adapters):
+def build(code, stores, adapters):
     """(the content of lineage.json, the warnings)"""
-    stores = {}
-    for name in sorted({d["data_store"] for d in codebases.values() if d.get("data_store")}):
-        path = pathlib.Path(onto) / "data-stores" / name / "schema.json"
-        if path.is_file():
-            stores[name] = [f"{t['schema']}.{t['name']}" for t in json.loads(path.read_text(encoding="utf-8"))["tables"]]
-    lineage = Lineage(root, pathlib.Path(onto), codebases, stores)
+    lineage = Lineage(code, stores)
     return lineage.run(adapters), lineage.warnings
 
 
@@ -399,16 +399,16 @@ def markdown(doc):
              "Back to the [system map](system-map.md).", ""]
     if not doc["adapters"]:
         lines += ["Only the direct use is known: there is no `caches.txt`, the file that says how the caches of the system work.", ""]
+    name_of = lambda r: f"{r['data_store'] or 'database not known'} · {r['table']}" if many else r["table"]
     used = [r for r in doc["tables"] if r["direct"] or r["caches"]]
     lines += ["## Tables", "", "| Table | Direct | In the caches | Users through a cache |", "|---|---|---|---|"]
     for r in used:
         direct = [f"{who(d)} {', '.join(d['verbs'])}" for d in r["direct"]]
-        name = f"{r['data_store']} · {r['table']}" if many and r["data_store"] else r["table"]
-        lines.append(f"| `{name}` | {'; '.join(direct) or '—'} | {_cell(f'`{x}`' for x in r['caches'])} | {_cell(who(x) for x in r['through_caches'])} |")
+        lines.append(f"| `{name_of(r)}` | {'; '.join(direct) or '—'} | {_cell(f'`{x}`' for x in r['caches'])} | {_cell(who(x) for x in r['through_caches'])} |")
     if not used:
         lines += ["| — | — | — | — |"]
     without = [r for r in doc["tables"] if not r["direct"] and not r["caches"]]
-    lines += ["", "## Tables without a known user", "", _cell(f"`{r['table']}`" for r in without) if without else "None."]
+    lines += ["", "## Tables without a known user", "", _cell(f"`{name_of(r)}`" for r in without) if without else "None."]
     if doc["caches"]:
         lines += ["", "## Caches", "", "| Cache | Tables | Built from | Readers |", "|---|---|---|---|"]
         for x in doc["caches"]:

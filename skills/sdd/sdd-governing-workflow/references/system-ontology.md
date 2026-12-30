@@ -64,11 +64,11 @@ relations between them, from `arch-ontology-system-map` — and a business capab
     └── rules.txt                         what the agent wrote; the source of the other files
 └── system-map/                           one for the repository
     ├── system-map.md                     the parts by type, then all relations, each with its evidence, and the modules of each large codebase
-    ├── system-map.json                   the same, for scripts (format speccen.ontology.system-map/1)
+    ├── system-map.json                   the same, for scripts (format speccen.ontology.system-map/2)
     ├── system-map.jsonld                 the same as linked data, for other tools — never read by a phase
     ├── system-map.html                   the same with a picture, for people — never read by a phase
     ├── lineage.md                        for each table: the components that use it, directly or through a cache
-    ├── lineage.json                      the same, with the place in the code (format speccen.ontology.lineage/1)
+    ├── lineage.json                      the same, with the place in the code (format speccen.ontology.lineage/2)
     ├── caches.txt                        how the caches work, as search patterns; only when a person or an agent wrote it
     └── model.txt                         what the person and the agent wrote; the source of the map
 ```

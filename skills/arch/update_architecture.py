@@ -16,7 +16,7 @@ It reads .speccen/architecture/settings.json (architecture_settings.py), and the
                       person must complete (exit code 3)
     --jobs            how many codebases it builds at the same time, 2 when it is not given; the result is the same
 
-A layer that does not exist is not made: a person starts the first analysis. It never asks a question, never commits, and never writes a file
+A layer that does not exist is not made: a person starts the first analysis. Only when a person wrote its rules.txt or model.txt, it is built. It never asks a question, never commits, and never writes a file
 of a person. Each layer is built in a temporary folder and replaces the old files after success. When a layer fails, its old files
 stay, and the layers that read it are not built. When only the row estimates or the version of a database are different, its files stay.
 

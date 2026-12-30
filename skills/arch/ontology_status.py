@@ -8,6 +8,7 @@ The result of a layer is one of these:
     current          what the layer read is the same as at the build
     source changed   a source file, a file of a person or a proof is changed, added or deleted
     layer changed    a layer that this layer read is not the same (its source can be changed too)
+    not built yet    a person wrote its file (rules.txt or model.txt), and no script built the pages
     not known        there is no stored information, or the source folder is not there
 
 It compares hashes (`sources.json`, ontology_sources.py) and finds each proof again (proof.py); it does not scan code. `current` says that
@@ -25,7 +26,8 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 FORMAT = "speccen.architecture.status/1"
-CURRENT, SOURCE, LAYER, NOT_KNOWN = "current", "source changed", "layer changed", "not known"
+CURRENT, SOURCE, LAYER, NOT_KNOWN, NOT_BUILT = "current", "source changed", "layer changed", "not known", "not built yet"
+WRITTEN = {"rules": "rules.txt", "system-map": "model.txt"}  # the file that a person writes first
 FIRST = 10
 SKILLS = {"components": "arch-ontology-components", "domain": "arch-ontology-components-domain",
           "behaviour": "arch-ontology-components-behaviour", "rules": "arch-ontology-rules-reading", "system-map": "arch-ontology-system-map"}
@@ -174,6 +176,11 @@ class Check:
         return row
 
 
+def not_built(onto):
+    """[(layer, name, the file of the person)] of the layers that are written and not built yet."""
+    return [(layer, name, path) for layer, file, _ in INDEX.LAYERS if layer in WRITTEN for name, path in INDEX.not_built(onto, layer, file, WRITTEN[layer])]
+
+
 def _next(rows):
     """The skills to run, in order. A layer that reads a layer of the list is also in it."""
     out, ran = [], set()
@@ -205,6 +212,7 @@ def check(root, old=None):
     for layer, file, _ in INDEX.LAYERS:
         for name, path in INDEX.mains(c.onto, layer, file):
             rows.append(c.layer(layer, name, path.relative_to(c.onto).as_posix()))
+    rows += [{"layer": layer, "name": name, "result": NOT_BUILT, "reasons": [], "files": {"count": 0, "first": []}, "gone": [], "no_source": False, "only_texts": False} for layer, name, _ in not_built(c.onto)]
     for r in rows:
         why = (old or {}).get((r["layer"], r["name"]))
         if why:

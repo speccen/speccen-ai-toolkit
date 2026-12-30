@@ -48,6 +48,7 @@ STYLE = RULES.STYLE + """
 .keys .active{background:var(--ok-soft);border-color:var(--ok)}.keys .replaced{background:var(--new-soft);border-color:var(--new)}.keys .new{background:var(--accent-soft);border-color:var(--accent)}.keys .planned{background:var(--panel);border-style:dashed}.keys .open{border-style:dotted}.keys .again{border:2.4px solid var(--bad)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px;align-content:start;font-size:14px;overflow-wrap:anywhere}
 .panel .card{border:0;padding:0}.card h4,.panel h4{margin:0;font-size:16px}.card dl,.panel dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}dt{color:var(--muted)}dd{margin:0}.card ul,.panel ul{margin:0;padding-left:18px;display:grid;gap:4px}td.proof{min-width:220px}
+section[id^='modules=']{overflow-wrap:anywhere}
 """
 
 
@@ -316,9 +317,14 @@ HOW_MODULES = ("A module is a project (.csproj) that has a component. A script m
                "A call that goes through a message, an event or reflection is not there. The references are those of the project file: they say what a module can use.")
 
 
+NO_DATABASE = "database not known"
+
+
 def _uses(one, name):
-    r = next((r for r in one["relations"] if r["source"] == name and r["target"] is None), None)
-    return f"{r['verb']} {r['count']} {'table' if r['count'] == 1 else 'tables'}" if r else ""
+    """What a module does with a database; with the name of the database when the codebase uses more than one."""
+    data = [r for r in one["relations"] if r["target"] is None]
+    many = len({r["data_store"] for r in data}) > 1
+    return "; ".join(f"{r['verb']} {r['count']} {'table' if r['count'] == 1 else 'tables'}" + ((f" of {_m(r['data_store'])}" if r["data_store"] else f" ({NO_DATABASE})") if many else "") for r in data if r["source"] == name)
 
 
 def modules_markdown(one):
@@ -337,36 +343,42 @@ def _end(text, most):
 
 def modules_view(one, view_page):
     """The section of one codebase."""
-    codebase, base = one["codebase"], one["database"] or "database"
-    anchor = lambda name: f"m={codebase}={name if name else '='}"
-    name_of = lambda name: name or base
+    codebase = one["codebase"]
+    end = lambda r: r["target"] or ("database", r["data_store"])  # a database is ("database", its name or None)
+    anchor = lambda name: f"m={codebase}={name if isinstance(name, str) else '=' + (name[1] or '')}"
+    name_of = lambda name: name if isinstance(name, str) else name[1] or NO_DATABASE
+    id_of = lambda name: name if isinstance(name, str) else f"database={name[1] or ''}"
     link = lambda name: f"<a href='#{_e(anchor(name))}'>{_e(name_of(name))}</a>"
-    box = lambda id_, name, what: {"id": id_, "label": name_of(name), "short": _end(name_of(name), 23), "what": what, "anchor": anchor(name), "type": "module", "technology": None, "lifecycle": "module", "description": what,
+    box = lambda name, what: {"id": id_of(name), "label": name_of(name), "short": _end(name_of(name), 23), "what": what, "anchor": anchor(name), "type": "module", "technology": None, "lifecycle": "module", "description": what,
                                   "to_confirm": [], "at": None, "evidence": {"kind": "code"}}
     parts = lambda n: f"{n} {'component' if n == 1 else 'components'}"
-    related = {x for r in one["relations"] for x in (r["source"], r["target"])}
-    nodes = [box(m["name"], m["name"], parts(m["components"])) for m in one["modules"] if m["name"] in related] + ([box("database", None, "database")] if None in related else [])
+    related = {x for r in one["relations"] for x in (r["source"], end(r))}
+    databases = sorted((x for x in related if not isinstance(x, str)), key=lambda x: (x[1] is None, x[1] or ""))
+    nodes = [box(m["name"], parts(m["components"])) for m in one["modules"] if m["name"] in related] + [box(d, "database") for d in databases]
     model = {"title": f"The modules of {codebase} and their relations", "nodes": nodes,
-             "relations": [{"source": r["source"], "verb": r["verb"], "target": r["target"] or "database", "detail": str(r["count"]) + (" calls" if r["target"] and r["count"] != 1 else " call" if r["target"] else " tables" if r["count"] != 1 else " table"),
+             "relations": [{"source": r["source"], "verb": r["verb"], "target": id_of(end(r)), "detail": str(r["count"]) + (" calls" if r["target"] and r["count"] != 1 else " call" if r["target"] else " tables" if r["count"] != 1 else " table"),
                             "via": None, "evidence": {"kind": "code"}} for r in one["relations"]]}
 
     def rows(ids, pairs):
-        return [x for x in MODULES.rows([i for i in ids if i != "database"], pairs)] + ([["database"]] if "database" in ids else [])
+        below = [id_of(d) for d in databases if id_of(d) in ids]
+        return MODULES.rows([i for i in ids if i not in below], pairs) + ([below] if below else [])
 
     svg, shown = picture(model, f"-{codebase}", rows)
     cards = []
-    for name, facts, refers in [(m["name"], parts(m["components"]), m["references"]) for m in one["modules"]] + ([(None, "The tables of the database", [])] if None in related else []):
-        own = "".join(f"<li>{link(r['source'])} <b>{r['verb']}</b> {link(r['target'])}: {r['count']}<br><a href=\"{_e(_source_link(r))}\"><code>{_e(r['path'])}:{r['line']}</code></a></li>"
-                      for r in one["relations"] if name in (r["source"], r["target"]))
+    for name, facts, refers in [(m["name"], parts(m["components"]), m["references"]) for m in one["modules"]] + [(d, "The tables of the database" if d[1] else "Tables that are in no data store, or in more than one. The lineage names them.", []) for d in databases]:
+        own = "".join(f"<li>{link(r['source'])} <b>{r['verb']}</b> {link(end(r))}: {r['count']}<br><a href=\"{_e(_source_link(r))}\"><code>{_e(r['path'])}:{r['line']}</code></a></li>"
+                      for r in one["relations"] if name in (r["source"], end(r)))
         cards.append(f"<div class='card' id='{_e(anchor(name))}'><h4>{_e(name_of(name))}</h4><p>{facts}</p>" + (f"<ul>{own}</ul>" if own else "<p>No call is known.</p>") + (f"<p>References: {', '.join(map(link, refers))}</p>" if refers else "") + "</div>")
     without = [m["name"] for m in one["modules"] if m["name"] not in related]
     notes = ([f"The picture has {shown} of {len(nodes)} boxes: those with the most relations. The cards below have all modules."] if shown < len(nodes) else []) + (
-        [f"Without a known call or table, and not in the picture: {', '.join(without)}."] if without else []) + (
+        [f"{len(without)} {'module has' if len(without) == 1 else 'modules have'} no known call or table, and {'is' if len(without) == 1 else 'are'} not in the picture. "
+         f"{'Its name is' if len(without) == 1 else 'Their names are'} below it."] if without else []) + (
         [f"{parts(one['without_project'])} {'is' if one['without_project'] == 1 else 'are'} in no project."] if one["without_project"] else [])
     details = f" <a href=\"{_e(urllib.parse.quote(view_page, safe='/'))}\">Its components</a>." if view_page else ""
     return (f"<section id='modules={_e(codebase)}'><h2>Modules of {_e(codebase)}</h2><p>{HOW_MODULES}{details}</p>{''.join(f'<p>{_e(x)}</p>' for x in notes)}<div class='board'><figure>{svg}</figure>"
             f"<aside class='panel'><p>Click a module to see its relations, each with its number and its first place in the code, and its references.</p></aside></div>"
-            f"<details><summary>All modules</summary><div class='cards'>{''.join(cards)}</div></details></section>")
+            + (f"<details><summary>Modules without a known call or table</summary><p>{_e(', '.join(without))}</p></details>" if without else "")
+            + f"<details><summary>All modules</summary><div class='cards'>{''.join(cards)}</div></details></section>")
 
 
 # --- system-map.jsonld ---

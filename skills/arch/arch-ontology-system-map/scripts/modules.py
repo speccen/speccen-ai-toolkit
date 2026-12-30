@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """The modules of each codebase for the system map: a module is a project (`.csproj`) that has a component. Used by build_map.py.
 
-    build(code) -> [{"codebase", "database", "without_project", "modules", "relations"}]; `code` is lineage.Code
+    build(code, stores) -> [{"codebase", "without_project", "modules", "relations"}]; `code` is lineage.Code, and `stores` table_store.Stores
 
-The relations come from the components layer: the calls between components of two modules, and the data links to the database (`target` is null).
+The relations come from the components layer: the calls between components of two modules, and the data links to a database: then `target` is null,
+and `data_store` has its name, or null when it is not known.
 Each has its number and the first place in the code. The references are those of the project file. A codebase with fewer than FEWEST modules is not in the list. Standard library only.
 """
 
@@ -34,7 +35,7 @@ class _Projects:
         return sorted(n for n in named if n in self.paths and n != name)
 
 
-def build(code):
+def build(code, stores):
     out = []
     for name, doc in code.docs.items():
         if code.of[name] is None:
@@ -51,17 +52,18 @@ def build(code):
                 calls.setdefault((a, b), []).append((c["file"], c["line"]))
         for link in doc["data_links"]:
             if module_of.get(link["component"]) and link.get("table"):
-                data.setdefault(module_of[link["component"]], []).append(link)
+                store, table = stores.find(name, link["schema"], link["table"])
+                data.setdefault((module_of[link["component"]], store), []).append((table, link))
         relations = [{"source": a, "verb": "calls", "target": b, "count": len(at), "path": code.path(name, min(at)[0]), "line": min(at)[1]} for (a, b), at in calls.items()]
-        for a, links in data.items():
-            verbs = {v for link in links for v in link.get("verbs") or ["uses"]}
-            file, line = min((link["file"], link["line"]) for link in links)
-            relations.append({"source": a, "verb": " and ".join(v for v in ("reads", "writes") if v in verbs) or "uses", "target": None,
-                              "count": len({(link["schema"], link["table"]) for link in links}), "path": code.path(name, file), "line": line})
+        for (a, store), links in data.items():
+            verbs = {v for _, link in links for v in link.get("verbs") or ["uses"]}
+            file, line = min((link["file"], link["line"]) for _, link in links)
+            relations.append({"source": a, "verb": " and ".join(v for v in ("reads", "writes") if v in verbs) or "uses", "target": None, "data_store": store,
+                              "count": len({table for table, _ in links}), "path": code.path(name, file), "line": line})
         if relations:
-            out.append({"codebase": name, "database": doc.get("data_store"), "without_project": sum(m is None for m in module_of.values()),
+            out.append({"codebase": name, "without_project": sum(m is None for m in module_of.values()),
                         "modules": [{"name": m, "components": len(own), "references": projects.references(m)} for m, own in modules.items()],
-                        "relations": sorted(relations, key=lambda r: (r["source"], r["target"] or "", r["verb"]))})
+                        "relations": sorted(relations, key=lambda r: (r["source"], r["target"] or "", r.get("data_store") or "", r["verb"]))})
     return out
 
 

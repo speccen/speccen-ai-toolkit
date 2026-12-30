@@ -78,7 +78,7 @@ h3 a:hover{text-decoration:underline}
 .status,.finds .state{font-style:normal;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 9px;color:var(--mute)}
 .status::before,.state::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--mute)}
 .status.current::before,.state.done::before{background:var(--s6)}
-.status.source-changed::before,.status.layer-changed::before,.state.open::before{background:var(--s4)}
+.status.source-changed::before,.status.layer-changed::before,.status.not-built-yet::before,.state.open::before{background:var(--s4)}
 #r em{font-style:normal;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:0 7px;color:var(--mute)}
 .more{margin:10px 0 0;font-size:13.5px}
 .finds.first{margin-top:0}

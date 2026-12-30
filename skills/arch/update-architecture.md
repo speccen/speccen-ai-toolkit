@@ -20,7 +20,8 @@ When only `proposals.json` or `certified.json` of a behaviour layer changed, the
 
 ## What it does not do
 
-- It makes no first layer. A person starts the first analysis with the skills.
+- It makes no first layer. A person starts the first analysis with the skills. There is one exception: when a person wrote a
+  `rules.txt` or `model.txt` and its pages are not there, the layer is "not built yet", and the update builds it.
 - It writes no new rules, statements or conclusions. They need a person or an agent that reads the code. The report names the rules, and the parts and relations of the
   system map, to read again.
 - It never writes `rules.txt`, `model.txt`, `caches.txt`, `certified.json`, `proposals.json`, `classification.json` or `start-page.json`.

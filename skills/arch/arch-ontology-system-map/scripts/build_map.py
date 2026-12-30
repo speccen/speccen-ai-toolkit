@@ -4,7 +4,7 @@
     python build_map.py [--root <repo-root>] [--update]
 
 Reads <repo-root>/.speccen/architecture/ontology/system-map/model.txt, finds the line of each evidence (skills/arch/proof.py), and writes next to it:
-    system-map.json    the parts and relations (format speccen.ontology.system-map/1)
+    system-map.json    the parts and relations (format speccen.ontology.system-map/2)
     system-map.jsonld  the same as linked data
     system-map.md      the same for agents and for the git website
     system-map.html    the same for people, with a picture
@@ -29,7 +29,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ARCH = HERE.parent.parent
-FORMAT = "speccen.ontology.system-map/1"
+FORMAT = "speccen.ontology.system-map/2"
 LAYER = "system-map"
 TYPES = ("person", "application", "module", "service", "job", "pipeline", "library", "cache", "queue", "storage", "database", "external system")
 LIFECYCLES = ("active", "being replaced", "new", "planned")
@@ -68,6 +68,7 @@ SOURCES = _load(ARCH / "ontology_sources.py", "ontology_sources_for_map")
 RENDER = _load(HERE / "render_map.py", "render_map")
 LINEAGE = _load(HERE / "lineage.py", "lineage")
 MODULES = _load(HERE / "modules.py", "modules")
+STORES = _load(ARCH / "table_store.py", "table_store_for_map")
 
 
 class Fail(Exception):
@@ -266,7 +267,8 @@ def write_layer(onto, root, update=False, settings=None):
         raise Fail([f"model.txt:{n}: {x}" for n, x in sorted(problems)] + [f"caches.txt:{n}: {x}" for n, x in sorted(mistakes)])
     warnings = [f"model.txt:{n}: {x}" for n, x in warnings]
     model = {"format": FORMAT, **content}
-    model["modules"] = MODULES.build(LINEAGE.Code(root, onto, codebases))
+    code, stores = LINEAGE.Code(root, onto, codebases), STORES.Stores(onto, codebases)
+    model["modules"] = MODULES.build(code, stores)
     pages = {}
     for layer in dict.fromkeys(n["layer"] for n in model["nodes"] if n["layer"]):
         pages[layer] = {kind: f"../{layer}/{file}" for kind, file in (("view", "view.html"), ("summary", "summary.md")) if (onto / layer / file).is_file()}
@@ -279,7 +281,7 @@ def write_layer(onto, root, update=False, settings=None):
     files = {"system-map.json": json.dumps(model, indent=1, ensure_ascii=False) + "\n", "system-map.jsonld": RENDER.linked_data(model),
              "system-map.md": RENDER.markdown(model, pages, bool(codebases)), "system-map.html": RENDER.view(model, pages, bool(codebases))}
     if codebases:
-        lineage, more = LINEAGE.build(root, onto, codebases, adapters)
+        lineage, more = LINEAGE.build(code, stores, adapters)
         warnings += [f"caches.txt:{n}: {x}" for n, x in more]
         files |= {"lineage.json": json.dumps(lineage, indent=1, ensure_ascii=False) + "\n", "lineage.md": LINEAGE.markdown(lineage)}
         every = "\n".join(files.values())

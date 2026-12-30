@@ -135,7 +135,7 @@ class MapTests(Case):
     def test_two_codebases_and_a_database_are_one_map(self):
         self.build()
         doc = self.doc()
-        self.assertEqual(doc["format"], "speccen.ontology.system-map/1")
+        self.assertEqual(doc["format"], "speccen.ontology.system-map/2")
         self.assertEqual([n["id"] for n in doc["nodes"]], ["buyer", "shop", "stock", "db", "bus", "pay"])
         links = {(r["source"], r["verb"], r["target"], r["via"], r["evidence"]["kind"]) for r in doc["relations"]}
         self.assertLessEqual({("shop", "reads", "db", None, "code"), ("stock", "writes", "db", None, "code"), ("shop", "calls", "stock", "bus", "code")}, links)
@@ -344,7 +344,12 @@ class OtherPageTests(Case):
 
     def test_the_next_step_proposes_a_map_that_is_not_there(self):
         runs = lambda: [s["run"] for s in NEXT.look(self.root)["next"]]
+        model = self.folder / "model.txt"
+        text = model.read_bytes()
+        model.unlink()
         self.assertIn("/speccen:arch-ontology-system-map", runs())
+        model.write_bytes(text)  # written, and not built yet: that is work for the update
+        self.assertNotIn("/speccen:arch-ontology-system-map", runs())
         self.build()
         self.assertNotIn("/speccen:arch-ontology-system-map", runs())
 

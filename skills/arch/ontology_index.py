@@ -11,7 +11,7 @@ layer, so a write by one skill keeps the other layers' rows. Layers, in order:
     domain/<name>/domain.json                    (arch-ontology-components-domain, format speccen.ontology.domain/1)
     behaviour/<name>/behaviour.json              (arch-ontology-components-behaviour, format speccen.ontology.behaviour/2)
     rules/<name>/rules.json                      (arch-ontology-rules-reading, format speccen.ontology.rules-reading/1)
-    system-map/system-map.json                   (arch-ontology-system-map, format speccen.ontology.system-map/1; one for the repository)
+    system-map/system-map.json                   (arch-ontology-system-map, format speccen.ontology.system-map/2; one for the repository)
 """
 
 import json
@@ -23,7 +23,7 @@ COMPONENTS_FORMAT = "speccen.ontology.components/1"
 DOMAIN_FORMAT = "speccen.ontology.domain/1"
 BEHAVIOUR_FORMAT = "speccen.ontology.behaviour/2"
 RULES_FORMAT = "speccen.ontology.rules-reading/1"
-MAP_FORMAT = "speccen.ontology.system-map/1"
+MAP_FORMAT = "speccen.ontology.system-map/2"
 
 # (folder, main file, format) of each layer, in the order in which one layer reads the other
 LAYERS = (("data-stores", "schema.json", DATA_STORE_FORMAT), ("components", "components.json", COMPONENTS_FORMAT), ("domain", "domain.json", DOMAIN_FORMAT),
@@ -96,6 +96,13 @@ def mains(root, layer, filename):
         path = pathlib.Path(root) / layer / filename
         return [(ONE[layer], path)] if path.is_file() else []
     return [(path.parent.name, path) for path in sorted((pathlib.Path(root) / layer).glob(f"*/{filename}"))]
+
+
+def not_built(root, layer, filename, written):
+    """[(name, its file)] of a layer for which a person wrote the file `written`, and that was never built."""
+    root = pathlib.Path(root)
+    found = [(ONE[layer], root / layer / written)] if layer in ONE else [(p.parent.name, p) for p in sorted((root / layer).glob(f"*/{written}"))]
+    return [(name, p) for name, p in found if p.is_file() and not (p.parent / filename).is_file()]
 
 
 def _units(root, layer, filename, fmt):
