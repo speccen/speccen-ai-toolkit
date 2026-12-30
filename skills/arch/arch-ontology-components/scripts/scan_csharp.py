@@ -1103,9 +1103,10 @@ def _files(root, name, exclude):
 ACCESS = {"public", "internal", "protected"}  # a nested class without one of these words is private
 
 
-def scan(root, exclude=()):
+def scan(root, exclude=(), sources=None):
     """The facts of the *.cs files under root, and the configuration keys of appsettings*.json, without the files that a
-    pattern of `exclude` matches and those that git ignores. The configuration values of those files stay in the facts: they are for the leak check."""
+    pattern of `exclude` matches and those that git ignores. The configuration values of those files stay in the facts: they are for the leak check. A list in
+    `sources` gets the Source of each file, for a scan that needs more of the same files."""
     root = pathlib.Path(root)
     facts = {"root": root.name, "types": {}, "registrations": [], "http_clients": [],
              "ef": {"contexts": [], "dbsets": [], "default_schemas": [], "mappings": [], "gaps": []},
@@ -1116,7 +1117,8 @@ def scan(root, exclude=()):
     settings = [p for p in settings if p not in no_settings]
     left = [p.relative_to(root).as_posix() for p in no_code + no_settings]
     facts["exclude"] = {"patterns": list(exclude), "files": len(no_code), "unmatched": [x for x in exclude if not any(_pattern(x).fullmatch(p) for p in left)]}
-    sources = [Source(root, p) for p in code]
+    sources = [] if sources is None else sources
+    sources += [Source(root, p) for p in code]
     for src in sources:
         spans, around = _namespaces(src), []  # `around`: (end, full name, kind) of the types that hold this place
         for m in TYPE_DECL.finditer(src.struct):

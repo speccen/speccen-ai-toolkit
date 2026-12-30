@@ -74,6 +74,9 @@ python3 <skill-folder>/scripts/inspect_behaviour.py <source-folder> --name <code
   [--data-store <name>] --root <repo-root>
 ```
 
+A build of a large codebase takes minutes. It prints a line with the elapsed time at the start of each part, so run it in the background when that is
+possible, and do not stop it while new lines come.
+
 Standard library only; no install. It prints one line of counts (operations, rules per kind, needs attention,
 stale ids), the files written and the durable store's System ontology line.
 

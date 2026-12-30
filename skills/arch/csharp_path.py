@@ -21,6 +21,7 @@ is before that offset. `exit` is for an exit, "throw" or "return": in a lambda i
     {line, gap}                                 the path has no certain form; it is then the only item
 """
 
+import bisect
 import functools
 import re
 
@@ -104,15 +105,33 @@ NO_TYPE = {"if", "for", "foreach", "while", "switch", "catch", "using", "lock", 
            "not", "and", "or", "when", "select", "from", "by", "on", "equals", "orderby", "let", "join", "into", "with"}
 
 
+@functools.lru_cache(maxsize=16)
+def _words(s):
+    """{word: its offsets} for each word of a text without a `.` before it."""
+    out = {}
+    for m in re.finditer(r"(?<![\w.])\w+", s):
+        out.setdefault(m[0], []).append(m.start())
+    return out
+
+
+def places_of(s, start, end, name):
+    """[(offset, end)] of a name between two offsets. The index of the text is made once: a pattern for each name of each method was the
+    slowest part of a build."""
+    if not re.fullmatch(r"\w+", name) or re.fullmatch(r"\w\w", s[max(end - 1, 0):end + 1]):  # not one word, or the end is inside a word
+        return [m.span() for m in re.compile(rf"(?<![\w.]){re.escape(name)}\b").finditer(s, start, end)]
+    found = _words(s).get(name, ())
+    return [(at, at + len(name)) for at in found[bisect.bisect_left(found, start):bisect.bisect_right(found, end - len(name))]]
+
+
 @functools.lru_cache(maxsize=4096)
 def _declared(s, start, end, name):
     out = []
-    for m in re.compile(rf"(?<![\w.]){re.escape(name)}\b").finditer(s, start, end):
-        if LAMBDA_AFTER.match(s, m.end(), end):
-            out.append((None, m.end()))
-        after = AFTER_NAME.match(s, m.end(), end)
-        before = after and TYPE_BEFORE.search(window(s, start, m.start(), 200))
-        if before and "\n" in before[0] and re.search(r"(?:^|\n)[ \t]*#[^\n]*$", s[start:m.start() - len(before[0])]):
+    for at, stop in places_of(s, start, end, name):
+        if LAMBDA_AFTER.match(s, stop, end):
+            out.append((None, stop))
+        after = AFTER_NAME.match(s, stop, end)
+        before = after and TYPE_BEFORE.search(window(s, start, at, 200))
+        if before and "\n" in before[0] and re.search(r"(?:^|\n)[ \t]*#[^\n]*$", s[start:at - len(before[0])]):
             continue  # the last word of a line such as `#region the mail`
         if before and before[1].rstrip("?") not in NO_TYPE:
             out.append((before[1], after.end()))
