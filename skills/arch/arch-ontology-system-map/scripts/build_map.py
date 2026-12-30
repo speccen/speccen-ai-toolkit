@@ -43,13 +43,6 @@ CAN_BE_EMPTY = {"technology", "hosting", "owner", "detail"}  # written as `-`
 CONFIRM = "to confirm"
 MOST_COLUMNS, MOST_ROWS = 12, 40
 
-# An address of an environment. The end of a host name is in lower case: `Shop.Access.Internal` is a namespace.
-_ENDS = "com|org|eu|be|nl|de|fr|uk|local|lan|corp|intranet|cloud"
-ADDRESSES = (("a URL", re.compile(r"\b[A-Za-z][A-Za-z0-9+.-]*://")),
-             ("an IP address", re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.]*\w)")),
-             ("a host name", re.compile(rf"(?<![\w./\\-])[\w-]+(?:\.[\w-]+)*\.(?:{_ENDS})(?![\w-]|\.\w)|(?<![\w./\\-])[\w-]+(?:\.[\w-]+)+\.(?:net|io|internal|dev|app)(?![\w-]|\.\w)")),
-             ("a network folder", re.compile(r"(?<!\\)\\\\[\w.-]+\\")))
-_VERSION = re.compile(r"\bversion\W{0,3}\d+(?:\.\d+)+", re.IGNORECASE)
 
 
 def _load(path, name):
@@ -225,14 +218,7 @@ def read_model(text, find, update=False):
 # --- what no page can have ---
 
 def private(text, secrets, file="model.txt"):
-    """[the line with what is wrong]; the value itself is not in it."""
-    out = []
-    for n, line in enumerate(_lines(text), 1):
-        bare = _VERSION.sub("", line)
-        out += [f"{file}:{n}: this line has an address ({what}); name the setting, and not its value" for what, form in ADDRESSES if form.search(bare)][:1]
-        if VALUES.found(re.sub(r"\| layer: \S+", "", line), secrets):
-            out.append(f"{file}:{n}: this line has a configuration value; name the setting, and not its value")
-    return out
+    return VALUES.private(text, secrets, file, r"\| layer: \S+")
 
 
 # --- the layer ---

@@ -5,6 +5,7 @@
     places(model)                -> how many times that word is in a model
     note(count)                  -> the line for "Needs attention", or None when no value was left out
     found(text, values)          -> whether a text of an output has a value, in any of its forms
+    private(text, values, file)  -> the lines of a person's file with an address or a value: what is wrong, without the value
     without_own_paths(text, names) -> the text of an output without the names in the links to the ontology's own files
 
 `values` are the fragments that a command must not write (inspect_components.secret_fragments). A fragment is also found
@@ -23,6 +24,14 @@ INDEX = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(INDEX)
 WORD = "configuration_value_left_out"
 NOTE = "The code has a text that is also a configuration value"
+
+# An address of an environment. The end of a host name is in lower case: `Shop.Access.Internal` is a namespace.
+_ENDS = "com|org|eu|be|nl|de|fr|uk|local|lan|corp|intranet|cloud"
+ADDRESSES = (("a URL", re.compile(r"\b[A-Za-z][A-Za-z0-9+.-]*://")),
+             ("an IP address", re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.]*\w)")),
+             ("a host name", re.compile(rf"(?<![\w./\\-])[\w-]+(?:\.[\w-]+)*\.(?:{_ENDS})(?![\w-]|\.\w)|(?<![\w./\\-])[\w-]+(?:\.[\w-]+)+\.(?:net|io|internal|dev|app)(?![\w-]|\.\w)")),
+             ("a network folder", re.compile(r"(?<!\\)\\\\[\w.-]+\\")))
+_VERSION = re.compile(r"\bversion\W{0,3}\d+(?:\.\d+)+", re.IGNORECASE)
 
 
 def variants(values):
@@ -59,6 +68,17 @@ def found(text, values):
     text = " ".join(text.split())
     forms = {" ".join(v.split()) for v in variants(values)}
     return any(v in text for v in forms | {html.escape(v) for v in forms})
+
+
+def private(text, values, file, leave=None):
+    """[the line with what is wrong]; the value itself is not in it. `leave` is a pattern of a part that can have a value."""
+    out = []
+    for n, line in enumerate(re.split(r"\r\n|\n|\r", text), 1):
+        bare = _VERSION.sub("", line)
+        out += [f"{file}:{n}: this line has an address ({what}); name the setting, and not its value" for what, form in ADDRESSES if form.search(bare)][:1]
+        if found(re.sub(leave, "", line) if leave else line, values):
+            out.append(f"{file}:{n}: this line has a configuration value; name the setting, and not its value")
+    return out
 
 
 def without_own_paths(text, names):

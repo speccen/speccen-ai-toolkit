@@ -16,7 +16,7 @@ It reads .speccen/architecture/settings.json (architecture_settings.py), and the
                       person must complete (exit code 3)
     --jobs            how many codebases it builds at the same time, 2 when it is not given; the result is the same
 
-A layer that does not exist is not made: a person starts the first analysis. Only when a person wrote its rules.txt or model.txt, it is built. It never asks a question, never commits, and never writes a file
+A layer that does not exist is not made: a person starts the first analysis. Only when a person wrote its rules.txt, areas.txt, owners.txt or model.txt, it is built. It never asks a question, never commits, and never writes a file
 of a person. Each layer is built in a temporary folder and replaces the old files after success. When a layer fails, its old files
 stay, and the layers that read it are not built. When only the row estimates or the version of a database are different, its files stay.
 
@@ -40,12 +40,13 @@ import threading
 
 HERE = pathlib.Path(__file__).resolve().parent
 MOST = 20  # names in one list of the report
-OF_A_PERSON = {"rules.txt", "model.txt", "caches.txt", "certified.json", "proposals.json", "classification.json"}
+OF_A_PERSON = {"rules.txt", *("areas.txt", "owners.txt"), "model.txt", "caches.txt", "certified.json", "proposals.json", "classification.json"}
 SCRIPTS = {"data-stores": "arch-ontology-data-store/scripts/inspect_datastore.py", "components": "arch-ontology-components/scripts/inspect_components.py",
            "domain": "arch-ontology-components-domain/scripts/inspect_domain.py", "behaviour": "arch-ontology-components-behaviour/scripts/inspect_behaviour.py",
-           "rules": "arch-ontology-rules-reading/scripts/build_rules.py", "system-map": "arch-ontology-system-map/scripts/build_map.py"}
-WITH_MARKS = ("rules", "system-map")  # exit code 3: written, with a mark "check again"
-TITLES = {"data-stores": "Data store", "components": "Components", "domain": "Domain", "behaviour": "Behaviour", "rules": "Rules", "system-map": "System map"}
+           "rules": "arch-ontology-rules-reading/scripts/build_rules.py", "data-meaning": "arch-ontology-data-meaning/scripts/build_meaning.py",
+           "system-map": "arch-ontology-system-map/scripts/build_map.py"}
+WITH_MARKS = ("rules", "data-meaning", "system-map")  # exit code 3: written, with a mark "check again"
+TITLES = {"data-stores": "Data store", "components": "Components", "domain": "Domain", "behaviour": "Behaviour", "rules": "Rules", "data-meaning": "Data meaning", "system-map": "System map"}
 
 
 def _load(path, name):
@@ -233,7 +234,7 @@ class Update:
     def _args(self, layer, name, stage):
         if layer in INDEX.ONE:
             return ["--root", self.root, "--ontology", stage, "--update"]
-        if layer == "rules":
+        if layer in ("rules", "data-meaning"):
             return [name, "--root", self.root, "--ontology", stage, "--update"]
         c = self.codebases[name]
         out = [self.root / c["source"], "--name", c["name"], "--root", self.root, "--ontology", stage]
@@ -310,6 +311,14 @@ class Update:
                     for p in STATUS._proofs(r):
                         if p["gone"] or (name, p["proof"]) in gone:
                             out.append(f"- {kind} to check again, in the {page}: {_text(r[key])} The proof is gone: {_code(p['proof'])}")
+        for name in self.names("data-meaning"):
+            doc, at = self.doc("data-meaning", name), f".speccen/architecture/ontology/data-meaning/{name}"
+            for g in doc.get("owner_groups") or []:
+                for x in g["proofs"] + g["notes"]:
+                    if (x["evidence"] or {}).get("gone") or (name, (x["evidence"] or {}).get("proof")) in gone:
+                        out.append(f"- Owner to check again, in the [owners of {_text(name)}]({at}/ownership.md): {_text(x['text'])} The proof is gone: {_code(x['evidence']['proof'])}")
+            for m in doc.get("check_again", []):
+                out.append(f"- To check again in {_code(m['file'] + (':' + str(m['line']) if m['line'] else ''))} of {_text(name)}: {_text(m['text'])}")
         for name in self.names("system-map"):
             doc, page = self.doc("system-map", name), "[system map](.speccen/architecture/ontology/system-map/system-map.md)"
             names = {n["id"]: n["label"] for n in doc.get("nodes", [])}

@@ -126,7 +126,8 @@ class ProposalTests(Case):
         for layer in ("domain", "behaviour", "rules", "system-map"):
             shutil.rmtree(self.onto / layer)
         self.assertEqual([x[1:] for x in self.steps()], [("arch-ontology-components-domain", "domain shop"), ("arch-ontology-components-behaviour", "behaviour shop"),
-                                                         ("arch-ontology-rules-reading", "rules shop"), ("arch-ontology-system-map", "system map")])
+                                                         ("arch-ontology-rules-reading", "rules shop"), ("arch-ontology-data-meaning", "data-meaning harbour_events"),
+                                                         ("arch-ontology-system-map", "system map")])
 
     def test_old_layers_are_one_step_with_their_order(self):
         """After a change in the components layer: domain and behaviour, in that order."""
@@ -187,7 +188,7 @@ class ProposalTests(Case):
 
     def test_rules_without_a_sentence_come_last_and_can_be_left_out(self):
         steps = self.look()["next"]
-        self.assertEqual([s["for"] for s in steps], ["sentences for domain shop", "sentences for behaviour shop"])
+        self.assertEqual([s["for"] for s in steps if s["for"] != "data-meaning harbour_events"], ["sentences for domain shop", "sentences for behaviour shop"])
         for s in steps:
             self.leave_out(s)
         self.assertEqual(self.look()["next"], [])
