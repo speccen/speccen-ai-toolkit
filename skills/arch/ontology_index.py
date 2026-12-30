@@ -10,6 +10,7 @@ layer, so a write by one skill keeps the other layers' rows. Layers, in order:
     components/<name>/components.json            (arch-ontology-components,       format speccen.ontology.components/1)
     domain/<name>/domain.json                    (arch-ontology-components-domain, format speccen.ontology.domain/1)
     behaviour/<name>/behaviour.json              (arch-ontology-components-behaviour, format speccen.ontology.behaviour/2)
+    frontend/<name>/frontend.json                (arch-ontology-frontend, format speccen.ontology.frontend/1)
     rules/<name>/rules.json                      (arch-ontology-rules-reading, format speccen.ontology.rules-reading/1)
     data-meaning/<data store>/data-meaning.json  (arch-ontology-data-meaning, format speccen.ontology.data-meaning/1)
     system-map/system-map.json                   (arch-ontology-system-map, format speccen.ontology.system-map/2; one for the repository)
@@ -26,13 +27,15 @@ BEHAVIOUR_FORMAT = "speccen.ontology.behaviour/2"
 RULES_FORMAT = "speccen.ontology.rules-reading/1"
 MEANING_FORMAT = "speccen.ontology.data-meaning/1"
 MAP_FORMAT = "speccen.ontology.system-map/2"
+FRONTEND_FORMAT = "speccen.ontology.frontend/1"
 MEANING_FILES = ("areas.txt", "owners.txt", "codelists.txt", "versions.txt")  # what an agent writes about the tables of a data store; each file is optional
 
 # (folder, main file, format) of each layer, in the order in which one layer reads the other
 LAYERS = (("data-stores", "schema.json", DATA_STORE_FORMAT), ("components", "components.json", COMPONENTS_FORMAT), ("domain", "domain.json", DOMAIN_FORMAT),
-          ("behaviour", "behaviour.json", BEHAVIOUR_FORMAT), ("rules", "rules.json", RULES_FORMAT), ("data-meaning", "data-meaning.json", MEANING_FORMAT),
+          ("behaviour", "behaviour.json", BEHAVIOUR_FORMAT), ("frontend", "frontend.json", FRONTEND_FORMAT), ("rules", "rules.json", RULES_FORMAT), ("data-meaning", "data-meaning.json", MEANING_FORMAT),
           ("system-map", "system-map.json", MAP_FORMAT))
 ONE = {"system-map": "system"}  # a layer that is there one time, with the name that a report gives it: it has no folder for each name
+EVERY = ("frontend", "system-map")  # a layer that reads the components layer of each codebase
 
 INDEX_INTRO = """\
 The system ontology: facts about this system, written for agents and people, in layers. Each layer
@@ -221,6 +224,21 @@ def _meaning_section(units):
     return lines + [""]
 
 
+FRONTEND_INTRO = f"""- **Frontend:** the components, services and routes of an Angular app. Which screen uses a backend operation: search the name of the operation in
+  `api-calls.md`. What a component uses, and who uses it: `features/<folder>.md`; start with `summary.md`. The link from an API call to a controller
+  action is `inferred` from the route. For scripts: `frontend.json` (format `{FRONTEND_FORMAT}`). Regenerate with `/speccen:arch-ontology-frontend`.
+"""
+
+
+def _frontend_section(units):
+    lines = ["## Frontend", "", "| Frontend | Components | Services | Routes | API calls | With one controller action | Needs attention | Files |", "|---|---:|---:|---:|---:|---:|---:|---|"]
+    for folder, doc in units:
+        c, at = doc.get("counts", {}), f"frontend/{folder}"
+        lines.append(f"| [`{_cell(doc.get('frontend', folder))}`]({at}/summary.md) | {c.get('components', 0)} | {c.get('services', 0)} | {c.get('routes', 0)} | {c.get('api_calls', 0)} "
+                     f"| {c.get('matched_calls', 0)} | {c.get('needs_attention', 0)} | [summary]({at}/summary.md) · [API calls]({at}/api-calls.md) · [features]({at}/features/) · [frontend.json]({at}/frontend.json) |")
+    return lines + [""]
+
+
 MAP_INTRO = f"""- **System map:** the parts of the complete system and the relations between them, each with its evidence: a text in a file, or a document.
   Start with `system-map/system-map.md`. A person and an agent wrote it in `model.txt`; a relation of a document only is "documented, not
   found in the code". For scripts: `system-map.json` (format `{MAP_FORMAT}`). Build the pages again with `/speccen:arch-ontology-system-map`.
@@ -242,8 +260,10 @@ def build_index(ontology_root):
     lines = ["---", f"type: {_yaml_str('Index')}", f"kind: {_yaml_str('ontology')}",
              f"description: {_yaml_str('Entry point of the system ontology: its layers and what each holds')}", "---", ""]
     units = {layer: _units(root, layer, file, fmt) for layer, file, fmt in LAYERS}
-    rules = units["rules"]
+    rules, frontends = units["rules"], units["frontend"]
     intro = INDEX_INTRO.replace("- **For scripts**", RULES_INTRO + "- **For scripts**") if rules else INDEX_INTRO
+    if frontends:
+        intro = intro.replace("- **For scripts**", FRONTEND_INTRO + "- **For scripts**", 1)
     meanings = units["data-meaning"]
     if meanings:
         intro = intro.replace("- **For scripts**", MEANING_INTRO + "- **For scripts**")
@@ -263,6 +283,8 @@ def build_index(ontology_root):
     behaviours = units["behaviour"]
     if behaviours:
         lines += _behaviour_section(behaviours)
+    if frontends:
+        lines += _frontend_section(frontends)
     if rules:
         lines += _rules_section(rules)
     return "\n".join(lines).rstrip("\n") + "\n"
@@ -281,11 +303,12 @@ def store_line(ontology_root):
     behaviours = len(list((root / "behaviour").glob("*/behaviour.json")))
     rules = len(list((root / "rules").glob("*/rules.json")))
     meanings = len(mains(root, "data-meaning", "data-meaning.json"))
+    frontends = len(mains(root, "frontend", "frontend.json"))
     maps = len(mains(root, "system-map", "system-map.json"))
     parts = [p for n, p in ((stores, _plural(stores, "data store")), (codebases, _plural(codebases, "codebase")),
                             (domains, _plural(domains, "domain inventory").replace("inventorys", "inventories")),
                             (behaviours, _plural(behaviours, "behaviour inventory").replace("inventorys", "inventories")),
-                            (rules, _plural(rules, "rules inventory").replace("inventorys", "inventories")),
+                            (frontends, _plural(frontends, "frontend")), (rules, _plural(rules, "rules inventory").replace("inventorys", "inventories")),
                             (meanings, _plural(meanings, "data store") + " explained"), (maps, _plural(maps, "system map"))) if n]
     return "- [System ontology](./architecture/ontology/index.md) — " + (", ".join(parts) or "empty")
 

@@ -47,6 +47,7 @@ ORDER = (
     ("components", "arch-ontology-components", None, "what each component does and uses; all later layers read it. For more than one codebase, start with the smallest", SCRIPT),
     ("domain", "arch-ontology-components-domain", "components", "the states of the data and who can change them", SCRIPT),
     ("behaviour", "arch-ontology-components-behaviour", "components", "what happens in an operation, and when it stops", SCRIPT),
+    ("frontend", "arch-ontology-frontend", None, "which screen uses which backend operation. It needs the installed packages of the Angular project", SCRIPT),
     ("rules", "arch-ontology-rules-reading", "components", "the business rules in plain English, and the places where a comment says something else", READING),
     ("data-meaning", "arch-ontology-data-meaning", "data-stores", "what each table is for, and who owns its content", READING),
     ("system-map", "arch-ontology-system-map", None, "one map of the complete system: its parts, the relations between them and their evidence. It is the first page for a new reader", READING),
@@ -92,6 +93,11 @@ def _settings_steps(root, update, exists):
     return [], False
 
 
+def _angular(root):
+    """True when the repository has an Angular project."""
+    return any(p.endswith("angular.json") and "node_modules/" not in p for p in STATUS.PROOF.Reader(root).files())
+
+
 def look(root):
     """{"layers", "subjects", "left_out", "not_installed", "next"}; `next` has the steps in order: {"do": script, skill or person, "run", "for", "why", "work", "subject"}."""
     root = pathlib.Path(root)
@@ -132,7 +138,7 @@ def look(root):
             add(r["layer"], f"{r['layer']} {r['name']}", f"{n} {'proof is' if n == 1 else 'proofs are'} gone: read the code of these {'parts and relations' if r['layer'] == 'system-map' else 'rules'} again", READING, None)
     names = {layer: [*own, *(r["name"] for r in status["layers"] if r["layer"] == layer and r["result"] == STATUS.NOT_BUILT)] for layer, own in names.items()}
     for layer, _, each, why, work in ORDER:
-        if not each and not names[layer]:
+        if not each and not names[layer] and (layer != "frontend" or names["components"] and _angular(root)):
             add(layer, TITLES[layer].lower(), why, work, _whole(layer))
         for codebase in names[each] if each else ():
             if codebase not in names[layer]:

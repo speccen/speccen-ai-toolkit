@@ -54,9 +54,10 @@ ICONS = {
     "states": '<circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M8 9.5c2.5-3 5.5-3 8 0M16 14.5c-2.5 3-5.5 3-8 0"/>',
     "flow": '<path d="M3 6h5c5 0 3 12 8 12h5M3 18h5c1.5 0 2.3-1 3-2.5M21 6h-5c-1.5 0-2.3 1-3 2.5"/><path d="M18.5 3.5L21 6l-2.5 2.5M18.5 15.5L21 18l-2.5 2.5"/>',
     "rules": '<path d="M9 5h11M9 12h11M9 19h11"/><path d="M3.5 5l1.3 1.3L7 4M3.5 12l1.3 1.3L7 11M3.5 19l1.3 1.3L7 18"/>',
+    "screen": '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M3 8h18"/>',
     "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>',
 }
-KIND_COLOURS = {"part": "s1", "component": "s2", "operation": "s6", "table": "s3", "area": "s7", "version": "s7", "entity": "s5", "rule": "s5", "difference": "s8"}
+KIND_COLOURS = {"part": "s1", "component": "s2", "screen": "s4", "operation": "s6", "table": "s3", "area": "s7", "version": "s7", "entity": "s5", "rule": "s5", "difference": "s8"}
 CONCLUSIONS = (("code", "Code is probably wrong", "s8"), ("comment", "Comment is wrong or old", "s4"), ("unused", "Code is not used", "s1"))
 
 
@@ -137,6 +138,10 @@ def _tables_per_area(units):
     top = sorted(found, key=lambda x: (-x[1], x[0]))[:2 * TOP]
     return [{"title": "Tables per business area", "intro": f"{_count(total, 'tables')} in {_count(len(found), 'areas')}" + (f"; the {2 * TOP} largest." if len(found) > 2 * TOP else "."), "colour": "s7",
              "bars": [(label, n, a["meaning"], (f"{u['page']}#{a['key']}",) * 2) for label, n, a, u in top]}] if found else []
+
+
+def _frontend_items(doc, unit):
+    return [_item("screen" if u["kind"] == "component" else "component", "", u["name"], "", f"{u['kind']} in {u['feature']}") for u in doc["units"]]
 
 
 def _rules_items(doc, unit):
@@ -232,6 +237,9 @@ LAYERS = (
     {"name": "Behaviour", "folder": "behaviour", "file": "behaviour.json", "format": INDEX.BEHAVIOUR_FORMAT, "unit": "codebase", "depth": 3,
      "title": "Behaviour", "colour": "s6", "icon": "behaviour", "question": "What happens in an operation, and when does it stop?", "number": ("operations",),
      "attention": lambda doc: len(doc["needs_attention"]), "items": _behaviour_items, "panels": _behaviour_panels},
+    {"name": "Frontend", "folder": "frontend", "file": "frontend.json", "format": INDEX.FRONTEND_FORMAT, "unit": "frontend", "depth": 1,
+     "title": "Frontend", "colour": "s4", "icon": "screen", "question": "Which screen uses this operation?", "number": ("components",),
+     "attention": lambda doc: len(doc["needs_attention"]), "items": _frontend_items, "panels": lambda units: []},
     {"name": "Domain", "folder": "domain", "file": "domain.json", "format": INDEX.DOMAIN_FORMAT, "unit": "codebase", "depth": 2,
      "title": "States and data rules", "colour": "s5", "icon": "states", "question": "Which states can data have, and who can change them?", "number": ("lifecycle", "rules"),
      "attention": lambda doc: len(doc["needs_attention"]), "items": _domain_items, "panels": _domain_panels},
@@ -240,7 +248,7 @@ LAYERS = (
      "number": ("rules", "differences"), "attention": lambda doc: len(doc["differences"]) + sum(bool(r["proof"]["gone"]) for r in doc["rules"]),
      "items": _rules_items, "panels": _differences},
 )
-READING_ORDER = ("System map", "Components", "Data store", "Data meaning", "Domain", "Behaviour", "Rules")
+READING_ORDER = ("System map", "Components", "Data store", "Data meaning", "Domain", "Behaviour", "Rules", "Frontend")
 COUNT_NAMES = {"code_lists": "code lists", "with_area": "tables", "with_owner_group": "tables", "nodes": "parts", "lifecycle": "lifecycles"}
 
 

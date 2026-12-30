@@ -4,7 +4,8 @@
     {"format": "speccen.architecture.settings/1",
      "toolkit_version": the version that built the layers; null when that is not known,
      "data_stores": [{"name", "engine", "connection_env": the NAME of the variable with the connection string, never its value; or null}],
-     "codebases": [{"name", "source", "exclude", "taxonomy", "data_store"}]}
+     "codebases": [{"name", "source", "exclude", "taxonomy", "data_store"}],
+     "frontends": [{"name", "source": the folder with angular.json, "exclude"}]; only when there is a frontend layer}
 
 `name` of a data store is its folder; paths start at the root of the repository. The build scripts add an entry that is missing. They never
 change an entry or the version: from then on the file belongs to the person. Standard library only.
@@ -101,7 +102,7 @@ def read(root):
         raise Wrong(f"settings.json is not valid JSON (line {getattr(e, 'lineno', '?')})")
     if not isinstance(doc, dict) or doc.get("format") != FORMAT:
         raise Wrong(f"settings.json does not have the format {FORMAT}")
-    for key in ("data_stores", "codebases"):
+    for key in ("data_stores", "codebases", *(["frontends"] if "frontends" in doc else [])):
         if not isinstance(doc.setdefault(key, []), list) or not all(isinstance(x, dict) for x in doc[key]):
             raise Wrong(f"settings.json: `{key}` must be a list of objects")
         for n, x in enumerate(doc[key], 1):
@@ -114,6 +115,10 @@ def read(root):
             raise Wrong(f"settings.json: `engine` of data store number {n} must be one of {', '.join(ENGINES)}")
         if x.get("connection_env") is not None and not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", str(x["connection_env"])):
             raise Wrong(f"settings.json: `connection_env` of data store number {n} must be the name of an environment variable, never a connection string")
+    for n, x in enumerate(doc.get("frontends", []), 1):
+        _text(x, "source", f"frontend number {n}")
+        if not isinstance(x.setdefault("exclude", []), list) or not all(isinstance(p, str) and p for p in x["exclude"]):
+            raise Wrong(f"settings.json: `exclude` of frontend number {n} must be a list of patterns")
     for n, x in enumerate(doc["codebases"], 1):
         _text(x, "source", f"codebase number {n}")
         for key in ("taxonomy", "data_store"):
@@ -139,7 +144,7 @@ def start(root):
 def _add(root, key, entry):
     """Add the entry when there is none with this name. Returns the entry that is in the file."""
     doc = start(root)
-    have = next((x for x in doc[key] if slug(x["name"]) == slug(entry["name"])), None)
+    have = next((x for x in doc.setdefault(key, []) if slug(x["name"]) == slug(entry["name"])), None)
     if have is None:
         doc[key].append(entry)
         write(root, doc)
@@ -175,7 +180,7 @@ def differs(entry, sources):
             and not (k == "data_store" and entry.get(k) is None)]  # null: the build takes the only store that there is
 
 
-def after_build(root, name=None, sources=None, taxonomy=False, store=None):
+def after_build(root, name=None, sources=None, taxonomy=False, store=None, frontend=None):
     """The build scripts call this at their end. Returns warnings; the layer is written, so nothing here stops the build."""
     out = []
     try:
@@ -184,6 +189,14 @@ def after_build(root, name=None, sources=None, taxonomy=False, store=None):
             other = differs(entry, sources)
             if other:
                 out.append(f"settings.json has another value for {', '.join(other)} of {name}; the next update uses that one")
+        if frontend:
+            name, kept = frontend
+            if kept.get("source_root"):
+                entry = {"name": name, "source": kept["source_root"], "exclude": list(kept.get("exclude") or [])}
+                if _add(root, "frontends", entry) != entry:
+                    out.append(f"settings.json has another value for {name}; the next update uses that one")
+            else:
+                out.append(f"{name} is not in settings.json: its source folder is outside this repository. Add it by hand for an update")
         if store:
             _add(root, "data_stores", {**store, "connection_env": store.get("connection_env")})
         doc = read(root)

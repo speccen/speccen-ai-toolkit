@@ -92,6 +92,7 @@ Look first. Then find the layer for it:
 | What a component does or uses; a codebase that is not there yet | components |
 | States of data, who can change them | domain |
 | What happens in an operation | behaviour |
+| Which screen uses an operation, what a component of the frontend uses | frontend |
 | Business rules or a meaning, in words of the user | rules, with this subject |
 | What a table is for, who owns its content, what a code or a status means, which date makes a row valid | data meaning |
 | Which parts the system has, how systems work together, what uses which database or external system | system map |

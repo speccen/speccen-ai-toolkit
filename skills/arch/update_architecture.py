@@ -43,10 +43,10 @@ MOST = 20  # names in one list of the report
 OF_A_PERSON = {"rules.txt", "areas.txt", "owners.txt", "codelists.txt", "notes.txt", "versions.txt", "codelist-values.json", "model.txt", "caches.txt", "certified.json", "proposals.json", "classification.json"}
 SCRIPTS = {"data-stores": "arch-ontology-data-store/scripts/inspect_datastore.py", "components": "arch-ontology-components/scripts/inspect_components.py",
            "domain": "arch-ontology-components-domain/scripts/inspect_domain.py", "behaviour": "arch-ontology-components-behaviour/scripts/inspect_behaviour.py",
-           "rules": "arch-ontology-rules-reading/scripts/build_rules.py", "data-meaning": "arch-ontology-data-meaning/scripts/build_meaning.py",
+           "frontend": "arch-ontology-frontend/scripts/inspect_frontend.py", "rules": "arch-ontology-rules-reading/scripts/build_rules.py", "data-meaning": "arch-ontology-data-meaning/scripts/build_meaning.py",
            "system-map": "arch-ontology-system-map/scripts/build_map.py"}
 WITH_MARKS = ("rules", "data-meaning", "system-map")  # exit code 3: written, with a mark "check again"
-TITLES = {"data-stores": "Data store", "components": "Components", "domain": "Domain", "behaviour": "Behaviour", "rules": "Rules", "data-meaning": "Data meaning", "system-map": "System map"}
+TITLES = {"data-stores": "Data store", "components": "Components", "domain": "Domain", "behaviour": "Behaviour", "frontend": "Frontend", "rules": "Rules", "data-meaning": "Data meaning", "system-map": "System map"}
 
 
 def _load(path, name):
@@ -144,6 +144,7 @@ class Update:
         self.root, self.settings, self.temp = pathlib.Path(root), settings, pathlib.Path(temp) if temp else None
         self.onto = self.root / ".speccen" / "architecture" / "ontology"
         self.codebases = {SETTINGS.slug(c["name"]): c for c in settings["codebases"]}
+        self.frontends = {SETTINGS.slug(c["name"]): c for c in settings.get("frontends", [])}
         self.before, self.built, self.left_out, self.failed, self.leak = {}, [], [], {}, False
         self.only_texts = set()  # the behaviour layers of which only the sentences or the certified rules changed
 
@@ -158,8 +159,12 @@ class Update:
         stores = {s["name"] for s in self.settings["data_stores"]}
         without = [f"data-stores/{n}" for n in self.names("data-stores") if n not in stores]
         without += [f"{layer}/{n}" for layer in ("components", "domain", "behaviour") for n in self.names(layer) if n not in self.codebases]
+        without += [f"frontend/{n}" for n in self.names("frontend") if n not in self.frontends]
         if without:
             raise Stop(f"settings.json has no entry for {', '.join(without)}; add it, or run this script one time with --init", 2)
+        for n, c in enumerate(self.settings.get("frontends", []), 1):
+            if not (self.root / c["source"]).is_dir():
+                raise Stop(f"settings.json: the source folder of frontend number {n} is not there", 2)
         for n, c in enumerate(self.settings["codebases"], 1):
             if not (self.root / c["source"]).is_dir():
                 raise Stop(f"settings.json: the source folder of codebase number {n} is not there", 2)
@@ -178,6 +183,11 @@ class Update:
             if other:
                 why = f"settings.json has another value for {', '.join(other)} than the last build, or the last build did not store it"
                 out |= {(layer, name): why for layer in ("components", "domain", "behaviour")}
+        for name, c in self.frontends.items():
+            kept = STATUS._json(self.onto / "frontend" / name / SOURCES.FILE)
+            other = [k for k in ("source", "exclude") if kept and c[k] != (kept.get("source_root") if k == "source" else kept.get("exclude") or [])]
+            if other:
+                out["frontend", name] = f"settings.json has another value for {', '.join(other)} than the last build"
         return out
 
     # - build -
@@ -236,6 +246,9 @@ class Update:
             return ["--root", self.root, "--ontology", stage, "--update"]
         if layer in ("rules", "data-meaning"):
             return [name, "--root", self.root, "--ontology", stage, "--update"]
+        if layer == "frontend":
+            c = self.frontends[name]
+            return [self.root / c["source"], "--name", c["name"], "--root", self.root, "--ontology", stage, *(x for p in c["exclude"] for x in ("--exclude", p))]
         c = self.codebases[name]
         out = [self.root / c["source"], "--name", c["name"], "--root", self.root, "--ontology", stage]
         if layer == "components":
@@ -247,7 +260,7 @@ class Update:
     def layers(self, plan):
         """Build the steps of ontology_status.py. The layers of one codebase keep their order; no layer reads another codebase, so
         codebases are built at the same time. The report has the order of the plan."""
-        last = [s for s in plan if LAYER_OF[s["skill"]] in INDEX.ONE]  # it reads each codebase
+        last = [s for s in plan if LAYER_OF[s["skill"]] in INDEX.EVERY]  # it reads each codebase
         order = {at: n for n, at in reversed(list(enumerate((LAYER_OF[s["skill"]], s["name"]) for s in plan)))}
         self._all([s for s in plan if s not in last], "ontology")
         self._all(last, "ontology-last")
@@ -269,7 +282,7 @@ class Update:
             again = layer == "domain" and any(b[:2] == (layer, name) for b in self.built)
             reads = SOURCES.READS[layer]
             store = self.doc("components", name).get("data_store") if reads["store"] else None
-            needs = [(x, name) for x in reads["layers"] if layer not in INDEX.ONE] + ([("data-stores", store)] if store else []) + ([("behaviour", name)] if again else [])
+            needs = [(x, name) for x in reads["layers"] if layer not in INDEX.EVERY] + ([("data-stores", store)] if store else []) + ([("behaviour", name)] if again else [])
             stop = next((x for x in needs if x in self.failed), None)
             if (layer, name) in self.failed or (again and stop):
                 continue
@@ -404,12 +417,18 @@ def missing(root):
             out.append(("codebases", {"name": name, "source": sources.get("source_root") or "<the source folder, from the root of the repository>",
                                       "exclude": doc.get("exclude") or [], "taxonomy": path or ("<the taxonomy file, from the root of the repository>" if own else None),
                                       "data_store": doc.get("data_store")}, str(e)))
+    for file in sorted((onto / "frontend").glob("*/frontend.json")):
+        if file.parent.name not in {SETTINGS.slug(x["name"]) for x in have.get("frontends", [])}:
+            doc, sources = STATUS._json(file) or {}, STATUS._json(file.parent / SOURCES.FILE) or {}
+            at = sources.get("source_root")
+            out.append(("frontends", {"name": file.parent.name, "source": at or "<the folder with angular.json, from the root of the repository>", "exclude": doc.get("exclude") or []},
+                        None if at else f"{file.parent.name} is not in settings.json: its source folder is outside this repository, or its name is a configuration value"))
     return out
 
 
 def for_a_person(todo):
     """The text about the entries that a person must complete, or an empty text."""
-    lines = [x for _, entry, why in todo if why for x in (why + ". Fill in this entry, and add it to `codebases`:", json.dumps(entry, ensure_ascii=False))]
+    lines = [x for key, entry, why in todo if why for x in (why + ". Fill in this entry, and add it to `" + ("codebases" if key == "codebases" else key) + "`:", json.dumps(entry, ensure_ascii=False))]
     return "\n".join(lines)
 
 
