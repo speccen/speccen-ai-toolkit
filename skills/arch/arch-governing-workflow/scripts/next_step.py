@@ -123,6 +123,7 @@ def look(root):
         if r["gone"]:
             n = len(r["gone"])
             add(r["layer"], f"{r['layer']} {r['name']}", f"{n} {'proof is' if n == 1 else 'proofs are'} gone: read the code of these {'parts and relations' if r['layer'] == 'system-map' else 'rules'} again", READING, None)
+    names = {layer: [*own, *(r["name"] for r in status["layers"] if r["layer"] == layer and r["result"] == STATUS.NOT_BUILT)] for layer, own in names.items()}
     for layer, _, each, why, work in ORDER:
         if not each and not names[layer]:
             add(layer, TITLES[layer].lower(), why, work, _whole(layer))

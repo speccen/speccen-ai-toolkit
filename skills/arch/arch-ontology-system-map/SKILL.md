@@ -185,18 +185,22 @@ In `.speccen/architecture/ontology/system-map/`:
 |---|---|
 | `system-map.md` | agents and the git website: the parts by type, all relations with their evidence, what to confirm and what to check again |
 | `system-map.html` | people: the same, with a picture. One file without a network |
-| `system-map.json` | scripts and the start page (format `speccen.ontology.system-map/1`): counts, and the name and anchor of each part |
+| `system-map.json` | scripts and the start page (format `speccen.ontology.system-map/2`): counts, and the name and anchor of each part |
 | `system-map.jsonld` | tools for linked data |
 | `lineage.md` | agents and the git website: for each table its users, directly or through a cache, the tables without a known user, and the caches |
-| `lineage.json` | scripts (format `speccen.ontology.lineage/1`): the same, with the place in the code |
+| `lineage.json` | scripts (format `speccen.ontology.lineage/2`): the same, with the place in the code |
 | `sources.json` | `skills/arch/ontology_status.py`, which says later if the model or the evidence changed |
 
 The script also writes the `index.md` of the ontology. The same input and code give the same files. In the picture, each row has one group of types. When there
 are more than 30 parts, it has those with an own place (`at:`) and then those with the most relations.
 
 **The modules.** For each codebase with a components layer and three or more projects (`.csproj`) that have a component, both pages and `system-map.json` also
-have its modules: the calls between them with their number and first place in the code, the use of the database, and the references of the project file. The
+have its modules: the calls between them with their number and first place in the code, the use of each database, and the references of the project file. The
 picture has at most 30 boxes, with the caller above the module that it calls. You write nothing for this part.
+
+**The database of a table.** The script looks for a table in the data store of the codebase, and then in the other data stores. When exactly one other has it, it is
+that one. When none or more than one has it, the data store is "not known", and the lineage has a line for it under "Needs attention". When a database is not in
+the ontology, propose `/speccen:arch-ontology-data-store` for it.
 
 ## What it cannot see
 

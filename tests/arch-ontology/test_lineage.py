@@ -142,7 +142,7 @@ class LineageTests(Case):
     def test_the_counts_and_a_table_without_a_known_user(self):
         self.build()
         self.assertEqual(self.tables()["dbo.OLD_ORDERS"]["caches"], [])
-        self.assertEqual(self.doc["format"], "speccen.ontology.lineage/1")
+        self.assertEqual(self.doc["format"], "speccen.ontology.lineage/2")
         self.assertEqual(self.doc["counts"], {"tables": 5, "used_directly": 1, "in_caches": 3, "used_through_caches": 3, "without_known_user": 1, "caches": 2, "caches_with_reader": 1})
 
     def test_the_page_names_the_users_and_what_is_not_seen(self):

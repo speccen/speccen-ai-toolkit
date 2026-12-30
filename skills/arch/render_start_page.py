@@ -373,16 +373,20 @@ def _status(u):
     return r["result"], r["result"] + (f" ({', '.join(detail)})" if detail else "")
 
 
-def cards(units, team):
-    """{"title", "colour", "icon", "question", "number", "unit", "links": [(label, link, status or None)]}: the layers, then the cards of the team."""
+def cards(units, team, waiting=()):
+    """{"title", "colour", "icon", "question", "number", "unit", "links": [(label, link, status or None)]}: the layers, then the cards of the team.
+    `waiting` has (layer, name, address of its file) of each layer that a person wrote and that is not built yet."""
     out = []
     for layer in LAYERS:
         mine = [u for u in units if u["layer"] is layer]
+        later = [(name, (href, href), (STATUS.NOT_BUILT, STATUS.NOT_BUILT)) for folder, name, href in waiting if folder == layer["folder"]]
+        if later and not mine:
+            out.append({**{k: layer[k] for k in ("title", "colour", "icon", "question")}, "number": None, "unit": "", "links": later})
         if mine:
             key = next((k for k in layer["number"] if any(u["numbers"][k] for u in mine)), layer["number"][0])
             n = sum(u["numbers"][key] for u in mine)
             out.append({**{k: layer[k] for k in ("title", "colour", "icon", "question")}, "number": n, "unit": _count(n, COUNT_NAMES.get(key, key)).partition(" ")[2],
-                        "links": [(u["name"], _link(u), _status(u)) for u in mine]})
+                        "links": [(u["name"], _link(u), _status(u)) for u in mine] + later})
     for title in dict.fromkeys(p["card"] for p in team["pages"] if p["card"]):
         mine = [p for p in team["pages"] if p["card"] == title]
         count = next((p for p in mine if p["number"] is not None), {"number": None, "unit": ""})
@@ -398,7 +402,7 @@ def _progress_intro(progress):
     return ", ".join(parts + ([f"{n['left out']} left out"] if n["left out"] else [])) + "."
 
 
-def dashboard(units, team, progress):
+def dashboard(units, team, progress, waiting=()):
     """All that the two pages say. A panel without data is not in it."""
     total = lambda name, key: sum(u["numbers"][key] for u in units if u["layer"]["name"] == name)
     facts = [(len({u["name"] for u in units if u["layer"]["unit"] == "codebase"}), "codebases"), (sum(u["layer"]["unit"] == "database" for u in units), "databases"),
@@ -420,7 +424,7 @@ def dashboard(units, team, progress):
         panels.append({"title": "Progress", "intro": _progress_intro(progress), "list": [
             (s["name"], " · ".join(str(x) for x in (s["layer"], s.get("codebase"), s.get("reason")) if x), s["state"], f"state {s['state'].replace(' ', '-')}", None) for s in progress]})
     return {"title": team["title"], "intro": (", ".join(facts[:-1]) + " and " + facts[-1] if len(facts) > 1 else "".join(facts)) + "." if facts else "",
-            "cards": cards(units, team), "panels": panels}
+            "cards": cards(units, team, waiting), "panels": panels}
 
 
 def _attention(u):
@@ -599,7 +603,7 @@ def render_html(page, kinds, commit, data_script, to):
 </div><div class="g">
 {panels}
 </div>
-<p class="foot">Built at commit <code>{_e(commit)}</code>. A status is from that moment. <b>source changed</b> or <b>layer changed</b>: build the layer again. <b>not known</b>: run <code>ontology_status.py</code> for the reason.</p>
+<p class="foot">Built at commit <code>{_e(commit)}</code>. A status is from that moment. <b>source changed</b> or <b>layer changed</b>: build the layer again. <b>not built yet</b>: run the update. <b>not known</b>: run <code>ontology_status.py</code> for the reason.</p>
 </div></main>
 <div id="tip" role="tooltip"></div>
 {data_script}
@@ -668,7 +672,8 @@ def build(root):
     arch = root / ".speccen" / "architecture"
     page, beside, markdown = (arch / n for n in ("index.html", "index-data.js", "index.md"))
     units, team, progress = read_units(arch), read_team(root, arch), read_progress(arch)
-    copies, content = Copies(root), dashboard(units, team, progress)
+    waiting = [(layer, name, _url(path.relative_to(arch).as_posix())) for layer, name, path in STATUS.not_built(arch / "ontology")]
+    copies, content = Copies(root), dashboard(units, team, progress, waiting)
     to = lambda link: copies.href(link[0])
     data = search_data(units, copies)
     statement = f"window.START_DATA = {VIEW.embed_json(data)};"
