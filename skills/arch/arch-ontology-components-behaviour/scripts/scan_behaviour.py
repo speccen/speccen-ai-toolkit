@@ -32,6 +32,7 @@ changed. A fact is reported only where a pattern states it with certainty, at it
   events      event types, handlers and raises, as scan_domain.py reads them
 """
 
+import http
 import importlib.util
 import json
 import pathlib
@@ -53,6 +54,14 @@ A_FAULT = "Fault|Faults|Error|Errors"  # the property that holds the fault itsel
 FAULT_TEST = re.compile(rf"(?P<not>!\s*)?(?P<name>\w+)\s*\.\s*(?:(?P<bad>{SHOWS_A_FAULT})|(?P<good>{SHOWS_SUCCESS})|(?:{A_FAULT})\s*(?:!=|is\s+not)\s*null)"
                         r"(?:\s*(?:==|is)\s*(?P<value>true|false))?")
 ACCESS = {"Authorize", "AllowAnonymous"}
+CONTROLLER = re.compile(r"\w*Controller(?:Base)?")
+ANSWERS = {"Forbid": 403, "ForbidResult": 403, "Unauthorized": 401, "UnauthorizedResult": 401, "HttpUnauthorizedResult": 401, "Challenge": 401,
+           "ChallengeResult": 401, "NotFound": 404, "HttpNotFound": 404, "NotFoundResult": 404, "HttpNotFoundResult": 404, "BadRequest": 400,
+           "BadRequestResult": 400, "Conflict": 409}
+WITH_STATUS = {"StatusCode", "StatusCodeResult", "HttpStatusCodeResult", "HttpException", "HttpResponseException", "HttpResponseMessage", "Problem"}
+STATUS_NAMES = {s.name.replace("_", "").lower(): s.value for s in http.HTTPStatus}
+ANSWER = re.compile(r"(?:new\s+)?(?:\w+\s*\.\s*)*(?P<name>\w+)\s*\(")
+STATUS = re.compile(r"(?:\(\s*int\s*\)\s*)?(?:statusCode\s*:\s*)?(?:(?P<number>[1-5]\d\d)|(?:\w+\s*\.\s*)*(?:HttpStatusCode\s*\.\s*(?P<word>\w+)|StatusCodes\s*\.\s*Status(?P<core>[1-5]\d\d)\w*))\s*$")
 LOG_CALL = re.compile(r"(?:await\s+)?(?:(?:this\s*\.\s*)?\w*(?:log|logger)\s*\.\s*\w+|(?:Console(?:\s*\.\s*(?:Error|Out))?|Debug|Trace)\s*\.\s*Write\w*)\s*\(", re.I)
 CONTROL = re.compile(r"\b(?:return|throw|break|continue|goto|yield)\b")
 LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?[mMdDfFlL]?|true|false|null')
@@ -90,6 +99,21 @@ def _awaited(s, brace, floor):
     return bool(re.search(r"\bawait\b", s[k + 1:brace]))
 
 
+def http_answer(text):
+    """The HTTP status that a returned value or a thrown exception gives, or None when the text does not show it."""
+    m = ANSWER.match(text)
+    if not m:
+        return None
+    if m["name"] not in WITH_STATUS:
+        return ANSWERS.get(m["name"])
+    close = CS.match_paren(text, m.end() - 1)
+    for argument in CS.split_top(text[m.end():close]):
+        s = STATUS.match(argument.strip())
+        if s:
+            return int(s["number"] or s["core"]) if s["number"] or s["core"] else STATUS_NAMES.get(s["word"].lower())
+    return None
+
+
 def _exits(src, span, whole):
     """Guard clauses that leave the method: `if (…) throw new X(…);` and `if (…) return …;`. One in a lambda or in a
     local function has `inner`: it stops only the later calls in that code."""
@@ -103,14 +127,16 @@ def _exits(src, span, whole):
             while inner and inner[0] == "lambda" and _awaited(s, inner[2], span[0]):
                 inner = whole.inner(inner[2] - 1)
             out.append({"kind": "throw", "condition": _squash(code[m.end():close]), "line": src.line(m.start()),
-                        "offset": m.start(), "leaves": s.index("throw", close), "throws": DOM._short(t.group("type")), "returns": None, "inner": inner})
+                        "offset": m.start(), "leaves": s.index("throw", close), "throws": DOM._short(t.group("type")), "returns": None, "inner": inner,
+                        "answer": http_answer(code[s.index("new", s.index("throw", close)):s.find(";", t.end())])})
             continue
         r = RETURN.match(s, close + 1)
         if r:
             stop = s.find(";", r.end())
             value = _squash(code[r.end():stop]) if 0 <= stop < span[1] else ""
             out.append({"kind": "return", "condition": _squash(code[m.end():close]), "line": src.line(m.start()),
-                        "offset": m.start(), "leaves": s.index("return", close), "throws": None, "returns": value or "nothing", "inner": inner})
+                        "offset": m.start(), "leaves": s.index("return", close), "throws": None, "returns": value or "nothing", "inner": inner,
+                        "answer": http_answer(value)})
     return out
 
 
@@ -735,8 +761,22 @@ def _use(src, span, site, whole, returns, sites):
     return dict(more, does="translate", to=value)
 
 
-def _access(src, offset, floor):
-    """The authorization attributes in front of a declaration whose name is at an offset."""
+def _own_access(types):
+    """The attributes of the codebase that inherit from `Authorize`: name → the type that declares it."""
+    def inherits(name, seen=()):
+        return name.removesuffix("Attribute") == "Authorize" or name in types and name not in seen and any(
+            inherits(b, (*seen, name)) for b in types[name]["bases"])
+    return {n.removesuffix("Attribute"): t for n, t in types.items() if n.removesuffix("Attribute") not in ACCESS and inherits(n)}
+
+
+def is_controller(types, name, seen=()):
+    """Whether a class has a base class of ASP.NET MVC, Web API or ASP.NET Core for controllers. The base can be outside the source."""
+    return name in types and name not in seen and types[name]["kind"] != "interface" and any(
+        is_controller(types, b, (*seen, name)) if b in types else bool(CONTROLLER.fullmatch(b)) for b in types[name]["bases"])
+
+
+def _access(src, offset, floor, own=()):
+    """The authorization attributes in front of a declaration whose name is at an offset; `own` has those of the codebase."""
     s, k, depth = src.struct, offset - 1, 0
     while k > floor:
         c = s[k]
@@ -753,6 +793,8 @@ def _access(src, offset, floor):
             name = DOM._short(a["name"]).removesuffix("Attribute")
             if name in ACCESS:
                 out.append({"name": name, "arguments": a["arguments"], "line": src.line(m.start())})
+            elif name in own:
+                out.append({"name": name, "arguments": a["arguments"], "line": src.line(m.start()), "class": f"{own[name]['file']}:{own[name]['line']}"})
     return out
 
 
@@ -863,6 +905,9 @@ def scan(root, exclude=(), say=lambda text: None):
     for src in sources:
         src.chained = sorted(chained.get(src.rel, []), key=lambda c: c["at"])
     seen_by = _inherited(receivers_of, facts["types"])
+    own_access = _own_access(facts["types"])
+    for n, t in facts["types"].items():
+        t["controller"] = is_controller(facts["types"], n)
     raises = {}
     for x in dom["events"]["raises"]:
         raises.setdefault((x["type"], x["method"], x["file"]), []).append(x)
@@ -886,13 +931,13 @@ def scan(root, exclude=(), say=lambda text: None):
                                             "line": src.line(m.start("name")), "rules": stmts})
             methods, _, _ = CS._members(src, m.end() - 1, close, name, m.group("kind"))
             known = facts["types"].get(name, {})
-            if known:
-                known["access"] += _access(src, m.start("name"), 0)
+            if known and (src.rel == known["file"] or "partial" in m.group("mods").split()):  # not another class with the same name
+                known["access"] += _access(src, m.start("name"), 0, own_access)
                 for meth in methods:
                     at = re.compile(rf"\b{meth['name']}\s*(?:<[^>()]*>)?\s*\(").search(src.struct, src.lines[meth["line"] - 1])
                     for x in known["methods"]:
                         if (x["name"], x["line"]) == (meth["name"], meth["line"]) and "access" not in x:
-                            x["access"] = _access(src, at.start(), m.end() - 1)
+                            x["access"] = _access(src, at.start(), m.end() - 1, own_access)
                 if m.group("kind") == "interface" and not known["fault"]:
                     shown = [x[1] for x in ACCESSORS.finditer(src.struct, m.end(), close) if re.fullmatch(f"{SHOWS_A_FAULT}|{SHOWS_SUCCESS}", x[1])]
                     known["fault"] = min(shown, default=None)

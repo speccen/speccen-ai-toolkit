@@ -1262,6 +1262,8 @@ def _permission(rule, f):
         raise Gap(f"The code has more than one `{rule['operation']}`, and their attributes are not the same.")
     if rule.get("anonymous"):
         return [f"allow Anyone -> {rule['operation']}"]
+    if rule.get("attribute_class"):
+        raise Gap(f"The class at {rule['attribute_class']} decides what `{rule['attribute']}` needs.")
     if rule.get("attribute"):
         raise Gap(f"The source does not show what `{rule['attribute']}` needs.")
     if rule.get("operation"):
@@ -1380,13 +1382,17 @@ def explanation(rule):
                    f"{_c(subject)} does not do these calls together: {calls}. If one call fails, the changes of the other calls stay.")
     elif kind == "permission" and rule.get("anonymous"):
         out.append(f"Each caller can use {_c(rule['operation'])}, also without a sign-in.")
+    elif kind == "permission" and rule.get("attribute_class"):
+        out.append(f"{_c(rule['operation'])} has the attribute {_c(rule['attribute'])}. It inherits from `Authorize`; its class is at {rule['attribute_class']}.")
     elif kind == "permission" and rule.get("attribute"):
         out.append(f"{_c(rule['operation'])} has the attribute {_c(rule['attribute'])}. The source does not show what this attribute needs.")
     elif kind == "permission" and rule.get("operation"):
         out.append(f"{_c(rule['operation'])} runs only when {_c(rule['condition'])} is true. If not, the caller gets {_c(rule['outcome'])}.")
     elif kind == "permission":
         out.append(f"{_c(rule['source'])} {'can' if rule['allowed'] else 'cannot'} call {_c(rule['target'])}.")
-    elif kind in ("limit", "correction"):
+    if kind == "permission" and rule.get("enters"):
+        out.append(f"It leads to {_names(rule['enters'])}.")
+    if kind in ("limit", "correction"):
         operation = rule.get("operation")
         if kind == "limit":
             out.append(f"{_c(subject)} must stay in the limit {_c(rule['condition'])}.")
