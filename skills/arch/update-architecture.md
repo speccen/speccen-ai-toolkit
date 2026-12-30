@@ -23,7 +23,7 @@ When only `proposals.json` or `certified.json` of a behaviour layer changed, the
 - It makes no first layer. A person starts the first analysis with the skills.
 - It writes no new rules, statements or conclusions. They need a person or an agent that reads the code. The report names the rules, and the parts and relations of the
   system map, to read again.
-- It never writes `rules.txt`, `model.txt`, `certified.json`, `proposals.json`, `classification.json` or `start-page.json`.
+- It never writes `rules.txt`, `model.txt`, `caches.txt`, `certified.json`, `proposals.json`, `classification.json` or `start-page.json`.
 
 ## Settings
 

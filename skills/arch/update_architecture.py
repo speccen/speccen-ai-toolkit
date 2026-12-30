@@ -40,7 +40,7 @@ import threading
 
 HERE = pathlib.Path(__file__).resolve().parent
 MOST = 20  # names in one list of the report
-OF_A_PERSON = {"rules.txt", "model.txt", "certified.json", "proposals.json", "classification.json"}
+OF_A_PERSON = {"rules.txt", "model.txt", "caches.txt", "certified.json", "proposals.json", "classification.json"}
 SCRIPTS = {"data-stores": "arch-ontology-data-store/scripts/inspect_datastore.py", "components": "arch-ontology-components/scripts/inspect_components.py",
            "domain": "arch-ontology-components-domain/scripts/inspect_domain.py", "behaviour": "arch-ontology-components-behaviour/scripts/inspect_behaviour.py",
            "rules": "arch-ontology-rules-reading/scripts/build_rules.py", "system-map": "arch-ontology-system-map/scripts/build_map.py"}
@@ -246,15 +246,20 @@ class Update:
     def layers(self, plan):
         """Build the steps of ontology_status.py. The layers of one codebase keep their order; no layer reads another codebase, so
         codebases are built at the same time. The report has the order of the plan."""
-        names = list(dict.fromkeys(s["name"] for s in plan))
-        for n in range(len(names)):  # before the first build: a copy while another build writes can be half a file
-            shutil.copytree(self.onto, self.temp / f"ontology-{n}")
-        with concurrent.futures.ThreadPoolExecutor(self.jobs) as pool:
-            for done in [pool.submit(self._codebase, [s for s in plan if s["name"] == name], self.temp / f"ontology-{n}") for n, name in enumerate(names)]:
-                done.result()
+        last = [s for s in plan if LAYER_OF[s["skill"]] in INDEX.ONE]  # it reads each codebase
         order = {at: n for n, at in reversed(list(enumerate((LAYER_OF[s["skill"]], s["name"]) for s in plan)))}
+        self._all([s for s in plan if s not in last], "ontology")
+        self._all(last, "ontology-last")
         self.built.sort(key=lambda b: order.get(b[:2], -1))
         self.failed = dict(sorted(self.failed.items(), key=lambda x: order.get(x[0], -1)))
+
+    def _all(self, plan, folder):
+        names = list(dict.fromkeys(s["name"] for s in plan))
+        for n in range(len(names)):  # before the first build: a copy while another build writes can be half a file
+            shutil.copytree(self.onto, self.temp / f"{folder}-{n}")
+        with concurrent.futures.ThreadPoolExecutor(self.jobs) as pool:
+            for done in [pool.submit(self._codebase, [s for s in plan if s["name"] == name], self.temp / f"{folder}-{n}") for n, name in enumerate(names)]:
+                done.result()
 
     def _codebase(self, plan, stage):
         """Build the layers of one codebase in their order, in its own copy of the ontology."""
@@ -263,7 +268,7 @@ class Update:
             again = layer == "domain" and any(b[:2] == (layer, name) for b in self.built)
             reads = SOURCES.READS[layer]
             store = self.doc("components", name).get("data_store") if reads["store"] else None
-            needs = [(x, name) for x in reads["layers"]] + ([("data-stores", store)] if store else []) + ([("behaviour", name)] if again else [])
+            needs = [(x, name) for x in reads["layers"] if layer not in INDEX.ONE] + ([("data-stores", store)] if store else []) + ([("behaviour", name)] if again else [])
             stop = next((x for x in needs if x in self.failed), None)
             if (layer, name) in self.failed or (again and stop):
                 continue

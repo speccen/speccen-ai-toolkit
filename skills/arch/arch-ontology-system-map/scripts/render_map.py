@@ -101,12 +101,12 @@ def _md_evidence(e, relation=False):
     return f"{place}{where}" if where else f"[{place}]({_source_link(e).replace('(', '%28').replace(')', '%29')})"
 
 
-def markdown(model, pages):
+def markdown(model, pages, lineage=False):
     c, names = model["counts"], _names(model)
     lines = ["---", 'type: "Summary"', 'kind: "system-map"', f"description: {json.dumps('Map of ' + model['system'] + ': its parts, and the relations between them with their evidence', ensure_ascii=False)}", "---", "",
              f"# System map — {_m(model['system'])}", "",
              f"{c['nodes']} parts · {c['relations']} relations: {c['from_code']} from the code, {c['from_branch']} from another branch, {c['from_document']} only from a document · {c['to_confirm']} to confirm · "
-             f"{c['check_again']} to check again. Format `{model['format']}`. For people: `system-map.html`.", "", HOW] + (["", _m(_branches(model))] if model["branches"] else []) + ["", "## Parts"]
+             f"{c['check_again']} to check again. Format `{model['format']}`. For people: `system-map.html`.", "", HOW] + (["", _m(_branches(model))] if model["branches"] else []) + (["", "Which component uses which table, directly or through a cache: [lineage](lineage.md)."] if lineage else []) + ["", "## Parts"]
     for kind in TYPES:
         mine = [n for n in model["nodes"] if n["type"] == kind]
         if mine:
@@ -277,7 +277,7 @@ def _keys(model):
             + "".join(f"<span><svg viewBox='0 0 34 8' aria-hidden='true'><path class='line {k}' d='M0 4H34'/></svg>{text}</span>" for k, text in lines if k in kinds) + "</div>")
 
 
-def view(model, pages):
+def view(model, pages, lineage=False):
     c, names, title = model["counts"], _names(model), _e(model["system"])
     svg, shown = picture(model)
     facts = [(c["nodes"], "parts"), (c["relations"], "relations"), (c["from_code"], "from the code"), (c["from_branch"], "from another branch"), (c["from_document"], "only from a document"),
@@ -287,7 +287,7 @@ def view(model, pages):
     toc = [("map", "Picture"), ("parts", "Parts"), ("relations", "Relations")] + ([("confirm", "To confirm")] if confirm else []) + ([("again", "To check again")] if again else [])
     out = ["<header class='top'><div class='eyebrow'>speccen · system ontology · system map</div>", f"<h1>System map — {title}</h1><p class='lead'>The parts of the complete system, and how they work together.</p>",
            f"<div class='facts'>{''.join(f'<span class=fact><b>{n}</b> {what}</span>' for n, what in facts if n)}</div><p>{_e(HOW)}</p>" + (f"<p>{_e(_branches(model))}</p>" if model["branches"] else ""),
-           f"<nav class='toc'>{''.join(f'<a href=#{k}>{what}</a>' for k, what in toc)}</nav></header>",
+           f"<nav class='toc'>{''.join(f'<a href=#{k}>{what}</a>' for k, what in toc)}{'<a href="lineage.md">Lineage: which component uses which table</a>' if lineage else ''}</nav></header>",
            f"<section id='map'><h2>Picture</h2>{rest}{_keys(model)}<div class='board'><figure>{svg}</figure><aside id='panel'><p>Click a part to see what it does, its relations and their evidence. A line can pass behind a part; after a click, only the lines of that part stay clear.</p></aside></div></section>",
            "<section id='parts'><h2>Parts</h2>"]
     for kind in TYPES:

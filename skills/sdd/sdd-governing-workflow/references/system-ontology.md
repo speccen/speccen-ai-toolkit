@@ -67,7 +67,10 @@ relations between them, from `arch-ontology-system-map` — and a business capab
     ├── system-map.json                   the same, for scripts (format speccen.ontology.system-map/1)
     ├── system-map.jsonld                 the same as linked data, for other tools — never read by a phase
     ├── system-map.html                   the same with a picture, for people — never read by a phase
-    └── model.txt                         what the person and the agent wrote; the source of the other files
+    ├── lineage.md                        for each table: the components that use it, directly or through a cache
+    ├── lineage.json                      the same, with the place in the code (format speccen.ontology.lineage/1)
+    ├── caches.txt                        how the caches work, as search patterns; only when a person or an agent wrote it
+    └── model.txt                         what the person and the agent wrote; the source of the map
 ```
 
 **Rules.** Every business rule of the domain and behaviour layers is one record in the shared rule format
@@ -179,6 +182,8 @@ For the system map:
 1. `system-map.md`, for work that touches more than one part of the system: which part calls, reads or writes which other one.
 2. A relation that is "documented, not found in the code" is a claim of a document. "On the branch" says that it is not in the
    present code. The mark "check again" says that the evidence is gone; treat it as not known.
+3. `lineage.md`, for work that changes a table or a cache: which components read or write it. The file can be long: search it for the
+   name of the table. A table without a known user can be in use; the page says what the script does not see.
 3. A person and an agent wrote the map. A relation that is not there was not written; it does not mean that it does not exist.
 
 Searches over the ontology may run as search units ([subagent-execution.md](subagent-execution.md)

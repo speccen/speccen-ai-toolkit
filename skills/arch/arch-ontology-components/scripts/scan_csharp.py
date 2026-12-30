@@ -660,6 +660,22 @@ def _arguments(s, open_at):
     return None if "," in inside and ("<" in inside or ">" in inside) else split_top(inside)
 
 
+STEP = re.compile(r"\s*(?:[?!]\s*)?\.\s*(?P<member>" + IDENT + r")\s*(?:<[^>()]*>)?\s*(?P<paren>\()?")
+IN_A_QUERY = re.compile(r"\bin\s+(?:this\s*\.\s*)?$")
+CHANGES_ROWS = re.compile(r"\bExecute(?:Update|Delete)(?:Async)?\s*(?:<[^>()]*>)?\s*\(")
+
+
+def _after(s, m, span):
+    """What a statement does with a set of a context, for data_access.py: `then` has the members that follow it, `query` says that a
+    `from … in` or a `foreach` reads it, and `elsewhere` that the method changes rows with a call outside this statement."""
+    at, then = match_paren(s, m.end() - 1) + 1 if m.group("paren") else m.end(), []
+    while (step := STEP.match(s, at, span[1] + 1)):
+        then.append(step["member"])
+        at = match_paren(s, step.end() - 1) + 1 if step["paren"] else step.end()
+    return {"then": then, "query": bool(IN_A_QUERY.search(s, max(span[0], m.start() - 40), m.start())),
+            "elsewhere": any(not m.start() <= x.start() < at for x in CHANGES_ROWS.finditer(s, *span))}
+
+
 def _on_parameters(s, span, given):
     """parameter → the members that a method calls on it. A parameter that gets another value is not in it."""
     out = {}
@@ -699,7 +715,7 @@ def _calls(src, span, receivers, own_methods, given, contexts=(), returned=None)
 
     def add(m, recv, of, lazy):
         out.append({"receiver": recv, "member": m.group("member"), "line": src.line(m.start("member")), "invocation": bool(m.group("paren")),
-                    "generics": _generics(m), "type": of, **({"lazy": True} if lazy else {}), **handed(m)})
+                    "generics": _generics(m), "type": of, **({"lazy": True} if lazy else {}), **handed(m), **(_after(s, m, span) if short(of) in contexts else {})})
         first, start = out[-1], m.start()
         while returned and m and m.group("paren"):
             after = NEXT_CALL.match(s, match_paren(s, m.end() - 1) + 1, span[1] + 1)

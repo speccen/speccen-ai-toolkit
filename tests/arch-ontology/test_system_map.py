@@ -140,7 +140,7 @@ class MapTests(Case):
         links = {(r["source"], r["verb"], r["target"], r["via"], r["evidence"]["kind"]) for r in doc["relations"]}
         self.assertLessEqual({("shop", "reads", "db", None, "code"), ("stock", "writes", "db", None, "code"), ("shop", "calls", "stock", "bus", "code")}, links)
         self.assertEqual(doc["relations"][4]["evidence"], {"kind": "code", "proof": "src/Stock/StockManager.cs ~ update Item", "path": "src/Stock/StockManager.cs", "line": 4, "gone": None})
-        self.assertEqual({p.name for p in self.folder.iterdir()}, {"model.txt", *FILES})
+        self.assertEqual({p.name for p in self.folder.iterdir()}, {"model.txt", "lineage.json", "lineage.md", *FILES})
 
     def test_the_json_has_what_the_start_page_needs(self):
         self.build()

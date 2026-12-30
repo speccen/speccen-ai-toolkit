@@ -8,8 +8,9 @@ Reads <repo-root>/.speccen/architecture/ontology/system-map/model.txt, finds the
     system-map.jsonld  the same as linked data
     system-map.md      the same for agents and for the git website
     system-map.html    the same for people, with a picture
+    lineage.json, lineage.md  for each table its users, directly or through a cache (lineage.py), when there is a components layer
     sources.json       the hash of the model, for ontology_status.py
-and rewrites the ontology's index.md with every layer. It never writes model.txt, never adds a node or a relation, and never runs or changes the
+and rewrites the ontology's index.md with every layer. caches.txt, beside model.txt, says how the caches work. It never writes these two files, never adds a node or a relation, and never runs or changes the
 source. It never fetches a branch.
 
 With --update, a node or relation whose evidence is gone stays, with the mark "check again".
@@ -65,6 +66,7 @@ INDEX = _load(ARCH / "ontology_index.py", "ontology_index_for_map")
 SETTINGS = _load(ARCH / "architecture_settings.py", "architecture_settings_for_map")
 SOURCES = _load(ARCH / "ontology_sources.py", "ontology_sources_for_map")
 RENDER = _load(HERE / "render_map.py", "render_map")
+LINEAGE = _load(HERE / "lineage.py", "lineage")
 
 
 class Fail(Exception):
@@ -220,18 +222,25 @@ def read_model(text, find, update=False):
 
 # --- what no page can have ---
 
-def private(text, secrets):
+def private(text, secrets, file="model.txt"):
     """[the line with what is wrong]; the value itself is not in it."""
     out = []
     for n, line in enumerate(_lines(text), 1):
         bare = _VERSION.sub("", line)
-        out += [f"model.txt:{n}: this line has an address ({what}); name the setting, and not its value" for what, form in ADDRESSES if form.search(bare)][:1]
+        out += [f"{file}:{n}: this line has an address ({what}); name the setting, and not its value" for what, form in ADDRESSES if form.search(bare)][:1]
         if VALUES.found(re.sub(r"\| layer: \S+", "", line), secrets):
-            out.append(f"model.txt:{n}: this line has a configuration value; name the setting, and not its value")
+            out.append(f"{file}:{n}: this line has a configuration value; name the setting, and not its value")
     return out
 
 
 # --- the layer ---
+
+def _text(path):
+    try:
+        return path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as e:
+        raise Fail([f"{path} cannot be read as UTF-8: {e}"], 2)
+
 
 def write_layer(onto, root, update=False, settings=None):
     """Check model.txt and write the layer. Returns (the model, the warnings, the written paths). `root` is where a path of an evidence starts;
@@ -241,18 +250,19 @@ def write_layer(onto, root, update=False, settings=None):
     source = folder / "model.txt"
     if not source.is_file():
         raise Fail([f"there is no {source}; write the model first"], 2)
-    try:
-        text = source.read_text(encoding="utf-8-sig")
-    except (OSError, UnicodeDecodeError) as e:
-        raise Fail([f"{source} cannot be read as UTF-8: {e}"], 2)
-    secrets = OF_SETTINGS.secrets(pathlib.Path(settings) if settings else root, text)
-    wrong = private(text, secrets)
+    text = _text(source)
+    adapter = _text(folder / "caches.txt") if (folder / "caches.txt").is_file() else ""
+    where = pathlib.Path(settings) if settings else root
+    secrets = OF_SETTINGS.secrets(where, text + "\n" + adapter)
+    wrong = private(text, secrets) + private(adapter, secrets, "caches.txt")
     if wrong:
         raise Fail(wrong, 4)
     reader = PROOF.Reader(root)
     content, problems, warnings = read_model(text, lambda e: reader.find(e["proof"], e.get("branch")), update)
-    if problems:
-        raise Fail([f"model.txt:{n}: {x}" for n, x in sorted(problems)])
+    codebases = LINEAGE.codebases_of(onto)
+    adapters, mistakes = LINEAGE.read_adapter(adapter, codebases)
+    if problems or mistakes:
+        raise Fail([f"model.txt:{n}: {x}" for n, x in sorted(problems)] + [f"caches.txt:{n}: {x}" for n, x in sorted(mistakes)])
     warnings = [f"model.txt:{n}: {x}" for n, x in warnings]
     model = {"format": FORMAT, **content}
     pages = {}
@@ -261,12 +271,21 @@ def write_layer(onto, root, update=False, settings=None):
         if not pages[layer]:
             warnings.append(f"model.txt: the layer {layer} is not there, so its node has no link")
     files = {"system-map.json": json.dumps(model, indent=1, ensure_ascii=False) + "\n", "system-map.jsonld": RENDER.linked_data(model),
-             "system-map.md": RENDER.markdown(model, pages), "system-map.html": RENDER.view(model, pages)}
+             "system-map.md": RENDER.markdown(model, pages, bool(codebases)), "system-map.html": RENDER.view(model, pages, bool(codebases))}
+    if codebases:
+        lineage, more = LINEAGE.build(root, onto, codebases, adapters)
+        warnings += [f"caches.txt:{n}: {x}" for n, x in more]
+        files |= {"lineage.json": json.dumps(lineage, indent=1, ensure_ascii=False) + "\n", "lineage.md": LINEAGE.markdown(lineage)}
+        if VALUES.found(files["lineage.json"], secrets):  # the names of the code are public
+            secrets = OF_SETTINGS.secrets(where, files["lineage.json"])
+        shown = LINEAGE.names_of_stores(onto)  # the data store layer has them already
     for file, out in files.items():
         bare = VALUES.without_own_paths(out, [x.partition("/")[2] for x in pages])
-        if VALUES.found(re.sub(r'"layer": "[^"]*"', "", bare), secrets):
+        if VALUES.found(re.sub(r'"layer": "[^"]*"', "", bare), secrets - shown if file.startswith("lineage") else secrets):
             raise Fail([f"{file} would contain a configuration value; nothing was written"], 4)
-    files["sources.json"] = SOURCES.text(SOURCES.record(LAYER, onto, "", root), files["system-map.json"])
+    files["sources.json"] = SOURCES.text(SOURCES.record(LAYER, onto, "", root, more=LINEAGE.inputs_of(onto) if codebases else ()), files["system-map.json"])
+    for file in {"lineage.json", "lineage.md"} - set(files):
+        (folder / file).unlink(missing_ok=True)
     for file, out in files.items():
         (folder / file).write_bytes(out.encode("utf-8"))  # the same bytes on each computer
     (onto / "index.md").write_bytes(INDEX.build_index(onto).encode("utf-8"))

@@ -270,7 +270,9 @@ data store's own `view.html#t=<schema>.<table>`. Its source is the `viewer/` fol
   method name). An operation's entry equals its `chains` entry. An addition to format `/1`; `chains`
   is unchanged. The view falls back to `chains` for a file without this key.
 - **data_links** — component → entity → table, from the public methods (with the helpers they run)
-  and the public property getters. An access is a `DbSet` of a context, also one that a base context
+  and the public property getters. `verbs` says what the code shows: `writes` (a statement such as `Add` or
+  `ExecuteUpdate`), `reads` (only a query), or `uses` when the code does not show which one, for example a query of
+  entities before `SaveChanges`. An access is a `DbSet` of a context, also one that a base context
   declares, or `Set<T>()`. The context is a field, a constructor parameter, a variable that the method
   makes (`using (var db = new ShopContext())`) or a field of a base class. `access_provenance` and
   `access_reason` say how the access is known: a concrete context, or an interface with a DI

@@ -503,7 +503,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
                            "schema": et["schema"], "table": et["table"], "mapping_source": et["mapping_source"], "mapping_kind": et["mapping_kind"],
                            "mapping_provenance": et["mapping_provenance"], "mapping_reason": et["mapping_reason"],
                            "match": et["match"], "provenance": prov, "access_provenance": link["access"], "access_reason": link["access_reason"],
-                           "methods": link["methods"], "file": link["file"], "line": link["line"]})
+                           "methods": link["methods"], "verbs": sorted(link["verbs"]), "file": link["file"], "line": link["line"]})
 
     # ---- models: exchanged through component signatures, reachable through properties, and the entities
     exchanged = {}

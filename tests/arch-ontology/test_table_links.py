@@ -86,6 +86,46 @@ class Code:
         return self.summary.split("## Needs attention", 1)[1].split("\n## ")[0]
 
 
+class VerbTests(unittest.TestCase):
+    """What a component does with a table: `writes` and `reads` only when the code shows it, else `uses`."""
+
+    def verbs(self, *methods):
+        code = Code("""using Microsoft.EntityFrameworkCore;
+namespace Shop;
+public class Order { public int Id { get; set; } }
+public class ShopContext : DbContext { public DbSet<Order> Orders { get; set; } public DbSet<Country> Countries { get; set; } }
+public class Country { public int Id { get; set; } }
+public class OrderAccess
+{
+    private readonly ShopContext db;
+    %s
+    private void Save() { this.db.SaveChanges(); }
+}
+""" % "\n    ".join(methods))
+        return next(d["verbs"] for d in code.model["data_links"] if d["entity"] == "Order")
+
+    def test_a_statement_that_changes_rows_writes(self):
+        for body in ("db.Orders.Add(o);", "this.db.Orders.RemoveRange(o);", "db.Set<Order>().Update(o);", "db.Orders.Where(x => x.Id == 1).ExecuteUpdateAsync(s => s);",
+                     "db.Orders\n        .Where(x => x.Id == 1)\n        .ExecuteDelete();"):
+            with self.subTest(body=body):
+                self.assertEqual(self.verbs("public void Go(Order o) { %s }" % body), ["writes"])
+
+    def test_a_query_only_reads(self):
+        for body in ("var x = db.Orders.Where(o => o.Id == 1).ToList();", "var x = db.Orders.AsNoTracking().First(); Save();", "var n = db.Orders.Count(); Save();",
+                     "var x = from o in db.Orders select o.Id;", "foreach (var o in db.Orders) { }", "var x = db.Orders.Find(1);"):
+            with self.subTest(body=body):
+                self.assertEqual(self.verbs("public void Go() { %s }" % body), ["reads"])
+
+    def test_what_the_code_does_not_show_is_uses(self):
+        for body in ("var x = db.Orders.First(); x.Id = 2; Save();", "var all = db.Orders; all.Add(null);", "Fill(db.Orders);", "var q = db.Orders.Where(o => o.Id == 1); q.ExecuteDelete();",
+                     "var x = db.Orders.FromSqlRaw(\"x\").ToList();"):
+            with self.subTest(body=body):
+                self.assertEqual(self.verbs("public void Go() { %s }" % body), ["uses"])
+
+    def test_a_component_can_do_more_than_one(self):
+        self.assertEqual(self.verbs("public void Put(Order o) { db.Orders.Add(o); Save(); }", "public int Get() { return db.Orders.Count(); }"), ["reads", "writes"])
+
+
 class StoreLeakTests(unittest.TestCase):
     def write(self, connection, *tables):
         pairs = STORE.parse_conn(connection)

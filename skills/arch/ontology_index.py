@@ -194,14 +194,16 @@ def _rules_section(units):
 MAP_INTRO = f"""- **System map:** the parts of the complete system and the relations between them, each with its evidence: a text in a file, or a document.
   Start with `system-map/system-map.md`. A person and an agent wrote it in `model.txt`; a relation of a document only is "documented, not
   found in the code". For scripts: `system-map.json` (format `{MAP_FORMAT}`). Build the pages again with `/speccen:arch-ontology-system-map`.
+  To find which components use a table, directly or through a cache, search `system-map/lineage.md` for the name of the table.
 """
 
 
-def _map_section(doc):
+def _map_section(doc, lineage):
     c = doc.get("counts", {})
     return ["## System map", "", "| System | Parts | Relations | To confirm | Check again | Files |", "|---|---:|---:|---:|---:|---|",
             f"| {_cell(doc.get('system', ''))} | {c.get('nodes', 0)} | {c.get('relations', 0)} | {c.get('to_confirm', 0)} | {c.get('check_again', 0)} | [system map](system-map/system-map.md) · "
-            "[system-map.json](system-map/system-map.json) · [system-map.jsonld](system-map/system-map.jsonld) · [view](system-map/system-map.html) |", ""]
+            "[system-map.json](system-map/system-map.json) · [system-map.jsonld](system-map/system-map.jsonld) · [view](system-map/system-map.html)"
+            + (" · [lineage](system-map/lineage.md)" if lineage else "") + " |", ""]
 
 
 def build_index(ontology_root):
@@ -217,7 +219,7 @@ def build_index(ontology_root):
         intro = intro.replace("- **For scripts**", MAP_INTRO + "- **For scripts**")
     lines += ["# System ontology", "", intro]
     if maps:
-        lines += _map_section(maps[0][1])
+        lines += _map_section(maps[0][1], (root / "system-map" / "lineage.md").is_file())
     lines += _data_store_section(units["data-stores"])
     lines += _components_section(units["components"])
     domains = units["domain"]

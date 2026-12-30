@@ -35,7 +35,7 @@ READS = {
     "domain": {"layers": ("components",), "inputs": ("certified.json", "proposals.json"), "store": True, "source": True},
     "behaviour": {"layers": ("components", "domain"), "inputs": ("certified.json", "proposals.json"), "store": True, "source": True},
     "rules": {"layers": ("domain", "behaviour"), "inputs": ("rules.txt",), "store": False, "source": False},
-    "system-map": {"layers": (), "inputs": ("model.txt",), "store": False, "source": False},
+    "system-map": {"layers": ("components",), "inputs": ("model.txt", "caches.txt"), "store": False, "source": False},
 }
 
 
@@ -83,8 +83,8 @@ def _from_root(path, root):
     return None if rel == ".." or rel.startswith("../..") else rel
 
 
-def record(layer, onto, name, root, source=None, exclude=(), store=None, taxonomy=None, hidden=lambda text: False):
-    """`name` is the folder of the codebase; `hidden` says that a text has a configuration value."""
+def record(layer, onto, name, root, source=None, exclude=(), store=None, taxonomy=None, hidden=lambda text: False, more=None):
+    """`name` is the folder of the codebase; `more` has the files of other layers, for a layer that reads each codebase; `hidden` says that a text has a configuration value."""
     onto, reads, out = pathlib.Path(onto), READS[layer], {"format": FORMAT}
     if reads["source"]:
         files, at = source_files(source, exclude), _from_root(source, root)
@@ -92,7 +92,7 @@ def record(layer, onto, name, root, source=None, exclude=(), store=None, taxonom
         if layer == "components":
             out["files"] = {key(p) if hidden(p) else p: h for p, h in files.items()}
     mains = [f"{x}/{name}/{x}.json" for x in reads["layers"]] + ([f"data-stores/{store}/schema.json"] if reads["store"] and store else [])
-    out["layers"] = {m: file_sha(onto / m) for m in mains}
+    out["layers"] = {m: file_sha(onto / m) for m in (mains if more is None else more)}
     out["inputs"] = {i: file_sha(onto / layer / name / i) for i in reads["inputs"]}
     if taxonomy:
         at = _from_root(taxonomy, root)

@@ -12,6 +12,9 @@ that the method makes, or a field of a base class; and its declared type can be 
     declared   the code names a concrete context, or the interface has a registration, and the code names the entity
     inferred   an interface without a registration, or an entity that goes through a type parameter of a helper
 
+Each link has `verbs`: `writes` when a statement shows that it changes rows, `reads` when it shows only a query, else `uses`. A query
+of whole entities before a SaveChanges in the same public method is `uses`: the method can change what it read.
+
 Nothing is guessed: when several contexts are possible, or an entity is not known, there is a note and no link. Standard
 library only.
 """
@@ -19,6 +22,20 @@ library only.
 import re
 
 OF_ONE_TYPE = re.compile(r"(?:[\w.]+\.)?(?:IQueryable|DbSet)\s*<\s*([\w.]+)\s*>")
+
+WRITES = re.compile(r"(?:Add|AddRange|Update|UpdateRange|Remove|RemoveRange|ExecuteUpdate|ExecuteDelete)(?:Async)?|AddOrUpdate")
+NOT_SHOWN = re.compile(r"(?:Attach|AttachRange|Entry|FromSql\w*|SqlQuery\w*)")
+NOT_TRACKED = re.compile(r"AsNoTracking\w*|(?:Select|Any|All|Count|LongCount|Sum|Min|Max|Average)(?:Async)?")
+
+
+def verb(call, saves):
+    """What one access does with its table. `saves`: the public method also calls SaveChanges."""
+    then = call.get("then", [])
+    if any(WRITES.fullmatch(x) for x in then):
+        return "writes"
+    if not then and not call.get("query") or call.get("elsewhere") or any(NOT_SHOWN.fullmatch(x) for x in then):
+        return "uses"
+    return "reads" if not saves or any(NOT_TRACKED.fullmatch(x) for x in then) else "uses"
 
 
 def _short(type_text):
@@ -81,7 +98,9 @@ class DataAccess:
     def _read(self, t, m, links, notes, at=0):
         """Add the links and notes of a method; whether there was one."""
         open_types, any_ = {*t["generics"], *m.get("generics", ())}, False
-        for owner, where, c, bind, via in self.calls(t, m, at):
+        calls = list(self.calls(t, m, at))
+        saves = any(c["member"].startswith("SaveChanges") for _, _, c, _, _ in calls)
+        for owner, where, c, bind, via in calls:
             type_name = _short(bind.get(c["type"], c["type"]))
             if type_name not in self.lines and type_name not in self.behind:
                 continue
@@ -97,7 +116,7 @@ class DataAccess:
                 found["access"] = "inferred"
                 found["access_reason"] += f"; {found['entity']} is the type argument of {via['text'] if via else 'the base class'}"
                 loc = via["at"] if via else loc
-            self._add(links, m, {**found, **loc})
+            self._add(links, m, {**found, **loc}, verb(c, saves))
         return any_
 
     def family(self, t):
@@ -222,11 +241,12 @@ class DataAccess:
                 return
 
     @staticmethod
-    def _add(links, m, found):
+    def _add(links, m, found, does="uses"):
         """One link for each entity: the first access, or the first declared one."""
         link = links.get(found["entity"])
-        methods = link["methods"] if link else []
+        methods, verbs = (link["methods"], link["verbs"]) if link else ([], set())
+        verbs.add(does)
         if not link or link["access"] == "inferred" and found["access"] == "declared":
-            links[found["entity"]] = {**found, "methods": methods}
+            links[found["entity"]] = {**found, "methods": methods, "verbs": verbs}
         if m["name"] not in methods:
             methods.append(m["name"])
