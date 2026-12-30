@@ -325,5 +325,29 @@ public class OrderView { public OrderStatus Status { get; set; } public void App
         self.assertEqual(found, sorted(["Approved=>Yes", "Cancelled=>No", "Cancelled=>Left", "Approved=>Sent", "Closed=>Last", "Approved=>Any", "Closed=>Any", "Approved=>One", "Closed=>Two", "Approved=>Both", "Closed=>Both"]))
 
 
+
+class EnumTests(unittest.TestCase):
+    def test_each_member_of_an_enum_is_there(self):
+        facts = scan_facts("""namespace A;
+#pragma warning disable CA1008
+public enum Kind
+#pragma warning restore CA1008 // with a {
+{
+    None,
+    [Old("x, ]")] Web = 1 << 1,
+#if NEW
+    Phone = Web | (4 << 1),
+#endif
+    Desk = 'd',
+    Last
+}
+public class After { public void Go() { } }
+""")
+        self.assertEqual([(m["name"], m["value"]) for m in facts["types"]["A.Kind"]["members"]],
+                         [("None", None), ("Web", "1 << 1"), ("Phone", "Web | (4 << 1)"), ("Desk", "'d'"), ("Last", None)])
+        self.assertEqual(facts["types"]["A.Kind"]["line"], 3)
+        self.assertIn("A.After", facts["types"])
+
+
 if __name__ == "__main__":
     unittest.main()

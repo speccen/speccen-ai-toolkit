@@ -55,19 +55,11 @@ def _value(text, before):
     return int(shift[1], 0) << int(shift[2]) if shift else text
 
 
-def _members(body):
-    out, parts, depth, start = [], [], 0, 0
-    for i, c in enumerate(body):
-        depth += (c in "([{") - (c in ")]}")
-        if c == "," and not depth:
-            parts.append(body[start:i])
-            start = i + 1
-    before = -1
-    for part in [*parts, body[start:]]:
-        m = re.fullmatch(rf"@?({SCAN.IDENT})\s*(?:=\s*(.+))?", SCAN.ATTRIBUTE_BLOCK.sub("", part).strip(), re.S)
-        if m:
-            before = _value(m[2], before)
-            out.append([m[1], before])
+def _members(src, start, end):
+    out, before = [], -1
+    for name, value in SCAN.enum_members(src, start, end):
+        before = _value(value, before)
+        out.append([name, before])
     return out
 
 
@@ -96,9 +88,8 @@ def read(root, onto, names, listed=None):
                     continue
                 seen.add(at)
                 src = SCAN.Source(folder, path)
-                src.struct = re.sub(r"(?m)^[ \t]*#[^\n]*", lambda m: " " * len(m[0]), src.struct)  # `#pragma` can be between the name and the `{`
                 spans = SCAN._namespaces(src)
-                for m in SCAN.ENUM_DECL.finditer(src.struct):
+                for m in SCAN.ENUM_DECL.finditer(SCAN.without_directives(src.struct)):
                     if m["name"] in short:
                         space = SCAN._namespace_at(spans, m.start())
                         try:
@@ -106,7 +97,7 @@ def read(root, onto, names, listed=None):
                         except ValueError:  # a repository beside this one
                             shown = None
                         found.append({"name": f"{space}.{m['name']}" if space else m["name"], "path": shown, "line": src.line(m.start("name")),
-                                      "members": _members(src.struct[m.end():SCAN.match_brace(src.struct, m.end() - 1)])})
+                                      "members": _members(src, m.end(), SCAN.match_brace(src.struct, m.end() - 1))})
     found.sort(key=lambda e: (e["name"], e["path"] or "", e["line"]))
     return {n: [e for e in found if f".{e['name']}".endswith(f".{n}")] for n in sorted({*names, *short})}
 
