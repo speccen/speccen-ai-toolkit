@@ -69,7 +69,7 @@ Then look again, and propose the step that is now the first one. When the person
 - **`person`:** explain what is wrong in the file and what the choices are. Change the file only after a clear answer. When the list shows an
   entry to complete, an older toolkit built the layers and did not store the source folder. Ask for the source folder, and for the taxonomy file when the entry has a place for it, in
   one question. Then add the entry to `codebases` in `settings.json`, and look again.
-- **A proof is gone, and the person wants to do something else first:** that is possible. The rule keeps its mark "check again"; see step 5 of the rules skill.
+- **A proof is gone, and the person wants to do something else first:** that is possible. The rule keeps its mark "check again"; see step 5 of the rules skill, or step 4 of the system map skill.
 - **Sentences for the rules:** load the skill of that layer and do only its step "Propose statements". With many rules, take one operation or one entity in each round.
 
 ## Step 4 — Close
@@ -93,6 +93,7 @@ Look first. Then find the layer for it:
 | States of data, who can change them | domain |
 | What happens in an operation | behaviour |
 | Business rules or a meaning, in words of the user | rules, with this subject |
+| Which parts the system has, how systems work together, what uses which database or external system | system map |
 
 When a layer that it needs is missing or old, say so, and do that one first. When it fits more than one layer, ask one question. When no skill can do it, say
 so, and store the subject as `open` when the person wants to keep it.

@@ -11,6 +11,7 @@ layer, so a write by one skill keeps the other layers' rows. Layers, in order:
     domain/<name>/domain.json                    (arch-ontology-components-domain, format speccen.ontology.domain/1)
     behaviour/<name>/behaviour.json              (arch-ontology-components-behaviour, format speccen.ontology.behaviour/2)
     rules/<name>/rules.json                      (arch-ontology-rules-reading, format speccen.ontology.rules-reading/1)
+    system-map/system-map.json                   (arch-ontology-system-map, format speccen.ontology.system-map/1; one for the repository)
 """
 
 import json
@@ -22,10 +23,13 @@ COMPONENTS_FORMAT = "speccen.ontology.components/1"
 DOMAIN_FORMAT = "speccen.ontology.domain/1"
 BEHAVIOUR_FORMAT = "speccen.ontology.behaviour/2"
 RULES_FORMAT = "speccen.ontology.rules-reading/1"
+MAP_FORMAT = "speccen.ontology.system-map/1"
 
 # (folder, main file, format) of each layer, in the order in which one layer reads the other
 LAYERS = (("data-stores", "schema.json", DATA_STORE_FORMAT), ("components", "components.json", COMPONENTS_FORMAT), ("domain", "domain.json", DOMAIN_FORMAT),
-          ("behaviour", "behaviour.json", BEHAVIOUR_FORMAT), ("rules", "rules.json", RULES_FORMAT))
+          ("behaviour", "behaviour.json", BEHAVIOUR_FORMAT), ("rules", "rules.json", RULES_FORMAT),
+          ("system-map", "system-map.json", MAP_FORMAT))
+ONE = {"system-map": "system"}  # a layer that is there one time, with the name that a report gives it: it has no folder for each name
 
 INDEX_INTRO = """\
 The system ontology: facts about this system, written for agents and people, in layers. Each layer
@@ -81,15 +85,28 @@ def _yaml_str(text):
     return json.dumps(str(text), ensure_ascii=False)
 
 
+def folder(root, layer, name):
+    """The folder of one codebase, data store or map."""
+    return pathlib.Path(root) / layer if layer in ONE else pathlib.Path(root) / layer / name
+
+
+def mains(root, layer, filename):
+    """[(name, its main file)] of a layer, in the order of the names."""
+    if layer in ONE:
+        path = pathlib.Path(root) / layer / filename
+        return [(ONE[layer], path)] if path.is_file() else []
+    return [(path.parent.name, path) for path in sorted((pathlib.Path(root) / layer).glob(f"*/{filename}"))]
+
+
 def _units(root, layer, filename, fmt):
     units = []
-    for path in sorted((pathlib.Path(root) / layer).glob(f"*/{filename}")):
+    for name, path in mains(root, layer, filename):
         try:
             doc = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
         if doc.get("format") == fmt:
-            units.append((path.parent.name, doc))
+            units.append((name, doc))
     return units
 
 
@@ -174,6 +191,19 @@ def _rules_section(units):
     return lines + [""]
 
 
+MAP_INTRO = f"""- **System map:** the parts of the complete system and the relations between them, each with its evidence: a text in a file, or a document.
+  Start with `system-map/system-map.md`. A person and an agent wrote it in `model.txt`; a relation of a document only is "documented, not
+  found in the code". For scripts: `system-map.json` (format `{MAP_FORMAT}`). Build the pages again with `/speccen:arch-ontology-system-map`.
+"""
+
+
+def _map_section(doc):
+    c = doc.get("counts", {})
+    return ["## System map", "", "| System | Parts | Relations | To confirm | Check again | Files |", "|---|---:|---:|---:|---:|---|",
+            f"| {_cell(doc.get('system', ''))} | {c.get('nodes', 0)} | {c.get('relations', 0)} | {c.get('to_confirm', 0)} | {c.get('check_again', 0)} | [system map](system-map/system-map.md) · "
+            "[system-map.json](system-map/system-map.json) · [system-map.jsonld](system-map/system-map.jsonld) · [view](system-map/system-map.html) |", ""]
+
+
 def build_index(ontology_root):
     """The text of <ontology-root>/index.md: every layer it finds, in a fixed order."""
     root = pathlib.Path(ontology_root)
@@ -182,7 +212,12 @@ def build_index(ontology_root):
     units = {layer: _units(root, layer, file, fmt) for layer, file, fmt in LAYERS}
     rules = units["rules"]
     intro = INDEX_INTRO.replace("- **For scripts**", RULES_INTRO + "- **For scripts**") if rules else INDEX_INTRO
+    maps = units["system-map"]
+    if maps:
+        intro = intro.replace("- **For scripts**", MAP_INTRO + "- **For scripts**")
     lines += ["# System ontology", "", intro]
+    if maps:
+        lines += _map_section(maps[0][1])
     lines += _data_store_section(units["data-stores"])
     lines += _components_section(units["components"])
     domains = units["domain"]
@@ -208,10 +243,11 @@ def store_line(ontology_root):
     domains = len(list((root / "domain").glob("*/domain.json")))
     behaviours = len(list((root / "behaviour").glob("*/behaviour.json")))
     rules = len(list((root / "rules").glob("*/rules.json")))
+    maps = len(mains(root, "system-map", "system-map.json"))
     parts = [p for n, p in ((stores, _plural(stores, "data store")), (codebases, _plural(codebases, "codebase")),
                             (domains, _plural(domains, "domain inventory").replace("inventorys", "inventories")),
                             (behaviours, _plural(behaviours, "behaviour inventory").replace("inventorys", "inventories")),
-                            (rules, _plural(rules, "rules inventory").replace("inventorys", "inventories"))) if n]
+                            (rules, _plural(rules, "rules inventory").replace("inventorys", "inventories")), (maps, _plural(maps, "system map"))) if n]
     return "- [System ontology](./architecture/ontology/index.md) — " + (", ".join(parts) or "empty")
 
 

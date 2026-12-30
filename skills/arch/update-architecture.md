@@ -21,8 +21,9 @@ When only `proposals.json` or `certified.json` of a behaviour layer changed, the
 ## What it does not do
 
 - It makes no first layer. A person starts the first analysis with the skills.
-- It writes no new rules, statements or conclusions. They need a person or an agent that reads the code. The report names the rules to read again.
-- It never writes `rules.txt`, `certified.json`, `proposals.json`, `classification.json` or `start-page.json`.
+- It writes no new rules, statements or conclusions. They need a person or an agent that reads the code. The report names the rules, and the parts and relations of the
+  system map, to read again.
+- It never writes `rules.txt`, `model.txt`, `certified.json`, `proposals.json`, `classification.json` or `start-page.json`.
 
 ## Settings
 
@@ -60,7 +61,7 @@ settings files that git ignores, only the values are used, for the check that no
 | 3 | A person must look: a proof is gone, or a certified rule no longer exists. With `--check` also: a layer is old | Make the pull request when files changed, and show the report |
 | 4 | A layer would have a configuration value, and is not written | Stop and tell the team |
 
-Code 3 comes back at each run until a person corrects the rule in `rules.txt` or removes the old id from `certified.json`.
+Code 3 comes back at each run until a person corrects the rule in `rules.txt` or the line in `model.txt`, or removes the old id from `certified.json`.
 
 After an interrupted run, the file `.speccen/architecture/update.lock` can stay. The next run then stops and names it. Remove it when no other update runs.
 

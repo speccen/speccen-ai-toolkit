@@ -1114,6 +1114,11 @@ and the code disagree. A phase reads its `rules.md` through
 [`references/system-ontology.md`](references/system-ontology.md) for the subject of the work; each
 rule is `inferred`, so the line of its proof is checked before a finding rests on it.
 
+The **system map** (`arch-ontology-system-map`) holds the parts of the complete system and the relations between
+them, over all codebases and databases, each with its evidence. A phase reads its `system-map.md` through
+[`references/system-ontology.md`](references/system-ontology.md) when the work touches more than one part
+of the system.
+
 **Data probes** (`arch-data-probe`) answer "which data is missing?" with approved,
 aggregate-only queries, and record hypotheses, counts and conclusions in
 `.speccen/diagnostics/<id>/probe.md`. Only the person starts one. A phase may cite a probe

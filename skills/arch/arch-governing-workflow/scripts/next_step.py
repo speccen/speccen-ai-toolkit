@@ -48,6 +48,7 @@ ORDER = (
     ("domain", "arch-ontology-components-domain", True, "the states of the data and who can change them", SCRIPT),
     ("behaviour", "arch-ontology-components-behaviour", True, "what happens in an operation, and when it stops", SCRIPT),
     ("rules", "arch-ontology-rules-reading", True, "the business rules in plain English, and the places where a comment says something else", READING),
+    ("system-map", "arch-ontology-system-map", False, "one map of the complete system: its parts, the relations between them and their evidence. It is the first page for a new reader", READING),
 )
 SKILL_OF = {layer: skill for layer, skill, *_ in ORDER}
 
@@ -121,7 +122,7 @@ def look(root):
     for r in status["layers"]:
         if r["gone"]:
             n = len(r["gone"])
-            add(r["layer"], f"{r['layer']} {r['name']}", f"{n} {'proof is' if n == 1 else 'proofs are'} gone: read the code of these rules again", READING, None)
+            add(r["layer"], f"{r['layer']} {r['name']}", f"{n} {'proof is' if n == 1 else 'proofs are'} gone: read the code of these {'parts and relations' if r['layer'] == 'system-map' else 'rules'} again", READING, None)
     for layer, _, each, why, work in ORDER:
         if not each and not names[layer]:
             add(layer, TITLES[layer].lower(), why, work, _whole(layer))
@@ -192,7 +193,7 @@ def close(root):
     new = [s for s in found if _key(s) not in known]
     if new:
         put(root, new)
-    if not list(onto.glob("*/*/*.json")):
+    if not list(onto.glob("*/*/*.json")) and not (onto / "system-map" / "system-map.json").is_file():
         return ["There is no layer yet, so there is no start page."]
     return [str(START.build(root)), UPDATE.INDEX.store_line(onto)]
 

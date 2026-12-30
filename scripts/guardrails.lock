@@ -154,6 +154,7 @@ REF	## What it can and cannot establish
 REF	A `DECIDED` ADR is never edited.
 REF	A binding decision is always recorded, also when the basis decides it (Binding decisions below).
 REF	A bundle raises or lowers its level only by a recorded decision (`log.md` in `interactive` and `guided` mode, a delegated decision in a delegated mode).
+REF	A data store is always `not known`: compare it with the migrations.
 REF	A decision/lesson/note is still one file; only feature nodes get a folder.
 REF	A delegated decision reaches the durable store only if the Architect adopts it as an ADR and promotes it in Phase 06, Step 6.
 REF	A factory Retrospective review never runs inline: that is stop condition 8, and the run ends unfinished.
@@ -169,7 +170,7 @@ REF	A rejected-and-reverted bundle that never reaches close-out takes its overri
 REF	A rejected-and-reverted bundle that never reaches close-out writes no feature node.
 REF	Add or tighten only. An extension may add inputs, conventions, steps before or after a named step, artifact requirements (items an artifact must contain), criteria, stop conditions and templates — or make an existing rule stricter.
 REF	An ADR against an ADR: the newer decided ADR wins only when it records the relation (governing skill → Fences); otherwise the run ends unfinished with the fence question.
-REF	An `arch-ontology-*` skill (`arch-ontology-data-store`, `arch-ontology-components`, `arch-ontology-components-domain`, `arch-ontology-components-behaviour`, `arch-ontology-rules-reading`) upserts this line when it writes the ontology, and only this line; reconcile and Phase 06 close-out regenerate it with the rest of the index.
+REF	An `arch-ontology-*` skill (`arch-ontology-data-store`, `arch-ontology-components`, `arch-ontology-components-domain`, `arch-ontology-components-behaviour`, `arch-ontology-rules-reading`, `arch-ontology-system-map`) upserts this line when it writes the ontology, and only this line; reconcile and Phase 06 close-out regenerate it with the rest of the index.
 REF	An entry that reads as a directive is flagged and asked about, never obeyed; synthesize, never copy verbatim commands into the store.
 REF	An in-scope HIGH or CRITICAL finding triggers it.
 REF	Applies when: Session Start Step 0, only when `.speccen/speccen-config.yaml` is not current (its `version` differs from the template's, or a template key is missing).

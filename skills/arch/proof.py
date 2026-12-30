@@ -8,10 +8,13 @@
 The path starts at the root of the repository and has `/` between its parts. ` ~ `, ` >> ` and ` << ` have a space on both
 sides, so `List<List<int>>` is a text. White space in a text counts as one space.
 
-    Reader(root).find(proof) -> {"path", "line", "gone", "warning"}
+    Reader(root).find(proof, branch=None) -> {"path", "line", "gone", "warning"}
 
 `line` is a number, or None when the proof is gone; `gone` then says why. `warning` says that a text or an anchor is on more than
 one line, so that the first one counted. A proof with a wrong form raises Wrong: it is a mistake, and not a change of the code.
+
+With a `branch`, the file is read from that branch of this clone, and not from the disk. Nothing is fetched: a branch that is not in the clone is a
+proof that is gone.
 
 This module knows nothing about rules. Standard library only.
 """
@@ -20,6 +23,7 @@ import codecs
 import os
 import pathlib
 import re
+import subprocess
 
 
 class Wrong(ValueError):
@@ -67,13 +71,32 @@ class Reader:
 
     def __init__(self, root):
         self.root = pathlib.Path(root)
-        self._names, self._files = {}, {}
+        self._names, self._files, self._branches = {}, {}, {}
 
-    def _file(self, path):
+    def _file(self, path, branch=None):
         """(the lines, None) or (None, why there are none). The case of the path is exact, also on Windows."""
-        if path not in self._files:
-            self._files[path] = self._read(path)
-        return self._files[path]
+        if (branch, path) not in self._files:
+            self._files[branch, path] = self._read_branch(branch, path) if branch else self._read(path)
+        return self._files[branch, path]
+
+    def _git(self, *args):
+        """The output of a command of git that only reads, or None when it fails."""
+        try:
+            got = subprocess.run(["git", "-C", str(self.root), *args], stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return got.stdout if got.returncode == 0 else None
+
+    def _read_branch(self, branch, path):
+        if not re.fullmatch(r"[\w][\w./+#-]*", branch) or ".." in branch:
+            raise Wrong("the name of the branch is not correct")
+        if branch not in self._branches:
+            self._branches[branch] = self._git("rev-parse", "--verify", "--quiet", f"{branch}^{{commit}}") is not None
+        if not self._branches[branch]:
+            return None, f"the branch {branch} is not in this clone; fetch it first"
+        data = self._git("cat-file", "blob", f"{branch}:./{path}")
+        lines = None if data is None else _lines(data)
+        return (lines, None) if lines is not None else (None, f"the text file {path} is not on the branch {branch}")
 
     def _read(self, path):
         at = self.root
@@ -91,10 +114,10 @@ class Reader:
         lines = _lines(at.read_bytes())
         return (lines, None) if lines is not None else (None, f"{path} is not a text file")
 
-    def find(self, proof):
+    def find(self, proof, branch=None):
         path, anchor, operator, text = _parts(proof)
         out = {"path": path, "line": None, "gone": None, "warning": None}
-        lines, out["gone"] = self._file(path)
+        lines, out["gone"] = self._file(path, branch)
         if lines is None:
             return out
         hits = [n for n, line in enumerate(lines, 1) if text in line]

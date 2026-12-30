@@ -10,12 +10,13 @@
 ## What it is
 
 The system ontology is a set of plain files with facts about the system, derived from a source of
-truth by the `arch-ontology-*` skills. It has five layers today — the data stores, from
+truth by the `arch-ontology-*` skills. It has six layers today — the data stores, from
 `arch-ontology-data-store`; the components layer of the codebases, from `arch-ontology-components`;
 the domain layer, the state rules of a codebase, from `arch-ontology-components-domain`; the
 behaviour layer, the integration rules that drive how components call each other, from
-`arch-ontology-components-behaviour`; and the rules layer, the rules in plain English that an agent read from
-code and comments, from `arch-ontology-rules-reading` — and a business capability layer is planned on top:
+`arch-ontology-components-behaviour`; the rules layer, the rules in plain English that an agent read from
+code and comments, from `arch-ontology-rules-reading`; and the system map, the parts of the complete system and the
+relations between them, from `arch-ontology-system-map` — and a business capability layer is planned on top:
 
 ```
 .speccen/architecture/ontology/
@@ -61,6 +62,12 @@ code and comments, from `arch-ontology-rules-reading` — and a business capabil
     ├── rules.json                        the same, for scripts (format speccen.ontology.rules-reading/1)
     ├── view.html                         the same for people — never read by a phase
     └── rules.txt                         what the agent wrote; the source of the other files
+└── system-map/                           one for the repository
+    ├── system-map.md                     the parts by type, then all relations, each with its evidence
+    ├── system-map.json                   the same, for scripts (format speccen.ontology.system-map/1)
+    ├── system-map.jsonld                 the same as linked data, for other tools — never read by a phase
+    ├── system-map.html                   the same with a picture, for people — never read by a phase
+    └── model.txt                         what the person and the agent wrote; the source of the other files
 ```
 
 **Rules.** Every business rule of the domain and behaviour layers is one record in the shared rule format
@@ -83,7 +90,7 @@ summary, never assume them.
 It is not part of the durable store: it holds no decisions, lessons or notes, it is never
 graduated, superseded or reconciled, and its files are regenerated, not edited.
 
-The components, domain, behaviour and rules layers also have a `sources.json`: hashes of what they were built from, for the check
+The components, domain, behaviour and rules layers and the system map also have a `sources.json`: hashes of what they were built from, for the check
 below. Never read by a phase.
 
 ## Is a layer out of date?
@@ -167,6 +174,13 @@ For the rules layer:
    a finding rests on it. The mark "check again" says that the proof is gone; treat such a rule as not known.
 3. The scope is only the subjects that the page names. A subject that is not there was not read; it does not mean that it has no rule.
 
+For the system map:
+
+1. `system-map.md`, for work that touches more than one part of the system: which part calls, reads or writes which other one.
+2. A relation that is "documented, not found in the code" is a claim of a document. "On the branch" says that it is not in the
+   present code. The mark "check again" says that the evidence is gone; treat it as not known.
+3. A person and an agent wrote the map. A relation that is not there was not written; it does not mean that it does not exist.
+
 Searches over the ontology may run as search units ([subagent-execution.md](subagent-execution.md)
 → Search), like searches over the code.
 
@@ -242,7 +256,8 @@ guarded, saved, filtered or raised as an event, Phase 06 reports the domain laye
 condition or guard clause around a call, a validator, a `catch` or `finally` block around a call, or
 an event handler, Phase 06 reports the behaviour layer as stale
 (`/speccen:arch-ontology-components-behaviour`). When the change alters a rule, a comment or a file that a proof of the rules layer
-names, Phase 06 reports the rules layer as stale (`/speccen:arch-ontology-rules-reading`). No phase regenerates any of them.
+names, Phase 06 reports the rules layer as stale (`/speccen:arch-ontology-rules-reading`). When the change adds or removes a part of the
+system or a relation between two parts, Phase 06 reports the system map as stale (`/speccen:arch-ontology-system-map`). No phase regenerates any of them.
 
 ## When it is missing or incomplete
 

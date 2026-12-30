@@ -154,9 +154,10 @@ units and leaves out a layer with none — for example `— 2 data stores, 1 cod
 `architecture/ontology/data-stores/` that hold a `schema.json`, and in
 `architecture/ontology/components/` that hold a `components.json`, and in
 `architecture/ontology/domain/` that hold a `domain.json`, and in `architecture/ontology/behaviour/` that
-hold a `behaviour.json`, and in `architecture/ontology/rules/` that hold a `rules.json`. `skills/arch/ontology_index.py`
+hold a `behaviour.json`, and in `architecture/ontology/rules/` that hold a `rules.json`, and
+`architecture/ontology/system-map/` when it holds a `system-map.json`. `skills/arch/ontology_index.py`
 prints it. An
-`arch-ontology-*` skill (`arch-ontology-data-store`, `arch-ontology-components`, `arch-ontology-components-domain`, `arch-ontology-components-behaviour`, `arch-ontology-rules-reading`) upserts this line when it writes the ontology, and only this line;
+`arch-ontology-*` skill (`arch-ontology-data-store`, `arch-ontology-components`, `arch-ontology-components-domain`, `arch-ontology-components-behaviour`, `arch-ontology-rules-reading`, `arch-ontology-system-map`) upserts this line when it writes the ontology, and only this line;
 reconcile and Phase 06 close-out regenerate it with the rest of the index.
 
 **The Documentation section** lists the output of `code-documentation`: one line per folder in

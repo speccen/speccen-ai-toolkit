@@ -34,7 +34,7 @@ When `arch-governing-workflow` started the skill, that skill proposes what comes
 8. **Generated files are never edited by hand.** Run the script again. The place of the output is derived and never asked. No file has a time or a date, so the
    same input gives the same files.
 9. **A file of the person is never written**, except when the person asks for that exact change: `certified.json`, `start-page.json`, `settings.json`, an own taxonomy.
-   A script can add a missing entry to `settings.json`. Files such as `proposals.json`, `classification.json` and `rules.txt` are for the agent to write, as the skill
+   A script can add a missing entry to `settings.json`. Files such as `proposals.json`, `classification.json`, `rules.txt` and `model.txt` are for the agent to write, as the skill
    of that layer says. A person can change them, so read them first and keep what the person wrote.
 10. **What belongs in git:** all layers, `settings.json`, `progress.json` and the start page, because readers do not have the toolkit. These files can be large. Commit
     them when a group of work is complete, and not after each small step.

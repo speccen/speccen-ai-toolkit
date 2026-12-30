@@ -21,7 +21,6 @@ import argparse
 import hashlib
 import importlib.util
 import json
-import os
 import pathlib
 import re
 import sys
@@ -45,12 +44,11 @@ def _load(path, name):
 
 PROOF = _load(ARCH / "proof.py", "proof_for_rules")
 VALUES = _load(ARCH / "config_values.py", "config_values_for_rules")
+OF_SETTINGS = _load(ARCH / "settings_values.py", "settings_values_for_rules")
 INDEX = _load(ARCH / "ontology_index.py", "ontology_index_for_rules")
 SETTINGS = _load(ARCH / "architecture_settings.py", "architecture_settings_for_rules")
 LINKS = _load(ARCH / "ontology_links.py", "ontology_links_for_rules")
 SOURCES = _load(ARCH / "ontology_sources.py", "ontology_sources_for_rules")
-COMPONENTS = _load(ARCH / "arch-ontology-components" / "scripts" / "inspect_components.py", "inspect_components_for_rules")
-SCAN = _load(ARCH / "arch-ontology-components" / "scripts" / "scan_csharp.py", "scan_csharp_for_rules")
 RENDER = _load(HERE / "render_rules.py", "render_rules")
 
 
@@ -174,44 +172,6 @@ def read_rules(text, others, reader, known_rules, update):
     return {"counts": counts, "subjects": subjects, "rules": rules, "differences": differences, "closed": closed}, problems, warnings
 
 
-# --- configuration values: the rule of the other layers, without a scan of the code ---
-
-def _walk(root):
-    for folder, names, files in os.walk(root):
-        names[:] = sorted(n for n in names if n not in SCAN.SKIP)
-        yield pathlib.Path(folder), files
-
-
-def _settings_values(root):
-    out = {"keys": [], "values": []}
-    for folder, files in _walk(root):
-        for name in files:
-            if re.fullmatch(r"appsettings.*\.json", name, re.IGNORECASE):
-                try:
-                    SCAN._config(json.loads((folder / name).read_text(encoding="utf-8-sig")), "", out)
-                except (OSError, ValueError):
-                    continue
-    return set(out["values"])
-
-
-def _code_names(root):
-    """The folders and the declared namespaces: public facts of the code."""
-    root, out = root.resolve(), {root.resolve().name}
-    for folder, files in _walk(root):
-        out |= set(folder.relative_to(root).parts)
-        for name in files:
-            if name.endswith(".cs"):
-                out |= set(re.findall(r"^\s*namespace\s+([\w.]+)", (folder / name).read_text(encoding="utf-8-sig", errors="replace"), re.MULTILINE))
-    return out
-
-
-def _secrets(root, text):
-    """The values that no output can have. The code is read only when a value looks like one of its names."""
-    values = _settings_values(root)
-    secrets = COMPONENTS.secret_fragments(values)
-    return COMPONENTS.secret_fragments(values, _code_names(root)) if VALUES.found(text, secrets) else secrets
-
-
 # --- the layer ---
 
 def _json(path):
@@ -242,7 +202,7 @@ def write_layer(onto, name, root, update=False, settings=None):
     if name in ("", ".", "..") or re.search(r"[/\\]", name) or not source.is_file():
         raise Fail([f"there is no {source}; write the rules first"], 2)
     text = _read(source)
-    secrets = _secrets(pathlib.Path(settings) if settings else root, f"{text}\n{name}")
+    secrets = OF_SETTINGS.secrets(pathlib.Path(settings) if settings else root, f"{text}\n{name}")
     if VALUES.found(text, secrets):
         lines = [f"rules.txt:{n}" for n, line in enumerate(re.split(r"\r\n|\n|\r", text), 1) if VALUES.found(line, secrets)]
         raise Fail([f"{x}: this line has a configuration value; write what it is, and not the value" for x in lines]
