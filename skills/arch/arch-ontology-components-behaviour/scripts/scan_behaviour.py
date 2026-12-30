@@ -885,7 +885,7 @@ def scan(root, exclude=(), say=lambda text: None):
     say("find the domain facts")
     dom = DOM.scan(root, exclude, base, sources)
     say("find the calls and their conditions")
-    facts = {"root": root.name, "types": {}, "methods": [], "validators": [], "events": dom["events"], "config": base["config"], "own_members": DOM.own_members(base), "contexts": dom["contexts"]}
+    facts = {"root": root.name, "types": {}, "methods": [], "validators": [], "events": dom["events"], "config": base["config"], "own_members": DOM.own_members(base), "own_names": base["own_names"], "contexts": dom["contexts"]}
     receivers_of, work = {}, DOM.takes_work(base)
     for full, t in sorted(base["types"].items()):
         receivers = {k: v for k, v in t.get("receivers", {}).items() if v}
