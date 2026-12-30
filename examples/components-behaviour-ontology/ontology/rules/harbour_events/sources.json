@@ -2,8 +2,8 @@
  "format": "speccen.ontology.sources/1",
  "output_sha256": "11381e0d6bbd87889df095b9b42ce73bb9c0df0b66362255c5ea1c1933d1fcf7",
  "layers": {
-  "domain/harbour_events/domain.json": "d5a63e776674dcd917a0b94fb038a617958ec6fbd505b29e5a1cc6a2bfd9192d",
-  "behaviour/harbour_events/behaviour.json": "c1649ac2b57a1c7dbcb62851ccce3f0ba436fd0f4043974b1c5e3fa5e8494869"
+  "domain/harbour_events/domain.json": "c61a5eb34ea830cbb208b7c6b2b40f09cdb66bc66c8d08ef2bf9acb17da626ed",
+  "behaviour/harbour_events/behaviour.json": "a9fe4209b228e00bce9428910eb7b04e08244ef7659b9053d6337a3e91833e7c"
  },
  "inputs": {
   "rules.txt": "92f851a34609f7fbf591ea97f0d903badbcba7ac0f6564547aeac52e522ab537"

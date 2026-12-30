@@ -7286,6 +7286,9 @@
       "methods": [
         "CreateInvoice"
       ],
+      "verbs": [
+        "writes"
+      ],
       "file": "Access/BillingAccess.cs",
       "line": 25
     },
@@ -7306,6 +7309,9 @@
       "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "CreateInvoice"
+      ],
+      "verbs": [
+        "writes"
       ],
       "file": "Access/BillingAccess.cs",
       "line": 26
@@ -7328,6 +7334,9 @@
       "methods": [
         "AddPayment"
       ],
+      "verbs": [
+        "writes"
+      ],
       "file": "Access/BillingAccess.cs",
       "line": 33
     },
@@ -7348,6 +7357,9 @@
       "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "AddRefund"
+      ],
+      "verbs": [
+        "writes"
       ],
       "file": "Access/BillingAccess.cs",
       "line": 39
@@ -7372,6 +7384,11 @@
         "Cancel",
         "Holder"
       ],
+      "verbs": [
+        "reads",
+        "uses",
+        "writes"
+      ],
       "file": "Access/BookingAccess.cs",
       "line": 29
     },
@@ -7394,6 +7411,10 @@
         "Create",
         "Lines"
       ],
+      "verbs": [
+        "reads",
+        "writes"
+      ],
       "file": "Access/BookingAccess.cs",
       "line": 30
     },
@@ -7414,6 +7435,9 @@
       "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "RecordCheckIn"
+      ],
+      "verbs": [
+        "writes"
       ],
       "file": "Access/BookingAccess.cs",
       "line": 65
@@ -7436,6 +7460,9 @@
       "methods": [
         "AssignSeats"
       ],
+      "verbs": [
+        "writes"
+      ],
       "file": "Access/BookingAccess.cs",
       "line": 52
     },
@@ -7456,6 +7483,9 @@
       "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "AddToWaitlist"
+      ],
+      "verbs": [
+        "writes"
       ],
       "file": "Access/BookingAccess.cs",
       "line": 44
@@ -7478,6 +7508,9 @@
       "methods": [
         "SetStatus"
       ],
+      "verbs": [
+        "uses"
+      ],
       "file": "Access/EventAccess.cs",
       "line": 32
     },
@@ -7498,6 +7531,9 @@
       "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "FreeSeats"
+      ],
+      "verbs": [
+        "reads"
       ],
       "file": "Access/EventAccess.cs",
       "line": 40
@@ -7520,6 +7556,9 @@
       "methods": [
         "SessionsAfter"
       ],
+      "verbs": [
+        "reads"
+      ],
       "file": "Access/EventAccess.cs",
       "line": 27
     },
@@ -7540,6 +7579,9 @@
       "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "FreeSeats"
+      ],
+      "verbs": [
+        "reads"
       ],
       "file": "Access/EventAccess.cs",
       "line": 39
@@ -7562,6 +7604,9 @@
       "methods": [
         "CheapestTicketType"
       ],
+      "verbs": [
+        "reads"
+      ],
       "file": "Access/EventAccess.cs",
       "line": 24
     },
@@ -7582,6 +7627,9 @@
       "access_reason": "concrete context HarbourDbContext",
       "methods": [
         "Find"
+      ],
+      "verbs": [
+        "reads"
       ],
       "file": "Access/PersonAccess.cs",
       "line": 19

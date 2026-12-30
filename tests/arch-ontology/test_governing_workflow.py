@@ -133,7 +133,7 @@ class ProposalTests(Case):
         self.manager.write_bytes(self.manager.read_bytes().replace(b"public class BookingManager", b"public class NewManager { public void Go() { } }\npublic class BookingManager"))
         run(self.root, "components")
         first = self.look()["next"][0]
-        self.assertEqual((first["do"], first["for"]), ("script", "domain shop, behaviour shop, domain shop, rules shop"))
+        self.assertEqual((first["do"], first["for"]), ("script", "domain shop, behaviour shop, domain shop, rules shop, system-map system"))
         self.assertIn("update_architecture.py", first["run"])
 
     def test_a_left_out_subject_is_not_proposed_again_and_its_reason_is_there(self):

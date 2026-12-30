@@ -1,12 +1,12 @@
 ---
 name: arch-ontology-system-map
-description: Make one map of a complete software system for the system ontology — its applications, services, jobs, libraries, databases, caches, queues, people and external systems, and the relations between them (calls, reads, writes, publishes, subscribes, deploys, uses), each with its evidence. The agent proposes the parts and relations from the project files, the names of settings, the service registrations and the other layers; the person confirms external systems, owners and lifecycles; a script checks at every build that each evidence is still in its file, and never invents a part. A relation that only a document has is shown as "documented, not found in the code". Combines more than one codebase and database, and links to their component views. Static and read-only; never records a host name, an address or a configuration value. Writes system-map.md for agents, system-map.json and system-map.jsonld for scripts, and a page with a picture for people under .speccen/architecture/ontology/system-map/. Use when asked for a system map, a context or container diagram, an overview of the architecture, how the systems work together, or which part uses which database, queue or external system.
+description: Make one map of a complete software system for the system ontology — its applications, services, jobs, libraries, databases, caches, queues, people and external systems, and the relations between them (calls, reads, writes, publishes, subscribes, deploys, uses), each with its evidence. The agent proposes the parts and relations from the project files, the names of settings, the service registrations and the other layers; the person confirms external systems, owners and lifecycles; a script checks at every build that each evidence is still in its file, and never invents a part. A relation that only a document has is shown as "documented, not found in the code". Combines more than one codebase and database, and links to their component views. Also writes the lineage — for each table the components that read or write it, directly or through a cache. Static and read-only; never records a host name, an address or a configuration value. Writes system-map.md for agents, system-map.json and system-map.jsonld for scripts, lineage.md and lineage.json, and a page with a picture for people under .speccen/architecture/ontology/system-map/. Use when asked for a system map, a context or container diagram, an overview of the architecture, how the systems work together, which part uses which database, queue or external system, or which components use a table.
 ---
 
 # System Map Skill
 
 The other layers of the system ontology look into one codebase or one database. This skill puts them together: one map with the parts of the complete
-system and the relations between them.
+system and the relations between them. It also writes the lineage: which components use which table, directly or through a cache.
 
 You propose, the person confirms, a script checks. The script adds nothing: what is not in `model.txt` is not on the map.
 
@@ -25,7 +25,7 @@ the person. When you cannot read it, say so and stop. Three of them are so impor
 
 The rules of this skill:
 
-1. **Never write a host name, a URL, an IP address or the value of a setting** in `model.txt`. Name the setting, and not its value. The script stops on
+1. **Never write a host name, a URL, an IP address or the value of a setting** in `model.txt` or `caches.txt`. Name the setting, and not its value. The script stops on
    each address that it recognises, and on each value of `appsettings*.json`. It does not know a server name without dots, or a value in another
    file. For these, you are the only check.
 2. **Every part and every relation has evidence**: a text in a file, or the title of a document. What you cannot show, you do not write.
@@ -33,7 +33,7 @@ The rules of this skill:
    relation, to make it look like a fact of the code.
 4. **Never guess an owner, a lifecycle or the purpose of an external system.** Write `to confirm`.
 5. **No judgement.** The map says what is there, and not if it is good.
-6. **The script never writes `model.txt`, and you never edit the files that it makes.**
+6. **The script never writes `model.txt` or `caches.txt`, and you never edit the files that it makes.**
 
 ---
 
@@ -111,7 +111,42 @@ lists these points. They do not stop the build.
 Show the list of external systems, owners and lifecycles that are not certain, in one table with your proposal for each. Ask also which system or part is
 missing: a system that calls this one is often not in the code. Correct `model.txt` with the answers. What the person does not know stays `to confirm`.
 
-## Step 4 — Run the script
+## Step 4 — Say how the caches work
+
+The lineage needs a components layer. The script takes the direct use of a table from there, so without this step it has only the direct use. When the code reads
+tables through caches, read how that works in the code: which classes are caches, how one is filled, and how other code reads it. Then write
+`system-map/caches.txt`, with one record on each line:
+
+```text
+adapter | Product caches
+caches | shop | src/Shop/Caches/*.cs | class (\w+)\s*:\s*CacheBuilder<
+name | *Cache
+member | shop | src/Shop/Caches/Builders.cs | "(?P<member>\w+)" => new (?P<cache>\w+)\(
+fill | \bContext\s*\.\s*(\w+) | through: CatalogData
+related | "([\w.]+)"
+from | \bCacheFactory\s*\.\s*(\w+)
+read | web | src/Web/** | \b(?:{ICacheFactory}|CacheFactory\.Instance)\s*\.\s*(\w+)
+```
+
+| Line | Says |
+|---|---|
+| `adapter \| <name>` | a mechanism; the lines below it are for this one. There can be more |
+| `caches \| <codebase> \| <files> \| <pattern>` | which classes are caches. `<codebase>` is the name of a components layer |
+| `name \| <text with *>` | the class of a cache when the code reads it by a name: `Products` is `ProductsCache` |
+| `member \| <codebase> \| <files> \| <pattern>` | where the code itself links a name to a class, for names that do not follow the `name` line |
+| `fill \| <pattern>` | in the file of a cache: the table that it reads, by the name of its entity. With `through: <component>`, the name is a public member of this component, which reads the tables |
+| `related \| <pattern>` | in that member of the component: a path of related data that comes along, such as `"Category.Taxes"` |
+| `from \| <pattern>` | in the file of a cache: another cache that it reads |
+| `read \| <codebase> \| <files> \| <pattern>` | in other code: the cache that it reads |
+
+- A pattern is a Python regular expression with one group, the name that it finds. Write another group as `(?:…)`. `{ICacheFactory}` stands for each field,
+  parameter or variable of that type in the same file. The script leaves out the comments.
+- A path is from the root of the repository. `*` stays in one folder, and `**` goes through folders.
+- Do not change the code or guess a name to make a cache fit. What does not fit is on the page, under "Needs attention".
+
+After the build, take one table that a component uses directly and one that comes through a cache, and check both in the code.
+
+## Step 5 — Run the script
 
 ```bash
 python3 <skill-folder>/scripts/build_map.py --root <repo-root>
@@ -121,8 +156,8 @@ Standard library only; no install.
 
 | Code | Meaning | Do |
 |---|---|---|
-| 0 | written | look at each warning, then Step 5 |
-| 1 | errors in `model.txt`, an unknown id, a part without a relation, or evidence that is gone; nothing is written | correct all lines of the list, and run it again. For evidence that was found before, read the code again first: the relation can be gone |
+| 0 | written | look at each warning and at "Needs attention" in `lineage.md`, then Step 6 |
+| 1 | errors in `model.txt` or `caches.txt`, an unknown id, a part without a relation, or evidence that is gone; nothing is written | correct all lines of the list, and run it again. For evidence that was found before, read the code again first: the relation can be gone |
 | 2 | usage error, or there is no `model.txt` | correct the folder |
 | 3 | written with `--update`, and at least one part or relation has the mark "check again" | read the source of these again, and correct their lines |
 | 4 | a line has an address or a configuration value; nothing is written | the message names the line; name the setting, and not its value |
@@ -137,10 +172,10 @@ If the durable store's `.speccen/index.md` exists, upsert its one `## System ont
 the script prints, in the section order the governing skill's `references/durable-store.md` →
 Navigation fixes, and change nothing else in that file. If it does not exist, do not create it.
 
-## Step 5 — Report
+## Step 6 — Report
 
-Give the number of parts and relations, how many are only from a document, what a person must still confirm, and where you did not look. Give the path of
-`system-map.html`.
+Give the number of parts and relations, how many are only from a document, what a person must still confirm, and where you did not look. For the
+lineage, give the number of tables that are used directly, through a cache, and without a known user. Give the paths of `system-map.html` and `lineage.md`.
 
 ## What it writes
 
@@ -152,6 +187,8 @@ In `.speccen/architecture/ontology/system-map/`:
 | `system-map.html` | people: the same, with a picture. One file without a network |
 | `system-map.json` | scripts and the start page (format `speccen.ontology.system-map/1`): counts, and the name and anchor of each part |
 | `system-map.jsonld` | tools for linked data |
+| `lineage.md` | agents and the git website: for each table its users, directly or through a cache, the tables without a known user, and the caches |
+| `lineage.json` | scripts (format `speccen.ontology.lineage/1`): the same, with the place in the code |
 | `sources.json` | `skills/arch/ontology_status.py`, which says later if the model or the evidence changed |
 
 The script also writes the `index.md` of the ontology. The same input and code give the same files. In the picture, each row has one group of types. When there
@@ -161,6 +198,9 @@ are more than 30 parts, it has those with an own place (`at:`) and then those wi
 
 - **If a relation is true or complete.** The script checks that the text is there, and not that it shows the relation. A relation that nobody wrote is
   not on the map.
+- **Some use of a table**: by reflection or with a dynamic key, in a stored procedure, in raw SQL, and an `Include` outside the component that fills the caches.
+  A table without a known user can be in use.
+- **Which part of a cache a component needs.** A component that reads a cache is a user of each table behind it.
 - **The running system**: what is really deployed, how often a call happens, and data of an environment.
 - **Some private texts**: a server name without dots, and a value in another file than `appsettings*.json`.
 - **A change around the evidence.** When the text stays and the code around it changes, no mark comes.

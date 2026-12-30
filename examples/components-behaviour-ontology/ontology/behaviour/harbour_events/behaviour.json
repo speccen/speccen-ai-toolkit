@@ -1,9 +1,9 @@
 {
  "codebase":"harbour_events",
- "components_sha256":"2a3db4b69dcce869860fb7d4ae808a82bc15bc905618f92503482c62571bd5db",
+ "components_sha256":"8a74a7af97ca77e11f9a4c9a671cd2da9bb248bad4e6fd0e1e553aad34b6f2af",
  "counts":{"derive":12,"failure":7,"gate":1,"needs_attention":4,"operations":16,"permission":4,"reject":9,"route":0,"rules":35,"sequence":2,"stale":0},
  "data_store":"harbour_events",
- "domain_sha256":"d5a63e776674dcd917a0b94fb038a617958ec6fbd505b29e5a1cc6a2bfd9192d",
+ "domain_sha256":"c61a5eb34ea830cbb208b7c6b2b40f09cdb66bc66c8d08ef2bf9acb17da626ed",
  "flows":{
   "BillingAccess.AddPayment":{"file":"Access/BillingAccess.cs","line":31,"method":"BillingAccess.AddPayment","steps":[]},
   "BillingAccess.AddRefund":{"file":"Access/BillingAccess.cs","line":37,"method":"BillingAccess.AddRefund","steps":[]},

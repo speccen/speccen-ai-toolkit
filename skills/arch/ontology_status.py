@@ -154,6 +154,10 @@ class Check:
             return row
         layers = [m for m, h in old.get("layers", {}).items() if self._sha(m) != h]
         row["reasons"] += [f"{m} is not the same" for m in layers]
+        if layer in INDEX.ONE:  # it reads each codebase
+            new = [m for x in SOURCES.READS[layer]["layers"] for m in sorted(p.relative_to(self.onto).as_posix() for p in (self.onto / x).glob(f"*/{x}.json")) if m not in old.get("layers", {})]
+            row["reasons"] += [f"{m} is new" for m in new]
+            layers += new
         changed = self._source(layer, name, old, row) if SOURCES.READS[layer]["source"] else []
         own = _compare(old.get("inputs", {}), {i: SOURCES.file_sha(folder / i) for i in old.get("inputs", {})})
         extra = [(f".speccen/architecture/ontology/{pathlib.PurePosixPath(main).parent}/{p}", c) for p, c in own]
@@ -180,7 +184,7 @@ def _next(rows):
 
     for layer in SKILLS:
         for r in (r for r in rows if r["layer"] == layer):
-            before = [x for x in SOURCES.READS[layer]["layers"] if (x, r["name"]) in ran]
+            before = [x for x in SOURCES.READS[layer]["layers"] if (x, r["name"]) in ran or layer in INDEX.ONE and any(a == x for a, _ in ran)]
             if r["no_source"]:
                 continue  # there is nothing to read
             if r["result"] != CURRENT:
