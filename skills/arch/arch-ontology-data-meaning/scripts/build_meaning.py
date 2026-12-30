@@ -1,0 +1,336 @@
+#!/usr/bin/env python3
+"""Check what an agent wrote about the tables of a data store, and make its pages.
+
+    python build_meaning.py <data-store> [--root <repo-root>] [--update]
+
+Reads in <repo-root>/.speccen/architecture/ontology/data-meaning/<data-store>/, each file only when it is there:
+    areas.txt     the business areas, and what each table is for
+    owners.txt    the source of truth and the owner of the content of each table
+and the tables of data-stores/<data-store>/schema.json. It writes next to them:
+    data-meaning.json                 for scripts (format speccen.ontology.data-meaning/1)
+    catalog.md, ownership.md          the page of areas.txt and the page of owners.txt
+    sources.json                      the hashes of what was read, for ontology_status.py
+and rewrites the ontology's index.md with every layer. It never writes the .txt files, and never connects to a database.
+
+With --update, a change of the code or the database does not stop the build: a proof that is gone, a table without a line and a line
+without a table get the mark "check again". A mistake in a file still stops it.
+
+Exit codes: 0 written, 1 a mistake in a file (nothing is written), 2 usage error, no file or no data store, 3 written, with at least one
+mark "check again" (only with --update), 4 an address or a configuration value would have been written.
+"""
+
+import argparse
+import importlib.util
+import json
+import pathlib
+import re
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+ARCH = HERE.parent.parent
+LAYER, MAIN = "data-meaning", "data-meaning.json"
+PROVENANCE = ("documented", "inferred", "not known")
+LATER = "later"
+AREA_FORMS = {"## ": "## <key> | <name> | <meaning>", "table": "<table> | <meaning>", LATER: "later | <tables>"}
+OWNER_FORMS = {"## ": "## <key> | <source of truth> | <owner of the content> | <provenance> | <how the data arrive>", "tables": "tables | <tables>",
+               "proof": "proof | <text> | <proof>", "note": "note | <text> | <proof, or ->", LATER: "later | <tables>"}
+
+
+def _load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+PROOF = _load(ARCH / "proof.py", "proof_for_meaning")
+VALUES = _load(ARCH / "config_values.py", "config_values_for_meaning")
+OF_SETTINGS = _load(ARCH / "settings_values.py", "settings_values_for_meaning")
+INDEX = _load(ARCH / "ontology_index.py", "ontology_index_for_meaning")
+SETTINGS = _load(ARCH / "architecture_settings.py", "architecture_settings_for_meaning")
+SOURCES = _load(ARCH / "ontology_sources.py", "ontology_sources_for_meaning")
+RENDER = _load(HERE / "render_meaning.py", "render_meaning")
+FORMAT, FILES = INDEX.MEANING_FORMAT, INDEX.MEANING_FILES
+
+
+class Fail(Exception):
+    """The build stops. `problems` is the list for the person or the agent; no file changed."""
+
+    def __init__(self, problems, code=1):
+        super().__init__("\n".join(problems))
+        self.problems, self.code = problems, code
+
+
+# --- the lines of a file ---
+
+def _parts(line, form):
+    """The parts of a line, without its first word. ValueError says what is wrong."""
+    parts, count = [" ".join(p.split()) for p in line.split(" | ")], form.count(" | ") + 1
+    if len(parts) != count:
+        raise ValueError(f"{len(parts)} parts and not {count}; the form is `{form}`, and a text has no ` | `")
+    if not all(parts):
+        raise ValueError("a part is empty")
+    return parts
+
+
+def _heading(line, form, keys):
+    key, *rest = _parts(line[3:], form[3:])
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key):
+        raise ValueError(f"the key `{key}` has only small letters, numbers and `-`")
+    if key in keys:
+        raise ValueError(f"the key `{key}` is there two times")
+    return key, rest
+
+
+def _lines(text):
+    """(number, line) of each line that is not empty and not a comment."""
+    for n, line in enumerate(re.split(r"\r\n|\n|\r", text), 1):
+        if line.strip() and not re.match(r"\s*#(?!#)", line):
+            yield n, line.strip()
+
+
+def _names(text):
+    return [x for x in (p.strip() for p in text.split(",")) if x]
+
+
+def _or_none(text):
+    return None if text == "-" else text
+
+
+class Part:
+    """One file: its problems, its marks "check again", and which table belongs to which line."""
+
+    def __init__(self, file, tables, reader, update):
+        self.file, self.tables, self.reader, self.update = file, tables, reader, update
+        self.problems, self.marks, self.warnings, self.given = [], [], [], []
+
+    def wrong(self, n, text):
+        self.problems.append((n, text))
+
+    def changed(self, n, text):
+        """Something that a change of the code or the database can do: a problem, or a mark in an update."""
+        if self.update:
+            self.marks.append({"file": self.file, "line": n or None, "text": text})
+        else:
+            self.wrong(n, text)
+
+    def evidence(self, n, text):
+        """`document: <title>` or a proof (proof.py)."""
+        if text.startswith("document: "):
+            return {"kind": "document", "title": text[len("document: "):]}
+        out = {"kind": "code", "proof": text, "path": text.partition(" ~ ")[0].strip(), "line": None, "gone": None}
+        try:
+            hit = self.reader.find(text)
+        except PROOF.Wrong as e:
+            self.wrong(n, f"the proof: {e}; or it has the form `document: <title>`")
+            return out
+        if hit["gone"] and not self.update:
+            self.wrong(n, f"the proof is gone: {hit['gone']}")
+        if hit["warning"]:
+            self.warnings.append((n, f"the proof: {hit['warning']}"))
+        return {**out, **{k: hit[k] for k in ("path", "line", "gone")}}
+
+    def _hits(self, name):
+        """The tables of a name: `table`, `schema.table`, or one of them with `*` at the end. Exactly, and then without capitals."""
+        star, name = name.endswith("*"), name.rstrip("*")
+        for same in (str, str.casefold):
+            wanted = same(name)
+            fits = (lambda x: same(x).startswith(wanted)) if star else (lambda x: same(x) == wanted)
+            hits = [t for t in self.tables if fits(t)] or [t for t in self.tables if fits(t.partition(".")[2])]
+            if hits:
+                return hits
+        return []
+
+    def divide(self, places):
+        """{table: the value of its line}, from self.given = [(line number, name, value)]. `places` is the word for a table with two lines."""
+        own, stars, seen = {}, {}, {}
+        for n, name, value in self.given:
+            hits = self._hits(name)
+            if name.casefold() in seen and name.endswith("*"):
+                self.wrong(n, f"`{name}` is in {places} (line {seen[name.casefold()]} and this one)")
+            seen.setdefault(name.casefold(), n)
+            if not hits:
+                self.changed(n, f"`{name}` is no table of this data store")
+            elif name.endswith("*"):
+                full = any(t.casefold().startswith(name[:-1].casefold()) for t in hits)
+                for t in hits:  # the longest name wins; a name with a schema says more than one without
+                    stars.setdefault(t, []).append((full, len(name), n, value))
+            elif len(hits) > 1:
+                self.changed(n, f"`{name}` can be {', '.join(hits)}: write the schema also")
+            elif hits[0] in own:
+                self.wrong(n, f"{hits[0]} is in {places} (line {own[hits[0]][0]} and this one)")
+            else:
+                own[hits[0]] = (n, value)
+        out = {t: own[t][1] if t in own else max(stars[t], key=lambda x: x[:2])[3] for t in self.tables if t in own or t in stars}
+        for t in self.tables:
+            if t not in out:
+                self.changed(0, f"{t} has no line")
+        return out
+
+
+def read_areas(text, part):
+    """({"areas": ...}, {table: (area, meaning)}, the tables for later)"""
+    areas, key = {}, None
+    for n, line in _lines(text):
+        try:
+            if line.startswith("##"):
+                key, (name, meaning) = _heading(line, AREA_FORMS["## "], areas)
+                areas[key] = {"key": key, "name": name, "meaning": meaning, "at": n}
+                continue
+            name, meaning = _parts(line, AREA_FORMS["table"])
+            if name == LATER:
+                part.given += [(n, x, None) for x in _names(meaning)]
+            elif key is None:
+                raise ValueError("a table is below an area: `## <key> | <name> | <meaning>`")
+            else:
+                part.given.append((n, name, (key, meaning)))
+        except ValueError as e:
+            part.wrong(n, str(e))
+    for a in areas.values():
+        at = a.pop("at")
+        if not any(v and v[0] == a["key"] for _, _, v in part.given):
+            part.wrong(at, f"the area `{a['key']}` has no table")
+    found = part.divide("two lines")
+    return list(areas.values()), {t: v for t, v in found.items() if v}, [t for t, v in found.items() if not v]
+
+
+def read_owners(text, part):
+    """(the groups, {table: group}, the tables for later)"""
+    groups, group = {}, None
+    for n, line in _lines(text):
+        try:
+            if line.startswith("##"):
+                group = None
+                key, (source, owner, provenance, how) = _heading(line, OWNER_FORMS["## "], groups)
+                group = groups[key] = {"key": key, "source": _or_none(source), "owner": _or_none(owner), "provenance": provenance, "how": _or_none(how), "proofs": [], "notes": [], "at": n}
+                if provenance not in PROVENANCE:
+                    raise ValueError(f"unknown provenance `{provenance}`; use {', '.join(PROVENANCE)}")
+                if (provenance == "not known") != (owner == "-"):
+                    raise ValueError("the owner is `-` when the provenance is `not known`, and only then: never write a guess")
+                continue
+            kind = line.partition(" | ")[0].strip()
+            if kind == LATER:
+                part.given += [(n, x, None) for x in _names(_parts(line, OWNER_FORMS[LATER])[1])]
+                continue
+            if kind not in OWNER_FORMS:
+                raise ValueError("unknown line; a line starts with `## `, `tables | `, `proof | `, `note | ` or `later | `")
+            if not groups:
+                raise ValueError(f"a line is below a group: `{OWNER_FORMS['## ']}`")
+            _, *rest = _parts(line, OWNER_FORMS[kind])
+            if group is None:
+                continue  # the heading has a mistake, and that is in the list
+            if kind == "tables":
+                part.given += [(n, x, group["key"]) for x in _names(rest[0])]
+            else:
+                group[f"{kind}s"].append({"text": rest[0], "evidence": None if kind == "note" and rest[1] == "-" else part.evidence(n, rest[1])})
+        except ValueError as e:
+            part.wrong(n, str(e))
+    for g in groups.values():
+        at = g.pop("at")
+        if not any(v == g["key"] for _, _, v in part.given):
+            part.wrong(at, f"the group `{g['key']}` has no table")
+        if g["owner"] and not g["proofs"]:
+            part.warnings.append((at, f"the group `{g['key']}` has an owner and no `proof` line"))
+    found = part.divide("two groups")
+    return list(groups.values()), {t: v for t, v in found.items() if v}, [t for t, v in found.items() if not v]
+
+
+# --- the layer ---
+
+def _text(path):
+    try:
+        return path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as e:
+        raise Fail([f"{path} cannot be read as UTF-8: {e}"], 2)
+
+
+def _gone(doc):
+    return [x for g in doc["owner_groups"] or [] for x in g["proofs"] + g["notes"] if (x["evidence"] or {}).get("gone")]
+
+
+def write_layer(onto, name, root, update=False, settings=None):
+    """Check the files of data-meaning/<name>/ and write the layer. Returns (the model, the warnings, the written paths).
+    `root` is where a proof path starts; `settings` is the folder with the appsettings files, the root when it is not given."""
+    onto, root = pathlib.Path(onto), pathlib.Path(root)
+    folder = onto / LAYER / name
+    if name in ("", ".", "..") or re.search(r"[/\\]", name):
+        raise Fail([f"`{name}` is not the name of a data store"], 2)
+    texts = {f: _text(folder / f) for f in FILES if (folder / f).is_file()}
+    if not texts:
+        raise Fail([f"there is no {' or '.join(FILES)} in {folder}; write one of them first"], 2)
+    try:
+        store = json.loads((onto / "data-stores" / name / "schema.json").read_text(encoding="utf-8"))
+        tables = {f"{t['schema']}.{t['name']}": t for t in store["tables"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        raise Fail([f"there is no data store {name} in the ontology; run /speccen:arch-ontology-data-store first"], 2)
+    # The data store layer has these names already.
+    known = {name, store["database"], *tables, *(x for t in store["tables"] for x in (t["schema"], t["name"]))}
+    secrets = OF_SETTINGS.secrets(pathlib.Path(settings) if settings else root, "\n".join(texts.values())) - known
+    private = [x for f, text in texts.items() for x in VALUES.private(text, secrets, f)]
+    if private:
+        raise Fail(private, 4)
+
+    reader, parts, content = PROOF.Reader(root), [], {}
+    for file, read in (("areas.txt", read_areas), ("owners.txt", read_owners)):
+        if file in texts:
+            part = Part(file, tables, reader, update)
+            content[file] = read(texts[file], part)
+            parts.append(part)
+    line = lambda p, n, x: f"{p.file}:{n}: {x}" if n else f"{p.file}: {x}"
+    problems = [line(p, n, x) for p in parts for n, x in sorted(p.problems, key=lambda x: (x[0] or sys.maxsize, x[1]))]
+    if problems:
+        if any(x.endswith("has no line") for x in problems):
+            problems.append("write a line for each table; a table for another round has a line `later | <tables>`")
+        raise Fail(problems)
+    areas, area_of, later = content.get("areas.txt", (None, {}, []))
+    groups, group_of, without = content.get("owners.txt", (None, {}, []))
+    model = {"format": FORMAT, "data_store": name, "database": store["database"], "counts": {}, "areas": areas, "owner_groups": groups,
+             "tables": [{"table": t, "area": area_of.get(t, (None, None))[0], "meaning": area_of.get(t, (None, None))[1], "owner_group": group_of.get(t)} for t in tables],
+             "later": {"areas": later, "owners": without}, "check_again": [m for p in parts for m in p.marks]}
+    model["counts"] = {"tables": len(tables), "areas": len(areas or []), "with_area": len(area_of), "owner_groups": len(groups or []), "with_owner_group": len(group_of),
+                       "owner_not_known": sum(g["owner"] is None for g in groups or [] for t in group_of.values() if t == g["key"]), "check_again": len(model["check_again"]) + len(_gone(model))}
+    files = {MAIN: json.dumps(model, indent=1, ensure_ascii=False) + "\n"}
+    if areas is not None:
+        files["catalog.md"] = RENDER.catalog(model, tables)
+    if groups is not None:
+        files["ownership.md"] = RENDER.ownership(model)
+    for file, out in files.items():
+        if VALUES.found(out, secrets):
+            raise Fail([f"{file} would contain a configuration value; nothing was written"], 4)
+    files["sources.json"] = SOURCES.text(SOURCES.record(LAYER, onto, name, root, more=[f"data-stores/{name}/schema.json"]), files[MAIN])
+    for file in {"catalog.md", "ownership.md"} - set(files):
+        (folder / file).unlink(missing_ok=True)
+    for file, out in files.items():
+        (folder / file).write_bytes(out.encode("utf-8"))  # the same bytes on each computer
+    (onto / "index.md").write_bytes(INDEX.build_index(onto).encode("utf-8"))
+    return model, [line(p, n, x) for p in parts for n, x in p.warnings], [folder / f for f in files] + [onto / "index.md"]
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Check areas.txt and owners.txt of a data store and write data-meaning.json and its pages.")
+    parser.add_argument("data_store", help="the name of the folder under .speccen/architecture/ontology/data-stores/")
+    parser.add_argument("--root", default=".", help="the root of the repository (default: this folder)")
+    parser.add_argument("--update", action="store_true", help='keep what does not match the code or the database now, with the mark "check again"')
+    parser.add_argument("--ontology", help="for update_architecture.py: read and write the layers in this folder, and not in the root")
+    args = parser.parse_args(argv)
+    onto = pathlib.Path(args.ontology or pathlib.Path(args.root) / ".speccen" / "architecture" / "ontology")
+    try:
+        model, warnings, written = write_layer(onto, args.data_store, args.root, args.update)
+    except Fail as e:
+        print(f"error: nothing was written, {len(e.problems)} to correct" if e.code == 1 else "error: nothing was written", file=sys.stderr)
+        print("\n".join(e.problems), file=sys.stderr)
+        return e.code
+    for x in warnings + ([] if args.ontology else SETTINGS.after_build(args.root)):
+        print(f"warning: {x}", file=sys.stderr)
+    c = model["counts"]
+    said = ([f"{c['with_area']} with an area ({c['areas']} areas)"] if model["areas"] is not None else []) + (
+        [f"{c['with_owner_group']} with an owner group ({c['owner_groups']} groups, {c['owner_not_known']} tables with an owner that is not known)"] if model["owner_groups"] is not None else [])
+    print(f"{args.data_store}: {c['tables']} tables, {', '.join(said)}, {c['check_again']} to check again")
+    for path in written:
+        print(path)
+    print(INDEX.store_line(onto))
+    return 3 if c["check_again"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

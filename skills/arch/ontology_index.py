@@ -11,6 +11,7 @@ layer, so a write by one skill keeps the other layers' rows. Layers, in order:
     domain/<name>/domain.json                    (arch-ontology-components-domain, format speccen.ontology.domain/1)
     behaviour/<name>/behaviour.json              (arch-ontology-components-behaviour, format speccen.ontology.behaviour/2)
     rules/<name>/rules.json                      (arch-ontology-rules-reading, format speccen.ontology.rules-reading/1)
+    data-meaning/<data store>/data-meaning.json  (arch-ontology-data-meaning, format speccen.ontology.data-meaning/1)
     system-map/system-map.json                   (arch-ontology-system-map, format speccen.ontology.system-map/2; one for the repository)
 """
 
@@ -23,11 +24,13 @@ COMPONENTS_FORMAT = "speccen.ontology.components/1"
 DOMAIN_FORMAT = "speccen.ontology.domain/1"
 BEHAVIOUR_FORMAT = "speccen.ontology.behaviour/2"
 RULES_FORMAT = "speccen.ontology.rules-reading/1"
+MEANING_FORMAT = "speccen.ontology.data-meaning/1"
 MAP_FORMAT = "speccen.ontology.system-map/2"
+MEANING_FILES = ("areas.txt", "owners.txt")  # what an agent writes about the tables of a data store; each file is optional
 
 # (folder, main file, format) of each layer, in the order in which one layer reads the other
 LAYERS = (("data-stores", "schema.json", DATA_STORE_FORMAT), ("components", "components.json", COMPONENTS_FORMAT), ("domain", "domain.json", DOMAIN_FORMAT),
-          ("behaviour", "behaviour.json", BEHAVIOUR_FORMAT), ("rules", "rules.json", RULES_FORMAT),
+          ("behaviour", "behaviour.json", BEHAVIOUR_FORMAT), ("rules", "rules.json", RULES_FORMAT), ("data-meaning", "data-meaning.json", MEANING_FORMAT),
           ("system-map", "system-map.json", MAP_FORMAT))
 ONE = {"system-map": "system"}  # a layer that is there one time, with the name that a report gives it: it has no folder for each name
 
@@ -99,10 +102,13 @@ def mains(root, layer, filename):
 
 
 def not_built(root, layer, filename, written):
-    """[(name, its file)] of a layer for which a person wrote the file `written`, and that was never built."""
-    root = pathlib.Path(root)
-    found = [(ONE[layer], root / layer / written)] if layer in ONE else [(p.parent.name, p) for p in sorted((root / layer).glob(f"*/{written}"))]
-    return [(name, p) for name, p in found if p.is_file() and not (p.parent / filename).is_file()]
+    """[(name, its file)] of a layer for which a person wrote one of the files `written`, and that was never built."""
+    root, first = pathlib.Path(root), {}
+    for file in written:
+        for name, p in [(ONE[layer], root / layer / file)] if layer in ONE else [(p.parent.name, p) for p in (root / layer).glob(f"*/{file}")]:
+            if p.is_file() and not (p.parent / filename).is_file():
+                first.setdefault(name, p)
+    return sorted(first.items())
 
 
 def _units(root, layer, filename, fmt):
@@ -198,6 +204,22 @@ def _rules_section(units):
     return lines + [""]
 
 
+MEANING_INTRO = f"""- **Data meaning:** what each table of a data store is for, by business area (`catalog.md`), and who owns its content and where it comes from
+  (`ownership.md`). An agent wrote it, and each owner is `documented`, `inferred` or `not known`. Read it before you decide where to change data. For
+  scripts: `data-meaning.json` (format `{MEANING_FORMAT}`). Build the pages again with `/speccen:arch-ontology-data-meaning`.
+"""
+
+
+def _meaning_section(units):
+    lines = ["## Data meaning", "", "| Data store | Tables | With an area | With an owner group | Owner not known | Check again | Files |", "|---|---:|---:|---:|---:|---:|---|"]
+    for folder, doc in units:
+        c, at = doc.get("counts", {}), f"data-meaning/{folder}"
+        pages = [f"[{text}]({at}/{file})" for text, file, there in (("areas and tables", "catalog.md", doc.get("areas")), ("owners", "ownership.md", doc.get("owner_groups"))) if there is not None]
+        lines.append(f"| `{_cell(doc.get('database', folder))}` | {c.get('tables', 0)} | {c.get('with_area', 0)} | {c.get('with_owner_group', 0)} | {c.get('owner_not_known', 0)} "
+                     f"| {c.get('check_again', 0)} | {' · '.join([*pages, f'[data-meaning.json]({at}/data-meaning.json)'])} |")
+    return lines + [""]
+
+
 MAP_INTRO = f"""- **System map:** the parts of the complete system and the relations between them, each with its evidence: a text in a file, or a document.
   Start with `system-map/system-map.md`. A person and an agent wrote it in `model.txt`; a relation of a document only is "documented, not
   found in the code". For scripts: `system-map.json` (format `{MAP_FORMAT}`). Build the pages again with `/speccen:arch-ontology-system-map`.
@@ -221,6 +243,9 @@ def build_index(ontology_root):
     units = {layer: _units(root, layer, file, fmt) for layer, file, fmt in LAYERS}
     rules = units["rules"]
     intro = INDEX_INTRO.replace("- **For scripts**", RULES_INTRO + "- **For scripts**") if rules else INDEX_INTRO
+    meanings = units["data-meaning"]
+    if meanings:
+        intro = intro.replace("- **For scripts**", MEANING_INTRO + "- **For scripts**")
     maps = units["system-map"]
     if maps:
         intro = intro.replace("- **For scripts**", MAP_INTRO + "- **For scripts**")
@@ -228,6 +253,8 @@ def build_index(ontology_root):
     if maps:
         lines += _map_section(maps[0][1], (root / "system-map" / "lineage.md").is_file())
     lines += _data_store_section(units["data-stores"])
+    if meanings:
+        lines += _meaning_section(meanings)
     lines += _components_section(units["components"])
     domains = units["domain"]
     if domains:
@@ -252,11 +279,13 @@ def store_line(ontology_root):
     domains = len(list((root / "domain").glob("*/domain.json")))
     behaviours = len(list((root / "behaviour").glob("*/behaviour.json")))
     rules = len(list((root / "rules").glob("*/rules.json")))
+    meanings = len(mains(root, "data-meaning", "data-meaning.json"))
     maps = len(mains(root, "system-map", "system-map.json"))
     parts = [p for n, p in ((stores, _plural(stores, "data store")), (codebases, _plural(codebases, "codebase")),
                             (domains, _plural(domains, "domain inventory").replace("inventorys", "inventories")),
                             (behaviours, _plural(behaviours, "behaviour inventory").replace("inventorys", "inventories")),
-                            (rules, _plural(rules, "rules inventory").replace("inventorys", "inventories")), (maps, _plural(maps, "system map"))) if n]
+                            (rules, _plural(rules, "rules inventory").replace("inventorys", "inventories")),
+                            (meanings, _plural(meanings, "data store") + " explained"), (maps, _plural(maps, "system map"))) if n]
     return "- [System ontology](./architecture/ontology/index.md) — " + (", ".join(parts) or "empty")
 
 

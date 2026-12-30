@@ -41,14 +41,15 @@ START = _load(ARCH / "render_start_page.py", "render_start_page_for_next")
 STATUS, SETTINGS, TITLES = UPDATE.STATUS, UPDATE.SETTINGS, UPDATE.TITLES
 
 SCRIPT, READING = "a script, some minutes", "reading together, one session"
-# (layer, skill, one for each codebase, why it is useful, kind of work), in the order in which one layer reads the other
+# (layer, skill, the layer that has one for each of its names, why it is useful, kind of work), in the order in which one layer reads the other
 ORDER = (
-    ("data-stores", "arch-ontology-data-store", False, "the tables, columns and keys; the later layers link to them. It needs a connection to the database", SCRIPT),
-    ("components", "arch-ontology-components", False, "what each component does and uses; all later layers read it. For more than one codebase, start with the smallest", SCRIPT),
-    ("domain", "arch-ontology-components-domain", True, "the states of the data and who can change them", SCRIPT),
-    ("behaviour", "arch-ontology-components-behaviour", True, "what happens in an operation, and when it stops", SCRIPT),
-    ("rules", "arch-ontology-rules-reading", True, "the business rules in plain English, and the places where a comment says something else", READING),
-    ("system-map", "arch-ontology-system-map", False, "one map of the complete system: its parts, the relations between them and their evidence. It is the first page for a new reader", READING),
+    ("data-stores", "arch-ontology-data-store", None, "the tables, columns and keys; the later layers link to them. It needs a connection to the database", SCRIPT),
+    ("components", "arch-ontology-components", None, "what each component does and uses; all later layers read it. For more than one codebase, start with the smallest", SCRIPT),
+    ("domain", "arch-ontology-components-domain", "components", "the states of the data and who can change them", SCRIPT),
+    ("behaviour", "arch-ontology-components-behaviour", "components", "what happens in an operation, and when it stops", SCRIPT),
+    ("rules", "arch-ontology-rules-reading", "components", "the business rules in plain English, and the places where a comment says something else", READING),
+    ("data-meaning", "arch-ontology-data-meaning", "data-stores", "what each table is for, and who owns its content", READING),
+    ("system-map", "arch-ontology-system-map", None, "one map of the complete system: its parts, the relations between them and their evidence. It is the first page for a new reader", READING),
 )
 SKILL_OF = {layer: skill for layer, skill, *_ in ORDER}
 
@@ -112,7 +113,7 @@ def look(root):
             skill = SKILL_OF.get(layer)
             steps.append({"do": "skill" if skill else "person", "run": f"/speccen:{skill}" if skill else "", "for": for_, "why": why, "work": work, "subject": subject})
 
-    old = [s for s in status["next"] if s["why"] != STATUS.GONE]
+    old = [s for s in status["next"] if s["why"] not in (STATUS.GONE, STATUS.MARKED)]
     changed = [f"{r['layer']} {r['name']}: {r['result']}" for r in status["layers"] if r["layer"] != "data-stores" and r["result"] != STATUS.CURRENT]
     if all_again and changed:
         steps[-1]["why"] += f". Also old: {', '.join(changed)}"
@@ -120,6 +121,9 @@ def look(root):
         steps.append({"do": "script", "run": _command(root), "for": ", ".join(f"{UPDATE.LAYER_OF[s['skill']]} {s['name']}" for s in old),
                       "why": "; ".join(dict.fromkeys(f"{UPDATE.LAYER_OF[s['skill']]} {s['name']}: {s['why']}" for s in old)), "work": SCRIPT, "subject": None})
     for r in status["layers"]:
+        if r["marks"]:
+            n = len(r["marks"])
+            add(r["layer"], f"{r['layer']} {r['name']}", f"{n} {'line has' if n == 1 else 'lines have'} the mark \"check again\": the tables changed", READING, None)
         if r["gone"]:
             n = len(r["gone"])
             add(r["layer"], f"{r['layer']} {r['name']}", f"{n} {'proof is' if n == 1 else 'proofs are'} gone: read the code of these {'parts and relations' if r['layer'] == 'system-map' else 'rules'} again", READING, None)
@@ -127,9 +131,16 @@ def look(root):
     for layer, _, each, why, work in ORDER:
         if not each and not names[layer]:
             add(layer, TITLES[layer].lower(), why, work, _whole(layer))
-        for codebase in names["components"] if each else ():
+        for codebase in names[each] if each else ():
             if codebase not in names[layer]:
                 add(layer, f"{layer} {codebase}", why, work, _whole(layer, codebase))
+    for name in names["data-meaning"]:
+        doc = known.doc("data-meaning", name)
+        for part, key, what in (("areas", "areas", "an area and a meaning"), ("owners", "owner_groups", "an owner group")) if doc else ():
+            later, all_ = len(doc["later"][part]), doc["counts"]["tables"]
+            if doc[key] is None or later:
+                add("data-meaning", f"{part} of {name}", f"no owner is written for its tables" if doc[key] is None and part == "owners" else "its tables have no area and no meaning" if doc[key] is None
+                    else f"{later} of {all_} tables {'has' if later == 1 else 'have'} no {what[what.index(' ') + 1:]} yet", READING, {"layer": "data-meaning", "codebase": name, "name": f"The {part} of the tables"})
     for s in subjects:
         if s["state"] == "open":
             add(s["layer"], ", ".join(str(x) for x in (s["name"], s.get("codebase")) if x), "this subject is open in progress.json", READING, {k: s[k] for k in ("layer", "codebase", "name") if s.get(k)})
@@ -147,7 +158,7 @@ def look(root):
             if without:
                 add(layer, f"sentences for {layer} {name}", f"{without} of {len(rules)} rules have no sentence that says what they mean", READING,
                     {"layer": layer, "codebase": name, "name": "Sentences for the rules"})
-    return {"layers": [{k: r[k] for k in ("layer", "name", "result", "reasons", "files", "gone")} for r in status["layers"]], "subjects": subjects,
+    return {"layers": [{k: r[k] for k in ("layer", "name", "result", "reasons", "files", "gone", "marks")} for r in status["layers"]], "subjects": subjects,
             "left_out": [s for s in subjects if s["state"] == "left out"], "not_installed": not_installed, "next": steps}
 
 

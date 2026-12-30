@@ -8,7 +8,7 @@ The result of a layer is one of these:
     current          what the layer read is the same as at the build
     source changed   a source file, a file of a person or a proof is changed, added or deleted
     layer changed    a layer that this layer read is not the same (its source can be changed too)
-    not built yet    a person wrote its file (rules.txt or model.txt), and no script built the pages
+    not built yet    a person wrote its file (rules.txt, areas.txt, owners.txt or model.txt), and no script built the pages
     not known        there is no stored information, or the source folder is not there
 
 It compares hashes (`sources.json`, ontology_sources.py) and finds each proof again (proof.py); it does not scan code. `current` says that
@@ -27,11 +27,12 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 FORMAT = "speccen.architecture.status/1"
 CURRENT, SOURCE, LAYER, NOT_KNOWN, NOT_BUILT = "current", "source changed", "layer changed", "not known", "not built yet"
-WRITTEN = {"rules": "rules.txt", "system-map": "model.txt"}  # the file that a person writes first
+WRITTEN = {"rules": ("rules.txt",), "data-meaning": ("areas.txt", "owners.txt"), "system-map": ("model.txt",)}  # the files that a person writes first
 FIRST = 10
 SKILLS = {"components": "arch-ontology-components", "domain": "arch-ontology-components-domain",
-          "behaviour": "arch-ontology-components-behaviour", "rules": "arch-ontology-rules-reading", "system-map": "arch-ontology-system-map"}
+          "behaviour": "arch-ontology-components-behaviour", "rules": "arch-ontology-rules-reading", "data-meaning": "arch-ontology-data-meaning", "system-map": "arch-ontology-system-map"}
 GONE = "a proof is gone: read the code again"
+MARKED = "its page has a mark \"check again\": correct the lines in its files"
 STORE_ADVICE = "this check does not connect to a database; run /speccen:arch-ontology-data-store again after a migration"
 
 
@@ -140,12 +141,14 @@ class Check:
         return moved
 
     def layer(self, layer, name, main):
-        row = {"layer": layer, "name": name, "result": NOT_KNOWN, "reasons": [], "files": {"count": 0, "first": []}, "gone": [], "no_source": False, "only_texts": False}
+        row = {"layer": layer, "name": name, "result": NOT_KNOWN, "reasons": [], "files": {"count": 0, "first": []}, "gone": [], "marks": [], "no_source": False, "only_texts": False}
         if layer == "data-stores":
             row["reasons"].append(STORE_ADVICE)
             return row
         folder = (self.onto / main).parent
-        moved = self._evidence(self.onto / main, row) if layer in ("rules", "system-map") else 0
+        moved = self._evidence(self.onto / main, row) if layer in WRITTEN else 0
+        if layer == "data-meaning":  # a table without a line, or a line without a table
+            row["marks"] = [m["text"] for m in (_json(self.onto / main) or {}).get("check_again", [])]
         old = _json(folder / SOURCES.FILE)
         if not old or old.get("format") != SOURCES.FORMAT:
             row["reasons"].append("it has no stored information about its inputs; build it one time")
@@ -198,8 +201,8 @@ def _next(rows):
                 add(r, r["result"])
             elif before:
                 add(r, f"it reads the {' and '.join(before)} layer, which is built again")
-            elif r["gone"]:
-                add(r, GONE)
+            elif r["gone"] or r["marks"]:
+                add(r, GONE if r["gone"] else MARKED)
         if layer == "behaviour":
             for r in (r for r in rows if r["layer"] == "domain" and ("behaviour", r["name"]) in ran):
                 add(r, "again, for its links to the behaviour pages")
@@ -212,7 +215,7 @@ def check(root, old=None):
     for layer, file, _ in INDEX.LAYERS:
         for name, path in INDEX.mains(c.onto, layer, file):
             rows.append(c.layer(layer, name, path.relative_to(c.onto).as_posix()))
-    rows += [{"layer": layer, "name": name, "result": NOT_BUILT, "reasons": [], "files": {"count": 0, "first": []}, "gone": [], "no_source": False, "only_texts": False} for layer, name, _ in not_built(c.onto)]
+    rows += [{"layer": layer, "name": name, "result": NOT_BUILT, "reasons": [], "files": {"count": 0, "first": []}, "gone": [], "marks": [], "no_source": False, "only_texts": False} for layer, name, _ in not_built(c.onto)]
     for r in rows:
         why = (old or {}).get((r["layer"], r["name"]))
         if why:
@@ -221,7 +224,7 @@ def check(root, old=None):
     steps = _next(rows)
     for r in rows:
         del r["no_source"]
-    return {"format": FORMAT, "current": all(r["layer"] == "data-stores" or (r["result"] == CURRENT and not r["gone"]) for r in rows),
+    return {"format": FORMAT, "current": all(r["layer"] == "data-stores" or (r["result"] == CURRENT and not r["gone"] and not r["marks"]) for r in rows),
             "layers": rows, "next": steps}
 
 
@@ -233,10 +236,10 @@ def render(doc):
     lines.insert(1, "  ".join("-" * w for w in wide))
     for r in doc["layers"]:
         files, more = r["files"]["first"], (r["files"]["count"] or 0) - len(r["files"]["first"])
-        if r["reasons"] or files or r["gone"]:
+        if r["reasons"] or files or r["gone"] or r["marks"]:
             lines += ["", f"{r['layer']} {r['name']}:"] + [f"  - {x}" for x in r["reasons"]]
             lines += [f"  - {x['change']}: {x['path']}" for x in files] + ([f"  - and {more} more"] if more > 0 else [])
-            lines += [f"  - proof gone: {x['proof']} ({x['why']})" for x in r["gone"]]
+            lines += [f"  - proof gone: {x['proof']} ({x['why']})" for x in r["gone"]] + [f"  - check again: {x}" for x in r["marks"]]
     if doc["next"]:
         lines += ["", "Run, in this order:"] + [f"  {n}. {x['skill']} for {x['name']}: {x['why']}" for n, x in enumerate(doc["next"], 1)]
     return "\n".join(lines or ["There is no layer."])

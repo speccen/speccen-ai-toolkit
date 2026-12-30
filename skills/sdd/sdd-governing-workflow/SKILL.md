@@ -1114,6 +1114,11 @@ and the code disagree. A phase reads its `rules.md` through
 [`references/system-ontology.md`](references/system-ontology.md) for the subject of the work; each
 rule is `inferred`, so the line of its proof is checked before a finding rests on it.
 
+The **data meaning layer** (`arch-ontology-data-meaning`) says what each table of a data store is for, and who owns its
+content and where it comes from. A phase reads its `catalog.md` and `ownership.md` through
+[`references/system-ontology.md`](references/system-ontology.md) when the work reads or changes data; an owner is
+`documented`, `inferred` or `not known`.
+
 The **system map** (`arch-ontology-system-map`) holds the parts of the complete system and the relations between
 them, over all codebases and databases, each with its evidence. A phase reads its `system-map.md` through
 [`references/system-ontology.md`](references/system-ontology.md) when the work touches more than one part

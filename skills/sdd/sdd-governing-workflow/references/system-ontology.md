@@ -10,12 +10,13 @@
 ## What it is
 
 The system ontology is a set of plain files with facts about the system, derived from a source of
-truth by the `arch-ontology-*` skills. It has six layers today — the data stores, from
+truth by the `arch-ontology-*` skills. It has seven layers today — the data stores, from
 `arch-ontology-data-store`; the components layer of the codebases, from `arch-ontology-components`;
 the domain layer, the state rules of a codebase, from `arch-ontology-components-domain`; the
 behaviour layer, the integration rules that drive how components call each other, from
 `arch-ontology-components-behaviour`; the rules layer, the rules in plain English that an agent read from
-code and comments, from `arch-ontology-rules-reading`; and the system map, the parts of the complete system and the
+code and comments, from `arch-ontology-rules-reading`; the data meaning layer, what each table is for and who owns its
+content, from `arch-ontology-data-meaning`; and the system map, the parts of the complete system and the
 relations between them, from `arch-ontology-system-map` — and a business capability layer is planned on top:
 
 ```
@@ -62,6 +63,11 @@ relations between them, from `arch-ontology-system-map` — and a business capab
     ├── rules.json                        the same, for scripts (format speccen.ontology.rules-reading/1)
     ├── view.html                         the same for people — never read by a phase
     └── rules.txt                         what the agent wrote; the source of the other files
+└── data-meaning/<data store>/
+    ├── catalog.md                        what each table is for, by business area; only when areas.txt is there
+    ├── ownership.md                      the source of truth and the owner of the content of each table; only when owners.txt is there
+    ├── data-meaning.json                 the same, for scripts (format speccen.ontology.data-meaning/1)
+    └── areas.txt, owners.txt             what the agent wrote; the source of the other files
 └── system-map/                           one for the repository
     ├── system-map.md                     the parts by type, then all relations, each with its evidence, and the modules of each large codebase
     ├── system-map.json                   the same, for scripts (format speccen.ontology.system-map/2)
@@ -93,7 +99,7 @@ summary, never assume them.
 It is not part of the durable store: it holds no decisions, lessons or notes, it is never
 graduated, superseded or reconciled, and its files are regenerated, not edited.
 
-The components, domain, behaviour and rules layers and the system map also have a `sources.json`: hashes of what they were built from, for the check
+The components, domain, behaviour, rules and data meaning layers and the system map also have a `sources.json`: hashes of what they were built from, for the check
 below. Never read by a phase.
 
 ## Is a layer out of date?
@@ -176,6 +182,14 @@ For the rules layer:
 2. Each rule and difference is `inferred`: an agent read the code, and nobody ran the application. Open the line of the proof before
    a finding rests on it. The mark "check again" says that the proof is gone; treat such a rule as not known.
 3. The scope is only the subjects that the page names. A subject that is not there was not read; it does not mean that it has no rule.
+
+For the data meaning layer:
+
+1. `catalog.md`: search it for the name of a table, or read one business area. The meaning is `inferred`: an agent wrote it from the names, the
+   foreign keys and the code.
+2. `ownership.md`, before a plan changes the content of a table: a change in another place than the source of truth can be lost. An owner that is "not known"
+   is an open question for the person, and never a reason to choose one.
+3. "Not done yet" and the mark "check again" say that the page has no answer for these tables.
 
 For the system map:
 
@@ -261,7 +275,8 @@ guarded, saved, filtered or raised as an event, Phase 06 reports the domain laye
 condition or guard clause around a call, a validator, a `catch` or `finally` block around a call, or
 an event handler, Phase 06 reports the behaviour layer as stale
 (`/speccen:arch-ontology-components-behaviour`). When the change alters a rule, a comment or a file that a proof of the rules layer
-names, Phase 06 reports the rules layer as stale (`/speccen:arch-ontology-rules-reading`). When the change adds or removes a part of the
+names, Phase 06 reports the rules layer as stale (`/speccen:arch-ontology-rules-reading`). When the change adds or removes a table, or changes what
+writes one, Phase 06 reports the data meaning layer as stale (`/speccen:arch-ontology-data-meaning`). When the change adds or removes a part of the
 system or a relation between two parts, Phase 06 reports the system map as stale (`/speccen:arch-ontology-system-map`). No phase regenerates any of them.
 
 ## When it is missing or incomplete
