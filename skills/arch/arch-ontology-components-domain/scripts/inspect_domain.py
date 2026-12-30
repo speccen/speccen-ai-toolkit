@@ -152,6 +152,10 @@ def main(argv=None):
         certified = _read_json(folder / "certified.json", "certified.json")
         proposals = _read_json(folder / "proposals.json", "proposals.json")
         facts = scan_mod.scan(source, components.get("exclude") or ())  # the files that the components layer leaves out
+        old = scan_mod.CS.old_names(facts, components)
+        if old:
+            raise Fail(f"the components layer has one name for more than one class ({', '.join(old[:3])}): it comes from an older version of the "
+                       "toolkit. Run /speccen:arch-ontology-components again, and then this script.", 2)
         secrets, code_names = set(facts["config"]["values"]), facts["config"]["code_names"]
         fragments = comp_mod.secret_fragments(secrets, code_names)
         values = _load(ARCH / "config_values.py", "config_values")

@@ -306,8 +306,6 @@ An operation with more than 50 rules does not repeat them: its page refers to `s
 - **Overloads:** the rules of all overloads of a method are on one operation page. The number of arguments selects the
   overload that a call uses. When that is not enough, the call is listed as "cannot tell".
 - **Inherited operations:** an open operation that a class inherits from a base class is not listed.
-- **Two classes with one name:** the components layer keeps one class for each short name, also when they are in
-  different namespaces. The other class has no rule and no line.
 - **Controllers without a base class:** a class that is a controller only by its name or by `[ApiController]` is not
   seen as one. Its attributes give rules only when it owns operations.
 - **What happens after a `catch`:** "ignores it and continues" is about the block only. The code after the `try`, or a

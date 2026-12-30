@@ -315,7 +315,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
     for name, t in comp_types.items():
         role, prov, reason = classify(t, taxonomy, ef["context_types"].get(full_name[id(t)], {}).get("chain"))
         if role == UNCLASSIFIED:
-            proposal = classification.get(f"{t['namespace']}.{name}", classification.get(name))
+            proposal = classification.get(f"{t['namespace']}.{t['source_name']}", classification.get(name))
             if isinstance(proposal, str):
                 proposal = {"role": proposal}
             if isinstance(proposal, dict) and proposal.get("role") in roles:
@@ -326,7 +326,7 @@ def build(facts, taxonomy, codebase, schema=None, certified=None, classification
         owns = role in roles and roles[role]["owns_operations"]
         entries = contract(t)
         components[name] = {
-            "name": name, "full_name": f"{t['namespace']}.{name}" if t["namespace"] else name, "kind": t["kind"],
+            "name": name, "full_name": f"{t['namespace']}.{t['source_name']}" if t["namespace"] else t["source_name"], "kind": t["kind"],
             "role": role, "role_provenance": prov, "role_reason": reason, "file": t["file"], "line": t["line"],
             "dependencies": sorted({_short(d.get("uses", d["type"])) for d in t["dependencies"]}),
             "contract": entries,

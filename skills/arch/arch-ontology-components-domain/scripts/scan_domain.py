@@ -773,7 +773,7 @@ def scan(root, exclude=(), base=None, sources=None):
         base = CS.scan(root, exclude, sources)
     facts = {"root": root.name, "types": {}, "writes": [], "conditions": [], "ef": [], "save_hooks": [],
              "events": {"types": [], "handlers": [], "raises": []}, "invocations": [],
-             "dbsets": base["ef"]["dbsets"], "config": base["config"],
+             "own_names": base["own_names"], "dbsets": base["ef"]["dbsets"], "config": base["config"],
              "contexts": sorted({c["name"] for c in base["ef"]["contexts"]})}
     for full, t in sorted(base["types"].items()):
         facts["types"][t["name"]] = {"name": t["name"], "kind": t["kind"], "bases": [_short(b) for b in t["bases"]],

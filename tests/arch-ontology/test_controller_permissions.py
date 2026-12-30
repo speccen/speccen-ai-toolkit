@@ -229,8 +229,7 @@ public class OrdersController : ApiController
         for first, second in (("A", "B"), ("B", "A")):
             run = Run(one % (first, "[AllowAnonymous]", "Look"), one % (second, "[Authorize]", "Get"))
             found = {r["operation"]: "anonymous" if r.get("anonymous") else r["condition"] for r in run.rules("permission", "")}
-            right = {"OrdersController.Look": "anonymous", "OrdersController.Get": "user.IsAuthenticated"}
-            self.assertTrue(found and found.items() <= right.items(), found)  # the components layer keeps one class for each name
+            self.assertEqual(found, {f"{first}_OrdersController.Look": "anonymous", f"{second}_OrdersController.Get": "user.IsAuthenticated"})
 
     def test_different_answers_for_one_check(self):
         found = self.calling.attention("CanEdit", "401", "403")

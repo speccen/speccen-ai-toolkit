@@ -1103,6 +1103,113 @@ def _files(root, name, exclude):
 ACCESS = {"public", "internal", "protected"}  # a nested class without one of these words is private
 
 
+NO_COMPONENT = {"IEntityTypeConfiguration", "ModelSnapshot", "Migration", "DbContextOptions", "Profile"}  # classes with these bases
+ENTITY_OF = re.compile(r"\b(?:DbSet|Entity|IEntityTypeConfiguration)\s*<\s*(?:\w+\s*\.\s*)*(\w+)\s*>|\bTable\s*\([^()]*\)\s*\](?:\s*\[[^\[\]]*\])*\s*(?:\w+\s+)*?class\s+(\w+)")
+MODIFIERS = {"public", "private", "protected", "internal", "static", "readonly", "sealed", "abstract", "virtual", "override", "async", "new", "partial",
+             "required", "const", "volatile", "extern", "unsafe", "return", "in", "out", "ref", "is", "as", "case", "throw", "await", "params", "this", "else", "class"}
+
+
+def _different(fulls):
+    """{full name: a short name of its own} for classes with one short name: the nearest part of the namespace that no other class has."""
+    parts = {f: f.split(".")[:-1] for f in fulls}
+    out = {}
+    for f in fulls:
+        name, others = f.rsplit(".", 1)[-1], {p for x in fulls if x != f for p in parts[x]}
+        own = [p for p in reversed(parts[f]) if p not in others]
+        # `Controllers` says nothing about an `OrderController`
+        part = next((p for p in own if not name.endswith(p.removesuffix("s"))), own[0] if own else None)
+        if not part:  # the shortest end of the namespace that no other class has
+            ends = (parts[f][-n:] for n in range(1, len(parts[f]) + 1))
+            part = "_".join(next((e for e in ends if not any(parts[x][-len(e):] == e for x in fulls if x != f)), parts[f]))
+        out[f] = f"{part}_{name}" if part else name
+    return out if len(set(out.values())) == len(out) else {f: f.replace(".", "_") for f in fulls}
+
+
+def _own_names(sources):
+    """Give each component and each interface its own name when more of them have the same short name in different namespaces: change the name in
+    the code that the scans read, at each place that means the class. The files stay as they are, and so do the line numbers.
+    Returns {new name: the full name in the source}."""
+    types, places = {}, {}  # places: short name → [(source, declaration, full name)]
+    for src in sources:
+        src.spans = _namespaces(src)
+        for m in TYPE_DECL.finditer(src.struct):
+            ns, name = _namespace_at(src.spans, m.start()), m["name"]
+            full = f"{ns}.{name}" if ns else name
+            types.setdefault(full, {"name": name, "namespace": ns})
+            if m["kind"] in ("class", "interface"):
+                places.setdefault(name, []).append((src, m, full))
+    entities = {m[1] or m[2] for src in sources for m in ENTITY_OF.finditer(src.struct)}
+
+    def behaves(src, m):
+        """Whether a class has methods or dependencies, so that it can be a component. An interface leads to one."""
+        if m["pctor"] or m["kind"] == "interface":
+            return True
+        if m["open"] != "{":
+            return False
+        methods, dependencies, _ = _members(src, m.end() - 1, match_brace(src.struct, m.end() - 1), m["name"], "class")
+        return bool(methods or dependencies)
+
+    new = {}  # not for an attribute: the code uses `[Tenant]` for `TenantAttribute`
+    for name, found in places.items():
+        if name in entities or name.endswith("Attribute") or len({full for _, _, full in found}) < 2:
+            continue
+        data = {full for _, m, full in found if {short(b) for b in split_bases(m["bases"])} & NO_COMPONENT}
+        fulls = sorted({full for src, m, full in found if full not in data and behaves(src, m)})
+        if len(fulls) > 1:
+            new.update(_different(fulls))
+    if not new:
+        return {}
+    taken = {t["name"] for t in types.values()}
+    new = {full: name if name not in taken else full.replace(".", "_") for full, name in new.items()}
+    names, shorts = _Types(types, sources), {full.rsplit(".", 1)[-1] for full in new}
+    word = re.compile(r"(?<![\w@])((?:\w+\s*\.\s*)*)(" + "|".join(sorted(shorts)) + r")\b(?=(\s*)(\w+|=>|==|::|\S)?)")
+    before = re.compile(r"(\w+|\S)\s*$")
+
+    def is_member(src, m, last):
+        """Whether the word is the name of a member, a variable or a parameter: it comes after a type."""
+        return not m[1] and bool(re.fullmatch(r"\w+|[>?\]]", last)) and last not in MODIFIERS and last not in KEYWORDS and last not in ("interface", "record", "struct") \
+            and m[4] in ("{", "=", ";", "=>", ",", ")", "(", "in")
+
+    seen, members = [], set()
+    for src in sources:
+        for m in word.finditer(src.struct):
+            last = before.search(src.struct, max(0, m.start() - 200), m.start())
+            last = last[1] if last else ""
+            member = is_member(src, m, last)
+            if member:
+                members.add(m[2])
+            seen.append((src, m, last, member))
+    changes = {}
+    for src, m, last, member in seen:
+        written, after = re.sub(r"\s", "", m[1]) + m[2], m[4] or ""
+        if member or last == "." or last in ("namespace", "using") or not m[1] and after in ("=", ":") and last in ("{", ",", "("):
+            continue
+        found = names.find(written, _namespace_at(src.spans, m.start()), [src.rel])
+        if len(found) != 1 or found[0] not in new:
+            continue
+        if m[1] and not found[0].endswith("." + written) and found[0] != written:
+            continue  # `order.Price`: a member of something else
+        if not m[1] and m[2] in members and not (re.match(r"[A-Za-z_]", after) and after not in KEYWORDS or after == "<" or last in (
+                "new", "class", ":", "<") or after == "(" and last in MODIFIERS or re.search(r"\btypeof\s*\(\s*$", src.struct[max(0, m.start() - 20):m.start()])):
+            continue  # a member with the name of a class: the code can mean the member
+        changes.setdefault(src, []).append((m.start(2), m.end(2), new[found[0]]))
+    for src, places_ in changes.items():
+        for text in ("code", "struct"):
+            old, out, at = getattr(src, text), [], 0
+            for start, end, name in places_:
+                out += [old[at:start], name]
+                at = end
+            setattr(src, text, "".join(out) + old[at:])
+        src.lines = [0] + [x.end() for x in re.finditer("\n", src.struct)]
+    return {name: full for full, name in new.items()}
+
+
+def old_names(facts, components):
+    """The components that have the short name that they share with another component: an older version of the toolkit made the layer."""
+    return sorted(c["full_name"] for c in components.get("components", []) if c["name"] == c["full_name"].rsplit(".", 1)[-1]
+                  and c["full_name"] in facts["own_names"].values())
+
+
 def scan(root, exclude=(), sources=None):
     """The facts of the *.cs files under root, and the configuration keys of appsettings*.json, without the files that a
     pattern of `exclude` matches and those that git ignores. The configuration values of those files stay in the facts: they are for the leak check. A list in
@@ -1119,6 +1226,8 @@ def scan(root, exclude=(), sources=None):
     facts["exclude"] = {"patterns": list(exclude), "files": len(no_code), "unmatched": [x for x in exclude if not any(_pattern(x).fullmatch(p) for p in left)]}
     sources = [] if sources is None else sources
     sources += [Source(root, p) for p in code]
+    named = _own_names(sources)
+    facts["own_names"] = named  # name → full name of the components that share their short name
     for src in sources:
         spans, around = _namespaces(src), []  # `around`: (end, full name, kind) of the types that hold this place
         for m in TYPE_DECL.finditer(src.struct):
@@ -1130,7 +1239,7 @@ def scan(root, exclude=(), sources=None):
                 "name": name, "namespace": ns, "kind": m.group("kind"), "file": src.rel, "line": src.line(m.start("name")),
                 "bases": [], "partial": "partial" in (m.group("mods") or ""), "methods": [], "dependencies": [], "fields": {}, "getters": [],
                 "parts": [], "properties": [], "members": [], "summary": None,
-                "generics": [g.strip() for g in (m.group("generics") or "").split(",") if g.strip()],
+                "source_name": named[name].rsplit(".", 1)[-1] if name in named else name, "generics": [g.strip() for g in (m.group("generics") or "").split(",") if g.strip()],
                 "inside": [x[1] for x in around], "private": bool(around) and around[-1][2] != "interface"})
             if ACCESS & set((m.group("mods") or "").split()):
                 t["private"] = False

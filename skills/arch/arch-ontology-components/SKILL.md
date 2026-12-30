@@ -216,6 +216,10 @@ data store's own `view.html#t=<schema>.<table>`. Its source is the `viewer/` fol
   its public methods as **operations**, each with the models it takes and returns (`takes`,
   `returns`), its `signature` and, when the method is in the contract, `contract`
   (`<Interface>.<Method>`).
+- **Components with one short name** — when classes in different namespaces have the same short name and more than one is
+  a component, each gets a part of its namespace in front: `Retail_PriceEngine` and `Whole_PriceEngine`. All layers use
+  this name, also in a text of the code that they show; `full_name` has the name in the source. A class whose name is
+  unique keeps it. When the code does not show which of the classes it means, the call is not linked.
 - **role_styles** — role name → `{"fill": "#RRGGBB"}` for every role with a `style`, in taxonomy
   order (`{}` when no role has one). An addition to format `/1`.
 - **hidden_roles** — the roles that the view hides when a person opens it for the first time, from `visible` in
