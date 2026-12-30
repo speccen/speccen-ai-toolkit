@@ -191,6 +191,7 @@ class LayerTests(Case):
         self.assertRegex((self.onto / "index.md").read_text(encoding="utf-8"), r"## Data meaning\n[\s\S]*data-meaning/shop_db/catalog\.md[\s\S]*ownership\.md")
         start = (self.root / ".speccen/architecture/index.html").read_text(encoding="utf-8")
         self.assertIn("Meaning of the data", start)
+        self.assertIn("1 database and 6 tables.", start)
         self.assertIn("One order of a customer.", start)
 
     def test_a_change_gives_a_mark_until_a_person_corrects_it(self):

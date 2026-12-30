@@ -420,7 +420,7 @@ def _progress_intro(progress):
 def dashboard(units, team, progress, waiting=()):
     """All that the two pages say. A panel without data is not in it."""
     total = lambda name, key: sum(u["numbers"][key] for u in units if u["layer"]["name"] == name)
-    facts = [(len({u["name"] for u in units if u["layer"]["unit"] == "codebase"}), "codebases"), (sum(u["layer"]["unit"] == "database" for u in units), "databases"),
+    facts = [(len({u["name"] for u in units if u["layer"]["unit"] == "codebase"}), "codebases"), (sum(u["layer"]["folder"] == "data-stores" for u in units), "databases"),
              (total("Components", "components"), "components"), (total("Data store", "tables"), "tables"), (total("Behaviour", "operations"), "operations")]
     facts = [_count(n, what) for n, what in facts if n]
     panels = [p for layer in LAYERS for p in layer["panels"]([u for u in units if u["layer"] is layer] or []) if p.get("bars") or p.get("list")] if units else []
