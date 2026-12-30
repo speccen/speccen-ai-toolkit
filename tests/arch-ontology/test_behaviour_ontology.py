@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ARCH = ROOT / "skills" / "arch"
@@ -457,6 +458,34 @@ def _same_tree(test, make_sample_path, committed):
             test.assertEqual(fresh[rel], have[rel], f"{rel} is out of date")
     finally:
         tmp.cleanup()
+
+
+class SpeedTests(unittest.TestCase):
+    """What makes a build of a large codebase slow, and what a person sees during it."""
+
+    def test_a_build_reads_each_source_file_one_time_and_prints_its_progress(self):
+        ws, read, original = Workspace(), [], pathlib.Path.read_text
+
+        def counted(path, *args, **kwargs):
+            read.append(path)
+            return original(path, *args, **kwargs)
+        with unittest.mock.patch.object(pathlib.Path, "read_text", counted):
+            code, _, err = quiet(inspect_behaviour.main, [str(ws.source), "--name", "behaviour", "--root", str(ws.root)])
+        self.assertEqual(code, 0, err)
+        code_files = [p for p in read if p.suffix == ".cs"]
+        self.assertEqual(sorted(code_files), sorted(ws.source.rglob("*.cs")))
+        steps = re.findall(r"^\[ *(\d+) s\] (.+)$", err, re.M)
+        self.assertEqual([text for _, text in steps], ["read the source", "find the domain facts", "find the calls and their conditions", "make the rules", "write the pages"])
+
+    def test_the_index_of_names_finds_the_same_places_as_a_pattern(self):
+        path = load(ARCH / "csharp_path.py", "csharp_path_b")
+        texts = [p.read_text(encoding="utf-8-sig") for p in sorted((ROOT / "examples").rglob("*.cs"))]
+        texts.append("a.name name @name name2 _name name.name (name) na name")
+        for text in texts:
+            for name in {*re.findall(r"\w+", text), "a.name", "@name"}:
+                for start, end in ((0, len(text)), (len(text) // 3, len(text) // 2)):
+                    want = [(m.start(), m.end()) for m in re.compile(rf"(?<![\w.]){re.escape(name)}\b").finditer(text, start, end)]
+                    self.assertEqual(path.places_of(text, start, end, name), want, name)
 
 
 class SampleTests(unittest.TestCase):

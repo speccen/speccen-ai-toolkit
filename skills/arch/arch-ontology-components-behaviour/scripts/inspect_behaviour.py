@@ -29,6 +29,7 @@ import json
 import pathlib
 import re
 import sys
+import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 ARCH = HERE.parent.parent
@@ -167,11 +168,16 @@ def main(argv=None):
         folder = onto / "behaviour" / _slug(name)
         certified = _read_json(folder / "certified.json", "certified.json")
         proposals = _read_json(folder / "proposals.json", "proposals.json")
-        facts = scan_mod.scan(source, components.get("exclude") or ())  # the files that the components layer leaves out
+        started = time.monotonic()
+
+        def say(text):
+            print(f"[{time.monotonic() - started:4.0f} s] {text}", file=sys.stderr, flush=True)
+        facts = scan_mod.scan(source, components.get("exclude") or (), say)  # the files that the components layer leaves out
         secrets, code_names = set(facts["config"]["values"]), facts["config"]["code_names"]
         fragments = comp_mod.secret_fragments(secrets, code_names)
         values = _load(ARCH / "config_values.py", "config_values")
         facts = values.left_out(facts, fragments, keep=("config",))
+        say("make the rules")
         model = model_mod.build(facts, components, domain=domain, schema=schema, certified=certified, proposals=proposals,
                                 components_sha256=hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest(), domain_sha256=dom_sha)
         model = values.left_out(model, fragments, keep=("data_store",))
@@ -180,6 +186,7 @@ def main(argv=None):
             model["needs_attention"].append(values.note(values.places(model)))
             model["counts"]["needs_attention"] += 1
         sources = sources_of(onto, name, root, source, secrets, code_names, exclude=components.get("exclude") or (), store=store)
+        say("write the pages")
         written = write_layer(onto, model, secrets, code_names, sources)
     except Fail as e:
         print(f"error: {e}", file=sys.stderr)

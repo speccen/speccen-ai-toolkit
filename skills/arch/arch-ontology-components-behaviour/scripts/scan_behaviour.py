@@ -835,11 +835,14 @@ def _overrides(src, meth):
     return bool(re.search(r"\boverride\b", before[max(before.rfind(c) for c in ";{}") + 1:]))
 
 
-def scan(root, exclude=()):
-    """Every behaviour fact of the *.cs files under root."""
-    root = pathlib.Path(root)
-    base = CS.scan(root, exclude)
-    dom = DOM.scan(root, exclude)
+def scan(root, exclude=(), say=lambda text: None):
+    """Every behaviour fact of the *.cs files under root. `say` gets a line at the start of each part."""
+    root, sources = pathlib.Path(root), []
+    say("read the source")
+    base = CS.scan(root, exclude, sources)
+    say("find the domain facts")
+    dom = DOM.scan(root, exclude, base, sources)
+    say("find the calls and their conditions")
     facts = {"root": root.name, "types": {}, "methods": [], "validators": [], "events": dom["events"], "config": base["config"], "own_members": DOM.own_members(base), "contexts": dom["contexts"]}
     receivers_of, work = {}, DOM.takes_work(base)
     for full, t in sorted(base["types"].items()):
@@ -852,7 +855,6 @@ def scan(root, exclude=()):
             "methods": [{"name": m["name"], "line": m["line"], "public": m["public"],
                          "params": [{"name": p["name"], "type": p.get("type")} for p in m.get("params", [])]}
                         for m in t.get("methods", [])]}
-    sources = [CS.Source(root, p) for p in CS.files(root, "*.cs", exclude)[0]]
     names = _Names(base, dom["dbsets"], sources)
     chained = {}
     for t in base["types"].values():
