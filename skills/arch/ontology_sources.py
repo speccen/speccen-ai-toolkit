@@ -36,7 +36,7 @@ READS = {
     "domain": {"layers": ("components",), "inputs": ("certified.json", "proposals.json"), "store": True, "source": True},
     "behaviour": {"layers": ("components", "domain"), "inputs": ("certified.json", "proposals.json"), "store": True, "source": True},
     "rules": {"layers": ("domain", "behaviour"), "inputs": ("rules.txt",), "store": False, "source": False},
-    "data-meaning": {"layers": ("data-stores",), "inputs": ("areas.txt", "owners.txt", "codelists.txt", "notes.txt", "versions.txt"), "store": False, "source": False},
+    "data-meaning": {"layers": ("data-stores",), "inputs": ("areas.txt", "owners.txt", "codelists.txt", "notes.txt", "versions.txt", "codelist-values.json"), "store": False, "source": False},
     "system-map": {"layers": ("components",), "inputs": ("model.txt", "caches.txt"), "store": False, "source": False},
 }
 

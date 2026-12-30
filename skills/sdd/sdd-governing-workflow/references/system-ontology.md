@@ -67,6 +67,7 @@ relations between them, from `arch-ontology-system-map` — and a business capab
     ├── catalog.md                        what each table is for, by business area; only when areas.txt is there
     ├── ownership.md                      the source of truth and the owner of the content of each table; only when owners.txt is there
     ├── codelists.md                      the small tables with fixed values, and the members of the enum in the code; only when codelists.txt is there
+    ├── codelist-values.json              the rows of the code lists that a person approved, with the date; often not there
     ├── versions.md                       which version, status or date makes a row valid, with the code that tests it; only when versions.txt is there
     ├── data-meaning.json                 the same, for scripts (format speccen.ontology.data-meaning/1)
     └── areas.txt, owners.txt, codelists.txt, notes.txt, versions.txt    what the agent wrote; the source of the other files

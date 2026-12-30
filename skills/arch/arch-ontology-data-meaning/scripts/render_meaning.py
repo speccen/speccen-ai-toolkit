@@ -136,16 +136,25 @@ def _place(evidence):
 
 def codelists(model, tables):
     lists = model["code_lists"]
+    read = [x for x in lists if x["rows"] is not None]
     show = lambda x: _table(model, x["table"]) + (f".`{x['column']}`" if x["column"] else "")
     members = lambda x: ", ".join(_m(n if v is None else f"{n} = {v}") for n, v in x["members"]) or "—"
     rows = lambda x: "—" if x["column"] or tables[x["table"]].get("row_estimate") is None else f"{tables[x['table']]['row_estimate']:,}"
     out = _head(model, f"Code lists of {_m(model['database'])}", f"The small tables of {model['database']} with fixed values, and the enums of the code with the same meaning", "codelists.txt")
     out += ["A code list is a small table with an id and a name. When the code has an enum with the same values, both must change together.", "",
-            "**The rows were not read.** This page shows only the enums of the code, and no difference between a table and its enum.", ""]
+            f"**The rows of {len(read)} of {len(lists)} code lists were read** on {model['rows_read_on']}, with the approval of a person. An update does not read them again. The rows of the other lists were not read."
+            if read else "**The rows were not read.** This page shows only the enums of the code, and no difference between a table and its enum.", ""]
     out += _again(model, "codelists.txt", "notes.txt")
     notes = [(x, n) for r in ("watch", "correct", "no effect") for x in lists for n in x["notes"] if n["result"] == r]
     if notes:
         out += ["## Points that were examined", "", "- `watch`: correct today, but a change can break it.", "", "| Code list | Result | Point |", "|---|---|---|", *(f"| {show(x)} | {n['result']} | {_m(n['text'])} |" for x, n in notes), ""]
+    compared = [x for x in read if x["enum"]]
+    if compared:
+        items = lambda x, k: _m("; ".join(x[k])).replace("\\`", "`") or "—"
+        out += ["## Table and enum compared", "", "| Code list | Enum | Rows | Only in the table | Only in the enum | Another name | Not compared |", "|---|---|---:|---|---|---|---|"]
+        out += [f"| {show(x)} | `{x['enum'].rpartition('.')[2]}` | {len(x['rows'])} | " + " | ".join(items(x, k) for k in ("only_in_table", "only_in_enum", "other_name", "not_compared")) + " |" for x in compared] + [""]
+    if read:
+        out += ["## Values in the table", "", "| Code list | Values |", "|---|---|", *(f"| {show(x)} | {_m(', '.join(f'{a} = {b}' for a, b in x['rows'])) or 'empty table'} |" for x in read), ""]
     with_, without = [x for x in lists if x["enum"]], [x for x in lists if not x["enum"]]
     if with_:
         out += ["## With an enum in the code", "", "| Code list | Enum | Members in the code | Rows (estimate) | Compared by | Remark |", "|---|---|---|---:|---|---|"]

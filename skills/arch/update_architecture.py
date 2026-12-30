@@ -40,7 +40,7 @@ import threading
 
 HERE = pathlib.Path(__file__).resolve().parent
 MOST = 20  # names in one list of the report
-OF_A_PERSON = {"rules.txt", "areas.txt", "owners.txt", "codelists.txt", "notes.txt", "versions.txt", "model.txt", "caches.txt", "certified.json", "proposals.json", "classification.json"}
+OF_A_PERSON = {"rules.txt", "areas.txt", "owners.txt", "codelists.txt", "notes.txt", "versions.txt", "codelist-values.json", "model.txt", "caches.txt", "certified.json", "proposals.json", "classification.json"}
 SCRIPTS = {"data-stores": "arch-ontology-data-store/scripts/inspect_datastore.py", "components": "arch-ontology-components/scripts/inspect_components.py",
            "domain": "arch-ontology-components-domain/scripts/inspect_domain.py", "behaviour": "arch-ontology-components-behaviour/scripts/inspect_behaviour.py",
            "rules": "arch-ontology-rules-reading/scripts/build_rules.py", "data-meaning": "arch-ontology-data-meaning/scripts/build_meaning.py",

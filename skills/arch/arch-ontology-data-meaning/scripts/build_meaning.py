@@ -8,6 +8,7 @@ Reads in <repo-root>/.speccen/architecture/ontology/data-meaning/<data-store>/, 
     owners.txt    the source of truth and the owner of the content of each table
     codelists.txt the small tables with fixed values, with the enum of the code; notes.txt has the differences that were examined
     versions.txt  the versions, statuses and dates that make a row valid
+    codelist-values.json  the rows of the code lists that a person approved (read_rows.py)
 and the tables of data-stores/<data-store>/schema.json. It writes next to them:
     data-meaning.json                 for scripts (format speccen.ontology.data-meaning/1)
     catalog.md, ownership.md, codelists.md, versions.md      the page of each file
@@ -40,6 +41,8 @@ VERSION_FORMS = {"## ": "## <key> | <name> | <question>", "stored": "stored | <t
                  "note": "note | <result> | <text> | <proof, or ->", "absent": "absent | <search> | <paths>"}
 LIST_FORM, NOTE_FORM = "<table, or table.column> | <enum, or -> | <remark>", "<table, or table.column> | <result> | <note>"
 RESULTS, NOTE_RESULTS, COMPARE = ("no effect", "watch", "known issue"), ("no effect", "correct", "watch"), ("number", "name")
+VALUES_FILE, VALUES_FORMAT = "codelist-values.json", "speccen.ontology.codelist-values/1"
+EMPTY = {"none", "unknown", "notspecified", "undefined"}  # a member with one of these names and the value 0 stands for "no value"
 PAGES = {"areas.txt": "catalog.md", "owners.txt": "ownership.md", "codelists.txt": "codelists.md", "versions.txt": "versions.md"}
 
 
@@ -335,26 +338,55 @@ def _place(part, n, text):
     return (hit, None) if hit else None
 
 
-def read_codelists(text, notes, part, note_part, enums):
-    """The code lists. `enums(names)` gives the enums of the code with these names (enums.py)."""
+def compare_rows(item, rows):
+    """What is only in the table, only in the enum, or has another name in the enum. `compare` says if the numbers or the names are the same thing."""
+    plain = lambda x: re.sub(r"[\W_]", "", x.casefold())
+    item.update(rows=rows, only_in_table=[], only_in_enum=[], other_name=[], not_compared=[])
+    if item["members"] is None:
+        return
+    by_name = item["compare"] == "name"
+    members, seen = {}, set()
+    for m in item["members"]:
+        if by_name or isinstance(m[1], int):
+            members.setdefault(plain(m[0]) if by_name else str(m[1]), []).append(m)
+        else:
+            item["not_compared"].append(ENUMS.text(m))
+    for number, name in rows:
+        key = plain(name) if by_name else number
+        seen.add(key)
+        if key not in members:
+            item["only_in_table"].append(f"{number} = {name}")
+        elif not by_name and plain(name) not in {plain(m[0]) for m in members[key]}:
+            item["other_name"].append(f"{number}: `{name}` and `{members[key][0][0]}`")
+    item["only_in_enum"] = [ENUMS.text(m) for k, ms in members.items() if k not in seen for m in ms if not (m[1] in (0, None) and plain(m[0]) in EMPTY)]
+
+
+def read_codelists(text, notes, part, note_part, enums, values=None):
+    """The code lists. `enums(names)` gives the enums of the code with these names (enums.py); None when only the tables and columns matter.
+    `values` is the content of codelist-values.json."""
     lists, lines = {}, []
     for n, line in _lines(text):
         try:
-            parts = [" ".join(p.split()) for p in re.split(r" \|(?: |$)", line)]
-            compare = parts.pop().partition(": ")[2] if len(parts) == 4 and parts[3].startswith("compare: ") else "number"
+            parts = [" ".join(p.split()) for p in re.split(r"(?<= )\|(?= |$)", line)]
+            options = {}
+            while len(parts) > 3 and parts[-1].partition(": ")[0] in ("compare", "columns"):
+                key, _, options[key] = parts.pop().partition(": ")
+            compare, columns = options.get("compare", "number"), _names(options.get("columns", "")) or None
+            if columns and (len(columns) != 2 or columns[0] == columns[1]):
+                raise ValueError("the form is `columns: <column with the id>, <column with the name>`")
             if len(parts) not in (2, 3) or not parts[0] or not parts[1]:
-                raise ValueError(f"the form is `{LIST_FORM}`, and then `compare: name` when the code uses the texts; a text has no ` | `")
+                raise ValueError(f"the form is `{LIST_FORM}`, and then `compare: name` when the code uses the texts, and `columns: <id>, <name>` to read its rows; a text has no ` | `")
             _one_of(compare, COMPARE, "way to compare")
-            lines.append((n, parts[0], _or_none(parts[1]), (parts + [""])[2], compare))
+            lines.append((n, parts[0], _or_none(parts[1]), (parts + [""])[2], compare, columns))
         except ValueError as e:
             part.wrong(n, str(e))
-    found = enums(sorted({x[2] for x in lines if x[2]}))
-    for n, name, enum, remark, compare in lines:
+    found = enums(sorted({x[2] for x in lines if x[2]})) if enums else {}
+    for n, name, enum, remark, compare, columns in lines:
         places = [(t, None) for t in part._hits(name)] if name.endswith("*") else [p for p in [_place(part, n, name)] if p]
         if name.endswith("*") and not places:
             part.changed(n, f"`{name}` is no table of this data store")
         copies = found.get(enum, [])
-        if enum and not copies:
+        if enums and enum and not copies:
             part.changed(n, f"there is no enum `{enum}` in the code")
         exact = [e for e in copies if e["name"] == enum]
         one = (exact or copies or [None])[0]
@@ -367,7 +399,14 @@ def read_codelists(text, notes, part, note_part, enums):
                 continue
             lists[table, column] = {"table": table, "column": column, "asked": enum, "enum": one and one["name"], "path": one and one["path"], "line": one and one["line"], "members": one and one["members"],
                                     "copies": [{"enum": e["name"], "path": e["path"], "line": e["line"], "differences": ENUMS.differences(one, e)} for e in others],
-                                    "compare": compare, "remark": remark or None, "notes": []}
+                                    "compare": compare, "remark": remark or None, "notes": [], "columns": columns, "rows": None}
+            if columns:
+                missing = columns if column else [c for c in columns if c not in [x["name"] for x in part.tables[table]["columns"]]]
+                if missing:
+                    part.changed(n, f"{table} has no column `{missing[0]}`" if not column else "only a table has rows to read, and not a column")
+                have = ((values or {}).get("lists") or {}).get(table)
+                if have and have["columns"] == columns:
+                    compare_rows(lists[table, column], have["rows"])
     for n, line in _lines(notes):
         try:
             name, result, note = _parts(line, NOTE_FORM)
@@ -441,11 +480,20 @@ def write_layer(onto, name, root, update=False, settings=None):
             part = Part(file, tables, reader, update)
             content[file] = read(texts[file], part)
             parts.append(part)
-    lists, versions, enums = None, None, {}
+    lists, versions, enums, read_on = None, None, {}, None
     if "codelists.txt" in texts:
         part, note_part = Part("codelists.txt", tables, reader, update), Part("notes.txt", tables, reader, update)
-        lists = read_codelists(texts["codelists.txt"], texts.get("notes.txt", ""), part, note_part, lambda names: enums.update(ENUMS.read(root, onto, names, reader.files())) or enums)
+        values = None
+        if (folder / VALUES_FILE).is_file():
+            try:
+                values = json.loads(_text(folder / VALUES_FILE))
+            except ValueError:
+                values = {}
+            if values.get("format") != VALUES_FORMAT or values.get("database") != store["database"]:
+                raise Fail([f"{VALUES_FILE} is not of this database or cannot be read; read the rows again with read_rows.py, or remove it"], 2)
+        lists = read_codelists(texts["codelists.txt"], texts.get("notes.txt", ""), part, note_part, lambda names: enums.update(ENUMS.read(root, onto, names, reader.files())) or enums, values)
         parts += [part, note_part]
+        read_on = values and values["read_on"]
     if "versions.txt" in texts:
         part = Part("versions.txt", tables, reader, update)
         versions = read_versions(texts["versions.txt"], part, name, lambda one: (store_of(one) or (None, None))[1])
@@ -459,7 +507,7 @@ def write_layer(onto, name, root, update=False, settings=None):
     areas, area_of, later = content.get("areas.txt", (None, {}, []))
     groups, group_of, without = content.get("owners.txt", (None, {}, []))
     model = {"format": FORMAT, "data_store": name, "database": store["database"], "counts": {}, "areas": areas, "owner_groups": groups,
-             "code_lists": lists, "versions": versions,
+             "code_lists": lists, "rows_read_on": read_on, "versions": versions,
              "tables": [{"table": t, "area": area_of.get(t, (None, None))[0], "meaning": area_of.get(t, (None, None))[1], "owner_group": group_of.get(t)} for t in tables],
              "later": {"areas": later, "owners": without}, "check_again": [m for p in parts for m in p.marks]}
     model["counts"] = {"tables": len(tables), "areas": len(areas or []), "with_area": len(area_of), "owner_groups": len(groups or []), "with_owner_group": len(group_of),
