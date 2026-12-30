@@ -51,6 +51,9 @@ ORDER = (
     ("data-meaning", "arch-ontology-data-meaning", "data-stores", "what each table is for, and who owns its content", READING),
     ("system-map", "arch-ontology-system-map", None, "one map of the complete system: its parts, the relations between them and their evidence. It is the first page for a new reader", READING),
 )
+# (part of the data meaning, its key in the JSON, why it is useful, what a table for later does not have)
+PARTS = (("areas", "areas", "its tables have no area and no meaning", "area and meaning"), ("owners", "owner_groups", "no owner is written for its tables", "owner group"),
+         ("code lists", "code_lists", "nobody compared its small lists with the enums of the code", ""), ("versions", "versions", "nobody wrote which version, status or date makes a row valid", ""))
 SKILL_OF = {layer: skill for layer, skill, *_ in ORDER}
 
 
@@ -136,11 +139,11 @@ def look(root):
                 add(layer, f"{layer} {codebase}", why, work, _whole(layer, codebase))
     for name in names["data-meaning"]:
         doc = known.doc("data-meaning", name)
-        for part, key, what in (("areas", "areas", "an area and a meaning"), ("owners", "owner_groups", "an owner group")) if doc else ():
-            later, all_ = len(doc["later"][part]), doc["counts"]["tables"]
-            if doc[key] is None or later:
-                add("data-meaning", f"{part} of {name}", f"no owner is written for its tables" if doc[key] is None and part == "owners" else "its tables have no area and no meaning" if doc[key] is None
-                    else f"{later} of {all_} tables {'has' if later == 1 else 'have'} no {what[what.index(' ') + 1:]} yet", READING, {"layer": "data-meaning", "codebase": name, "name": f"The {part} of the tables"})
+        for part, key, missing, what in PARTS if doc else ():
+            later = len(doc["later"].get(part, ()))
+            if doc.get(key) is None or later:
+                add("data-meaning", f"{part} of {name}", missing if doc.get(key) is None else f"{later} of {doc['counts']['tables']} tables {'has' if later == 1 else 'have'} no {what} yet", READING,
+                    {"layer": "data-meaning", "codebase": name, "name": f"The {part} of the tables"})
     for s in subjects:
         if s["state"] == "open":
             add(s["layer"], ", ".join(str(x) for x in (s["name"], s.get("codebase")) if x), "this subject is open in progress.json", READING, {k: s[k] for k in ("layer", "codebase", "name") if s.get(k)})

@@ -1115,7 +1115,7 @@ and the code disagree. A phase reads its `rules.md` through
 rule is `inferred`, so the line of its proof is checked before a finding rests on it.
 
 The **data meaning layer** (`arch-ontology-data-meaning`) says what each table of a data store is for, and who owns its
-content and where it comes from. A phase reads its `catalog.md` and `ownership.md` through
+content and where it comes from, which enum belongs to a code list, and which version, status or date makes a row valid. A phase reads its pages through
 [`references/system-ontology.md`](references/system-ontology.md) when the work reads or changes data; an owner is
 `documented`, `inferred` or `not known`.
 

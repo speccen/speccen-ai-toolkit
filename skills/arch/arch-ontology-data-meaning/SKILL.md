@@ -1,6 +1,6 @@
 ---
 name: arch-ontology-data-meaning
-description: Explain the tables of a data store in the system ontology — what each table is for and which tables belong together (business areas), and who owns the content, where it comes from and how it arrives (source of truth). The agent reads the names, the foreign keys and the code and writes two short files; a script checks that each table has exactly one place and that each proof (a file and a text in it) is still there, and builds the pages catalog.md and ownership.md for people and agents and data-meaning.json for scripts under .speccen/architecture/ontology/data-meaning/. An owner is documented, inferred or not known, never a guess. Needs the data store layer (schema.json). Static and read-only; never connects to a database, never records a configuration value. Use when asked what a table is for, for a data catalog, for the business areas of a database, for the owner or the source of truth of data, or where a change of data must be made.
+description: Explain the tables of a data store in the system ontology — what each table is for and which tables belong together (business areas), who owns the content and where it comes from (source of truth), which enum of the code belongs to each code list, and which version, status or date makes a row valid. The agent reads the names, the foreign keys and the code and writes one short file for each part; a script checks that each table has exactly one place, that each proof (a file and a text in it) is still there and that a search that must find nothing finds nothing, and builds the pages catalog.md, ownership.md, codelists.md and versions.md for people and agents and data-meaning.json for scripts under .speccen/architecture/ontology/data-meaning/. An owner is documented, inferred or not known, never a guess. Needs the data store layer (schema.json). Static and read-only; never connects to a database, never records a configuration value. Use when asked what a table is for, for a data catalog, for the business areas of a database, for the owner or the source of truth of data, what a number in a type or status column means, which date or status makes a row valid, or where a change of data must be made.
 ---
 
 # Data Meaning Skill
@@ -10,8 +10,10 @@ what a new team member asks next:
 
 - What is this table for, and which tables belong together?
 - Who owns the content, and where must a change be made?
+- What does the number 3 in a type column mean?
+- Which version, status or date makes a row valid?
 
-You read and write two files. A script checks them and makes the pages. The person confirms the list of areas and the owners.
+You read and write one file for each part. A script checks them and makes the pages. The person confirms the list of areas and the owners.
 
 Invocation: `/speccen:arch-ontology-data-meaning`.
 
@@ -32,13 +34,13 @@ The rules of this skill:
 2. **Facts, no verdict.** A table without a foreign key or without an owner is a fact, and not a fault.
 3. **No row data.** Do not write a value of a row, also not when you see one in a script or a test.
 4. **Few questions.** Decide small points yourself and report them. Ask for the list of areas one time, and not for each table.
-5. **The script never writes the `.txt` files, and you never edit `data-meaning.json`, `catalog.md` or `ownership.md`.**
+5. **The script never writes the `.txt` files, and you never edit `data-meaning.json` or a page.**
 
 ## Step 1: choose the data store and the round
 
 The data store must be in `.speccen/architecture/ontology/data-stores/`. When it is not, propose `/speccen:arch-ontology-data-store` and stop.
 
-Do one part at a time: first the areas, then the owners. Each part has its own file, and the script builds the part that is there. With more than about 100 tables, do
+Do one part at a time, in the order of the steps below, or only the part that the person asks for. Each part has its own file, and the script builds the part that is there. With more than about 100 tables, do
 a part in rounds, by area. Put the tables of the next rounds on a `later` line; the page shows how many tables are done.
 
 ## Step 2: areas and meaning
@@ -101,7 +103,58 @@ note | No code was found that writes these tables. | -
 
 Show the person the groups with their owner, and ask one time if they are correct.
 
-## Step 4: build
+## Step 4: code lists
+
+A code list is a small table with an id and a name. Often an enum in the code has the same meaning, and then both must change together. Look for small tables that many
+tables refer to, and for enums with a name like the table. Write `codelists.txt`:
+
+```text
+OrderStatus | OrderState | shown in each report
+Country | - |
+dbo.Order.Kind | Shop.Orders.Kind | a number without a table | compare: name
+```
+
+| Part | Meaning |
+|---|---|
+| `<table>` or `<table>.<column>` | the code list, or a column with codes that have no table |
+| `<enum, or ->` | the enum of the code; `-` when there is none. When the code has more than one enum with this name and they are not the same, write the full name of one |
+| `<remark>` | can be empty |
+| `compare: name` | only when the code uses the texts of the list, and not the numbers |
+
+The script reads the members of each enum in the code of all codebases, and lists the other enums with the same name and their differences. It does not read
+the rows of the table, and the page says so.
+
+When you examined a difference, write the result in `notes.txt`: `<table> | <no effect, correct or watch> | <note>`. `watch` means: correct today, but a change can break it.
+
+## Step 5: versions, statuses and dates
+
+Look for columns with a version, a status, a flag or a date, and read what the code does with them. Then write `versions.txt`, with one subject for each question:
+
+```text
+## status | Status of an order | Can a user change the order?
+stored | OrderStatus | Id, *Name
+stored | jobs_db: job.Run | Version
+value | 1 Open | A user can change it.
+rule | A closed order is read-only. | src/Orders.cs ~ if (order.IsClosed)
+note | watch | A script can change the status. | document: Import guide
+absent | \.ValidUntil\b *[<>] | src/*.cs !*Tests*
+```
+
+| Line | Meaning |
+|---|---|
+| `## <key> \| <name> \| <question>` | a subject, with the question that it answers |
+| `stored \| <table> \| <columns>` | where it is. `*` is all columns, `*Name` each column with this end. A table of another data store has its name in front: `jobs_db: job.Run` |
+| `value \| <value> \| <meaning>` | what one value means |
+| `rule \| <text> \| <proof>` | what the code does with it |
+| `note \| <no effect, watch or known issue> \| <text> \| <proof, or ->` | a point to know. "No effect" means that no code uses it |
+| `absent \| <search> \| <paths>` | a search that must find nothing. It proves a sentence such as "no code tests this date" |
+
+- **A search** is a regular expression of Python for one line; white space in a line counts as one space. It must be a search that finds the thing when it is there: try it first on
+  a name that does exist.
+- **Paths** have a space between them: `src/*.cs` (a `*` is each text, also with `/`), a folder, and `!*Tests*` for files that do not count. Paths that match no file stop the build,
+  because such a search proves nothing.
+
+## Step 6: build
 
 ```bash
 python3 <skill-folder>/scripts/build_meaning.py <data-store> --root <repo-root>
@@ -110,7 +163,7 @@ python3 <skill-folder>/scripts/build_meaning.py <data-store> --root <repo-root>
 | Exit code | Meaning | What to do |
 |---|---|---|
 | 0 | written | report the numbers and the warnings |
-| 1 | a mistake in a file: a table without a line or with two, a line without a table, a proof that is gone. Nothing is written | correct all lines of the list, and run it again |
+| 1 | a mistake in a file: a table without a line or with two, a line without a table or an enum, a proof that is gone, a search that finds a line. Nothing is written | correct all lines of the list, and run it again |
 | 2 | usage error, no file, or no data store | correct the name, or make the data store layer first |
 | 3 | written, with a mark "check again"; only with `--update` | see "After a change" |
 | 4 | a line has an address or a configuration value. Nothing is written | write what it is, and not the value |
@@ -127,6 +180,8 @@ Navigation fixes, and change nothing else in that file. If it does not exist, do
 `update_architecture.py` builds this layer again with `--update`. A change of the code or the database then gives a mark and does not stop the build:
 
 - a proof that is gone: read the code again, and correct the text and the proof
+- a search that now finds a line: read that code, and correct the rule or the search
+- an enum that is gone: look for its new name
 - a new table: give it a line in `areas.txt` and in `owners.txt`
 - a line for a table that is no longer there: remove it
 
@@ -134,10 +189,12 @@ The mark stays until the file is correct.
 
 ## Report
 
-Say in a few lines: how many tables have an area and an owner group, how many owners are not known, which small points you decided, and which tables are for later. Give the
+Say in a few lines: how many tables have an area and an owner group, how many owners are not known, how many code lists and subjects about versions there are, which small points you decided, and which tables are for later. Give the
 link to the start page.
 
 ## Limits
 
+- It reads no rows. So it does not know which values are only in the table or only in the enum.
+- Enums are read from C# only.
 - It does not see triggers, stored procedures that are not in the repository, and programs outside it. A table without a writer in the code can have one there.
 - The quality of the data is for `/speccen:arch-data-probe`.

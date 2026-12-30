@@ -16,7 +16,7 @@ It reads .speccen/architecture/settings.json (architecture_settings.py), and the
                       person must complete (exit code 3)
     --jobs            how many codebases it builds at the same time, 2 when it is not given; the result is the same
 
-A layer that does not exist is not made: a person starts the first analysis. Only when a person wrote its rules.txt, areas.txt, owners.txt or model.txt, it is built. It never asks a question, never commits, and never writes a file
+A layer that does not exist is not made: a person starts the first analysis. Only when a person wrote its rules.txt, its model.txt or a file of the data meaning (areas.txt), it is built. It never asks a question, never commits, and never writes a file
 of a person. Each layer is built in a temporary folder and replaces the old files after success. When a layer fails, its old files
 stay, and the layers that read it are not built. When only the row estimates or the version of a database are different, its files stay.
 
@@ -40,7 +40,7 @@ import threading
 
 HERE = pathlib.Path(__file__).resolve().parent
 MOST = 20  # names in one list of the report
-OF_A_PERSON = {"rules.txt", *("areas.txt", "owners.txt"), "model.txt", "caches.txt", "certified.json", "proposals.json", "classification.json"}
+OF_A_PERSON = {"rules.txt", "areas.txt", "owners.txt", "codelists.txt", "notes.txt", "versions.txt", "model.txt", "caches.txt", "certified.json", "proposals.json", "classification.json"}
 SCRIPTS = {"data-stores": "arch-ontology-data-store/scripts/inspect_datastore.py", "components": "arch-ontology-components/scripts/inspect_components.py",
            "domain": "arch-ontology-components-domain/scripts/inspect_domain.py", "behaviour": "arch-ontology-components-behaviour/scripts/inspect_behaviour.py",
            "rules": "arch-ontology-rules-reading/scripts/build_rules.py", "data-meaning": "arch-ontology-data-meaning/scripts/build_meaning.py",
@@ -313,10 +313,11 @@ class Update:
                             out.append(f"- {kind} to check again, in the {page}: {_text(r[key])} The proof is gone: {_code(p['proof'])}")
         for name in self.names("data-meaning"):
             doc, at = self.doc("data-meaning", name), f".speccen/architecture/ontology/data-meaning/{name}"
-            for g in doc.get("owner_groups") or []:
-                for x in g["proofs"] + g["notes"]:
-                    if (x["evidence"] or {}).get("gone") or (name, (x["evidence"] or {}).get("proof")) in gone:
-                        out.append(f"- Owner to check again, in the [owners of {_text(name)}]({at}/ownership.md): {_text(x['text'])} The proof is gone: {_code(x['evidence']['proof'])}")
+            said = [("Owner", "owners", "ownership.md", x) for g in doc.get("owner_groups") or [] for x in g["proofs"] + g["notes"]]
+            said += [("Rule", "versions", "versions.md", x) for v in doc.get("versions") or [] for x in v["rules"] + v["notes"]]
+            for kind, what, page, x in said:
+                if (x["evidence"] or {}).get("gone") or (name, (x["evidence"] or {}).get("proof")) in gone:
+                    out.append(f"- {kind} to check again, in the [{what} of {_text(name)}]({at}/{page}): {_text(x['text'])} The proof is gone: {_code(x['evidence']['proof'])}")
             for m in doc.get("check_again", []):
                 out.append(f"- To check again in {_code(m['file'] + (':' + str(m['line']) if m['line'] else ''))} of {_text(name)}: {_text(m['text'])}")
         for name in self.names("system-map"):

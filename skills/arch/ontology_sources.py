@@ -17,6 +17,7 @@ also a configuration value is there as the hash of the path. Standard library on
      "files": {path: hash}, in the components layer only; the later layers read the same files,
      "layers": {the main file of a layer that this layer read: hash, or null when it was not there},
      "inputs": {a file of a person or an agent beside the main file: hash, or null when it was not there},
+     "enums_sha256": one hash over the enums that the code lists of the data meaning layer name,
      "taxonomy": {"path", "sha256"} of an own taxonomy file in this repository or one beside it}
 """
 
@@ -35,7 +36,7 @@ READS = {
     "domain": {"layers": ("components",), "inputs": ("certified.json", "proposals.json"), "store": True, "source": True},
     "behaviour": {"layers": ("components", "domain"), "inputs": ("certified.json", "proposals.json"), "store": True, "source": True},
     "rules": {"layers": ("domain", "behaviour"), "inputs": ("rules.txt",), "store": False, "source": False},
-    "data-meaning": {"layers": ("data-stores",), "inputs": ("areas.txt", "owners.txt"), "store": False, "source": False},
+    "data-meaning": {"layers": ("data-stores",), "inputs": ("areas.txt", "owners.txt", "codelists.txt", "notes.txt", "versions.txt"), "store": False, "source": False},
     "system-map": {"layers": ("components",), "inputs": ("model.txt", "caches.txt"), "store": False, "source": False},
 }
 

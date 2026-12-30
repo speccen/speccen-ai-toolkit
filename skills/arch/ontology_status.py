@@ -8,7 +8,7 @@ The result of a layer is one of these:
     current          what the layer read is the same as at the build
     source changed   a source file, a file of a person or a proof is changed, added or deleted
     layer changed    a layer that this layer read is not the same (its source can be changed too)
-    not built yet    a person wrote its file (rules.txt, areas.txt, owners.txt or model.txt), and no script built the pages
+    not built yet    a person wrote its file (rules.txt, model.txt, or areas.txt and the other files of the data meaning), and no script built the pages
     not known        there is no stored information, or the source folder is not there
 
 It compares hashes (`sources.json`, ontology_sources.py) and finds each proof again (proof.py); it does not scan code. `current` says that
@@ -27,7 +27,6 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 FORMAT = "speccen.architecture.status/1"
 CURRENT, SOURCE, LAYER, NOT_KNOWN, NOT_BUILT = "current", "source changed", "layer changed", "not known", "not built yet"
-WRITTEN = {"rules": ("rules.txt",), "data-meaning": ("areas.txt", "owners.txt"), "system-map": ("model.txt",)}  # the files that a person writes first
 FIRST = 10
 SKILLS = {"components": "arch-ontology-components", "domain": "arch-ontology-components-domain",
           "behaviour": "arch-ontology-components-behaviour", "rules": "arch-ontology-rules-reading", "data-meaning": "arch-ontology-data-meaning", "system-map": "arch-ontology-system-map"}
@@ -47,6 +46,8 @@ INDEX = _load(HERE / "ontology_index.py", "ontology_index_for_status")
 SOURCES = _load(HERE / "ontology_sources.py", "ontology_sources_for_status")
 SETTINGS = _load(HERE / "architecture_settings.py", "architecture_settings_for_status")
 PROOF = _load(HERE / "proof.py", "proof_for_status")
+ENUMS = _load(HERE / "enums.py", "enums_for_status")
+WRITTEN = {"rules": ("rules.txt",), "data-meaning": INDEX.MEANING_FILES, "system-map": ("model.txt",)}  # the files that a person writes first
 
 
 class Usage(Exception):
@@ -140,6 +141,20 @@ class Check:
             row["reasons"].append(f"{moved} {'proof is' if moved == 1 else 'proofs are'} gone, or on another line than the page says")
         return moved
 
+    def _searches(self, doc, row):
+        """How many searches that must find nothing do not have the same result as on the page."""
+        moved = 0
+        for x in (x for v in doc.get("versions") or [] for x in v["absent"]):
+            try:
+                hits = self.reader.search(x["search"], x["paths"])
+                now, said = f"{hits[0][0]}:{hits[0][1]}" if hits else None, "finds {}"
+            except PROOF.Wrong as e:
+                now, said = str(e), "{}"
+            if now != x["found"]:
+                moved += 1
+                row["reasons"].append(f"the search `{x['search']}` must find nothing, and " + (said.format(now) if now else "that is correct again"))
+        return moved
+
     def layer(self, layer, name, main):
         row = {"layer": layer, "name": name, "result": NOT_KNOWN, "reasons": [], "files": {"count": 0, "first": []}, "gone": [], "marks": [], "no_source": False, "only_texts": False}
         if layer == "data-stores":
@@ -148,7 +163,9 @@ class Check:
         folder = (self.onto / main).parent
         moved = self._evidence(self.onto / main, row) if layer in WRITTEN else 0
         if layer == "data-meaning":  # a table without a line, or a line without a table
-            row["marks"] = [m["text"] for m in (_json(self.onto / main) or {}).get("check_again", [])]
+            doc = _json(self.onto / main) or {}
+            row["marks"] = [m["text"] for m in doc.get("check_again", [])]
+            moved += self._searches(doc, row)
         old = _json(folder / SOURCES.FILE)
         if not old or old.get("format") != SOURCES.FORMAT:
             row["reasons"].append("it has no stored information about its inputs; build it one time")
@@ -157,6 +174,11 @@ class Check:
         if old.get("output_sha256") != self._sha(main):
             row["reasons"].append(f"{pathlib.PurePosixPath(main).name} and {SOURCES.FILE} are not from the same build")
             return row
+        if old.get("enums_sha256"):
+            names = [x["asked"] for x in (_json(self.onto / main) or {}).get("code_lists") or [] if x.get("asked")]
+            if ENUMS.digest(ENUMS.read(self.root, self.onto, sorted(set(names)), self.reader.files())) != old["enums_sha256"]:
+                row["reasons"].append("an enum of codelists.txt is not the same")
+                moved += 1
         layers = [m for m, h in old.get("layers", {}).items() if self._sha(m) != h]
         row["reasons"] += [f"{m} is not the same" for m in layers]
         if layer in INDEX.ONE:  # it reads each codebase

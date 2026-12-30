@@ -26,7 +26,7 @@ BEHAVIOUR_FORMAT = "speccen.ontology.behaviour/2"
 RULES_FORMAT = "speccen.ontology.rules-reading/1"
 MEANING_FORMAT = "speccen.ontology.data-meaning/1"
 MAP_FORMAT = "speccen.ontology.system-map/2"
-MEANING_FILES = ("areas.txt", "owners.txt")  # what an agent writes about the tables of a data store; each file is optional
+MEANING_FILES = ("areas.txt", "owners.txt", "codelists.txt", "versions.txt")  # what an agent writes about the tables of a data store; each file is optional
 
 # (folder, main file, format) of each layer, in the order in which one layer reads the other
 LAYERS = (("data-stores", "schema.json", DATA_STORE_FORMAT), ("components", "components.json", COMPONENTS_FORMAT), ("domain", "domain.json", DOMAIN_FORMAT),
@@ -205,7 +205,7 @@ def _rules_section(units):
 
 
 MEANING_INTRO = f"""- **Data meaning:** what each table of a data store is for, by business area (`catalog.md`), and who owns its content and where it comes from
-  (`ownership.md`). An agent wrote it, and each owner is `documented`, `inferred` or `not known`. Read it before you decide where to change data. For
+  (`ownership.md`), what the values of a code list are in the code (`codelists.md`), and which version, status or date makes a row valid (`versions.md`). An agent wrote it, and each owner is `documented`, `inferred` or `not known`. Read it before you decide where to change data. For
   scripts: `data-meaning.json` (format `{MEANING_FORMAT}`). Build the pages again with `/speccen:arch-ontology-data-meaning`.
 """
 
@@ -214,7 +214,8 @@ def _meaning_section(units):
     lines = ["## Data meaning", "", "| Data store | Tables | With an area | With an owner group | Owner not known | Check again | Files |", "|---|---:|---:|---:|---:|---:|---|"]
     for folder, doc in units:
         c, at = doc.get("counts", {}), f"data-meaning/{folder}"
-        pages = [f"[{text}]({at}/{file})" for text, file, there in (("areas and tables", "catalog.md", doc.get("areas")), ("owners", "ownership.md", doc.get("owner_groups"))) if there is not None]
+        pages = [f"[{text}]({at}/{file})" for text, file, there in (("areas and tables", "catalog.md", doc.get("areas")), ("owners", "ownership.md", doc.get("owner_groups")),
+                                                                         ("code lists", "codelists.md", doc.get("code_lists")), ("versions", "versions.md", doc.get("versions"))) if there is not None]
         lines.append(f"| `{_cell(doc.get('database', folder))}` | {c.get('tables', 0)} | {c.get('with_area', 0)} | {c.get('with_owner_group', 0)} | {c.get('owner_not_known', 0)} "
                      f"| {c.get('check_again', 0)} | {' · '.join([*pages, f'[data-meaning.json]({at}/data-meaning.json)'])} |")
     return lines + [""]
