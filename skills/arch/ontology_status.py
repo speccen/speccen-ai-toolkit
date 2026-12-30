@@ -28,7 +28,7 @@ FORMAT = "speccen.architecture.status/1"
 CURRENT, SOURCE, LAYER, NOT_KNOWN = "current", "source changed", "layer changed", "not known"
 FIRST = 10
 SKILLS = {"components": "arch-ontology-components", "domain": "arch-ontology-components-domain",
-          "behaviour": "arch-ontology-components-behaviour", "rules": "arch-ontology-rules-reading"}
+          "behaviour": "arch-ontology-components-behaviour", "rules": "arch-ontology-rules-reading", "system-map": "arch-ontology-system-map"}
 GONE = "a proof is gone: read the code again"
 STORE_ADVICE = "this check does not connect to a database; run /speccen:arch-ontology-data-store again after a migration"
 
@@ -122,12 +122,12 @@ class Check:
         shown = {SOURCES.key(p) if SOURCES.key(p) in known else p: h for p, h in files.items()}
         return [(p if p.startswith("sha256:") else p if at == "." else f"{at}/{p}", c) for p, c in _compare(known, shown)]
 
-    def _rules(self, folder, row):
+    def _evidence(self, main, row):
         """The proofs of a layer: those that are gone, and how many are not the same as on the page."""
         moved = 0
-        for p in _proofs(_json(folder / "rules.json") or {}):
+        for p in _proofs(_json(main) or {}):
             try:
-                hit = self.reader.find(p["proof"])
+                hit = self.reader.find(p["proof"], p.get("branch"))
             except PROOF.Wrong as e:
                 hit = {"line": None, "gone": str(e)}
             if hit["gone"]:
@@ -143,7 +143,7 @@ class Check:
             row["reasons"].append(STORE_ADVICE)
             return row
         folder = (self.onto / main).parent
-        moved = self._rules(folder, row) if layer == "rules" else 0
+        moved = self._evidence(self.onto / main, row) if layer in ("rules", "system-map") else 0
         old = _json(folder / SOURCES.FILE)
         if not old or old.get("format") != SOURCES.FORMAT:
             row["reasons"].append("it has no stored information about its inputs; build it one time")
@@ -156,7 +156,7 @@ class Check:
         row["reasons"] += [f"{m} is not the same" for m in layers]
         changed = self._source(layer, name, old, row) if SOURCES.READS[layer]["source"] else []
         own = _compare(old.get("inputs", {}), {i: SOURCES.file_sha(folder / i) for i in old.get("inputs", {})})
-        extra = [(f".speccen/architecture/ontology/{layer}/{name}/{p}", c) for p, c in own]
+        extra = [(f".speccen/architecture/ontology/{pathlib.PurePosixPath(main).parent}/{p}", c) for p, c in own]
         if old.get("taxonomy"):
             at = old["taxonomy"]["path"]
             extra += _compare({at: old["taxonomy"]["sha256"]}, {at: SOURCES.file_sha(self.root / (SETTINGS.taxonomy_file(self.root, at) or at))})
@@ -199,8 +199,8 @@ def check(root, old=None):
     """{"format", "current", "layers": [...], "next": [...]}. `old` is {(layer, name): why} of layers that must be built again for another reason."""
     c, rows = Check(root), []
     for layer, file, _ in INDEX.LAYERS:
-        for path in sorted((c.onto / layer).glob(f"*/{file}")):
-            rows.append(c.layer(layer, path.parent.name, path.relative_to(c.onto).as_posix()))
+        for name, path in INDEX.mains(c.onto, layer, file):
+            rows.append(c.layer(layer, name, path.relative_to(c.onto).as_posix()))
     for r in rows:
         why = (old or {}).get((r["layer"], r["name"]))
         if why:

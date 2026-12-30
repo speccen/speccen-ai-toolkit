@@ -56,7 +56,7 @@ ICONS = {
     "rules": '<path d="M9 5h11M9 12h11M9 19h11"/><path d="M3.5 5l1.3 1.3L7 4M3.5 12l1.3 1.3L7 11M3.5 19l1.3 1.3L7 18"/>',
     "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>',
 }
-KIND_COLOURS = {"component": "s2", "operation": "s6", "table": "s3", "entity": "s5", "rule": "s5", "difference": "s8"}
+KIND_COLOURS = {"part": "s1", "component": "s2", "operation": "s6", "table": "s3", "entity": "s5", "rule": "s5", "difference": "s8"}
 CONCLUSIONS = (("code", "Code is probably wrong", "s8"), ("comment", "Comment is wrong or old", "s4"), ("unused", "Code is not used", "s1"))
 
 
@@ -100,6 +100,10 @@ def _static_ids(unit):
     if "ids" not in unit:
         unit["ids"] = set(html.unescape(a or b) for a, b in re.findall(r"""\bid=(?:"([^"]*)"|'([^']*)')""", unit["view_text"]()))
     return unit["ids"]
+
+
+def _map_items(doc, unit):
+    return [_item("part", "n", n["label"], n["id"], n["description"]) for n in doc["nodes"]]
 
 
 def _data_store_items(doc, unit):
@@ -200,6 +204,9 @@ def _differences(units):
 # In the order of the cards. When two layers of one codebase have the same operation or entity, the search shows the one of the layer with
 # the highest `depth`: it explains more. `number` is what the card counts: the first of these that is not 0.
 LAYERS = (
+    {"name": "System map", "folder": "system-map", "file": "system-map.json", "format": INDEX.MAP_FORMAT, "unit": "system", "depth": 0, "view": "system-map.html",
+     "title": "System map", "colour": "s1", "icon": "map", "question": "Which parts does the complete system have, and how do they work together?", "number": ("nodes",),
+     "attention": lambda doc: doc["counts"]["to_confirm"] + doc["counts"]["check_again"], "items": _map_items, "panels": lambda units: []},
     {"name": "Components", "folder": "components", "file": "components.json", "format": INDEX.COMPONENTS_FORMAT, "unit": "codebase", "depth": 1,
      "title": "Components", "colour": "s2", "icon": "component", "question": "What does a component do, and what does it use?", "number": ("components",),
      "attention": lambda doc: len(COMPONENTS.attention(doc)), "items": _component_items, "panels": lambda units: []},
@@ -217,8 +224,8 @@ LAYERS = (
      "number": ("rules", "differences"), "attention": lambda doc: len(doc["differences"]) + sum(bool(r["proof"]["gone"]) for r in doc["rules"]),
      "items": _rules_items, "panels": _differences},
 )
-READING_ORDER = ("Components", "Data store", "Domain", "Behaviour", "Rules")
-COUNT_NAMES = {"lifecycle": "lifecycles"}
+READING_ORDER = ("System map", "Components", "Data store", "Domain", "Behaviour", "Rules")
+COUNT_NAMES = {"nodes": "parts", "lifecycle": "lifecycles"}
 
 
 # --- reading ---
@@ -238,19 +245,19 @@ def read_units(arch):
     """One record for each layer of each codebase or data store that exists, in the order of LAYERS."""
     units, status = [], None
     for layer in LAYERS:
-        for path in sorted((arch / "ontology" / layer["folder"]).glob(f"*/{layer['file']}")):
+        for name, path in INDEX.mains(arch / "ontology", layer["folder"], layer["file"]):
             doc = _json(path)
             if not isinstance(doc, dict) or doc.get("format") != layer["format"]:
                 raise Fail(f"{path} does not have the format {layer['format']}; build this layer again with this version of the toolkit")
-            folder, base = path.parent, _url(f"ontology/{layer['folder']}/{path.parent.name}")
+            folder, base, page = path.parent, _url(path.parent.relative_to(arch).as_posix()), layer.get("view", "view.html")
             status = status or {(r["layer"], r["name"]): r for r in STATUS.check(arch.parent.parent)["layers"]}
             has = lambda name, f=folder: (f / name).is_file()
-            summary = next((f"{base}/{n}" for n in ("summary.md", "rules.md") if has(n)), None)
+            summary = next((f"{base}/{n}" for n in ("summary.md", "rules.md", "system-map.md") if has(n)), None)
             unit = {"layer": layer, "name": str(doc.get(layer["unit"]) or folder.name), "summary": summary, "doc": doc, "base": base, "has": has,
                     "doc_text": lambda name, f=folder: (f / name).read_text(encoding="utf-8").replace("\r\n", "\n"),
-                    "status": status[layer["folder"], folder.name], "view": f"{base}/view.html" if has("view.html") else None,
-                    "page": f"{base}/view.html" if has("view.html") else summary or f"{base}/{layer['file']}",
-                    "view_text": lambda f=folder: (f / "view.html").read_text(encoding="utf-8") if (f / "view.html").is_file() else ""}
+                    "status": status[layer["folder"], name], "view": f"{base}/{page}" if has(page) else None,
+                    "page": f"{base}/{page}" if has(page) else summary or f"{base}/{layer['file']}",
+                    "view_text": lambda f=folder / page: f.read_text(encoding="utf-8") if f.is_file() else ""}
             try:
                 counts = doc["counts"]
                 unit["numbers"] = {k: counts.get(k, 0) for k in layer["number"]}

@@ -26,6 +26,12 @@ RULES = f"""## Booking of seats
 rule | A booking has at most 10 seats. | {CODE}/Managers/BookingManager.cs ~ request.Quantity > 10)
 """
 
+MODEL = """title | Shop system
+node | shop | Shop | application | - | active | - | - | The shop. | document: Guide
+node | db | Shop database | database | - | active | - | - | The data. | document: Guide
+link | shop | uses | db | - | document: Guide
+"""
+
 
 def load(path, name):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -68,6 +74,10 @@ def setUpModule():
     (onto / "rules" / NAME / "rules.txt").write_bytes(RULES.encode())
     for layer in ("components", "domain", "behaviour", "domain", "rules"):
         run(root, layer)
+    (onto / "system-map").mkdir()
+    (onto / "system-map" / "model.txt").write_bytes(MODEL.encode())
+    if quiet(COMMANDS["system-map"].main, ["--root", str(root)])[0]:
+        raise AssertionError("the system map failed")
     if quiet(UPDATE.main, ["--root", str(root), "--init"])[0]:
         raise AssertionError("--init failed")
 
@@ -113,10 +123,10 @@ class ProposalTests(Case):
         self.call("close")
 
     def test_missing_layers_come_in_the_order_in_which_they_read_each_other(self):
-        for layer in ("domain", "behaviour", "rules"):
+        for layer in ("domain", "behaviour", "rules", "system-map"):
             shutil.rmtree(self.onto / layer)
         self.assertEqual([x[1:] for x in self.steps()], [("arch-ontology-components-domain", "domain shop"), ("arch-ontology-components-behaviour", "behaviour shop"),
-                                                         ("arch-ontology-rules-reading", "rules shop")])
+                                                         ("arch-ontology-rules-reading", "rules shop"), ("arch-ontology-system-map", "system map")])
 
     def test_old_layers_are_one_step_with_their_order(self):
         """After a change in the components layer: domain and behaviour, in that order."""

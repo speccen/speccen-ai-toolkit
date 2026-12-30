@@ -40,11 +40,12 @@ import threading
 
 HERE = pathlib.Path(__file__).resolve().parent
 MOST = 20  # names in one list of the report
-OF_A_PERSON = {"rules.txt", "certified.json", "proposals.json", "classification.json"}
+OF_A_PERSON = {"rules.txt", "model.txt", "certified.json", "proposals.json", "classification.json"}
 SCRIPTS = {"data-stores": "arch-ontology-data-store/scripts/inspect_datastore.py", "components": "arch-ontology-components/scripts/inspect_components.py",
            "domain": "arch-ontology-components-domain/scripts/inspect_domain.py", "behaviour": "arch-ontology-components-behaviour/scripts/inspect_behaviour.py",
-           "rules": "arch-ontology-rules-reading/scripts/build_rules.py"}
-TITLES = {"data-stores": "Data store", "components": "Components", "domain": "Domain", "behaviour": "Behaviour", "rules": "Rules"}
+           "rules": "arch-ontology-rules-reading/scripts/build_rules.py", "system-map": "arch-ontology-system-map/scripts/build_map.py"}
+WITH_MARKS = ("rules", "system-map")  # exit code 3: written, with a mark "check again"
+TITLES = {"data-stores": "Data store", "components": "Components", "domain": "Domain", "behaviour": "Behaviour", "rules": "Rules", "system-map": "System map"}
 
 
 def _load(path, name):
@@ -146,10 +147,10 @@ class Update:
         self.only_texts = set()  # the behaviour layers of which only the sentences or the certified rules changed
 
     def doc(self, layer, name):
-        return STATUS._json(self.onto / layer / name / MAIN[layer]) or {}
+        return STATUS._json(INDEX.folder(self.onto, layer, name) / MAIN[layer]) or {}
 
     def names(self, layer):
-        return sorted(p.parent.name for p in (self.onto / layer).glob(f"*/{MAIN[layer]}"))
+        return [name for name, _ in INDEX.mains(self.onto, layer, MAIN[layer])]
 
     def ready(self):
         """Stop when the settings do not fit the layers that exist."""
@@ -185,7 +186,7 @@ class Update:
         print(f"{TITLES[layer]}: {name}", file=sys.stderr, flush=True)
         got = subprocess.run([sys.executable, str(HERE / SCRIPTS[layer]), *map(str, args)], stdin=subprocess.DEVNULL, capture_output=True,
                              text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"})
-        if got.returncode == 0 or (layer == "rules" and got.returncode == 3):
+        if got.returncode == 0 or (layer in WITH_MARKS and got.returncode == 3):
             return True
         with self.lock:
             self.leak |= got.returncode == 4
@@ -230,6 +231,8 @@ class Update:
             self.left_out.append(("data-stores", name, "its structure is the same"))
 
     def _args(self, layer, name, stage):
+        if layer in INDEX.ONE:
+            return ["--root", self.root, "--ontology", stage, "--update"]
         if layer == "rules":
             return [name, "--root", self.root, "--ontology", stage, "--update"]
         c = self.codebases[name]
@@ -267,7 +270,7 @@ class Update:
             if stop:
                 self.failed[layer, name] = f"not built, because {TITLES[stop[0]]} {stop[1]} failed"
                 continue
-            built, real = stage / layer / name, self.onto / layer / name
+            built, real = INDEX.folder(stage, layer, name), INDEX.folder(self.onto, layer, name)
             before, old = _files(built), self.doc(layer, name)
             args = self._args(layer, name, stage)
             fast = (layer, name) in self.only_texts and self._run(layer, name, *args, "--texts-only")
@@ -302,6 +305,14 @@ class Update:
                     for p in STATUS._proofs(r):
                         if p["gone"] or (name, p["proof"]) in gone:
                             out.append(f"- {kind} to check again, in the {page}: {_text(r[key])} The proof is gone: {_code(p['proof'])}")
+        for name in self.names("system-map"):
+            doc, page = self.doc("system-map", name), "[system map](.speccen/architecture/ontology/system-map/system-map.md)"
+            names = {n["id"]: n["label"] for n in doc.get("nodes", [])}
+            said = [("Part", n["label"], n["evidence"]) for n in doc.get("nodes", [])]
+            said += [("Relation", f"{names.get(r['source'])} {r['verb']} {names.get(r['target'])}", r["evidence"]) for r in doc.get("relations", [])]
+            for kind, what, e in said:
+                if e.get("gone") or (name, e.get("proof")) in gone:
+                    out.append(f"- {kind} to check again, in the {page}: {_text(what)}. The evidence is gone: {_code(e['proof'])}")
         for layer in ("components", "domain", "behaviour"):
             for name in self.names(layer):
                 doc = self.doc(layer, name)

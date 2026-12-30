@@ -35,6 +35,7 @@ READS = {
     "domain": {"layers": ("components",), "inputs": ("certified.json", "proposals.json"), "store": True, "source": True},
     "behaviour": {"layers": ("components", "domain"), "inputs": ("certified.json", "proposals.json"), "store": True, "source": True},
     "rules": {"layers": ("domain", "behaviour"), "inputs": ("rules.txt",), "store": False, "source": False},
+    "system-map": {"layers": (), "inputs": ("model.txt",), "store": False, "source": False},
 }
 
 
