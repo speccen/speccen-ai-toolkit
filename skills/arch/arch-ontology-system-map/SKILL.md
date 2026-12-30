@@ -1,6 +1,6 @@
 ---
 name: arch-ontology-system-map
-description: Make one map of a complete software system for the system ontology — its applications, services, jobs, libraries, databases, caches, queues, people and external systems, and the relations between them (calls, reads, writes, publishes, subscribes, deploys, uses), each with its evidence. The agent proposes the parts and relations from the project files, the names of settings, the service registrations and the other layers; the person confirms external systems, owners and lifecycles; a script checks at every build that each evidence is still in its file, and never invents a part. A relation that only a document has is shown as "documented, not found in the code". Combines more than one codebase and database, and links to their component views. Also writes the lineage — for each table the components that read or write it, directly or through a cache. Static and read-only; never records a host name, an address or a configuration value. Writes system-map.md for agents, system-map.json and system-map.jsonld for scripts, lineage.md and lineage.json, and a page with a picture for people under .speccen/architecture/ontology/system-map/. Use when asked for a system map, a context or container diagram, an overview of the architecture, how the systems work together, which part uses which database, queue or external system, or which components use a table.
+description: Make one map of a complete software system for the system ontology — its applications, services, jobs, libraries, databases, caches, queues, people and external systems, and the relations between them (calls, reads, writes, publishes, subscribes, deploys, uses), each with its evidence. The agent proposes the parts and relations from the project files, the names of settings, the service registrations and the other layers; the person confirms external systems, owners and lifecycles; a script checks at every build that each evidence is still in its file, and never invents a part. A relation that only a document has is shown as "documented, not found in the code". Combines more than one codebase and database, and links to their component views. Adds one picture of the modules (projects) of each large codebase. Also writes the lineage — for each table the components that read or write it, directly or through a cache. Static and read-only; never records a host name, an address or a configuration value. Writes system-map.md for agents, system-map.json and system-map.jsonld for scripts, lineage.md and lineage.json, and a page with a picture for people under .speccen/architecture/ontology/system-map/. Use when asked for a system map, a context or container diagram, an overview of the architecture, how the systems work together, which part uses which database, queue or external system, or which components use a table.
 ---
 
 # System Map Skill
@@ -52,7 +52,7 @@ go on without it, but then you must find each relation yourself. Then look for t
 | the documents of the team | people, external systems, plans |
 
 A part is something that is deployed or stored on its own, or that another team owns. A project of a codebase is no part of this map, unless it runs on its
-own. Aim at 30 parts or fewer: the picture has no more than 30, and the rest of the page has all of them.
+own: the script itself adds a picture of the projects of each codebase. Aim at 30 parts or fewer: the picture has no more than 30, and the rest of the page has all of them.
 
 ## Step 2 — Write the model
 
@@ -194,8 +194,13 @@ In `.speccen/architecture/ontology/system-map/`:
 The script also writes the `index.md` of the ontology. The same input and code give the same files. In the picture, each row has one group of types. When there
 are more than 30 parts, it has those with an own place (`at:`) and then those with the most relations.
 
+**The modules.** For each codebase with a components layer and three or more projects (`.csproj`) that have a component, both pages and `system-map.json` also
+have its modules: the calls between them with their number and first place in the code, the use of the database, and the references of the project file. The
+picture has at most 30 boxes, with the caller above the module that it calls. You write nothing for this part.
+
 ## What it cannot see
 
+- **Some calls between modules**: through a message, an event or reflection. A change of only the references in a project file does not make the map old.
 - **If a relation is true or complete.** The script checks that the text is there, and not that it shows the relation. A relation that nobody wrote is
   not on the map.
 - **Some use of a table**: by reflection or with a dynamic key, in a stored procedure, in raw SQL, and an `Include` outside the component that fills the caches.

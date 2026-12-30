@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The pages of the system map: system-map.md for agents and the git website, system-map.html for people, and system-map.jsonld.
 
-The pages have the same content: the parts by type, all relations with their evidence, what a person must confirm, and what to check again.
-system-map.html is one file without a network. Its picture has at most MOST_IN_PICTURE nodes; the rest of the page has all of them.
+Below that, both pages have the modules of each large codebase (modules.py). The pages have the same content: the parts by type, all relations with their evidence, what a person must confirm, and what to check again.
+system-map.html is one file without a network. Each picture has at most MOST_IN_PICTURE nodes; the rest of the page has all of them.
 """
 
 import importlib.util
@@ -34,19 +34,20 @@ def _load(path, name):
 
 
 RULES = _load(ARCH / "arch-ontology-rules-reading" / "scripts" / "render_rules.py", "render_rules_for_map")
+MODULES = _load(HERE / "modules.py", "modules_for_map")
 _e, _m = RULES.escape, RULES._m
 STYLE = RULES.STYLE + """
-.board{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}.board figure{padding:8px}#picture{display:block;width:100%;min-width:760px;height:auto}
-#panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px;display:grid;gap:10px;overflow-wrap:anywhere;max-height:80vh;overflow:auto}
+.board{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}.board figure{padding:8px}.picture{display:block;width:100%;min-width:760px;height:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px;display:grid;gap:10px;overflow-wrap:anywhere;max-height:80vh;overflow:auto}
 @media(max-width:1000px){.board{grid-template-columns:minmax(0,1fr)}}
-#picture a{cursor:pointer}#picture rect{stroke:var(--line);stroke-width:1.4;fill:var(--sunk)}#picture .active rect{fill:var(--ok-soft);stroke:var(--ok)}#picture .replaced rect{fill:var(--new-soft);stroke:var(--new)}
-#picture .new rect{fill:var(--accent-soft);stroke:var(--accent)}#picture .planned rect{fill:var(--panel);stroke-dasharray:4 4}#picture .open rect{stroke-dasharray:2 3}#picture .again rect{stroke:var(--bad);stroke-width:2.6}
-#picture .name{font-weight:600;font-size:14px}#picture .what{font-size:11.5px;fill:var(--muted)}#picture a:focus{outline:none}#picture a:focus-visible rect,#picture .chosen rect{stroke-width:3.4}
+.picture a{cursor:pointer}.picture rect{stroke:var(--line);stroke-width:1.4;fill:var(--sunk)}.picture .active rect{fill:var(--ok-soft);stroke:var(--ok)}.picture .replaced rect{fill:var(--new-soft);stroke:var(--new)}
+.picture .new rect{fill:var(--accent-soft);stroke:var(--accent)}.picture .planned rect{fill:var(--panel);stroke-dasharray:4 4}.picture .open rect{stroke-dasharray:2 3}.picture .again rect{stroke:var(--bad);stroke-width:2.6}
+.picture .name{font-weight:600;font-size:14px}.picture .what{font-size:11.5px;fill:var(--muted)}.picture a:focus{outline:none}.picture a:focus-visible rect,.picture .chosen rect{stroke-width:3.4}
 .line{fill:none;stroke:var(--muted);stroke-width:1.4}.line.branch{stroke-dasharray:12 4}.line.document{stroke-dasharray:4 4}.line.gone{stroke:var(--bad)}.line.hot{stroke-width:2.8;stroke:var(--ink)}.dim{opacity:.13}
 .keys{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px}.keys span{display:inline-flex;align-items:center;gap:6px}.keys i{width:16px;height:12px;border:1.4px solid var(--line);border-radius:3px;background:var(--sunk)}.keys svg{width:34px;height:8px}
 .keys .active{background:var(--ok-soft);border-color:var(--ok)}.keys .replaced{background:var(--new-soft);border-color:var(--new)}.keys .new{background:var(--accent-soft);border-color:var(--accent)}.keys .planned{background:var(--panel);border-style:dashed}.keys .open{border-style:dotted}.keys .again{border:2.4px solid var(--bad)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px;align-content:start;font-size:14px;overflow-wrap:anywhere}
-#panel .card{border:0;padding:0}.card h4,#panel h4{margin:0;font-size:16px}.card dl,#panel dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}dt{color:var(--muted)}dd{margin:0}.card ul,#panel ul{margin:0;padding-left:18px;display:grid;gap:4px}td.proof{min-width:220px}
+.panel .card{border:0;padding:0}.card h4,.panel h4{margin:0;font-size:16px}.card dl,.panel dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}dt{color:var(--muted)}dd{margin:0}.card ul,.panel ul{margin:0;padding-left:18px;display:grid;gap:4px}td.proof{min-width:220px}
 """
 
 
@@ -118,6 +119,8 @@ def markdown(model, pages, lineage=False):
     lines += ["", "## Relations", "", "| From | Relation | To | Detail | Through | Evidence |", "|---|---|---|---|---|---|"]
     for r in model["relations"]:
         lines.append(f"| {_m(names[r['source']])} | {r['verb']} | {_m(names[r['target']])} | {_m(r['detail'] or '—')} | {_m(names[r['via']]) if r['via'] else '—'} | {_md_evidence(r['evidence'], True)} |")
+    for one in model["modules"]:
+        lines += modules_markdown(one)
     lines += ["", "## To confirm", ""] + ([f"- {_m(n['label'])}: {what}" for n, what in _confirm(model)] or ["Nothing."])
     lines += ["", "## To check again", ""] + ([f"- {_m(what)}: {_m(e['gone'])}" for what, e in _again(model, names)] or ["Nothing."])
     return "\n".join(lines) + "\n"
@@ -149,16 +152,15 @@ def _shown(model, lines):
     return [n for n in model["nodes"] if n["id"] in keep]
 
 
-def layout(nodes, lines):
-    """{id: (column, row)}. A row has one group of types; in a row, a node is near the nodes that it has a line with."""
+def layout(nodes, lines, groups=None):
+    """{id: (column, row)}. A row has one group: of types, or one of `groups`, which are lists of ids; in a row, a node is near the nodes that it has a line with."""
     near = {n["id"]: set() for n in nodes}
     for a, b in lines:
         if a in near and b in near:
             near[a].add(b)
             near[b].add(a)
     rows = []
-    for kinds in ROWS:
-        mine = [n["id"] for n in nodes if n["type"] in kinds and not n["at"]]
+    for mine in groups or [[n["id"] for n in nodes if n["type"] in kinds and not n["at"]] for kinds in ROWS]:
         rows += [mine[i:i + IN_A_ROW] for i in range(0, len(mine), IN_A_ROW)]
     wide = max([len(r) for r in rows] or [1])
     fixed = {n["id"]: tuple(n["at"]) for n in nodes if n["at"]}
@@ -196,11 +198,11 @@ def _line_class(relations):
     return next(k for k in ("code", "branch", "document") if k in kinds) + (" gone" if any(r["evidence"].get("gone") for r in relations) else "")
 
 
-def picture(model):
-    """(the SVG, how many nodes it has)"""
+def picture(model, key="", rows=None):
+    """(the SVG, how many nodes it has). `key` makes its ids different from those of another picture; `rows` gives the groups for the shown ids."""
     lines = lines_of(model)
     nodes = _shown(model, lines)
-    at, names = layout(nodes, lines), _names(model)
+    at, names = layout(nodes, lines, rows([n["id"] for n in nodes], [p for p in lines]) if rows else None), _names(model)
     corner = {id_: place(*p) for id_, p in at.items()}
     drawn = [(a, b) for a, b in lines if a in at and b in at]
 
@@ -222,23 +224,23 @@ def picture(model):
         return {"top": (x + WIDTH * part, y), "bottom": (x + WIDTH * part, y + HEIGHT), "left": (x, y + HEIGHT * part), "right": (x + WIDTH, y + HEIGHT * part)}[side]
 
     away = {"top": (0, -1), "bottom": (0, 1), "left": (-1, 0), "right": (1, 0)}
-    parts = ["<defs><marker id='arrow' viewBox='0 0 8 8' refX='8' refY='4' markerWidth='7' markerHeight='7' orient='auto'><path d='M0 0L8 4L0 8z' fill='context-stroke'/></marker></defs>"]
+    parts = [f"<defs><marker id='arrow{key}' viewBox='0 0 8 8' refX='8' refY='4' markerWidth='7' markerHeight='7' orient='auto'><path d='M0 0L8 4L0 8z' fill='context-stroke'/></marker></defs>"]
     for a, b in drawn:
         side_a, side_b = sides(a, b)
         (xa, ya), (xb, yb) = point(a, side_a, (a, b)), point(b, side_b, (a, b))
         bend = max(18.0, min(120.0, (abs(xa - xb) + abs(ya - yb)) * .3)) if side_a not in ("bottom",) or side_b != "bottom" else 44.0
         ca, cb = away[side_a], away[side_b]
         says = "; ".join(dict.fromkeys(sentence(r, names) + (f" ({r['detail']})" if r["detail"] else "") + (f", through {names[r['via']]}" if r["via"] else "") for r in lines[a, b]))
-        parts.append(f"<path class='line {_line_class(lines[a, b])}' data-from='{a}' data-to='{b}' marker-end='url(#arrow)' d='M{xa:.1f} {ya:.1f}C{xa + ca[0] * bend:.1f} {ya + ca[1] * bend:.1f} "
+        parts.append(f"<path class='line {_line_class(lines[a, b])}' data-from='{_e(a)}' data-to='{_e(b)}' marker-end='url(#arrow{key})' d='M{xa:.1f} {ya:.1f}C{xa + ca[0] * bend:.1f} {ya + ca[1] * bend:.1f} "
                      f"{xb + cb[0] * bend:.1f} {yb + cb[1] * bend:.1f} {xb:.1f} {yb:.1f}'><title>{_e(says)}</title></path>")
     for n in nodes:
         x, y = corner[n["id"]]
-        parts.append(f"<a href='#{_e(n['anchor'])}'><g class='{_box_class(n)}' data-node='{n['id']}' data-x='{x:.1f}' data-y='{y:.1f}'><title>{_e(n['label'])}: {_e(n['description'])}</title>"
-                     f"<rect x='{x:.1f}' y='{y:.1f}' width='{WIDTH}' height='{HEIGHT}' rx='7'/><text class='name' x='{x + 11:.1f}' y='{y + 24:.1f}'>{_e(_short(n['label'], 23))}</text>"
-                     f"<text class='what' x='{x + 11:.1f}' y='{y + 42:.1f}'>{_e(_short(n['type'] + (' · ' + n['technology'] if n['technology'] else ''), 30))}</text></g></a>")
+        parts.append(f"<a href='#{_e(n['anchor'])}'><g class='{_box_class(n)}' data-node='{_e(n['id'])}' data-x='{x:.1f}' data-y='{y:.1f}'><title>{_e(n['label'])}: {_e(n['description'])}</title>"
+                     f"<rect x='{x:.1f}' y='{y:.1f}' width='{WIDTH}' height='{HEIGHT}' rx='7'/><text class='name' x='{x + 11:.1f}' y='{y + 24:.1f}'>{_e(n.get('short') or _short(n['label'], 23))}</text>"
+                     f"<text class='what' x='{x + 11:.1f}' y='{y + 42:.1f}'>{_e(n.get('what') or _short(n['type'] + (' · ' + n['technology'] if n['technology'] else ''), 30))}</text></g></a>")
     far = [max([p[i] for p in at.values()] or [1]) for i in (0, 1)]
     right, bottom = place(far[0], far[1])
-    return (f"<svg id='picture' role='group' aria-label='The parts of the system and their relations' viewBox='0 0 {right + WIDTH + EDGE:.0f} {bottom + HEIGHT + EDGE + 20:.0f}'>" + "".join(parts) + "</svg>", len(nodes))
+    return (f"<svg class='picture' role='group' aria-label='{_e(model.get('title') or 'The parts of the system and their relations')}' viewBox='0 0 {right + WIDTH + EDGE:.0f} {bottom + HEIGHT + EDGE + 20:.0f}'>" + "".join(parts) + "</svg>", len(nodes))
 
 
 # --- system-map.html ---
@@ -284,11 +286,11 @@ def view(model, pages, lineage=False):
              (c["to_confirm"], "to confirm"), (c["check_again"], "to check again")]
     rest = "" if shown == c["nodes"] else f"<p>The picture has {shown} of {c['nodes']} parts: those with the most relations. The rest of this page has all parts.</p>"
     confirm, again = _confirm(model), _again(model, names)
-    toc = [("map", "Picture"), ("parts", "Parts"), ("relations", "Relations")] + ([("confirm", "To confirm")] if confirm else []) + ([("again", "To check again")] if again else [])
+    toc = [("map", "Picture"), ("parts", "Parts"), ("relations", "Relations")] + [(f"modules={_e(one['codebase'])}", f"Modules of {_e(one['codebase'])}") for one in model["modules"]] + ([("confirm", "To confirm")] if confirm else []) + ([("again", "To check again")] if again else [])
     out = ["<header class='top'><div class='eyebrow'>speccen · system ontology · system map</div>", f"<h1>System map — {title}</h1><p class='lead'>The parts of the complete system, and how they work together.</p>",
            f"<div class='facts'>{''.join(f'<span class=fact><b>{n}</b> {what}</span>' for n, what in facts if n)}</div><p>{_e(HOW)}</p>" + (f"<p>{_e(_branches(model))}</p>" if model["branches"] else ""),
-           f"<nav class='toc'>{''.join(f'<a href=#{k}>{what}</a>' for k, what in toc)}{'<a href="lineage.md">Lineage: which component uses which table</a>' if lineage else ''}</nav></header>",
-           f"<section id='map'><h2>Picture</h2>{rest}{_keys(model)}<div class='board'><figure>{svg}</figure><aside id='panel'><p>Click a part to see what it does, its relations and their evidence. A line can pass behind a part; after a click, only the lines of that part stay clear.</p></aside></div></section>",
+           f"<nav class='toc'>{''.join(f'<a href=\'#{k}\'>{what}</a>' for k, what in toc)}{'<a href="lineage.md">Lineage: which component uses which table</a>' if lineage else ''}</nav></header>",
+           f"<section id='map'><h2>Picture</h2>{rest}{_keys(model)}<div class='board'><figure>{svg}</figure><aside class='panel'><p>Click a part to see what it does, its relations and their evidence. A line can pass behind a part; after a click, only the lines of that part stay clear.</p></aside></div></section>",
            "<section id='parts'><h2>Parts</h2>"]
     for kind in TYPES:
         mine = [n for n in model["nodes"] if n["type"] == kind]
@@ -298,6 +300,7 @@ def view(model, pages, lineage=False):
                    f"<td data-label='Detail'>{_e(r['detail'] or '—')}</td><td data-label='Through'>{_e(names[r['via']]) if r['via'] else '—'}</td><td class='proof' data-label='Evidence'>{_evidence(r['evidence'], True)}</td></tr>"
                    for r in model["relations"])
     out.append(f"</section><section id='relations'><h2>Relations</h2><figure><table><thead><tr><th>From</th><th>Relation</th><th>To</th><th>Detail</th><th>Through</th><th>Evidence</th></tr></thead><tbody>{rows}</tbody></table></figure></section>")
+    out += [modules_view(one, pages.get("components/" + one["codebase"], {}).get("view")) for one in model["modules"]]
     if confirm:
         out.append("<section id='confirm'><h2>To confirm</h2><p>A person must confirm these points.</p><ul class='tight'>" + "".join(f"<li><a href='#n={n['id']}'>{_e(n['label'])}</a>: {what}</li>" for n, what in confirm) + "</ul></section>")
     if again:
@@ -305,6 +308,65 @@ def view(model, pages, lineage=False):
     script = (HERE.parent / "viewer" / "map.js").read_text(encoding="utf-8").replace("\r\n", "\n")
     return ("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
             f"<title>System map — {title}</title><style>{STYLE}</style></head><body><div class='wrap'>" + "".join(out) + f"</div><script>{script}</script></body></html>\n")
+
+
+# --- the modules of a codebase, on both pages ---
+
+HOW_MODULES = ("A module is a project (.csproj) that has a component. A script makes this from the components layer: the calls between the components of two modules, and the tables that they use. "
+               "A call that goes through a message, an event or reflection is not there. The references are those of the project file: they say what a module can use.")
+
+
+def _uses(one, name):
+    r = next((r for r in one["relations"] if r["source"] == name and r["target"] is None), None)
+    return f"{r['verb']} {r['count']} {'table' if r['count'] == 1 else 'tables'}" if r else ""
+
+
+def modules_markdown(one):
+    lines = ["", f"## Modules of {_m(one['codebase'])}", "", HOW_MODULES + " The number after a module is the number of different calls to it.", "",
+             "| Module | Components | Calls | Database | References |", "|---|---:|---|---|---|"]
+    for m in one["modules"]:
+        calls = [f"{_m(r['target'])} ({r['count']})" for r in one["relations"] if r["source"] == m["name"] and r["target"]]
+        lines.append(f"| {_m(m['name'])} | {m['components']} | {', '.join(calls) or '—'} | {_uses(one, m['name']) or '—'} | {', '.join(map(_m, m['references'])) or '—'} |")
+    return lines
+
+
+def _end(text, most):
+    """The end of a long project name says more than its start."""
+    return text if len(text) <= most else "…" + text[-(most - 1):]
+
+
+def modules_view(one, view_page):
+    """The section of one codebase."""
+    codebase, base = one["codebase"], one["database"] or "database"
+    anchor = lambda name: f"m={codebase}={name if name else '='}"
+    name_of = lambda name: name or base
+    link = lambda name: f"<a href='#{_e(anchor(name))}'>{_e(name_of(name))}</a>"
+    box = lambda id_, name, what: {"id": id_, "label": name_of(name), "short": _end(name_of(name), 23), "what": what, "anchor": anchor(name), "type": "module", "technology": None, "lifecycle": "module", "description": what,
+                                  "to_confirm": [], "at": None, "evidence": {"kind": "code"}}
+    parts = lambda n: f"{n} {'component' if n == 1 else 'components'}"
+    related = {x for r in one["relations"] for x in (r["source"], r["target"])}
+    nodes = [box(m["name"], m["name"], parts(m["components"])) for m in one["modules"] if m["name"] in related] + ([box("database", None, "database")] if None in related else [])
+    model = {"title": f"The modules of {codebase} and their relations", "nodes": nodes,
+             "relations": [{"source": r["source"], "verb": r["verb"], "target": r["target"] or "database", "detail": str(r["count"]) + (" calls" if r["target"] and r["count"] != 1 else " call" if r["target"] else " tables" if r["count"] != 1 else " table"),
+                            "via": None, "evidence": {"kind": "code"}} for r in one["relations"]]}
+
+    def rows(ids, pairs):
+        return [x for x in MODULES.rows([i for i in ids if i != "database"], pairs)] + ([["database"]] if "database" in ids else [])
+
+    svg, shown = picture(model, f"-{codebase}", rows)
+    cards = []
+    for name, facts, refers in [(m["name"], parts(m["components"]), m["references"]) for m in one["modules"]] + ([(None, "The tables of the database", [])] if None in related else []):
+        own = "".join(f"<li>{link(r['source'])} <b>{r['verb']}</b> {link(r['target'])}: {r['count']}<br><a href=\"{_e(_source_link(r))}\"><code>{_e(r['path'])}:{r['line']}</code></a></li>"
+                      for r in one["relations"] if name in (r["source"], r["target"]))
+        cards.append(f"<div class='card' id='{_e(anchor(name))}'><h4>{_e(name_of(name))}</h4><p>{facts}</p>" + (f"<ul>{own}</ul>" if own else "<p>No call is known.</p>") + (f"<p>References: {', '.join(map(link, refers))}</p>" if refers else "") + "</div>")
+    without = [m["name"] for m in one["modules"] if m["name"] not in related]
+    notes = ([f"The picture has {shown} of {len(nodes)} boxes: those with the most relations. The cards below have all modules."] if shown < len(nodes) else []) + (
+        [f"Without a known call or table, and not in the picture: {', '.join(without)}."] if without else []) + (
+        [f"{parts(one['without_project'])} {'is' if one['without_project'] == 1 else 'are'} in no project."] if one["without_project"] else [])
+    details = f" <a href=\"{_e(urllib.parse.quote(view_page, safe='/'))}\">Its components</a>." if view_page else ""
+    return (f"<section id='modules={_e(codebase)}'><h2>Modules of {_e(codebase)}</h2><p>{HOW_MODULES}{details}</p>{''.join(f'<p>{_e(x)}</p>' for x in notes)}<div class='board'><figure>{svg}</figure>"
+            f"<aside class='panel'><p>Click a module to see its relations, each with its number and its first place in the code, and its references.</p></aside></div>"
+            f"<details><summary>All modules</summary><div class='cards'>{''.join(cards)}</div></details></section>")
 
 
 # --- system-map.jsonld ---
