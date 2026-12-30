@@ -16,6 +16,12 @@ one line, so that the first one counted. A proof with a wrong form raises Wrong:
 With a `branch`, the file is read from that branch of this clone, and not from the disk. Nothing is fetched: a branch that is not in the clone is a
 proof that is gone.
 
+    Reader(root).search(pattern, paths) -> [(path, line number)] of each line that a search finds, to prove that no code does something
+
+`pattern` is a regular expression of Python; white space in a line counts as one space. `paths` has patterns with a space between them, from the root
+of the repository: `src/*.cs` (a `*` is each text, also with `/`), a folder, and `!*Tests*` for files that do not count. The files that git
+ignores do not count. A wrong pattern, or paths that match no file, raises Wrong: such a search also finds nothing, and proves nothing.
+
 This module knows nothing about rules. Standard library only.
 """
 
@@ -28,6 +34,8 @@ import subprocess
 
 class Wrong(ValueError):
     pass
+
+SKIP = {".git", "node_modules", "bin", "obj"}
 
 
 def _one_space(text):
@@ -66,12 +74,17 @@ def _parts(proof):
     return path, anchor and _one_space(anchor), operator, _one_space(text)
 
 
+def _path_pattern(text):
+    body = "".join(".*" if c == "*" else "." if c == "?" else re.escape(c) for c in text.rstrip("/"))
+    return re.compile(rf"{body}(?:/.*)?", re.S)
+
+
 class Reader:
     """The files of one repository. Each file is read one time."""
 
     def __init__(self, root):
         self.root = pathlib.Path(root)
-        self._names, self._files, self._branches = {}, {}, {}
+        self._names, self._files, self._branches, self._texts, self._all = {}, {}, {}, {}, None
 
     def _file(self, path, branch=None):
         """(the lines, None) or (None, why there are none). The case of the path is exact, also on Windows."""
@@ -113,6 +126,38 @@ class Reader:
             return None, f"{path} is not a file"
         lines = _lines(at.read_bytes())
         return (lines, None) if lines is not None else (None, f"{path} is not a text file")
+
+    def files(self):
+        """The path of each file that git does not ignore; of each file when this is not a git repository."""
+        if self._all is None:
+            listed = self._git("ls-files", "-z", "--cached", "--others", "--exclude-standard")
+            if listed is not None:
+                self._all = sorted({p for p in listed.decode("utf-8", "replace").split("\0") if p and (self.root / p).is_file()})
+            else:
+                out = []
+                for folder, names, files in os.walk(self.root):
+                    names[:] = [n for n in names if n not in SKIP]
+                    out += [(pathlib.Path(folder) / f).relative_to(self.root).as_posix() for f in files]
+                self._all = sorted(out)
+        return self._all
+
+    def _text(self, path):
+        """The lines of a file of `files`. Its name is exact, so this does not look at each folder as `_file` does."""
+        if path not in self._texts:
+            self._texts[path] = _lines((self.root / path).read_bytes()) or []
+        return self._texts[path]
+
+    def search(self, pattern, paths):
+        try:
+            wanted = re.compile(pattern)
+        except re.error as e:
+            raise Wrong(f"it is not a correct search: {e}")
+        parts = paths.split()
+        keep, leave = [_path_pattern(p) for p in parts if p[0] not in "!:"], [_path_pattern(p.lstrip(":!")) for p in parts if p[0] in "!:"]
+        files = [f for f in self.files() if any(k.fullmatch(f) for k in keep) and not any(x.fullmatch(f) for x in leave)]
+        if not files:
+            raise Wrong(f"no file has the path {paths}")
+        return [(f, n) for f in files for n, line in enumerate(self._text(f), 1) if wanted.search(line)]
 
     def find(self, proof, branch=None):
         path, anchor, operator, text = _parts(proof)

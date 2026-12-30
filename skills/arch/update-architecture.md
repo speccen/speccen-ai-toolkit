@@ -21,10 +21,10 @@ When only `proposals.json` or `certified.json` of a behaviour layer changed, the
 ## What it does not do
 
 - It makes no first layer. A person starts the first analysis with the skills. There is one exception: when a person wrote a
-  `rules.txt`, `areas.txt`, `owners.txt` or `model.txt` and its pages are not there, the layer is "not built yet", and the update builds it.
+  `rules.txt`, `model.txt` or a file of the data meaning (`areas.txt`, `owners.txt`, `codelists.txt`, `versions.txt`) and its pages are not there, the layer is "not built yet", and the update builds it.
 - It writes no new rules, statements or conclusions. They need a person or an agent that reads the code. The report names the rules, and the parts and relations of the
   system map, to read again.
-- It never writes `rules.txt`, `areas.txt`, `owners.txt`, `model.txt`, `caches.txt`, `certified.json`, `proposals.json`, `classification.json` or `start-page.json`.
+- It never writes `rules.txt`, `areas.txt`, `owners.txt`, `codelists.txt`, `notes.txt`, `versions.txt`, `model.txt`, `caches.txt`, `certified.json`, `proposals.json`, `classification.json` or `start-page.json`.
 
 ## Settings
 
@@ -62,7 +62,7 @@ settings files that git ignores, only the values are used, for the check that no
 | 3 | A person must look: a proof is gone, a new table has no area or owner, or a certified rule no longer exists. With `--check` also: a layer is old | Make the pull request when files changed, and show the report |
 | 4 | A layer would have a configuration value, and is not written | Stop and tell the team |
 
-Code 3 comes back at each run until a person corrects the rule in `rules.txt`, the table in `areas.txt` or `owners.txt`, or the line in `model.txt`, or removes the old id from `certified.json`.
+Code 3 comes back at each run until a person corrects the rule in `rules.txt`, the line in a file of the data meaning, or the line in `model.txt`, or removes the old id from `certified.json`.
 
 After an interrupted run, the file `.speccen/architecture/update.lock` can stay. The next run then stops and names it. Remove it when no other update runs.
 

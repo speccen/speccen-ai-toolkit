@@ -93,7 +93,7 @@ Look first. Then find the layer for it:
 | States of data, who can change them | domain |
 | What happens in an operation | behaviour |
 | Business rules or a meaning, in words of the user | rules, with this subject |
-| What a table is for, who owns its content, where data must be changed | data meaning |
+| What a table is for, who owns its content, what a code or a status means, which date makes a row valid | data meaning |
 | Which parts the system has, how systems work together, what uses which database or external system | system map |
 
 When a layer that it needs is missing or old, say so, and do that one first. When it fits more than one layer, ask one question. When no skill can do it, say

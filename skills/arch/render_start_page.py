@@ -56,7 +56,7 @@ ICONS = {
     "rules": '<path d="M9 5h11M9 12h11M9 19h11"/><path d="M3.5 5l1.3 1.3L7 4M3.5 12l1.3 1.3L7 11M3.5 19l1.3 1.3L7 18"/>',
     "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>',
 }
-KIND_COLOURS = {"part": "s1", "component": "s2", "operation": "s6", "table": "s3", "area": "s7", "entity": "s5", "rule": "s5", "difference": "s8"}
+KIND_COLOURS = {"part": "s1", "component": "s2", "operation": "s6", "table": "s3", "area": "s7", "version": "s7", "entity": "s5", "rule": "s5", "difference": "s8"}
 CONCLUSIONS = (("code", "Code is probably wrong", "s8"), ("comment", "Comment is wrong or old", "s4"), ("unused", "Code is not used", "s1"))
 
 
@@ -127,7 +127,8 @@ def _behaviour_items(doc, unit):
 
 
 def _meaning_items(doc, unit):
-    return [_item("area", "", a["name"], a["key"], a["meaning"], True) for a in doc["areas"] or []] + [_item("table", "", t["table"], "", t["meaning"], True) for t in doc["tables"] if t["meaning"]]
+    return [_item("area", "", a["name"], a["key"], a["meaning"], True) for a in doc["areas"] or []] + [_item("table", "", t["table"], "", t["meaning"], True) for t in doc["tables"] if t["meaning"]] + [
+        _item("version", "", v["name"], v["key"], v["question"], True) for v in doc.get("versions") or []]
 
 
 def _tables_per_area(units):
@@ -226,7 +227,7 @@ LAYERS = (
      "title": "Databases", "colour": "s3", "icon": "database", "question": "Which columns, keys and links does a table have?", "number": ("tables", "views"),
      "attention": lambda doc: len(doc.get("notes", [])), "items": _data_store_items, "panels": _tables_per_schema},
     {"name": "Data meaning", "folder": "data-meaning", "file": "data-meaning.json", "format": INDEX.MEANING_FORMAT, "unit": "database", "depth": 1,
-     "title": "Meaning of the data", "colour": "s7", "icon": "book", "question": "What is a table for, and who owns its content?", "number": ("with_area", "with_owner_group"),
+     "title": "Meaning of the data", "colour": "s7", "icon": "book", "question": "What is a table for, and who owns its content?", "number": ("with_area", "with_owner_group", "code_lists", "versions"),
      "attention": lambda doc: doc["counts"]["check_again"], "items": _meaning_items, "panels": _tables_per_area},
     {"name": "Behaviour", "folder": "behaviour", "file": "behaviour.json", "format": INDEX.BEHAVIOUR_FORMAT, "unit": "codebase", "depth": 3,
      "title": "Behaviour", "colour": "s6", "icon": "behaviour", "question": "What happens in an operation, and when does it stop?", "number": ("operations",),
@@ -240,7 +241,7 @@ LAYERS = (
      "items": _rules_items, "panels": _differences},
 )
 READING_ORDER = ("System map", "Components", "Data store", "Data meaning", "Domain", "Behaviour", "Rules")
-COUNT_NAMES = {"with_area": "tables", "with_owner_group": "tables", "nodes": "parts", "lifecycle": "lifecycles"}
+COUNT_NAMES = {"code_lists": "code lists", "with_area": "tables", "with_owner_group": "tables", "nodes": "parts", "lifecycle": "lifecycles"}
 
 
 # --- reading ---
@@ -267,7 +268,7 @@ def read_units(arch):
             folder, base, page = path.parent, _url(path.parent.relative_to(arch).as_posix()), layer.get("view", "view.html")
             status = status or {(r["layer"], r["name"]): r for r in STATUS.check(arch.parent.parent)["layers"]}
             has = lambda name, f=folder: (f / name).is_file()
-            summary = next((f"{base}/{n}" for n in ("summary.md", "rules.md", "catalog.md", "ownership.md", "system-map.md") if has(n)), None)
+            summary = next((f"{base}/{n}" for n in ("summary.md", "rules.md", "catalog.md", "ownership.md", "versions.md", "codelists.md", "system-map.md") if has(n)), None)
             unit = {"layer": layer, "name": str(doc.get(layer["unit"]) or folder.name), "summary": summary, "doc": doc, "base": base, "has": has,
                     "doc_text": lambda name, f=folder: (f / name).read_text(encoding="utf-8").replace("\r\n", "\n"),
                     "status": status[layer["folder"], name], "view": f"{base}/{page}" if has(page) else None,
