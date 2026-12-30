@@ -29,7 +29,7 @@ FORMAT = "speccen.architecture.status/1"
 CURRENT, SOURCE, LAYER, NOT_KNOWN, NOT_BUILT = "current", "source changed", "layer changed", "not known", "not built yet"
 FIRST = 10
 SKILLS = {"components": "arch-ontology-components", "domain": "arch-ontology-components-domain",
-          "behaviour": "arch-ontology-components-behaviour", "rules": "arch-ontology-rules-reading", "data-meaning": "arch-ontology-data-meaning", "system-map": "arch-ontology-system-map"}
+          "behaviour": "arch-ontology-components-behaviour", "frontend": "arch-ontology-frontend", "rules": "arch-ontology-rules-reading", "data-meaning": "arch-ontology-data-meaning", "system-map": "arch-ontology-system-map"}
 GONE = "a proof is gone: read the code again"
 MARKED = "its page has a mark \"check again\": correct the lines in its files"
 STORE_ADVICE = "this check does not connect to a database; run /speccen:arch-ontology-data-store again after a migration"
@@ -47,6 +47,7 @@ SOURCES = _load(HERE / "ontology_sources.py", "ontology_sources_for_status")
 SETTINGS = _load(HERE / "architecture_settings.py", "architecture_settings_for_status")
 PROOF = _load(HERE / "proof.py", "proof_for_status")
 ENUMS = _load(HERE / "enums.py", "enums_for_status")
+ROUTES = _load(HERE / "backend_routes.py", "backend_routes_for_status")
 WRITTEN = {"rules": ("rules.txt",), "data-meaning": INDEX.MEANING_FILES, "system-map": ("model.txt",)}  # the files that a person writes first
 
 
@@ -92,11 +93,12 @@ class Check:
             raise Usage(f"there is no {self.onto}; give the root of the repository, or build a first layer")
         self.reader, self._found, self._hashes = PROOF.Reader(self.root), {}, {}
 
-    def _files(self, source_root, exclude):
+    def _files(self, source_root, exclude, layer=None):
         """The source files as they are now. The layers of one codebase read the same files: they are read one time."""
-        at = (source_root, tuple(exclude))
+        layer = layer if layer == "frontend" else None
+        at = (source_root, tuple(exclude), layer)
         if at not in self._found:
-            files = SOURCES.source_files(self.root / source_root, exclude)
+            files = SOURCES.source_files(self.root / source_root, exclude, layer)
             self._found[at] = (files, SOURCES.digest(files))
         return self._found[at]
 
@@ -115,10 +117,15 @@ class Check:
         if row["no_source"]:
             row["reasons"].append(f"the source folder {at} is not there")
             return []
-        files, now = self._files(at, old.get("exclude") or [])
+        try:
+            files, now = self._files(at, old.get("exclude") or [], layer)
+        except SOURCES.FRONTEND.Wrong as e:
+            row["reasons"].append(str(e))
+            row["no_source"] = True
+            return []
         if now == old.get("source_sha256"):
             return []
-        listed = old if layer == "components" else _json(self.onto / "components" / name / SOURCES.FILE) or {}
+        listed = old if layer in SOURCES.LISTED else _json(self.onto / "components" / name / SOURCES.FILE) or {}
         if listed.get("source_sha256") != old.get("source_sha256") or not isinstance(listed.get("files"), dict):
             row["reasons"].append("source files changed; the components layer is built again after that, so their names are not known")
             return None
@@ -179,9 +186,12 @@ class Check:
             if ENUMS.digest(ENUMS.read(self.root, self.onto, sorted(set(names)), self.reader.files())) != old["enums_sha256"]:
                 row["reasons"].append("an enum of codelists.txt is not the same")
                 moved += 1
+        if old.get("routes_sha256") and ROUTES.digest(ROUTES.read(self.root, self.onto)) != old["routes_sha256"]:
+            row["reasons"].append("a route of a controller action is not the same")
+            moved += 1
         layers = [m for m, h in old.get("layers", {}).items() if self._sha(m) != h]
         row["reasons"] += [f"{m} is not the same" for m in layers]
-        if layer in INDEX.ONE:  # it reads each codebase
+        if layer in INDEX.EVERY:
             new = [m for x in SOURCES.READS[layer]["layers"] for m in sorted(p.relative_to(self.onto).as_posix() for p in (self.onto / x).glob(f"*/{x}.json")) if m not in old.get("layers", {})]
             row["reasons"] += [f"{m} is new" for m in new]
             layers += new
@@ -216,7 +226,7 @@ def _next(rows):
 
     for layer in SKILLS:
         for r in (r for r in rows if r["layer"] == layer):
-            before = [x for x in SOURCES.READS[layer]["layers"] if (x, r["name"]) in ran or layer in INDEX.ONE and any(a == x for a, _ in ran)]
+            before = [x for x in SOURCES.READS[layer]["layers"] if (x, r["name"]) in ran or layer in INDEX.EVERY and any(a == x for a, _ in ran)]
             if r["no_source"]:
                 continue  # there is nothing to read
             if r["result"] != CURRENT:

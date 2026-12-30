@@ -7,3 +7,5 @@
 speccen-config.local.yaml
 __pycache__/
 *.pyc
+
+node_modules/

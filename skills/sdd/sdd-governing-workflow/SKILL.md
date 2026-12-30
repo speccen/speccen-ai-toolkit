@@ -1108,6 +1108,10 @@ reads its operation pages through [`references/system-ontology.md`](references/s
 when the work touches a call between components, a condition around a call, a validator or an
 event handler.
 
+The **frontend layer** (`arch-ontology-frontend`) holds the components, services and routes of an Angular app, and which backend operation each API
+call reaches. A phase reads it through [`references/system-ontology.md`](references/system-ontology.md) when the work changes a screen, or an operation
+that a screen can use.
+
 The **rules layer** (`arch-ontology-rules-reading`) holds what an agent read in the code and its
 comments: the business rules in plain English, each with a proof, and the places where a comment
 and the code disagree. A phase reads its `rules.md` through

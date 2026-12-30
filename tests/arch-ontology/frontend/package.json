@@ -1,0 +1,9 @@
+{
+  "name": "frontend-layer-tests",
+  "description": "Only for test_frontend.py: the two packages that the skill reads from the node_modules of an Angular project. Install them with `npm ci --ignore-scripts`.",
+  "private": true,
+  "devDependencies": {
+    "@angular/compiler": "21.2.21",
+    "typescript": "5.9.3"
+  }
+}

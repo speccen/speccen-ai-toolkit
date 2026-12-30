@@ -10,11 +10,12 @@
 ## What it is
 
 The system ontology is a set of plain files with facts about the system, derived from a source of
-truth by the `arch-ontology-*` skills. It has seven layers today — the data stores, from
+truth by the `arch-ontology-*` skills. It has eight layers today — the data stores, from
 `arch-ontology-data-store`; the components layer of the codebases, from `arch-ontology-components`;
 the domain layer, the state rules of a codebase, from `arch-ontology-components-domain`; the
 behaviour layer, the integration rules that drive how components call each other, from
-`arch-ontology-components-behaviour`; the rules layer, the rules in plain English that an agent read from
+`arch-ontology-components-behaviour`; the frontend layer, the units of an Angular app and the backend operations that they
+use, from `arch-ontology-frontend`; the rules layer, the rules in plain English that an agent read from
 code and comments, from `arch-ontology-rules-reading`; the data meaning layer, what each table is for and who owns its
 content, from `arch-ontology-data-meaning`; and the system map, the parts of the complete system and the
 relations between them, from `arch-ontology-system-map` — and a business capability layer is planned on top:
@@ -57,6 +58,11 @@ relations between them, from `arch-ontology-system-map` — and a business capab
     ├── behaviour.json                    the full model, for scripts (rules in speccen.ontology.rules/1)
     ├── view.html                         operation cards with sequence diagrams, for people — never read by a phase
     └── certified.json, proposals.json    the person's confirmations and the agent's proposals
+└── frontend/<frontend>/
+    ├── summary.md                        the features, the routes and what needs attention
+    ├── api-calls.md                      each backend operation with the API call that reaches it and the components that start it
+    ├── features/<folder>.md              the components and services of one feature folder: what each one uses, and who uses it
+    └── frontend.json                     the same, for scripts (format speccen.ontology.frontend/1)
 └── rules/<codebase>/
     ├── rules.md                          the differences between comments and code, then the rules by subject,
     │                                     each with the file and line of its proof
@@ -178,6 +184,13 @@ For the behaviour layer:
    validator or an event handler.
 3. `behaviour.json` only for a question across many operations.
 
+For the frontend layer:
+
+1. `api-calls.md`, when the work changes an operation of a controller: search the name of the operation to find the components that use it. "Through a central
+   service" says that these components can start it; it does not say that they do.
+2. `features/<folder>.md`, when the work changes a component or a service: "Used by" says what a change can touch.
+3. The link from an API call to a controller action is `inferred` from the route. A condition in a screen is not in this layer, and is no protection.
+
 For the rules layer:
 
 1. The codebase's `rules.md`: search it for the subject of the work. Read the differences of that subject first: a comment that
@@ -280,7 +293,8 @@ guarded, saved, filtered or raised as an event, Phase 06 reports the domain laye
 (`/speccen:arch-ontology-components-domain`). When the change alters a call between components, a
 condition or guard clause around a call, a validator, a `catch` or `finally` block around a call, or
 an event handler, Phase 06 reports the behaviour layer as stale
-(`/speccen:arch-ontology-components-behaviour`). When the change alters a rule, a comment or a file that a proof of the rules layer
+(`/speccen:arch-ontology-components-behaviour`). When the change alters a component, a service, a route or an API call of the frontend, Phase 06 reports the
+frontend layer as stale (`/speccen:arch-ontology-frontend`). When the change alters a rule, a comment or a file that a proof of the rules layer
 names, Phase 06 reports the rules layer as stale (`/speccen:arch-ontology-rules-reading`). When the change adds or removes a table, or changes what
 writes one, Phase 06 reports the data meaning layer as stale (`/speccen:arch-ontology-data-meaning`). When the change adds or removes a part of the
 system or a relation between two parts, Phase 06 reports the system map as stale (`/speccen:arch-ontology-system-map`). No phase regenerates any of them.

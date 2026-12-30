@@ -35,11 +35,14 @@ person, and only `--accept-version` changes the version number.
 {"format": "speccen.architecture.settings/1",
  "toolkit_version": "26.1230.1",
  "data_stores": [{"name": "shop_db", "engine": "sqlserver", "connection_env": "SHOP_DB_CONNECTION"}],
- "codebases": [{"name": "shop", "source": "src/Shop", "exclude": ["**/*.Tests/**"], "taxonomy": null, "data_store": "shop_db"}]}
+ "codebases": [{"name": "shop", "source": "src/Shop", "exclude": ["**/*.Tests/**"], "taxonomy": null, "data_store": "shop_db"}],
+ "frontends": [{"name": "web", "source": "src/Web", "exclude": []}]}
 ```
 
 - `connection_env` is the **name** of an environment variable. Never write the connection string itself in this file. Without the variable the data store
   is left out, and the report says so.
+- `frontends` is only there when there is a frontend layer. `source` is the folder with `angular.json`. The update needs Node and the installed packages of that
+  project (`node_modules`); a pipeline installs them first, for example with `npm ci --ignore-scripts`. The update installs nothing.
 - Paths start at the root of the repository. When you change `source`, `exclude`, `taxonomy` or `data_store`, the next update builds the layers of that codebase again.
 - A source folder in another place than this repository or a repository beside it can only be added by hand. Its layers are then built at each update.
 - `toolkit_version` is `null` when nobody knows which version built the layers, because an older toolkit did not store it. The script handles it as another version.
