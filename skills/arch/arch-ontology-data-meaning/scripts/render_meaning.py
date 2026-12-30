@@ -13,6 +13,7 @@ Standard library only. The same input gives the same text.
 import importlib.util
 import json
 import pathlib
+import re
 import urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -29,7 +30,12 @@ def _load(path, name):
 
 RULES = _load(ARCH / "arch-ontology-rules-reading" / "scripts" / "render_rules.py", "render_rules_for_meaning")
 PAGES = _load(ARCH / "arch-ontology-data-store" / "scripts" / "ontology_files.py", "ontology_files_for_meaning")
-_m = RULES._m
+
+
+def _m(text):
+    """A text of the agent in Markdown, without a format or a link of its own. Only a pair of backticks keeps its meaning: code."""
+    parts = re.split(r"(`[^`]+`)", str(text))
+    return "".join(p.replace("|", "\\|") if n % 2 else RULES._m(p) for n, p in enumerate(parts))
 
 
 def _head(model, title, description, file):
