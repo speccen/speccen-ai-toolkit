@@ -3,7 +3,7 @@
  "output_sha256": "11381e0d6bbd87889df095b9b42ce73bb9c0df0b66362255c5ea1c1933d1fcf7",
  "layers": {
   "domain/harbour_events/domain.json": "d5a63e776674dcd917a0b94fb038a617958ec6fbd505b29e5a1cc6a2bfd9192d",
-  "behaviour/harbour_events/behaviour.json": "ff0816cad93a6345c513013196c7ecdb454f9cf8d53500e8bee0140f95b079b3"
+  "behaviour/harbour_events/behaviour.json": "c1649ac2b57a1c7dbcb62851ccce3f0ba436fd0f4043974b1c5e3fa5e8494869"
  },
  "inputs": {
   "rules.txt": "92f851a34609f7fbf591ea97f0d903badbcba7ac0f6564547aeac52e522ab537"

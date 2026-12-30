@@ -39,6 +39,7 @@ ontology_index = load(ARCH / "ontology_index.py", "ontology_index_b")
 inspect_components = load(COMPONENTS_SCRIPTS / "inspect_components.py", "inspect_components_b")
 inspect_domain = load(DOMAIN_SCRIPTS / "inspect_domain.py", "inspect_domain_b")
 inspect_behaviour = load(SKILL / "scripts" / "inspect_behaviour.py", "inspect_behaviour_b")
+behaviour_model = load(SKILL / "scripts" / "behaviour_model.py", "behaviour_model_b")
 
 
 def quiet(fn, *args):
@@ -78,7 +79,7 @@ class Workspace:
         return quiet(inspect_behaviour.main, [str(self.source), "--name", "behaviour", "--root", str(self.root), *extra])
 
     def model(self):
-        return json.loads((self.folder / "behaviour.json").read_text(encoding="utf-8"))
+        return behaviour_model.unpack(json.loads((self.folder / "behaviour.json").read_text(encoding="utf-8")))
 
     def files(self):
         return {p.relative_to(self.folder).as_posix(): p.read_bytes() for p in self.folder.rglob("*") if p.is_file()}

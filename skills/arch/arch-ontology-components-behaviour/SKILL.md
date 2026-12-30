@@ -71,7 +71,7 @@ Establish, asking only what is not clear:
 
 ```bash
 python3 <skill-folder>/scripts/inspect_behaviour.py <source-folder> --name <codebase> \
-  [--data-store <name>] --root <repo-root>
+  [--data-store <name>] --root <repo-root> [--texts-only]
 ```
 
 A build of a large codebase takes minutes. It prints a line with the elapsed time at the start of each part, so run it in the background when that is
@@ -102,7 +102,8 @@ what the rule means for the business, in the same register.
 {"statements": {"gate:OrderManager.Place->ReviewAccess.Flag#7271d49c": "A person reviews every order above 1000."}}
 ```
 
-Rerun Step 2. Show the person the proposals; they may change or remove them.
+Then run Step 2 again with `--texts-only`. It takes seconds, reads no C# file and gives the same files as a full run. Exit code 2 says that another layer
+or the format changed: run it without the option. Show the person the proposals; they may change or remove them.
 
 ## Step 4 — Report
 
@@ -112,7 +113,8 @@ Report in a few lines:
 - what needs attention.
 
 Name `view.html` as the page to open in a browser. Do not restate the whole summary. Do not commit the files;
-the person decides.
+the person decides. Propose to commit all files of the layer, because a reader of the repository does not have the toolkit. For a large codebase, propose to
+commit `behaviour.json` and `view.html` only when a group of work is complete: git keeps each version of them.
 
 The view and the pages link to the views and pages of the other layers: operations, components and models to
 the components layer, tables to the data-store layer, domain rules to the domain layer. A link is written only
@@ -126,7 +128,7 @@ To **certify** a rule, the person adds its id to `certified.json`:
 {"certified": ["gate:OrderManager.Place->ReviewAccess.Flag#7271d49c"]}
 ```
 
-A rerun marks that rule `certified`. An id the code no longer has is listed as stale.
+A run with `--texts-only` marks that rule `certified`. An id the code no longer has is listed as stale.
 
 If the durable store's `.speccen/index.md` exists, upsert its one `## System ontology` line, the line the script
 prints, in the section order the governing skill's `references/durable-store.md` → Navigation fixes, and change
@@ -163,13 +165,16 @@ an operation page it follows the links to the component pages and to the domain 
 
 ## What the script records
 
-`behaviour.json` (format `speccen.ontology.behaviour/1`) has these keys:
+`behaviour.json` (format `speccen.ontology.behaviour/2`) has one record on each line, so that a git diff shows the rules that changed. A file of format
+`/1` must be built again one time. It has these keys:
 - `components_sha256`, `domain_sha256` (`null` without a domain layer), `data_store` and `counts`;
 - `rules`, every one a record in `speccen.ontology.rules/1` (`skills/arch/rule-model.md`) with an STE
   `explanation` and its text in the rule DSL, `dsl` (`skills/arch/rule-dsl.md`, conditions in CEL), or `dsl_gap`, a
   sentence that says why it has none, plus the keys of its kind below. The script generates these texts; do not
   write or change them by hand; `links` names the domain rules it depends on;
 - `operations`, `sites`, `needs_attention` and `stale`;
+- `step_lists`, each list of steps one time. An operation, and a step that runs a method, has the id of its list in `steps_id`: the name of the method, with
+  `~2` when the same method has other steps on another way. No `steps_id` means that there are no steps;
 - `flows`, the data of the sequence diagrams, see "The sequence diagrams".
 
 Every rule `governs` the operations whose chain reaches it, the calls (type `call`, with the call record's
@@ -258,8 +263,10 @@ second overload): `method`, `file`, `line` and `steps`. An operation has the ids
 - `caught`: a `catch` clause (`exception`, `filter`, `ignored`).
 - `event`: a raised event (`event`, `handler`).
 
-A diagram shows the steps of a method one time. A later call of the method says that its steps are above. The step tree
-(`steps`) does the same after 2,000 steps, with `repeated: true`.
+A diagram shows the steps of a method one time. A later call of the method says that its steps are above. The step tree of an operation page does the
+same, with a link; in `view.html` the link can go to the card of another operation. After 2,000 steps, the tree of an operation does not open a method again (`repeated: true`).
+
+An operation with more than 50 rules does not repeat them: its page refers to `summary.md`, and its card to the tables of the rules.
 
 ## What it cannot see
 

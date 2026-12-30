@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -486,6 +487,31 @@ class OlderLayersTests(Case):
     def test_one_new_layer_beside_older_ones_does_not_give_them_its_version(self):
         run(self.root, "components")
         self.assertIsNone(json.loads(self.settings.read_text(encoding="utf-8"))["toolkit_version"])
+
+
+class TextsOnlyTests(Case):
+    def test_a_new_sentence_does_not_read_the_source_again(self):
+        rule = json.loads((self.onto / "behaviour" / NAME / "behaviour.json").read_text(encoding="utf-8"))["rules"][0]["id"]
+        (self.onto / "behaviour" / NAME / "proposals.json").write_text(json.dumps({"statements": {rule: "A person checks this."}}), encoding="utf-8")
+        calls, original = [], UPDATE.Update._run
+
+        def run_(self_, layer, name, *args):
+            calls.append((layer, "--texts-only" in args))
+            return original(self_, layer, name, *args)
+        with unittest.mock.patch.object(UPDATE.Update, "_run", run_):
+            self.update()
+        self.assertIn(("behaviour", True), calls)
+        self.assertNotIn(("behaviour", False), calls)
+        fast = files(self.onto)
+        run(self.root, "behaviour")
+        run(self.root, "domain")
+        self.assertEqual(files(self.onto), fast)
+        self.change(self.manager, "at most 10", "at most ten")
+        (self.onto / "behaviour" / NAME / "proposals.json").write_text("{}", encoding="utf-8")
+        calls.clear()
+        with unittest.mock.patch.object(UPDATE.Update, "_run", run_):
+            self.update()
+        self.assertIn(("behaviour", False), calls)
 
 
 class JobsTests(Case):

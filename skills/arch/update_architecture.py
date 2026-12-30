@@ -143,6 +143,7 @@ class Update:
         self.onto = self.root / ".speccen" / "architecture" / "ontology"
         self.codebases = {SETTINGS.slug(c["name"]): c for c in settings["codebases"]}
         self.before, self.built, self.left_out, self.failed, self.leak = {}, [], [], {}, False
+        self.only_texts = set()  # the behaviour layers of which only the sentences or the certified rules changed
 
     def doc(self, layer, name):
         return STATUS._json(self.onto / layer / name / MAIN[layer]) or {}
@@ -268,7 +269,11 @@ class Update:
                 continue
             built, real = stage / layer / name, self.onto / layer / name
             before, old = _files(built), self.doc(layer, name)
-            if self._run(layer, name, *self._args(layer, name, stage)):
+            args = self._args(layer, name, stage)
+            fast = (layer, name) in self.only_texts and self._run(layer, name, *args, "--texts-only")
+            if not fast:  # a layer that it reads can be another one after this update: then the source is read
+                self.failed.pop((layer, name), None)
+            if fast or self._run(layer, name, *args):
                 self._done(layer, name, old, _replace(built, real, before))
             else:  # the build can stop in the middle of its files
                 shutil.rmtree(built)
@@ -443,7 +448,10 @@ def run(args):
             u = Update(root, settings, temp, args.jobs)
             u.ready()
             u.stores(args.accept_version)
-            plan = STATUS.check(root, u.old(args.accept_version))["next"]
+            other = u.old(args.accept_version)
+            doc = STATUS.check(root, other)
+            plan = doc["next"]
+            u.only_texts = {(r["layer"], r["name"]) for r in doc["layers"] if r["only_texts"]} - set(other)
             u.layers([s for s in plan if s["why"] != STATUS.GONE])  # built with its mark already; only a person can go on
             if args.accept_version and not u.failed and now:
                 SETTINGS.write(root, {**settings, "toolkit_version": now})

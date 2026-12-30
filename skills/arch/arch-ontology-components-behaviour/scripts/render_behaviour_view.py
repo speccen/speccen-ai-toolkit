@@ -29,6 +29,7 @@ def _load(path, name):
 DOMAIN_VIEW = _load(HERE.parent.parent / "arch-ontology-components-domain" / "scripts" / "render_domain_view.py", "render_domain_view_for_behaviour")
 LINKS = _load(HERE.parent.parent / "ontology_links.py", "ontology_links_for_behaviour_view")
 SEQUENCE = _load(HERE / "render_sequence.py", "render_sequence_for_behaviour_view")
+MODEL = _load(HERE / "behaviour_model.py", "behaviour_model_for_behaviour_view")
 STYLE = DOMAIN_VIEW.STYLE + SEQUENCE.STYLE + "".join(f".seq .k-{k} rect{{fill:var(--k-{k}-soft)}}.seq .k-{k} text{{fill:var(--k-{k})}}" for k in KIND_TITLES) + """
 :root{--k-gate:#1f5fbf;--k-gate-soft:#e0eafa;--k-route:#7340b0;--k-route-soft:#eee4f8;--k-reject:#b1281f;--k-reject-soft:#f8e1df;
 --k-sequence:#0b7a75;--k-sequence-soft:#dcf1ef;--k-derive:#9a6100;--k-derive-soft:#fbeed8;--k-failure:#b8146b;--k-failure-soft:#fbe0ee;--k-permission:#4a5768;--k-permission-soft:#e4e8ee;--k-state:#2c7a4b;--k-state-soft:#e1f1e7}
@@ -82,6 +83,8 @@ class _Ctx:
         self.model = model
         self.targets = targets or {}
         self.by_id = {r["id"]: r for r in model["rules"]}
+        self.twice = MODEL.twice([o["steps"] for o in model["operations"]])  # the lists of steps that the page needs more than one time
+        self.shown, self.card = {}, None  # {the id of a list: the operation that shows it}, the operation of this card
 
     def out(self, inner, layer, key, element_id, cls=None):
         """`inner` as a link to an element of another layer's view, or as it is when that view does not exist."""
@@ -135,6 +138,18 @@ def _changes(ctx, s):
     return "".join(out)
 
 
+def _shared(ctx, s):
+    """(the attribute of the item, the text after it) of a step whose steps the page has one time, at its first place."""
+    at = s.get("steps_id")
+    if at not in ctx.twice:
+        return "", None
+    if at not in ctx.shown:
+        ctx.shown[at] = ctx.card
+        return f" id=\"{_e(LINKS.anchor('s', at))}\"", None
+    where = "above" if ctx.shown[at] == ctx.card else f"in {_e(ctx.shown[at])}"
+    return "", f" <a class='plain' href=\"{_e(LINKS.href('', 's', at))}\">its steps are {where}</a>"
+
+
 def _tree(ctx, steps):
     if not steps:
         return ""
@@ -155,7 +170,8 @@ def _tree(ctx, steps):
                          + "".join(f"<li>{ctx.method(x)}</li>" for x in stops) + "</ul></details>")
         else:
             head = f"publishes <code>{_e(s['event'])}</code> → {ctx.method(s['handler'])}"
-        items.append(f"<li>{head} {marks}{_changes(ctx, s)}{src}{extra}{' (its steps are above)' if s.get('repeated') else ''}{_tree(ctx, s.get('steps', []))}</li>")
+        item, link = _shared(ctx, s)
+        items.append(f"<li{item}>{head} {marks}{_changes(ctx, s)}{src}{extra}{' (its steps are above)' if s.get('repeated') else ''}{_tree(ctx, s.get('steps', [])) if link is None else link}</li>")
     return "<ul class='tree'>" + "".join(items) + "</ul>"
 
 
@@ -203,6 +219,7 @@ def _diagram(ctx, o):
 
 
 def _card(ctx, o):
+    ctx.card = o["id"]
     rules = [ctx.by_id[i] for i in o["rules"] if i in ctx.by_id]
     entry = [r for r in rules if _is_entry(r)]
     other = [r for r in rules if not _is_entry(r)]
@@ -230,7 +247,12 @@ def _card(ctx, o):
     if changes:
         parts.append("<h4>State changes</h4><ul>" + "".join(changes) + "</ul>")
     parts.append("<h4>Rules</h4>")
-    if other:
+    if len(rules) > MODEL.MANY_RULES:
+        kinds = [(k, sum(r["kind"] == k for r in rules)) for k in KIND_TITLES]
+        parts.append(f"<p class='reach'>{len(rules)} rules control this operation. The marks at the steps are links to them, and the tables below explain them: "
+                     + ", ".join(f"<b>{n}</b> <a href='#{k}'>{_e(KIND_TITLES[k].lower())}</a>" for k, n in kinds if n) + ".</p>")
+        entry = []
+    elif other:
         parts.append("<ul>" + "".join(f"<li>{ctx.mark(r['id'])} {ctx.rule_link(r['id'])} — {_text(r['explanation'])}</li>" for r in other) + "</ul>")
     else:
         parts.append("<p class='reach'>No integration rule controls the calls of this operation.</p>")
@@ -265,6 +287,7 @@ def _index(ctx, model):
 
 
 def render(model, targets=None):
+    MODEL.name_lists(model["operations"])
     ctx = _Ctx(model, targets)
     c = model["counts"]
     rules = model["rules"]

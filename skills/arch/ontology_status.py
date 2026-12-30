@@ -138,7 +138,7 @@ class Check:
         return moved
 
     def layer(self, layer, name, main):
-        row = {"layer": layer, "name": name, "result": NOT_KNOWN, "reasons": [], "files": {"count": 0, "first": []}, "gone": [], "no_source": False}
+        row = {"layer": layer, "name": name, "result": NOT_KNOWN, "reasons": [], "files": {"count": 0, "first": []}, "gone": [], "no_source": False, "only_texts": False}
         if layer == "data-stores":
             row["reasons"].append(STORE_ADVICE)
             return row
@@ -160,6 +160,7 @@ class Check:
         if old.get("taxonomy"):
             at = old["taxonomy"]["path"]
             extra += _compare({at: old["taxonomy"]["sha256"]}, {at: SOURCES.file_sha(self.root / (SETTINGS.taxonomy_file(self.root, at) or at))})
+        row["only_texts"] = layer == "behaviour" and bool(own) and changed == [] and not layers and not row["no_source"]
         if changed is None:
             row["files"] = {"count": None, "first": [{"path": p, "change": c} for p, c in extra[:FIRST]]}
         else:

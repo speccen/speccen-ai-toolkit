@@ -88,7 +88,7 @@ def row(page, rid):
 def strip_state(steps):
     out = []
     for s in steps:
-        s = {k: v for k, v in s.items() if k != "state_changes"}
+        s = {k: v for k, v in s.items() if k not in ("state_changes", "steps_id")}
         s["steps"] = strip_state(s.get("steps", []))
         out.append(s)
     return out

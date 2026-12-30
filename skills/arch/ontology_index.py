@@ -9,7 +9,7 @@ layer, so a write by one skill keeps the other layers' rows. Layers, in order:
     data-stores/<name>/schema.json   (arch-ontology-data-store, format speccen.ontology.data-store/1)
     components/<name>/components.json            (arch-ontology-components,       format speccen.ontology.components/1)
     domain/<name>/domain.json                    (arch-ontology-components-domain, format speccen.ontology.domain/1)
-    behaviour/<name>/behaviour.json              (arch-ontology-components-behaviour, format speccen.ontology.behaviour/1)
+    behaviour/<name>/behaviour.json              (arch-ontology-components-behaviour, format speccen.ontology.behaviour/2)
     rules/<name>/rules.json                      (arch-ontology-rules-reading, format speccen.ontology.rules-reading/1)
 """
 
@@ -20,7 +20,7 @@ import sys
 DATA_STORE_FORMAT = "speccen.ontology.data-store/1"
 COMPONENTS_FORMAT = "speccen.ontology.components/1"
 DOMAIN_FORMAT = "speccen.ontology.domain/1"
-BEHAVIOUR_FORMAT = "speccen.ontology.behaviour/1"
+BEHAVIOUR_FORMAT = "speccen.ontology.behaviour/2"
 RULES_FORMAT = "speccen.ontology.rules-reading/1"
 
 # (folder, main file, format) of each layer, in the order in which one layer reads the other
@@ -59,7 +59,7 @@ reason) or `certified` (confirmed by a person).
   data-store constraints in play, each with its provenance.
 - **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`), `components.json`
   (format `speccen.ontology.components/1`), `domain.json` (format `speccen.ontology.domain/1`) or
-  `behaviour.json` (format `speccen.ontology.behaviour/1`).
+  `behaviour.json` (format `speccen.ontology.behaviour/2`).
 - **For semantic-layer tools**, read a data store's `ossie.json`: the same structure as an Apache
   Ossie 0.3.0.dev0 semantic model, derived from `schema.json` (datasets, fields, keys, relationships).
 - **For people**, open a layer's `view.html`: a browsable diagram in one file.

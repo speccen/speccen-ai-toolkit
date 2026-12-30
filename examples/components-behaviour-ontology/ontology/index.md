@@ -42,7 +42,7 @@ reason) or `certified` (confirmed by a person).
   `rules.txt` is the agent's file; build the pages again with `/speccen:arch-ontology-rules-reading`.
 - **For scripts**, read `schema.json` (format `speccen.ontology.data-store/1`), `components.json`
   (format `speccen.ontology.components/1`), `domain.json` (format `speccen.ontology.domain/1`) or
-  `behaviour.json` (format `speccen.ontology.behaviour/1`).
+  `behaviour.json` (format `speccen.ontology.behaviour/2`).
 - **For semantic-layer tools**, read a data store's `ossie.json`: the same structure as an Apache
   Ossie 0.3.0.dev0 semantic model, derived from `schema.json` (datasets, fields, keys, relationships).
 - **For people**, open a layer's `view.html`: a browsable diagram in one file.

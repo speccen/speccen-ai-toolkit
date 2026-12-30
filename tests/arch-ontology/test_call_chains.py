@@ -22,6 +22,7 @@ def _load(path, name):
 
 
 Code = _load(HERE / "test_table_links.py", "table_links_for_chains").Code
+MODEL = _load(HERE.parent.parent / "skills" / "arch" / "arch-ontology-components-behaviour" / "scripts" / "behaviour_model.py", "behaviour_model_for_chains")
 VALUES = _load(HERE.parent.parent / "skills" / "arch" / "config_values.py", "config_values_for_chains")
 ALL = ("components", "domain", "behaviour")
 
@@ -316,7 +317,7 @@ class SeriesTests(unittest.TestCase):
         self.assertIn(GATE, page)
         run = next(x for x in page.splitlines() if "- " in x and "[`FirstEngine.Run`]" in x)
         self.assertIn("gives a component to `FlowEngine.Process`, which calls [`FirstEngine.Run`]", run)
-        behaviour = json.loads(code.files["behaviour/code/behaviour.json"])
+        behaviour = MODEL.unpack(json.loads(code.files["behaviour/code/behaviour.json"]))
         op = behaviour["operations"][0]
         found, todo = set(), list(op["steps"])
         while todo:
