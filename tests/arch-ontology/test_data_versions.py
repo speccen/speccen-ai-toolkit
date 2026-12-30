@@ -124,6 +124,13 @@ class CodeListTests(Case):
         self.assertIn("None = 0, Open = 5, Closed = 6, Lost = 16", page)
         self.assertRegex(page, r"\| watch \| A cast by number")
 
+    def test_code_in_a_text_is_shown_as_code(self):
+        self.write(codelists="OrderStatus | OrderState | read with `(OrderState)x[0]`\nCustomer | - | see `a_b*`, and one ` alone\n", notes="OrderStatus | watch | Only `Lost` and `A<B>`, not *Open*.\n")
+        self.build()
+        page = self.text("codelists.md")
+        for text in ("| read with `(OrderState)x[0]` |", "| see `a_b*`, and one \\` alone |", "| Only `Lost` and `A<B>`, not \\*Open\\*. |"):
+            self.assertIn(text, page)
+
     def test_the_catalog_says_which_table_is_a_code_list(self):
         self.write(codelists=CODELISTS, areas="## all | All | Everything.\nOrderStatus | A state.\nOrder | An order.\nCustomer | A person.\n")
         self.build()
