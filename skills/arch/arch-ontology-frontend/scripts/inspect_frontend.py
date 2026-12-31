@@ -46,6 +46,7 @@ SETTINGS = _load(ARCH / "architecture_settings.py", "architecture_settings_for_f
 VALUES = _load(ARCH / "config_values.py", "config_values_for_frontend")
 COMPONENTS = _load(ARCH / "arch-ontology-components" / "scripts" / "inspect_components.py", "inspect_components_for_frontend")
 RENDER = _load(HERE / "render_frontend.py", "render_frontend")
+VIEW = _load(HERE / "render_frontend_view.py", "render_frontend_view")
 FORMAT = INDEX.FRONTEND_FORMAT
 
 
@@ -263,9 +264,9 @@ def write_layer(onto, name, root, source, exclude=()):
         model["needs_attention"].append({"kind": "value", "text": note, "file": None, "line": None})
         model["counts"]["needs_attention"] += 1
     links = RENDER.Links(onto, SOURCES._from_root(source, root))
-    out = {MAIN: json.dumps(model, indent=1, ensure_ascii=False) + "\n", **RENDER.pages(model, links)}
+    out = {MAIN: json.dumps(model, indent=1, ensure_ascii=False) + "\n", **RENDER.pages(model, links), "view.html": VIEW.view(model, onto, SOURCES._from_root(source, root))}
     for file, text in out.items():
-        if VALUES.found(text, secrets):
+        if VALUES.found(VIEW.dynamic(text) if file == "view.html" else text, secrets):
             raise Fail(f"{file} would contain a configuration value", 4)
     record = SOURCES.record(LAYER, onto, name, root, source, exclude=exclude, hidden=lambda text: VALUES.found(text, secrets),
                             more=[p.relative_to(onto).as_posix() for p in sorted((onto / "components").glob("*/components.json"))])
@@ -278,7 +279,7 @@ def write_layer(onto, name, root, source, exclude=()):
         (folder / file).parent.mkdir(parents=True, exist_ok=True)
         (folder / file).write_bytes(text.encode("utf-8"))
     (onto / "index.md").write_bytes(INDEX.build_index(onto).encode("utf-8"))
-    return model, record, [folder / f for f in ("summary.md", "api-calls.md", MAIN)] + [folder / "features", onto / "index.md"]
+    return model, record, [folder / f for f in ("view.html", "summary.md", "api-calls.md", MAIN)] + [folder / "features", onto / "index.md"]
 
 
 def main(argv=None):

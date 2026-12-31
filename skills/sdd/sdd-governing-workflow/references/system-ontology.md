@@ -62,7 +62,8 @@ relations between them, from `arch-ontology-system-map` — and a business capab
     ├── summary.md                        the features, the routes and what needs attention
     ├── api-calls.md                      each backend operation with the API call that reaches it and the components that start it
     ├── features/<folder>.md              the components and services of one feature folder: what each one uses, and who uses it
-    └── frontend.json                     the same, for scripts (format speccen.ontology.frontend/1)
+    ├── frontend.json                     the same, for scripts (format speccen.ontology.frontend/1)
+    └── view.html                         the same for people — never read by a phase
 └── rules/<codebase>/
     ├── rules.md                          the differences between comments and code, then the rules by subject,
     │                                     each with the file and line of its proof

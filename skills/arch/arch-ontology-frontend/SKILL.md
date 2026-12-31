@@ -66,6 +66,8 @@ calls without an action before you report them: is the controller in another rep
 
 ## How to read the result
 
+- `view.html`, for people: the numbers, a picture from page to API call to controller, a card for each page, a search for "who uses what", and what needs attention. Give the
+  person this page. It needs no server.
 - `api-calls.md`: each backend operation with the request, the place of the call and `Started by`: the first component, directive or guard above the call.
 - **Through a central service:** a member of a service that more than six units use, and that leads to more than three different calls. The page says
   "22 units through ...". They send all their changes to that service, and only the running program knows which one leads to this call. Do not say that such a component uses the operation.

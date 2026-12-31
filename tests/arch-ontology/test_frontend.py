@@ -7,14 +7,18 @@ Run: python -I -m unittest discover -s tests/arch-ontology -p test_frontend.py
 """
 
 import contextlib
+import html
 import importlib.util
 import io
 import json
 import os
 import pathlib
+import re
 import shutil
+import subprocess
 import tempfile
 import unittest
+import urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
 ARCH = HERE.parents[1] / "skills" / "arch"
@@ -286,7 +290,7 @@ class UnitTests(Case):
 
     def test_the_pages(self):
         self.build()
-        self.assertEqual({p for p in self.files()}, {"summary.md", "api-calls.md", "frontend.json", "sources.json", "features/app.md", "features/core.md", "features/orders.md"})
+        self.assertEqual({p for p in self.files()}, {"view.html", "summary.md", "api-calls.md", "frontend.json", "sources.json", "features/app.md", "features/core.md", "features/orders.md"})
         page = self.text("features/orders.md")
         self.assertIn("(../../../../../../web/src/app/orders/order-list.component.ts#L5)", page)
         self.assertIn("frontend/web/summary.md", (self.onto / "index.md").read_text(encoding="utf-8"))
@@ -377,6 +381,75 @@ import { HttpService } from '../core/http.service';
         for value in ("shop-77", "base-77", "abc-123"):
             self.assertNotIn(value, out)
         self.assertIn("LeakComponent", out)
+
+
+class ViewTests(Case):
+    """view.html, the page for people."""
+
+    def page(self):
+        text = self.text("view.html")
+        return text, json.loads(re.search(r'<script type="application/json" id="data">(.*?)</script>', text, re.DOTALL)[1])
+
+    def part(self, text, id_):
+        return re.search(rf'<section[^>]* id="{id_}".*?</section>', text, re.DOTALL)[0]
+
+    def test_it_has_the_five_parts_and_each_link_goes_to_a_file(self):
+        self.build()
+        text, _ = self.page()
+        tiles = self.part(text, "numbers")
+        for name in ("components", "services", "pages", "API calls"):
+            self.assertRegex(tiles, rf"<b>\d+</b> ?{name}")
+        for id_ in ("numbers", "flow", "pages", "units", "attention"):
+            self.part(text, id_)
+        for href in re.findall(r'href="([^"]*)"', text):
+            path = html.unescape(href).partition("#")[0]
+            self.assertFalse(re.match(r"[a-z]+:|/", path), href)
+            if path:
+                self.assertTrue((self.folder / urllib.parse.unquote(path)).is_file(), href)
+        self.assertNotRegex(text, r"(?:src|url\()[^>]*https?:")
+        self.assertIn("/Api/Shop/Nowhere/Find", self.part(text, "attention"))
+
+    def test_a_page_card_has_its_guard_its_components_and_its_operations(self):
+        self.build()
+        text, _ = self.page()
+        cards = [c for c in re.findall(r"<article.*?</article>", self.part(text, "pages"), re.DOTALL) if "OrderListComponent" in c]
+        self.assertTrue(cards)
+        for need in ("draftGuard", "OrderRowComponent", "OrderController.GetOrder"):
+            self.assertIn(need, cards[0])
+
+    def test_a_central_service_is_a_part_of_the_picture_and_no_direct_line(self):
+        head = "import { Component, Injectable, inject } from '@angular/core';\nimport { OrderService } from './core/order.service';\nimport { HttpClient } from '@angular/common/http';\n"
+        self.put(self.web / "src/app/bus.ts", head + "@Injectable() export class Bus { private o = inject(OrderService); private h: HttpClient; send(x: any) { return x ? this.o.close(x) : x > 1 ? this.o.load(x) : x > 2 ? this.o.reload() : this.h.get('/api/v2/orders/1'); } }\n"
+                 + "".join(f"@Component({{ template: '' }}) export class Many{n}Component {{ bus = inject(Bus); go() {{ this.bus.send({n}); }} }}\n" for n in range(8)))
+        self.put(self.web / "src/app/bus.routes.ts", "import { Routes } from '@angular/router';\nimport { Many1Component } from './bus';\nexport const BUS_ROUTES: Routes = [{ path: 'many', component: Many1Component }];\n")
+        self.build()
+        text, data = self.page()
+        many = next(i for i, p in enumerate(data["pages"]) if p == "/many")
+        lines = [x for x in data["lines"] if x[0] == many]
+        self.assertEqual((data["hubs"], len(lines), {x[1] for x in lines}), (["Bus.send"], 4, {0}))
+        self.assertIn("Can start 4 API calls through", next(c for c in re.findall(r"<article.*?</article>", self.part(text, "pages"), re.DOTALL) if "Many1Component" in c))
+        # a click on this page shows the service, and not its calls as if the page uses them
+        script = ARCH / "arch-ontology-frontend" / "viewer" / "frontend.js"
+        ask = lambda id_: set(json.loads(subprocess.run(["node", "-e", f"const v = require({json.dumps(script.as_posix())}); console.log(JSON.stringify([...v.near({json.dumps({k: data[k] for k in ('lines', 'calls')})}, {json.dumps(id_)}).shown]))"],
+                                                        capture_output=True, text=True, check=True).stdout))
+        shown = ask(f"p{many}")
+        self.assertEqual({x for x in shown if x[0] in "phc"}, {f"p{many}", "h0"})
+        self.assertTrue({x for x in shown if x[0] == "k"})
+        self.assertEqual(len([x for x in ask("h0") if x[0] == "c"]), 4)
+        self.assertEqual({x[0] for x in ask(None)}, {"p", "h", "k"})  # the first view has no API calls: it fits on one screen
+
+    def test_a_unit_knows_what_it_uses_and_the_start_page_opens_it(self):
+        self.build()
+        text, data = self.page()
+        units = {u["name"]: u for u in data["units"]}
+        one = units["OrderListComponent"]
+        names = lambda ids: {data["units"][i]["name"] for i in ids}
+        self.assertEqual((names(one["shows"]) >= {"OrderRowComponent", "MoneyPipe"}, names(one["injects"])), (True, {"OrderService"}))
+        self.assertEqual(quiet(NEXT.main, ["close", "--root", self.root])[0], 0)
+        start = (self.onto.parent / "index.html").read_text(encoding="utf-8")
+        self.assertIn("ontology/frontend/web/view.html", start)
+        self.assertIn("Pages and their backend operations", start)
+        self.assertIn('"OrderRowComponent"', start)
 
 
 class LayerTests(Case):
