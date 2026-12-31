@@ -7,7 +7,7 @@
     store_tables(onto, data_store)           -> the "schema.table" names the data store's schema.json holds
 
 Keys: c= component, o= operation, m= model, t= table (the JavaScript viewers' deep links), e= entity, r= rule,
-d= difference between a comment and the code, n= node and l= relation of the system map.
+d= difference between a comment and the code, n= node and l= relation of the system map, u= unit and p= page of a frontend.
 Standard library only.
 """
 

@@ -71,6 +71,7 @@ def _load(path, name):
 INDEX = _load(HERE / "ontology_index.py", "ontology_index_for_start_page")
 STATUS = _load(HERE / "ontology_status.py", "ontology_status_for_start_page")
 COMPONENTS = _load(HERE / "arch-ontology-components" / "scripts" / "component_model.py", "component_model_for_start_page")
+FRONTEND = _load(HERE / "arch-ontology-frontend" / "scripts" / "render_frontend_view.py", "render_frontend_view_for_start_page")
 MARKDOWN = _load(HERE / "markdown_page.py", "markdown_page_for_start_page")
 VIEW = _load(HERE / "arch-ontology-components" / "scripts" / "render_view.py", "render_view_for_start_page")
 
@@ -141,7 +142,20 @@ def _tables_per_area(units):
 
 
 def _frontend_items(doc, unit):
-    return [_item("screen" if u["kind"] == "component" else "component", "", u["name"], "", f"{u['kind']} in {u['feature']}") for u in doc["units"]]
+    return [_item("screen" if u["kind"] == "component" else "component", "u", u["name"], "", f"{u['kind']} in {u['feature']}") for u in doc["units"]]
+
+
+def _frontend_panels(units):
+    """The pages with the number of backend operations that they start. What a page only can start through a central service is in the tooltip."""
+    found = []
+    for u in units:
+        pages, hubs, lines = FRONTEND.flow(u["doc"])
+        for n, p in enumerate(FRONTEND.page_list(u["doc"])):
+            direct, soft = ({x for page, hub, x in lines if page == n and (hub < 0) == own} for own in (True, False))
+            text = f"Starts {_count(len(direct), 'API calls')}" + (f"; can start {len(soft - direct):,} more through a central service" if soft - direct else "") + "."
+            found.append((_named(units, u, p), len(direct), text, _link(u, "p", p)))
+    top = sorted((x for x in found if x[1]), key=lambda x: (-x[1], x[0]))[:TOP]
+    return [{"title": "Pages and their backend operations", "intro": f"{len(top)} of {_count(len(found), 'pages')}: the ones that start the most API calls themselves.", "colour": "s4", "bars": top}] if top else []
 
 
 def _rules_items(doc, unit):
@@ -239,7 +253,7 @@ LAYERS = (
      "attention": lambda doc: len(doc["needs_attention"]), "items": _behaviour_items, "panels": _behaviour_panels},
     {"name": "Frontend", "folder": "frontend", "file": "frontend.json", "format": INDEX.FRONTEND_FORMAT, "unit": "frontend", "depth": 1,
      "title": "Frontend", "colour": "s4", "icon": "screen", "question": "Which screen uses this operation?", "number": ("components",),
-     "attention": lambda doc: len(doc["needs_attention"]), "items": _frontend_items, "panels": lambda units: []},
+     "attention": lambda doc: len(doc["needs_attention"]), "items": _frontend_items, "panels": _frontend_panels},
     {"name": "Domain", "folder": "domain", "file": "domain.json", "format": INDEX.DOMAIN_FORMAT, "unit": "codebase", "depth": 2,
      "title": "States and data rules", "colour": "s5", "icon": "states", "question": "Which states can data have, and who can change them?", "number": ("lifecycle", "rules"),
      "attention": lambda doc: len(doc["needs_attention"]), "items": _domain_items, "panels": _domain_panels},

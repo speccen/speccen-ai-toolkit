@@ -235,7 +235,7 @@ def _frontend_section(units):
     for folder, doc in units:
         c, at = doc.get("counts", {}), f"frontend/{folder}"
         lines.append(f"| [`{_cell(doc.get('frontend', folder))}`]({at}/summary.md) | {c.get('components', 0)} | {c.get('services', 0)} | {c.get('routes', 0)} | {c.get('api_calls', 0)} "
-                     f"| {c.get('matched_calls', 0)} | {c.get('needs_attention', 0)} | [summary]({at}/summary.md) · [API calls]({at}/api-calls.md) · [features]({at}/features/) · [frontend.json]({at}/frontend.json) |")
+                     f"| {c.get('matched_calls', 0)} | {c.get('needs_attention', 0)} | [summary]({at}/summary.md) · [API calls]({at}/api-calls.md) · [features]({at}/features/) · [frontend.json]({at}/frontend.json) · [view]({at}/view.html) |")
     return lines + [""]
 
 

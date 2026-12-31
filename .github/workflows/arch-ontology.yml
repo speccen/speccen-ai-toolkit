@@ -29,4 +29,4 @@ jobs:
       - name: Parsing, scrubbing, page writing and viewer tests (offline, no database)
         run: python -I -m unittest discover -s tests/arch-ontology
       - name: Viewer JavaScript parses
-        run: for f in skills/arch/arch-ontology-data-store/viewer/*.js skills/arch/arch-ontology-components/viewer/*.js skills/arch/arch-ontology-system-map/viewer/*.js skills/arch/start-page/*.js skills/arch/arch-ontology-frontend/scripts/*.mjs; do node --check "$f"; done
+        run: for f in skills/arch/arch-ontology-data-store/viewer/*.js skills/arch/arch-ontology-components/viewer/*.js skills/arch/arch-ontology-system-map/viewer/*.js skills/arch/start-page/*.js skills/arch/arch-ontology-frontend/scripts/*.mjs skills/arch/arch-ontology-frontend/viewer/*.js; do node --check "$f"; done
